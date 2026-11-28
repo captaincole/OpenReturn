@@ -1,7 +1,12 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
-import type { BusinessExpenses, BusinessFactValue, BusinessVehicle } from "../../facts/index.js";
+import type {
+  BusinessExpenses,
+  BusinessFactValue,
+  BusinessVehicle,
+  ScopedDepreciation,
+} from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
@@ -132,6 +137,12 @@ function notAtRiskLoss(business: BusinessFactValue, onReturn: readonly BusinessF
   if (beforeAtRisk === undefined || business.allInvestmentAtRisk !== false) return undefined;
   const outcome = figureBusinessForm6198(business, beforeAtRisk);
   return outcome.kind === "unsupported" ? unsupported(outcome.reason) : undefined;
+}
+
+// MANUAL EDIT: a Form 7205 deduction the engine cannot place (federal/7205/figures.ts) stops line 27a.
+function buildingDeductionGap(info: ScheduleCFilingInfo): Unsupported | undefined {
+  const gap = (businessOf(info)?.depreciation as ScopedDepreciation | undefined)?.section179dGap;
+  return gap ? unsupported(gap) : undefined;
 }
 
 // MANUAL EDIT: a line that reads line 13 (Form 4562 line 22) carries its gap.
@@ -311,7 +322,9 @@ export function register(): void {
       "0.line.24b": (_, info) => expense(info, "deductibleMeals"),
       "0.line.25": (_, info) => expense(info, "utilities"),
       "0.line.26": (_, info) => expense(info, "wages"),
-      "0.line.27a": (_, info) => expense(info, "energyEfficientBuildings"),
+      // MANUAL EDIT: Form 7205 line 3 (facts/kinds/activitiesOnReturn.ts), or the gap that stops it.
+      "0.line.27a": (_, info) =>
+        buildingDeductionGap(info) ?? expense(info, "energyEfficientBuildings"),
       "0.line.27b": (_, info) => partII(info, otherExpensesTotal),
       "0.line.28": (_, info) => afterDepreciation(info, totalExpenses),
       "0.line.29": (_, info) => afterDepreciation(info, tentativeProfit),

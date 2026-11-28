@@ -251,6 +251,11 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "malformed or whose prevailing wage answer is missing",
   ],
   [
+    /^energy_efficient_building\.[^.]+$/,
+    "each fact is one whole row of Form 7205: one building's energy efficient property; " +
+      "whether one exists is Cade's question, and Form 7205 lists a building fact that is malformed",
+  ],
+  [
     /^disabled_access\.[^.]+$/,
     "each fact is one group of a business's eligible access expenditures (Form 8826 line 1); " +
       "whether a business paid any is Cade's question. Form 8826 lists the fact again while it " +
