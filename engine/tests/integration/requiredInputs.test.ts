@@ -632,6 +632,17 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "FTB 3592 lists the fact again while its credit or number is missing",
   ],
   [
+    /^ca_historic_rehab\.allocation$/,
+    "the whole CTCAC allocation or K-1 credit behind FTB 3835 (its header and line 1 or 2); " +
+      "whether the taxpayer has one is Cade's question. FTB 3835 lists the fact while an answer " +
+      "inside it is missing, and when a carryover or a recapture event needs it",
+  ],
+  [
+    /^ca_historic_rehab\.recapture$/,
+    "recorded only when a recapture event happened in 2025 (FTB 3835 line 7); absent, there is " +
+      "none. FTB 3835 lists the fact again while an answer inside it is missing",
+  ],
+  [
     /^ca_film_credit\.[^.]+$/,
     "each fact is one whole California Film Commission credit certificate (one FTB 3541); " +
       "whether the taxpayer has one is Cade's question. FTB 3541 lists the fact again while an " +

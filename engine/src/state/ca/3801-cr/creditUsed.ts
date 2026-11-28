@@ -26,6 +26,7 @@ import { filmCreditsUsedTotal, filmSectionB2Credits } from "../3541/creditUsed.j
 import { collegeAccessCreditUsed, collegeAccessSectionB2RowCount } from "../3592/creditUsed.js";
 import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
 import { ttaCreditUsed, ttaSectionB2RowCount } from "../3809/creditUsed.js";
+import { historicRehabCreditUsed, historicRehabSectionB2RowCount } from "../3835/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
 import type { Form3801CRInfo } from "./filingInfo.js";
 import { caPassiveEntriesOf } from "./form.js";
@@ -139,7 +140,7 @@ export function passiveCreditsUsed(
   const credits = passiveCreditsAllowed(read, info);
   if (credits === undefined || isGap(credits)) return credits;
   if (credits.length === 0) return [];
-  // FTB 3541's Section B2 credits first, then FTB 3805Z's, FTB 3809's, FTB 3592's and FTB 3503's (each creditUsed.ts).
+  // FTB 3541's Section B2 credits first, then FTB 3805Z's, FTB 3809's, FTB 3592's, FTB 3835's and FTB 3503's (each creditUsed.ts).
   const film = filmSectionB2Credits(info);
   if (film === undefined || isGap(film)) return film;
   const enterpriseZone = enterpriseZoneSectionB2Count(read, info);
@@ -148,9 +149,11 @@ export function passiveCreditsUsed(
   if (tta === undefined || isGap(tta)) return tta;
   const collegeAccess = collegeAccessSectionB2RowCount(read, info);
   if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
+  const historicRehab = historicRehabSectionB2RowCount(read, info);
+  if (historicRehab === undefined || isGap(historicRehab)) return historicRehab;
   const heritage = naturalHeritageSectionB2RowCount(read, info);
   if (heritage === undefined || isGap(heritage)) return heritage;
-  const before = film.length + enterpriseZone + tta + collegeAccess + heritage;
+  const before = film.length + enterpriseZone + tta + collegeAccess + historicRehab + heritage;
   if (before + credits.length > SECTION_B2_LINES.length) return TOO_MANY_B2_CREDITS;
   if (filesScheduleP(info)) {
     const used = credits.map((_, index) =>
@@ -176,11 +179,15 @@ function usedUpToTaxLeft(
   if (typeof ttaUsed !== "number") return ttaUsed;
   const collegeAccessUsed = collegeAccessCreditUsed(read, info);
   if (typeof collegeAccessUsed !== "number") return collegeAccessUsed;
+  const historicRehabUsed = historicRehabCreditUsed(read, info);
+  if (typeof historicRehabUsed !== "number") return historicRehabUsed;
   const heritageUsed = naturalHeritageCreditUsed(read, info);
   if (typeof heritageUsed !== "number") return heritageUsed;
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  let balance = before - filmUsed - enterpriseZoneUsed - ttaUsed - collegeAccessUsed - heritageUsed;
+  let balance =
+    before -
+    sum(filmUsed, enterpriseZoneUsed, ttaUsed, collegeAccessUsed, historicRehabUsed, heritageUsed);
   return credits.map((credit) => {
     const used = Math.min(credit.allowed, balance as number);
     balance = (balance as number) - used;

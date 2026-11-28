@@ -5,7 +5,8 @@
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
  * TTA credit carryovers (FTB 3809), the disabled access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
- * Access Tax Credit (FTB 3592), the natural heritage preservation credit
+ * Access Tax Credit (FTB 3592), the State Historic Rehabilitation Tax Credit
+ * (FTB 3835), the natural heritage preservation credit
  * (FTB 3503), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
@@ -42,6 +43,12 @@ import { ENTERPRISE_ZONE_CREDIT_CODE, ENTERPRISE_ZONE_CREDIT_NAME } from "../380
 import { files3807, lambraCreditOnReturn } from "../3807/creditUsed.js";
 import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { files3809, TTA_CREDIT_CODE, TTA_CREDIT_NAME, ttaCreditUsed } from "../3809/creditUsed.js";
+import {
+  files3835,
+  HISTORIC_REHAB_CREDIT_CODE,
+  HISTORIC_REHAB_CREDIT_NAME,
+  historicRehabCreditOnReturn,
+} from "../3835/creditUsed.js";
 import { OTHER_STATE_CREDIT_CODE, OTHER_STATE_CREDIT_NAME } from "../schedule-s/lines.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
@@ -112,9 +119,10 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * 205), the line after it (FTB 3547's credit, code 204; the DECISIONs in
  * 3548/creditUsed.ts and 3547/creditUsed.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
  * other film credits, FTB 3805Z's enterprise zone credit, FTB 3809's TTA
- * credit, FTB 3592's College Access Tax Credit, code 235, then FTB 3503's
+ * credit, FTB 3592's College Access Tax Credit, code 235, FTB 3835's State
+ * Historic Rehabilitation Tax Credit, code 243, then FTB 3503's
  * natural heritage preservation credit, code 213, the DECISIONs in
- * 3592/creditUsed.ts and 3503/creditUsed.ts, then FTB 3801-CR's passive credits), line 20 (other state tax), line
+ * 3592/creditUsed.ts, 3835/creditUsed.ts and 3503/creditUsed.ts, then FTB 3801-CR's passive credits), line 20 (other state tax), line
  * 21 (PTE elective tax). The LAMBRA credit (198) offsets tax in Section A2 and
  * the enterprise zone credit (176) and the TTA credit (210) in Section B2
  * (ca-540-sched-p-inst-2025::sec::credit-table::b06, ::b08), and "If your credits are
@@ -158,6 +166,8 @@ function otherCredits(
   if (typeof disabledAccess !== "number") return disabledAccess;
   const collegeAccess = collegeAccessCreditOnReturn(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
+  const historicRehab = historicRehabCreditOnReturn(read, info);
+  if (typeof historicRehab !== "number") return historicRehab;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
   const filmIn = (section: string) =>
@@ -183,11 +193,16 @@ function otherCredits(
       amount: enterpriseZone,
     },
     { name: TTA_CREDIT_NAME, code: TTA_CREDIT_CODE, amount: tta },
-    // FTB 3592 (code 235), then FTB 3503 (code 213): Section B2 after the TTA credit (each creditUsed.ts).
+    // FTB 3592 (code 235), FTB 3835 (code 243), then FTB 3503 (code 213): Section B2 after the TTA credit (each creditUsed.ts).
     {
       name: COLLEGE_ACCESS_CREDIT_NAME,
       code: COLLEGE_ACCESS_CREDIT_CODE,
       amount: collegeAccess,
+    },
+    {
+      name: HISTORIC_REHAB_CREDIT_NAME,
+      code: HISTORIC_REHAB_CREDIT_CODE,
+      amount: historicRehab,
     },
     {
       name: NATURAL_HERITAGE_CREDIT_NAME,
@@ -213,7 +228,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3503(info) ||
   files3547(info) ||
   files3548(info) ||
-  files3592(info);
+  files3592(info) ||
+  files3835(info);
 
 /*
  * "To claim only one or two credits, enter the credit name, code, and amount of
