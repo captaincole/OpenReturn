@@ -35,6 +35,13 @@ None of these is in the engine: the fact holds the 2025 answers.
 
 None.
 
+## Second opinions
+
+- **Blind fill** (15 cases, `.scratch/blind`): no difference on lines 1 to 3, not even blank against 0. The blind preparer's doubts with dollars are items 1 (rate above 100%), 2 (which 12 weeks), 4 (the hourly limit; the statute limits the wages, see above) and 7 (rounding: three rows of $563.625 give $1,691 with one rounding, $1,692 with a rounding per row). Each follows the engine's default.
+- **An individual whose only source is a K-1.** The blind fill did not file the form: other filers "must not complete or file this form if their only source for this credit is a partnership or S corporation" (`general-instructions::b01`), and the credit goes on Form 3800 Part III line 4j (`line-2::b01`). The engine does the same. No dollars change.
+- **PolicyEngine-US** 2.154.2 (commit c1fea42a38, 2026-11-27): it does not model the credit. `general_business_credit` is a bare input with no formula, and no variable or parameter under `gov/irs` names section 45S, family and medical leave or the section 414(q) amount. Nothing was compared.
+- **Other projects.** The repository names no other reference implementation that models Form 8994. IRS Direct File (issue #140) does not support business credits.
+
 ## Confidence by field group
 
 | Fields | Confidence |
