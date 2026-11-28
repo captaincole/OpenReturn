@@ -1,0 +1,907 @@
+{
+  "form": {
+    "formId": "form-4547",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Trump Account Election(s)"
+  },
+  "fields": [
+    {
+      "fieldId": "form-4547.0.header.parent_first_name",
+      "label": "First name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 623.999
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_middle_name",
+      "label": "Middle name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 173.8,
+        "y": 623.999
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_last_name",
+      "label": "Last name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 310.6,
+        "y": 623.999
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_ssn",
+      "label": "Social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 447.4,
+        "y": 623.999
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_home_address",
+      "label": "Home address (number and street). If you have a P.O. box, see instructions.",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 599.998
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_apartment_number",
+      "label": "Apartment number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 382.6,
+        "y": 599.998
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_date_of_birth",
+      "label": "Date of birth",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 447.4,
+        "y": 599.998
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_city",
+      "label": "City, town, or post office. If you have a foreign address, also complete spaces below.",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 570.002
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_county",
+      "label": "County",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 570.002
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_state",
+      "label": "State",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 317.8,
+        "y": 570.002
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_zip",
+      "label": "ZIP code",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "zip",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 382.6,
+        "y": 570.002
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_phone",
+      "label": "Phone no.",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "phone",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 447.4,
+        "y": 570.002
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_foreign_country",
+      "label": "Foreign country name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 545.998
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_foreign_province",
+      "label": "Foreign province/state/county",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 545.998
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_foreign_postal_code",
+      "label": "Foreign postal code",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Address_ReadOrder[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 353.8,
+        "y": 545.998
+      }
+    },
+    {
+      "fieldId": "form-4547.0.header.parent_email",
+      "label": "Email address",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "email",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 447.4,
+        "y": 545.998
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.1a_child_first_name_col_a",
+      "label": "Line 1a — First name, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row1a[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 498.002
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.1a_child_first_name_col_b",
+      "label": "Line 1a — First name, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row1a[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 498.002
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.1b_child_middle_name_col_a",
+      "label": "Line 1b — Middle name, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row1b[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 486.003
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.1b_child_middle_name_col_b",
+      "label": "Line 1b — Middle name, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row1b[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 486.003
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.1c_child_last_name_col_a",
+      "label": "Line 1c — Last name, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row1c[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 474.004
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.1c_child_last_name_col_b",
+      "label": "Line 1c — Last name, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row1c[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 474.004
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.2_child_ssn_col_a",
+      "label": "Line 2 — Social security number, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row2[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 462.005
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-4547.0.line.2_child_ssn_col_b",
+      "label": "Line 2 — Social security number, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row2[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 462.005
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-4547.0.line.3_child_date_of_birth_col_a",
+      "label": "Line 3 — Date of birth, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row3[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 450.006
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.3_child_date_of_birth_col_b",
+      "label": "Line 3 — Date of birth, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row3[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 450.006
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.4_child_relationship_col_a",
+      "label": "Line 4 — Relationship, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row4[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 438.007
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.4_child_relationship_col_b",
+      "label": "Line 4 — Relationship, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row4[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 438.007
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5_child_address_same_col_a",
+      "label": "Line 5 — Home address: check here if address is same as Part I, (i) Child 1",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 333.9,
+        "y": 418.006
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5_child_address_same_col_b",
+      "label": "Line 5 — Home address: check here if address is same as Part I, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 492.3,
+        "y": 418.006
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5a_child_street_col_a",
+      "label": "Line 5a — Number and street, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5a[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 384.007
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5a_child_street_col_b",
+      "label": "Line 5a — Number and street, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5a[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 384.007
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5b_child_apartment_col_a",
+      "label": "Line 5b — Apartment number, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5b[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 372.008
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5b_child_apartment_col_b",
+      "label": "Line 5b — Apartment number, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5b[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 372.008
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5c_child_city_col_a",
+      "label": "Line 5c — City, town, or post office, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5c[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 360.009
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5c_child_city_col_b",
+      "label": "Line 5c — City, town, or post office, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5c[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 360.009
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5d_child_county_col_a",
+      "label": "Line 5d — County, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5d[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 348.01
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5d_child_county_col_b",
+      "label": "Line 5d — County, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5d[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 348.01
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5e_child_state_col_a",
+      "label": "Line 5e — State, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5e[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 336.011
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5e_child_state_col_b",
+      "label": "Line 5e — State, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5e[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 336.011
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5f_child_zip_col_a",
+      "label": "Line 5f — ZIP code, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "zip",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5f[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 324.012
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5f_child_zip_col_b",
+      "label": "Line 5f — ZIP code, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "zip",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5f[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 324.012
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5g_child_foreign_country_col_a",
+      "label": "Line 5g — Foreign country name, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5g[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 312.013
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5g_child_foreign_country_col_b",
+      "label": "Line 5g — Foreign country name, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5g[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 312.013
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5h_child_foreign_province_col_a",
+      "label": "Line 5h — Foreign province/state/county, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5h[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 300.014
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5h_child_foreign_province_col_b",
+      "label": "Line 5h — Foreign province/state/county, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5h[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 300.014
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5i_child_foreign_postal_code_col_a",
+      "label": "Line 5i — Foreign postal code, (i) Child 1",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5i[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 260.2,
+        "y": 288.015
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.5i_child_foreign_postal_code_col_b",
+      "label": "Line 5i — Foreign postal code, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row5i[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 288.015
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.6_authorized_to_open_account_col_a",
+      "label": "Line 6 — Check box if you are authorized to open the Trump account for the child, (i) Child 1",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row6[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 333.9,
+        "y": 268.014
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.6_authorized_to_open_account_col_b",
+      "label": "Line 6 — Check box if you are authorized to open the Trump account for the child, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part2[0].Row6[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 492.3,
+        "y": 268.014
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.7_pilot_program_contribution_col_a",
+      "label": "Line 7 — Check box if child qualifies for, and you want the child to receive, a Pilot Program Contribution, (i) Child 1",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part3[0].Row7[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 333.9,
+        "y": 195.999
+      }
+    },
+    {
+      "fieldId": "form-4547.0.line.7_pilot_program_contribution_col_b",
+      "label": "Line 7 — Check box if child qualifies for, and you want the child to receive, a Pilot Program Contribution, (ii) Child 2",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "form1[0].Page1[0].Table_Part3[0].Row7[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 492.3,
+        "y": 195.999
+      }
+    },
+    {
+      "fieldId": "form-4547.0.signing.preparer_self_employed",
+      "label": "Check if self-employed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "form1[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 482.199,
+        "y": 79.001
+      }
+    },
+    {
+      "fieldId": "form-4547.0.signing.preparer_name",
+      "label": "Print/Type preparer's name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 65.999
+      }
+    },
+    {
+      "fieldId": "form-4547.0.signing.preparer_ptin",
+      "label": "PTIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 505,
+        "y": 65.999
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-4547.0.signing.firm_name",
+      "label": "Firm's name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 133.4,
+        "y": 54
+      }
+    },
+    {
+      "fieldId": "form-4547.0.signing.firm_ein",
+      "label": "Firm's EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 493.6,
+        "y": 54
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-4547.0.signing.firm_address",
+      "label": "Firm's address",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 141.4,
+        "y": 42.001
+      }
+    },
+    {
+      "fieldId": "form-4547.0.signing.firm_phone",
+      "label": "Phone no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "phone",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 493.6,
+        "y": 42.001
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/4547/blank.pdf",
+    "ingestedAt": "2026-11-28T16:23:27.912Z",
+    "totalFields": 59,
+    "skipped": 0,
+    "catalogEntries": 59
+  }
+}

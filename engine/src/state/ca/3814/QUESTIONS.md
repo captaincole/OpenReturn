@@ -13,14 +13,14 @@ Schedule S line 2 net of the credit) are the scenarios.
 
 Each is decided by the author, with a `DECISION` comment and a row in `docs/rule-decisions.md`.
 
-### 1. The order inside Schedule P (540) Section A2 (row A153)
+### 1. The order inside Schedule P (540) Section A2 (row A172)
 
 - Text A: "complete column (a) through column (d) for each credit in each section before going to the next section" (`ca-540-sched-p-inst-2025::sec::section-a2-instructions::b01`): no order inside a section.
 - Text B: "Generally, it is to your advantage to apply credits with limited carryovers before credits with no limitation on carryover" (`::section-b2-instructions::b01`).
 - Done: code 238 has a 7-year carryover (`ca-3814-inst-2025::sec::a-purpose::b01`), so it takes the line after the film and LAMBRA credits and before FTB 3548 (205) and FTB 3547 (204), which carry over "until exhausted". `3548/creditUsed.ts` and `3547/creditUsed.ts` count it before their own line. The `DECISION` comment is above `freshFruitScheduleLine` in `creditUsed.ts`.
 - Dollars: only when the tax over TMT cannot cover every Section A2 credit.
 
-### 2. How much the deduction for the same items falls (row A154)
+### 2. How much the deduction for the same items falls (row A173)
 
 - Text A: "Any deduction allowed for these same costs must be reduced by the amount of credit figured for the current taxable year (the amount shown on line 5)" (`ca-3814-inst-2025::sec::line-1::b01`). Line 5 includes line 4, last year's carryover.
 - Text B: R&TC 17053.88.5(c), "reduced by the amount of the credit provided in subdivision (a)" (`ca-rtc-2025::sec::s17053.88.5::c`).
