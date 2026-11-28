@@ -25,6 +25,9 @@ Block ids are in `ca-540-2ez-booklet-2025::sec::`. Each item gives the text, the
 13. **Line 36 with nothing owed and nothing overpaid.** "REFUND OR NO AMOUNT DUE" (the face). Default: 0 when lines 32 and 35 are both blank; blank when tax is due. No dollars change.
 14. **Lines 37 and 38.** "All or the following amount of my refund (line 36)": default, the first account's stated amount, capped at the refund, or all of it with no amount; the second account takes the rest. With no refund no deposit line prints.
 15. **Line 26, "Do not leave blank".** Default: the stated use tax; 0 with the zero box's reason when no amount is stated. The Estimated Use Tax Lookup Table is Cade's to apply; the engine takes the stated amount.
+16. **Lines 35 and 36 when contributions are more than the overpayment.** The face says "Subtract line 34 from line 32", which would go below zero. The instructions settle it: line 35, "If you have an amount on line 32 and the amount on line 34 is more than line 32, subtract line 32 from line 34" (`line-35-amount-you-owe::b01`); line 36, "More than the amount on line 32, enter zero on line 36" (`line-36-refund-or-no-amount-due::b01`). The engine follows both; the blind fill agrees (a $2,000 contribution against a $317 overpayment: line 35 $1,683, line 36 0). With line 34 equal to line 32, neither sentence applies: line 36 is 0 and line 35 is blank. Changes $1,683 in the example if read the other way.
+17. **The renter's credit income limit is inclusive.** "$53,994 or less if single" (`nonrefundable-renter-s-credit-qualification-record::b03`). Line 16 of exactly $53,994 gets $60; $53,995 gets none. The blind fill agrees. Changes $60 at the limit.
+18. **A joint return where one spouse can be claimed.** Line 6 allows it only when "you file the joint return only to claim a refund of withheld income tax or estimated tax paid" (`line-6-can-you-be-claimed-as-a-dependent::b01`). The engine takes the stated answer and adds the Dependent Tax Worksheet's "$153" for one spouse, "$306" for both (`dependent-tax-worksheet::b01`). The blind fill agrees ($44 from the table plus $153 = $197 on $40,000). Changes $153 against a filer who would ignore the worksheet.
 
 ## Confidence
 
@@ -42,6 +45,20 @@ Block ids are in `ca-540-2ez-booklet-2025::sec::`. Each item gives the text, the
 | Contributions, voter, health care information, organ donor, designee | Stated answers (new fact kinds) |
 | Line 27 penalty without full-year coverage | Unsupported: FTB 3853 reads Form 540 line 17 |
 | Amended box, suffixes, additional information, PMB, foreign address, prior names, residence apart from the mailing address, the QSS child who is not a dependent, date signed, paid preparer | Unsupported: no fact on any return, as on Form 540 |
+
+## Blind fill (2026-11-28)
+
+A preparer filled 15 made-up cases by hand from the booklet and the 2EZ Tables only. The engine and the blind fill agree on every line of every case, qualification included (three cases do not qualify: income above $100,000, a dependent with income of $18,956 or less, a dependent with wages below $5,256). The preparer's doubts that change dollars are items 10, 16, 17 and 18 above and row A139.
+
+## Second opinions
+
+Compared with PolicyEngine-US 2.154.2 (commit `c1fea42a`, `gov/states/ca/tax/income`). It does not model Form 540 2EZ or its tables; it computes the Form 540 path. It is a lead, never the rule.
+
+- **Constants agree.** Standard deduction $5,706 and $11,412, personal and senior credit $153, dependent credit $475, renter's credit $60 single and $120 for joint, head of household and qualifying surviving spouse, renter's AGI limits $53,994 and $107,988.
+- **The tables agree with the rate schedule.** For the ten blind cases that use the table without the Dependent Tax Worksheet, PolicyEngine's 2025 brackets less the standard deduction and the exemption credits give line 17 within $1 (the tables use each $100 row's midpoint). So the table and Form 540's method give the same tax on these returns, as item 1 says.
+- **The renter's credit for a dependent: a source difference.** PolicyEngine stops the credit only for a filer actually claimed by someone they lived with for more than half the year, citing RTC 17053.5(d)(2). The booklet's question 5 asks whether someone "can claim you" and whether you lived in that person's home (`nonrefundable-renter-s-credit-qualification-record::b03`). The engine follows the booklet. The California law library is not installed here, so the statute was not read; this is a lead for `docs/law-findings.md`.
+- **Line 18 on a joint return where only one spouse can be claimed.** PolicyEngine removes only the claimable spouse's senior credit. The engine leaves line 18 blank for both (item 10). The booklet says "You cannot claim this exemption credit if someone else can claim you" (`line-18-senior-exemption::b01`) and does not say which spouse; the Dependent Tax Worksheet does treat the spouses one by one for the personal credit. The text does not settle it, so the default stays. Changes $153 in a rare case (a joint return filed only for a refund).
+- **IRS Direct File** prepared no California return, so it has no 2EZ logic to compare.
 
 ## Proposals for a discussion
 
