@@ -69,6 +69,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "line 8a deducts it",
   ],
   [
+    /^prior_year\.foreign_tax_carryover_by_year_(passive|general)$/,
+    "a prior-year answer from last year's Schedule B (Form 1116) line 8, recorded when the " +
+      "taxpayer carries foreign tax by year (last year's return is not read, #79); Schedule B " +
+      "files with it, and without it Form 1116 line 10 asks for the one stated carryover",
+  ],
+  [
     /^capital_gains\.ca_loss_carryover$/,
     "a prior-year answer Cade records when the California carryover differs from the federal " +
       "one; Schedule D (540) files with it, and asks for it when it files and a federal carryover exists",

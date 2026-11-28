@@ -1,0 +1,73 @@
+# Schedule B (Form 1116) — open questions
+
+Each place where the form and its instructions do not settle a rule, or where the engine does less than the instructions ask. The engine applies the default named. "Dollars" says whether the choice can change an amount.
+
+## 1. Who files: the engine files Schedule B only with a per-year answer
+
+- Text: "if you're filing Form 1116 that has a foreign tax carryover in the prior tax year, the current tax year, or both, you must file Schedule B for that separate category of income" (`irs-1116-schb-inst-2025::sec::who-must-file::b01`; the same in `irs-1116-inst-2025::sec::part-iii-figuring-the-credit::b01`).
+- Default: Schedule B files for a category of a filed Form 1116 when the stated carryover by year is recorded (`prior_year.foreign_tax_carryover_by_year_<category>`). The decision `decisions.scope.must_file_1116_schedule_b` = true files it for every category of the filed Form 1116; false files none.
+- Without a per-year answer, Schedule B does not file. Form 1116 line 10 takes the one stated carryover, as before this form had rules. A category that only generates a carryover this year (Form 1116 line 14 above line 23) files no Schedule B either.
+- Why: the existing returns state one carryover (galad: $310) and must not change. A return that generates a carryover is known only after Form 1116's lines are computed, and the number of copies is set before that.
+- Dollars: no. Form 1116 line 10 and the credit are the same; only the attached schedule is missing.
+
+## 2. Line 5 with an excess limitation
+
+- Text: lines 5 to 8 describe expiry with excess foreign taxes (`lines-5-through-8::b01`). The line 5 rule has no condition: "For the 10th preceding tax year (column (i)), combine lines 3 and 4" (`line-5::b01`).
+- Default: line 5 is figured every year. With an excess limitation, the part of column (i) that line 4 does not use expires. Line 8 column (i) is then the -0- the form prints.
+- Dollars: no credit change; line 5 and line 8 change.
+
+## 3. Blank or 0
+
+- Text: none for empty cells.
+- Default: lines 1, 3 and 8 print a number in every column (0 too). Lines 2a to 2g print only the stated amounts and their subtotal and total. Line 4 prints every column when it is completed, else nothing. Line 5 prints columns (i), (vii), (viii) and (xiv), 0 when nothing expires. Lines 6 and 7 print only with excess foreign taxes. Line 7 prints 0 when the stated carryback is 0.
+- Dollars: no.
+
+## 4. A negative year on line 3
+
+- Text: "Combine lines 1 and 2" (`line-3::b01`); no rule for a year taken below 0.
+- Default: a gap (unsupported) on every line. Line 4 would skip such a column, and line 5 could not expire a negative amount.
+- Dollars: no (a gap).
+
+## 5. More than five other adjustments
+
+- Text: "Lines 2c, 2d, 2e, etc." (`line-2b::b01`); the form has five rows (c to g).
+- Default: a sixth stated adjustment is a gap on every line. Form 1116 line 10 then takes the one stated carryover.
+- Dollars: no (a gap).
+
+## 6. The carryback (line 7)
+
+- Text: "Enter the amount of line 6 carried back to the first preceding tax year. If ... the actual amount isn't available, an estimated or tentative amount may be entered" (`line-7::b01`). The first preceding year must be an excess limitation year.
+- Default: the taxpayer states it (`foreign_tax_credit.carryback_to_2024_<category>`). The engine never figures it, because it changes the 2024 return. It is asked whenever the copy files, also when line 6 is blank; 0 is the usual answer. A stated amount above line 6 is a gap.
+- Dollars: yes, on line 8 (what next year carries).
+
+## 7. A per-year answer for a category with no Form 1116
+
+- Text: "Check the box for the same separate category code as that shown on the Form 1116 to which this Schedule B is attached" (form face).
+- Default: no Schedule B for a category with no Form 1116 this year (no foreign income in it). The carryover still ages and its 10th year expires, but nothing prints it.
+- Dollars: no on this return; next year's line 1 must be stated by hand.
+
+## 8. Categories and amended returns
+
+- The engine figures Schedules B for the passive and general categories only, as Form 1116 does. Section 951A income files none (`specific-instructions::b01`).
+- The Line 1 Reconciliation Worksheet is for amending a 2021 credit (`line-1-reconciliation-worksheet::b01`): not used. Carrybacks into 2025 on an amended return (`line-3::b01`) are not figured.
+- Spouses who filed separate returns in a year of the carryover need an allocation (`irs-pub-514-2025::sec::married-couples::b02`). The engine takes the stated amounts as the return's own.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header: year, name, number, boxes c and d | stated rule |
+| Boxes b, e, f, g and lines h, i (blank) | stated rule (categories the engine does not figure) |
+| Line 1 | stated rule (last year's line 8) |
+| Line 2a | published example with numbers (Sam) |
+| Lines 2b to 2g | stated rule (stated amounts) |
+| Line 3, Form 1116 line 10 | stated rule |
+| Line 4 | published example with numbers (Bob; Pub. 514 Example 2) |
+| Line 5 | stated rule; own reading with an excess limitation (2) |
+| Line 6 | stated rule |
+| Line 7 | published example with numbers (Pub. 514 Example 1); stated answer |
+| Line 8 | stated rule (the form's arithmetic) |
+
+## Proposals for a discussion
+
+- **File Schedule B whenever the instructions say so.** Two changes. (a) With one stated carryover above 0 and no per-year answer, file Schedule B and ask for the per-year answer: galad would then wait for an answer. (b) With a carryover generated this year, file Schedule B: this needs a copy count that can read Form 1116's computed lines (line 14 against line 23), a change to how copies are counted.

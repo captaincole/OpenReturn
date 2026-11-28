@@ -1633,12 +1633,17 @@ export const FEDERAL_FORMS: FormSpec[] = [
     relativeDir: "federal/schedule-lep",
     register: registerScheduleLep,
   }),
+  /* One Schedule B for each category of Form 1116 that files it, passive first (federal/1116-schedule-b/resolveInfo.ts). */
   makeFormSpec({
     formId: "form-1116-schedule-b",
     shortId: "1116-schedule-b",
     displayName: "Schedule B (Form 1116)",
     relativeDir: "federal/1116-schedule-b",
     register: registerForm1116ScheduleB,
+    copies: {
+      count: (info) => Math.max(1, info?.form1116ScheduleB?.copies.length ?? 1),
+      select: (info, index) => info && { ...info, form1116ScheduleBCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-1116-schedule-c",
