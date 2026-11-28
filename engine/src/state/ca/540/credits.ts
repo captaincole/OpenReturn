@@ -3,7 +3,8 @@
  * 3506. Lines 43 to 45 hold the other credits the engine figures: the prison
  * inmate labor credit (FTB 3507), the credit for prior year AMT (FTB 3510), the passive credits (FTB 3801-CR),
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
- * TTA credit carryovers (FTB 3809), the other
+ * TTA credit carryovers (FTB 3809), the natural heritage preservation credit
+ * (FTB 3503), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
  * form files. Line 46 stays unsupported in bindings.ts and reads as blank.
@@ -11,6 +12,12 @@
 
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import {
+  files3503,
+  NATURAL_HERITAGE_CREDIT_CODE,
+  NATURAL_HERITAGE_CREDIT_NAME,
+  naturalHeritageCreditUsed,
+} from "../3503/creditUsed.js";
 import { files3507, prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRISON_LABOR_CREDIT_CODE, PRISON_LABOR_CREDIT_NAME } from "../3507/lines.js";
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
@@ -129,6 +136,8 @@ function otherCredits(
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  const heritage = naturalHeritageCreditUsed(read, info);
+  if (typeof heritage !== "number") return heritage;
   const filmIn = (section: string) =>
     film
       .filter((credit) => credit.program.section === section)
@@ -146,6 +155,12 @@ function otherCredits(
       amount: enterpriseZone,
     },
     { name: TTA_CREDIT_NAME, code: TTA_CREDIT_CODE, amount: tta },
+    // FTB 3503 (code 213): Section B2 after the TTA credit (3503/creditUsed.ts).
+    {
+      name: NATURAL_HERITAGE_CREDIT_NAME,
+      code: NATURAL_HERITAGE_CREDIT_CODE,
+      amount: heritage,
+    },
     ...passive.map((credit) => ({ name: credit.name, code: credit.code, amount: credit.used })),
     { name: OTHER_STATE_CREDIT_NAME, code: OTHER_STATE_CREDIT_CODE, amount: otherState },
     { name: PTE_CREDIT_NAME, code: PTE_CREDIT_CODE, amount: pte },
@@ -161,7 +176,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3541(info) ||
   files3805Z(info) ||
   files3807(info) ||
-  files3809(info);
+  files3809(info) ||
+  files3503(info);
 
 /*
  * "To claim only one or two credits, enter the credit name, code, and amount of

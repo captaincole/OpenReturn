@@ -1,0 +1,283 @@
+/*
+ * FTB 3503 on a whole return: who files, what it asks, line 7a with and
+ * without Schedule P (540), the gaps, Form 540 line 43, Schedule CA (540)
+ * line 12 column B, and "no facts, nothing changes". The synthetic kari
+ * scenario is the base.
+ */
+
+import { describe, expect, it } from "vitest";
+import {
+  CA_NATURAL_HERITAGE_KEYS,
+  isCaNaturalHeritageContributionFactKey,
+  isCaNaturalHeritagePassThroughFactKey,
+  makeCaNaturalHeritageContributionFactKey,
+  makeCaNaturalHeritagePassThroughFactKey,
+  makeNoncashGiftFactKey,
+  type CaNaturalHeritageContributionFactValue,
+} from "../../../../../src/facts/index.js";
+import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
+import { evaluateScenario } from "../../../../../src/index.js";
+import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { kariScenario as base } from "../../../../scenarios/synthetic/kari/index.js";
+
+const GIFT_KEY = makeNoncashGiftFactKey("deer-creek-parcel");
+const CONTRIBUTION_KEY = makeCaNaturalHeritageContributionFactKey("deer-creek");
+const PASS_THROUGH_KEY = makeCaNaturalHeritagePassThroughFactKey("bear-river");
+
+const decision = (key: string, value: unknown): AIDecisionRow =>
+  decisionRow({ userId: base.userId, taxYear: base.taxYear, key, decision: value, rationale: "t" });
+
+const withDecisions = (changes: Record<string, unknown>, decisions = base.decisions) => [
+  ...decisions.filter((each) => !(each.decisionKey in changes)),
+  ...Object.entries(changes)
+    .filter(([, value]) => value !== null)
+    .map(([key, value]) => decision(key, value)),
+];
+
+const row = (category: string, key: string, value: unknown): TaxFactRow => ({
+  id: `f-${key}`,
+  userId: base.userId,
+  taxYear: base.taxYear,
+  category,
+  key,
+  value,
+  sourceNote: "test",
+  createdAt: "2026-11-28T00:00:00Z",
+});
+
+const isHeritageKey = (key: string) =>
+  key === CA_NATURAL_HERITAGE_KEYS.carryover ||
+  isCaNaturalHeritageContributionFactKey(key) ||
+  isCaNaturalHeritagePassThroughFactKey(key);
+
+const baseFact = (key: string) => base.facts.find((fact) => fact.key === key) as TaxFactRow;
+const contributionValue = baseFact(CONTRIBUTION_KEY)
+  .value as CaNaturalHeritageContributionFactValue;
+
+/* The base facts with some keys dropped and some rows added or replaced. */
+function facts(opts: { drop?: (key: string) => boolean; add?: TaxFactRow[] }): TaxFactRow[] {
+  const added = new Set((opts.add ?? []).map((fact) => fact.key));
+  const kept = base.facts.filter(
+    (fact) => !(opts.drop?.(fact.key) ?? false) && !added.has(fact.key),
+  );
+  return [...kept, ...(opts.add ?? [])];
+}
+
+const contribution = (
+  changes: Partial<CaNaturalHeritageContributionFactValue>,
+  slug = "deer-creek",
+) =>
+  row("charitable", makeCaNaturalHeritageContributionFactKey(slug), {
+    ...contributionValue,
+    ...changes,
+  });
+
+function evaluate(factRows: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
+  const result = evaluateScenario({
+    filing: { id: "form-3503-test", taxYear: base.taxYear },
+    facts: factRows,
+    decisions,
+    authEmail: null,
+  });
+  const files = (formId: string) => {
+    const form = result.forms.get(formId);
+    return form?.mustFile.ok ? form.mustFile.value : undefined;
+  };
+  const field = (formId: string, id: string) =>
+    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+  const value = (formId: string, id: string) => {
+    const found = field(formId, id);
+    return found?.ok ? found.value : undefined;
+  };
+  const line = (id: string) => value("form-3503", `0.line.${id}`);
+  const form540 = (id: string) => value("form-540", `line.${id}`);
+  const missing = result.forms.get("form-3503")?.missingInputs ?? [];
+  return { files, field, value, line, form540, missing };
+}
+
+const reasonOf = (result: unknown) =>
+  (result as { unsupported?: boolean; reason?: string } | undefined)?.unsupported === true
+    ? ((result as { reason: string }).reason ?? "")
+    : "";
+
+describe("FTB 3503 who files", () => {
+  it("files with the kari contribution and asks nothing", () => {
+    const run = evaluate(base.facts);
+    expect(run.files("form-3503")).toBe(true);
+    expect(run.missing).toEqual([]);
+  });
+
+  it("files with a carryover alone, or a pass-through credit alone", () => {
+    const carryover = evaluate(
+      facts({ drop: (key) => isHeritageKey(key) && key !== CA_NATURAL_HERITAGE_KEYS.carryover }),
+    );
+    expect(carryover.files("form-3503")).toBe(true);
+    expect(carryover.line("1_fair_market_value")).toBeUndefined();
+    expect(carryover.line("6_total_available_credit")).toBe(6250);
+    const passThrough = evaluate(
+      facts({ drop: (key) => isHeritageKey(key) && key !== PASS_THROUGH_KEY }),
+    );
+    expect(passThrough.files("form-3503")).toBe(true);
+    expect(passThrough.missing).toEqual([CA_NATURAL_HERITAGE_KEYS.carryover]);
+  });
+
+  it("does not file with no inputs, with a carryover of 0, or when the decision says no", () => {
+    expect(evaluate(facts({ drop: isHeritageKey })).files("form-3503")).toBe(false);
+    const zero = facts({
+      drop: isHeritageKey,
+      add: [row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 0)],
+    });
+    expect(evaluate(zero).files("form-3503")).toBe(false);
+    const declined = withDecisions({ "decisions.scope.must_file_3503": false });
+    expect(evaluate(base.facts, declined).files("form-3503")).toBe(false);
+  });
+
+  it("does not file without a California return", () => {
+    const run = evaluate(base.facts, withDecisions({ "decisions.scope.must_file_ca_540": false }));
+    expect(run.files("form-3503")).toBe(false);
+  });
+});
+
+describe("FTB 3503 asks", () => {
+  it("asks for the carryover, a contribution's missing entry and the gift it names", () => {
+    const run = evaluate(
+      facts({
+        drop: (key) => key === CA_NATURAL_HERITAGE_KEYS.carryover || key === GIFT_KEY,
+        add: [contribution({ wcbId: "" })],
+      }),
+    );
+    expect(run.missing).toEqual([CONTRIBUTION_KEY, GIFT_KEY, CA_NATURAL_HERITAGE_KEYS.carryover]);
+    expect(run.line("6_total_available_credit")).toBeUndefined();
+  });
+
+  it("asks for the gift again while it does not state the credit it brings back", () => {
+    const gift = baseFact(GIFT_KEY);
+    const { stateTaxCredit: _credit, ...withoutCredit } = gift.value as Record<string, unknown>;
+    const run = evaluate(facts({ add: [{ ...gift, value: withoutCredit }] }));
+    expect(run.missing).toEqual([GIFT_KEY]);
+    expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBeUndefined();
+  });
+
+  it("asks nothing about a gift when the property is not deducted federally", () => {
+    const run = evaluate(
+      facts({ drop: (key) => key === GIFT_KEY, add: [contribution({ federalGiftFactKey: null })] }),
+    );
+    expect(run.missing).toEqual([]);
+  });
+});
+
+describe("FTB 3503 lines", () => {
+  it("kari: every line, the credit limited by the tax, the rest carried", () => {
+    const run = evaluate(base.facts);
+    const tax = run.form540("35_total_tax_after_credits") as number;
+    expect(run.line("1_fair_market_value")).toBe(150000);
+    expect(run.line("2_current_year_credit")).toBe(82500);
+    expect(run.line("3_pass_through_credit_k1")).toBe(4401);
+    expect(run.line("4_total_current_year_credit")).toBe(86901);
+    expect(run.line("5_credit_carryover_prior_year")).toBe(6250);
+    expect(run.line("6_total_available_credit")).toBe(93151);
+    expect(run.line("7a_credit_claimed")).toBe(tax);
+    expect(run.line("7b_total_credit_assigned")).toBe(0);
+    expect(run.line("7c_credit_elected_refundable")).toBe(0);
+    expect(run.line("8_credit_carryover_future_years")).toBe(93151 - tax);
+    expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("213");
+    expect(run.value("schedule-p", "3.part3.16_credit_used_col_b")).toBe(tax);
+    expect(run.form540("43_credit_code")).toBe("213");
+    expect(run.form540("43_credit_amount")).toBe(tax);
+    expect(run.form540("48_tax_after_credits")).toBe(0);
+  });
+
+  it("a credit smaller than the tax is used whole and carries nothing", () => {
+    const run = evaluate(
+      facts({ drop: (key) => isHeritageKey(key) && key !== CA_NATURAL_HERITAGE_KEYS.carryover }),
+    );
+    const tax = run.form540("35_total_tax_after_credits") as number;
+    expect(run.line("7a_credit_claimed")).toBe(6250);
+    expect(run.line("8_credit_carryover_future_years")).toBe(0);
+    expect(run.form540("48_tax_after_credits")).toBe(tax - 6250);
+  });
+
+  it("without Schedule P (540) line 7a takes the tax left", () => {
+    const decisions = withDecisions({
+      "decisions.itemize_vs_standard": "standard",
+      "decisions.scope.must_file_schedule_a": null,
+    });
+    const run = evaluate(
+      facts({ drop: (key) => key === GIFT_KEY, add: [contribution({ federalGiftFactKey: null })] }),
+      decisions,
+    );
+    expect(run.files("schedule-p")).toBe(false);
+    const tax = run.form540("35_total_tax_after_credits") as number;
+    expect(run.line("7a_credit_claimed")).toBe(tax);
+    expect(run.form540("43_credit_amount")).toBe(tax);
+  });
+});
+
+describe("FTB 3503 gaps", () => {
+  it("a contribution through a disregarded entity makes line 7a a gap", () => {
+    const run = evaluate(facts({ add: [contribution({ throughDisregardedEntity: true })] }));
+    expect(reasonOf(run.field("form-3503", "0.line.7a_credit_claimed"))).toMatch(
+      /disregarded entity/,
+    );
+    expect(reasonOf(run.field("form-540", "line.43_credit_amount"))).toMatch(/disregarded entity/);
+  });
+
+  it("a second contribution needs a second form", () => {
+    const run = evaluate(
+      facts({ add: [contribution({ wcbId: "WCB-2", fairMarketValue: 1000 }, "second")] }),
+    );
+    expect(reasonOf(run.field("form-3503", "0.line.1_fair_market_value"))).toMatch(/separate form/);
+    expect(reasonOf(run.field("form-3503", "0.line.6_total_available_credit"))).toMatch(
+      /separate form/,
+    );
+  });
+
+  it("a contribution accepted in another year is a gap", () => {
+    const run = evaluate(facts({ add: [contribution({ acceptedDate: "12/02/2024" })] }));
+    expect(reasonOf(run.field("form-3503", "0.line.2_current_year_credit"))).toMatch(
+      /not accepted in 2025/,
+    );
+  });
+
+  it("tax above $5,000,000 makes lines 7a and 7c gaps: the business credit limit can bind", () => {
+    const w2 = base.facts.find((fact) => fact.category === "wages") as TaxFactRow;
+    const value = w2.value as Record<string, unknown>;
+    const rich = { ...w2, value: { ...value, box1: 60_000_000, box16: 60_000_000 } };
+    const run = evaluate(facts({ add: [rich] }));
+    expect(run.form540("35_total_tax_after_credits") as number).toBeGreaterThan(5_000_000);
+    expect(reasonOf(run.field("form-3503", "0.line.7a_credit_claimed"))).toMatch(/\$5,000,000/);
+    expect(reasonOf(run.field("form-3503", "0.line.7c_credit_elected_refundable"))).toMatch(
+      /\$5,000,000/,
+    );
+  });
+
+  it("gifts over 50% of federal AGI make Schedule CA line 12 column B a gap", () => {
+    const run = evaluate(facts({ add: [row("charitable", "charitable.cash", 100000)] }));
+    expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toMatch(
+      /50% of federal AGI/,
+    );
+  });
+});
+
+describe("Schedule CA (540) and the federal deduction", () => {
+  it("line 12 column B takes out the land's federal deduction, which the credit reduced", () => {
+    const run = evaluate(base.facts);
+    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(67500);
+    expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(67500);
+    expect(run.value("schedule-ca", "5.page2.charity_14_subtractions")).toBe(67500);
+  });
+
+  it("no FTB 3503 facts, nothing changes: main's reasons and the full deduction", () => {
+    const gift = baseFact(GIFT_KEY);
+    const { stateTaxCredit: _credit, ...withoutCredit } = gift.value as Record<string, unknown>;
+    const run = evaluate(facts({ drop: isHeritageKey, add: [{ ...gift, value: withoutCredit }] }));
+    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(150000);
+    expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toBe(
+      "Line 12 col B (the CA 50%-of-AGI contribution limit, conservation easements at 30%) needs the contribution limitation worksheet with CA percentages; not modeled.",
+    );
+    expect(reasonOf(run.field("schedule-ca", "5.page2.charity_14_subtractions"))).toBe(
+      "Line 14 col B totals lines 11–13 col B; every upstream row is unsupported.",
+    );
+    expect(reasonOf(run.field("form-540", "line.43_credit_amount"))).toMatch(/No ingestion path/);
+  });
+});
