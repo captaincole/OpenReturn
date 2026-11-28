@@ -22,8 +22,10 @@
  * adds sources to Form 3800 lines 4e and 1f; Form 7213, the nuclear power
  * production credit of each facility the taxpayer owns; Form 7218, the clean
  * fuel production credit of each fuel facility, which adds a source to Form
- * 3800 Part III line 1q; and Form 7207, the advanced manufacturing production
- * credit of each facility, which adds a source to Form 3800 Part III line 1b.
+ * 3800 Part III line 1q; Form 7207, the advanced manufacturing production
+ * credit of each facility, which adds a source to Form 3800 Part III line 1b;
+ * and Form 8908, the energy efficient home credit of each home the taxpayer
+ * built, which adds a source to Form 3800 Part III line 1p.
  * They are joined here, in this order, and filingInfo.ts takes them as one, so
  * that file stays under its line limit. A new credit form adds its type and
  * resolver here, not to filingInfo.ts.
@@ -75,6 +77,8 @@ import type { Form8881FilingInfo } from "./8881/filingInfo.js";
 import { resolve8881Info } from "./8881/resolveInfo.js";
 import type { Form8882FilingInfo } from "./8882/filingInfo.js";
 import { resolve8882Info } from "./8882/resolveInfo.js";
+import type { Form8908FilingInfo } from "./8908/filingInfo.js";
+import { resolve8908Info } from "./8908/resolveInfo.js";
 import type { Form8912FilingInfo } from "./8912/filingInfo.js";
 import { resolve8912Info } from "./8912/resolveInfo.js";
 
@@ -100,7 +104,8 @@ export type CreditFormsFilingInfo = Form3800FilingInfo &
   Form8835FilingInfo &
   Form7213FilingInfo &
   Form7218FilingInfo &
-  Form7207FilingInfo;
+  Form7207FilingInfo &
+  Form8908FilingInfo;
 
 export const CREDIT_FORMS_RESOLVERS: ReadonlyArray<(inputs: ResolverInputs) => BaseFilingInfo> = [
   resolve3800Info,
@@ -126,4 +131,5 @@ export const CREDIT_FORMS_RESOLVERS: ReadonlyArray<(inputs: ResolverInputs) => B
   resolve7213Info,
   resolve7218Info,
   resolve7207Info,
+  resolve8908Info,
 ];
