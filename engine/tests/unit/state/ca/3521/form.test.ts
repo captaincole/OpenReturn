@@ -288,7 +288,7 @@ describe("the tables", () => {
     expect(run.reason("form-3521", "0.header.building_identification_number")).toContain("list");
   });
 
-  it("rounds each K-1 before line 3 adds them (decision A153)", () => {
+  it("rounds each K-1 before line 3 adds them (decision A166)", () => {
     const k1 = (slug: string) =>
       passThrough(tiana, slug, {
         entityType: "partnership",

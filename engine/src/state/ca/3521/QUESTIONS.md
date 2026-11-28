@@ -8,7 +8,7 @@ Before this form, a 2025 code 172 credit was stated as an FTB 3801-CR fact (`ca_
 
 ## Two texts conflict
 
-1. **Each K-1 rounds before line 3 adds it** (row A153, `resolveInfo.ts`). The Form 1040 rule keeps the cents and rounds only the total (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`). Line 5 and FTB 3801-CR list each passive credit as a whole dollar amount (`ca-3801cr-inst-2025::sec::specific-line-instructions::b01`). The engine rounds each K-1. At most $1 for each K-1. The blind fill read it the other way inside one row: two partnership K-1s of $600.40 share the partner row, so it kept the cents and wrote $1,201 where the engine writes $1,200. FTB 3521's own text ("add the amounts and enter the total on line 3", `part-i-available-credit::b01`) does not say when to round, so the decision stands, as rows A96 and A142 decide for federal K-1 credits.
+1. **Each K-1 rounds before line 3 adds it** (row A166, `resolveInfo.ts`). The Form 1040 rule keeps the cents and rounds only the total (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`). Line 5 and FTB 3801-CR list each passive credit as a whole dollar amount (`ca-3801cr-inst-2025::sec::specific-line-instructions::b01`). The engine rounds each K-1. At most $1 for each K-1. The blind fill read it the other way inside one row: two partnership K-1s of $600.40 share the partner row, so it kept the cents and wrote $1,201 where the engine writes $1,200. FTB 3521's own text ("add the amounts and enter the total on line 3", `part-i-available-credit::b01`) does not say when to round, so the decision stands, as rows A96 and A142 decide for federal K-1 credits.
 
 ## Should we do this now
 

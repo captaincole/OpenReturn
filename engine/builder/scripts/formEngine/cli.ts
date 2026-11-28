@@ -4,6 +4,7 @@ import { runCli } from "../lib/cli";
 import { extractWidgetsCommand } from "./extractWidgets";
 import { formStatusCommand } from "./formStatus";
 import { generateTypesCommand } from "./generateTypes";
+import { ingestCa2EZTaxTableCommand } from "./ingestCa2EZTaxTable";
 import { ingestCaEitcTableCommand } from "./ingestCaEitcTable";
 import { ingestCaTaxTableCommand } from "./ingestCaTaxTable";
 import { ingestExchangeRatesCommand } from "./ingestExchangeRates";
@@ -26,6 +27,7 @@ void runCli({
     ingestFederalTaxTableCommand,
     ingestCaTaxTableCommand,
     ingestCaEitcTableCommand,
+    ingestCa2EZTaxTableCommand,
     ingestExchangeRatesCommand,
   ],
 });

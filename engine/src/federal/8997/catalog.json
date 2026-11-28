@@ -1,0 +1,2223 @@
+{
+  "form": {
+    "formId": "form-8997",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Initial and Annual Statement of Qualified Opportunity Fund (QOF) Investments"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8997.0.header.name",
+      "label": "Name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.header.tin",
+      "label": "Taxpayer identification number (TIN)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 389.8,
+        "y": 671.966
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8997.0.part1.row1_qof_ein",
+      "label": "Row 1 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 575.968
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row1_date_acquired",
+      "label": "Row 1 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 575.968
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row1_description",
+      "label": "Row 1 — (c) Description of QOF investment (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row1_special_gain_code",
+      "label": "Row 1 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 575.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part1.row1_short_term_deferred_gain",
+      "label": "Row 1 — (e) Deferred gain held in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row1_long_term_deferred_gain",
+      "label": "Row 1 — (f) Deferred gain held in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row2_qof_ein",
+      "label": "Row 2 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 551.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row2_date_acquired",
+      "label": "Row 2 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 551.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row2_description",
+      "label": "Row 2 — (c) Description of QOF investment (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row2_special_gain_code",
+      "label": "Row 2 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 551.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part1.row2_short_term_deferred_gain",
+      "label": "Row 2 — (e) Deferred gain held in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row2_long_term_deferred_gain",
+      "label": "Row 2 — (f) Deferred gain held in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row3_qof_ein",
+      "label": "Row 3 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 527.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row3_date_acquired",
+      "label": "Row 3 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 527.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row3_description",
+      "label": "Row 3 — (c) Description of QOF investment (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row3_special_gain_code",
+      "label": "Row 3 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 527.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part1.row3_short_term_deferred_gain",
+      "label": "Row 3 — (e) Deferred gain held in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row3_long_term_deferred_gain",
+      "label": "Row 3 — (f) Deferred gain held in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row4_qof_ein",
+      "label": "Row 4 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 503.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row4_date_acquired",
+      "label": "Row 4 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 503.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row4_description",
+      "label": "Row 4 — (c) Description of QOF investment (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row4_special_gain_code",
+      "label": "Row 4 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 503.965
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part1.row4_short_term_deferred_gain",
+      "label": "Row 4 — (e) Deferred gain held in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row4_long_term_deferred_gain",
+      "label": "Row 4 — (f) Deferred gain held in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row5_qof_ein",
+      "label": "Row 5 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 479.964
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row5_date_acquired",
+      "label": "Row 5 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 479.964
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part1.row5_description",
+      "label": "Row 5 — (c) Description of QOF investment (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 479.964
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row5_special_gain_code",
+      "label": "Row 5 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 479.964
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part1.row5_short_term_deferred_gain",
+      "label": "Row 5 — (e) Deferred gain held in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 479.964
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.row5_long_term_deferred_gain",
+      "label": "Row 5 — (f) Deferred gain held in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 479.964
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.1_continuation_totals_col_e",
+      "label": "Line 1 — Enter the totals, if any, from continuation sheet (column (e), short-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 455.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.1_continuation_totals_col_f",
+      "label": "Line 1 — Enter the totals, if any, from continuation sheet (column (f), long-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 455.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.2_total_deferred_gain_col_e",
+      "label": "Line 2 — Enter the totals from columns (e) and (f) (column (e), short-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part1.2_total_deferred_gain_col_f",
+      "label": "Line 2 — Enter the totals from columns (e) and (f) (column (f), long-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row1_qof_ein",
+      "label": "Row 1 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row1[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 347.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row1_date_acquired",
+      "label": "Row 1 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row1[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 347.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row1_description",
+      "label": "Row 1 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row1[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 347.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row1_special_gain_code",
+      "label": "Row 1 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row1[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 347.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part2.row1_short_term_deferred_gain",
+      "label": "Row 1 — (e) Deferred gain invested in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row1[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 347.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row1_long_term_deferred_gain",
+      "label": "Row 1 — (f) Deferred gain invested in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row1[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 347.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row2_qof_ein",
+      "label": "Row 2 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row2[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 323.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row2_date_acquired",
+      "label": "Row 2 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row2[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 323.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row2_description",
+      "label": "Row 2 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row2[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 323.965
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row2_special_gain_code",
+      "label": "Row 2 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row2[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 323.965
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part2.row2_short_term_deferred_gain",
+      "label": "Row 2 — (e) Deferred gain invested in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row2[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 323.965
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row2_long_term_deferred_gain",
+      "label": "Row 2 — (f) Deferred gain invested in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row2[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 323.965
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row3_qof_ein",
+      "label": "Row 3 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row3[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 299.964
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row3_date_acquired",
+      "label": "Row 3 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row3[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 299.964
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row3_description",
+      "label": "Row 3 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row3[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 299.964
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row3_special_gain_code",
+      "label": "Row 3 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row3[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 299.964
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part2.row3_short_term_deferred_gain",
+      "label": "Row 3 — (e) Deferred gain invested in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row3[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 299.964
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row3_long_term_deferred_gain",
+      "label": "Row 3 — (f) Deferred gain invested in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row3[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 299.964
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row4_qof_ein",
+      "label": "Row 4 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row4[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 275.963
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row4_date_acquired",
+      "label": "Row 4 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row4[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 275.963
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row4_description",
+      "label": "Row 4 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row4[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 275.963
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row4_special_gain_code",
+      "label": "Row 4 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row4[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 275.963
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part2.row4_short_term_deferred_gain",
+      "label": "Row 4 — (e) Deferred gain invested in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row4[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 275.963
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row4_long_term_deferred_gain",
+      "label": "Row 4 — (f) Deferred gain invested in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row4[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 275.963
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row5_qof_ein",
+      "label": "Row 5 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row5[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 251.962
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row5_date_acquired",
+      "label": "Row 5 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row5[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 251.962
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.0.part2.row5_description",
+      "label": "Row 5 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row5[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 251.962
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row5_special_gain_code",
+      "label": "Row 5 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row5[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 251.962
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.0.part2.row5_short_term_deferred_gain",
+      "label": "Row 5 — (e) Deferred gain invested in QOF: Amount of short-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row5[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 251.962
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.row5_long_term_deferred_gain",
+      "label": "Row 5 — (f) Deferred gain invested in QOF: Amount of long-term deferred gain remaining in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].Row5[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 251.962
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.1_continuation_totals_col_e",
+      "label": "Line 1 — Enter the totals, if any, from continuation sheet (column (e), short-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 227.967
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.1_continuation_totals_col_f",
+      "label": "Line 1 — Enter the totals, if any, from continuation sheet (column (f), long-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 227.967
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.2_total_deferred_gain_col_e",
+      "label": "Line 2 — Enter the totals from columns (e) and (f) (column (e), short-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 203.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.2_total_deferred_gain_col_f",
+      "label": "Line 2 — Enter the totals from columns (e) and (f) (column (f), long-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 203.966
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.foreign_eligible_taxpayer_yes",
+      "label": "Are you a foreign eligible taxpayer? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 47.611,
+        "y": 169.969
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.foreign_eligible_taxpayer_no",
+      "label": "Are you a foreign eligible taxpayer? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 47.611,
+        "y": 146.968
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.waive_treaty_benefits_yes",
+      "label": "Do you hereby irrevocably waive any benefits available under an applicable U.S. income tax convention that would exempt gains that you are deferring by investing in a QOF from being subject to federal income tax at the time of inclusion? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 47.611,
+        "y": 85.97
+      }
+    },
+    {
+      "fieldId": "form-8997.0.part2.waive_treaty_benefits_no",
+      "label": "Do you hereby irrevocably waive any benefits available under an applicable U.S. income tax convention that would exempt gains that you are deferring by investing in a QOF from being subject to federal income tax at the time of inclusion? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 47.611,
+        "y": 73.968
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row1_qof_ein",
+      "label": "Row 1 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_01[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 635.969
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row1_date_of_event",
+      "label": "Row 1 — (b) Date of event (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_02[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 635.969
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row1_description",
+      "label": "Row 1 — (c) Description of event (for example, sale of 100 shares, gift of 25% interest, or distribution of $1,000, etc.)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_03[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row1_special_gain_code",
+      "label": "Row 1 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_04[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 635.969
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part3.row1_short_term_gain_included",
+      "label": "Row 1 — (e) Deferred gain included due to disposition of QOF interest: Amount of previously deferred short-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_05[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row1_long_term_gain_included",
+      "label": "Row 1 — (f) Deferred gain included due to disposition of QOF interest: Amount of previously deferred long-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_06[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row2_qof_ein",
+      "label": "Row 2 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_07[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 611.968
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row2_date_of_event",
+      "label": "Row 2 — (b) Date of event (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_08[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 611.968
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row2_description",
+      "label": "Row 2 — (c) Description of event (for example, sale of 100 shares, gift of 25% interest, or distribution of $1,000, etc.)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_09[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row2_special_gain_code",
+      "label": "Row 2 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 611.968
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part3.row2_short_term_gain_included",
+      "label": "Row 2 — (e) Deferred gain included due to disposition of QOF interest: Amount of previously deferred short-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row2_long_term_gain_included",
+      "label": "Row 2 — (f) Deferred gain included due to disposition of QOF interest: Amount of previously deferred long-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row3_qof_ein",
+      "label": "Row 3 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 587.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row3_date_of_event",
+      "label": "Row 3 — (b) Date of event (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 587.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row3_description",
+      "label": "Row 3 — (c) Description of event (for example, sale of 100 shares, gift of 25% interest, or distribution of $1,000, etc.)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row3_special_gain_code",
+      "label": "Row 3 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 587.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part3.row3_short_term_gain_included",
+      "label": "Row 3 — (e) Deferred gain included due to disposition of QOF interest: Amount of previously deferred short-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row3_long_term_gain_included",
+      "label": "Row 3 — (f) Deferred gain included due to disposition of QOF interest: Amount of previously deferred long-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row4_qof_ein",
+      "label": "Row 4 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 563.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row4_date_of_event",
+      "label": "Row 4 — (b) Date of event (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 563.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row4_description",
+      "label": "Row 4 — (c) Description of event (for example, sale of 100 shares, gift of 25% interest, or distribution of $1,000, etc.)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row4_special_gain_code",
+      "label": "Row 4 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 563.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part3.row4_short_term_gain_included",
+      "label": "Row 4 — (e) Deferred gain included due to disposition of QOF interest: Amount of previously deferred short-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row4_long_term_gain_included",
+      "label": "Row 4 — (f) Deferred gain included due to disposition of QOF interest: Amount of previously deferred long-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row5_qof_ein",
+      "label": "Row 5 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row5[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 539.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row5_date_of_event",
+      "label": "Row 5 — (b) Date of event (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row5[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 539.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part3.row5_description",
+      "label": "Row 5 — (c) Description of event (for example, sale of 100 shares, gift of 25% interest, or distribution of $1,000, etc.)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row5[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 539.965
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row5_special_gain_code",
+      "label": "Row 5 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row5[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 539.965
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part3.row5_short_term_gain_included",
+      "label": "Row 5 — (e) Deferred gain included due to disposition of QOF interest: Amount of previously deferred short-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row5[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 539.965
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.row5_long_term_gain_included",
+      "label": "Row 5 — (f) Deferred gain included due to disposition of QOF interest: Amount of previously deferred long-term gain now included in taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row5[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 539.965
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.1_continuation_totals_col_e",
+      "label": "Line 1 — Enter the totals, if any, from continuation sheet (column (e), short-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.1_continuation_totals_col_f",
+      "label": "Line 1 — Enter the totals, if any, from continuation sheet (column (f), long-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.2_total_gain_included_col_e",
+      "label": "Line 2 — Enter the totals from columns (e) and (f) (column (e), short-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 491.966
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.2_total_gain_included_col_f",
+      "label": "Line 2 — Enter the totals from columns (e) and (f) (column (f), long-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 491.966
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part3.no_1099b_for_disposition",
+      "label": "Check this box if you disposed of any investment(s) and didn’t receive a Form 1099-B reporting the disposition from the QOF or other third party",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 38.4,
+        "y": 475.469
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row1_qof_ein",
+      "label": "Row 1 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row1[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 371.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row1_date_acquired",
+      "label": "Row 1 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row1[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 371.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row1_description",
+      "label": "Row 1 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row1[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 151.95,
+        "y": 371.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row1_special_gain_code",
+      "label": "Row 1 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row1[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 371.967
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part4.row1_short_term_deferred_gain",
+      "label": "Row 1 — (e) Deferred gain invested in QOF investment: Amount of short-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row1[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 371.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row1_long_term_deferred_gain",
+      "label": "Row 1 — (f) Deferred gain invested in QOF investment: Amount of long-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row1[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 371.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row2_qof_ein",
+      "label": "Row 2 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row2[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 347.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row2_date_acquired",
+      "label": "Row 2 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row2[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 347.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row2_description",
+      "label": "Row 2 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row2[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 151.95,
+        "y": 347.966
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row2_special_gain_code",
+      "label": "Row 2 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row2[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 347.966
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part4.row2_short_term_deferred_gain",
+      "label": "Row 2 — (e) Deferred gain invested in QOF investment: Amount of short-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row2[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 347.966
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row2_long_term_deferred_gain",
+      "label": "Row 2 — (f) Deferred gain invested in QOF investment: Amount of long-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row2[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 347.966
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row3_qof_ein",
+      "label": "Row 3 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row3[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 323.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row3_date_acquired",
+      "label": "Row 3 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row3[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 323.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row3_description",
+      "label": "Row 3 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row3[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 151.95,
+        "y": 323.965
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row3_special_gain_code",
+      "label": "Row 3 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row3[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 323.965
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part4.row3_short_term_deferred_gain",
+      "label": "Row 3 — (e) Deferred gain invested in QOF investment: Amount of short-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row3[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 323.965
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row3_long_term_deferred_gain",
+      "label": "Row 3 — (f) Deferred gain invested in QOF investment: Amount of long-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row3[0].f2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 323.965
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row4_qof_ein",
+      "label": "Row 4 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row4[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 299.964
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row4_date_acquired",
+      "label": "Row 4 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row4[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 299.964
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row4_description",
+      "label": "Row 4 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row4[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 151.95,
+        "y": 299.964
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row4_special_gain_code",
+      "label": "Row 4 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row4[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 299.964
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part4.row4_short_term_deferred_gain",
+      "label": "Row 4 — (e) Deferred gain invested in QOF investment: Amount of short-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row4[0].f2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 299.964
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row4_long_term_deferred_gain",
+      "label": "Row 4 — (f) Deferred gain invested in QOF investment: Amount of long-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row4[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 299.964
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row5_qof_ein",
+      "label": "Row 5 — (a) QOF EIN",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row5[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 275.963
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row5_date_acquired",
+      "label": "Row 5 — (b) Date QOF investment acquired (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row5[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 93.6,
+        "y": 275.963
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8997.1.part4.row5_description",
+      "label": "Row 5 — (c) Description of interest acquired (for example, 100 shares or 25% interest)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row5[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 151.95,
+        "y": 275.963
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row5_special_gain_code",
+      "label": "Row 5 — (d) Special gain code",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row5[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 275.963
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8997.1.part4.row5_short_term_deferred_gain",
+      "label": "Row 5 — (e) Deferred gain invested in QOF investment: Amount of short-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row5[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 275.963
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.row5_long_term_deferred_gain",
+      "label": "Row 5 — (f) Deferred gain invested in QOF investment: Amount of long-term deferred gain invested in QOF",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Row5[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 275.963
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.1_continuation_totals_col_e",
+      "label": "Line 1 — Enter the totals, if any, from continuation sheet (column (e), short-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.1_continuation_totals_col_f",
+      "label": "Line 1 — Enter the totals, if any, from continuation sheet (column (f), long-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.2_total_deferred_gain_col_e",
+      "label": "Line 2 — Enter the totals from columns (e) and (f) (column (e), short-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 227.967
+      }
+    },
+    {
+      "fieldId": "form-8997.1.part4.2_total_deferred_gain_col_f",
+      "label": "Line 2 — Enter the totals from columns (e) and (f) (column (f), long-term)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 227.967
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8997/blank.pdf",
+    "ingestedAt": "2026-11-28T16:36:34.784Z",
+    "totalFields": 143,
+    "skipped": 0,
+    "catalogEntries": 143
+  }
+}

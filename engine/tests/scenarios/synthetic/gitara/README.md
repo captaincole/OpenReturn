@@ -53,7 +53,7 @@ scenario tests the credits. The W-2 has no PDF.
 | line 20 (b) | 16,200 | 540,000 × .03 |
 | lines 16 (c), 20 (c) | 1,050,000; 49,949 | totals |
 | line 2 | 48,749 | smaller of 36,000 and 33,749, plus smaller of 15,000 and 16,200 |
-| line 3 | 8,851 | 2,400 + 1,151 + 5,300, each K-1 rounded (A153) |
+| line 3 | 8,851 | 2,400 + 1,151 + 5,300, each K-1 rounded (A166) |
 | line 4 | 57,600 | 48,749 + 8,851 |
 | line 5 | 56,449 | buildings 48,749 + Sierra Vista 2,400 + Kings Canyon 5,300 |
 | line 6 | 1,151 | the trust |
