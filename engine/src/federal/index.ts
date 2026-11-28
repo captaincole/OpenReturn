@@ -1678,6 +1678,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8886",
     relativeDir: "federal/8886",
     register: registerForm8886,
+    // One Form 8886 for each reportable transaction (federal/8886/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8886Transactions?.length ?? 1),
+      select: (info, index) => info && { ...info, form8886CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8990",

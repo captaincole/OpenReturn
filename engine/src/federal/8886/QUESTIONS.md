@@ -1,0 +1,40 @@
+# Form 8886 — open questions
+
+Form 8886 discloses a reportable transaction. It computes no tax. Every content line is a stated answer of one `reportable_transaction.<slug>` fact (`facts/kinds/reportableTransaction.ts`). The header comes from the return. One form files for each fact, numbered in item A.
+
+Sources: `irs-8886-inst-2025` (Rev. October 2022) and the form face `irs-8886-face-2025` (Rev. December 2019). The instructions have no worked example with tax amounts.
+
+## Doubts
+
+1. **Line 8: who is listed. DECISION A157 in `docs/rule-decisions.md`.** The face lists parties "that are tax-exempt, foreign, or related" (`irs-8886-face-2025::sec::face-page-2::b02`). The instructions say "List all individuals involved in the transaction" (`irs-8886-inst-2025::sec::line-8::b01`). The engine prints every party the taxpayer names. A party with no box checked prints with all three boxes blank. No dollars change.
+2. **The header name on a joint return.** The face says "individuals enter last name, first name, middle initial" (`face-page-1::b01`). It does not say how two names are joined. Default: "Merrowind, Vasha K & Oren L" when the spouses share a last name, else "Merrowind, Vasha K & Talvane, Oren". No dollars change.
+3. **Item B form number.** The instruction says "Enter the form number ... (for example, Form 1040)" (`item-b::b01`). Default: the text "Form 1040", as the example prints it. No dollars change.
+4. **Item B amended return and fiscal year.** The engine prepares an original, calendar-year Form 1040. So "No" is checked on every copy, and the year is 2025. A fiscal-year date (`item-b::b01`, MM/DD/YYYY) never prints. No dollars change.
+5. **Line 4 has no default.** "Enter the number of 'same as or substantially similar' transactions reported on this form" (`face-page-1::b02`). The count is a required stated answer, at least 1. The engine does not assume 1 for a single transaction. No dollars change.
+6. **Line 5c EIN without the hyphen.** The instruction says "Use hyphens when entering the EIN" (`line-5::b01`). The PDF box holds 9 characters. Default: the nine digits. An EIN that does not have nine digits is left out, so the box is blank. No dollars change.
+7. **No additional sheets.** Lines 5 and 6 and 8 say "Attach additional sheets" (`line-5::b01`, `face-page-1::b02`, `line-8::b01`), and so do the descriptions (`specific-instructions::b02`). The engine writes no attached statement. So a third entity, fee recipient or party makes that whole line unsupported. A description that needs more rows than the paper has (7 for line 7e and 8a, 6 for 8b) makes every row of it unsupported. The rest of the form still prints. No dollars change.
+8. **Line 7b is stated, not read from a line.** Line 7b is "the total anticipated dollar amount of all items checked in line 7a, over the entire anticipated life of the transaction" (`line-7b::b01`). No line of this year's return holds a lifetime total, so the engine reads no Form 1040 or schedule line for it. The same holds for line 7d (`line-7d::b01`). Both are stated and round to the nearest dollar. No dollars change on the return.
+9. **The engine does not judge reportability.** The loss category for an individual starts at a section 165 loss of "$2 million in any single tax year or $4 million in any combination of tax years", or $50,000 in one year for a section 988 loss (`loss-transactions::b01`). The confidential category needs a minimum fee of $50,000 for an individual (`confidential-transactions::b01`). The engine applies none of these tests. A fact is a transaction the taxpayer states, and box 2d is the taxpayer's answer. Cade can use the thresholds to ask the question. No dollars change.
+10. **Item C boxes are stated.** "Initial year filer" means "the first year that you are filing a Form 8886 to disclose this transaction" (`item-c::b01`). That can differ from line 1b: a transaction can become listed later (`designation-as-a-listed::b01`), or a loss can reach the threshold later (`subsequent-loss-transactions::b01`). So the engine does not derive the box from line 1b. No dollars change.
+11. **A box that is not answered is not checked.** The Foreign box of an entity and the three boxes of a party are optional: absent means unchecked. The other answers are required (`specific-instructions::b01`), except the answers marked "if known": line 1c, an EIN, an advisor's number, a party's number and address. No dollars change.
+12. **One return, one set of facts.** "Name(s) shown on return" names the return, not a person. A joint return discloses both spouses' transactions, so the fact has no owner. On a separate return, each spouse's facts belong to that spouse's own return. No dollars change.
+13. **What the engine does not file.** An initial-year filer also sends an exact copy to OTSA (`when-and-how-to-file::b01`). A previously undisclosed listed transaction goes with a cover letter and a "Section 6501(c)(10) Disclosure" header (`previously-undisclosed-listed::b02`). Both are separate filings outside the return. The engine prepares neither. No dollars change.
+14. **Lines 1a and 1c with more than one transaction.** "If additional space is needed, write 'See Additional List' and attach a list" (`line-1a::b01`, `line-1c::b01`). The engine prints the stated text as it is, and the renderer shrinks it to fit. It never writes "See Additional List". No dollars change.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header name, number, address | Stated rule (the form face); the joint name is own reading (item 2) |
+| Item A statement numbers | Stated rule with the instructions' example ("1 of 3") |
+| Item B | Stated rule with the instructions' example; amended "No" is own reading (item 4) |
+| Item C, lines 1a to 4 | Stated rule: stated answers |
+| Line 5 (two entities) | Stated rule; EIN digits are own reading (item 6); a third entity is unsupported |
+| Line 6 (two fee recipients) | Stated rule; fees round to whole dollars; a third is unsupported |
+| Line 7a to 7d | Stated rule: stated answers (item 8) |
+| Line 7e rows | Stated rule; the row width is own reading; overflow is unsupported |
+| Line 8 (two parties) | Decision A157; overflow is unsupported |
+
+## Proposals for a discussion
+
+- **Attached statements.** Many forms say "attach additional sheets" or "attach a statement" (Form 8886 lines 5, 6, 7e and 8; Form 8833 line 6). The engine makes such a line unsupported. A shared statement page would let these lines print in full: a plain page after the form, with the name and identifying number at the top and the overflow in line order, as `specific-instructions::b02` asks. It is a new layer of the renderer, so it is not built here.

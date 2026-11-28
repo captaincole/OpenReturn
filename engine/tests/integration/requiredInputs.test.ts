@@ -190,6 +190,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "lists the fact again while an answer inside it (Part I) is missing",
   ],
   [
+    /^reportable_transaction\.[^.]+$/,
+    "each fact is one whole reportable transaction (one Form 8886); whether the taxpayer took " +
+      "part in one is Cade's question, and the engine does not judge whether a transaction is " +
+      "reportable. Form 8886 lists the fact again while an answer inside it is missing",
+  ],
+  [
     /^treaty_position\.[^.]+$/,
     "each fact is one whole treaty-based return position (one Form 8833); whether the taxpayer " +
       "takes one is Cade's question. Form 8833 lists the fact again while an answer inside it " +
