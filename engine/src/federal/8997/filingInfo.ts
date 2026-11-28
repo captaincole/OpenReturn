@@ -12,8 +12,15 @@ export interface Form8997FilingInfo extends BaseFilingInfo {
    */
   qofDisposal?: boolean;
   /*
-   * Why Schedule D line 3 (short-term) or line 10 (long-term) cannot be figured:
-   * the Form 8949 rows with code Z or Y that the engine does not print.
+   * Schedule D line 3 (short-term) and line 10 (long-term), column (g): the
+   * code Y inclusions less the code Z deferrals of the year, from the same
+   * amounts as Form 8997 Parts II and III. Absent in a column with no such row.
    */
+  qofColumnG?: { shortTerm?: number; longTerm?: number };
+  /* Why Schedule D line 3 or line 10 cannot be figured: a QOF fact the form cannot read. */
   qofScheduleDGaps?: { shortTerm?: string; longTerm?: string };
+  /* Why Form 8949 Part I or Part II column (g) misses rows: the code Z, Y and O rows it does not print. */
+  qofForm8949Gaps?: { shortTerm?: string; longTerm?: string };
+  /* Why Form 4797 line 7 and on and Schedule D line 11 cannot be figured: a section 1231 deferral or inclusion. */
+  qofSection1231Gap?: string;
 }

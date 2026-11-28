@@ -53,7 +53,9 @@ describe("Form 8997, published examples", () => {
     expect(lines.partII.rows[0]).toMatchObject({ specialGainCode: "B", longTerm: 75000 });
     expect(lines.partII.rows[0].shortTerm).toBeUndefined();
     expect(lines.partII.line2).toEqual({ shortTerm: undefined, longTerm: 75000 });
-    expect(lines.form8949.deferred).toEqual({ shortTerm: undefined, longTerm: 75000 });
+    // Its code O row cancels the code Z row on Form 8949; the amount goes on Form 4797 line 2.
+    expect(lines.form8949.deferred).toEqual({ shortTerm: undefined, longTerm: undefined });
+    expect(lines.section1231.deferred).toEqual({ shortTerm: undefined, longTerm: 75000 });
     expect(lines.partIV.line2.longTerm).toBe(75000);
     expect(lines.partI.rows).toEqual([]);
   });
@@ -78,7 +80,8 @@ describe("Form 8997, published examples", () => {
     expect(lines.partI.line2.longTerm).toBe(75000);
     expect(lines.partIII.rows[0]).toMatchObject({ specialGainCode: "B", longTerm: 75000 });
     expect(lines.partIII.line2.longTerm).toBe(75000);
-    expect(lines.form8949.included.longTerm).toBe(75000);
+    expect(lines.section1231.included.longTerm).toBe(75000);
+    expect(lines.form8949.included.longTerm).toBeUndefined();
     expect(lines.partIV.rows).toEqual([]);
     expect(lines.disposed).toBe(true);
     expect(lines.dispositionWithout1099B).toBe(false);
@@ -94,6 +97,39 @@ describe("Form 8997, which part a date puts an investment in", () => {
     expect(lines.partI.rows.map((row) => row.date)).toEqual(["2024-12-31"]);
     expect(lines.partII.rows.map((row) => row.date)).toEqual(["2025-01-01"]);
     expect(lines.partIV.rows).toHaveLength(2);
+  });
+
+  /*
+   * face-part-i::b01, "Deferrals Prior to Beginning of Tax Year"; face-part-ii::b01,
+   * "Current Tax Year Capital Gains Deferred"; purpose-of-form::b02, the 180-day window.
+   */
+  it("a 2024 gain invested in February 2025 is a 2024 deferral: Part I, no code Z", () => {
+    const lines = form8997Lines([
+      investment("late", { dateAcquired: "2025-02-15", gainYear: 2024 }),
+    ]);
+    expect(lines.partII.rows).toEqual([]);
+    expect(lines.partI.rows.map((row) => row.date)).toEqual(["2025-02-15"]);
+    expect(lines.form8949.deferred).toEqual({ shortTerm: undefined, longTerm: undefined });
+    expect(lines.partIV.line2.longTerm).toBe(10000);
+  });
+
+  it("a 2025 gain invested in January 2026 is a 2025 deferral: Part II and code Z", () => {
+    const late = investment("next", {
+      dateAcquired: "2026-01-20",
+      gainYear: 2025,
+      heldAtYearEnd: false,
+    });
+    expect(qofInvestmentGap(late)).toBeUndefined();
+    const lines = form8997Lines([late]);
+    expect(lines.partII.rows.map((row) => row.date)).toEqual(["2026-01-20"]);
+    expect(lines.form8949.deferred.longTerm).toBe(10000);
+  });
+
+  it("a gain year after the tax year, or an investment outside the gain year and the next, is a gap", () => {
+    expect(qofInvestmentGap(investment("a", { gainYear: 2026 }))).toContain("gain year");
+    expect(
+      qofInvestmentGap(investment("b", { dateAcquired: "2025-03-01", gainYear: 2023 })),
+    ).toContain("180-day window");
   });
 
   it("an investment received in a noninclusion transfer (code F) defers none of the taxpayer's gain", () => {

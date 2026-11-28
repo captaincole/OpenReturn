@@ -151,6 +151,14 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-d.0.line.1b_cost": 12000,
       // Line 1b — Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box A
       "schedule-d.0.line.1b_gain_loss": 20000,
+      /*
+       * Lines 3 and 10, column (g): the code Y inclusions less the code Z deferrals (Form 8997).
+       * Short-term 14,000 − 14,000; long-term 23,750 − 23,750.
+       */
+      "schedule-d.0.line.3_adjustments": 0,
+      "schedule-d.0.line.3_gain_loss": 0,
+      "schedule-d.0.line.10_adjustments": 0,
+      "schedule-d.0.line.10_gain_loss": 0,
       // Line 7 — Net short-term capital gain or (loss). Combine lines 1a through 6 in column (h)
       "schedule-d.0.line.7_net_short_term_gain_loss": 20000,
       // Line 8b — Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 wi
@@ -166,11 +174,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     },
     // The gift of a QOF interest is a disposition (irs-1040sd-inst-2025::sec::disposal-of-qof::b01).
     renderedChecked: ["schedule-d.0.header.qof_disposal_yes"],
-    // Lines 3 and 10 col (h) are a gap: the Form 8949 code Z and Y rows are not printed.
+    // Lines 3 and 10 have no trade, so columns (d) and (e) stay blank.
     renderedBlank: [
       "schedule-d.0.header.qof_disposal_no",
-      "schedule-d.0.line.3_gain_loss",
-      "schedule-d.0.line.10_gain_loss",
+      "schedule-d.0.line.3_proceeds",
+      "schedule-d.0.line.10_proceeds",
     ],
   },
   "form-1040": {

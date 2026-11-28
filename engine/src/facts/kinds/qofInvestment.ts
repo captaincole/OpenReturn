@@ -82,8 +82,18 @@ export interface QofEventValue {
 export interface QofInvestmentFactValue {
   /* Column (a): the fund's employer identification number, "12-3456789". */
   qofEin: string;
-  /* Column (b), YYYY-MM-DD: before the tax year puts it in Part I, in the tax year in Part II. */
+  /* Column (b), YYYY-MM-DD. */
   dateAcquired: string;
+  /*
+   * The tax year of the sale whose gain this investment deferred. The 180-day
+   * window can start in the year before the investment
+   * (irs-8997-form-2025::sec::purpose-of-form::b02), and the deferral belongs
+   * to the return of the gain's year: "Part I ... Due to Deferrals Prior to
+   * Beginning of Tax Year", "Part II Current Tax Year Capital Gains Deferred"
+   * (face-part-i::b01, face-part-ii::b01). Absent: the year of dateAcquired.
+   * Not used with code F, where the date of the transfer decides (part-ii::b01).
+   */
+  gainYear?: number;
   /*
    * Column (c): "100 shares", "25% interest". For an investment received from
    * another taxpayer in a noninclusion transfer, the transferor's name, TIN and
@@ -92,9 +102,9 @@ export interface QofInvestmentFactValue {
   description: string;
   specialGainCode?: QofOriginCode;
   /*
-   * For an investment made before the tax year: the deferred gain that remained
-   * in the fund at the start of the year (last year's Form 8997 Part IV). For an
-   * investment made in the tax year: the eligible gain deferred by it, the
+   * For a deferral of an earlier year: the deferred gain that remained in the
+   * fund at the start of the year (last year's Form 8997 Part IV). For a
+   * deferral of a gain of the tax year: the eligible gain deferred by it, the
    * amount the Form 8949 code Z row removes.
    */
   deferredGain: QofGainAmounts;

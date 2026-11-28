@@ -65,8 +65,24 @@ export interface Form8997Lines {
   disposed: boolean;
   /* The Part III box: a disposition with no Form 1099-B from the fund or another third party. */
   dispositionWithout1099B: boolean;
-  /* What the Form 8949 rows carry: the code Z deferrals and the code Y inclusions, whole dollars. */
-  form8949: { deferred: GainColumns; included: GainColumns };
+  /*
+   * What the Form 8949 rows carry: the code Z deferrals and the code Y
+   * inclusions, whole dollars, of every gain but a section 1231 gain (code B).
+   * Schedule D lines 3 and 10, column (g), take them.
+   */
+  form8949: Form8949Amounts;
+  /*
+   * A section 1231 gain (code B): its code O row cancels its code Z or Y row on
+   * Form 8949, and the amount goes on Form 4797 line 2 instead
+   * (irs-8949-inst-2025::sec::how-to-report-eligible-gains-from-section-1231::b01,
+   * b02; irs-4797-inst-2025::sec::deferral-of-gain-invested-in-a-qualified::b02, b03).
+   */
+  section1231: Form8949Amounts;
+}
+
+export interface Form8949Amounts {
+  deferred: GainColumns;
+  included: GainColumns;
 }
 
 export interface QofInvestment {
@@ -80,6 +96,29 @@ export interface QofInvestment {
 type RawRow = Omit<QofRow, "shortTerm" | "longTerm"> & GainColumns;
 
 const yearOf = (isoDate: string): number => Number(isoDate.slice(0, 4));
+
+/*
+ * The tax year whose return reports the deferral: Part I holds the deferrals
+ * of earlier years, Part II those of the tax year (face-part-i::b01,
+ * face-part-ii::b01). A gain realized late in 2024 and invested early in 2025
+ * is a 2024 deferral. An interest received in a noninclusion transfer (code F)
+ * goes in Part II when "acquired ... during the tax year" (part-ii::b01).
+ *
+ * DECISION (2026-11-28, by the author): an investment made in 2025 for a gain
+ * of 2024 is a Part I row. Text A, the face: "Part I Total QOF Investment
+ * Holdings Due to Deferrals Prior to Beginning of Tax Year"
+ * (irs-8997-form-2025::sec::face-part-i::b01), and Part II is "Current Tax Year
+ * Capital Gains Deferred" (face-part-ii::b01). Text B, the instructions:
+ * "Complete Part I to declare your QOF investments held at the beginning of the
+ * current tax year" (part-i::b01), which the investment was not. The engine
+ * follows Text A. Reason: Part IV counts "prior tax year(s) deferrals"
+ * (part-iv::b01), so only Text A keeps Part IV equal to Part I plus Part II less
+ * Part III, and the form's arithmetic wins (docs/rule-decisions.md).
+ */
+export function deferralYearOf(value: QofInvestmentFactValue): number {
+  if (value.specialGainCode === "F") return yearOf(value.dateAcquired);
+  return value.gainYear ?? yearOf(value.dateAcquired);
+}
 
 const eventsOf = (investment: QofInvestment): QofEventValue[] => investment.value.events ?? [];
 
@@ -192,7 +231,10 @@ const columnsOf = (amounts: ReadonlyArray<QofGainAmounts | undefined>): GainColu
  * gain now included (Part III's event rows, not the basis adjustment rows). An
  * investment received from another taxpayer (code F) defers no gain of the taxpayer.
  */
-function form8949Amounts(made: readonly QofInvestment[], all: readonly QofInvestment[]) {
+function form8949Amounts(
+  made: readonly QofInvestment[],
+  all: readonly QofInvestment[],
+): Form8949Amounts {
   return {
     deferred: columnsOf(
       made
@@ -202,6 +244,9 @@ function form8949Amounts(made: readonly QofInvestment[], all: readonly QofInvest
     included: columnsOf(all.flatMap(eventsOf).map((event) => event.includedGain)),
   };
 }
+
+const isSection1231 = (investment: QofInvestment) => investment.value.specialGainCode === "B";
+const notSection1231 = (investment: QofInvestment) => !isSection1231(investment);
 
 /*
  * DECISION (2026-11-28, by the author): an investment received this year from
@@ -216,8 +261,8 @@ function form8949Amounts(made: readonly QofInvestment[], all: readonly QofInvest
  * equals Part I plus Part II less Part III.
  */
 export function form8997Lines(investments: readonly QofInvestment[]): Form8997Lines {
-  const before = investments.filter((each) => yearOf(each.value.dateAcquired) < TAX_YEAR);
-  const made = investments.filter((each) => yearOf(each.value.dateAcquired) === TAX_YEAR);
+  const before = investments.filter((each) => deferralYearOf(each.value) < TAX_YEAR);
+  const made = investments.filter((each) => deferralYearOf(each.value) === TAX_YEAR);
   const events = investments
     .flatMap(eventRows)
     .sort((first, second) => first.order.localeCompare(second.order));
@@ -231,8 +276,29 @@ export function form8997Lines(investments: readonly QofInvestment[]): Form8997Li
     partIV: partOf(investments.filter((each) => each.value.heldAtYearEnd).map(yearEndRow)),
     disposed: dispositions.length > 0,
     dispositionWithout1099B: dispositions.some((each) => !each.form1099BReceived),
-    form8949: form8949Amounts(made, investments),
+    form8949: form8949Amounts(made.filter(notSection1231), investments.filter(notSection1231)),
+    section1231: form8949Amounts(made.filter(isSection1231), investments.filter(isSection1231)),
   };
+}
+
+const hasAmount = (columns: GainColumns) => Boolean(columns.shortTerm || columns.longTerm);
+
+/*
+ * The investment facts that give Form 8949 a row this year (a code Z deferral
+ * or a code Y inclusion, irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b01;
+ * how-to-report-gain-previously-deferred-in-a::b01), so Form 8949 and Schedule D
+ * file. A fact the form cannot read counts, so its gap shows on Schedule D.
+ */
+export function qofForm8949FactKeys(investments: readonly QofInvestment[]): string[] {
+  return investments
+    .filter((investment) => {
+      if (qofInvestmentGap(investment) !== undefined) return true;
+      const { form8949, section1231 } = form8997Lines([investment]);
+      return [form8949, section1231].some(
+        (amounts) => hasAmount(amounts.deferred) || hasAmount(amounts.included),
+      );
+    })
+    .map((investment) => investment.key);
 }
 
 /* An investment whose Part IV row waits for the stated year-end amount. */
@@ -269,14 +335,36 @@ function eventGap(event: QofEventValue): string | undefined {
   return undefined;
 }
 
+/*
+ * The date and the gain's year: a deferral of this year or an earlier one, and
+ * an investment in the gain's year or the next (the 180-day window,
+ * purpose-of-form::b02). An investment made in 2026 for a 2025 gain is a 2025
+ * deferral.
+ */
+function dateGap(value: QofInvestmentFactValue): string | undefined {
+  if (!isIsoDate(value.dateAcquired)) return "a date acquired that is not a date (YYYY-MM-DD)";
+  const gainYear = value.gainYear;
+  if (gainYear !== undefined && value.specialGainCode !== "F") {
+    const acquired = yearOf(value.dateAcquired);
+    if (!Number.isInteger(gainYear) || gainYear > TAX_YEAR) {
+      return `a gain year that is not ${TAX_YEAR} or earlier`;
+    }
+    if (acquired !== gainYear && acquired !== gainYear + 1) {
+      return "a date acquired that is not in the gain year or the next (the 180-day window)";
+    }
+    return undefined;
+  }
+  return yearOf(value.dateAcquired) > TAX_YEAR
+    ? `a date acquired after ${TAX_YEAR} with no gain year of ${TAX_YEAR}`
+    : undefined;
+}
+
 /* Why a fact cannot fill its rows, or undefined when it can. */
 export function qofInvestmentGap(investment: QofInvestment): string | undefined {
   const { value } = investment;
   const problem =
     (!isText(value.qofEin) ? "no fund EIN" : undefined) ??
-    (!isIsoDate(value.dateAcquired) || yearOf(value.dateAcquired) > TAX_YEAR
-      ? `a date acquired that is not a date (YYYY-MM-DD) on or before the end of ${TAX_YEAR}`
-      : undefined) ??
+    dateGap(value) ??
     (!isText(value.description) ? "no description" : undefined) ??
     (value.specialGainCode !== undefined && !QOF_ORIGIN_CODES.includes(value.specialGainCode)
       ? "a special gain code other than A to F"

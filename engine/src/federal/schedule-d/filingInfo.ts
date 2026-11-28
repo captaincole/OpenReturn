@@ -12,7 +12,7 @@ import type { Receipt } from "../passThrough/receipts.js";
 /*
  * Line 13 also reads Form 8814's totals (line 10); line 11 reads Form 4797's and
  * Form 8621's (line 7c); lines 4, 11 and 19 read Form 6252's and Form 8824's.
- * The QOF question and lines 3 and 10 read Form 8997's.
+ * The QOF question, lines 3 and 10 (column (g)) and line 11 read Form 8997's.
  */
 export interface ScheduleDFilingInfo
   extends
@@ -22,7 +22,10 @@ export interface ScheduleDFilingInfo
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
     Pick<Form8824FilingInfo, "form8824Totals">,
-    Pick<Form8997FilingInfo, "qofDisposal" | "qofScheduleDGaps">,
+    Pick<
+      Form8997FilingInfo,
+      "qofDisposal" | "qofScheduleDGaps" | "qofColumnG" | "qofSection1231Gap"
+    >,
     Pick<
       Form4797FilingInfo,
       "form4797" | "form4797Gap" | "form4797SummaryGap" | "form4797Section1250"

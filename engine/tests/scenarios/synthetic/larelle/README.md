@@ -6,7 +6,7 @@ She has a W-2 and two 1099-B stock sales. She holds six qualified opportunity fu
 
 Each part of Form 8997 has more than five rows, so line 1 (the continuation sheet) holds amounts in every part. The gift is a disposition with no Form 1099-B: the Part III box is checked, and Schedule D's QOF question is Yes.
 
-Form 8949 does not print the code Z and code Y rows yet, so Schedule D lines 3 and 10, column (h), are a named gap. The scenario is built so that the gain deferred in 2025 equals the gain included in 2025 in each column ($14,000 short-term, $23,750 long-term). The missing rows add up to zero, so Schedule D lines 7, 15 and 16 and Form 1040 are right.
+Form 8949 does not print the code Z and code Y rows yet: its column (g) totals name them as a gap. Schedule D lines 3 and 10, column (g), take their amounts from the same facts as Form 8997 Parts II and III. The gain deferred in 2025 equals the gain included in 2025 in each column ($14,000 short-term, $23,750 long-term), so both lines print 0.
 
 Forms checked: Form 8997, Form 8949, Schedule D, Form 1040. The published examples that check the rules are unit tests (`tests/unit/federal/8997/`).
 
@@ -40,7 +40,8 @@ Forms checked: Form 8997, Form 8949, Schedule D, Form 1040. The published exampl
 | Check of Part IV | start + deferred − included − basis rows | 21,500 + 14,000 − 14,000 = 21,500; 126,000 + 23,750 − 23,750 − 2,250 = 123,750 |
 | Schedule D QOF question | the gift is a disposition | Yes |
 | Schedule D line 1b, 7 | box A sale: 32,000 − 12,000 | 20,000 |
-| Schedule D line 3, 10 (h) | the code Z and Y rows | unsupported (net 0 here) |
+| Schedule D line 3 (g), (h) | code Y 8,000 + 4,500 + 1,500 less code Z 14,000 | 0 |
+| Schedule D line 10 (g), (h) | code Y 12,750 + 5,000 + 6,000 less code Z 23,750 (the code H basis row is not included gain) | 0 |
 | Schedule D line 8b, 15 | box D sale: 85,000 − 35,000 | 50,000 |
 | Schedule D line 16, 1040 line 7a | 20,000 + 50,000 | 70,000 |
 | 1040 line 9, 11a | 60,000 + 70,000 | 130,000 |

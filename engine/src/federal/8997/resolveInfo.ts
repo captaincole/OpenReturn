@@ -10,7 +10,9 @@ import {
   form8997Lines,
   qofInvestmentGap,
   waitsForYearEnd,
+  type Form8949Amounts,
   type Form8997Lines,
+  type GainColumns,
   type QofInvestment,
 } from "./lines.js";
 
@@ -19,38 +21,115 @@ const MUST_FILE_KEY = "decisions.scope.must_file_8997";
 const NO_FACTS =
   "Form 8997 files by decision, but no qualified opportunity fund investment fact gives its rows.";
 
+type Term = keyof GainColumns;
+
+const TERMS = {
+  shortTerm: { words: "short-term", boxes: "Part I, box C or I", line: "3" },
+  longTerm: { words: "long-term", boxes: "Part II, box F or L", line: "10" },
+} as const;
+
 /*
- * The Form 8949 rows the engine does not print. Code Z removes a deferred gain
- * and code Y adds an included one, each on its own row with box C or I (Part I)
- * or box F or L (Part II) checked
+ * Schedule D lines 3 and 10, column (g): code Z removes a deferred gain and
+ * code Y adds an included one, each on its own Form 8949 row with box C or I
+ * (Part I) or box F or L (Part II) checked
  * (irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b01, b02;
- * how-to-report-gain-previously-deferred-in-a::b01). Form 8949 has no column (g)
- * in the engine yet, so Schedule D line 3 or 10 is a gap. A section 1231 gain
- * (code B) also needs its Form 4797 line 2 row
- * (irs-4797-inst-2025::sec::deferral-of-gain-invested-in-a-qualified::b02).
+ * how-to-report-gain-previously-deferred-in-a::b01). Present only with such a row.
  */
-function scheduleDGap(term: "short-term" | "long-term", deferred?: number, included?: number) {
-  if (!deferred && !included) return undefined;
+function columnG({ deferred, included }: Form8949Amounts) {
+  const net = (term: Term) =>
+    deferred[term] || included[term] ? (included[term] ?? 0) - (deferred[term] ?? 0) : undefined;
+  const out = { shortTerm: net("shortTerm"), longTerm: net("longTerm") };
+  return out.shortTerm === undefined && out.longTerm === undefined ? undefined : out;
+}
+
+/* The rows Form 8949 does not print yet: the reason on its column (g) total. */
+function form8949Gap(lines: Form8997Lines, term: Term): string | undefined {
+  const { deferred, included } = lines.form8949;
+  const section1231 = term === "longTerm" ? section1231Total(lines) : 0;
   const parts = [
-    deferred ? `$${formatDollars(deferred)} of ${term} gain deferred into a QOF (code Z)` : "",
-    included ? `$${formatDollars(included)} of ${term} deferred gain now included (code Y)` : "",
+    deferred[term] ? `$${formatDollars(deferred[term])} of gain deferred into a QOF (code Z)` : "",
+    included[term]
+      ? `$${formatDollars(included[term])} of deferred gain now included (code Y)`
+      : "",
+    section1231 ? `$${formatDollars(section1231)} of section 1231 gain (code O with Z or Y)` : "",
   ].filter((part) => part !== "");
-  const boxes = term === "short-term" ? "Part I, box C or I" : "Part II, box F or L";
+  if (parts.length === 0) return undefined;
+  const { words, boxes, line } = TERMS[term];
   return (
-    `Form 8997 reports ${parts.join(" and ")}. Each needs its own Form 8949 row in ${boxes}, ` +
-    "with the amount in column (g); the engine does not print these rows or model column (g) yet."
+    `Form 8997 reports ${words} ${parts.join(", ")}. Each is its own Form 8949 row in ${boxes}, ` +
+    `which the engine does not print yet; Schedule D line ${line}, column (g), carries the amounts.`
   );
 }
 
-function scheduleDGaps(lines: Form8997Lines | undefined, gap: string | undefined) {
-  if (gap !== undefined) return { shortTerm: gap, longTerm: gap };
-  if (lines === undefined) return undefined;
-  const { deferred, included } = lines.form8949;
+const section1231Total = ({ section1231: { deferred, included } }: Form8997Lines) =>
+  [deferred, included].reduce(
+    (total, each) => total + (each.shortTerm ?? 0) + (each.longTerm ?? 0),
+    0,
+  );
+
+/*
+ * A section 1231 gain (code B) is deferred by a negative row, and included by a
+ * positive row, on Form 4797 line 2
+ * (irs-4797-inst-2025::sec::deferral-of-gain-invested-in-a-qualified::b02, b03).
+ * The engine does not print these rows, so Form 4797 line 7 and on and Schedule
+ * D line 11 are a gap.
+ */
+function section1231Gap(lines: Form8997Lines): string | undefined {
+  const { deferred, included } = lines.section1231;
+  const sumOf = (columns: GainColumns) => (columns.shortTerm ?? 0) + (columns.longTerm ?? 0);
+  const parts = [
+    sumOf(deferred) ? `$${formatDollars(sumOf(deferred))} deferred into a QOF` : "",
+    sumOf(included) ? `$${formatDollars(sumOf(included))} of deferred gain now included` : "",
+  ].filter((part) => part !== "");
+  if (parts.length === 0) return undefined;
+  return (
+    `Form 8997 reports section 1231 gain (code B): ${parts.join(" and ")}. Each is its own row ` +
+    "on Form 4797 line 2, which the engine does not print, so Form 4797 line 7 and Schedule D line 11 are not figured."
+  );
+}
+
+const hasSection1231 = (investments: readonly QofInvestment[]) =>
+  investments.some((each) => each.value.specialGainCode === "B");
+
+/* A fact the form cannot read holds lines 3 and 10, and line 11 too when a fact is code B. */
+function scheduleDInfo(
+  investments: readonly QofInvestment[],
+  lines: Form8997Lines | undefined,
+  gap: string | undefined,
+) {
+  if (gap !== undefined) {
+    return {
+      qofScheduleDGaps: { shortTerm: gap, longTerm: gap },
+      qofForm8949Gaps: { shortTerm: gap, longTerm: gap },
+      qofSection1231Gap: hasSection1231(investments) ? gap : undefined,
+    };
+  }
+  if (lines === undefined) return {};
   const gaps = {
-    shortTerm: scheduleDGap("short-term", deferred.shortTerm, included.shortTerm),
-    longTerm: scheduleDGap("long-term", deferred.longTerm, included.longTerm),
+    shortTerm: form8949Gap(lines, "shortTerm"),
+    longTerm: form8949Gap(lines, "longTerm"),
   };
-  return gaps.shortTerm || gaps.longTerm ? gaps : undefined;
+  return {
+    qofColumnG: columnG(lines.form8949),
+    qofForm8949Gaps: gaps.shortTerm || gaps.longTerm ? gaps : undefined,
+    qofSection1231Gap: section1231Gap(lines),
+  };
+}
+
+function investmentsOf(inputs: ResolverInputs): QofInvestment[] {
+  const yearEnd = getQofYearEndGains(inputs.facts);
+  return getQofInvestmentFacts(inputs.facts).map((fact) => ({
+    ...fact,
+    yearEnd: yearEnd.get(fact.key),
+  }));
+}
+
+/* Form 4797's summary gap (4797/resolveInfo.ts): a section 1231 deferral or inclusion of the year. */
+export function qofSection1231GapOf(inputs: ResolverInputs): string | undefined {
+  const investments = investmentsOf(inputs);
+  if (!hasSection1231(investments)) return undefined;
+  const gap = investments.map(qofInvestmentGap).find((each) => each !== undefined);
+  return gap ?? section1231Gap(form8997Lines(investments));
 }
 
 /*
@@ -71,33 +150,29 @@ function qofDisposal(inputs: ResolverInputs, lines: Form8997Lines | undefined, f
  * the explicit decision still wins.
  */
 export function resolve8997Info(inputs: ResolverInputs): Form8997FilingInfo {
-  const facts = getQofInvestmentFacts(inputs.facts);
-  const yearEnd = getQofYearEndGains(inputs.facts);
-  const investments: QofInvestment[] = facts.map((fact) => ({
-    ...fact,
-    yearEnd: yearEnd.get(fact.key),
-  }));
+  const investments = investmentsOf(inputs);
+  const count = investments.length;
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: `fallback: ${facts.length} qualified opportunity fund investment fact(s)`,
-        value: facts.length > 0,
-        triggeredByFactKeys: facts.map((fact) => fact.key),
+        rule: `fallback: ${count} qualified opportunity fund investment fact(s)`,
+        value: count > 0,
+        triggeredByFactKeys: investments.map((each) => each.key),
       },
     ],
   });
   const gap =
     investments.map(qofInvestmentGap).find((each) => each !== undefined) ??
-    (mustFile.value === true && facts.length === 0 ? NO_FACTS : undefined);
-  const lines = gap === undefined && facts.length > 0 ? form8997Lines(investments) : undefined;
+    (mustFile.value === true && count === 0 ? NO_FACTS : undefined);
+  const lines = gap === undefined && count > 0 ? form8997Lines(investments) : undefined;
   const files = mustFile.value === true;
   return {
     mustFile: { "form-8997": mustFile },
     form8997: files ? lines : undefined,
     form8997Gap: files ? gap : undefined,
-    qofDisposal: qofDisposal(inputs, gap === undefined ? lines : undefined, facts.length),
-    qofScheduleDGaps: scheduleDGaps(lines, facts.length > 0 ? gap : undefined),
+    qofDisposal: qofDisposal(inputs, gap === undefined ? lines : undefined, count),
+    ...scheduleDInfo(investments, lines, count > 0 ? gap : undefined),
     missingInputs: {
       "form-8997": files
         ? investments.filter(waitsForYearEnd).map((each) => qofYearEndGainKeyOf(each.key))

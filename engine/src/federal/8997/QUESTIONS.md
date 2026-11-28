@@ -2,21 +2,35 @@
 
 The 2025 form and its instructions are one document, `irs-8997-form-2025`. Block ids below are in it unless another document is named.
 
-## Doubts
+## Two texts conflict
 
-- **Form 8949 does not take the deferral or the inclusion yet.** The instructions put each deferral on its own Form 8949 row with code Z and a negative amount in column (g), and each inclusion on a row with code Y (`irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b01`, `b02`; `how-to-report-gain-previously-deferred-in-a::b01`). The engine's Form 8949 has no column (g) and prints rows only from 1099-B trades. Default: Form 8997 holds both amounts (`form8949` in `lines.ts`), and Schedule D line 3 (short-term) or line 10 (long-term), column (h), is unsupported with the amounts in its reason. Schedule D lines 7, 15 and 16 still add the other lines, so they leave out the deferral and the inclusion. Changes dollars: yes, the capital gain, by the deferral less the inclusion.
-- **A section 1231 gain (code B) also needs Form 4797.** The deferral goes on Form 4797 line 2 and on Form 8949 with code O and code Z (`irs-4797-inst-2025::sec::deferral-of-gain-invested-in-a-qualified::b02`; `irs-8949-inst-2025::sec::how-to-report-eligible-gains-from-section-1231::b01`). Default: the Schedule D gap names it; Form 4797 does not change. Changes dollars: yes, as above.
-- **The year-end deferred gain after an event is stated.** Part IV asks for the gain held at the end of the year (`part-iv::b01`) and gives no arithmetic. After a partial sale the remaining gain is not the start less the included gain: the included gain is limited by fair market value and lowered by a basis increase (26 U.S.C. 1400Z-2(b)(2)(A)). Default: with no event the row carries the start amount; after an event the row waits for `qof_investment.<slug>.deferred_gain_at_year_end`. Changes dollars: no (the form reports; no tax line reads Part IV).
-- **Part III column (d) on an inclusion row.** The instructions say to "complete column (d)" (`part-iii::b01`) and name only codes F, G and H for Part III. Default: the investment's own origin code (A to F), blank when it has none. Changes dollars: no.
-- **One row for a 7-year basis increase, or two.** The instructions say "enter 'Adjustment to basis 5-year,' or enter 'Adjustment to basis 7-year'" (`part-iii::b02`). Default: one row per event, with the stated amount and the code of the period stated. A 7-year row holds the whole increase the taxpayer states. Changes dollars: no (line 2 total is the same either way).
-- **The treaty questions.** "A citizen or resident alien of the United States who is required to file Form 1040 or 1040-SR is not a foreign eligible taxpayer" (`part-ii::b03`). The engine prepares Form 1040 only. Default: No is checked whenever the form files, and the waiver question stays blank, as "No. Skip the next question" says (`face-part-ii::b02`). Changes dollars: no.
-- **"Formerly" in Part IV.** "Enter in column (c) the word 'Formerly' and the earlier QOF's EIN" (`part-iv::b01`). Default: column (c) prints "Formerly <EIN>; <description>", and Parts I to III print the current fund's EIN. The instructions do not say how long "Formerly" stays. Changes dollars: no.
-- **Schedule D's question with no Form 8997 fact.** "If you disposed of any investment in a QOF during the tax year, check the box" (`irs-1040sd-inst-2025::sec::disposal-of-qof::b01`). Default: an explicit decision that Form 8997 does not file answers No; with no fact and no decision the line stays unsupported, as before. Changes dollars: no.
-- **The program's dates.** Deferred gain is included at a sale or on December 31, 2026, whichever is earlier (`irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b02`). The 2025 form still has Part II, so a 2025 investment defers gain. The engine checks no 180-day window and no other date of the program. Changes dollars: no.
-- **More than five rows.** Line 1 of each part is the total of the continuation sheet (`part-iv::b02`). Default: rows after the fifth are added on line 1 and line 2; the engine does not print the continuation sheet itself. Changes dollars: no.
-- **An interest received in a noninclusion transfer (code F), in Part II or not.** Part II's rule names the case: "If you acquired the QOF investment during the tax year in a transaction that was ... not an inclusion event ... Enter in column (d) special gain code 'F.'" (`part-ii::b01`). The same block opens "Complete Part II to report your capital gains for the current tax year that were deferred by investing in a QOF". The blind fill left Part II blank for such an interest and put the amount in Part IV only. Default: a Part II row with the gain the interest carries, and no Form 8949 code Z amount (A167 in `docs/rule-decisions.md`). Changes dollars: Part II line 2 only ($6,000 in the blind case), not the tax.
-- **Rounding of the totals.** The Form 8997 and Form 8949 instructions give no rounding rule. Default: the Form 1040 rule, cents kept while adding and the total rounded ($1,234.40 + $2,000.30 = $3,235, not $3,234 from rounded rows). The blind fill did the same. Changes dollars: $1 at most per column.
-- **Code Y for a distribution and for a fund that stops being a QOF.** The Form 8949 instructions name a gain "previously deferred" that is included because the investment was "sold or exchanged" (`irs-8949-inst-2025::sec::how-to-report-gain-previously-deferred-in-a::b01`); Part III line 2 says "See instructions for reporting on Form 8949" (`face-part-iii::b01`). Default: every Part III event with an included gain gives the code Y amount, the distribution and the loss of QOF status among them. The blind fill did the same. Changes dollars: yes, the capital gain, through the Schedule D gap.
+Each is decided, with a `DECISION` comment in `lines.ts` and a row in `docs/rule-decisions.md`.
+
+- **Part III line 2 and the basis adjustment rows (A166).** The instructions put the 5-year or 7-year basis increase in column (e) or (f), and line 2 totals those columns (`part-iii::b02`, `face-part-iii::b01`); the column heading says "gain now included in taxable income". Decided: line 2 adds the rows; the Form 8949 code Y amount leaves them out.
+- **An interest received in a noninclusion transfer (code F), in Part II (A167).** Part II's own rule names the case (`part-ii::b01`); the part's purpose names gains the taxpayer deferred. Decided: a Part II row with the gain the interest carries, and no code Z amount. The blind fill left Part II blank ($6,000 in its case 9); the tax does not change.
+- **A gain of 2024 invested in 2025 (A168).** The face puts it in Part I, "Deferrals Prior to Beginning of Tax Year" (`face-part-i::b01`); the Part I instructions name investments "held at the beginning of the current tax year" (`part-i::b01`). Decided: Part I, from the fact's `gainYear`. The deferral and its code Z row belong to the 2024 return.
+
+## Should we do this now
+
+- **Form 8949 does not print the code Z, Y and O rows.** Done in part: Schedule D lines 3 and 10, column (g), take the code Y inclusions less the code Z deferrals from the same facts as Parts II and III, so column (h), lines 7, 15 and 16 and Form 1040 line 7a are right. Form 8949's column (g) total names the rows it does not print. Not done now: the rows themselves (see the proposal below).
+- **A code Y row in box F, the sale in box D.** The instructions put the inclusion on the row of the sale of the fund interest, in box C, I, F or L (`irs-8949-inst-2025::sec::how-to-report-gain-previously-deferred-in-a::b01`). When a Form 1099-B reports the sale, the engine prints it as a trade in its own box, and the inclusion goes on Schedule D line 10. Not now: line 15 is the same either way; it needs the Form 8949 rows.
+- **A section 1231 gain (code B).** Done: a code B deferral or inclusion makes Form 4797's summary a gap (line 7 and on) and Schedule D line 11 a gap, because it is a Form 4797 line 2 row that the engine does not print (`irs-4797-inst-2025::sec::deferral-of-gain-invested-in-a-qualified::b02`, `b03`). Its code O and Z or Y rows on Form 8949 cancel, so line 10 leaves it out. A code B inclusion with no other Form 4797 sale does not make Form 4797 file; Schedule D line 11 still names the gap.
+- **A deferral or inclusion with no trade.** Done: a Form 8997 fact with a code Z or Y amount makes Form 8949 and Schedule D file (`reportableSalesFallbacks`), so a distribution that includes deferred gain reaches Form 1040 line 7a.
+- **The year-end deferred gain after an event is stated.** Part IV asks for the gain held at the end of the year (`part-iv::b01`) and gives no arithmetic; after a partial sale the remaining gain is not the start less the included gain (26 U.S.C. 1400Z-2(b)(2)(A)). Not now: the row waits for `qof_investment.<slug>.deferred_gain_at_year_end`; no tax line reads Part IV.
+- **Part III column (d) on an inclusion row.** The instructions say to "complete column (d)" (`part-iii::b01`) and name only codes F, G and H for Part III. Done: the investment's own origin code (A to F), blank when it has none. No dollars.
+- **One row for a 7-year basis increase, or two.** "enter 'Adjustment to basis 5-year,' or enter 'Adjustment to basis 7-year'" (`part-iii::b02`). Done: one row per event, with the code of the period stated. No dollars.
+- **The treaty questions.** A Form 1040 filer "is not a foreign eligible taxpayer" (`part-ii::b03`). Done: No checked, the waiver question blank. No dollars.
+- **"Formerly" in Part IV.** Done: column (c) prints "Formerly <EIN>; <description>" (`part-iv::b01`). The instructions do not say how long "Formerly" stays. No dollars.
+- **Schedule D's question with no Form 8997 fact.** Done: an explicit decision that Form 8997 does not file answers No; with no fact and no decision the line stays unsupported, as before (`irs-1040sd-inst-2025::sec::disposal-of-qof::b01`).
+- **The program's dates.** Deferred gain is included at a sale or on December 31, 2026, whichever is earlier (`irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b02`); no election for a sale after December 31, 2026 (26 U.S.C. 1400Z-2(a)(2)(B)). Done: a `gainYear` of 2025 or earlier, and an investment in the gain's year or the next. The engine does not check the 180 days to the day. No dollars on a 2025 return.
+- **More than five rows.** Line 1 of each part is the total of the continuation sheet (`part-iv::b02`). Done: rows after the fifth add on line 1 and line 2. Not now: the continuation sheet itself is not printed.
+- **Rounding of the totals.** No rounding rule in either set of instructions. Done: the Form 1040 rule, cents kept while adding and the total rounded. $1 at most per column.
+- **Code Y for a distribution and for a fund that stops being a QOF.** The Form 8949 instructions name an investment "sold or exchanged" (`irs-8949-inst-2025::sec::how-to-report-gain-previously-deferred-in-a::b01`); Part III line 2 says "See instructions for reporting on Form 8949" (`face-part-iii::b01`). Done: every Part III event with an included gain gives the code Y amount. The blind fill did the same.
+
+## Pattern change
+
+- **Form 8949 rows that no trade gives.** Before: Form 8949 prints one row per 1099-B trade, and Schedule D column (g) of lines 3 and 10 takes the QOF amounts straight from Form 8997. After: Form 8949's copy plan takes extra rows (codes Z, Y and O) from Form 8997's `form8949` and `section1231` amounts, its box totals carry column (g), and Schedule D reads column (g) from Form 8949 like the other columns.
+- **Form 4797 line 2 rows from Form 8997.** Before: a section 1231 deferral or inclusion makes Form 4797 line 7 and on a gap. After: Form 4797 line 2 prints a "QOF investment to Form 8949" row and a "QOF inclusion from section 1231 gains" row from Form 8997's `section1231` amounts, and line 7 computes.
 
 ## Statute against the instructions
 
@@ -24,13 +38,13 @@ The 2025 form and its instructions are one document, `irs-8997-form-2025`. Block
 
 ## Second opinions
 
-- **Blind fill (14 cases, 2026-11-28).** One dollar difference: case 9, Part II line 2 column (f), an interest received in a noninclusion transfer (doubt above, A167). The engine keeps its reading. The other 43 differences are a blank against 0 on the Form 8949 code Z and Y totals, where the blind fill wrote 0 for no rows.
+- **Blind fill (14 cases, 2026-11-28).** One dollar difference: case 9, Part II line 2 column (f), an interest received in a noninclusion transfer (A167). The engine keeps its reading. The other 43 differences are a blank against 0 on the Form 8949 code Z and Y totals, where the blind fill wrote 0 for no rows.
 - **PolicyEngine-US 2.154.4 (commit 8769cc7).** It does not model qualified opportunity funds: no variable or parameter in `variables/gov/irs` or `parameters/gov/irs` names a QOF, an opportunity zone deferral or section 1400Z-2. Nothing to compare.
 - **IRS Direct File.** The repository names no checkout of its tax logic. Not compared.
 
 ## Proposals for a discussion
 
-- **Form 8949 column (g) and rows that no trade gives.** Before: Form 8949 prints one row per 1099-B trade, and column (g) is unsupported. After: Form 8949's copy plan takes extra rows (code Z, Y and O) from Form 8997's `form8949` amounts, the box totals carry column (g), and Schedule D lines 1b to 10 add column (g). This changes the structure of Form 8949 and Schedule D, so it needs its own pull request.
+- **Form 8949 column (g) and rows that no trade gives**, and **Form 4797 line 2 rows**: see "Pattern change". Each changes the structure of another form, so each needs its own pull request.
 
 ## Confidence by field group
 
@@ -38,6 +52,7 @@ The 2025 form and its instructions are one document, `irs-8997-form-2025`. Block
 | --- | --- |
 | Header: name, TIN | stated rule (`specific-instructions::b01`) |
 | Parts I, II, IV rows: columns (a) to (f) | stated rule (`part-i::b01`, `part-ii::b01`, `part-iv::b01`) |
+| Part I or Part II by the gain's year | decision (A168) |
 | Part II: a section 1231 deferral, code B, column (f) | published example with numbers ($75,000, Form 4797 instructions) |
 | Part III rows: events | stated rule (`part-iii::b01`); the $75,000 inclusion example |
 | Part III basis adjustment rows (G, H) | stated rule; line 2 is a decision (A166) |
@@ -46,4 +61,6 @@ The 2025 form and its instructions are one document, `irs-8997-form-2025`. Block
 | Treaty questions | stated rule (`part-ii::b03`) |
 | Part III box | stated rule (`part-iii::b02`) |
 | Schedule D QOF question | stated rule (`irs-1040sd-inst-2025::sec::disposal-of-qof::b01`) |
-| Form 8949 code Z and Y rows | unsupported: Schedule D lines 3 and 10 name the gap |
+| Schedule D lines 3 and 10, column (g) | stated rule (`irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b02`; `how-to-report-gain-previously-deferred-in-a::b01`) |
+| Form 8949 code Z, Y and O rows | unsupported: Form 8949's column (g) total names them |
+| Form 4797 line 2 QOF rows (code B) | unsupported: Form 4797 summary and Schedule D line 11 name them |
