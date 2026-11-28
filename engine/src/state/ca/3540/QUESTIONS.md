@@ -8,7 +8,7 @@ why not), and changes to a pattern of the repository.
 
 ## Two texts conflict
 
-1. **The order of use (row A153).** Schedule P (540) Section B2 says it "is
+1. **The order of use (row A175).** Schedule P (540) Section B2 says it "is
    to your advantage to apply credits with limited carryovers before credits
    with no limitation on carryover. However, you may apply credits with no
    limitation on carryover first"
@@ -19,13 +19,13 @@ why not), and changes to a pattern of the repository.
    order. The DECISION comment is in `repealedCredits.ts`. The same order
    sets the Part I lines (line 1a is the first credit used); no text says
    which credit goes on line 1a.
-2. **A tie between two unlimited Section B2 credits (row A153).** No text
+2. **A tie between two unlimited Section B2 credits (row A175).** No text
    breaks it. The engine keeps the Credit Table's printed order, so code 196
    comes before code 185. The blind fill used the order the taxpayer stated
    them. With $4,000 of tax, $3,000 of 185 and $2,500 of 196, the engine
    carries $1,500 of 185; the blind fill carries $1,500 of 196. The credit used
    this year is $4,000 either way; only which code carries forward changes.
-3. **The four-place proration of Part II (row A154).** The form prints column
+3. **The four-place proration of Part II (row A176).** The form prints column
    (b) with four decimals and column (c) as "column (a) x column (b)"
    (`ca-3540-face-2025::sec::face-part-ii::b01`); the instructions recapture
    "the portion of the 360-month period"
@@ -122,11 +122,11 @@ why not), and changes to a pattern of the repository.
 | --- | --- |
 | Header | stated rule (the FTB 3547 model) |
 | Part I columns (a) to (c) | stated rule |
-| Part I column (d), Schedule P (540) Sections A2 and B2 | stated rule; the order is own reading (A153) |
+| Part I column (d), Schedule P (540) Sections A2 and B2 | stated rule; the order is own reading (A175) |
 | Part I column (d) without Schedule P (540) | stated rule |
 | Part I columns (e) and (f) | stated rule (e); own reading (f) |
 | Part I column (g) | stated rule |
-| Part II lines 2a and 2b | stated rule; the rounding is own reading (A154) |
+| Part II lines 2a and 2b | stated rule; the rounding is own reading (A176) |
 | Form 540 line 63 | stated rule |
 | Section C, more than five credits, a fourth Section A2 credit, line 35 over $5,000,000 | unsupported |
 

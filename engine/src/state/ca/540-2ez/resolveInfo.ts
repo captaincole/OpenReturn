@@ -1,21 +1,167 @@
-import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
-import type { Form540TwoEZFilingInfo } from "./filingInfo.js";
+import {
+  CA_CONTRIBUTION_CODES,
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_RENTERS_CREDIT_KEY,
+  CA_RESIDENCY_DECISION_KEY,
+  CA_RETURN_ELECTION_KEYS,
+  SPOUSE_KEYS,
+  caContributionAmount,
+  caRefundDepositAccount,
+  isDividendFactKey,
+  isInterestFactKey,
+  isRetirementDistributionFactKey,
+  type CaRentersCreditFactValue,
+  type CaThirdPartyDesigneeFactValue,
+} from "../../../facts/index.js";
+import { sumOrBlank } from "../../../money.js";
+import {
+  factsInCategory,
+  filingStatusOf,
+  missingInputs,
+  text,
+  type ResolverInputs,
+} from "../../../resolverInputs.js";
+import type { Ca2EZElections, Ca2EZInputs, Form540TwoEZFilingInfo } from "./filingInfo.js";
+import { form540TwoEZMustFile } from "./mustFile.js";
+import { factQualification } from "./qualification.js";
+import { rentersRecordComplete } from "./rentersCredit.js";
+
+type Box = Record<string, unknown>;
+
+const boxes = (inputs: ResolverInputs, category: string, isKey: (key: string) => boolean): Box[] =>
+  factsInCategory(inputs, category)
+    .filter((row) => isKey(row.key))
+    .map((row) => row.value as Box);
+
+/* A 1099-R state box that names California, or none (state/ca/540/withholding.ts). */
+const californiaOrUnstated = (state: unknown) =>
+  typeof state !== "string" || state.trim() === "" || state.trim().toUpperCase().startsWith("CA");
+
+const boolean = (inputs: ResolverInputs, key: string) => {
+  const value = inputs.factByKey.get(key);
+  return typeof value === "boolean" ? value : undefined;
+};
+
+function elections(inputs: ResolverInputs): Ca2EZElections {
+  const designee = inputs.factByKey.get(CA_RETURN_ELECTION_KEYS.thirdPartyDesignee);
+  return {
+    voterInformation: boolean(inputs, CA_RETURN_ELECTION_KEYS.voterInformation),
+    healthCoverageInformation: boolean(inputs, CA_RETURN_ELECTION_KEYS.healthCoverageInformation),
+    organDonorTaxpayer: boolean(inputs, CA_RETURN_ELECTION_KEYS.organDonorTaxpayer),
+    organDonorSpouse: boolean(inputs, CA_RETURN_ELECTION_KEYS.organDonorSpouse),
+    thirdPartyDesignee:
+      typeof designee === "object" && designee !== null
+        ? (designee as CaThirdPartyDesigneeFactValue)
+        : undefined,
+  };
+}
+
+/* The amounts the documents give: lines 10 to 13 and line 22's 1099-R part. */
+function documentAmounts(inputs: ResolverInputs) {
+  const interest = boxes(inputs, "investment_income", isInterestFactKey);
+  const dividends = boxes(inputs, "investment_income", isDividendFactKey);
+  const retirement = boxes(inputs, "retirement", isRetirementDistributionFactKey);
+  return {
+    interestIncome: sumOrBlank(...interest.map((form) => form.box1)),
+    dividendIncome: sumOrBlank(...dividends.map((form) => form.box1a)),
+    capitalGainDistributions: sumOrBlank(...dividends.map((form) => form.box2a)),
+    pensionGross: sumOrBlank(...retirement.map((form) => form.box1)),
+    retirementCaWithholding: sumOrBlank(
+      ...retirement.filter((form) => californiaOrUnstated(form.box15)).map((form) => form.box14),
+    ),
+  };
+}
+
+function rentersRecord(inputs: ResolverInputs): CaRentersCreditFactValue | undefined {
+  const record = inputs.factByKey.get(CA_RENTERS_CREDIT_KEY);
+  return typeof record === "object" && record !== null
+    ? (record as CaRentersCreditFactValue)
+    : undefined;
+}
+
+function ca2EZInputs(inputs: ResolverInputs): Ca2EZInputs {
+  const amounts = documentAmounts(inputs);
+  const qualification = factQualification(inputs, amounts.retirementCaWithholding);
+  return {
+    ...amounts,
+    claimableTaxpayer: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
+    claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
+    rentersRecord: rentersRecord(inputs),
+    contributions: Object.fromEntries(
+      CA_CONTRIBUTION_CODES.map((code) => [
+        code,
+        caContributionAmount(inputs.factByKey, code),
+      ]).filter(([, amount]) => amount !== undefined),
+    ),
+    depositAccount1: caRefundDepositAccount(inputs.factByKey, 1),
+    depositAccount2: caRefundDepositAccount(inputs.factByKey, 2),
+    elections: elections(inputs),
+    notQualified: qualification.reasons,
+    qualificationWaits: qualification.waits,
+  };
+}
+
+/* The answers the form reads, each asked while it is missing. */
+function requiredAnswers(inputs: ResolverInputs): Record<string, unknown> {
+  const status = filingStatusOf(inputs);
+  const joint = status === "married_filing_jointly";
+  const useTax = inputs.factByKey.get("use_tax.owed_amount");
+  return {
+    [CA_RESIDENCY_DECISION_KEY]: inputs.decisionByKey.get(CA_RESIDENCY_DECISION_KEY),
+    "identity.address.county": text(inputs, "identity.address.county"),
+    "decisions.scope.mailing_same_as_principal_residence": inputs.decisionByKey.get(
+      "decisions.scope.mailing_same_as_principal_residence",
+    ),
+    // Line 7: 65 or older by December 31 adds the senior exemption.
+    "identity.dob": text(inputs, "identity.dob"),
+    ...(joint ? { [SPOUSE_KEYS.dob]: text(inputs, SPOUSE_KEYS.dob) } : {}),
+    ...(status === "qualifying_surviving_spouse"
+      ? { [SPOUSE_KEYS.yearOfDeath]: text(inputs, SPOUSE_KEYS.yearOfDeath) }
+      : {}),
+    // Line 6.
+    [CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer]: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
+    ...(joint
+      ? {
+          [CA_DEPENDENT_OF_ANOTHER_KEYS.spouse]: boolean(
+            inputs,
+            CA_DEPENDENT_OF_ANOTHER_KEYS.spouse,
+          ),
+        }
+      : {}),
+    // Line 19: the qualification record, asked again while an answer it reaches is missing.
+    [CA_RENTERS_CREDIT_KEY]: rentersRecordComplete(
+      rentersRecord(inputs),
+      joint,
+      boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer) === true ||
+        (joint && boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse) === true),
+    )
+      ? true
+      : undefined,
+    // Line 26: "Do not leave blank", and the reason box when it is zero.
+    "use_tax.owed_amount": useTax,
+    ...(typeof useTax === "number" && useTax > 0
+      ? {}
+      : {
+          "decisions.scope.use_tax_zero_reason": inputs.decisionByKey.get(
+            "decisions.scope.use_tax_zero_reason",
+          ),
+        }),
+    // Line 27: the full-year coverage box.
+    "health_coverage.full_year_mec": inputs.factByKey.get("health_coverage.full_year_mec"),
+  };
+}
 
 /*
- * Who files: A full-year resident whose income, filing status and deductions fit the booklet's
- * table may file Form 540 2EZ instead of Form 540
- * (ca-540-2ez-booklet-2025::sec::qualifying-to-use-form-540-2ez). The engine files Form 540;
- * Form 540 2EZ files only on its decision.
- * The instructions are not in the corpus yet, so no block id is cited.
- * The form has no rules yet, so no fact turns it on: only the decision does.
+ * Form 540 2EZ files on its decision (mustFile.ts). The lines read the
+ * documents' amounts and the answers below; Form 540's resolver gives the W-2
+ * sums and the use tax, Schedule 8812's the dependents, FTB 3514's the credits.
  */
 export function resolve540TwoEZInfo(inputs: ResolverInputs): Form540TwoEZFilingInfo {
+  const resolution = form540TwoEZMustFile(inputs);
+  const files = resolution.value === true;
   return {
-    mustFile: {
-      "form-540-2ez": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_540_2ez",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
-    },
+    mustFile: { "form-540-2ez": resolution },
+    missingInputs: { "form-540-2ez": files ? missingInputs(requiredAnswers(inputs)) : [] },
+    ca2EZ: files ? ca2EZInputs(inputs) : undefined,
   };
 }

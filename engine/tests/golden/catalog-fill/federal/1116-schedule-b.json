@@ -1,0 +1,1491 @@
+{
+  "formId": "form-1116-schedule-b",
+  "fieldCount": 165,
+  "entries": [
+    {
+      "fieldId": "form-1116-schedule-b.0.header.box_b_foreign_branch",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].CheckboxA-B_ReadOrder[0].c1_01[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.box_c_passive_category",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].CheckboxC-D_ReadOrder[0].c1_01[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.box_d_general_category",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].CheckboxC-D_ReadOrder[0].c1_01[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.box_e_section_901j",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].CheckboxE-F_ReadOrder[0].c1_01[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.box_f_resourced_by_treaty",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].CheckboxE-F_ReadOrder[0].c1_01[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.box_g_lump_sum_distributions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_01[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.calendar_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_01[0]",
+          "text": "38"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.h_sanctioned_country_code",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+          "text": "T-BL4WM"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.i_treaty_country_code",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+          "text": "T-1BQGZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.tax_year_beginning",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_02[0]",
+          "text": "T-10YNM"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.tax_year_beginning_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_03[0]",
+          "text": "47"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.tax_year_ending",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_04[0]",
+          "text": "T-EWF9D"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.tax_year_ending_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_05[0]",
+          "text": "73"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.header.taxpayer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+          "text": "T-1N203"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.1_prior_year_carryover_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_10[0]",
+          "text": "9,364"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.1_prior_year_carryover_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_11[0]",
+          "text": "1,074"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.1_prior_year_carryover_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_12[0]",
+          "text": "5,962"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.1_prior_year_carryover_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_13[0]",
+          "text": "9,769"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.1_prior_year_carryover_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_14[0]",
+          "text": "8,759"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.1_prior_year_carryover_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_15[0]",
+          "text": "8,920"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.1_prior_year_carryover_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_16[0]",
+          "text": "1,792"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2b_section_905c_redeterminations_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_24[0]",
+          "text": "1,679"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2b_section_905c_redeterminations_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_25[0]",
+          "text": "7,481"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2b_section_905c_redeterminations_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_26[0]",
+          "text": "7,286"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2b_section_905c_redeterminations_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_27[0]",
+          "text": "4,846"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2b_section_905c_redeterminations_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_28[0]",
+          "text": "7,614"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2b_section_905c_redeterminations_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_29[0]",
+          "text": "7,557"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2b_section_905c_redeterminations_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_30[0]",
+          "text": "7,658"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2c_other_adjustment_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_32[0]",
+          "text": "2,105"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2c_other_adjustment_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_33[0]",
+          "text": "3,177"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2c_other_adjustment_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_34[0]",
+          "text": "2,227"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2c_other_adjustment_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_35[0]",
+          "text": "1,112"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2c_other_adjustment_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_36[0]",
+          "text": "3,234"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2c_other_adjustment_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_37[0]",
+          "text": "4,907"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2c_other_adjustment_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_38[0]",
+          "text": "7,227"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2c_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_31[0]",
+          "text": "T-17AVB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2d_other_adjustment_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_40[0]",
+          "text": "3,746"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2d_other_adjustment_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_41[0]",
+          "text": "6,095"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2d_other_adjustment_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_42[0]",
+          "text": "5,035"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2d_other_adjustment_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_43[0]",
+          "text": "4,015"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2d_other_adjustment_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_44[0]",
+          "text": "7,438"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2d_other_adjustment_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_45[0]",
+          "text": "2,851"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2d_other_adjustment_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_46[0]",
+          "text": "4,943"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2d_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_39[0]",
+          "text": "T-OWQ5M"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2e_other_adjustment_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_48[0]",
+          "text": "4,619"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2e_other_adjustment_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_49[0]",
+          "text": "5,662"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2e_other_adjustment_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_50[0]",
+          "text": "9,742"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2e_other_adjustment_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_51[0]",
+          "text": "2,204"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2e_other_adjustment_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_52[0]",
+          "text": "5,476"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2e_other_adjustment_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_53[0]",
+          "text": "8,362"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2e_other_adjustment_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_54[0]",
+          "text": "8,018"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2e_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_47[0]",
+          "text": "T-JUU1W"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2f_other_adjustment_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_56[0]",
+          "text": "4,905"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2f_other_adjustment_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_57[0]",
+          "text": "3,168"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2f_other_adjustment_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_58[0]",
+          "text": "1,352"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2f_other_adjustment_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_59[0]",
+          "text": "5,390"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2f_other_adjustment_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_60[0]",
+          "text": "1,516"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2f_other_adjustment_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_61[0]",
+          "text": "7,863"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2f_other_adjustment_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_62[0]",
+          "text": "9,436"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2f_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_55[0]",
+          "text": "T-PMB85"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2g_other_adjustment_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_64[0]",
+          "text": "9,460"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2g_other_adjustment_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_65[0]",
+          "text": "6,599"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2g_other_adjustment_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_66[0]",
+          "text": "1,261"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2g_other_adjustment_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_67[0]",
+          "text": "3,331"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2g_other_adjustment_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_68[0]",
+          "text": "7,844"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2g_other_adjustment_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_69[0]",
+          "text": "6,449"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2g_other_adjustment_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_70[0]",
+          "text": "7,901"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.2g_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_63[0]",
+          "text": "T-1KDT2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.3_adjusted_prior_year_carryover_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_71[0]",
+          "text": "9,179"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.3_adjusted_prior_year_carryover_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_72[0]",
+          "text": "2,591"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.3_adjusted_prior_year_carryover_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_73[0]",
+          "text": "6,376"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.3_adjusted_prior_year_carryover_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_74[0]",
+          "text": "4,109"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.3_adjusted_prior_year_carryover_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_75[0]",
+          "text": "3,615"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.3_adjusted_prior_year_carryover_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_76[0]",
+          "text": "2,635"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.3_adjusted_prior_year_carryover_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_77[0]",
+          "text": "8,046"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.4_carryover_used_current_year_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_78[0]",
+          "text": "3,772"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.4_carryover_used_current_year_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_79[0]",
+          "text": "6,461"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.4_carryover_used_current_year_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_80[0]",
+          "text": "8,000"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.4_carryover_used_current_year_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_81[0]",
+          "text": "2,157"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.4_carryover_used_current_year_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_82[0]",
+          "text": "5,869"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.4_carryover_used_current_year_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_83[0]",
+          "text": "6,942"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.4_carryover_used_current_year_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_84[0]",
+          "text": "8,705"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.5_carryover_expired_unused_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line5[0].f1_85[0]",
+          "text": "1,686"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.5_carryover_expired_unused_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line5[0].f1_91[0]",
+          "text": "4,017"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.8_carryover_to_following_year_col_ii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_107[0]",
+          "text": "9,425"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.8_carryover_to_following_year_col_iii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_108[0]",
+          "text": "8,173"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.8_carryover_to_following_year_col_iv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_109[0]",
+          "text": "2,080"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.8_carryover_to_following_year_col_v",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_110[0]",
+          "text": "6,976"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.8_carryover_to_following_year_col_vi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_111[0]",
+          "text": "6,508"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.0.line.8_carryover_to_following_year_col_vii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_112[0]",
+          "text": "9,675"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.1_prior_year_carryover_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_02[0]",
+          "text": "4,480"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.1_prior_year_carryover_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_01[0]",
+          "text": "1,109"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.1_prior_year_carryover_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_03[0]",
+          "text": "6,433"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.1_prior_year_carryover_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_04[0]",
+          "text": "5,070"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.1_prior_year_carryover_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_05[0]",
+          "text": "1,119"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.1_prior_year_carryover_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_07[0]",
+          "text": "8,358"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2a_carryback_adjustment_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2a[0].f2_12[0]",
+          "text": "9,097"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2a_carryback_adjustment_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2a[0].f2_14[0]",
+          "text": "6,625"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2b_section_905c_redeterminations_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_16[0]",
+          "text": "4,310"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2b_section_905c_redeterminations_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_15[0]",
+          "text": "7,126"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2b_section_905c_redeterminations_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_17[0]",
+          "text": "8,414"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2b_section_905c_redeterminations_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_18[0]",
+          "text": "9,858"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2b_section_905c_redeterminations_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_19[0]",
+          "text": "8,465"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2b_section_905c_redeterminations_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_21[0]",
+          "text": "2,757"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2c_other_adjustment_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_24[0]",
+          "text": "2,499"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2c_other_adjustment_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_23[0]",
+          "text": "7,671"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2c_other_adjustment_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_25[0]",
+          "text": "8,440"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2c_other_adjustment_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_26[0]",
+          "text": "2,935"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2c_other_adjustment_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_27[0]",
+          "text": "4,182"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2c_other_adjustment_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_29[0]",
+          "text": "1,378"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2c_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_22[0]",
+          "text": "T-PWU0W"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2d_other_adjustment_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_32[0]",
+          "text": "7,038"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2d_other_adjustment_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_31[0]",
+          "text": "5,252"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2d_other_adjustment_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_33[0]",
+          "text": "4,146"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2d_other_adjustment_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_34[0]",
+          "text": "2,289"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2d_other_adjustment_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_35[0]",
+          "text": "3,194"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2d_other_adjustment_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_37[0]",
+          "text": "5,849"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2d_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_30[0]",
+          "text": "T-RGTV9"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2e_other_adjustment_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_40[0]",
+          "text": "8,469"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2e_other_adjustment_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_39[0]",
+          "text": "7,333"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2e_other_adjustment_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_41[0]",
+          "text": "8,930"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2e_other_adjustment_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_42[0]",
+          "text": "3,625"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2e_other_adjustment_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_43[0]",
+          "text": "6,359"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2e_other_adjustment_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_45[0]",
+          "text": "6,011"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2e_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_38[0]",
+          "text": "T-14JUQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2f_other_adjustment_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_48[0]",
+          "text": "6,117"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2f_other_adjustment_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_47[0]",
+          "text": "4,926"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2f_other_adjustment_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_49[0]",
+          "text": "8,466"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2f_other_adjustment_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_50[0]",
+          "text": "5,576"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2f_other_adjustment_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_51[0]",
+          "text": "9,035"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2f_other_adjustment_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_53[0]",
+          "text": "5,707"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2f_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_46[0]",
+          "text": "T-WW9TQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2g_other_adjustment_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_56[0]",
+          "text": "8,508"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2g_other_adjustment_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_55[0]",
+          "text": "3,167"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2g_other_adjustment_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_57[0]",
+          "text": "2,985"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2g_other_adjustment_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_58[0]",
+          "text": "6,486"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2g_other_adjustment_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_59[0]",
+          "text": "2,552"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2g_other_adjustment_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_61[0]",
+          "text": "4,557"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.2g_other_adjustment_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_54[0]",
+          "text": "T-1LHTQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.3_adjusted_prior_year_carryover_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_63[0]",
+          "text": "6,723"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.3_adjusted_prior_year_carryover_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_62[0]",
+          "text": "9,833"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.3_adjusted_prior_year_carryover_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_64[0]",
+          "text": "4,752"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.3_adjusted_prior_year_carryover_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_65[0]",
+          "text": "4,404"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.3_adjusted_prior_year_carryover_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_66[0]",
+          "text": "5,825"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.3_adjusted_prior_year_carryover_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_68[0]",
+          "text": "2,243"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.4_carryover_used_current_year_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_70[0]",
+          "text": "7,946"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.4_carryover_used_current_year_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_69[0]",
+          "text": "3,779"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.4_carryover_used_current_year_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_71[0]",
+          "text": "4,367"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.4_carryover_used_current_year_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_72[0]",
+          "text": "6,856"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.4_carryover_used_current_year_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_73[0]",
+          "text": "4,101"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.4_carryover_used_current_year_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_75[0]",
+          "text": "1,062"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.5_carryover_expired_unused_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line5[0].f2_76[0]",
+          "text": "3,183"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.5_carryover_expired_unused_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line5[0].f2_82[0]",
+          "text": "1,800"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.6_carryover_generated_current_year_col_xiii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line6[0].f2_88[0]",
+          "text": "6,970"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.6_carryover_generated_current_year_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line6[0].f2_89[0]",
+          "text": "2,253"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.7_carryback_to_prior_year_col_xiii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line7[0].f2_95[0]",
+          "text": "1,192"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.7_carryback_to_prior_year_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line7[0].f2_96[0]",
+          "text": "9,864"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_ix",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_98[0]",
+          "text": "8,720"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_viii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_97[0]",
+          "text": "4,566"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_x",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_99[0]",
+          "text": "1,330"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_100[0]",
+          "text": "7,938"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_101[0]",
+          "text": "9,575"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xiii",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_102[0]",
+          "text": "6,661"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xiv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_103[0]",
+          "text": "2,975"
+        }
+      ]
+    }
+  ]
+}

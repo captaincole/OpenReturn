@@ -26,7 +26,7 @@ answers.
 
 ## What it covers
 
-- FTB 3540 Part I, all five lines, in the order of use (decision A153): the
+- FTB 3540 Part I, all five lines, in the order of use (decision A175): the
   three Section A2 credits, then the two Section B2 credits.
 - Schedule P (540) Section A2 lines 6 to 8: the tax over TMT runs out on line
   8, so code 189 carries $2,630. Section B2 lines 16 and 17: the TMT runs out

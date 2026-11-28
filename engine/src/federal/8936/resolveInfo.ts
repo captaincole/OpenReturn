@@ -8,9 +8,9 @@ import {
 } from "../../facts/index.js";
 import { missingInputs, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { FilingStatus } from "../../values.js";
+import { TAX_YEAR_PREFIX, passesLines5To7 } from "../8936-schedule-a/lines.js";
 import type { CleanVehicleAnswers, Form8936FilingInfo } from "./filingInfo.js";
 import { FILING_STATUS_CODES } from "./lines.js";
-import { TAX_YEAR_PREFIX, passesLines5To7 } from "./scheduleA.js";
 
 const isFilingStatus = (value: unknown): value is FilingStatus =>
   typeof value === "string" && value in FILING_STATUS_CODES;

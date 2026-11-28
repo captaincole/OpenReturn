@@ -12,7 +12,7 @@ import { birgitteDecisions } from "./decisions.js";
 import { birgitteExpected } from "./expected.js";
 import { BIRGITTE_TAX_YEAR, BIRGITTE_USER_ID, birgitteFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8936", "schedule-2", "form-1040"];
+const FORM_IDS = ["form-8936-schedule-a", "form-8936", "schedule-2", "form-1040"];
 
 export const birgitteScenario: Scenario = {
   name: "birgitte",
