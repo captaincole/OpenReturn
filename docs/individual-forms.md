@@ -15,7 +15,7 @@ This page lists each form that an individual income tax return can hold, and wha
 
 Source: [Tax year 2025 accepted forms and schedules for individual tax returns and extensions](https://www.irs.gov/pub/irs-efile/tax-year-2025-accepted-forms-schedules-individual-tax-returns-extensions.xlsx), IRS, dated 2025-11-18.
 
-The list has 225 rows, and 197 are forms and schedules to compute. The engine has 128 of them, and 113 have rules. Of the 43 tier 1 forms, the engine has 43, and 43 have rules.
+The list has 225 rows, and 197 are forms and schedules to compute. The engine has 128 of them, and 117 have rules. Of the 43 tier 1 forms, the engine has 43, and 43 have rules.
 
 | Form | Title | Tier 1 | Engine | Copies |
 | --- | --- | --- | --- | --- |
@@ -188,10 +188,10 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8886 | Reportable Transaction Disclosure Statement |  | Not in the engine | unbounded |
 | Form 8888 | Allocation of Refund (Including Savings Bond Purchases) |  | Rules | 1 |
 | Form 8889 | Health Savings Accounts (HSAs) | Yes | Rules | 2 |
-| Form 8896 | Low Sulfur Diesel Fuel Production Credit |  | No rules yet | unbounded |
+| Form 8896 | Low Sulfur Diesel Fuel Production Credit |  | Rules | unbounded |
 | Form 8900 | Qualified Railroad Track Maintenance Credit |  | Rules | unbounded |
-| Form 8906 | Distilled Spirits Credit |  | No rules yet | unbounded |
-| Form 8908 | Energy Efficient Home Credit |  | No rules yet | unbounded |
+| Form 8906 | Distilled Spirits Credit |  | Rules | unbounded |
+| Form 8908 | Energy Efficient Home Credit |  | Rules | unbounded |
 | Form 8911 | Alternative Fuel Vehicle Refueling Property Credit |  | Rules | unbounded |
 | Form 8911 Schedule A | Alternative Fuel Vehicle Refueling Property |  | No rules yet | unbounded |
 | Form 8912 | Credit to Holders of Tax Credit Bonds |  | Rules | unbounded |
@@ -222,7 +222,7 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8992 | Calculation of Net Controlled Foreign Corporation Tested Income (NCTI) |  | No rules yet | 2 |
 | Form 8992 Schedule A | Schedule of Controlled Foreign Corporation (CFC)/Foreign Controlled Foreign Corporation (FCFC)) Information to Compute Net CFC Tested Income (NCTI) |  | Not in the engine | 2 |
 | Form 8993 | Section 250 Deduction for Foreign Derived Intangible Income (FDII) and Global Intangible Low-Taxed Income (GILTI) |  | Not in the engine | 1 |
-| Form 8994 | Employer Credit for Paid Family and Medical Leave |  | No rules yet | unbounded |
+| Form 8994 | Employer Credit for Paid Family and Medical Leave |  | Rules | unbounded |
 | Form 8995 | Qualified Business Income Deduction Simplified Computation | Yes | Rules | 1 |
 | Form 8995A | Qualified Business Income Deduction | Yes | Rules | 1 |
 | Form 8995A Schedule A | Specified Service Trades or Businesses |  | Not in the engine | 1 |

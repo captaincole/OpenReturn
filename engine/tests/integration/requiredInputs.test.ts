@@ -229,14 +229,32 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "empowerment zone (Form 8844 line 1); whether one exists is Cade's question",
   ],
   [
+    /^paid_leave_employee\.[^.]+$/,
+    "each fact is one whole employee of the taxpayer's business or farm who took paid family " +
+      "and medical leave (Form 8994 line 1); whether one exists is Cade's question. Form 8994 " +
+      "lists the fact again while it is malformed or its other credit wages wait",
+  ],
+  [
     /^armed_forces_move\.[^.]+$/,
     "each fact is a whole Armed Forces move (Form 3903); whether one happened is Cade's question",
+  ],
+  [
+    /^energy_efficient_home\.[^.]+$/,
+    "each fact is one whole home the taxpayer built and another person bought or leased (Form " +
+      "8908); whether one exists is Cade's question, and Form 8908 lists a home fact that is " +
+      "malformed or whose prevailing wage answer is missing",
   ],
   [
     /^disabled_access\.[^.]+$/,
     "each fact is one group of a business's eligible access expenditures (Form 8826 line 1); " +
       "whether a business paid any is Cade's question. Form 8826 lists the fact again while it " +
       "is malformed, and asks the prior-year answers once one exists",
+  ],
+  [
+    /^distilled_spirits\.[^.]+$/,
+    "each fact is one business's whole record of the distilled spirits it bought or stored " +
+      "(Form 8906 line 1); whether a business is an eligible wholesaler, distiller or importer " +
+      "is Cade's question. Form 8906 lists the fact again while it is malformed",
   ],
   [
     /^clean_hydrogen\.facility\.[^.]+$/,
@@ -255,6 +273,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is one whole business's payroll tip records (Form 8846 lines 1 to 4); whether a " +
       "business had tipped employees is Cade's question. Form 8846 lists the fact again while " +
       "its Medicare-only tips are missing",
+  ],
+  [
+    /^low_sulfur_diesel\.[^.]+$/,
+    "each fact is one whole refinery facility's low sulfur diesel production (Form 8896 lines " +
+      "1 to 6); whether the taxpayer is a small business refiner is Cade's question. Form 8896 " +
+      "lists the fact again while it is malformed",
   ],
   [
     /^research_credit$/,
