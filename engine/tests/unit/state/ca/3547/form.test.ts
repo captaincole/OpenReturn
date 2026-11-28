@@ -306,6 +306,15 @@ describe("Schedule S line 2 leaves the credit out (domon)", () => {
       run.value("schedule-s", "0.line.2_california_tax_liability") as number;
     expect(line2(after)).toBe(line2(before) - used);
   });
+
+  it("jori: line 2 is Form 540 line 35 less line 7a, and line 6 follows it", () => {
+    const run = evaluate(joriScenario.facts, joriScenario.decisions, joriScenario);
+    expect(run.form540("35_total_tax_after_credits")).toBe(6619);
+    expect(run.line("7a_credit_claimed")).toBe(648);
+    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(5971);
+    expect(run.value("schedule-s", "0.line.6_california_tax_on_double_taxed_income")).toBe(1022);
+    expect(run.form540("44_credit_amount")).toBe(860);
+  });
 });
 
 describe("FTB 3547: no facts, nothing changes", () => {

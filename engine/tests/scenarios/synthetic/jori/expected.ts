@@ -205,6 +205,48 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-p.2.part3.6_credit_carryover_col_d": 0,
       // Section B. Line 11 . If Part 3, line 3 is zero, enter the amount from line 1 . If line 3 i
       "schedule-p.2.part3.11_tax_balance_col_c": 5971,
+      // Line 20: the other state tax credit (Schedule S line 12), used in full.
+      "schedule-p.3.part3.20_other_state_tax_credit_amount_col_a": 860,
+      "schedule-p.3.part3.20_other_state_tax_credit_used_col_b": 860,
+      "schedule-p.3.part3.20_other_state_tax_tax_balance_col_c": 5111,
+    },
+  },
+  "schedule-s": {
+    engineFields: {
+      // Row 1 . Column (B). Double-taxed income taxable by California.
+      "schedule-s.0.part1.row1_taxable_by_california_col_b": 20000,
+      // Row 1 . Column (C). Double-taxed income taxable by other state.
+      "schedule-s.0.part1.row1_taxable_by_other_state_col_c": 20000,
+      // Line 1 . Total double-taxed income. Column (B). Double-taxed income taxable by California.
+      "schedule-s.0.line.1_total_double_taxed_income_col_b": 20000,
+      // Line 1 . Total double-taxed income. Column (C). Double-taxed income taxable by other state
+      "schedule-s.0.line.1_total_double_taxed_income_col_c": 20000,
+      // Part 2 . Line 2 . California tax liability: Form 540 line 35 less FTB 3547's credit.
+      "schedule-s.0.line.2_california_tax_liability": 5971,
+      // Line 3 . Double-taxed income taxable by California. Enter the amount from Part 1, line 1,
+      "schedule-s.0.line.3_double_taxed_income_california": 20000,
+      // Line 4 . California adjusted gross income. See instructions.
+      "schedule-s.0.line.4_california_adjusted_gross_income": 116817,
+      // Line 6 . Multiply line 2 by line 5 .
+      "schedule-s.0.line.6_california_tax_on_double_taxed_income": 1022,
+      // Line 7 . Income tax liability paid to other state. Enter amount.
+      "schedule-s.0.line.7_tax_paid_to_other_state": 860,
+      // Line 8 . Double-taxed income taxable by other state. Enter the amount from Part 1, line 1,
+      "schedule-s.0.line.8_double_taxed_income_other_state": 20000,
+      // Line 9 . Adjusted gross income taxable by other state. See instructions.
+      "schedule-s.0.line.9_other_state_adjusted_gross_income": 20000,
+      // Line 11 . Multiply line 7 by line 10 .
+      "schedule-s.0.line.11_other_state_tax_on_double_taxed_income": 860,
+      // Line 12 . Other state tax credit. Enter the smaller of line 6 or line 11 . Use Credit Code
+      "schedule-s.0.line.12_other_state_tax_credit": 860,
+    },
+    renderedText: {
+      "schedule-s.0.part1.row1_income_item_description_col_a":
+        "Farm income, St. George fruit stand",
+      // Lines 5 and 10 are comb boxes with the point printed on the form: 0.1712 and 1.0000.
+      "schedule-s.0.line.5_california_income_ratio": "01712",
+      "schedule-s.0.line.7_other_state_abbreviation": "UT",
+      "schedule-s.0.line.10_other_state_income_ratio": "10000",
     },
   },
   "form-3547": {
@@ -257,12 +299,14 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-540.line.35_total_tax_after_credits": 6619,
       // Line 43. Enter credit amount
       "form-540.line.43_credit_amount": 648,
+      // Line 44. Enter credit amount: the other state tax credit (Schedule S line 12).
+      "form-540.line.44_credit_amount": 860,
       // Line 47. Add line 40 through line 46. These are your total credits.
-      "form-540.line.47_total_credits": 648,
+      "form-540.line.47_total_credits": 1508,
       // Line 48. Subtract line 47 from line 35. If less than zero, enter 0.
-      "form-540.line.48_tax_after_credits": 5971,
+      "form-540.line.48_tax_after_credits": 5111,
       // Line 64. Add line 48, line 61, line 62, and line 63. This is your total tax.
-      "form-540.line.64_total_tax": 5971,
+      "form-540.line.64_total_tax": 5111,
       // Line 72. 2025 California estimated tax and other payments. See instructions.
       "form-540.line.72_ca_estimated_tax_payments": 8000,
       // Line 78. Add line 71 through line 77. These are your total payments. See instructions.
@@ -272,17 +316,19 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 95. Payments after Individual Shared Responsibility penalty. If line 93 is more than
       "form-540.line.95_payments_after_isr_penalty": 8000,
       // Line 97. Overpaid tax. If line 95 is more than line 64, subtract line 64 from line 95.
-      "form-540.line.97_overpaid_tax": 2029,
+      "form-540.line.97_overpaid_tax": 2889,
       // Line 99. Overpaid tax available this year. Subtract line 98 from line 97.
-      "form-540.line.99_overpaid_tax_available": 2029,
+      "form-540.line.99_overpaid_tax_available": 2889,
       // Refund and Direct Deposit. Line 115. Refund or no amount due. Subtract the sum of line 110
-      "form-540.line.115_refund_or_no_amount_due": 2029,
+      "form-540.line.115_refund_or_no_amount_due": 2889,
     },
     renderedText: {
       "form-540.line.43_credit_name": "Donated Ag Transportation",
       "form-540.line.43_credit_code": "204",
+      "form-540.line.44_credit_name": "Other State Tax",
+      "form-540.line.44_credit_code": "187",
     },
-    renderedBlank: ["form-540.line.44_credit_amount", "form-540.line.45_schedule_p_credits"],
+    renderedBlank: ["form-540.line.45_schedule_p_credits"],
   },
 };
 

@@ -6,7 +6,8 @@ its instructions, Schedule P (540) (`ca-540-sched-p-inst-2025`) and R&TC
 section 17053.12 (`ca-rtc-2025::sec::s17053.12`). The made-up taxpayers
 `padan` (actual costs, a K-1 credit, a carryover, a credit limited by the tax,
 Schedule CA lines 3 and 5) and `jori` (the mileage method, Schedule F, the
-credit used in full, Schedule CA line 6) are the scenarios.
+credit used in full, Schedule CA line 6, Schedule S line 2 net of the credit)
+are the scenarios.
 
 ## Two texts conflict
 
@@ -19,7 +20,10 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 - Done: code 204 takes the line after FTB 3541's original and new credits and FTB 3807's LAMBRA credit. This credit's carryover has no limit ("until exhausted", `ca-3547-form-2025::sec::g-carryover::b01`); theirs are limited to 9 and 10 years. The `DECISION` comment is above `agTransportScheduleLine` in `creditUsed.ts`.
 - Dollars: only when the tax over TMT cannot cover every Section A2 credit; the part of code 204 not used then carries over with no limit.
 
-## Doubts with no conflicting text
+## Should we do this now
+
+Doubts with no conflicting text, the named gaps and the review's coverage
+points. Each says "Done" or why not now.
 
 ### 2. Which deduction line 2 and line 3 reduce
 
@@ -69,16 +73,31 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 
 - The Credit Table's name for code 204 is "Donated Agricultural Products Transportation" (`ca-540-sched-p-inst-2025::sec::credit-table::b01`). It does not fit the printed box, so the engine prints "Donated Ag Transportation"; the code names the credit.
 
-## Named gaps
+### 10. Schedule S line 2 in a scenario (tax review, 2026-11-28)
 
-- A credit through a disregarded single member LLC: the limit is the regular tax with that LLC's income less the regular tax without it (`::d-definitions::b03`). Line 7a and line 8 are a gap.
-- Form 540NR: the credit limits of Form 540NR and Schedule P (540NR) are not figured for this credit. Line 7a is a gap, and Form 540NR lines 58 to 63 name FTB 3547 (`540nr/californiaForms.ts`).
-- Form 541, 100, 100S, 565, 568: entity returns are not in the engine.
-- Form 540 line 35 above $5,000,000 (item 5).
-- A fourth Section A2 credit: FTB 3541's two Section A2 credits and the LAMBRA credit fill lines 6 to 8, and the engine does not fill line 9. Code 204 and the Section A2 rows are then a gap.
+- Source: "Residents – Form 540, line 48 (without other state tax credit and PTE elective tax credit)" (`ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b01`), so line 2 is Form 540 line 35 less this credit.
+- Done: `jori` has Utah tax on her fruit stand. Schedule S line 2 is 6,619 − 648 = $5,971, and line 6 is $1,022; without the subtraction they would be $6,619 and $1,133. The golden locks both.
+
+### 11. Schedule P (540) Section A2 lines 7 and 8 in a scenario
+
+- Not now: code 204 takes line 7 or 8 only next to the LAMBRA or the film credits, a rare mix. The unit tests (`shemerin`, `lyrelle` with added costs) check both rows.
+
+### Named gaps
+
+Each is an `unsupported` reason. Not now: each needs a computation the engine does not have yet, named in the item.
+
+- A credit through a disregarded single member LLC: the limit is the regular tax with that LLC's income less the regular tax without it (`::d-definitions::b03`). Line 7a and line 8 are a gap: the engine has no second tax run without one business.
+- Form 540NR: the credit limits of Form 540NR and Schedule P (540NR) are not figured for this credit. Line 7a is a gap, and Form 540NR lines 58 to 63 name FTB 3547 (`540nr/californiaForms.ts`). The model forms (FTB 3807, FTB 3809) do the same.
+- Form 541, 100, 100S, 565, 568: entity returns are not in the engine (out of scope).
+- Form 540 line 35 above $5,000,000 (item 5): the limit runs across every business credit, and no form figures it yet.
+- A fourth Section A2 credit: FTB 3541's two Section A2 credits and the LAMBRA credit fill lines 6 to 8, and the engine does not fill line 9. Code 204 and the Section A2 rows are then a gap. Schedule P (540) has four Section A2 rows; a fifth credit needs an attached statement, which no form has yet.
 - A K-1 credit on a return that files FTB 3801: Schedule CA line 5 column C goes through FTB 3801's Schedule E worksheet, which does not take it.
 - A charitable deduction for the costs (Schedule A): the costs fact has no such choice. The credit is for a business "engaged in the business of processing, distributing, or selling agricultural products" (`::c-qualifications::b01`), whose costs are a Schedule C or F expense. Schedule CA Part II line 12 column B is a gap on every return already.
-- A carryover with no current FTB 3547 is still FTB 3547 line 5: the credit is current, not a repealed credit of FTB 3540 (code 175 there is the former agricultural products credit of 1989 to 1991).
+- Not a gap: a carryover with no current FTB 3547 is still FTB 3547 line 5. The credit is current, not a repealed credit of FTB 3540 (code 175 there is the former agricultural products credit of 1989 to 1991).
+
+## Pattern change
+
+None. The credit follows the FTB 3807 and FTB 3809 model: before, Form 540 lines 43 to 45 and Schedule S line 2 listed their credits; after, they list code 204 too, read from `3547/creditUsed.ts`.
 
 ## Blind fill
 

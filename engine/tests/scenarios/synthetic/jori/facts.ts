@@ -13,8 +13,10 @@ import {
   PRIOR_YEAR_KEYS,
   makeEstimatedTaxPaymentFactKey,
   makeFarmFactKey,
+  makeOtherStateTaxFactKey,
   type CaAgTransportCostsFactValue,
   type FarmFactValue,
+  type OtherStateTaxFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
@@ -82,6 +84,25 @@ const costs: CaAgTransportCostsFactValue = {
   deductedOn: "schedule_f",
 };
 
+/*
+ * Utah nonresident return (TC-40 with TC-40B): $20,000 of her farm profit is
+ * from the winter fruit stand she runs in St. George, a business carried on in
+ * Utah. Schedule S line 2 is Form 540 line 35 less the FTB 3547 credit
+ * (ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b01).
+ */
+const utah: OtherStateTaxFactValue = {
+  state: "UT",
+  items: [
+    {
+      description: "Farm income, St. George fruit stand",
+      californiaAmount: 20000,
+      otherStateAmount: 20000,
+    },
+  ],
+  taxPaid: 860,
+  otherStateAdjustedGrossIncome: 20000,
+};
+
 const PAYMENTS: Array<[string, { date: string; amount: number }]> = [
   ["2025-q1", { date: "2025-04-15", amount: 6500 }],
   ["2025-q2", { date: "2025-06-16", amount: 6500 }],
@@ -117,6 +138,12 @@ export const joriFacts: TaxFactRow[] = [
     `${VERBAL}: her mileage log for the food bank runs and the food bank's certificate.`,
   ),
   fact("other", CA_AG_TRANSPORT_KEYS.carryover, 0, `${VERBAL}: no FTB 3547 in 2024.`),
+  fact(
+    "state_local_tax",
+    makeOtherStateTaxFactKey("ut"),
+    utah,
+    `${VERBAL}: from her 2025 Utah TC-40 and TC-40B.`,
+  ),
   ...PAYMENTS.map(([slug, value]) =>
     fact(
       "estimated_payments",
