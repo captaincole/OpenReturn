@@ -620,6 +620,18 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "LLC (FTB 3548 line 9a's limit); absent, the taxpayer runs the business directly",
   ],
   [
+    /^ca_new_employment\.business$/,
+    "the fact is the whole business that generates the New Employment Credit (FTB 3554 items A " +
+      "to C, Part I and Worksheet 1); whether the taxpayer hired qualified full-time employees " +
+      "is Cade's question. FTB 3554 lists the fact again while an answer inside it is missing",
+  ],
+  [
+    /^ca_new_employment_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through New Employment Credit (FTB 3554 line 22, one " +
+      "K-1); whether the taxpayer has one is Cade's question. FTB 3554 lists the fact again " +
+      "while an answer inside it (name, number, credit) is missing",
+  ],
+  [
     /^ca_college_access_pass_through\.[^.]+$/,
     "each fact is a whole entity's pass-through College Access Tax Credit (FTB 3592 line 2, " +
       "one K-1); whether the taxpayer has one is Cade's question. FTB 3592 lists the fact again " +

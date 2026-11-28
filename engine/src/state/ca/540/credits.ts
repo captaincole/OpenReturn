@@ -3,7 +3,8 @@
  * 3506. Lines 43 to 45 hold the other credits the engine figures: the prison
  * inmate labor credit (FTB 3507), the credit for prior year AMT (FTB 3510), the passive credits (FTB 3801-CR),
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
- * TTA credit carryovers (FTB 3809), the disabled access credit (FTB 3548), the
+ * TTA credit carryovers (FTB 3809), the New Employment Credit (FTB 3554), the
+ * disabled access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
  * Access Tax Credit (FTB 3592), the natural heritage preservation credit
  * (FTB 3503), the other
@@ -28,6 +29,8 @@ import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
 import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
 import { disabledAccessCreditOnReturn, files3548 } from "../3548/creditUsed.js";
 import { DISABLED_ACCESS_CREDIT_CODE, DISABLED_ACCESS_CREDIT_NAME } from "../3548/lines.js";
+import { files3554, newEmploymentCreditOnReturn } from "../3554/creditUsed.js";
+import { NEW_EMPLOYMENT_CREDIT_CODE, NEW_EMPLOYMENT_CREDIT_NAME } from "../3554/lines.js";
 import {
   COLLEGE_ACCESS_CREDIT_CODE,
   COLLEGE_ACCESS_CREDIT_NAME,
@@ -108,7 +111,8 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * completed (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01),
  * in Part III order: line 4 (prison inmate labor, FTB 3507), lines 6 and 7
  * (FTB 3541's original and new credits), the next Section A2 line (the LAMBRA
- * credit, FTB 3807), the next line (FTB 3548's disabled access credit, code
+ * credit, FTB 3807), the next line (FTB 3554's New Employment Credit, code 234,
+ * the DECISION in 3554/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
  * 205), the line after it (FTB 3547's credit, code 204; the DECISIONs in
  * 3548/creditUsed.ts and 3547/creditUsed.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
  * other film credits, FTB 3805Z's enterprise zone credit, FTB 3809's TTA
@@ -148,6 +152,8 @@ function otherCredits(
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
+  const newEmployment = newEmploymentCreditOnReturn(read, info);
+  if (typeof newEmployment !== "number") return newEmployment;
   const agTransport = agTransportCreditOnReturn(read, info);
   if (typeof agTransport !== "number") return agTransport;
   const enterpriseZone = enterpriseZoneCreditUsed(read, info);
@@ -169,6 +175,7 @@ function otherCredits(
     { name: PRISON_LABOR_CREDIT_NAME, code: PRISON_LABOR_CREDIT_CODE, amount: prisonLabor },
     ...filmIn("A2"),
     { name: LAMBRA_CREDIT_NAME, code: LAMBRA_CREDIT_CODE, amount: lambra },
+    { name: NEW_EMPLOYMENT_CREDIT_NAME, code: NEW_EMPLOYMENT_CREDIT_CODE, amount: newEmployment },
     {
       name: DISABLED_ACCESS_CREDIT_NAME,
       code: DISABLED_ACCESS_CREDIT_CODE,
@@ -213,6 +220,7 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3503(info) ||
   files3547(info) ||
   files3548(info) ||
+  files3554(info) ||
   files3592(info);
 
 /*
