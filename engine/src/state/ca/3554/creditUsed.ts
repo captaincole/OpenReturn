@@ -116,7 +116,7 @@ export function newEmploymentCreditOffered(
  * Employment Credit takes the line after FTB 3541's original and new motion
  * picture credits and FTB 3807's LAMBRA credit, and before FTB 3548's disabled
  * access credit and FTB 3547's donated agricultural products transportation
- * credit (decision A154).
+ * credit (decision A171).
  * - Schedule P (540) Section A2: "Follow the Credit Table Instructions to find
  *   out in which section to claim your credit. Then complete column (a)
  *   through column (d) for each credit in each section before going to the

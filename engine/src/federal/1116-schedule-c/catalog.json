@@ -1,0 +1,3945 @@
+{
+  "form": {
+    "formId": "form-1116-schedule-c",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Foreign Tax Redeterminations"
+  },
+  "fields": [
+    {
+      "fieldId": "form-1116-schedule-c.0.header.calendar_year",
+      "label": "For calendar year 20__ (last two digits)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 221.6,
+        "y": 546.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.tax_year_beginning",
+      "label": "Or other tax year beginning (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 350.8,
+        "y": 546.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.tax_year_beginning_year",
+      "label": "Other tax year beginning, 20__ (last two digits)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 452,
+        "y": 546.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.tax_year_ending",
+      "label": "And ending (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 524.2,
+        "y": 546.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.tax_year_ending_year",
+      "label": "Other tax year ending, 20__ (last two digits)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 622.8,
+        "y": 546.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.taxpayer_name",
+      "label": "Name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 486
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.identifying_number",
+      "label": "Identifying number as shown on page 1 of your tax return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 656.2,
+        "y": 486
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.box_a_section_951a",
+      "label": "a Section 951A category income",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].CheckboxA-B_ReadOrder[0].c1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.box_c_passive",
+      "label": "c Passive category income",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].CheckboxC-D_ReadOrder[0].c1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.box_e_section_901j",
+      "label": "e Section 901(j) income",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].CheckboxE-F_ReadOrder[0].c1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.box_g_lump_sum",
+      "label": "g Lump-sum distributions",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.box_b_foreign_branch",
+      "label": "b Foreign branch category income",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].CheckboxA-B_ReadOrder[0].c1_01[1]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 446.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.box_d_general",
+      "label": "d General category income",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].CheckboxC-D_ReadOrder[0].c1_01[1]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 446.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.box_f_treaty_resourced",
+      "label": "f Certain income re-sourced by treaty",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].CheckboxE-F_ReadOrder[0].c1_01[1]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 446.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.h_sanctioned_country_code",
+      "label": "h If box e is checked, enter the country code for the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 432
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.header.i_treaty_country_code",
+      "label": "i If box f is checked, enter the country code for the treaty country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 420.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_2a_payor_name",
+      "label": "Part I, relation back year A, row (1) — 2a. Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 318.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_2b_payor_ein",
+      "label": "Part I, relation back year A, row (1) — 2b. EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 331.95,
+        "y": 318.002
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_3_country_code",
+      "label": "Part I, relation back year A, row (1) — 3. Country or U.S. possession to which tax is paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 569.55,
+        "y": 318.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_4_date_tax_paid",
+      "label": "Part I, relation back year A, row (1) — 4. Date additional foreign tax was paid (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 627.15,
+        "y": 318.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_5_foreign_tax_year",
+      "label": "Part I, relation back year A, row (1) — 5. Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 691.95,
+        "y": 318.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a_col_1_us_tax_year",
+      "label": "Part I, relation back year A — 1. U.S. tax year of taxpayer to which tax relates (relation back year) (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowA_ReadOrder[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 306.001
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_2a_payor_name",
+      "label": "Part I, relation back year A, row (2) — 2a. Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA2[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 306.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_2b_payor_ein",
+      "label": "Part I, relation back year A, row (2) — 2b. EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA2[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 331.95,
+        "y": 306.003
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_3_country_code",
+      "label": "Part I, relation back year A, row (2) — 3. Country or U.S. possession to which tax is paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA2[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 569.55,
+        "y": 306.003
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_4_date_tax_paid",
+      "label": "Part I, relation back year A, row (2) — 4. Date additional foreign tax was paid (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA2[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 627.15,
+        "y": 306.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_5_foreign_tax_year",
+      "label": "Part I, relation back year A, row (2) — 5. Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA2[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 691.95,
+        "y": 306.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_2a_payor_name",
+      "label": "Part I, relation back year A, row (3) — 2a. Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA3[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 294.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_2b_payor_ein",
+      "label": "Part I, relation back year A, row (3) — 2b. EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA3[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 331.95,
+        "y": 294.004
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_3_country_code",
+      "label": "Part I, relation back year A, row (3) — 3. Country or U.S. possession to which tax is paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA3[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 569.55,
+        "y": 294.004
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_4_date_tax_paid",
+      "label": "Part I, relation back year A, row (3) — 4. Date additional foreign tax was paid (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA3[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 627.15,
+        "y": 294.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_5_foreign_tax_year",
+      "label": "Part I, relation back year A, row (3) — 5. Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].Table_Part1_RowA_Cols2a-5[0].BodyRowA3[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 691.95,
+        "y": 294.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_2a_payor_name",
+      "label": "Part I, relation back year B, row (1) — 2a. Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB1[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 282.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_2b_payor_ein",
+      "label": "Part I, relation back year B, row (1) — 2b. EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB1[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 331.95,
+        "y": 282.002
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_3_country_code",
+      "label": "Part I, relation back year B, row (1) — 3. Country or U.S. possession to which tax is paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB1[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 569.55,
+        "y": 282.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_4_date_tax_paid",
+      "label": "Part I, relation back year B, row (1) — 4. Date additional foreign tax was paid (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB1[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 627.15,
+        "y": 282.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_5_foreign_tax_year",
+      "label": "Part I, relation back year B, row (1) — 5. Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB1[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 691.95,
+        "y": 282.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b_col_1_us_tax_year",
+      "label": "Part I, relation back year B — 1. U.S. tax year of taxpayer to which tax relates (relation back year) (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RowB_ReadOrder[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 270.001
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_2a_payor_name",
+      "label": "Part I, relation back year B, row (2) — 2a. Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB2[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 270.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_2b_payor_ein",
+      "label": "Part I, relation back year B, row (2) — 2b. EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB2[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 331.95,
+        "y": 270.003
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_3_country_code",
+      "label": "Part I, relation back year B, row (2) — 3. Country or U.S. possession to which tax is paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB2[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 569.55,
+        "y": 270.003
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_4_date_tax_paid",
+      "label": "Part I, relation back year B, row (2) — 4. Date additional foreign tax was paid (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB2[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 627.15,
+        "y": 270.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_5_foreign_tax_year",
+      "label": "Part I, relation back year B, row (2) — 5. Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB2[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 691.95,
+        "y": 270.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_2a_payor_name",
+      "label": "Part I, relation back year B, row (3) — 2a. Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB3[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 258.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_2b_payor_ein",
+      "label": "Part I, relation back year B, row (3) — 2b. EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB3[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 331.95,
+        "y": 258.004
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_3_country_code",
+      "label": "Part I, relation back year B, row (3) — 3. Country or U.S. possession to which tax is paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB3[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 569.55,
+        "y": 258.004
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_4_date_tax_paid",
+      "label": "Part I, relation back year B, row (3) — 4. Date additional foreign tax was paid (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB3[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 627.15,
+        "y": 258.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_5_foreign_tax_year",
+      "label": "Part I, relation back year B, row (3) — 5. Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols2a-5[0].BodyRowB3[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 691.95,
+        "y": 258.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_6_payor_income",
+      "label": "Part I, relation back year A, row (1) — 6. Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA1[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 197.943
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_7_tax_local_currency",
+      "label": "Part I, relation back year A, row (1) — 7. Additional tax accrued in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA1[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 197.943
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_8_tax_functional_currency",
+      "label": "Part I, relation back year A, row (1) — 8. Additional tax accrued in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA1[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 197.943
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_9_conversion_rate",
+      "label": "Part I, relation back year A, row (1) — 9. Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA1[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 197.943
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_10_tax_usd",
+      "label": "Part I, relation back year A, row (1) — 10. Additional tax accrued in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA1[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 197.943
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_11_payor_tax_reported",
+      "label": "Part I, relation back year A, row (1) — 11. U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA1[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 197.943
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_12_revised_tax_accrued",
+      "label": "Part I, relation back year A, row (1) — 12. Revised tax accrued (add column 10 and column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA1[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 590.4,
+        "y": 197.943
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a1_col_13_contested_tax_ref_id",
+      "label": "Part I, relation back year A, row (1) — 13. Reference ID number for contested tax, if applicable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA1[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 197.943
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_6_payor_income",
+      "label": "Part I, relation back year A, row (2) — 6. Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA2[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 185.884
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_7_tax_local_currency",
+      "label": "Part I, relation back year A, row (2) — 7. Additional tax accrued in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA2[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 185.884
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_8_tax_functional_currency",
+      "label": "Part I, relation back year A, row (2) — 8. Additional tax accrued in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA2[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 185.884
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_9_conversion_rate",
+      "label": "Part I, relation back year A, row (2) — 9. Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA2[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 185.884
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_10_tax_usd",
+      "label": "Part I, relation back year A, row (2) — 10. Additional tax accrued in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA2[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 185.884
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_11_payor_tax_reported",
+      "label": "Part I, relation back year A, row (2) — 11. U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA2[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 185.884
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_12_revised_tax_accrued",
+      "label": "Part I, relation back year A, row (2) — 12. Revised tax accrued (add column 10 and column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA2[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 590.4,
+        "y": 185.884
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a2_col_13_contested_tax_ref_id",
+      "label": "Part I, relation back year A, row (2) — 13. Reference ID number for contested tax, if applicable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA2[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 185.884
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_6_payor_income",
+      "label": "Part I, relation back year A, row (3) — 6. Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA3[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 173.825
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_7_tax_local_currency",
+      "label": "Part I, relation back year A, row (3) — 7. Additional tax accrued in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA3[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 173.825
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_8_tax_functional_currency",
+      "label": "Part I, relation back year A, row (3) — 8. Additional tax accrued in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA3[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 173.825
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_9_conversion_rate",
+      "label": "Part I, relation back year A, row (3) — 9. Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA3[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 173.825
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_10_tax_usd",
+      "label": "Part I, relation back year A, row (3) — 10. Additional tax accrued in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA3[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 173.825
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_11_payor_tax_reported",
+      "label": "Part I, relation back year A, row (3) — 11. U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA3[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 173.825
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_12_revised_tax_accrued",
+      "label": "Part I, relation back year A, row (3) — 12. Revised tax accrued (add column 10 and column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA3[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 590.4,
+        "y": 173.825
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a3_col_13_contested_tax_ref_id",
+      "label": "Part I, relation back year A, row (3) — 13. Reference ID number for contested tax, if applicable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].Table_Part1_RowA_Cols6-13[0].BodyRowA3[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 173.825
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a_subtotal_col_10_tax_usd",
+      "label": "Part I, relation back year A — Subtotal by relation back year of taxpayer, column 10, additional tax accrued in U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 149.998
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a_subtotal_col_11_payor_tax_reported",
+      "label": "Part I, relation back year A — Subtotal by relation back year of taxpayer, column 11, U.S. dollar tax of payor reported",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 149.998
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.a_subtotal_col_12_revised_tax_accrued",
+      "label": "Part I, relation back year A — Subtotal by relation back year of taxpayer, column 12, revised tax accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowA_ReadOrder[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 590.4,
+        "y": 149.998
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_6_payor_income",
+      "label": "Part I, relation back year B, row (1) — 6. Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB1[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 138.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_7_tax_local_currency",
+      "label": "Part I, relation back year B, row (1) — 7. Additional tax accrued in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB1[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 138.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_8_tax_functional_currency",
+      "label": "Part I, relation back year B, row (1) — 8. Additional tax accrued in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB1[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 138.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_9_conversion_rate",
+      "label": "Part I, relation back year B, row (1) — 9. Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB1[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 138.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_10_tax_usd",
+      "label": "Part I, relation back year B, row (1) — 10. Additional tax accrued in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB1[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 138.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_11_payor_tax_reported",
+      "label": "Part I, relation back year B, row (1) — 11. U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB1[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 138.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_12_revised_tax_accrued",
+      "label": "Part I, relation back year B, row (1) — 12. Revised tax accrued (add column 10 and column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB1[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 590.4,
+        "y": 138.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b1_col_13_contested_tax_ref_id",
+      "label": "Part I, relation back year B, row (1) — 13. Reference ID number for contested tax, if applicable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB1[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 138.002
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_6_payor_income",
+      "label": "Part I, relation back year B, row (2) — 6. Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB2[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 126.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_7_tax_local_currency",
+      "label": "Part I, relation back year B, row (2) — 7. Additional tax accrued in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB2[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 126.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_8_tax_functional_currency",
+      "label": "Part I, relation back year B, row (2) — 8. Additional tax accrued in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB2[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 126.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_9_conversion_rate",
+      "label": "Part I, relation back year B, row (2) — 9. Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB2[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 126.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_10_tax_usd",
+      "label": "Part I, relation back year B, row (2) — 10. Additional tax accrued in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB2[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 126.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_11_payor_tax_reported",
+      "label": "Part I, relation back year B, row (2) — 11. U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB2[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 126.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_12_revised_tax_accrued",
+      "label": "Part I, relation back year B, row (2) — 12. Revised tax accrued (add column 10 and column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB2[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 590.4,
+        "y": 126.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b2_col_13_contested_tax_ref_id",
+      "label": "Part I, relation back year B, row (2) — 13. Reference ID number for contested tax, if applicable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB2[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 126.003
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_6_payor_income",
+      "label": "Part I, relation back year B, row (3) — 6. Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB3[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 114.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_7_tax_local_currency",
+      "label": "Part I, relation back year B, row (3) — 7. Additional tax accrued in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB3[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 114.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_8_tax_functional_currency",
+      "label": "Part I, relation back year B, row (3) — 8. Additional tax accrued in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB3[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 114.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_9_conversion_rate",
+      "label": "Part I, relation back year B, row (3) — 9. Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB3[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 114.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_10_tax_usd",
+      "label": "Part I, relation back year B, row (3) — 10. Additional tax accrued in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB3[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 114.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_11_payor_tax_reported",
+      "label": "Part I, relation back year B, row (3) — 11. U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB3[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 114.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_12_revised_tax_accrued",
+      "label": "Part I, relation back year B, row (3) — 12. Revised tax accrued (add column 10 and column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB3[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 590.4,
+        "y": 114.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b3_col_13_contested_tax_ref_id",
+      "label": "Part I, relation back year B, row (3) — 13. Reference ID number for contested tax, if applicable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_RowB_Cols6-13[0].BodyRowB3[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 114.004
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b_subtotal_col_10_tax_usd",
+      "label": "Part I, relation back year B — Subtotal by relation back year of taxpayer, column 10, additional tax accrued in U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 90
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b_subtotal_col_11_payor_tax_reported",
+      "label": "Part I, relation back year B — Subtotal by relation back year of taxpayer, column 11, U.S. dollar tax of payor reported",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 90
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.0.part1.b_subtotal_col_12_revised_tax_accrued",
+      "label": "Part I, relation back year B — Subtotal by relation back year of taxpayer, column 12, revised tax accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 590.4,
+        "y": 90
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_2a_payor_name",
+      "label": "Row A(1) — Column 2a — Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA1[0].f2_02[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_2b_payor_ein",
+      "label": "Row A(1) — Column 2b — EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA1[0].f2_03[0]",
+      "position": {
+        "page": 1,
+        "x": 331.95,
+        "y": 450
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_3_country_code",
+      "label": "Row A(1) — Column 3 — Country or U.S. possession from which tax was refunded or deemed refunded (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA1[0].f2_04[0]",
+      "position": {
+        "page": 1,
+        "x": 569.55,
+        "y": 450
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_4_refund_date",
+      "label": "Row A(1) — Column 4 — Date foreign tax was refunded or deemed refunded (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA1[0].f2_05[0]",
+      "position": {
+        "page": 1,
+        "x": 627.15,
+        "y": 450
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_5_foreign_tax_year",
+      "label": "Row A(1) — Column 5 — Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA1[0].f2_06[0]",
+      "position": {
+        "page": 1,
+        "x": 691.95,
+        "y": 450
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a_1_relation_back_year",
+      "label": "Row A — Column 1 — U.S. tax year of taxpayer to which tax relates (relation back year) (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowA_ReadOrder[0].f2_01[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 437.999
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_2a_payor_name",
+      "label": "Row A(2) — Column 2a — Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA2[0].f2_07[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 438.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_2b_payor_ein",
+      "label": "Row A(2) — Column 2b — EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA2[0].f2_08[0]",
+      "position": {
+        "page": 1,
+        "x": 331.95,
+        "y": 438.001
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_3_country_code",
+      "label": "Row A(2) — Column 3 — Country or U.S. possession from which tax was refunded or deemed refunded (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA2[0].f2_09[0]",
+      "position": {
+        "page": 1,
+        "x": 569.55,
+        "y": 438.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_4_refund_date",
+      "label": "Row A(2) — Column 4 — Date foreign tax was refunded or deemed refunded (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA2[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 627.15,
+        "y": 438.001
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_5_foreign_tax_year",
+      "label": "Row A(2) — Column 5 — Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA2[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 691.95,
+        "y": 438.001
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_2a_payor_name",
+      "label": "Row A(3) — Column 2a — Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA3[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 426.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_2b_payor_ein",
+      "label": "Row A(3) — Column 2b — EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA3[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 331.95,
+        "y": 426.002
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_3_country_code",
+      "label": "Row A(3) — Column 3 — Country or U.S. possession from which tax was refunded or deemed refunded (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA3[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 569.55,
+        "y": 426.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_4_refund_date",
+      "label": "Row A(3) — Column 4 — Date foreign tax was refunded or deemed refunded (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA3[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 627.15,
+        "y": 426.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_5_foreign_tax_year",
+      "label": "Row A(3) — Column 5 — Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].Table_Part2_RowA_Cols2a-5[0].BodyRowA3[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 691.95,
+        "y": 426.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_2a_payor_name",
+      "label": "Row B(1) — Column 2a — Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB1[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 414.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_2b_payor_ein",
+      "label": "Row B(1) — Column 2b — EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB1[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 331.95,
+        "y": 414.003
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_3_country_code",
+      "label": "Row B(1) — Column 3 — Country or U.S. possession from which tax was refunded or deemed refunded (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB1[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 569.55,
+        "y": 414.003
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_4_refund_date",
+      "label": "Row B(1) — Column 4 — Date foreign tax was refunded or deemed refunded (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB1[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 627.15,
+        "y": 414.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_5_foreign_tax_year",
+      "label": "Row B(1) — Column 5 — Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB1[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 691.95,
+        "y": 414.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b_1_relation_back_year",
+      "label": "Row B — Column 1 — U.S. tax year of taxpayer to which tax relates (relation back year) (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].RowB_ReadOrder[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 401.999
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_2a_payor_name",
+      "label": "Row B(2) — Column 2a — Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB2[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 402.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_2b_payor_ein",
+      "label": "Row B(2) — Column 2b — EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB2[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 331.95,
+        "y": 402.004
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_3_country_code",
+      "label": "Row B(2) — Column 3 — Country or U.S. possession from which tax was refunded or deemed refunded (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB2[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 569.55,
+        "y": 402.004
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_4_refund_date",
+      "label": "Row B(2) — Column 4 — Date foreign tax was refunded or deemed refunded (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB2[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 627.15,
+        "y": 402.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_5_foreign_tax_year",
+      "label": "Row B(2) — Column 5 — Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB2[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 691.95,
+        "y": 402.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_2a_payor_name",
+      "label": "Row B(3) — Column 2a — Name of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB3[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 152.2,
+        "y": 390.005
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_2b_payor_ein",
+      "label": "Row B(3) — Column 2b — EIN or reference ID number of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB3[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 331.95,
+        "y": 390.005
+      },
+      "maxLength": 50
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_3_country_code",
+      "label": "Row B(3) — Column 3 — Country or U.S. possession from which tax was refunded or deemed refunded (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB3[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 569.55,
+        "y": 390.005
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_4_refund_date",
+      "label": "Row B(3) — Column 4 — Date foreign tax was refunded or deemed refunded (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB3[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 627.15,
+        "y": 390.005
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_5_foreign_tax_year",
+      "label": "Row B(3) — Column 5 — Foreign tax year to which tax relates (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols2a-5[0].BodyRowB3[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 691.95,
+        "y": 390.005
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_6_payor_income_subject_to_tax",
+      "label": "Row A(1) — Column 6 — Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA1[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 330.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_7_tax_refunded_local_currency",
+      "label": "Row A(1) — Column 7 — Tax refunded or deemed refunded in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA1[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 158.4,
+        "y": 330.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_8_refund_functional_currency",
+      "label": "Row A(1) — Column 8 — Refunded amount in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA1[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 244.8,
+        "y": 330.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_9_conversion_rate",
+      "label": "Row A(1) — Column 9 — Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA1[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 330.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_10_refund_us_dollars",
+      "label": "Row A(1) — Column 10 — Refunded amount in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA1[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 330.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_11_tax_reported_original_return",
+      "label": "Row A(1) — Column 11 — U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA1[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 330.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_12_revised_tax_paid",
+      "label": "Row A(1) — Column 12 — Revised tax paid or accrued (subtract column 10 from column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA1[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 330.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a1_13_two_year_rule",
+      "label": "Row A(1) — Column 13 — Check box if section 905(c)(2) two-year rule applies",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA1[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 720.1,
+        "y": 331.501
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_6_payor_income_subject_to_tax",
+      "label": "Row A(2) — Column 6 — Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA2[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 318.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_7_tax_refunded_local_currency",
+      "label": "Row A(2) — Column 7 — Tax refunded or deemed refunded in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA2[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 158.4,
+        "y": 318.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_8_refund_functional_currency",
+      "label": "Row A(2) — Column 8 — Refunded amount in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA2[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 244.8,
+        "y": 318.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_9_conversion_rate",
+      "label": "Row A(2) — Column 9 — Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA2[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 318.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_10_refund_us_dollars",
+      "label": "Row A(2) — Column 10 — Refunded amount in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA2[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 318.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_11_tax_reported_original_return",
+      "label": "Row A(2) — Column 11 — U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA2[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 318.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_12_revised_tax_paid",
+      "label": "Row A(2) — Column 12 — Revised tax paid or accrued (subtract column 10 from column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA2[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 318.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a2_13_two_year_rule",
+      "label": "Row A(2) — Column 13 — Check box if section 905(c)(2) two-year rule applies",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA2[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 720.1,
+        "y": 319.502
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_6_payor_income_subject_to_tax",
+      "label": "Row A(3) — Column 6 — Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA3[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 306.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_7_tax_refunded_local_currency",
+      "label": "Row A(3) — Column 7 — Tax refunded or deemed refunded in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA3[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 158.4,
+        "y": 306.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_8_refund_functional_currency",
+      "label": "Row A(3) — Column 8 — Refunded amount in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA3[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 244.8,
+        "y": 306.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_9_conversion_rate",
+      "label": "Row A(3) — Column 9 — Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA3[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 306.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_10_refund_us_dollars",
+      "label": "Row A(3) — Column 10 — Refunded amount in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA3[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 306.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_11_tax_reported_original_return",
+      "label": "Row A(3) — Column 11 — U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA3[0].f2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 306.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_12_revised_tax_paid",
+      "label": "Row A(3) — Column 12 — Revised tax paid or accrued (subtract column 10 from column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA3[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 306.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a3_13_two_year_rule",
+      "label": "Row A(3) — Column 13 — Check box if section 905(c)(2) two-year rule applies",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].Table_Part2_RowA_Cols6-13[0].BodyRowA3[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 720.1,
+        "y": 307.503
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a_subtotal_col_10_refund_us_dollars",
+      "label": "Row A — Subtotal by relation back year of taxpayer, column 10",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a_subtotal_col_11_tax_reported_original_return",
+      "label": "Row A — Subtotal by relation back year of taxpayer, column 11",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_a_subtotal_col_12_revised_tax_paid",
+      "label": "Row A — Subtotal by relation back year of taxpayer, column 12",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowA_ReadOrder[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_6_payor_income_subject_to_tax",
+      "label": "Row B(1) — Column 6 — Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB4[0].f2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_7_tax_refunded_local_currency",
+      "label": "Row B(1) — Column 7 — Tax refunded or deemed refunded in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB4[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 158.4,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_8_refund_functional_currency",
+      "label": "Row B(1) — Column 8 — Refunded amount in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB4[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 244.8,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_9_conversion_rate",
+      "label": "Row B(1) — Column 9 — Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB4[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_10_refund_us_dollars",
+      "label": "Row B(1) — Column 10 — Refunded amount in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB4[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_11_tax_reported_original_return",
+      "label": "Row B(1) — Column 11 — U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB4[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_12_revised_tax_paid",
+      "label": "Row B(1) — Column 12 — Revised tax paid or accrued (subtract column 10 from column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB4[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b1_13_two_year_rule",
+      "label": "Row B(1) — Column 13 — Check box if section 905(c)(2) two-year rule applies",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB4[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 720.1,
+        "y": 277.501
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_6_payor_income_subject_to_tax",
+      "label": "Row B(2) — Column 6 — Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB5[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_7_tax_refunded_local_currency",
+      "label": "Row B(2) — Column 7 — Tax refunded or deemed refunded in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB5[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 158.4,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_8_refund_functional_currency",
+      "label": "Row B(2) — Column 8 — Refunded amount in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB5[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 244.8,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_9_conversion_rate",
+      "label": "Row B(2) — Column 9 — Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB5[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_10_refund_us_dollars",
+      "label": "Row B(2) — Column 10 — Refunded amount in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB5[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_11_tax_reported_original_return",
+      "label": "Row B(2) — Column 11 — U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB5[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_12_revised_tax_paid",
+      "label": "Row B(2) — Column 12 — Revised tax paid or accrued (subtract column 10 from column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB5[0].f2_70[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b2_13_two_year_rule",
+      "label": "Row B(2) — Column 13 — Check box if section 905(c)(2) two-year rule applies",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB5[0].c2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 720.1,
+        "y": 265.502
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_6_payor_income_subject_to_tax",
+      "label": "Row B(3) — Column 6 — Payor's income subject to tax in the foreign jurisdiction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB6[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_7_tax_refunded_local_currency",
+      "label": "Row B(3) — Column 7 — Tax refunded or deemed refunded in local currency in which the tax is payable",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB6[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 158.4,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_8_refund_functional_currency",
+      "label": "Row B(3) — Column 8 — Refunded amount in functional currency of payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB6[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 244.8,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_9_conversion_rate",
+      "label": "Row B(3) — Column 9 — Conversion rate of local currency to U.S. dollars",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB6[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_10_refund_us_dollars",
+      "label": "Row B(3) — Column 10 — Refunded amount in U.S. dollars (divide column 7 by column 9)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB6[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_11_tax_reported_original_return",
+      "label": "Row B(3) — Column 11 — U.S. dollar tax of payor reported on original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB6[0].f2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_12_revised_tax_paid",
+      "label": "Row B(3) — Column 12 — Revised tax paid or accrued (subtract column 10 from column 11)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB6[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b3_13_two_year_rule",
+      "label": "Row B(3) — Column 13 — Check box if section 905(c)(2) two-year rule applies",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2_RowB_Cols6-13[0].BodyRowB6[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 720.1,
+        "y": 253.503
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b_subtotal_col_10_refund_us_dollars",
+      "label": "Row B — Subtotal by relation back year of taxpayer, column 10",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 234
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b_subtotal_col_11_tax_reported_original_return",
+      "label": "Row B — Subtotal by relation back year of taxpayer, column 11",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 234
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part2.row_b_subtotal_col_12_revised_tax_paid",
+      "label": "Row B — Subtotal by relation back year of taxpayer, column 12",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 234
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_a_1_relation_back_year",
+      "label": "Row A — Column 1 — Relation back year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowA[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 162.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_a_2_redetermined_foreign_taxes",
+      "label": "Row A — Column 2 — Redetermined foreign taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowA[0].f2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 208.8,
+        "y": 162.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_a_3_foreign_taxes_original_return",
+      "label": "Row A — Column 3 — Foreign taxes paid or accrued per original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowA[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 162.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_a_4_ftc_claimed_original_return",
+      "label": "Row A — Column 4 — Amount of FTC claimed per original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowA[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 162.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_a_5_ftc_after_redetermination",
+      "label": "Row A — Column 5 — Amount of FTC claimed after redetermination",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowA[0].f2_85[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 162.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_b_1_relation_back_year",
+      "label": "Row B — Column 1 — Relation back year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowB[0].f2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 150.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_b_2_redetermined_foreign_taxes",
+      "label": "Row B — Column 2 — Redetermined foreign taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowB[0].f2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 208.8,
+        "y": 150.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_b_3_foreign_taxes_original_return",
+      "label": "Row B — Column 3 — Foreign taxes paid or accrued per original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowB[0].f2_88[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 150.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_b_4_ftc_claimed_original_return",
+      "label": "Row B — Column 4 — Amount of FTC claimed per original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowB[0].f2_89[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 150.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part3.row_b_5_ftc_after_redetermination",
+      "label": "Row B — Column 5 — Amount of FTC claimed after redetermination",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRowB[0].f2_90[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 150.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part4.row_a_1_tax_year",
+      "label": "Row A — Column 1 — Relation back year or affected tax year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRowA[0].f2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 78.001
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part4.row_a_2_redetermined_us_tax",
+      "label": "Row A — Column 2 — Total redetermined U.S. tax liability",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRowA[0].f2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 78.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part4.row_a_3_us_tax_original_return",
+      "label": "Row A — Column 3 — Total U.S. tax liability per original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRowA[0].f2_93[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 78.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part4.row_a_4_difference",
+      "label": "Row A — Column 4 — Difference (subtract column 3 from column 2)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRowA[0].f2_94[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 78.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part4.row_b_1_tax_year",
+      "label": "Row B — Column 1 — Relation back year or affected tax year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRowB[0].f2_95[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 66.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part4.row_b_2_redetermined_us_tax",
+      "label": "Row B — Column 2 — Total redetermined U.S. tax liability",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRowB[0].f2_96[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 66.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part4.row_b_3_us_tax_original_return",
+      "label": "Row B — Column 3 — Total U.S. tax liability per original/amended return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRowB[0].f2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 66.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.1.part4.row_b_4_difference",
+      "label": "Row B — Column 4 — Difference (subtract column 3 from column 2)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRowB[0].f2_98[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 66.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_relation_back_year",
+      "label": "Row 1 — 1. Relation Back Year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow1[0].f3_01[0]",
+      "position": {
+        "page": 2,
+        "x": 58.35,
+        "y": 480.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_payor_name",
+      "label": "Row 1 — 2. Name of Payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow1[0].f3_02[0]",
+      "position": {
+        "page": 2,
+        "x": 137.8,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_reference_id_number",
+      "label": "Row 1 — 3. Reference ID Number for the Contested Tax",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow1[0].f3_03[0]",
+      "position": {
+        "page": 2,
+        "x": 555.15,
+        "y": 480.002
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_country_code",
+      "label": "Row 1 — 4. Country or U.S. Possession to Which Tax Was Paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow1[0].f3_04[0]",
+      "position": {
+        "page": 2,
+        "x": 648.75,
+        "y": 480.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_relation_back_year",
+      "label": "Row 2 — 1. Relation Back Year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow2[0].f3_05[0]",
+      "position": {
+        "page": 2,
+        "x": 58.35,
+        "y": 468.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_payor_name",
+      "label": "Row 2 — 2. Name of Payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow2[0].f3_06[0]",
+      "position": {
+        "page": 2,
+        "x": 137.8,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_reference_id_number",
+      "label": "Row 2 — 3. Reference ID Number for the Contested Tax",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow2[0].f3_07[0]",
+      "position": {
+        "page": 2,
+        "x": 555.15,
+        "y": 468.003
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_country_code",
+      "label": "Row 2 — 4. Country or U.S. Possession to Which Tax Was Paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow2[0].f3_08[0]",
+      "position": {
+        "page": 2,
+        "x": 648.75,
+        "y": 468.003
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_relation_back_year",
+      "label": "Row 3 — 1. Relation Back Year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow3[0].f3_09[0]",
+      "position": {
+        "page": 2,
+        "x": 58.35,
+        "y": 456.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_payor_name",
+      "label": "Row 3 — 2. Name of Payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow3[0].f3_10[0]",
+      "position": {
+        "page": 2,
+        "x": 137.8,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_reference_id_number",
+      "label": "Row 3 — 3. Reference ID Number for the Contested Tax",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow3[0].f3_11[0]",
+      "position": {
+        "page": 2,
+        "x": 555.15,
+        "y": 456.004
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_country_code",
+      "label": "Row 3 — 4. Country or U.S. Possession to Which Tax Was Paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow3[0].f3_12[0]",
+      "position": {
+        "page": 2,
+        "x": 648.75,
+        "y": 456.004
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_relation_back_year",
+      "label": "Row 4 — 1. Relation Back Year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow4[0].f3_13[0]",
+      "position": {
+        "page": 2,
+        "x": 58.35,
+        "y": 444.005
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_payor_name",
+      "label": "Row 4 — 2. Name of Payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow4[0].f3_14[0]",
+      "position": {
+        "page": 2,
+        "x": 137.8,
+        "y": 444.005
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_reference_id_number",
+      "label": "Row 4 — 3. Reference ID Number for the Contested Tax",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow4[0].f3_15[0]",
+      "position": {
+        "page": 2,
+        "x": 555.15,
+        "y": 444.005
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_country_code",
+      "label": "Row 4 — 4. Country or U.S. Possession to Which Tax Was Paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow4[0].f3_16[0]",
+      "position": {
+        "page": 2,
+        "x": 648.75,
+        "y": 444.005
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_relation_back_year",
+      "label": "Row 5 — 1. Relation Back Year (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow5[0].f3_17[0]",
+      "position": {
+        "page": 2,
+        "x": 58.35,
+        "y": 432.006
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_payor_name",
+      "label": "Row 5 — 2. Name of Payor",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow5[0].f3_18[0]",
+      "position": {
+        "page": 2,
+        "x": 137.8,
+        "y": 432.006
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_reference_id_number",
+      "label": "Row 5 — 3. Reference ID Number for the Contested Tax",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow5[0].f3_19[0]",
+      "position": {
+        "page": 2,
+        "x": 555.15,
+        "y": 432.006
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_country_code",
+      "label": "Row 5 — 4. Country or U.S. Possession to Which Tax Was Paid (enter code)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols1-4[0].BodyRow5[0].f3_20[0]",
+      "position": {
+        "page": 2,
+        "x": 648.75,
+        "y": 432.006
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_provisional_credit_amount",
+      "label": "Row 1 — 5. Amount of Contested Tax Provisionally Claimed as Credit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow1[0].f3_21[0]",
+      "position": {
+        "page": 2,
+        "x": 57.6,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_contest_ongoing",
+      "label": "Row 1 — 6. Contest Ongoing",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow1[0].f3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 240.3,
+        "y": 397.5
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_contest_resolved",
+      "label": "Row 1 — 7. Contest Resolved",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow1[0].f3_1[1]",
+      "position": {
+        "page": 2,
+        "x": 326.7,
+        "y": 397.5
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_date_contest_resolved",
+      "label": "Row 1 — 8. Date Contest Resolved (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow1[0].f3_22[0]",
+      "position": {
+        "page": 2,
+        "x": 375.15,
+        "y": 396
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_tax_refunded",
+      "label": "Row 1 — 9. Tax Refunded, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow1[0].f3_23[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row1_additional_tax_paid",
+      "label": "Row 1 — 10. Additional Tax Paid, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow1[0].f3_24[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_provisional_credit_amount",
+      "label": "Row 2 — 5. Amount of Contested Tax Provisionally Claimed as Credit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow2[0].f3_25[0]",
+      "position": {
+        "page": 2,
+        "x": 57.6,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_contest_ongoing",
+      "label": "Row 2 — 6. Contest Ongoing",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow2[0].f3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 240.3,
+        "y": 385.501
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_contest_resolved",
+      "label": "Row 2 — 7. Contest Resolved",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow2[0].f3_2[1]",
+      "position": {
+        "page": 2,
+        "x": 326.7,
+        "y": 385.501
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_date_contest_resolved",
+      "label": "Row 2 — 8. Date Contest Resolved (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow2[0].f3_26[0]",
+      "position": {
+        "page": 2,
+        "x": 375.15,
+        "y": 384.001
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_tax_refunded",
+      "label": "Row 2 — 9. Tax Refunded, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow2[0].f3_27[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row2_additional_tax_paid",
+      "label": "Row 2 — 10. Additional Tax Paid, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow2[0].f3_28[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_provisional_credit_amount",
+      "label": "Row 3 — 5. Amount of Contested Tax Provisionally Claimed as Credit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow3[0].f3_29[0]",
+      "position": {
+        "page": 2,
+        "x": 57.6,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_contest_ongoing",
+      "label": "Row 3 — 6. Contest Ongoing",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow3[0].f3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 240.3,
+        "y": 373.502
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_contest_resolved",
+      "label": "Row 3 — 7. Contest Resolved",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow3[0].f3_3[1]",
+      "position": {
+        "page": 2,
+        "x": 326.7,
+        "y": 373.502
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_date_contest_resolved",
+      "label": "Row 3 — 8. Date Contest Resolved (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow3[0].f3_30[0]",
+      "position": {
+        "page": 2,
+        "x": 375.15,
+        "y": 372.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_tax_refunded",
+      "label": "Row 3 — 9. Tax Refunded, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow3[0].f3_31[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row3_additional_tax_paid",
+      "label": "Row 3 — 10. Additional Tax Paid, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow3[0].f3_32[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_provisional_credit_amount",
+      "label": "Row 4 — 5. Amount of Contested Tax Provisionally Claimed as Credit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow4[0].f3_33[0]",
+      "position": {
+        "page": 2,
+        "x": 57.6,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_contest_ongoing",
+      "label": "Row 4 — 6. Contest Ongoing",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow4[0].f3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 240.3,
+        "y": 361.503
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_contest_resolved",
+      "label": "Row 4 — 7. Contest Resolved",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow4[0].f3_4[1]",
+      "position": {
+        "page": 2,
+        "x": 326.7,
+        "y": 361.503
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_date_contest_resolved",
+      "label": "Row 4 — 8. Date Contest Resolved (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow4[0].f3_34[0]",
+      "position": {
+        "page": 2,
+        "x": 375.15,
+        "y": 360.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_tax_refunded",
+      "label": "Row 4 — 9. Tax Refunded, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow4[0].f3_35[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row4_additional_tax_paid",
+      "label": "Row 4 — 10. Additional Tax Paid, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow4[0].f3_36[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_provisional_credit_amount",
+      "label": "Row 5 — 5. Amount of Contested Tax Provisionally Claimed as Credit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow5[0].f3_37[0]",
+      "position": {
+        "page": 2,
+        "x": 57.6,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_contest_ongoing",
+      "label": "Row 5 — 6. Contest Ongoing",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow5[0].f3_5[0]",
+      "position": {
+        "page": 2,
+        "x": 240.3,
+        "y": 349.504
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_contest_resolved",
+      "label": "Row 5 — 7. Contest Resolved",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow5[0].f3_5[1]",
+      "position": {
+        "page": 2,
+        "x": 326.7,
+        "y": 349.504
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_date_contest_resolved",
+      "label": "Row 5 — 8. Date Contest Resolved (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow5[0].f3_38[0]",
+      "position": {
+        "page": 2,
+        "x": 375.15,
+        "y": 348.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_tax_refunded",
+      "label": "Row 5 — 9. Tax Refunded, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow5[0].f3_39[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1116-schedule-c.2.part5.row5_additional_tax_paid",
+      "label": "Row 5 — 10. Additional Tax Paid, if Any",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Part5_Cols5-9[0].BodyRow5[0].f3_40[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 348.004
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/1116-schedule-c/blank.pdf",
+    "ingestedAt": "2026-11-28T16:19:15.614Z",
+    "totalFields": 256,
+    "skipped": 0,
+    "catalogEntries": 256
+  }
+}

@@ -126,7 +126,7 @@ export const isQualifiedTaxpayer = (business: NewEmploymentBusiness): boolean =>
 
 /*
  * DECISION (2026-11-28, by the author): a salaried employee's hourly wage is
- * the annual salary divided by 2,000 hours (decision A153).
+ * the annual salary divided by 2,000 hours (decision A170).
  * - The booklet: "Wages for salaried employees must be converted to an hourly
  *   amount. A reasonable way to do this would be to divide the annualized
  *   salary by 2,000 hours" (ca-3554-booklet-2025::sec::e-qualified-wages::b01).

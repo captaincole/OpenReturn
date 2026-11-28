@@ -1,0 +1,4009 @@
+{
+  "form": {
+    "formId": "form-7217",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Partner's Report of Property Distributed by a Partnership"
+  },
+  "fields": [
+    {
+      "fieldId": "form-7217.0.header.partner_name",
+      "label": "Partner's name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 677.999
+      }
+    },
+    {
+      "fieldId": "form-7217.0.header.partner_tin",
+      "label": "Partner's TIN",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 677.999
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-7217.0.header.partnership_name",
+      "label": "Distributing partnership's name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 653.998
+      }
+    },
+    {
+      "fieldId": "form-7217.0.header.partnership_ein",
+      "label": "Distributing partnership's EIN",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 653.998
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-7217.0.header.distribution_date",
+      "label": "Date property was distributed to partner",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 642.002
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.1_complete_liquidation_yes",
+      "label": "Line 1 — Was this distribution in complete liquidation of the partner's interest in the partnership? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 608.002
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.1_complete_liquidation_no",
+      "label": "Line 1 — Was this distribution in complete liquidation of the partner's interest in the partnership? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 532.8,
+        "y": 608.002
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.2_section_751b_sale_yes",
+      "label": "Line 2 — Was any part of the distribution treated as a sale or exchange under section 751(b)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 596
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.2_section_751b_sale_no",
+      "label": "Line 2 — Was any part of the distribution treated as a sale or exchange under section 751(b)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 532.8,
+        "y": 596
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.3_partnership_aggregate_basis",
+      "label": "Line 3 — Partnership's aggregate basis in distributed property (taking into account any basis adjustments under section 732(d), 734(b), or 743(b)) immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 558
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.4_partner_interest_adjusted_basis",
+      "label": "Line 4 — Adjusted basis of the partner's interest in the partnership immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 546.001
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.5a_cash_received",
+      "label": "Line 5a — Cash received in the distribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 534.002
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.5b_marketable_securities_fmv",
+      "label": "Line 5b — Fair market value of marketable securities (as defined in section 731(c)) received in the distribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 510.001
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.5c_total_cash_and_securities",
+      "label": "Line 5c — Add lines 5a and 5b",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 498.002
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.6_smaller_line4_or_5c",
+      "label": "Line 6 — Enter the smaller of line 4 or line 5c",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 486
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.7_gain_recognized",
+      "label": "Line 7 — Gain recognized. Subtract line 6 from line 5c. If zero, enter -0-",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 474.001
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.8_us_tax_required_yes",
+      "label": "Line 8 — Is U.S. tax required to be paid on the gain entered on line 7? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 464.002
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.8_us_tax_required_no",
+      "label": "Line 8 — Is U.S. tax required to be paid on the gain entered on line 7? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 532.8,
+        "y": 464.002
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.9_basis_reduced_by_cash",
+      "label": "Line 9 — Partner's basis in partnership interest reduced by cash received in the distribution. Subtract line 5a from line 4. If zero or less, enter -0-",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 426.002
+      }
+    },
+    {
+      "fieldId": "form-7217.0.line.10_basis_allocated_to_property",
+      "label": "Line 10 — Aggregate basis to be allocated to the distributed property. For a non-liquidating distribution, enter the smaller of line 3 or line 9. For a liquidating distribution, enter the amount from line 9",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 389.999
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row1_description",
+      "label": "Row 1 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row1[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row1_partnership_basis",
+      "label": "Row 1 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row1[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row1_col_c_732d",
+      "label": "Row 1 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row1[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 452
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row1_col_c_732f",
+      "label": "Row 1 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row1[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 452
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row1_col_c_734b",
+      "label": "Row 1 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row1[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 452
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row1_col_c_743b",
+      "label": "Row 1 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row1[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 452
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row1_fmv",
+      "label": "Row 1 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row1[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row1_partner_basis_after_732",
+      "label": "Row 1 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row1[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row2_description",
+      "label": "Row 2 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row2[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 438.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row2_partnership_basis",
+      "label": "Row 2 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row2[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 438.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row2_col_c_732d",
+      "label": "Row 2 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row2[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 440.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row2_col_c_732f",
+      "label": "Row 2 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row2[0].c2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 440.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row2_col_c_734b",
+      "label": "Row 2 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row2[0].c2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 440.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row2_col_c_743b",
+      "label": "Row 2 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row2[0].c2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 440.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row2_fmv",
+      "label": "Row 2 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row2[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 438.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row2_partner_basis_after_732",
+      "label": "Row 2 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row2[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 438.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row3_description",
+      "label": "Row 3 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row3[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 426.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row3_partnership_basis",
+      "label": "Row 3 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row3[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 426.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row3_col_c_732d",
+      "label": "Row 3 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row3[0].c2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 428.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row3_col_c_732f",
+      "label": "Row 3 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row3[0].c2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 428.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row3_col_c_734b",
+      "label": "Row 3 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row3[0].c2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 428.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row3_col_c_743b",
+      "label": "Row 3 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row3[0].c2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 428.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row3_fmv",
+      "label": "Row 3 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row3[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 426.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row3_partner_basis_after_732",
+      "label": "Row 3 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row3[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 426.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row4_description",
+      "label": "Row 4 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row4[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 414.003
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row4_partnership_basis",
+      "label": "Row 4 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row4[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 414.003
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row4_col_c_732d",
+      "label": "Row 4 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row4[0].c2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 416.003
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row4_col_c_732f",
+      "label": "Row 4 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row4[0].c2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 416.003
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row4_col_c_734b",
+      "label": "Row 4 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row4[0].c2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 416.003
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row4_col_c_743b",
+      "label": "Row 4 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row4[0].c2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 416.003
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row4_fmv",
+      "label": "Row 4 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row4[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 414.003
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row4_partner_basis_after_732",
+      "label": "Row 4 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row4[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 414.003
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row5_description",
+      "label": "Row 5 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row5[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 402.004
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row5_partnership_basis",
+      "label": "Row 5 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row5[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 402.004
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row5_col_c_732d",
+      "label": "Row 5 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row5[0].c2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 404.004
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row5_col_c_732f",
+      "label": "Row 5 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row5[0].c2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 404.004
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row5_col_c_734b",
+      "label": "Row 5 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row5[0].c2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 404.004
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row5_col_c_743b",
+      "label": "Row 5 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row5[0].c2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 404.004
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row5_fmv",
+      "label": "Row 5 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row5[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 402.004
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row5_partner_basis_after_732",
+      "label": "Row 5 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row5[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 402.004
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row6_description",
+      "label": "Row 6 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row6[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 390.005
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row6_partnership_basis",
+      "label": "Row 6 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row6[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 390.005
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row6_col_c_732d",
+      "label": "Row 6 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row6[0].c2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 392.005
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row6_col_c_732f",
+      "label": "Row 6 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row6[0].c2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 392.005
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row6_col_c_734b",
+      "label": "Row 6 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row6[0].c2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 392.005
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row6_col_c_743b",
+      "label": "Row 6 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row6[0].c2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 392.005
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row6_fmv",
+      "label": "Row 6 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row6[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 390.005
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row6_partner_basis_after_732",
+      "label": "Row 6 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row6[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 390.005
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row7_description",
+      "label": "Row 7 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row7[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 378.006
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row7_partnership_basis",
+      "label": "Row 7 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row7[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 378.006
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row7_col_c_732d",
+      "label": "Row 7 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row7[0].c2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 380.006
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row7_col_c_732f",
+      "label": "Row 7 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row7[0].c2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 380.006
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row7_col_c_734b",
+      "label": "Row 7 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row7[0].c2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 380.006
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row7_col_c_743b",
+      "label": "Row 7 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row7[0].c2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 380.006
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row7_fmv",
+      "label": "Row 7 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row7[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 378.006
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row7_partner_basis_after_732",
+      "label": "Row 7 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row7[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 378.006
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row8_description",
+      "label": "Row 8 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row8[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 366.007
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row8_partnership_basis",
+      "label": "Row 8 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row8[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 366.007
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row8_col_c_732d",
+      "label": "Row 8 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row8[0].c2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 368.007
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row8_col_c_732f",
+      "label": "Row 8 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row8[0].c2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 368.007
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row8_col_c_734b",
+      "label": "Row 8 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row8[0].c2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 368.007
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row8_col_c_743b",
+      "label": "Row 8 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row8[0].c2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 368.007
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row8_fmv",
+      "label": "Row 8 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row8[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 366.007
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row8_partner_basis_after_732",
+      "label": "Row 8 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row8[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 366.007
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row9_description",
+      "label": "Row 9 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row9[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 354.008
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row9_partnership_basis",
+      "label": "Row 9 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row9[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 354.008
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row9_col_c_732d",
+      "label": "Row 9 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row9[0].c2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 356.008
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row9_col_c_732f",
+      "label": "Row 9 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row9[0].c2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 356.008
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row9_col_c_734b",
+      "label": "Row 9 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row9[0].c2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 356.008
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row9_col_c_743b",
+      "label": "Row 9 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row9[0].c2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 356.008
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row9_fmv",
+      "label": "Row 9 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row9[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 354.008
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row9_partner_basis_after_732",
+      "label": "Row 9 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row9[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 354.008
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row10_description",
+      "label": "Row 10 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row10[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 342.009
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row10_partnership_basis",
+      "label": "Row 10 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row10[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 342.009
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row10_col_c_732d",
+      "label": "Row 10 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row10[0].c2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 344.009
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row10_col_c_732f",
+      "label": "Row 10 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row10[0].c2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 344.009
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row10_col_c_734b",
+      "label": "Row 10 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row10[0].c2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 344.009
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row10_col_c_743b",
+      "label": "Row 10 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row10[0].c2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 344.009
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row10_fmv",
+      "label": "Row 10 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row10[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 342.009
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row10_partner_basis_after_732",
+      "label": "Row 10 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row10[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 342.009
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row11_description",
+      "label": "Row 11 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row11[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 330.01
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row11_partnership_basis",
+      "label": "Row 11 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row11[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 330.01
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row11_col_c_732d",
+      "label": "Row 11 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row11[0].c2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 332.01
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row11_col_c_732f",
+      "label": "Row 11 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row11[0].c2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 332.01
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row11_col_c_734b",
+      "label": "Row 11 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row11[0].c2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 332.01
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row11_col_c_743b",
+      "label": "Row 11 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row11[0].c2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 332.01
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row11_fmv",
+      "label": "Row 11 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row11[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 330.01
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row11_partner_basis_after_732",
+      "label": "Row 11 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row11[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 330.01
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row12_description",
+      "label": "Row 12 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row12[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 318.011
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row12_partnership_basis",
+      "label": "Row 12 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row12[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 318.011
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row12_col_c_732d",
+      "label": "Row 12 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row12[0].c2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 320.011
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row12_col_c_732f",
+      "label": "Row 12 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row12[0].c2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 320.011
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row12_col_c_734b",
+      "label": "Row 12 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row12[0].c2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 320.011
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row12_col_c_743b",
+      "label": "Row 12 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row12[0].c2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 320.011
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row12_fmv",
+      "label": "Row 12 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row12[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 318.011
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row12_partner_basis_after_732",
+      "label": "Row 12 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row12[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 318.011
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row13_description",
+      "label": "Row 13 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row13[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 306.012
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row13_partnership_basis",
+      "label": "Row 13 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row13[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 306.012
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row13_col_c_732d",
+      "label": "Row 13 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row13[0].c2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 308.012
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row13_col_c_732f",
+      "label": "Row 13 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row13[0].c2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 308.012
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row13_col_c_734b",
+      "label": "Row 13 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row13[0].c2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 308.012
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row13_col_c_743b",
+      "label": "Row 13 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row13[0].c2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 308.012
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row13_fmv",
+      "label": "Row 13 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row13[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 306.012
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row13_partner_basis_after_732",
+      "label": "Row 13 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row13[0].f2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 306.012
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row14_description",
+      "label": "Row 14 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row14[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 294.013
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row14_partnership_basis",
+      "label": "Row 14 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row14[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 294.013
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row14_col_c_732d",
+      "label": "Row 14 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row14[0].c2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 296.013
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row14_col_c_732f",
+      "label": "Row 14 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row14[0].c2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 296.013
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row14_col_c_734b",
+      "label": "Row 14 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row14[0].c2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 296.013
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row14_col_c_743b",
+      "label": "Row 14 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row14[0].c2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 296.013
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row14_fmv",
+      "label": "Row 14 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row14[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 294.013
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row14_partner_basis_after_732",
+      "label": "Row 14 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row14[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 294.013
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row15_description",
+      "label": "Row 15 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row15[0].f2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 282.014
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row15_partnership_basis",
+      "label": "Row 15 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row15[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 282.014
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row15_col_c_732d",
+      "label": "Row 15 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row15[0].c2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 284.014
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row15_col_c_732f",
+      "label": "Row 15 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row15[0].c2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 284.014
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row15_col_c_734b",
+      "label": "Row 15 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row15[0].c2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 284.014
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row15_col_c_743b",
+      "label": "Row 15 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row15[0].c2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 284.014
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row15_fmv",
+      "label": "Row 15 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row15[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 282.014
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row15_partner_basis_after_732",
+      "label": "Row 15 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row15[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 282.014
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row16_description",
+      "label": "Row 16 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row16[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 270.015
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row16_partnership_basis",
+      "label": "Row 16 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row16[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 270.015
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row16_col_c_732d",
+      "label": "Row 16 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row16[0].c2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 272.015
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row16_col_c_732f",
+      "label": "Row 16 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row16[0].c2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 272.015
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row16_col_c_734b",
+      "label": "Row 16 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row16[0].c2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 272.015
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row16_col_c_743b",
+      "label": "Row 16 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row16[0].c2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 272.015
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row16_fmv",
+      "label": "Row 16 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row16[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 270.015
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row16_partner_basis_after_732",
+      "label": "Row 16 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row16[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 270.015
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row17_description",
+      "label": "Row 17 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row17[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 258.016
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row17_partnership_basis",
+      "label": "Row 17 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row17[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 258.016
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row17_col_c_732d",
+      "label": "Row 17 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row17[0].c2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 260.016
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row17_col_c_732f",
+      "label": "Row 17 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row17[0].c2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 260.016
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row17_col_c_734b",
+      "label": "Row 17 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row17[0].c2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 260.016
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row17_col_c_743b",
+      "label": "Row 17 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row17[0].c2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 260.016
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row17_fmv",
+      "label": "Row 17 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row17[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 258.016
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row17_partner_basis_after_732",
+      "label": "Row 17 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row17[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 258.016
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row18_description",
+      "label": "Row 18 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row18[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 246.017
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row18_partnership_basis",
+      "label": "Row 18 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row18[0].f2_70[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 246.017
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row18_col_c_732d",
+      "label": "Row 18 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row18[0].c2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 248.017
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row18_col_c_732f",
+      "label": "Row 18 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row18[0].c2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 248.017
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row18_col_c_734b",
+      "label": "Row 18 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row18[0].c2_88[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 248.017
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row18_col_c_743b",
+      "label": "Row 18 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row18[0].c2_89[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 248.017
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row18_fmv",
+      "label": "Row 18 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row18[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 246.017
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row18_partner_basis_after_732",
+      "label": "Row 18 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row18[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 246.017
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row19_description",
+      "label": "Row 19 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row19[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 234.018
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row19_partnership_basis",
+      "label": "Row 19 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row19[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 234.018
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row19_col_c_732d",
+      "label": "Row 19 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row19[0].c2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 236.018
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row19_col_c_732f",
+      "label": "Row 19 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row19[0].c2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 236.018
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row19_col_c_734b",
+      "label": "Row 19 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row19[0].c2_93[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 236.018
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row19_col_c_743b",
+      "label": "Row 19 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row19[0].c2_94[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 236.018
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row19_fmv",
+      "label": "Row 19 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row19[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 234.018
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row19_partner_basis_after_732",
+      "label": "Row 19 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row19[0].f2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 234.018
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row20_description",
+      "label": "Row 20 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row20[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 222.019
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row20_partnership_basis",
+      "label": "Row 20 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row20[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 222.019
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row20_col_c_732d",
+      "label": "Row 20 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row20[0].c2_96[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 224.019
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row20_col_c_732f",
+      "label": "Row 20 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row20[0].c2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 224.019
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row20_col_c_734b",
+      "label": "Row 20 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row20[0].c2_98[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 224.019
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row20_col_c_743b",
+      "label": "Row 20 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row20[0].c2_99[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 224.019
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row20_fmv",
+      "label": "Row 20 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row20[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 222.019
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row20_partner_basis_after_732",
+      "label": "Row 20 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row20[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 222.019
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row21_description",
+      "label": "Row 21 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row21[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 210.02
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row21_partnership_basis",
+      "label": "Row 21 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row21[0].f2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 210.02
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row21_col_c_732d",
+      "label": "Row 21 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row21[0].c2_101[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 212.02
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row21_col_c_732f",
+      "label": "Row 21 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row21[0].c2_102[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 212.02
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row21_col_c_734b",
+      "label": "Row 21 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row21[0].c2_103[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 212.02
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row21_col_c_743b",
+      "label": "Row 21 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row21[0].c2_104[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 212.02
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row21_fmv",
+      "label": "Row 21 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row21[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 210.02
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row21_partner_basis_after_732",
+      "label": "Row 21 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row21[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 210.02
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row22_description",
+      "label": "Row 22 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row22[0].f2_85[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 198.021
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row22_partnership_basis",
+      "label": "Row 22 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row22[0].f2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 198.021
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row22_col_c_732d",
+      "label": "Row 22 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row22[0].c2_106[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 200.021
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row22_col_c_732f",
+      "label": "Row 22 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row22[0].c2_107[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 200.021
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row22_col_c_734b",
+      "label": "Row 22 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row22[0].c2_108[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 200.021
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row22_col_c_743b",
+      "label": "Row 22 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row22[0].c2_109[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 200.021
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row22_fmv",
+      "label": "Row 22 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row22[0].f2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 198.021
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row22_partner_basis_after_732",
+      "label": "Row 22 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row22[0].f2_88[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 198.021
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row23_description",
+      "label": "Row 23 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row23[0].f2_89[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 186.022
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row23_partnership_basis",
+      "label": "Row 23 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row23[0].f2_90[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 186.022
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row23_col_c_732d",
+      "label": "Row 23 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row23[0].c2_111[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 188.022
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row23_col_c_732f",
+      "label": "Row 23 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row23[0].c2_112[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 188.022
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row23_col_c_734b",
+      "label": "Row 23 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row23[0].c2_113[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 188.022
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row23_col_c_743b",
+      "label": "Row 23 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row23[0].c2_114[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 188.022
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row23_fmv",
+      "label": "Row 23 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row23[0].f2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 186.022
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row23_partner_basis_after_732",
+      "label": "Row 23 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row23[0].f2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 186.022
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row24_description",
+      "label": "Row 24 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row24[0].f2_93[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 174.023
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row24_partnership_basis",
+      "label": "Row 24 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row24[0].f2_94[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 174.023
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row24_col_c_732d",
+      "label": "Row 24 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row24[0].c2_116[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 176.023
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row24_col_c_732f",
+      "label": "Row 24 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row24[0].c2_117[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 176.023
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row24_col_c_734b",
+      "label": "Row 24 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row24[0].c2_118[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 176.023
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row24_col_c_743b",
+      "label": "Row 24 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row24[0].c2_119[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 176.023
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row24_fmv",
+      "label": "Row 24 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row24[0].f2_95[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 174.023
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row24_partner_basis_after_732",
+      "label": "Row 24 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row24[0].f2_96[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 174.023
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row25_description",
+      "label": "Row 25 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row25[0].f2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 162.024
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row25_partnership_basis",
+      "label": "Row 25 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row25[0].f2_98[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 162.024
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row25_col_c_732d",
+      "label": "Row 25 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row25[0].c2_121[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 164.024
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row25_col_c_732f",
+      "label": "Row 25 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row25[0].c2_122[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 164.024
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row25_col_c_734b",
+      "label": "Row 25 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row25[0].c2_123[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 164.024
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row25_col_c_743b",
+      "label": "Row 25 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row25[0].c2_124[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 164.024
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row25_fmv",
+      "label": "Row 25 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row25[0].f2_99[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 162.024
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row25_partner_basis_after_732",
+      "label": "Row 25 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row25[0].f2_100[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 162.024
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row26_description",
+      "label": "Row 26 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row26[0].f2_101[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 150.025
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row26_partnership_basis",
+      "label": "Row 26 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row26[0].f2_102[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 150.025
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row26_col_c_732d",
+      "label": "Row 26 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row26[0].c2_126[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 152.025
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row26_col_c_732f",
+      "label": "Row 26 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row26[0].c2_127[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 152.025
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row26_col_c_734b",
+      "label": "Row 26 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row26[0].c2_128[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 152.025
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row26_col_c_743b",
+      "label": "Row 26 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row26[0].c2_129[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 152.025
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row26_fmv",
+      "label": "Row 26 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row26[0].f2_103[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 150.025
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row26_partner_basis_after_732",
+      "label": "Row 26 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row26[0].f2_104[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 150.025
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row27_description",
+      "label": "Row 27 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row27[0].f2_105[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 138.026
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row27_partnership_basis",
+      "label": "Row 27 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row27[0].f2_106[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 138.026
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row27_col_c_732d",
+      "label": "Row 27 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row27[0].c2_131[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 140.026
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row27_col_c_732f",
+      "label": "Row 27 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row27[0].c2_132[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 140.026
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row27_col_c_734b",
+      "label": "Row 27 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row27[0].c2_133[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 140.026
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row27_col_c_743b",
+      "label": "Row 27 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row27[0].c2_134[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 140.026
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row27_fmv",
+      "label": "Row 27 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row27[0].f2_107[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 138.026
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row27_partner_basis_after_732",
+      "label": "Row 27 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row27[0].f2_108[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 138.026
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row28_description",
+      "label": "Row 28 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row28[0].f2_109[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 126.027
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row28_partnership_basis",
+      "label": "Row 28 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row28[0].f2_110[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 126.027
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row28_col_c_732d",
+      "label": "Row 28 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row28[0].c2_136[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 128.027
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row28_col_c_732f",
+      "label": "Row 28 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row28[0].c2_137[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 128.027
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row28_col_c_734b",
+      "label": "Row 28 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row28[0].c2_138[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 128.027
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row28_col_c_743b",
+      "label": "Row 28 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row28[0].c2_139[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 128.027
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row28_fmv",
+      "label": "Row 28 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row28[0].f2_111[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 126.027
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row28_partner_basis_after_732",
+      "label": "Row 28 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row28[0].f2_112[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 126.027
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row29_description",
+      "label": "Row 29 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row29[0].f2_113[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 114.028
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row29_partnership_basis",
+      "label": "Row 29 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row29[0].f2_114[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 114.028
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row29_col_c_732d",
+      "label": "Row 29 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row29[0].c2_141[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 116.028
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row29_col_c_732f",
+      "label": "Row 29 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row29[0].c2_142[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 116.028
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row29_col_c_734b",
+      "label": "Row 29 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row29[0].c2_143[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 116.028
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row29_col_c_743b",
+      "label": "Row 29 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row29[0].c2_144[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 116.028
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row29_fmv",
+      "label": "Row 29 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row29[0].f2_115[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 114.028
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row29_partner_basis_after_732",
+      "label": "Row 29 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row29[0].f2_116[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 114.028
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row30_description",
+      "label": "Row 30 — (a) Description of distributed property (If applicable, include property code. See Pub. 946, Appendix B.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row30[0].f2_117[0]",
+      "position": {
+        "page": 1,
+        "x": 50.4,
+        "y": 102.029
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row30_partnership_basis",
+      "label": "Row 30 — (b) Partnership's basis in distributed property immediately before the distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row30[0].f2_118[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 102.029
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row30_col_c_732d",
+      "label": "Row 30 — (c)(i) Check if applicable: 732(d)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row30[0].c2_146[0]",
+      "position": {
+        "page": 1,
+        "x": 413.2,
+        "y": 104.029
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row30_col_c_732f",
+      "label": "Row 30 — (c)(ii) Check if applicable: 732(f)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row30[0].c2_147[0]",
+      "position": {
+        "page": 1,
+        "x": 456.4,
+        "y": 104.029
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row30_col_c_734b",
+      "label": "Row 30 — (c)(iii) Check if applicable: 734(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row30[0].c2_148[0]",
+      "position": {
+        "page": 1,
+        "x": 499.6,
+        "y": 104.029
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row30_col_c_743b",
+      "label": "Row 30 — (c)(iv) Check if applicable: 743(b)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row30[0].c2_149[0]",
+      "position": {
+        "page": 1,
+        "x": 542.8,
+        "y": 104.029
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row30_fmv",
+      "label": "Row 30 — (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row30[0].f2_119[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 102.029
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.row30_partner_basis_after_732",
+      "label": "Row 30 — (e) Partner's basis in distributed property after application of section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Page2Table[0].Row30[0].f2_120[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 102.029
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.a_attached_totals_col_b",
+      "label": "Line A — If applicable, enter any totals from any attached Parts II: (b) Partnership's basis in distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_121[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 78.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.a_attached_totals_col_d",
+      "label": "Line A — If applicable, enter any totals from any attached Parts II: (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_122[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 78.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.a_attached_totals_col_e",
+      "label": "Line A — If applicable, enter any totals from any attached Parts II: (e) Partner's basis in distributed property after section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_123[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 78.001
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.b_total_col_b",
+      "label": "Line B — Totals for all items: (b) Partnership's basis in distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_124[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 66.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.b_total_col_d",
+      "label": "Line B — Totals for all items: (d) FMV of distributed property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_125[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 66.002
+      }
+    },
+    {
+      "fieldId": "form-7217.1.part2.b_total_col_e",
+      "label": "Line B — Totals for all items: (e) Partner's basis in distributed property after section 732",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_126[0]",
+      "position": {
+        "page": 1,
+        "x": 691.2,
+        "y": 66.002
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/7217/blank.pdf",
+    "ingestedAt": "2026-11-28T16:29:10.003Z",
+    "totalFields": 266,
+    "skipped": 0,
+    "catalogEntries": 266
+  }
+}

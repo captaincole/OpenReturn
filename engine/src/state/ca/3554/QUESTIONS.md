@@ -10,8 +10,8 @@ The credit is for "each taxable year beginning on or after January 1, 2014, and 
 
 Each is decided by the author, with a `DECISION` comment and a row in `docs/rule-decisions.md`.
 
-1. **A salaried employee's hourly wage (A153).** The booklet: "A reasonable way to do this would be to divide the annualized salary by 2,000 hours" (`ca-3554-booklet-2025::sec::e-qualified-wages::b01`). The statute names no method, "or an equivalent amount for salaried employees" (`ca-rtc-2025::sec::s17053.73::b-15-A-ii-I`). The engine divides by 2,000 (`creditLines.ts`).
-2. **The order in Schedule P (540) Section A2 (A154).** Section A2 sets no order (`ca-540-sched-p-inst-2025::sec::section-a2-instructions::b01`); Section B2 puts limited carryovers first (`::section-b2-instructions::b01`). Code 234 (five years) comes after the film and LAMBRA credits and before codes 205 and 204 (`creditUsed.ts`).
+1. **A salaried employee's hourly wage (A170).** The booklet: "A reasonable way to do this would be to divide the annualized salary by 2,000 hours" (`ca-3554-booklet-2025::sec::e-qualified-wages::b01`). The statute names no method, "or an equivalent amount for salaried employees" (`ca-rtc-2025::sec::s17053.73::b-15-A-ii-I`). The engine divides by 2,000 (`creditLines.ts`).
+2. **The order in Schedule P (540) Section A2 (A171).** Section A2 sets no order (`ca-540-sched-p-inst-2025::sec::section-a2-instructions::b01`); Section B2 puts limited carryovers first (`::section-b2-instructions::b01`). Code 234 (five years) comes after the film and LAMBRA credits and before codes 205 and 204 (`creditUsed.ts`).
 3. **Line 17 below zero.** The form: "If the amount on line 17 is zero or less, stop" (`ca-3554-face-2025::sec::face-part-ii::b01`). Example 3: the increase "cannot be less than 0" (`ca-3554-booklet-2025::sec::example-3::b01`). The engine prints 0 and stops. The blind fill printed the difference (-0.5000). No dollars: the form stops either way, so no decision row.
 
 ## Should we do this now
@@ -55,10 +55,10 @@ None. The form uses the existing Schedule P (540) Section A2 chain, the stated-a
 | Lines 17 to 21 (net increase, applicable percentage, tentative credit, credit generated) | Published examples with numbers (Examples 1 to 4)           |
 | Worksheet 1 (qualified wage per hour, $57.75 cap, 35%)                                   | Published examples with numbers                             |
 | Part I lines 1 to 16 (full-time equivalents, four places, 2,000-hour cap)                | Stated rule                                                 |
-| Salaried hourly rate                                                                     | Stated rule, "a reasonable way" (decision A153)             |
+| Salaried hourly rate                                                                     | Stated rule, "a reasonable way" (decision A170)             |
 | Items A to C, base year                                                                  | Stated rule; the stops are an own reading (items 3, 4)      |
 | Lines 22 to 24, 25b, 26                                                                  | Stated rule                                                 |
-| Line 25a (Schedule P Section A2, order)                                                  | Stated rule; the order is decision A154                     |
+| Line 25a (Schedule P Section A2, order)                                                  | Stated rule; the order is decision A171                     |
 | Line 25c                                                                                 | Stated rule; above $5,000,000 of tax: unsupported           |
 | Line 27                                                                                  | Stated answer                                               |
 | Header, taxpayer generating the credit                                                   | Own reading (item 12)                                       |

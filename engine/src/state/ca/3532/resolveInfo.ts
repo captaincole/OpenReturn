@@ -9,6 +9,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { files540TwoEZ } from "../540-2ez/mustFile.js";
 import type { Form3532FilingInfo } from "./filingInfo.js";
 import {
   asksLines3aAnd3b,
@@ -27,7 +28,9 @@ import {
  * filing status is head of household.
  */
 export function resolve3532Info(inputs: ResolverInputs): Form3532FilingInfo {
-  const files540 = inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true;
+  // Form 540 2EZ too: "California requires taxpayers who use head of household filing status to file form FTB 3532" (ca-540-2ez-booklet-2025::sec::head-of-household::b02).
+  const files540 =
+    inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true || files540TwoEZ(inputs);
   const headOfHousehold = filingStatusOf(inputs) === "head_of_household";
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_3532",
