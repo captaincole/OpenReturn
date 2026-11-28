@@ -1471,6 +1471,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule A (Form 8911)",
     relativeDir: "federal/8911-schedule-a",
     register: registerForm8911ScheduleA,
+    // One Schedule A for each item of refueling property (8911-schedule-a/properties.ts).
+    copies: {
+      count: (info) => info?.refuelingSchedulesA?.length ?? 1,
+      select: (info, index) => info && { ...info, form8911ScheduleACopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8936-schedule-a",

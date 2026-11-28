@@ -54,7 +54,7 @@ No field of the form is unsupported in general. These cases are gaps (unsupporte
 ### 6. Line 9 for a change of use
 
 - Text: "Multiply that percentage by the number of months ... and divide the result by 12" (line-9::b01).
-- Done: line 9 keeps the fraction (60% × 7 ÷ 12 = 35.0%), and line 10 rounds to the dollar. At most $1 on line 10.
+- Done: line 9 prints two decimal places (40% × 5 ÷ 12 = 16.67%), and line 10 multiplies line 8 by the printed line 9 (Schedule A QUESTIONS.md item 3). At most $1 on line 10 below a $10,000 cost.
 
 ### 7. Line 12 below 0
 
@@ -87,7 +87,7 @@ A blind preparer filled 15 cases from the blank Form 8911 and its instructions. 
 - **The limits on a property with mixed use.** The instructions say "limited to $1,000 for each single item" (amount-of-credit::b01) and do not say whether the limit scales with the personal share. Schedule A prints flat amounts: line 15 "Maximum business/investment use part of credit ... $100,000" and line 20 "Maximum personal use part of credit ... $1,000". The engine uses the flat limits. Dollars: a scaled limit gives $700 in place of $1,000 at 70% personal use.
 - **Section 179 and the personal part.** Line 18 is "Subtract line 10 from line 8", and line 10 is before the section 179 deduction (line 11). The deduction lowers only the business part. Dollars: up to 30% of the deduction, below the $1,000 limit.
 - **Construction before January 29, 2023.** The instructions for line 13 send the reader to the PWA requirements (line-13::b01). Schedule A line 13 says "If construction began before January 29, 2023 (see line 4), skip the instructions and answer 'Yes'", and line 14 then takes 30%. The engine answers Yes from the construction date. Dollars: 30% in place of 6% (case 14: $6,000 in place of $1,200).
-- Not now: add the Schedule A blank to `sources/2025/forms/federal/8911/`, so the next reader has its text. It belongs with printing Schedule A (below), which needs the blank too.
+- Done: the Schedule A blank is in `sources/2025/forms/federal/8911-schedule-a/`, and its face is in the corpus (`irs-8911-scha-face-2025`).
 
 ### 13. Rows past the form's limit
 
@@ -101,7 +101,7 @@ A blind preparer filled 15 cases from the blank Form 8911 and its instructions. 
 
 ### Proposals for a discussion
 
-- **Print Schedule A (Form 8911).** Before: the engine figures each Schedule A in `lines.ts`, but there is no catalog for it, so the return prints only Form 8911. After: a new form `form-8911-schedule-a` that repeats for each property prints lines 1–21, with a catalog and the repeating-form pattern (issue #174).
+- **Print Schedule A (Form 8911).** Done: `form-8911-schedule-a` prints one copy for each property (`federal/8911-schedule-a/`), and Form 8911 reads its lines from the schedules.
 - **Basis reduction.** Before: "You must reduce the basis of the property by the sum of the amounts entered on lines 16 and 21" (basis-reduction::b01), but the business part's depreciation (Form 4562, Schedule C or E) does not read the credit. After: a depreciation fact for the charger takes its basis from its Schedule A.
 - **Recapture.** Before: "If the property no longer qualifies ... you may have to recapture" (basis-reduction::b01; Schedule 2 line 1y "ARPCR"), and no fact holds a recapture. After: a new fact kind and a Schedule 2 line 1y rule add it.
 - **The K-1 credit's route.** Before: line 2 reads the K-1 fact's code AO box, and the pass-through layer has no route for a credit item, so such a K-1 still makes Schedule E line 41 unsupported. After: routes by the item's detail (the credit's name) let a credit reach its form.
