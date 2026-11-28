@@ -10,8 +10,10 @@
  * prints them in Part I (cash) or Part III (accrual).
  */
 
+import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { atLeast, sum } from "../../money.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
+import { differentialWageCreditByActivity } from "./differentialWage.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
 import { reducedExpenses, smallEmployerPlanReductions } from "./smallEmployerPlan.js";
 import { workOpportunityCreditByActivity } from "./workOpportunity.js";
@@ -151,12 +153,12 @@ export interface FarmFactValue {
   conservation?: FarmConservation;
   /*
    * Line 22: the credits of Forms 5884, 8844, 8932 and 8994 for the farm's
-   * labor that no employee fact figures. farmsOnReturn adds the Form 5884 and
-   * Form 8844 credits of the farm's employee facts (FARM_LABOR_CREDITS); a
-   * credit those facts figure is not stated here.
+   * labor that no employee fact figures. farmsOnReturn adds the Form 5884,
+   * Form 8844 and Form 8932 credits of the farm's employee facts
+   * (FARM_LABOR_CREDITS); a credit those facts figure is not stated here.
    */
   employmentCredits?: number;
-  /* Line 15: the Form 8941 credit for the farm's employee health insurance. */
+  /* Line 15: the Form 8941 credit for the farm's employee health insurance; farmsOnReturn sets it from the small employer health credit fact that names the farm (withHealthCredit). */
   smallEmployerHealthCredit?: number;
   /* The farm placed property in service in 2025, elected section 179 or began amortization: Form 4562. */
   newDepreciableProperty?: boolean;
@@ -290,16 +292,19 @@ export function farmOwnerOf(farm: FarmFactValue): FarmOwner {
 /*
  * Schedule F line 22: "Reduce your deduction by the amounts claimed on the
  * following. • Form 5884, Work Opportunity Credit. • Form 8844, Empowerment
- * Zone Employment Credit." (irs-1040sf-inst-2025::sec::line-22::b01). The
- * credits the engine figures from the farm's own employees, by farm key: Form
- * 5884 line 2 (workOpportunity.ts) and the farm's share of Form 8844 line 2
- * (empowermentZone.ts). A new credit form adds one entry.
+ * Zone Employment Credit. • Form 8932, Credit for Employer Differential Wage
+ * Payments" (irs-1040sf-inst-2025::sec::line-22::b01). The credits the engine
+ * figures from the farm's own employees, by farm key: Form 5884 line 2
+ * (workOpportunity.ts), the farm's share of Form 8844 line 2
+ * (empowermentZone.ts) and the farm's share of Form 8932 line 2
+ * (differentialWage.ts). A new credit form adds one entry.
  */
 const FARM_LABOR_CREDITS: ReadonlyArray<
   (facts: ReadonlyArray<FactRow>, joint: boolean) => ReadonlyMap<string, number>
 > = [
   (facts) => workOpportunityCreditByActivity(facts),
   (facts, joint) => empowermentZoneFigures(facts, joint).creditByEmployer,
+  differentialWageCreditByActivity,
 ];
 
 /* Each farm's figured labor credits, added. */
@@ -346,11 +351,35 @@ function withPlanCredits(
 }
 
 /*
- * The farms on this return. Filing jointly, every farm. On any other status,
- * only the taxpayer's: a spouse's farm is on the spouse's return, and its key
- * is in spouseKeys so a form can wait on it. A malformed fact is listed.
+ * Schedule F line 15: "You must reduce your line 15 deduction by the amount of
+ * any credit for small employer health insurance premiums determined on Form
+ * 8941" (irs-1040sf-inst-2025::sec::line-15::b01). Form 8941 line 12 of the
+ * farm the fact names (federal/8941/figures.ts) becomes the farm's
+ * smallEmployerHealthCredit, which Schedule F line 15 takes off
+ * (federal/schedule-f/expenses.ts). A farm that also states one is a gap on
+ * Form 8941, so no credit is taken off twice.
  */
-export function farmsOnReturn(
+function withHealthCredit(
+  farms: Array<{ key: string; value: FarmFactValue }>,
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+): Array<{ key: string; value: FarmFactValue }> {
+  const credits = healthCreditReductions(facts, joint, "farm", farms);
+  if (credits.size === 0) return farms;
+  return farms.map((farm) => {
+    const credit = credits.get(farm.key);
+    if (credit === undefined) return farm;
+    return { ...farm, value: { ...farm.value, smallEmployerHealthCredit: credit } };
+  });
+}
+
+/*
+ * The farms on this return as stated, before any credit. Filing jointly,
+ * every farm. On any other status, only the taxpayer's: a spouse's farm is on
+ * the spouse's return, and its key is in spouseKeys so a form can wait on it.
+ * A malformed fact is listed.
+ */
+export function statedFarmsOnReturn(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
 ): {
@@ -364,21 +393,31 @@ export function farmsOnReturn(
     .map((row) => ({ key: row.key, value: row.value as FarmFactValue }));
   const offReturn = (farm: { value: FarmFactValue }) =>
     !joint && farmOwnerOf(farm.value) === "spouse";
-  const onReturn = withLaborCredits(
-    farms.filter((farm) => !offReturn(farm)),
-    facts,
-    joint,
-  );
   return {
-    farms: withPlanCredits(onReturn, facts),
+    farms: farms.filter((farm) => !offReturn(farm)),
     spouseKeys: farms.filter(offReturn).map((farm) => farm.key),
     malformedKeys: rows.filter((row) => !isFarm(row.value)).map((row) => row.key),
   };
 }
 
+/* The farms on this return (statedFarmsOnReturn), with the credits that lower their expenses. */
+export function farmsOnReturn(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+): {
+  farms: Array<{ key: string; value: FarmFactValue }>;
+  spouseKeys: string[];
+  malformedKeys: string[];
+} {
+  const stated = statedFarmsOnReturn(facts, joint);
+  const withHealth = withHealthCredit(stated.farms, facts, joint);
+  const onReturn = withLaborCredits(withHealth, facts, joint);
+  return { ...stated, farms: withPlanCredits(onReturn, facts) };
+}
+
 /*
- * The figured part of the farms' line 22 reductions (Forms 5884 and 8844;
- * Schedule CA line 6): the farms' figured credits in total, and the labor
+ * The figured part of the farms' line 22 reductions (Forms 5884, 8844 and
+ * 8932; Schedule CA line 6): the farms' figured credits in total, and the labor
  * hired they took off, at most each farm's stated labor hired, so the two
  * credits of one farm take no dollar twice.
  */

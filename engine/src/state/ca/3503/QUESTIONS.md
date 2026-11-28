@@ -12,7 +12,7 @@ none. The tests are limit tests and the made-up taxpayer `kari`.
    the taxpayer choose the order of the credits
    (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`). Decided:
    after the motion picture, enterprise zone and TTA credits, before the
-   passive credits. `DECISION` comment in `creditUsed.ts`; row A135 in
+   passive credits. `DECISION` comment in `creditUsed.ts`; row A139 in
    `docs/rule-decisions.md`.
 2. **Pass-through: credit or value (instructions against the statute).** The
    form's line 3 takes the "Pass-through Natural Heritage Preservation
@@ -134,7 +134,7 @@ neither changes how facts or forms work.
 | Lines 1, 2, 4, 6 | stated rule (the form's arithmetic) |
 | Line 3 | stated rule; item 2 |
 | Line 5 | stated rule (as stated) |
-| Line 7a | stated rule (Schedule P (540) column (b)); order of Section B2 is the author's decision (A135) |
+| Line 7a | stated rule (Schedule P (540) column (b)); order of Section B2 is the author's decision (A139) |
 | Line 7b | stated rule |
 | Line 7c | own reading (item 7) |
 | Line 8 | stated rule |

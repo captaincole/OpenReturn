@@ -93,7 +93,7 @@ export function naturalHeritageCreditAvailable(
  * carryover runs longer than the enterprise zone and TTA carryovers, so it
  * comes after them, which is also the order of the codes. One order for every
  * return; it changes dollars only when the tax left cannot cover all of them
- * (decision A135).
+ * (decision A139).
  */
 export function naturalHeritageScheduleLine(
   read: ReadField,
