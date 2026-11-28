@@ -12,6 +12,7 @@ import { unsupported, type Unsupported } from "../../../types.js";
 import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
+import { freshFruitA2Count } from "../3814/creditUsed.js";
 import type { Form3548FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line5Of, line6Of, line7Of, line8Of } from "./lines.js";
 
@@ -44,7 +45,7 @@ const NO_SCHEDULE_P = unsupported(
   "The disabled access credit cannot reduce regular tax below tentative minimum tax (ca-3548-form-2025::sec::f-limitations::b03), which Schedule P (540) Section A2 figures (ca-540-sched-p-inst-2025::sec::credit-table::b01); the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (::b-who-must-file::b01).",
 );
 const NO_A2_LINE = unsupported(
-  "Schedule P (540) Section A2 already holds two motion picture credits and the LAMBRA credit, so the disabled access credit would take line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 already holds three earlier credits (the two motion picture credits, the LAMBRA credit, FTB 3814's credit), so the disabled access credit would take line 9, which the engine does not fill.",
 );
 
 /* Lines 1 to 8; lines 1 to 4 are undefined with no expenditures of the taxpayer's own business. */
@@ -146,8 +147,11 @@ export function disabledAccessScheduleLine(
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOffered(read, info);
   if (lambra === undefined || isGap(lambra)) return lambra;
+  // FTB 3814's credit (238) comes before this one (the DECISION in 3814/creditUsed.ts).
+  const freshFruit = freshFruitA2Count(read, info);
+  if (typeof freshFruit !== "number") return freshFruit;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
-  const line = SECTION_A2_FILM_LINES[0] + filmA2 + (lambra > 0 ? 1 : 0);
+  const line = SECTION_A2_FILM_LINES[0] + filmA2 + (lambra > 0 ? 1 : 0) + freshFruit;
   return line > LAST_FILLED_A2_LINE ? NO_A2_LINE : line;
 }
 

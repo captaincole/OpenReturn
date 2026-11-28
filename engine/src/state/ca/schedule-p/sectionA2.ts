@@ -1,7 +1,9 @@
 /*
  * Schedule P (540) Part III, Section A2 lines 6 to 8: FTB 3541's original
  * (223) and new (237) motion picture credits, then FTB 3807's LAMBRA credit
- * (198; the DECISION in 3807/creditUsed.ts), then FTB 3548's disabled access
+ * (198; the DECISION in 3807/creditUsed.ts), then FTB 3814's new donated
+ * fresh fruits or vegetables credit (238; the DECISION in 3814/creditUsed.ts),
+ * then FTB 3548's disabled access
  * credit (205) and FTB 3547's donated agricultural products transportation
  * credit (204; the DECISIONs in 3548/creditUsed.ts and 3547/creditUsed.ts).
  * Each "cannot reduce regular tax
@@ -28,6 +30,9 @@ import { DISABLED_ACCESS_CREDIT_CODE, DISABLED_ACCESS_CREDIT_NAME } from "../354
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
+import { freshFruitCreditOffered } from "../3814/creditUsed.js";
+import type { Form3814FilingInfo } from "../3814/filingInfo.js";
+import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import type { ScheduleP } from "./types.js";
 
@@ -35,7 +40,8 @@ type Info = SchedulePFilingInfo &
   Form3541FilingInfo &
   Form3807Info &
   Form3548FilingInfo &
-  Form3547FilingInfo;
+  Form3547FilingInfo &
+  Form3814FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
@@ -56,7 +62,7 @@ const noCreditReason = (line: number) =>
 
 /* Four Section A2 credits: the engine fills lines 6 to 8 only. */
 const MORE_CREDITS_THAN_LINES =
-  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3548's and FTB 3547's); the engine does not fill line 9.";
+  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3814's, FTB 3548's and FTB 3547's); the engine does not fill line 9.";
 
 const BALANCES_BEFORE_A2: Array<keyof ScheduleP> = [
   "1.part3.5_child_dependent_care_credit_col_c",
@@ -75,12 +81,14 @@ function balanceBeforeA2(form: Form): number | undefined {
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
-/* The film credits of Section A2, then the LAMBRA credit, FTB 3548's and FTB 3547's credits when above 0. */
+/* The film credits of Section A2, then the LAMBRA credit, FTB 3814's, FTB 3548's and FTB 3547's credits when above 0. */
 function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const film = filmCreditsAvailable(info);
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOffered((fieldId) => form[fieldId], info);
   if (lambra === undefined || isGap(lambra)) return lambra;
+  const freshFruit = freshFruitCreditOffered((fieldId) => form[fieldId], info);
+  if (freshFruit === undefined || isGap(freshFruit)) return freshFruit;
   const disabledAccess = disabledAccessA2Credit(form, info);
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
   const agTransport = agTransportCreditOffered((fieldId) => form[fieldId], info);
@@ -95,6 +103,9 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
       })),
     ...(lambra > 0
       ? [{ code: LAMBRA_CREDIT_CODE, name: LAMBRA_CREDIT_NAME, available: lambra }]
+      : []),
+    ...(freshFruit > 0
+      ? [{ code: FRESH_FRUIT_CREDIT_CODE, name: FRESH_FRUIT_CREDIT_NAME, available: freshFruit }]
       : []),
     ...disabledAccess,
     ...(agTransport > 0
