@@ -65,6 +65,8 @@ export interface PriorYearLines {
   /* Lines 2c to 2g, in the order stated. */
   otherAdjustments: OtherAdjustmentRow[];
   line3: Row;
+  /* 2024 carried tax back to 2023 (a line 2a estimate or actual above 0). */
+  carriedBackFrom2024: boolean;
 }
 
 /*
@@ -114,14 +116,48 @@ export function priorYearLines(
     ),
   };
   if (line3.years.some((amount) => (amount ?? 0) < 0)) return unsupported(NEGATIVE_CARRYOVER);
-  return { line1, line2a, line2b, otherAdjustments, line3 };
+  const carriedBackFrom2024 = pair !== undefined && (pair.estimated > 0 || pair.actual > 0);
+  return { line1, line2a, line2b, otherAdjustments, line3, carriedBackFrom2024 };
 }
 
 /* Lines 1 to 3 with nothing carried: the stated one-amount carryover is 0. */
 export function noPriorYearCarryover(): PriorYearLines {
   const zeros: Row = { years: CARRYOVER_YEARS.map(() => 0) };
   const blank: Row = { years: CARRYOVER_YEARS.map(() => undefined) };
-  return { line1: zeros, line2a: blank, line2b: blank, otherAdjustments: [], line3: zeros };
+  return {
+    line1: zeros,
+    line2a: blank,
+    line2b: blank,
+    otherAdjustments: [],
+    line3: zeros,
+    carriedBackFrom2024: false,
+  };
+}
+
+const NO_ROOM_IN_2024 =
+  "A carryback to 2024 is stated, but last year's Schedule B shows that 2024 had no excess limitation left to take it: line 1 carries an amount (2024's own carryover, or an earlier year's carryover that 2024 could not absorb), or 2024 carried tax back to 2023 (irs-1116-schb-inst-2025::sec::line-7::b01; irs-pub-514-2025::sec::carryback-and-carryover::b03).";
+
+/*
+ * Line 7 needs room in 2024: "that first preceding tax year must be an excess
+ * limitation year" (irs-1116-schb-inst-2025::sec::line-7::b01), and the
+ * carryback goes only "up to the excess limit in that year"
+ * (irs-pub-514-2025::sec::carryback-and-carryover::b02). Last year's line 8
+ * (this year's line 1) shows there was none left in two ways. Column (xii) is
+ * 2024's own line 6 less line 7, and line 6 is completed only with excess
+ * foreign taxes (line-6::b01); a carryback from 2024 to 2023 (line 2a) means
+ * the same. An earlier column is a carryover that 2024 could not absorb, and
+ * an earlier year's carryover takes 2024's excess limitation before this
+ * year's carryback ("The carryover reduces your excess limit in that year to
+ * zero", carryback-and-carryover::b03; 26 U.S.C. 904(c),
+ * usc-26-2025::sec::s904::c). A stated carryback above 0 is then a gap.
+ */
+export function carrybackWithNoRoom(
+  prior: PriorYearLines,
+  carryback: number,
+): Unsupported | undefined {
+  if (roundDollars(carryback) <= 0) return undefined;
+  const carried = prior.line1.years.some((amount) => (amount ?? 0) > 0);
+  return carried || prior.carriedBackFrom2024 ? unsupported(NO_ROOM_IN_2024) : undefined;
 }
 
 /* Form 1116 line 10: "The total amount on line 3, column (xiv)" (line-3::b01). */
@@ -155,6 +191,17 @@ const CARRYBACK_OVER_LINE_6 =
 
 const blankRow = (): Row => ({ years: CARRYOVER_YEARS.map(() => undefined) });
 
+/*
+ * DECISION (2026-11-28, by the author): the sign of line 5, the 10th
+ * preceding year's carryover that expires. The instructions: "For the 10th
+ * preceding tax year (column (i)), combine lines 3 and 4 and enter the result
+ * on line 5, column (i)" (irs-1116-schb-inst-2025::sec::line-5::b01), a
+ * positive result. The form face: line 5 "(enter as a negative number)"
+ * (irs-1116-schb-face-2025::sec::face-page-1::b02), and line 8 "Combine
+ * lines 3 through 7" (face-page-2::b02). The engine enters the result as a
+ * negative number: the form's arithmetic wins, and only then is line 8,
+ * column (i), the -0- the form prints.
+ */
 /*
  * Lines 4 to 8 from line 3, the current year's excess (Form 1116 line 23 less
  * lines 9, 12 and 13: above 0 an excess limitation, below 0 excess foreign

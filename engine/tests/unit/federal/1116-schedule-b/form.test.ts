@@ -120,8 +120,8 @@ describe("the ilyena return: two copies", () => {
     };
     expect(general.current.line5.years[0]).toBe(-700);
     expect(general.current.line6.current).toBe(12000 - 7020);
-    expect(general.current.line7.current).toBe(-1000);
-    expect(general.current.line8.current).toBe(3980);
+    expect(general.current.line7.current).toBe(0);
+    expect(general.current.line8.current).toBe(4980);
   });
 
   it("asks nothing more", () => {
@@ -210,6 +210,24 @@ describe("answers that wait or cannot be read", () => {
     expect(run.field("1.line.8_carryover_to_following_year_col_xiv")).toMatchObject({
       unsupported: true,
     });
+  });
+
+  it("a carryback to a 2024 that had no excess limitation left is a gap (line-7::b01)", () => {
+    // The general copy carries 2015, 2018 and 2023 past 2024, so 2024's limit was used up.
+    const run = evaluate(factsWith({ [CARRYBACK.general]: 1000 }));
+    const general = scheduleBCopy(run.values, run.info, 1) as { current: unknown };
+    expect(general.current).toMatchObject({ unsupported: true });
+    expect(run.line10("general")).toBe(2800);
+  });
+
+  it("a carryback to a 2024 with nothing carried past it: line 7 takes it off line 8", () => {
+    const facts = factsWith({ [BY_YEAR.general]: { carryover: {} }, [CARRYBACK.general]: 1000 });
+    const run = evaluate(facts);
+    const general = scheduleBCopy(run.values, run.info, 1) as unknown as {
+      current: Record<string, { current?: number }>;
+    };
+    expect(general.current.line7.current).toBe(-1000);
+    expect(general.current.line8.current).toBe(12000 - 7020 - 1000);
   });
 });
 

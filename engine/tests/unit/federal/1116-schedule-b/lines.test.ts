@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { ForeignTaxCarryoverByYearValue } from "../../../../src/facts/index.js";
 import {
   carrybackAdjustment,
+  carrybackWithNoRoom,
   carryoverUsed,
   currentYearLines,
   noPriorYearCarryover,
@@ -156,6 +157,23 @@ describe("lines 4 to 8", () => {
     expect(current(line3, -900, 900).line8.current).toBe(0);
     expect(isGap(currentYearLines(line3, -900, 901))).toBe(true);
     expect(isGap(currentYearLines(line3, 500, 1))).toBe(true);
+  });
+
+  it("a carryback needs room in 2024: nothing on line 1 and no carryback from 2024 (line-7::b01)", () => {
+    // jesse: 2024 generated $300 and carried tax back to 2023, so it had excess foreign taxes.
+    const jesse = prior({
+      carryover: { "2015": 450, "2020": 800, "2024": 300 },
+      carrybackFrom2024: { estimated: 200, actual: 250 },
+    });
+    expect(isGap(carrybackWithNoRoom(jesse, 600))).toBe(true);
+    expect(carrybackWithNoRoom(jesse, 0)).toBeUndefined();
+    // An older carryover outlived 2024: it took 2024's excess limitation first.
+    expect(isGap(carrybackWithNoRoom(prior({ carryover: { "2018": 1 } }), 100))).toBe(true);
+    // 2024 carried everything back to 2023, so line 1 is empty but 2024 had excess foreign taxes.
+    const allBack = prior({ carryover: {}, carrybackFrom2024: { estimated: 40, actual: 40 } });
+    expect(isGap(carrybackWithNoRoom(allBack, 100))).toBe(true);
+    expect(carrybackWithNoRoom(noPriorYearCarryover(), 100)).toBeUndefined();
+    expect(carrybackWithNoRoom(prior({ carryover: {} }), 100)).toBeUndefined();
   });
 
   it("an amount entered as a negative number is never -0", () => {

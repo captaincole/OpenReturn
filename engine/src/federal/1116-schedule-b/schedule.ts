@@ -11,7 +11,12 @@ import { form1116Set, type CopyLines } from "../1116/copies.js";
 import { figured, isGap, type Value } from "../1116/lines.js";
 import type { Accessor } from "../1116/returnAmounts.js";
 import type { Form1116ScheduleBFilingInfo, ScheduleBCategoryInfo } from "./filingInfo.js";
-import { currentYearLines, type CurrentYearLines, type PriorYearLines } from "./lines.js";
+import {
+  carrybackWithNoRoom,
+  currentYearLines,
+  type CurrentYearLines,
+  type PriorYearLines,
+} from "./lines.js";
 
 export interface ScheduleBCopy {
   info: ScheduleBCategoryInfo;
@@ -48,7 +53,10 @@ function currentOf(
   const excess = currentYearExcess(form1116);
   if (typeof excess !== "number") return excess;
   if (copy.carryback === undefined) return undefined;
-  return currentYearLines(prior.line3, excess, copy.carryback);
+  return (
+    carrybackWithNoRoom(prior, copy.carryback) ??
+    currentYearLines(prior.line3, excess, copy.carryback)
+  );
 }
 
 /* Copy `index` (the rendered copy by default), or why it cannot be figured. */

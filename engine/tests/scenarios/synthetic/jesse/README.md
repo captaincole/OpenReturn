@@ -4,7 +4,7 @@ Jesse Halloran is single and lives in Tampa, Florida. Every name and amount here
 
 She is a naval architect. Her employer sent her to Osaka for three months, and Japan taxed those wages at 30%: general category income, taxed more than the credit's limit. She carries unused foreign tax from earlier years and states it by year from her 2024 Schedule B. The 2024 carryback to 2023 turned out $50 larger than last year's estimate, so line 2a takes $50 off the 2024 column. Form 1116 and Schedule B file once each. The return is federal only: Florida has no income tax.
 
-This year has excess foreign taxes, so no carryover is used (line 4 is blank). The 2015 carryover expires (line 5). This year's excess is line 6; $600 of it goes back to 2024 (line 7) and the rest forward (line 8). `ilyena` covers a carryover that is used.
+This year has excess foreign taxes, so no carryover is used (line 4 is blank). The 2015 carryover expires (line 5). This year's excess is line 6. None of it goes back to 2024 (line 7 is 0): 2024 had excess foreign taxes of its own (line 1, column (xii), and its carryback to 2023), so it was not an excess limitation year. All of line 6 goes forward (line 8). `ilyena` covers a carryover that is used.
 
 No input documents: the facts are the W-2's boxes and the stated answers.
 
@@ -16,7 +16,7 @@ No input documents: the facts are the W-2's boxes and the stated answers.
 | Stated Japanese tax (general) | wages $30,000; tax $9,000 (JPY 1,350,000) |
 | Carryover by year (2024 line 8) | 2015 $450; 2020 $800; 2024 $300 |
 | Line 2a | last year's estimate $200, the actual $250 |
-| Carryback to 2024 | $600 |
+| Carryback to 2024 | $0 |
 
 ## Hand check
 
@@ -32,6 +32,6 @@ No input documents: the facts are the W-2's boxes and the stated answers.
 | Sch B line 4 | no excess limitation | blank |
 | Sch B line 5 | 2015 expires | −450 |
 | Sch B line 6 | 9,000 − 4,467 | 4,533 |
-| Sch B line 7 | stated carryback | −600 |
-| Sch B line 8 | 800 (vi, vii, viii); 250 (xii); 4,533 − 600 (xiii) | 3,933 (xiii); 4,983 |
+| Sch B line 7 | stated carryback; 2024 had no excess limitation | 0 |
+| Sch B line 8 | 800 (vi, vii, viii); 250 (xii); 4,533 − 0 (xiii) | 4,533 (xiii); 5,583 |
 | Schedule 3 line 1, 1040 line 22 | Form 1116 line 35; 17,867 − 4,467 | 4,467; 13,400 |

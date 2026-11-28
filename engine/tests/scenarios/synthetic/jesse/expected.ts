@@ -60,17 +60,17 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 6 — Foreign tax carryover generated in current tax year, column (xiv) Totals (add col
       "form-1116-schedule-b.1.line.6_carryover_generated_current_year_col_xiv": 4533,
       // Line 7 — Actual or estimated amount of line 6 to be carried back to prior tax year (enter
-      "form-1116-schedule-b.1.line.7_carryback_to_prior_year_col_xiii": -600,
+      "form-1116-schedule-b.1.line.7_carryback_to_prior_year_col_xiii": 0,
       // Line 7 — Actual or estimated amount of line 6 to be carried back to prior tax year (enter
-      "form-1116-schedule-b.1.line.7_carryback_to_prior_year_col_xiv": -600,
+      "form-1116-schedule-b.1.line.7_carryback_to_prior_year_col_xiv": 0,
       // Line 8 — Foreign tax carryover to the following tax year. Combine lines 3 through 7, colum
       "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_viii": 800,
       // Line 8 — Foreign tax carryover to the following tax year. Combine lines 3 through 7, colum
       "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xii": 250,
       // Line 8 — Foreign tax carryover to the following tax year. Combine lines 3 through 7, colum
-      "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xiii": 3933,
+      "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xiii": 4533,
       // Line 8 — Foreign tax carryover to the following tax year. Combine lines 3 through 7, colum
-      "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xiv": 4983,
+      "form-1116-schedule-b.1.line.8_carryover_to_following_year_col_xiv": 5583,
     },
   },
   "form-1116": {

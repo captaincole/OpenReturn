@@ -113,8 +113,8 @@ export const jesseFacts: TaxFactRow[] = [
   fact(
     "foreign",
     FOREIGN_TAX_CARRYOVER_KEYS.carryback.general,
-    600,
-    `${VERBAL}: 2024 had $600 of general excess limitation; the 2024 Form 1040-X carries $600 back.`,
+    0,
+    `${VERBAL}: none; 2024 had general excess foreign taxes of its own, so nothing goes back to it.`,
   ),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, `${VERBAL}: none.`),
 ];

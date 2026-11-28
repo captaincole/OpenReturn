@@ -154,8 +154,8 @@ export const ilyenaFacts: TaxFactRow[] = [
   fact(
     "foreign",
     FOREIGN_TAX_CARRYOVER_KEYS.carryback.general,
-    1000,
-    `${VERBAL}: 2024 had $1,000 of general excess limitation; the 2024 Form 1040-X carries $1,000 back.`,
+    0,
+    `${VERBAL}: none; the older carryovers used up 2024's general excess limitation.`,
   ),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, `${VERBAL}: none.`),
 ];

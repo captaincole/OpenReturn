@@ -5,7 +5,7 @@ Ilyena Corvane is single and lives in Austin, Texas. Every name and amount here 
 She is a materials scientist. Her employer sent her to Stuttgart for four months, and Germany taxed those wages: general category income. Her brokerage account holds Canadian government bonds: passive category interest, with Canadian tax withheld. Both categories carry unused foreign tax from earlier years, and she states it by year from her 2024 Schedules B. So Form 1116 files twice and Schedule B files twice, one copy for each category. The return is federal only: Texas has no income tax.
 
 - Passive: the credit's limit is more than this year's tax, so the carryover is used, oldest year first (line 4). Lines 2a to 2c adjust it first: last year's estimated carryback was too high, Canada refunded part of the 2019 tax, and an audit raised 2021.
-- General: this year's tax is more than the limit. The 2015 carryover expires (line 5), and this year's excess is carried back $1,000 to 2024 (line 7) and forward (line 8).
+- General: this year's tax is more than the limit. The 2015 carryover expires (line 5), and this year's excess is carried forward (line 8). Nothing goes back to 2024 (line 7 is 0): the 2015, 2018 and 2023 carryovers outlived 2024, so they used up its excess limitation first.
 
 `jesse` covers one category with excess foreign taxes and a negative line 2a. The golden PDF and the expected values of Schedule B are copy 0, the passive copy; the unit tests (`tests/unit/federal/1116-schedule-b/form.test.ts`) check the general copy.
 
@@ -21,7 +21,7 @@ No input documents: the facts are the boxes as the W-2 and the 1099-INT would pr
 | Passive carryover by year (2024 line 8) | 2016 $350; 2019 $420; 2021 $600; 2024 $250 |
 | Passive adjustments | 2a: estimate $100, actual $60; 2b: 2019 −$70; 2c "2021 audit": 2021 +$30 |
 | General carryover by year | 2015 $700; 2018 $1,200; 2023 $900 |
-| Carryback to 2024 | passive $0; general $1,000 |
+| Carryback to 2024 | passive $0; general $0 |
 
 ## Hand check
 
@@ -44,7 +44,7 @@ No input documents: the facts are the boxes as the W-2 and the 1099-INT would pr
 | General Sch B lines 1, 3 | stated | 700 (i), 1,200 (iv), 1,900 (vii); 900 (xi); 2,800 |
 | General Sch B line 5 | 2015 expires | −700 |
 | General Sch B line 6 | 12,000 − 7,020 | 4,980 |
-| General Sch B line 7 | stated carryback | −1,000 |
-| General Sch B line 8 | 1,200 (iv), 1,200 (vii, viii); 900 (xi); 4,980 − 1,000 (xiii) | 3,980 (xiii); 6,080 |
+| General Sch B line 7 | stated carryback; 2024 had no room left | 0 |
+| General Sch B line 8 | 1,200 (iv), 1,200 (vii, viii); 900 (xi); 4,980 − 0 (xiii) | 4,980 (xiii); 7,080 |
 | Part IV, Schedule 3 line 1 | 1,669 + 7,020 | 8,689 |
 | 1040 line 22 | 29,747 − 8,689 | 21,058 |
