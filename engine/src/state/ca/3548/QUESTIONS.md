@@ -11,6 +11,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
    - Text B, FTB Pub 1001: "No deduction is permitted for any amount for which a disabled access credit is allowed. California law conforms to this provision, but the maximum credit is $125" (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04`). R&TC 17053.42(a) allows the credit "in accordance with Section 44" (`ca-rtc-2025::sec::s17053.42::a`), and section 44(d)(7) denies a deduction for "the amount of the credit determined under this section" (`usc-26-2025::sec::s44::d-7`).
    - Done: text B. Line 9a also holds the K-1 credits and last year's carryover, which are not credits for this year's expenditures, and it depends on the tax, which depends on this deduction. Comment in `resolveInfo.ts` (`californiaDisabledAccessCredit`).
    - Dollars: only when the tax limits line 9a, or line 9a holds a K-1 credit or a carryover. In `leya`, column C is $125 (line 4), not $471 (line 9a).
+   - A third reading, from the blind fill: the smaller of line 4 and lines 9a + 9b, with this year's own credit counted as claimed before the K-1 credit and the carryover. It keeps text A's "claimed" but drops the K-1 credit and the carryover. Neither text states it, and "Apply the carryover to the earliest taxable year" (`ca-3548-form-2025::sec::h-carryover::b01`) sets no order inside one year, so the order is a further choice (carryover first gives $10 in the case below, not $100). Dollars: own credit $125, carryover $90, tax over TMT $100: column C is $125 in the engine, $100 under this reading. The engine keeps text B: the statute names the credit determined, which does not depend on the tax.
    - For `docs/law-findings.md`: the instruction (line 9a and 9b) and the statute (the credit determined) disagree; both texts are above.
 2. **Schedule P (540) Section A2 order.** Section A2 sets no order; Section B2 says to apply credits with limited carryovers first (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`). The disabled access credit carries over "until exhausted" (`ca-3548-form-2025::sec::h-carryover::b01`), so it takes the line after FTB 3541's film credits and FTB 3807's LAMBRA credit. Comment in `creditUsed.ts`. Dollars: only when the tax over TMT cannot cover all of them.
 
@@ -37,6 +38,16 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 - **Federal Form 8826 gaps** (capitalized expenditures, a controlled group, a business that is not on Schedule C): lines 1 to 8 share them.
 - **A carryover with no current credit** is still on FTB 3548 (line 7), so it needs no FTB 3540.
 - **Entities** (S corporation 1/3 rule, assigned credits, Form 100S, 541, 565, 568): the entity's own return is not in the engine.
+
+## Second opinions
+
+- **Blind fill** (14 cases, from the blank form and instructions only): every form line matches; one difference in dollars, on the Schedule CA reduction.
+  - Cases 9 and 13, the Schedule CA (540) line 3 column C reduction: the engine $125 (line 4), the blind fill $100 and $60 (the smaller of line 4 and line 9a, the tax limiting line 9a). Kept for the engine: decision item 1 (row A135), with the blind fill's reading recorded there.
+  - Line 9c: 0 in the engine, blank in the blind fill (no FTB 3870 election). No dollar change (item 7).
+  - Line 6 with lines 4 and 5 both blank (a carryover alone, case 8): 0 in the engine, blank in the blind fill. No dollar change.
+  - Blind doubts that match the engine: the K-1 credit above the $125 cap is lost (item 5), a business that is not an eligible small business gets no own credit but keeps its K-1 credit, and the rounding of lines 1, 4 and 5 (item 9).
+- **PolicyEngine-US 2.154.2** (commit c1fea42a38): it does not model FTB 3548 or federal Form 8826. No California variable or parameter names the disabled access credit, R&TC 17053.42 or section 44; its California credits are the dependent care, renter, earned income, young child and foster youth credits. Nothing to compare.
+- **Other projects:** the repository names no other reference implementation of California business credits.
 
 ## Proposals for a discussion
 
