@@ -6,7 +6,7 @@
  */
 
 import type { Form8867AnswersFactValue, Form8867PreparerFactValue } from "../../facts/index.js";
-import type { Unsupported } from "../../types.js";
+import { unsupported, type Unsupported } from "../../types.js";
 
 export const TAX_YEAR = 2025;
 
@@ -96,10 +96,26 @@ export const asksInquiries = (answers: Answers): boolean =>
 export const inquiryLine = (answers: Answers, answer: boolean | undefined): LineChoice =>
   asksInquiries(answers) ? yesNo(answer) : undefined;
 
-/* Line 5's list ("List the documents provided by the taxpayer in the space provided", line-5::b01); blank with none. */
-export function documentsLine(documents: readonly string[]): string | undefined {
+/*
+ * Line 5's box is one widget of five printed lines at 8 points, about 105
+ * characters a line. The PDF wraps a list at word breaks and cuts off what
+ * falls below the fifth line, so a longer list is a gap, not a cut list.
+ */
+export const DOCUMENTS_LINE_MAX_CHARACTERS = 440;
+
+/*
+ * Line 5's list ("List the documents provided by the taxpayer in the space
+ * provided", line-5::b01); blank with none. A list longer than the space
+ * provided is unsupported: the engine attaches no continuation statement.
+ */
+export function documentsLine(documents: readonly string[]): string | Unsupported | undefined {
   const listed = documents.map((each) => each.trim()).filter((each) => each !== "");
-  return listed.length === 0 ? undefined : listed.join(DOCUMENT_SEPARATOR);
+  if (listed.length === 0) return undefined;
+  const text = listed.join(DOCUMENT_SEPARATOR);
+  if (text.length <= DOCUMENTS_LINE_MAX_CHARACTERS) return text;
+  return unsupported(
+    `Line 5's list of documents is ${text.length} characters, more than the ${DOCUMENTS_LINE_MAX_CHARACTERS} that fit in the space provided; the engine attaches no continuation statement.`,
+  );
 }
 
 /*

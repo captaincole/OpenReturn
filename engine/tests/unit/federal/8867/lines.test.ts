@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  DOCUMENTS_LINE_MAX_CHARACTERS,
   NOT_APPLICABLE,
   TAX_YEAR_DIGITS,
   answersAsked,
@@ -95,6 +96,22 @@ describe("Form 8867 line 5's list (irs-8867-inst-2025::sec::line-5::b01)", () =>
       "School records; Form 1098-T",
     );
     expect(documentsLine([])).toBeUndefined();
+  });
+
+  it("is a gap when the list is longer than the box's five printed lines", () => {
+    // 18 of these are 655 characters, and the box shows the first 15; 12 are 433 and fit in four lines.
+    const documents = Array.from(
+      { length: 18 },
+      (_, i) => `Form 1098-T number ${i + 1} for a student`,
+    );
+    const text = documents.join("; ");
+    expect(text.length).toBeGreaterThan(DOCUMENTS_LINE_MAX_CHARACTERS);
+    expect(documentsLine(documents)).toEqual(
+      unsupported(
+        `Line 5's list of documents is ${text.length} characters, more than the ${DOCUMENTS_LINE_MAX_CHARACTERS} that fit in the space provided; the engine attaches no continuation statement.`,
+      ),
+    );
+    expect(documentsLine(documents.slice(0, 12))).toBe(documents.slice(0, 12).join("; "));
   });
 });
 

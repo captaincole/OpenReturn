@@ -112,8 +112,8 @@ const benefitBoxes: Bindings = {
   "0.line.credit_claimed_hoh": (_, info) => hohClaim(info),
 };
 
-/* Line 5's list; blank while the answers are not stated. */
-function documentsRelied(_: Form, info: Info): string | undefined {
+/* Line 5's list; blank while the answers are not stated, a gap when it does not fit. */
+function documentsRelied(_: Form, info: Info): ReturnType<typeof documentsLine> {
   const listed = info.form8867?.answers?.documentsReliedOn;
   return listed === undefined ? undefined : documentsLine(listed);
 }
