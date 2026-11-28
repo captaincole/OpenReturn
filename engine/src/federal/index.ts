@@ -1587,6 +1587,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule LEP (Form 1040)",
     relativeDir: "federal/schedule-lep",
     register: registerScheduleLep,
+    // One Schedule LEP for each person who asks (federal/schedule-lep/filingInfo.ts).
+    copies: {
+      count: (info) => info?.scheduleLepRequests?.length ?? 1,
+      select: (info, index) => info && { ...info, scheduleLepCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-1116-schedule-b",
