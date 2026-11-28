@@ -39,6 +39,7 @@ import { register as registerForm3807 } from "./3807/bindings.js";
 import { register as registerForm3808 } from "./3808/bindings.js";
 import { register as registerForm3809 } from "./3809/bindings.js";
 import { register as registerForm3814 } from "./3814/bindings.js";
+import { form3814CopyCount } from "./3814/copies.js";
 import { register as registerForm3820 } from "./3820/bindings.js";
 import { register as registerForm3821 } from "./3821/bindings.js";
 import { register as registerForm3831 } from "./3831/bindings.js";
@@ -603,6 +604,11 @@ export const CA_FORMS: FormSpec[] = [
     displayName: "FTB 3814",
     relativeDir: "state/ca/3814",
     register: registerForm3814,
+    // More donations than Part I's 21 rows: "use additional forms FTB 3814" (3814/copies.ts).
+    copies: {
+      count: (info) => form3814CopyCount(info?.freshFruitDonations?.length ?? 0),
+      select: (info, index) => info && { ...info, form3814CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-3820",

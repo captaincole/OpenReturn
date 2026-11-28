@@ -13,15 +13,7 @@ import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import type { Form3814FilingInfo } from "./filingInfo.js";
-import {
-  BUSINESS_CREDIT_LIMIT,
-  line2,
-  line3,
-  line4,
-  line5,
-  partILine2,
-  PRINTED_ROWS,
-} from "./lines.js";
+import { BUSINESS_CREDIT_LIMIT, line2, line3, line4, line5, partILine2 } from "./lines.js";
 
 export type ReadField = (fieldId: string) => unknown;
 export type Info = Form3814FilingInfo & Form3541FilingInfo & Form3807Info;
@@ -33,9 +25,6 @@ const LAST_SECTION_A2_LINE = 8;
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3814 = (info: BaseFilingInfo) => files(info, "form-3814");
 
-export const MORE_ROWS_THAN_PRINTED = unsupported(
-  'Part I has more donations than its 21 rows: "use additional forms FTB 3814 to report all qualified products being donated" (ca-3814-inst-2025::sec::specific-line-instructions::b01), and the engine prints one copy of the form.',
-);
 const NONRESIDENT_RETURN = unsupported(
   "FTB 3814 line 6a on a Form 540NR return needs the credit limits of Form 540NR and Schedule P (540NR), which the engine does not figure for this credit.",
 );
@@ -87,11 +76,13 @@ export interface FreshFruitLines {
   line5: number;
 }
 
-/* Undefined while an amount waits; a gap with more donations than Part I prints. */
+/*
+ * Undefined while an amount waits. Line 1 adds every donation, those on later
+ * copies of the form too (copies.ts).
+ */
 export function freshFruitLines(
   info: Form3814FilingInfo,
 ): FreshFruitLines | Unsupported | undefined {
-  if ((info.freshFruitDonations ?? []).length > PRINTED_ROWS) return MORE_ROWS_THAN_PRINTED;
   const values = donationValues(info);
   const credits = passThroughCredits(info);
   const carryover = info.freshFruitCarryover;

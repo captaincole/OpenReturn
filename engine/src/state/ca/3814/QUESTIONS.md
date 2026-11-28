@@ -61,7 +61,8 @@ points. Each says "Done" or why not now.
 ### 7. More than 21 donations
 
 - Source: "if additional space is necessary, use additional forms FTB 3814 to report all qualified products being donated" (`::specific-line-instructions::b01`).
-- Not now: the engine prints one copy of a form. With 22 donations or more, rows a to u print the first 21 by date, and Part I line 2, Part II and the credit on Form 540 are a gap. See the proposal below.
+- Done (second pass): the form repeats with the copies mechanism (`copies.ts`, as Form 4255 and Schedule D-1). Copy n prints donations 21n to 21n + 20 by date; each copy's Part I line 2 adds its own rows; Part II prints on the first copy only, and its line 1 adds every row.
+- Doubt: line 2 says "Enter total here and on Part II, line 1". With two copies, the first copy's line 2 holds its own 21 rows, and Part II line 1 adds both copies. Each line 2 rounds once, and Part II line 1 rounds all rows once, so the copies' line 2 amounts can add to $1 more or less than line 1. No text says which total a later copy's line 2 shows.
 
 ### 8. Line 6c and the $5,000,000 limit
 
@@ -101,7 +102,6 @@ points. Each says "Done" or why not now.
 
 Each is an `unsupported` reason.
 
-- More than 21 donations (item 7).
 - A credit through a disregarded single member LLC: the limit is the regular tax with that LLC's income less the regular tax without it (`::d-limitations::b03`). Lines 6a and 7 are a gap.
 - Form 540NR: the credit limits of Form 540NR and Schedule P (540NR) are not figured for this credit. Line 6a is a gap, and Form 540NR lines 58 to 60 name FTB 3814 (`540nr/californiaForms.ts`, `540nr/credits.ts`), as for FTB 3547.
 - Form 541, 100, 100S, 565, 568: entity returns are not in the engine (out of scope).
@@ -117,9 +117,13 @@ Each is an `unsupported` reason.
 - PolicyEngine-US 2.154.3 (commit fa8c98f4): it does not model this credit. Its California nonrefundable credits are the exemption credit, the dependent care credit and the renter's credit only. Nothing to compare.
 - IRS Direct File: federal only, no California credits. Not compared.
 
+## Pattern change
+
+- None. Before: the credit forms of the Schedule P (540) chain each had a form of their own and a line in Section A2. After: FTB 3814 joins the chain the same way, and its extra copies use the copies mechanism that Form 4255 and Schedule D-1 already use.
+
 ## Proposals for a discussion
 
-- A form that repeats: FTB 3814 asks for more copies when Part I runs out of rows. The engine evaluates one copy of each form. A repeat would let a form give each copy its own rows and put the total on the first copy (issue #174 lists other forms that need it).
+- None open. The earlier proposal (a form that repeats) is done with the copies mechanism (item 7).
 
 ## Confidence by field group
 

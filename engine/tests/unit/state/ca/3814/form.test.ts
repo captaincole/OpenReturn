@@ -17,6 +17,7 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
+import { donationsOnCopy, form3814CopyCount } from "../../../../../src/state/ca/3814/copies.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { graendalScenario as base } from "../../../../scenarios/synthetic/graendal/index.js";
 import { haviarScenario } from "../../../../scenarios/synthetic/haviar/index.js";
@@ -185,7 +186,7 @@ describe("FTB 3814 Part I rows", () => {
     expect(run.line("0.part1.2_total_qualified_value")).toBe(42000);
   });
 
-  it("22 donations need a second copy of the form: line 2 and Part II are a gap", () => {
+  it("22 donations take a second copy: the first prints 21 rows, Part II adds all 22", () => {
     const facts = [
       ...base.facts,
       ...Array.from({ length: 17 }, (_, index) => donation(`d${index}`, {})),
@@ -193,11 +194,23 @@ describe("FTB 3814 Part I rows", () => {
     const run = evaluate(facts);
     // By date: the 17 May donations, then June to September; November's is the 22nd.
     expect(run.line("0.part1.row21_product_type_col_b")).toBe("Bell peppers");
-    const total = run.field("form-3814", "0.part1.2_total_qualified_value");
-    expect(isGap(total)).toBe(true);
-    expect(reasonOf(total)).toContain("additional forms FTB 3814");
-    expect(isGap(run.field("form-3814", "0.part2.6a_credit_claimed"))).toBe(true);
-    expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
+    // Copy 1 line 2: 17 × 2,000 + 6,400 + 5,070 + 5,520 + 2,613.75, rounded once.
+    expect(run.line("0.part1.2_total_qualified_value")).toBe(53604);
+    // Part II line 1: every row, the almonds (5,382) on copy 2 too.
+    expect(run.line("0.part2.1_qualified_donation_value")).toBe(58986);
+    expect(run.line("0.part2.2_credit_at_15_percent")).toBe(8848);
+    expect(typeof run.line("0.part2.6a_credit_claimed")).toBe("number");
+    expect(typeof run.value("form-540", "line.43_credit_amount")).toBe("number");
+  });
+
+  it("the copies: one for each 21 donations, copy 2 prints the 22nd", () => {
+    expect(form3814CopyCount(0)).toBe(1);
+    expect(form3814CopyCount(21)).toBe(1);
+    expect(form3814CopyCount(22)).toBe(2);
+    expect(form3814CopyCount(43)).toBe(3);
+    const rows = Array.from({ length: 22 }, (_, index) => index);
+    expect(donationsOnCopy(rows, 0)).toHaveLength(21);
+    expect(donationsOnCopy(rows, 1)).toEqual([21]);
   });
 });
 

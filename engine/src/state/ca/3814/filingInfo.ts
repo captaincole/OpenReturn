@@ -42,4 +42,6 @@ export interface Form3814FilingInfo extends BaseFilingInfo {
   freshFruitPassThroughRows?: FreshFruitPassThroughRow[];
   /* Part II line 4: the carryover from 2024; undefined while it waits. */
   freshFruitCarryover?: number;
+  /* The copy being filled (copies.ts); undefined is the first. */
+  form3814CopyIndex?: number;
 }

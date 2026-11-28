@@ -124,7 +124,7 @@ const idaho: OtherStateTaxFactValue = {
   state: "ID",
   items: [
     {
-      description: "Business income, Twin Falls drying line",
+      description: "Business income, Idaho",
       californiaAmount: 30000,
       otherStateAmount: 30000,
     },

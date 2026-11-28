@@ -4,13 +4,16 @@
  * binding function). Part II lines 1 to 5 add the 15% credit, the
  * pass-through credits and last year's carryover (lines.ts, creditUsed.ts).
  * Line 6a is the credit Schedule P (540) Section A2 lets the return use. Line
- * 7 carries the rest forward, the part the tax could not use included.
+ * 7 carries the rest forward, the part the tax could not use included. More
+ * than 21 donations print on more copies; Part II prints on the first
+ * (copies.ts).
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { ISODate, isoDate } from "../../../values.js";
+import { donationsOnCopy } from "./copies.js";
 import {
   freshFruitCreditOffered,
   freshFruitCreditUsed,
@@ -20,7 +23,14 @@ import {
   type Info,
 } from "./creditUsed.js";
 import type { Form3814FilingInfo, FreshFruitDonationRow } from "./filingInfo.js";
-import { ASSIGNED_CREDIT_OF_AN_INDIVIDUAL, columnE, line3, line7, PRINTED_ROWS } from "./lines.js";
+import {
+  ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
+  columnE,
+  line3,
+  line7,
+  partILine2,
+  PRINTED_ROWS,
+} from "./lines.js";
 import type { Form3814 } from "./types.js";
 
 type Form = FormAccessor<Form3814>;
@@ -52,13 +62,19 @@ const ROW_COLUMNS: ReadonlyArray<[string, (row: FreshFruitDonationRow) => unknow
   ],
 ];
 
-/* Rows 1 to 21 (a to u): the donations in date order; a row past the last donation is blank. */
+/* The donations this copy of the form prints (copies.ts). */
+const rowsOnCopy = (info: Form3814FilingInfo) =>
+  donationsOnCopy(info.freshFruitDonations ?? [], info.form3814CopyIndex ?? 0);
+
+const firstCopy = (info: Form3814FilingInfo) => (info.form3814CopyIndex ?? 0) === 0;
+
+/* Rows 1 to 21 (a to u): this copy's donations in date order; a row past the last donation is blank. */
 function partIRows(): Bindings {
   const bindings: Record<string, (form: Form, info: Form3814FilingInfo) => unknown> = {};
   for (let index = 0; index < PRINTED_ROWS; index += 1) {
     for (const [column, pick] of ROW_COLUMNS) {
       bindings[`0.part1.row${index + 1}_${column}`] = (_: Form, info: Form3814FilingInfo) => {
-        const row = (info.freshFruitDonations ?? [])[index];
+        const row = rowsOnCopy(info)[index];
         return row === undefined ? undefined : pick(row);
       };
     }
@@ -66,9 +82,22 @@ function partIRows(): Bindings {
   return bindings as Bindings;
 }
 
-/* Part II lines 1 to 5, or the wait or gap of all of them. */
+/*
+ * Part I line 2: "Add the amounts in column (e)" (the form), the rows of this
+ * copy. With one copy it is Part II line 1; with more, Part II line 1 on the
+ * first copy adds every row (copies.ts, QUESTIONS.md). Blank while a row's
+ * value waits.
+ */
+function partITotal(_: Form, info: Form3814FilingInfo) {
+  const values = rowsOnCopy(info).map((row) => row.qualifiedValue);
+  if (values.some((value) => value === undefined)) return undefined;
+  return partILine2(values as number[]);
+}
+
+/* Part II lines 1 to 5, or the wait or gap of all of them; on the first copy only. */
 const lineOf =
   (pick: (lines: FreshFruitLines) => number) => (_: Form, info: Form3814FilingInfo) => {
+    if (!firstCopy(info)) return undefined;
     const lines = freshFruitLines(info);
     return lines === undefined || isGap(lines) ? lines : pick(lines);
   };
@@ -91,23 +120,29 @@ function refundable(form: Form, info: Form3814FilingInfo): number | Unsupported 
   return typeof offered === "number" ? 0 : offered;
 }
 
+/* A Part II line on the first copy only; a later copy leaves it blank. */
+const onFirstCopy =
+  <T>(bind: (form: Form, info: Form3814FilingInfo) => T) =>
+  (form: Form, info: Form3814FilingInfo): T | undefined =>
+    firstCopy(info) ? bind(form, info) : undefined;
+
 const partII: Bindings = {
   // "Add the amounts in column (e). Enter total here and on Part II, line 1" (the form).
-  "0.part1.2_total_qualified_value": lineOf((lines) => lines.line1),
+  "0.part1.2_total_qualified_value": partITotal,
   "0.part2.1_qualified_donation_value": lineOf((lines) => lines.line1),
   "0.part2.2_credit_at_15_percent": lineOf((lines) => lines.line2),
-  "0.part2.3_pass_through_credit": (_, info) => {
+  "0.part2.3_pass_through_credit": onFirstCopy((_, info) => {
     const credits = passThroughCredits(info);
     return credits === undefined ? undefined : line3(credits);
-  },
+  }),
   "0.part2.4_credit_carryover_prior_year": lineOf((lines) => lines.line4),
   "0.part2.5_total_available_credit": lineOf((lines) => lines.line5),
-  "0.part2.6a_credit_claimed": (form, info) => claimed(form, info),
+  "0.part2.6a_credit_claimed": onFirstCopy(claimed),
   // "If you are not a corporation, enter 0" (the form; ca-3814-inst-2025::sec::line-6b::b01).
-  "0.part2.6b_total_credit_assigned": () => ASSIGNED_CREDIT_OF_AN_INDIVIDUAL,
-  "0.part2.6c_credit_elected_refundable": (form, info) => refundable(form, info),
+  "0.part2.6b_total_credit_assigned": onFirstCopy(() => ASSIGNED_CREDIT_OF_AN_INDIVIDUAL),
+  "0.part2.6c_credit_elected_refundable": onFirstCopy(refundable),
   // "Add lines 6a, 6b, and 6c, subtract the result from line 5" (the form; lines.ts, line7).
-  "0.part2.7_credit_carryover_future_years": (form, info) => {
+  "0.part2.7_credit_carryover_future_years": onFirstCopy((form, info) => {
     const lines = freshFruitLines(info);
     const used = claimed(form, info);
     const elected = refundable(form, info);
@@ -116,7 +151,7 @@ const partII: Bindings = {
     if (isGap(elected)) return elected;
     if (lines === undefined || used === undefined || elected === undefined) return undefined;
     return line7(lines.line5, used, ASSIGNED_CREDIT_OF_AN_INDIVIDUAL, elected);
-  },
+  }),
 };
 
 /*
