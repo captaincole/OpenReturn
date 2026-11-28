@@ -83,6 +83,13 @@ export interface NoncashGiftFactValue {
   partialInterestOrRestrictedUse?: boolean;
   /* Clothing or a household item: in good used condition or better (::which-sections-to-complete::b05). */
   goodUsedCondition?: boolean;
+  /*
+   * A state or local tax credit the donor receives or expects in return for
+   * the gift (California's natural heritage preservation credit, FTB 3503).
+   * Above 15% of the FMV it reduces the deduction (irs-pub-526-2025::sec::deductible-as::b04,
+   * ::b05; federal/8283/lines.ts). Absent: no such credit.
+   */
+  stateTaxCredit?: number;
 }
 
 export interface NoncashGiftFact {

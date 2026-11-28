@@ -1,3 +1,24 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { HomeOnReturn } from "./figures.js";
+import type { CertifierRow, CreditRowResult, Item } from "./lines.js";
 
-export interface Form8908FilingInfo extends BaseFilingInfo {}
+/* Line 7 from the K-1s: whole dollars, or why the engine cannot place it. */
+export type K1EnergyEfficientHomeCredits = { amount: number } | { gap: string };
+
+export interface Form8908Figures {
+  /* The claimed homes, in the order recorded: Parts II and III list them. */
+  claimed: HomeOnReturn[];
+  /* Items A to C; undefined with no home of the taxpayer's own (only line 7). */
+  items?: Record<Item, boolean>;
+  /* Lines 1a to 6b; undefined with no claimed home ("STOP") or while a home waits on its prevailing wage answer. */
+  rows?: CreditRowResult[];
+  /* Part II. */
+  certifiers: CertifierRow[];
+  /* Line 7: undefined with no K-1 credit of this kind. */
+  k1Credits?: K1EnergyEfficientHomeCredits;
+}
+
+export interface Form8908FilingInfo extends BaseFilingInfo {
+  /* Undefined while Form 8908 does not file. */
+  form8908?: Form8908Figures;
+}
