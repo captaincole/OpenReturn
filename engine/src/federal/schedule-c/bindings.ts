@@ -8,6 +8,7 @@ import { SSN } from "../../values.js";
 import { accrualCreditGap } from "../4136/receivers.js";
 import { homeOfficeActualGap, sharedHomeGap } from "../8829/lines.js";
 import { biodieselIncomeGap } from "../8864/receivers.js";
+import { businessInterestGap } from "../8990/receivers.js";
 import { figureBusinessForm6198 } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
@@ -72,6 +73,13 @@ function partI(
 function expense(info: ScheduleCFilingInfo, key: keyof BusinessExpenses) {
   const business = businessOf(info);
   return business?.sellsGoods === false ? roundDollars(business.expenses?.[key]) : undefined;
+}
+
+// MANUAL EDIT: lines 16a and 16b wait on, or carry the gap of, Form 8990's limit.
+function interest(info: ScheduleCFilingInfo, key: "mortgageInterest" | "otherInterest") {
+  const limit = businessInterestGap(info, info.businessKeys?.[info.scheduleCCopyIndex ?? 0]);
+  if (limit === "waits") return undefined;
+  return limit ?? expense(info, key);
 }
 
 // MANUAL EDIT: a computed Part II line (lines.ts). Part III can capitalize these, so it waits for "sells goods".
@@ -297,8 +305,9 @@ export function register(): void {
         }),
       "0.line.14": (_, info) => expense(info, "employeeBenefitPrograms"),
       "0.line.15": (_, info) => expense(info, "insurance"),
-      "0.line.16a": (_, info) => expense(info, "mortgageInterest"),
-      "0.line.16b": (_, info) => expense(info, "otherInterest"),
+      // MANUAL EDIT: the interest after Form 8990's limit, or its gap (federal/8990/receivers.ts).
+      "0.line.16a": (_, info) => interest(info, "mortgageInterest"),
+      "0.line.16b": (_, info) => interest(info, "otherInterest"),
       "0.line.17": (_, info) => expense(info, "legalAndProfessional"),
       "0.line.18": (_, info) => expense(info, "office"),
       "0.line.19": (_, info) => expense(info, "pensionAndProfitSharing"),

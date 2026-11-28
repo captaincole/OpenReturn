@@ -12,6 +12,7 @@ export * from "./kinds/armedForcesMove.js";
 export * from "./kinds/atRisk.js";
 export * from "./kinds/blindness.js";
 export * from "./kinds/business.js";
+export * from "./kinds/businessInterestLimit.js";
 export * from "./kinds/businessLossLimit.js";
 export * from "./kinds/businessPropertySale.js";
 export * from "./kinds/caAgTransport.js";

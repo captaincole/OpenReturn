@@ -8,12 +8,13 @@
  * no line 5 yet.
  */
 
+// The fact kind itself, not the facts index: the facts layer reads these lines (federal/8990/limit.ts).
 import {
   ownerOf,
   type BusinessExpenses,
   type BusinessFactValue,
   type HomeOfficeSimplified,
-} from "../../facts/index.js";
+} from "../../facts/kinds/business.js";
 import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { form8829Figures, homeOfficeActualGap, sharedHomeGap } from "../8829/lines.js";
 import { allowedBusinessLoss } from "./atRisk.js";

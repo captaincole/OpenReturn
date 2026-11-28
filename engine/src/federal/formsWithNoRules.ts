@@ -34,8 +34,6 @@ import type { Form8867FilingInfo } from "./8867/filingInfo.js";
 import { resolve8867Info } from "./8867/resolveInfo.js";
 import type { Form8886FilingInfo } from "./8886/filingInfo.js";
 import { resolve8886Info } from "./8886/resolveInfo.js";
-import type { Form8990FilingInfo } from "./8990/filingInfo.js";
-import { resolve8990Info } from "./8990/resolveInfo.js";
 import type { Form8992FilingInfo } from "./8992/filingInfo.js";
 import { resolve8992Info } from "./8992/resolveInfo.js";
 import type { Form8995AScheduleAFilingInfo } from "./8995-a-schedule-a/filingInfo.js";
@@ -66,7 +64,6 @@ export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8594FilingInfo &
   Form8867FilingInfo &
   Form8886FilingInfo &
-  Form8990FilingInfo &
   Form8995AScheduleAFilingInfo &
   Form8995AScheduleBFilingInfo &
   Form8995AScheduleDFilingInfo &
@@ -92,7 +89,6 @@ export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve8594Info,
   resolve8867Info,
   resolve8886Info,
-  resolve8990Info,
   resolve8995AScheduleAInfo,
   resolve8995AScheduleBInfo,
   resolve8995AScheduleDInfo,
