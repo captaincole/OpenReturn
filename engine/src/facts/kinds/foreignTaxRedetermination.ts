@@ -52,9 +52,19 @@ export interface ForeignTaxRedeterminationValue {
   payorIncomeSubjectToTax: number;
   /*
    * Column 7: the additional tax, or the tax refunded or deemed refunded, in
-   * the local currency it is payable in. A refund that the foreign country
-   * taxes is stated less that tax: "reduce the amount of the refund by the
-   * foreign tax paid on the refund" (irs-pub-514-2025::sec::notice-to-the-irs-of-redetermination::b08).
+   * the local currency it is payable in.
+   *
+   * DECISION (2026-11-28, by the author): a refund that the foreign country
+   * taxes is stated less that tax. Schedule C's instructions: "Enter the
+   * amount of the foreign income tax refunded or deemed refunded in the local
+   * currency" (irs-1116-schc-inst-2025::sec::part-ii::b01), with no word on a
+   * tax charged on the refund. Pub. 514: "when you refigure the foreign tax
+   * credit taken for the original foreign tax, reduce the amount of the
+   * refund by the foreign tax paid on the refund", and "you cannot take a
+   * separate credit or deduction for this additional foreign tax"
+   * (irs-pub-514-2025::sec::notice-to-the-irs-of-redetermination::b08).
+   * Reason: column 12, "Revised Tax Paid or Accrued", is column 11 less
+   * column 10, and only the net refund makes it the revised tax Pub. 514 gives.
    */
   amountInLocalCurrency: number;
   /*

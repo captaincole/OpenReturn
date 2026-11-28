@@ -20,10 +20,13 @@ The law library was not installed when these rules were written, so no statute t
 6. **Copy order.** The instructions give none. The engine prints the copies in the order of boxes a to g. No dollars.
 7. **Part V columns 9 and 10.** "Tax Refunded, if Any" and "Additional Tax Paid, if Any": blank when none, and blank for a contest still open. In dollars, as stated. No dollars change.
 8. **Part V for an earlier contest.** Reported "for each tax year following the year in which a provisional foreign tax credit election is made ... up to and including the tax year in which the contest is resolved" (`purpose-of-schedule::b03`). The engine reports each contested-tax fact unless it was resolved before 2025; Cade records the fact only from the year after the Form 7204 election. No dollars.
-9. **A refund the foreign country taxes.** Pub. 514: "reduce the amount of the refund by the foreign tax paid on the refund" (`notice-to-the-irs-of-redetermination::b08`). Column 7 is stated net of that tax. No engine choice.
+9. **A refund the foreign country taxes.** Pub. 514: "reduce the amount of the refund by the foreign tax paid on the refund" (`notice-to-the-irs-of-redetermination::b08`). Column 7 is stated net of that tax. Schedule C's own text says only "the amount of the foreign income tax refunded" (`part-ii::b01`), so this is a recorded decision (`docs/rule-decisions.md` row A186, `DECISION` comment in `facts/kinds/foreignTaxRedetermination.ts`). The blind fill read column 7 as the gross refund: 900 euros taxed 150 at 0.9248 gave column 10 $973 and column 12 $4,027, against the engine's $811 and $4,189.
 10. **Payor ID for the taxpayer.** "If you paid the tax directly, enter your name" (`specific-instructions::b02`), with an EIN or a reference ID. An individual has no EIN; the scenario uses a reference ID the taxpayer assigns. No dollars.
 11. **Increase for a cash-basis taxpayer.** An additional tax for an earlier year "isn't a foreign tax redetermination" for a cash-basis taxpayer (`purpose-of-schedule::b01`). When `foreign_tax_credit.claim_accrued` is not true and Part I has a fact, Part I and the year's Part III column 2 are unsupported with a reason that says to record it as a stated foreign tax.
 12. **Column 12 of Part II below 0.** A refund larger than the tax reported would give a negative column 12. The engine prints it as computed. Not expected to happen.
+13. **Column 11 when the same year has an increase and a decrease.** "Enter the U.S. dollar amount of foreign income tax of each payor that was reported by the taxpayer on its original or amended return (not taking into account the foreign tax redetermination)" (`specific-instructions::b02`). The engine takes the stated reported amount in both parts: $10,000 in Part I and in Part II, not the Part I column 12 ($10,649) as Part II's starting point. Own reading; the blind fill agrees. Changes Part II column 12 by the Part I increase when read the other way.
+14. **Column 8 for a dollar payor (doubt 2), from the blind fill.** The blind preparer entered the euro amount (2,500) in column 8 for an individual payor, as column 7 holds. The engine enters column 10 ($2,705): column 8 is "denominated in the functional currency of the payor" (`part-i::b01`), and an individual's is the dollar. No total changes.
+15. **A half dollar.** Column 10 of 101 units at a rate of 2 is $50.50; the engine and the blind fill give $51 by the project's 1040 rounding rule. The schedule states no rounding rule.
 
 ## Gaps (unsupported)
 
@@ -49,6 +52,19 @@ Part IV also has rows for "other affected years" (a carryover changed by the red
 | Part III column 2 | own reading; the who-must-file example as a unit test |
 | Part III column 5; Part IV columns 2, 4 | unsupported |
 | Part V | stated rule (stated facts) |
+
+## Blind fill (2026-11-28)
+
+Thirteen cases, filled by hand from the blank form and instructions. Five lines differ, all dollar amounts; the engine stands on each.
+
+- Case 1, Part I column 8: engine $2,705, blind 2,500 euros. See doubt 14.
+- Case 3, Part I columns 10 and 12: engine $3,203 and $9,403, blind $3,204 and $9,404. The blind fill divided wrong: 485,000 ÷ 151.4 = 3,203.43.
+- Case 6, Part II columns 10 and 12: engine $811 and $4,189, blind $973 and $4,027. See doubt 9.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.4** (commit 8769cc75bc): not modeled. It has a foreign tax credit (`credits/foreign_tax/`) with the foreign tax as a bare input, and no variable or parameter for a redetermination, the 2-year rule or Schedule C. Nothing to compare.
+- **IRS Direct File**: not compared. The repository names it (issue #140) but has no checkout, and its scope does not reach the foreign tax credit forms.
 
 ## Proposals for a discussion
 
