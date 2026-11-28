@@ -21,6 +21,7 @@ import { allocate } from "../../../federal/8582-cr/allocation.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { naturalHeritageCreditUsed, naturalHeritageSectionB2RowCount } from "../3503/creditUsed.js";
 import { filmCreditsUsedTotal, filmSectionB2Credits } from "../3541/creditUsed.js";
 import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
 import { ttaCreditUsed, ttaSectionB2RowCount } from "../3809/creditUsed.js";
@@ -144,7 +145,9 @@ export function passiveCreditsUsed(
   if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
   const tta = ttaSectionB2RowCount(read, info);
   if (tta === undefined || isGap(tta)) return tta;
-  const before = film.length + enterpriseZone + tta;
+  const heritage = naturalHeritageSectionB2RowCount(read, info);
+  if (heritage === undefined || isGap(heritage)) return heritage;
+  const before = film.length + enterpriseZone + tta + heritage;
   if (before + credits.length > SECTION_B2_LINES.length) return TOO_MANY_B2_CREDITS;
   if (filesScheduleP(info)) {
     const used = credits.map((_, index) =>
@@ -168,9 +171,11 @@ function usedUpToTaxLeft(
   if (typeof enterpriseZoneUsed !== "number") return enterpriseZoneUsed;
   const ttaUsed = ttaCreditUsed(read, info);
   if (typeof ttaUsed !== "number") return ttaUsed;
+  const heritageUsed = naturalHeritageCreditUsed(read, info);
+  if (typeof heritageUsed !== "number") return heritageUsed;
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  let balance = before - filmUsed - enterpriseZoneUsed - ttaUsed;
+  let balance = before - filmUsed - enterpriseZoneUsed - ttaUsed - heritageUsed;
   return credits.map((credit) => {
     const used = Math.min(credit.allowed, balance as number);
     balance = (balance as number) - used;

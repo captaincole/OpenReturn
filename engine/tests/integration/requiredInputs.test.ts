@@ -561,6 +561,30 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "while an answer inside it (name, number, credit) is missing",
   ],
   [
+    /^ca_natural_heritage_contribution\.[^.]+$/,
+    "each fact is one whole contribution the Wildlife Conservation Board approved (FTB 3503 " +
+      "Part I, one certificate); whether the taxpayer made one is Cade's question. FTB 3503 " +
+      "lists the fact again while an entry inside it is missing",
+  ],
+  [
+    /^ca_natural_heritage_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through natural heritage preservation credit (FTB 3503 " +
+      "line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3503 lists the " +
+      "fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_ag_transport\.costs$/,
+    "the fact is the whole cost of the taxpayer's own trips with donated agricultural products " +
+      "(FTB 3547 line 1); whether the business hauled any is Cade's question. FTB 3547 lists " +
+      "the fact again while it files (a K-1 credit or a carryover) and the costs are not complete",
+  ],
+  [
+    /^ca_ag_transport_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through donated agricultural products transportation " +
+      "credit (FTB 3547 line 3, one K-1); whether the taxpayer has one is Cade's question. FTB " +
+      "3547 lists the fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
     /^ca_disabled_access_pass_through\.[^.]+$/,
     "each fact is a whole entity's pass-through disabled access credit (FTB 3548 line 5, one " +
       "K-1); whether the taxpayer has one is Cade's question. FTB 3548 lists the fact again " +

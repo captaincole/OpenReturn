@@ -117,7 +117,8 @@ export function disabledAccessCreditOffered(
 /*
  * DECISION (2026-11-28, by the author): in Schedule P (540) Section A2 the
  * disabled access credit takes the line after FTB 3541's motion picture
- * credits and FTB 3807's LAMBRA credit.
+ * credits and FTB 3807's LAMBRA credit, and before FTB 3547's donated
+ * agricultural products transportation credit (decision A150).
  * - Schedule P (540) Section A2: "Follow the Credit Table Instructions to find
  *   out in which section to claim your credit. Then complete column (a)
  *   through column (d) for each credit in each section before going to the
@@ -128,9 +129,14 @@ export function disabledAccessCreditOffered(
  *   carryover" (::section-b2-instructions::b01). The disabled access credit
  *   carries over "until exhausted" (ca-3548-form-2025::sec::h-carryover::b01);
  *   the LAMBRA carryover is limited to 10 years and the film credits to 9.
- * The engine applies that rule in Section A2 too, so the credit with no
- * limit on its carryover goes last, the same order on every return. It changes
- * dollars only when the tax over TMT cannot cover all of them.
+ * The engine applies that rule in Section A2 too, so the credits with no
+ * limit on their carryover go last, the same order on every return. FTB
+ * 3547's credit (204) also carries over "until exhausted"
+ * (ca-3547-form-2025::sec::g-carryover::b01), so that rule does not order the
+ * two; the Credit Table prints code 205 before code 204
+ * (ca-540-sched-p-inst-2025::sec::credit-table::b01), and the engine follows
+ * the printed order. It changes dollars only when the tax over TMT cannot
+ * cover all of them.
  */
 export function disabledAccessScheduleLine(
   read: ReadField,

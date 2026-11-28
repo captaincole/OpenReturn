@@ -12,6 +12,7 @@ import {
 } from "../../../resolverInputs.js";
 import { prisonLaborCreditFactKeys } from "../3507/resolveInfo.js";
 import { claimsCaPriorYearAmtCredit } from "../3510/resolveInfo.js";
+import { agTransportSectionA2Fallback } from "../3547/resolveInfo.js";
 import { disabledAccessSectionA2Fallback } from "../3548/resolveInfo.js";
 import { lambraSectionA2Fallback } from "../3807/resolveInfo.js";
 import { filmSectionA2Fallback, moreThanTwoCreditsFallback } from "./creditCount.js";
@@ -81,6 +82,7 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
       filmSectionA2Fallback(inputs, files540),
       lambraSectionA2Fallback(inputs, files540),
       disabledAccessSectionA2Fallback(inputs, files540),
+      agTransportSectionA2Fallback(inputs, files540),
     ],
   });
   const files = resolution.value === true;

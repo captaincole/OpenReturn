@@ -17,6 +17,8 @@ import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { isGap } from "../../../federal/3800/cells.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { naturalHeritageSectionB2Credit } from "../3503/creditUsed.js";
+import type { Form3503FilingInfo } from "../3503/filingInfo.js";
 import { filmSectionB2Credits } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { PROGRAM_4_0_CODE } from "../3541/lines.js";
@@ -40,7 +42,8 @@ type Info = SchedulePFilingInfo &
   Form3801CRInfo &
   Form3541FilingInfo &
   Form3805ZInfo &
-  Form3809FilingInfo;
+  Form3809FilingInfo &
+  Form3503FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 type SectionB2Line = (typeof SECTION_B2_LINES)[number];
@@ -85,7 +88,12 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
   const tta = ttaSectionB2Credit(read, info);
   if (tta === undefined || isGap(tta)) return tta;
   const ttaRows = tta === null ? [] : [tta];
-  const count = film.length + enterpriseZone.length + ttaRows.length + passive.length;
+  // FTB 3503's natural heritage preservation credit after the TTA credit (3503/creditUsed.ts).
+  const heritage = naturalHeritageSectionB2Credit(read, info);
+  if (heritage === undefined || isGap(heritage)) return heritage;
+  const heritageRows = heritage === null ? [] : [heritage];
+  const count =
+    film.length + enterpriseZone.length + ttaRows.length + heritageRows.length + passive.length;
   if (count > SECTION_B2_LINES.length) return TOO_MANY_B2_CREDITS;
   return [
     ...film.map(({ program, available }) => ({
@@ -95,6 +103,7 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
     })),
     ...enterpriseZone.map(({ code, name, allowed }) => ({ code, name, allowed })),
     ...ttaRows,
+    ...heritageRows,
     ...passive,
   ];
 }

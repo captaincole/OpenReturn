@@ -2,7 +2,9 @@
  * Schedule P (540) Part III, Section A2 lines 6 to 8: FTB 3541's original
  * (223) and new (237) motion picture credits, then FTB 3807's LAMBRA credit
  * (198; the DECISION in 3807/creditUsed.ts), then FTB 3548's disabled access
- * credit (205; the DECISION in 3548/creditUsed.ts). Each "cannot reduce regular tax
+ * credit (205) and FTB 3547's donated agricultural products transportation
+ * credit (204; the DECISIONs in 3548/creditUsed.ts and 3547/creditUsed.ts).
+ * Each "cannot reduce regular tax
  * below TMT" (ca-3541-inst-2025::sec::c-limitations::b01) and offsets tax in
  * Section A2 (ca-540-sched-p-inst-2025::sec::credit-table::b01, ::b02, ::b06).
  * Column (b) is the smaller of column (a) and the previous line's column (c):
@@ -17,6 +19,9 @@ import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { filmCreditsAvailable } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
+import { agTransportCreditOffered } from "../3547/creditUsed.js";
+import type { Form3547FilingInfo } from "../3547/filingInfo.js";
+import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
 import { disabledAccessCreditOffered, disabledAccessScheduleLine } from "../3548/creditUsed.js";
 import type { Form3548FilingInfo } from "../3548/filingInfo.js";
 import { DISABLED_ACCESS_CREDIT_CODE, DISABLED_ACCESS_CREDIT_NAME } from "../3548/lines.js";
@@ -26,7 +31,11 @@ import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import type { ScheduleP } from "./types.js";
 
-type Info = SchedulePFilingInfo & Form3541FilingInfo & Form3807Info & Form3548FilingInfo;
+type Info = SchedulePFilingInfo &
+  Form3541FilingInfo &
+  Form3807Info &
+  Form3548FilingInfo &
+  Form3547FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
@@ -45,6 +54,10 @@ interface A2Credit {
 const noCreditReason = (line: number) =>
   `Section A2 line ${line}, a credit with carryover provisions chosen from the Credit Table — no credit facts.`;
 
+/* Four Section A2 credits: the engine fills lines 6 to 8 only. */
+const MORE_CREDITS_THAN_LINES =
+  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3548's and FTB 3547's); the engine does not fill line 9.";
+
 const BALANCES_BEFORE_A2: Array<keyof ScheduleP> = [
   "1.part3.5_child_dependent_care_credit_col_c",
   "1.part3.4_prison_inmate_labor_credit_col_c",
@@ -62,7 +75,7 @@ function balanceBeforeA2(form: Form): number | undefined {
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
-/* The film credits of Section A2, then the LAMBRA credit when above 0. */
+/* The film credits of Section A2, then the LAMBRA credit, FTB 3548's and FTB 3547's credits when above 0. */
 function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const film = filmCreditsAvailable(info);
   if (film === undefined || isGap(film)) return film;
@@ -70,6 +83,8 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
   if (lambra === undefined || isGap(lambra)) return lambra;
   const disabledAccess = disabledAccessA2Credit(form, info);
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
+  const agTransport = agTransportCreditOffered((fieldId) => form[fieldId], info);
+  if (agTransport === undefined || isGap(agTransport)) return agTransport;
   return [
     ...film
       .filter((credit) => credit.program.section === "A2")
@@ -82,13 +97,17 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
       ? [{ code: LAMBRA_CREDIT_CODE, name: LAMBRA_CREDIT_NAME, available: lambra }]
       : []),
     ...disabledAccess,
+    ...(agTransport > 0
+      ? [{ code: AG_TRANSPORT_CREDIT_CODE, name: AG_TRANSPORT_CREDIT_NAME, available: agTransport }]
+      : []),
   ];
 }
 
 /*
- * FTB 3548's disabled access credit (205), last in Section A2 (the DECISION in
- * 3548/creditUsed.ts); none with no credit. On line 9, which the engine does
- * not fill, the credit is a gap (disabledAccessScheduleLine).
+ * FTB 3548's disabled access credit (205), after the LAMBRA credit and before
+ * FTB 3547's credit (the DECISION in 3548/creditUsed.ts); none with no credit.
+ * On line 9, which the engine does not fill, the credit is a gap
+ * (disabledAccessScheduleLine).
  */
 function disabledAccessA2Credit(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const read = (fieldId: string) => form[fieldId];
@@ -118,6 +137,7 @@ const column =
     const index = SECTION_A2_LINES.indexOf(line);
     const credits = sectionA2Credits(form, info);
     if (credits === undefined || isGap(credits)) return credits;
+    if (credits.length > SECTION_A2_LINES.length) return unsupported(MORE_CREDITS_THAN_LINES);
     if (credits.length <= index) return unsupported(noCreditReason(line));
     const rows = sectionA2Rows(form, credits);
     if (rows === undefined) return rows;

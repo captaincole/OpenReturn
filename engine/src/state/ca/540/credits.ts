@@ -3,7 +3,9 @@
  * 3506. Lines 43 to 45 hold the other credits the engine figures: the prison
  * inmate labor credit (FTB 3507), the credit for prior year AMT (FTB 3510), the passive credits (FTB 3801-CR),
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
- * TTA credit carryovers (FTB 3809), the disabled access credit (FTB 3548), the other
+ * TTA credit carryovers (FTB 3809), the disabled access credit (FTB 3548), the
+ * donated agricultural products transportation credit (FTB 3547), the natural
+ * heritage preservation credit (FTB 3503), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
  * form files. Line 46 stays unsupported in bindings.ts and reads as blank.
@@ -11,10 +13,18 @@
 
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import {
+  files3503,
+  NATURAL_HERITAGE_CREDIT_CODE,
+  NATURAL_HERITAGE_CREDIT_NAME,
+  naturalHeritageCreditUsed,
+} from "../3503/creditUsed.js";
 import { files3507, prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRISON_LABOR_CREDIT_CODE, PRISON_LABOR_CREDIT_NAME } from "../3507/lines.js";
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { files3541, filmCreditsUsed } from "../3541/creditUsed.js";
+import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
+import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
 import { disabledAccessCreditOnReturn, files3548 } from "../3548/creditUsed.js";
 import { DISABLED_ACCESS_CREDIT_CODE, DISABLED_ACCESS_CREDIT_NAME } from "../3548/lines.js";
 import { files3801Cr, passiveCreditsUsed } from "../3801-cr/creditUsed.js";
@@ -91,9 +101,12 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * completed (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01),
  * in Part III order: line 4 (prison inmate labor, FTB 3507), lines 6 and 7
  * (FTB 3541's original and new credits), the next Section A2 line (the LAMBRA
- * credit, FTB 3807; then the disabled access credit, FTB 3548), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
+ * credit, FTB 3807), the next line (FTB 3548's disabled access credit, code
+ * 205), the line after it (FTB 3547's credit, code 204; the DECISIONs in
+ * 3548/creditUsed.ts and 3547/creditUsed.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
  * other film credits, FTB 3805Z's enterprise zone credit, FTB 3809's TTA
- * credit, then FTB 3801-CR's passive credits), line 20 (other state tax), line
+ * credit, FTB 3503's natural heritage preservation credit, code 213, the
+ * DECISION in 3503/creditUsed.ts, then FTB 3801-CR's passive credits), line 20 (other state tax), line
  * 21 (PTE elective tax). The LAMBRA credit (198) offsets tax in Section A2 and
  * the enterprise zone credit (176) and the TTA credit (210) in Section B2
  * (ca-540-sched-p-inst-2025::sec::credit-table::b06, ::b08), and "If your credits are
@@ -127,12 +140,16 @@ function otherCredits(
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
+  const agTransport = agTransportCreditOnReturn(read, info);
+  if (typeof agTransport !== "number") return agTransport;
   const enterpriseZone = enterpriseZoneCreditUsed(read, info);
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
   const disabledAccess = disabledAccessCreditOnReturn(read, info);
   if (typeof disabledAccess !== "number") return disabledAccess;
+  const heritage = naturalHeritageCreditUsed(read, info);
+  if (typeof heritage !== "number") return heritage;
   const filmIn = (section: string) =>
     film
       .filter((credit) => credit.program.section === section)
@@ -147,6 +164,7 @@ function otherCredits(
       code: DISABLED_ACCESS_CREDIT_CODE,
       amount: disabledAccess,
     },
+    { name: AG_TRANSPORT_CREDIT_NAME, code: AG_TRANSPORT_CREDIT_CODE, amount: agTransport },
     { name: PRIOR_YEAR_AMT_CREDIT_NAME, code: PRIOR_YEAR_AMT_CREDIT_CODE, amount: priorYearAmt },
     ...filmIn("B2"),
     {
@@ -155,6 +173,12 @@ function otherCredits(
       amount: enterpriseZone,
     },
     { name: TTA_CREDIT_NAME, code: TTA_CREDIT_CODE, amount: tta },
+    // FTB 3503 (code 213): Section B2 after the TTA credit (3503/creditUsed.ts).
+    {
+      name: NATURAL_HERITAGE_CREDIT_NAME,
+      code: NATURAL_HERITAGE_CREDIT_CODE,
+      amount: heritage,
+    },
     ...passive.map((credit) => ({ name: credit.name, code: credit.code, amount: credit.used })),
     { name: OTHER_STATE_CREDIT_NAME, code: OTHER_STATE_CREDIT_CODE, amount: otherState },
     { name: PTE_CREDIT_NAME, code: PTE_CREDIT_CODE, amount: pte },
@@ -171,6 +195,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3805Z(info) ||
   files3807(info) ||
   files3809(info) ||
+  files3503(info) ||
+  files3547(info) ||
   files3548(info);
 
 /*

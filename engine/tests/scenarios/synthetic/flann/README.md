@@ -10,7 +10,7 @@ The scenario covers the branches that `elam` cannot: the employee test, line 1 w
 - Schedule C line 21: the repairs less line 6.
 - Form 3800 Part III line 1e and Schedule 3 line 6a.
 - Schedule CA (540) line 3 column B: California allows the whole deduction, less only a California credit. So the expense the federal credit took off comes back as a subtraction (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04). Form 540 line 14 takes it.
-- FTB 3548, the California credit for the same expenditure: $125, used in full through Schedule P (540) Section A2 and taken on Form 540 line 43. Its $125 comes off the deduction in Schedule CA line 3 column C (decision A139). His 2024 return had no FTB 3548, so line 7 is 0.
+- FTB 3548, the California credit for the same expenditure: $125, used in full through Schedule P (540) Section A2 and taken on Form 540 line 43. Its $125 comes off the deduction in Schedule CA line 3 column C (decision A149). His 2024 return had no FTB 3548, so line 7 is 0.
 
 Simplifications: the expenditure and the 2024 answers are stated from the company's books, payroll and the contractor's invoice, which no official form holds. No California estimated tax was paid, so Form 540 shows an amount owed.
 

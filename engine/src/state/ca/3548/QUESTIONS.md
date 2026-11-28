@@ -13,7 +13,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
    - Dollars: only when the tax limits line 9a, or line 9a holds a K-1 credit or a carryover. In `leya`, column C is $125 (line 4), not $471 (line 9a).
    - A third reading, from the blind fill: the smaller of line 4 and lines 9a + 9b, with this year's own credit counted as claimed before the K-1 credit and the carryover. It keeps text A's "claimed" but drops the K-1 credit and the carryover. Neither text states it, and "Apply the carryover to the earliest taxable year" (`ca-3548-form-2025::sec::h-carryover::b01`) sets no order inside one year, so the order is a further choice (carryover first gives $10 in the case below, not $100). Dollars: own credit $125, carryover $90, tax over TMT $100: column C is $125 in the engine, $100 under this reading. The engine keeps text B: the statute names the credit determined, which does not depend on the tax.
    - For `docs/law-findings.md`: the instruction (line 9a and 9b) and the statute (the credit determined) disagree; both texts are above.
-2. **Schedule P (540) Section A2 order.** Section A2 sets no order; Section B2 says to apply credits with limited carryovers first (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`). The disabled access credit carries over "until exhausted" (`ca-3548-form-2025::sec::h-carryover::b01`), so it takes the line after FTB 3541's film credits and FTB 3807's LAMBRA credit. Comment in `creditUsed.ts`. Dollars: only when the tax over TMT cannot cover all of them.
+2. **Schedule P (540) Section A2 order.** Section A2 sets no order; Section B2 says to apply credits with limited carryovers first (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`). The disabled access credit carries over "until exhausted" (`ca-3548-form-2025::sec::h-carryover::b01`), so it takes the line after FTB 3541's film credits and FTB 3807's LAMBRA credit. FTB 3547's credit (204) also carries over with no limit, so the rule does not order the two; the Credit Table prints 205 before 204 (`ca-540-sched-p-inst-2025::sec::credit-table::b01`), and code 205 takes the line before code 204. Comment in `creditUsed.ts`; row A150. Dollars: only when the tax over TMT cannot cover all of them.
 
 ## Should we do this now
 
@@ -36,7 +36,7 @@ Each case below is unsupported with a reason. None is reached by a common return
 - **Form 540NR.** Line 9a needs Form 540NR and Schedule P (540NR) limits for this credit; Schedule CA (540NR) gets no column C entry. The model forms (FTB 3807, FTB 3507) do the same.
 - **A disregarded single member LLC.** Its credit is limited to the regular tax with its income less the tax without it (`::f-limitations::b02`); the engine figures the tax once. The fact `ca_disabled_access.own_business_disregarded_smllc` (own business) and `throughDisregardedSmllc` (a K-1 row) mark it. Lines 1 to 8 still print.
 - **A tax over $5,000,000.** The business credit limit and the FTB 3870 election can apply.
-- **Schedule P (540) line 9.** With two film credits and a LAMBRA credit, the disabled access credit would take Section A2 line 9, which the engine does not fill.
+- **Schedule P (540) line 9.** With two film credits and a LAMBRA credit, the disabled access credit would take Section A2 line 9, which the engine does not fill. FTB 3547's credit comes after it, so with three credits before it, code 204 has no line either.
 - **No Schedule P (540).** The decision says it does not file, though a Section A2 credit attaches it.
 - **Federal Form 8826 gaps** (capitalized expenditures, a controlled group, a business that is not on Schedule C): lines 1 to 8 share them.
 - **A carryover with no current credit** is still on FTB 3548 (line 7), so it needs no FTB 3540.
@@ -49,7 +49,7 @@ None. Before: California credits on Form 540 lines 43 to 45 came from the list i
 ## Second opinions
 
 - **Blind fill** (14 cases, from the blank form and instructions only): every form line matches; one difference in dollars, on the Schedule CA reduction.
-  - Cases 9 and 13, the Schedule CA (540) line 3 column C reduction: the engine $125 (line 4), the blind fill $100 and $60 (the smaller of line 4 and line 9a, the tax limiting line 9a). Kept for the engine: decision item 1 (row A139), with the blind fill's reading recorded there.
+  - Cases 9 and 13, the Schedule CA (540) line 3 column C reduction: the engine $125 (line 4), the blind fill $100 and $60 (the smaller of line 4 and line 9a, the tax limiting line 9a). Kept for the engine: decision item 1 (row A149), with the blind fill's reading recorded there.
   - Line 9c: 0 in the engine, blank in the blind fill (no FTB 3870 election). No dollar change (item 7).
   - Line 6 with lines 4 and 5 both blank (a carryover alone, case 8): 0 in the engine, blank in the blind fill. No dollar change.
   - Blind doubts that match the engine: the K-1 credit above the $125 cap is lost (item 5), a business that is not an eligible small business gets no own credit but keeps its K-1 credit, and the rounding of lines 1, 4 and 5 (item 9).

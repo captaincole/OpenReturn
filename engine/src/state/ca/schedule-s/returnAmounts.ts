@@ -7,9 +7,11 @@
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRIOR_YEAR_AMT_CREDIT_USED, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
+import { agTransportCreditOnReturn } from "../3547/creditUsed.js";
 import { disabledAccessCreditOnReturn } from "../3548/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
@@ -70,25 +72,35 @@ export function californiaTaxLiability(
   // FTB 3541's credits are on lines 43 to 45 too; read from their source.
   const film = filmCreditsUsedTotal(read, info);
   if (typeof film !== "number") return film;
-  // FTB 3805Z's enterprise zone, FTB 3807's LAMBRA and FTB 3809's TTA credits are on lines 43 to 45 too.
-  const enterpriseZone = enterpriseZoneCreditUsed(read, info);
-  if (typeof enterpriseZone !== "number") return enterpriseZone;
+  /*
+   * On lines 43 to 45 too, in Schedule P (540) order: FTB 3807's LAMBRA credit,
+   * FTB 3548's disabled access credit and FTB 3547's credit (Section A2), then
+   * FTB 3805Z's enterprise zone, FTB 3809's TTA and FTB 3503's natural heritage
+   * preservation credits (Section B2).
+   */
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
-  const tta = ttaCreditUsed(read, info);
-  if (typeof tta !== "number") return tta;
-  // FTB 3548's disabled access credit is on lines 43 to 45 too.
   const disabledAccess = disabledAccessCreditOnReturn(read, info);
   if (typeof disabledAccess !== "number") return disabledAccess;
+  const agTransport = agTransportCreditOnReturn(read, info);
+  if (typeof agTransport !== "number") return agTransport;
+  const enterpriseZone = enterpriseZoneCreditUsed(read, info);
+  if (typeof enterpriseZone !== "number") return enterpriseZone;
+  const tta = ttaCreditUsed(read, info);
+  if (typeof tta !== "number") return tta;
+  const heritage = naturalHeritageCreditUsed(read, info);
+  if (typeof heritage !== "number") return heritage;
   const otherCredits = sum(
     ...OTHER_CREDIT_LINES.map(read),
     passive,
     prisonLabor,
     film,
-    enterpriseZone,
     lambra,
-    tta,
     disabledAccess,
+    agTransport,
+    enterpriseZone,
+    tta,
+    heritage,
   );
   return atLeast(0, line35 - otherCredits);
 }

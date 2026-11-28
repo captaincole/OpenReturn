@@ -49,7 +49,7 @@ credit alone.
 | 3548 lines 1, 3, 4 | 740; 250; 125 | the 8826 line 1 total; smaller of 740 and 250; × 50% |
 | 3548 lines 5, 6 | 40; 125 | the K-1; 125 + 40, but not more than 125 |
 | 3548 lines 7, 8 | 400; 525 | 2024 line 10; 125 + 400 |
-| Sch CA line 3 B, C | 245; 125 | federal line 6; FTB 3548 line 4 (decision A139) |
+| Sch CA line 3 B, C | 245; 125 | federal line 6; FTB 3548 line 4 (decision A149) |
 | 540 lines 14, 16, 17 | 245; 125; 37,189 | 37,309 − 245 + 125 |
 | 540 lines 19, 31, 35 | 31,483; 624; 471 | 37,189 − 5,706; tax table; less 153 |
 | Sch P lines 21, 24 | 37,189; 0 | AMTI; under the 92,749 exemption |
