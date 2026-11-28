@@ -99,6 +99,30 @@ No field is unsupported. No two official texts conflict, so there is no `DECISIO
 - Default: a 2025 return files a Schedule A only for property placed in service in 2025. The June 30, 2026 end matters on a 2026 return.
 - Dollars: no on a 2025 return.
 
+### 14. Line 9 for a change from personal use to mixed use
+
+- Text: "If during the tax year you convert refueling property used solely for personal purposes to business/investment use (or vice versa), figure the percentage of business/investment use only for the number of months you use the property in your business ... Multiply that percentage by the number of months ... and divide the result by 12" (line-9::b01). The text names a change to business use, not to mixed use.
+- Default: the same formula for a change to mixed use. Personal for six months, then 30% business: 30% × 6 ÷ 12 = 15%. The blind fill made the same choice.
+- Dollars: yes. On a $6,000 charger, line 10 is $900 (not $1,800 with 30%), line 14 is $54 and line 19 is $1,530.
+
+### 15. Line 10 at exactly 50 cents
+
+- Text: the general rule rounds 50 cents up to the next dollar; the instructions give no rule for line 10.
+- Default: line 10 rounds on its own, and lines 12, 14 and 18 read the rounded line 10. $4,001 × 50% = $2,000.50 gives line 10 $2,001 and line 18 $2,000. The blind fill agrees.
+- Dollars: $1 on line 18 against an unrounded line 10 (line 18 $2,001).
+
+### 16. Line 11 with business use of 50% or less
+
+- Text: "Enter any section 179 expense deduction you took for the property from Part I of Form 4562" (line-11::b01). Section 179 property generally needs business use above 50% (a Form 4562 rule, not on this form).
+- Default: line 11 takes the stated deduction, also at 25% business use. Schedule A does not test whether the deduction was allowed (item 8).
+- Dollars: yes. At 25% use on an $8,000 charger with $500 stated, line 14 is $90 in place of $120.
+
+## Second opinions
+
+- Blind fill (2026-11-28): 14 cases filled by hand from the blank form and the instructions. Every line matched the engine, with no difference of blank against 0. Its doubts are items 3, 11, 14, 15 and 16 above.
+- PolicyEngine-US 2.154.3 (commit fa8c98f4): it does not model the section 30C credit or Form 8911. No variable or parameter under `gov/irs` names refueling, charging, alternative fuel or 30C, and `parameters/gov/irs/credits/non_refundable.yaml` has no entry for it. Nothing to compare.
+- IRS Direct File: no Form 8911 rules (Form 8911 QUESTIONS.md, "Second opinions"). Nothing to compare.
+
 ## Proposals for a discussion
 
 The two proposals of Form 8911 still stand and belong to Schedule A's property (Form 8911 QUESTIONS.md, "Proposals for a discussion"):
