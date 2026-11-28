@@ -122,13 +122,34 @@ export const noSignedStatement = (relativeName: string, person: MultipleSupportE
 export const supportTestFails = (relativeName: string, reason: string) =>
   `${relativeName} is claimed under a multiple support agreement, but ${reason}.`;
 
-export const moreThanFourRows = (relativeName: string, count: number) =>
-  `${count} other eligible persons paid over 10% of ${relativeName}'s support; the form lists four and the instructions ask for a statement with the rest, which the engine does not write.`;
+/*
+ * DECISION (2026-11-28, by the author): a fifth and later eligible person
+ * goes on a second Form 2120 for the same relative, four rows to a page.
+ * The form says "If there are more than four other eligible persons, attach
+ * a statement to your return with the required information"
+ * (irs-2120-form-2025::sec::omb-no-1545-0074::b02). Pub 501 lets any
+ * declaration serve: "Form 2120, Multiple Support Declaration, can be used
+ * for this purpose" (irs-pub-501-2025::sec::multiple-support-agreement::b01)
+ * and "attach Form 2120, or a similar declaration" (::b02). A second Form
+ * 2120 carries the required information (each person's name, SSN and
+ * address) under the same relative, year and statement, so the engine
+ * needs no new kind of output.
+ */
+export function pagesOf(copy: Form2120Copy): Form2120Copy[] {
+  const rows = copy.rows;
+  if (rows === undefined || rows.length <= FORM_ROWS) return [copy];
+  const pages: Form2120Copy[] = [];
+  for (let first = 0; first < rows.length; first += FORM_ROWS) {
+    pages.push({ ...copy, rows: rows.slice(first, first + FORM_ROWS) });
+  }
+  return pages;
+}
 
 /*
- * The rows of one copy from the support answer, or why it cannot print:
- * the support test fails, a listed person did not sign, or more than four
- * rows. `waits` is true while a listed person's answer is missing.
+ * The rows of one relative from the support answer, or why they cannot
+ * print: the support test fails or a listed person did not sign. `waits` is
+ * true while a listed person's answer is missing. Past four rows, pagesOf
+ * splits them across copies.
  */
 export function supportRows(
   relativeName: string,
@@ -143,8 +164,5 @@ export function supportRows(
   const listed = test.listed.map((index) => support.otherEligiblePersons[index]!);
   const refused = listed.find((person) => person.signedStatement === false);
   if (refused !== undefined) return { gap: noSignedStatement(relativeName, refused), waits: false };
-  if (listed.length > FORM_ROWS) {
-    return { gap: moreThanFourRows(relativeName, listed.length), waits: false };
-  }
   return { rows: listed.map(rowOf), waits: listed.some(waitsForAnswer) };
 }

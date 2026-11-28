@@ -1615,7 +1615,7 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 2120",
     relativeDir: "federal/2120",
     register: registerForm2120,
-    // One Form 2120 for each qualifying relative claimed under a multiple support agreement.
+    // One Form 2120 per relative claimed under a multiple support agreement; more than four persons take a second.
     copies: {
       count: (info) => Math.max(1, info?.form2120Copies?.length ?? 0),
       select: (info, index) => info && { ...info, form2120CopyIndex: index },

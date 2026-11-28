@@ -11,6 +11,7 @@ import {
   FORM_ROWS,
   addressText,
   multipleSupportTest,
+  pagesOf,
   paidOverHalf,
   paidOverTenPercent,
   supportRows,
@@ -187,7 +188,7 @@ describe("the rows", () => {
     });
   });
 
-  it("never more rows than the form has: five persons over 10% are a gap", () => {
+  it("five persons over 10%: all five rows, and a second copy takes the fifth", () => {
     const five = [12, 12, 12, 12, 12].map((paid, index) => person(`P${index}`, paid, true));
     const found = supportRows("Ana", {
       totalSupport: 100,
@@ -195,8 +196,38 @@ describe("the rows", () => {
       otherEligiblePersons: five,
     });
     expect(FORM_ROWS).toBe(4);
-    expect(found.rows).toBeUndefined();
-    expect(found.gap).toContain("5 other eligible persons");
+    expect(found.gap).toBeUndefined();
+    expect(found.rows?.map((entry) => entry.name)).toEqual([
+      "P0 Example",
+      "P1 Example",
+      "P2 Example",
+      "P3 Example",
+      "P4 Example",
+    ]);
+    const copy = {
+      dependentKey: "d",
+      factKey: "f",
+      qualifyingRelativeName: "Ana",
+      calendarYear: "2025",
+      rows: found.rows,
+    };
+    const pages = pagesOf(copy);
+    expect(pages.map((page) => page.rows?.length)).toEqual([4, 1]);
+    expect(pages[1]?.rows?.[0]?.name).toBe("P4 Example");
+    expect(pages[1]?.qualifyingRelativeName).toBe("Ana");
+  });
+
+  it("a copy with four rows or fewer, or no rows yet, stays one copy", () => {
+    const copy = {
+      dependentKey: "d",
+      factKey: "f",
+      qualifyingRelativeName: "Ana",
+      calendarYear: "2025",
+      rows: undefined,
+    };
+    expect(pagesOf(copy)).toEqual([copy]);
+    const four = { ...copy, rows: supportRows("Ana", support([person("Cy", 25, true)])).rows };
+    expect(pagesOf(four)).toEqual([four]);
   });
 
   it("a listed person who did not sign is a gap (condition 5)", () => {

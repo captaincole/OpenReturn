@@ -6,7 +6,7 @@ import {
 } from "../../facts/index.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form2120FilingInfo } from "./filingInfo.js";
-import { TAX_YEAR, supportRows, type Form2120Copy } from "./lines.js";
+import { TAX_YEAR, pagesOf, supportRows, type Form2120Copy } from "./lines.js";
 import { otherDependencyTests } from "./relativeTests.js";
 
 /*
@@ -108,6 +108,7 @@ export function resolve2120Info(inputs: ResolverInputs): Form2120FilingInfo {
     missingInputs: {
       "form-2120": missingInputs(Object.fromEntries(missing.map((key) => [key, undefined]))),
     },
-    form2120Copies: files ? copies : undefined,
+    // A relative with more than four listed persons takes a second copy (pagesOf).
+    form2120Copies: files ? copies.flatMap(pagesOf) : undefined,
   };
 }

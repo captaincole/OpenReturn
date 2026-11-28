@@ -130,6 +130,33 @@ describe("Form 2120 who files", () => {
       "Wenna Tallowmere",
     ]);
   });
+
+  it("a fifth sibling over 10% goes on a second copy for the same relative", () => {
+    // Pell pays $2,640 of $24,000 (11%) and signs: five siblings are listed.
+    const pell = {
+      firstName: "Pell",
+      lastName: "Tallowmere",
+      supportPaid: 2640,
+      ssn: "400-00-2126",
+      address: { line1: "6 Mill Pond Road", city: "Helena", state: "MT", zip: "59601" },
+      signedStatement: true,
+    };
+    const others = [...ILSABET_SUPPORT.otherEligiblePersons.slice(0, 4), pell];
+    const run = evaluate(
+      withFact(hamanFacts, SUPPORT_KEY, { ...ILSABET_SUPPORT, otherEligiblePersons: others }),
+    );
+    const copies = run.info.form2120Copies ?? [];
+    expect(copies.map((copy) => copy.qualifyingRelativeName)).toEqual([
+      "Ilsabet Tallowmere",
+      "Ilsabet Tallowmere",
+    ]);
+    expect(copies.map((copy) => copy.rows?.map((entry) => entry.name))).toEqual([
+      ["Brenna Tallowmere", "Osric Tallowmere", "Mirelle Danforth", "Corin Tallowmere"],
+      ["Pell Tallowmere"],
+    ]);
+    expect(copies.every((copy) => copy.gap === undefined)).toBe(true);
+    expect(run.info.missingInputs?.["form-2120"]).toEqual([]);
+  });
 });
 
 describe("Form 2120 waits for an answer", () => {
