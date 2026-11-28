@@ -405,6 +405,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "FTB 3913 lists the fact again while an answer inside it (time test, line 4) is missing",
   ],
   [
+    /^ca_tribal_member\.(taxpayer|spouse)$/,
+    "each fact is a whole enrolled tribal member's certification (FTB 3504); whether the person " +
+      "is a member who lives in California Indian country is Cade's question. FTB 3504 lists the " +
+      "fact again while an answer inside it (line 1, line 2, the designee, line 4, line 5) is missing",
+  ],
+  [
     /^adjustments\.armed_forces_storage_fees_only$/,
     "an answer Cade records only for storage fees alone from an earlier move (Schedule 1 line 14 box)",
   ],
