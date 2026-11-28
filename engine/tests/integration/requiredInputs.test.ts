@@ -202,10 +202,29 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "lists the fact again while an answer inside it (Part I) is missing",
   ],
   [
+    /^reportable_transaction\.[^.]+$/,
+    "each fact is one whole reportable transaction (one Form 8886); whether the taxpayer took " +
+      "part in one is Cade's question, and the engine does not judge whether a transaction is " +
+      "reportable. Form 8886 lists the fact again while an answer inside it is missing",
+  ],
+  [
     /^treaty_position\.[^.]+$/,
     "each fact is one whole treaty-based return position (one Form 8833); whether the taxpayer " +
       "takes one is Cade's question. Form 8833 lists the fact again while an answer inside it " +
       "(the boxes, lines 1a to 2, 5 and 6) is missing",
+  ],
+  [
+    /^regulation_disclosure\.[^.]+$/,
+    "each fact is one whole Form 8275-R (the items of one entity, or the taxpayer's own); " +
+      "whether the return takes a position contrary to a regulation is Cade's question. Form " +
+      "8275-R lists the fact again while an answer inside it (an item's columns or explanation, " +
+      "a line of Part III) is missing",
+  ],
+  [
+    /^disclosure_statement\.[^.]+$/,
+    "each fact is one whole Form 8275 (the items it discloses, its pass-through or foreign " +
+      "entity); whether the taxpayer discloses a position is Cade's question. Form 8275 lists " +
+      "the fact again while an answer inside it (an item's columns or explanation) is missing",
   ],
   [
     /^retirement\.qualified_disaster\.[^.]+$/,

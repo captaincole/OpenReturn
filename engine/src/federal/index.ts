@@ -1700,6 +1700,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8275",
     relativeDir: "federal/8275",
     register: registerForm8275,
+    // One Form 8275 for each disclosure statement (federal/8275/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8275Statements?.length ?? 1),
+      select: (info, index) => info && { ...info, form8275CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8275-r",
@@ -1707,6 +1712,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8275-R",
     relativeDir: "federal/8275-r",
     register: registerForm8275R,
+    // One Form 8275-R for each regulation disclosure (federal/8275-r/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8275RDisclosures?.length ?? 1),
+      select: (info, index) => info && { ...info, form8275RCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8594",
@@ -1728,6 +1738,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8886",
     relativeDir: "federal/8886",
     register: registerForm8886,
+    // One Form 8886 for each reportable transaction (federal/8886/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8886Transactions?.length ?? 1),
+      select: (info, index) => info && { ...info, form8886CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8990",
