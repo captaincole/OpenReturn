@@ -108,16 +108,20 @@ export function documentsLine(documents: readonly string[]): string | undefined 
  * return settles it: a stated earlier denial asks it, and Yes prints when
  * this return attaches Form 8862 (its line 2 has a checked box). With a
  * denial stated and no Form 8862 needed (the credit is not claimed again, or
- * a ban stops it), N/A. When line 7 is N/A (head of household only), 7a is
- * N/A too.
+ * a ban stops it), N/A. With no denial, 7a is skipped on every return, also
+ * when line 7 is N/A: line 7's N/A rule ("If the taxpayer claimed HOH filing
+ * status and did not claim any of the credits, check the 'N/A' box",
+ * irs-8867-inst-2025::sec::line-7::b01) names line 7's box, and the face's
+ * arrow still sends a return with no denial to question 8. A denial on a
+ * head of household return with no credit is N/A: no Form 8862 is needed.
  */
 export function recertificationLine(
   onlyHoh: Claim,
   denialStated: boolean,
   form8862Attached: Claim,
 ): LineChoice {
-  if (onlyHoh === true) return "na";
   if (!denialStated) return undefined;
+  if (onlyHoh === true) return "na";
   if (onlyHoh !== false) return onlyHoh;
   if (form8862Attached === true) return "yes";
   if (form8862Attached === false) return "na";

@@ -247,14 +247,19 @@ describe("Form 8867 lines the return settles", () => {
       [makeDependentFactKey("rhea")]: null,
       [RHEA_STUDENT]: null,
     };
-    const facts = withFacts(changes).map((fact) =>
-      fact.key.startsWith("employer.") || fact.category === "wages"
-        ? { ...fact, value: { ...(fact.value as object), ...wages } }
-        : fact,
-    );
-    const { files, checked, line } = evaluate(
-      facts.filter((fact) => fact.category !== "education"),
-    );
+    const hohOnly = (extra: Record<string, unknown>) =>
+      withFacts({ ...changes, ...extra })
+        .map((fact) =>
+          fact.key.startsWith("employer.") || fact.category === "wages"
+            ? { ...fact, value: { ...(fact.value as object), ...wages } }
+            : fact,
+        )
+        .filter((fact) => fact.category !== "education");
+    const { files, checked, line } = evaluate(hohOnly({}));
+    // With no earlier denial, the face's arrow skips line 7a although line 7 is N/A.
+    const noDenial = evaluate(hohOnly({ [EIC_KEYS.deniedInEarlierYear]: false }));
+    expect(noDenial.checked("0.line.7_credits_previously_disallowed")).toBe("na");
+    expect(noDenial.checked("0.line.7a_completed_form_8862")).toBeUndefined();
     expect(files).toBe(true);
     expect(line("0.line.credit_claimed_hoh")).toBe(true);
     expect(line("0.line.credit_claimed_eic")).toBe(false);

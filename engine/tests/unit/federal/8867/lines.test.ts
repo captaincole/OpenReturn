@@ -113,9 +113,10 @@ describe("Form 8867 line 7a (irs-8867-face-2025::sec::face-part-i::b03)", () => 
     expect(recertificationLine(false, true, GAP)).toBe(GAP);
   });
 
-  it("is N/A with line 7 when the return claims only head of household", () => {
+  it("is N/A for head of household alone with a denial, and skipped with none", () => {
     expect(recertificationLine(true, true, false)).toBe("na");
-    expect(recertificationLine(true, false, false)).toBe("na");
+    // Line 7 is N/A, but the face's arrow sends a return with no denial to question 8.
+    expect(recertificationLine(true, false, false)).toBeUndefined();
   });
 });
 

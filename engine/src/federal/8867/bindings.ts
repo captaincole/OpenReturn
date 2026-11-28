@@ -72,7 +72,7 @@ const inPart = (claim: keyof Claims, rule: Rule) =>
     partLine(claimOf(claim, question.form, question.info), () => rule(question)),
   );
 
-/* Lines 2, 7 and 7a: N/A for a return that claims only head of household. */
+/* Lines 2 and 7 (and 7a after a denial): N/A for a return that claims only head of household. */
 const onlyHohOf = ({ form, info }: Question) => claimsOnlyHoh(claimsOf(form, info));
 
 /*
