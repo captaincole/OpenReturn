@@ -336,7 +336,8 @@
     {
       "name": "Form 4547",
       "title": "Trump Account Election(s)",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "4547"
     },
     {
       "name": "Form 4562",
@@ -567,7 +568,8 @@
     {
       "name": "Form 7205",
       "title": "Energy Efficient Commercial Buildings Deduction",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "7205"
     },
     {
       "name": "Form 7206",
@@ -602,7 +604,8 @@
     {
       "name": "Form 7217",
       "title": "Partner's Report of Property Distributed by a Partnership",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "7217"
     },
     {
       "name": "Form 7218",
@@ -613,12 +616,14 @@
     {
       "name": "Form 8082",
       "title": "Notice of Inconsistent Treatment or Administrative Adjustment Request (AAR)",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8082"
     },
     {
       "name": "Form 8275",
       "title": "Disclosure Statement",
-      "maxPerReturn": "2"
+      "maxPerReturn": "2",
+      "short": "8275"
     },
     {
       "name": "Form 8275R",
