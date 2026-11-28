@@ -221,6 +221,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "empowerment zone (Form 8844 line 1); whether one exists is Cade's question",
   ],
   [
+    /^paid_leave_employee\.[^.]+$/,
+    "each fact is one whole employee of the taxpayer's business or farm who took paid family " +
+      "and medical leave (Form 8994 line 1); whether one exists is Cade's question. Form 8994 " +
+      "lists the fact again while it is malformed or its other credit wages wait",
+  ],
+  [
     /^armed_forces_move\.[^.]+$/,
     "each fact is a whole Armed Forces move (Form 3903); whether one happened is Cade's question",
   ],

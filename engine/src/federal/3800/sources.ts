@@ -42,6 +42,7 @@ import { lowSulfurDieselSourcesOf, statedOwnLowSulfurGap } from "../8896/form380
 import { trackMaintenanceSourcesOf } from "../8900/form3800.js";
 import { differentialWageSourcesOf } from "../8932/form3800.js";
 import { smallEmployerHealthSourcesOf } from "../8941/form3800.js";
+import { paidLeaveCreditSourcesOf } from "../8994/form3800.js";
 import type { ReceivedItem } from "../passThrough/receipts.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
 import { gap, type Cell } from "./cells.js";
@@ -241,6 +242,7 @@ const missingResearch = (source: CreditSource) =>
  * - Line 4g: Form 8900 line 5, the taxpayer's own track maintenance (8900/form3800.ts).
  * - Line 4h: Form 8941 line 12, the premiums of the taxpayer's own employees (8941/form3800.ts).
  * - Line 1w: Form 8932 line 2, the taxpayer's own employees (8932/form3800.ts).
+ * - Line 4j: Form 8994 line 1, the leave paid to the taxpayer's own employees (8994/form3800.ts).
  * - Line 1m: Form 8896 line 6 of the taxpayer's own refinery facility (8896/form3800.ts).
  */
 function laterFormSources(
@@ -261,6 +263,7 @@ function laterFormSources(
     trackMaintenanceSourcesOf(inputs),
     smallEmployerHealthSourcesOf(inputs),
     differentialWageSourcesOf(inputs),
+    paidLeaveCreditSourcesOf(inputs),
     lowSulfurDieselSourcesOf(inputs),
   ];
   return {
