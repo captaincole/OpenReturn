@@ -112,7 +112,8 @@
     {
       "name": "Form 1040 Schedule LEP",
       "title": "Request for Change in Language Preference",
-      "maxPerReturn": "2"
+      "maxPerReturn": "2",
+      "short": "schedule-lep"
     },
     {
       "name": "Form 1040 Schedule R",
@@ -195,12 +196,14 @@
     {
       "name": "Form 1116 Schedule B",
       "title": "Foreign Tax Carryover Reconciliation Schedule",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1116-schedule-b"
     },
     {
       "name": "Form 1116 Schedule C",
       "title": "Foreign Tax Redeterminations",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1116-schedule-c"
     },
     {
       "name": "Form 1118",
@@ -230,7 +233,8 @@
     {
       "name": "Form 1310",
       "title": "Statement of Person Claiming Refund Due a Deceased Taxpayer",
-      "maxPerReturn": "2"
+      "maxPerReturn": "2",
+      "short": "1310"
     },
     {
       "name": "Form 172",
@@ -247,7 +251,8 @@
     {
       "name": "Form 2120",
       "title": "Multiple Support Declaration",
-      "maxPerReturn": "4"
+      "maxPerReturn": "4",
+      "short": "2120"
     },
     {
       "name": "Form 2210",

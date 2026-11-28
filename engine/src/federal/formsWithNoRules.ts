@@ -6,6 +6,14 @@
 
 import type { BaseFilingInfo } from "../filingInfo.js";
 import type { ResolverInputs } from "../resolverInputs.js";
+import type { Form1116ScheduleBFilingInfo } from "./1116-schedule-b/filingInfo.js";
+import { resolve1116ScheduleBInfo } from "./1116-schedule-b/resolveInfo.js";
+import type { Form1116ScheduleCFilingInfo } from "./1116-schedule-c/filingInfo.js";
+import { resolve1116ScheduleCInfo } from "./1116-schedule-c/resolveInfo.js";
+import type { Form1310FilingInfo } from "./1310/filingInfo.js";
+import { resolve1310Info } from "./1310/resolveInfo.js";
+import type { Form2120FilingInfo } from "./2120/filingInfo.js";
+import { resolve2120Info } from "./2120/resolveInfo.js";
 import type { Form5471FilingInfo } from "./5471/filingInfo.js";
 import { resolve5471Info } from "./5471/resolveInfo.js";
 import type { Form8911ScheduleAFilingInfo } from "./8911-schedule-a/filingInfo.js";
@@ -28,6 +36,8 @@ import type { Form8936ScheduleAFilingInfo } from "./8936-schedule-a/filingInfo.j
 import { resolve8936ScheduleAInfo } from "./8936-schedule-a/resolveInfo.js";
 import type { Form8992FilingInfo } from "./8992/filingInfo.js";
 import { resolve8992Info } from "./8992/resolveInfo.js";
+import type { ScheduleLepFilingInfo } from "./schedule-lep/filingInfo.js";
+import { resolveScheduleLepInfo } from "./schedule-lep/resolveInfo.js";
 export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8933FilingInfo &
   Form8992FilingInfo &
@@ -38,7 +48,12 @@ export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8933ScheduleCFilingInfo &
   Form8933ScheduleDFilingInfo &
   Form8933ScheduleEFilingInfo &
-  Form8933ScheduleFFilingInfo;
+  Form8933ScheduleFFilingInfo &
+  ScheduleLepFilingInfo &
+  Form1116ScheduleBFilingInfo &
+  Form1116ScheduleCFilingInfo &
+  Form1310FilingInfo &
+  Form2120FilingInfo;
 
 export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   (inputs: ResolverInputs) => BaseFilingInfo
@@ -54,4 +69,9 @@ export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve8933ScheduleDInfo,
   resolve8933ScheduleEInfo,
   resolve8933ScheduleFInfo,
+  resolveScheduleLepInfo,
+  resolve1116ScheduleBInfo,
+  resolve1116ScheduleCInfo,
+  resolve1310Info,
+  resolve2120Info,
 ];

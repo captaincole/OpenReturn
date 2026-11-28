@@ -272,6 +272,16 @@ import scheduleRCatalogJson from "./schedule-r/catalog.json";
 import scheduleSECatalogJson from "./schedule-se/catalog.json";
 
 /* parse() narrows the widened JSON types and fails at boot when a catalog drifts. */
+import { register as registerForm1116ScheduleB } from "./1116-schedule-b/bindings.js";
+import form1116ScheduleBCatalogJson from "./1116-schedule-b/catalog.json";
+import { register as registerForm1116ScheduleC } from "./1116-schedule-c/bindings.js";
+import form1116ScheduleCCatalogJson from "./1116-schedule-c/catalog.json";
+import { register as registerForm1310 } from "./1310/bindings.js";
+import form1310CatalogJson from "./1310/catalog.json";
+import { register as registerForm2120 } from "./2120/bindings.js";
+import form2120CatalogJson from "./2120/catalog.json";
+import { register as registerScheduleLep } from "./schedule-lep/bindings.js";
+import scheduleLepCatalogJson from "./schedule-lep/catalog.json";
 export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8949CatalogJson),
   fixtureFileSchema.parse(scheduleDCatalogJson),
@@ -401,6 +411,11 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8933ScheduleDCatalogJson),
   fixtureFileSchema.parse(form8933ScheduleECatalogJson),
   fixtureFileSchema.parse(form8933ScheduleFCatalogJson),
+  fixtureFileSchema.parse(scheduleLepCatalogJson),
+  fixtureFileSchema.parse(form1116ScheduleBCatalogJson),
+  fixtureFileSchema.parse(form1116ScheduleCCatalogJson),
+  fixtureFileSchema.parse(form1310CatalogJson),
+  fixtureFileSchema.parse(form2120CatalogJson),
 ];
 
 export const FEDERAL_FORMS: FormSpec[] = [
@@ -1520,5 +1535,40 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule F (Form 8933)",
     relativeDir: "federal/8933-schedule-f",
     register: registerForm8933ScheduleF,
+  }),
+  makeFormSpec({
+    formId: "schedule-lep",
+    shortId: "schedule-lep",
+    displayName: "Schedule LEP (Form 1040)",
+    relativeDir: "federal/schedule-lep",
+    register: registerScheduleLep,
+  }),
+  makeFormSpec({
+    formId: "form-1116-schedule-b",
+    shortId: "1116-schedule-b",
+    displayName: "Schedule B (Form 1116)",
+    relativeDir: "federal/1116-schedule-b",
+    register: registerForm1116ScheduleB,
+  }),
+  makeFormSpec({
+    formId: "form-1116-schedule-c",
+    shortId: "1116-schedule-c",
+    displayName: "Schedule C (Form 1116)",
+    relativeDir: "federal/1116-schedule-c",
+    register: registerForm1116ScheduleC,
+  }),
+  makeFormSpec({
+    formId: "form-1310",
+    shortId: "1310",
+    displayName: "Form 1310",
+    relativeDir: "federal/1310",
+    register: registerForm1310,
+  }),
+  makeFormSpec({
+    formId: "form-2120",
+    shortId: "2120",
+    displayName: "Form 2120",
+    relativeDir: "federal/2120",
+    register: registerForm2120,
   }),
 ];
