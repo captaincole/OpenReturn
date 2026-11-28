@@ -20,20 +20,27 @@ Sources: `irs-8886-inst-2025` (Rev. October 2022) and the form face `irs-8886-fa
 12. **One return, one set of facts.** "Name(s) shown on return" names the return, not a person. A joint return discloses both spouses' transactions, so the fact has no owner. On a separate return, each spouse's facts belong to that spouse's own return. No dollars change.
 13. **What the engine does not file.** An initial-year filer also sends an exact copy to OTSA (`when-and-how-to-file::b01`). A previously undisclosed listed transaction goes with a cover letter and a "Section 6501(c)(10) Disclosure" header (`previously-undisclosed-listed::b02`). Both are separate filings outside the return. The engine prepares neither. No dollars change.
 14. **Lines 1a and 1c with more than one transaction.** "If additional space is needed, write 'See Additional List' and attach a list" (`line-1a::b01`, `line-1c::b01`). The engine prints the stated text as it is, and the renderer shrinks it to fit. It never writes "See Additional List". No dollars change.
+15. **Whole dollars on lines 6, 7b and 7d.** The Form 8886 instructions give no rounding rule. Line 6 asks for "the approximate fees paid" (`line-6::b01`); lines 7b and 7d ask for a "total anticipated dollar amount" (`line-7b::b01`) and "the total of the amounts you paid" (`line-7d::b01`). The face shows "$" with no cents column. Default: round each stated amount to the nearest dollar by the Form 1040 rule ($12,345.49 → 12,345; $999.50 → 1,000). The blind fill chose the same. The printed amount changes by less than $1.
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header name, number, address | Stated rule (the form face); the joint name is own reading (item 2) |
-| Item A statement numbers | Stated rule with the instructions' example ("1 of 3") |
-| Item B | Stated rule with the instructions' example; amended "No" is own reading (item 4) |
-| Item C, lines 1a to 4 | Stated rule: stated answers |
-| Line 5 (two entities) | Stated rule; EIN digits are own reading (item 6); a third entity is unsupported |
-| Line 6 (two fee recipients) | Stated rule; fees round to whole dollars; a third is unsupported |
-| Line 7a to 7d | Stated rule: stated answers (item 8) |
-| Line 7e rows | Stated rule; the row width is own reading; overflow is unsupported |
-| Line 8 (two parties) | Decision A157; overflow is unsupported |
+| Field group                  | Confidence                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| Header name, number, address | Stated rule (the form face); the joint name is own reading (item 2)              |
+| Item A statement numbers     | Stated rule with the instructions' example ("1 of 3")                            |
+| Item B                       | Stated rule with the instructions' example; amended "No" is own reading (item 4) |
+| Item C, lines 1a to 4        | Stated rule: stated answers                                                      |
+| Line 5 (two entities)        | Stated rule; EIN digits are own reading (item 6); a third entity is unsupported  |
+| Line 6 (two fee recipients)  | Stated rule; fees round to whole dollars; a third is unsupported                 |
+| Line 7a to 7d                | Stated rule: stated answers (item 8)                                             |
+| Line 7e rows                 | Stated rule; the row width is own reading; overflow is unsupported               |
+| Line 8 (two parties)         | Decision A157; overflow is unsupported                                           |
+
+## Second opinions
+
+- **Blind fill** (2026-11-28, 14 cases, from the blank form and instructions only): every compared line matches the engine, including blank against 0. Its one doubt that moves a printed amount, whole-dollar rounding, is item 15.
+- **PolicyEngine-US 2.154.4** (commit `8769cc7`, 2026-11-28): it does not model Form 8886. No variable or parameter under `gov/irs` names a reportable, listed or loss transaction, and the form computes no tax. Nothing to compare.
+- **Other projects.** The repository names no other reference implementation that models Form 8886. IRS Direct File (issue #140) is not checked out here, and it does not support this form.
 
 ## Proposals for a discussion
 
