@@ -1,0 +1,59 @@
+# FTB 3548: open points
+
+The form and its instructions (`ca-3548-form-2025`) publish no example with numbers. The one number the texts state is the maximum: "the maximum credit is $125 (50% of eligible expenses up to $250)" (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04`); it is a unit test. The made-up taxpayer `leya` covers every line; `flann` now files FTB 3548 too.
+
+## Two texts conflict
+
+Each is decided by the author, with a `DECISION` comment and a row in `docs/rule-decisions.md`.
+
+1. **The California deduction falls by line 4, not by lines 9a and 9b.**
+   - Text A, FTB 3548: "Any deduction allowed for these same expenditures must be reduced by the amount of credit claimed and/or assigned to an affiliated corporation for the current taxable year (the amount shown on line 9a and 9b)" (`ca-3548-form-2025::sec::f-limitations::b03`).
+   - Text B, FTB Pub 1001: "No deduction is permitted for any amount for which a disabled access credit is allowed. California law conforms to this provision, but the maximum credit is $125" (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04`). R&TC 17053.42(a) allows the credit "in accordance with Section 44" (`ca-rtc-2025::sec::s17053.42::a`), and section 44(d)(7) denies a deduction for "the amount of the credit determined under this section" (`usc-26-2025::sec::s44::d-7`).
+   - Done: text B. Line 9a also holds the K-1 credits and last year's carryover, which are not credits for this year's expenditures, and it depends on the tax, which depends on this deduction. Comment in `resolveInfo.ts` (`californiaDisabledAccessCredit`).
+   - Dollars: only when the tax limits line 9a, or line 9a holds a K-1 credit or a carryover. In `leya`, column C is $125 (line 4), not $471 (line 9a).
+   - For `docs/law-findings.md`: the instruction (line 9a and 9b) and the statute (the credit determined) disagree; both texts are above.
+2. **Schedule P (540) Section A2 order.** Section A2 sets no order; Section B2 says to apply credits with limited carryovers first (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`). The disabled access credit carries over "until exhausted" (`ca-3548-form-2025::sec::h-carryover::b01`), so it takes the line after FTB 3541's film credits and FTB 3807's LAMBRA credit. Comment in `creditUsed.ts`. Dollars: only when the tax over TMT cannot cover all of them.
+
+## Should we do this now
+
+3. **The expenditures are the federal facts.** Line 1 is "the total eligible access expenditures paid or incurred during the current taxable year" (`::line-1::b01`); the federal Form 8826 line 1 is the same total (`federal/8826`). The engine reads the federal disabled access facts once, so no cost is stated twice. The eligible small business test is the same text (`::e-definitions::b01`), with the same two prior-year answers. Done.
+4. **Who files.** A taxpayer with own expenditures from an eligible business, a K-1 credit, or a carryover files with a California return. The election is "by filing form FTB 3548" (`::e-definitions::b01`); the decision `decisions.scope.must_file_3548` false is a taxpayer who does not claim it. Then Schedule CA column C stays blank. Done.
+5. **The own credit counts first under the $125 cap.** Line 6 caps lines 4 and 5 together at $125. Schedule CA takes off line 4 whole, so a K-1 credit above the cap is the part lost. No text says which part is lost. Dollars: none on the tax; Schedule CA moves only when line 4 plus line 5 is above $125 (`leya`: $125 + $40, the $40 is lost).
+6. **Schedule CA line 3: two entries, not one net amount.** Column B keeps the federal credit that came off Schedule C (Form 8826 line 6). Column C takes off the California credit (line 4). One net amount would give the same California AGI. Own reading; no dollar change.
+7. **Line 9b is 0, line 9c is 0 up to $5,000,000 of tax.** "If you are not a corporation, enter 0" (the form). Business credits cannot reduce a net tax of $5,000,000 or less by more than $5,000,000, so line 9c is 0 then; above it the credit is a gap (FTB 3807 does the same). Done.
+8. **Line 10 keeps the credit the tax could not use.** "the unused credit can be carried over to succeeding years until exhausted" (`::h-carryover::b01`); line 10's instruction: "Include any such amounts here" (`::line-9c::b02`). Unlike FTB 3507, the texts agree. Done.
+9. **Rounding.** Line 1 is the federal line 1: the expenditures with cents, rounded once. Line 5 adds the K-1 credits with cents and rounds the total. Line 4 rounds half of line 3, so $201 gives $101. At most $1.
+10. **The header.** The facility is the address of the business of the first expenditure fact (Schedule C line E). A business with no address of its own is run from the home (`irs-1040sc-inst-2025::sec::line-e::b01`), so the home address prints. Two businesses at two addresses print the first. With only K-1 credits the facility is the entity's, so it is blank. The Secretary of State file number is an LLC's or a corporation's: blank. No dollars.
+11. **The credit name.** The Credit Table name, "Disabled Access for Eligible Small Businesses", does not fit the name box of Form 540 line 43 or Schedule P (540); the line prints "Disabled Access", and code 205 names the credit. No dollars.
+12. **Basis.** "Taxpayers that claim this credit cannot increase the basis of the property ... by the amount of credit" (`::f-limitations::b04`). Capitalized expenditures are already a gap on Form 8826; FTB 3548 lines 1 to 8 and Schedule CA line 3 column C share that gap.
+
+## Gaps (unsupported, with a reason)
+
+- **Form 540NR.** Line 9a needs Form 540NR and Schedule P (540NR) limits for this credit; Schedule CA (540NR) gets no column C entry. The model forms (FTB 3807, FTB 3507) do the same.
+- **A disregarded single member LLC.** Its credit is limited to the regular tax with its income less the tax without it (`::f-limitations::b02`); the engine figures the tax once. The fact `ca_disabled_access.own_business_disregarded_smllc` (own business) and `throughDisregardedSmllc` (a K-1 row) mark it. Lines 1 to 8 still print.
+- **A tax over $5,000,000.** The business credit limit and the FTB 3870 election can apply.
+- **Schedule P (540) line 9.** With two film credits and a LAMBRA credit, the disabled access credit would take Section A2 line 9, which the engine does not fill.
+- **No Schedule P (540).** The decision says it does not file, though a Section A2 credit attaches it.
+- **Federal Form 8826 gaps** (capitalized expenditures, a controlled group, a business that is not on Schedule C): lines 1 to 8 share them.
+- **A carryover with no current credit** is still on FTB 3548 (line 7), so it needs no FTB 3540.
+- **Entities** (S corporation 1/3 rule, assigned credits, Form 100S, 541, 565, 568): the entity's own return is not in the engine.
+
+## Proposals for a discussion
+
+None.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header (name, number, facility) | Stated rule; the facility of a home business is own reading (item 10) |
+| Lines 1, 3, 4 (with the printed line 2) | Published number ($250 gives $125) and the form's arithmetic |
+| Line 5 | Stated rule |
+| Line 6 and its $125 cap | Stated rule |
+| Lines 7, 8 | Stated rule |
+| Line 9a | Stated rule (Schedule P (540) column (b)); Section A2 order is decision item 2 |
+| Lines 9b, 9c | Stated rule; 9c above $5,000,000 is unsupported |
+| Line 10 | Stated rule |
+| Who files | Stated rule |
+| Form 540 lines 43 to 45, Schedule S line 2 | Stated rule (the FTB 3807 model) |
+| Schedule CA (540) line 3 column C | Decision item 1; two entries is own reading (item 6) |
