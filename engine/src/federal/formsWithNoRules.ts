@@ -10,8 +10,6 @@ import type { Form1116ScheduleBFilingInfo } from "./1116-schedule-b/filingInfo.j
 import { resolve1116ScheduleBInfo } from "./1116-schedule-b/resolveInfo.js";
 import type { Form1116ScheduleCFilingInfo } from "./1116-schedule-c/filingInfo.js";
 import { resolve1116ScheduleCInfo } from "./1116-schedule-c/resolveInfo.js";
-import type { Form1310FilingInfo } from "./1310/filingInfo.js";
-import { resolve1310Info } from "./1310/resolveInfo.js";
 import type { Form2120FilingInfo } from "./2120/filingInfo.js";
 import { resolve2120Info } from "./2120/resolveInfo.js";
 import type { Form4547FilingInfo } from "./4547/filingInfo.js";
@@ -44,7 +42,6 @@ export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8992FilingInfo &
   Form1116ScheduleBFilingInfo &
   Form1116ScheduleCFilingInfo &
-  Form1310FilingInfo &
   Form2120FilingInfo &
   Form4547FilingInfo &
   Form7205FilingInfo &
@@ -65,7 +62,6 @@ export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve8992Info,
   resolve1116ScheduleBInfo,
   resolve1116ScheduleCInfo,
-  resolve1310Info,
   resolve2120Info,
   resolve4547Info,
   resolve7205Info,

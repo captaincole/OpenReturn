@@ -1658,6 +1658,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 1310",
     relativeDir: "federal/1310",
     register: registerForm1310,
+    // One Form 1310 for each decedent whose refund is claimed (federal/1310/resolveInfo.ts).
+    copies: {
+      count: (info) => info?.form1310Copies?.length ?? 1,
+      select: (info, index) => info && { ...info, form1310CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-2120",

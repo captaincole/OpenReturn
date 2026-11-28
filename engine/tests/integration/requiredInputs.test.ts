@@ -727,6 +727,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "share of itemized deductions is missing",
   ],
   [
+    /^refund_claim\.decedent\.(taxpayer|spouse)$/,
+    "the whole claim for a decedent's refund (Form 1310): whether someone other than a " +
+      "surviving spouse on a joint return claims it is Cade's question. Form 1310 lists the " +
+      "fact again while an answer inside it (the claimant, Part II) is missing",
+  ],
+  [
     /^estimated_tax\.payment\.[^.]+$/,
     "each fact is one 2025 estimated tax payment (Form 1040 line 26, Form 2210 line 11); " +
       "whether one was made is Cade's question",
