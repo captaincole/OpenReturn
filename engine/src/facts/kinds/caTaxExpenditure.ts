@@ -55,6 +55,14 @@ export interface CaTaxExpenditureExclusionFactValue {
    * "The amount of gross income exclusion this year" (ca-4197-inst-2025::sec::column-a::b05).
    * For TWWE and ZWE, "the amount excluded for federal purposes"
    * (::tax-expenditure-item-code-enter::b01). In dollars, 0 or more.
+   *
+   * DECISION (2026-11-28, by the author): for TWWE and ZWE the amount is the
+   * one excluded for federal purposes. The chart says "Enter the amount
+   * excluded for federal purposes in column (e)"
+   * (ca-4197-inst-2025::sec::tax-expenditure-item-code-enter::b01); column (e)
+   * says "enter in column (e) the amount of gross income exclusion this year"
+   * (ca-4197-inst-2025::sec::column-a::b05). The chart's row names these two
+   * codes, so the more specific text wins. Decision A140 in docs/rule-decisions.md.
    */
   amount: number;
 }

@@ -79,6 +79,34 @@ a dollar on this form only.
   entity's, so it is blank too.
 - Changes dollars: no.
 
+## 10. A farm's column (b): Schedule F line 33 or line 49 (decided, A139)
+
+- Source: "Total deductions do not include cost of goods sold (COGS). The
+  total amount of deductions claimed should come from ... Federal Schedule F
+  (Form 1040), Profit or Loss From Farming, line 33 or line 49, using
+  California amounts" (`ca-4197-inst-2025::sec::column-a::b02`). Schedule F
+  line 49 is "Cost of livestock, produce, grains, and other products sold"
+  (`irs-1040sf-face-2025::sec::face-part-iii::b01`), an accrual farm's COGS.
+- Default: line 33 for every farm. Decision A139 in `docs/rule-decisions.md`.
+- Changes dollars: yes, on this form only. An accrual farm with $7,000 of
+  expenses and $20,000 on line 49 reports $7,000. The blind fill chose the same.
+
+## 11. TWWE and ZWE: the federal or the California exclusion (decided, A140)
+
+- Source: the chart says "Enter the amount excluded for federal purposes in
+  column (e)" (`ca-4197-inst-2025::sec::tax-expenditure-item-code-enter::b01`);
+  column (e) says "enter in column (e) the amount of gross income exclusion
+  this year" (`ca-4197-inst-2025::sec::column-a::b05`).
+- California's statute excludes "any qualified amount received by a qualified
+  taxpayer" (`ca-rtc-2025::sec::s17138.6::a` for Thomas and Woolsey,
+  `ca-rtc-2025::sec::s17139.3::a` for Zogg): the whole settlement. The
+  statute does not say what the form reports.
+- Default: the amount excluded for federal purposes, a stated answer. The
+  chart's row names the code. Decision A140 in `docs/rule-decisions.md`.
+- Changes dollars: yes, on this form only, when the two exclusions differ. The
+  blind fill read column (e) as the California exclusion; its cases gave the
+  same amount either way.
+
 ## Proposals for a discussion
 
 ### 8. IRC 280E on federal Schedule C
@@ -108,6 +136,21 @@ a dollar on this form only.
   mitigation payment is not subtracted for California.
 - Proposal: a flag on the line 8z item that names its exclusion code; Schedule
   CA line 8z column B takes it, and FTB 4197 column (e) reads it.
+
+## Second opinions
+
+- Blind fill (2026-11-28): 14 cases filled by hand from the blank form and
+  the instructions. No dollar difference from the engine. The only
+  differences are Part II columns (d) and (e) with no credits (case 9): the
+  engine prints 0, the blind fill left them blank. The blind fill's doubts are
+  items 1, 2, 10 and 11 here, and its other readings (Worksheet I line 6 is
+  $0 when cost of goods sold exceeds receipts; one rounding on each row's
+  total) match the engine.
+- PolicyEngine-US 2.154.2 (commit c1fea42a38): it does not model FTB 4197.
+  Its California code has no cannabis, wildfire settlement, turf rebate,
+  emergency grant or student loan item; Schedule CA line 8z subtractions are a
+  bare input (`ca_other_subtractions`). Nothing to compare.
+- IRS Direct File: federal only, so it has no California form.
 
 ## Confidence by field group
 
