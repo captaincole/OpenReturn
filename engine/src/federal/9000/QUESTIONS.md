@@ -12,12 +12,21 @@ Form 9000 has no amounts. No doubt below changes a dollar amount. Block ids are 
 
 ## Confidence
 
-| Field group | Fields | Confidence |
-| --- | --- | --- |
-| Who files and the copies | must-file, one copy per electing spouse | stated rule |
-| Name, SSN | 2 | stated rule (name on a joint return: own reading) |
-| Address (filed alone only) | 6 | stated rule: blank with the return |
-| Line 1 boxes 00 to 05 | 6 | stated rule |
+| Field group                | Fields                                  | Confidence                                        |
+| -------------------------- | --------------------------------------- | ------------------------------------------------- |
+| Who files and the copies   | must-file, one copy per electing spouse | stated rule                                       |
+| Name, SSN                  | 2                                       | stated rule (name on a joint return: own reading) |
+| Address (filed alone only) | 6                                       | stated rule: blank with the return                |
+| Line 1 boxes 00 to 05      | 6                                       | stated rule                                       |
+
+## Blind fill
+
+A blind preparer filled 13 cases from the blank form and its instructions (2026-11-28). The engine's answers match on every item: the number of forms, whose form each is, and all six line 1 boxes. The preparer's doubts (e-file, the print disability, married filing separately, standard print as a cancellation, the order of the two forms) change no dollar amount and are items 2, 4 and 5 above; the order is the taxpayer's form first.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.4** (commit 8769cc75bc), `variables/gov/irs` and `parameters/gov/irs`: no variable or parameter for Form 9000, alternative media, large print or a print disability. Its `is_blind` input is for the additional standard deduction, not for this form. Nothing to compare.
+- **IRS Direct File:** no checkout here. Form 9000 has no amounts, so a tax-logic comparison has nothing to check.
 
 ## Proposals for a discussion
 
