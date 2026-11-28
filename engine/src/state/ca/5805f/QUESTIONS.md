@@ -6,17 +6,17 @@ source text, what the engine does, and whether it changes dollars.
 
 ## Two texts conflict
 
-Both are decided by the author: rows A58 and A59 of `docs/rule-decisions.md`
+Both are decided by the author: rows A66 and A67 of `docs/rule-decisions.md`
 and the `DECISION` comments in `lines.ts`.
 
-1. **Exception 1's last day (A58).** The FTB 5805F instructions say "by March
+1. **Exception 1's last day (A66).** The FTB 5805F instructions say "by March
    2, 2026" (`ca-5805f-inst-2025::sec::d-exceptions-to-the-penalty::b01`); the
    FTB 5805 instructions say "by March 1, 2026"
    (`ca-5805-inst-2025::sec::g-farmers-and-fishermen::b01`). The engine takes
    March 2 (`ca_farmer_estimated_tax.filed_and_paid_by_march_2`): the form's
    own instructions decide, and March 1, 2026 is a Sunday.
 
-2. **Line 14 with no estimate payment (A59).** Line 14 counts the days "after
+2. **Line 14 with no estimate payment (A67).** Line 14 counts the days "after
    January 15, 2026, to and including the date on line 13", and the next
    sentence says "If you are a calendar year taxpayer and made no estimate
    payment, enter 90 days" (`ca-5805f-face-2025::sec::face-part-ii::b01`). The
@@ -137,7 +137,7 @@ and the `DECISION` comments in `lines.ts`.
 
 A preparer filled 15 cases by hand from the form and instructions only. Every
 line of every case matched the engine: no dollar difference, and no blank
-against 0. Each of the preparer's doubts is above or in rows A58 and A59.
+against 0. Each of the preparer's doubts is above or in rows A66 and A67.
 
 ## Second opinions
 

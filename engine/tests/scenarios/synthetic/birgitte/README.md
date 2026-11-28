@@ -4,9 +4,9 @@ Birgitte Solvang is single and lives in Bellevue, Washington. Every name and amo
 
 She has one W-2. In 2025 she bought a new electric sedan and a used electric crossover from dealers, and transferred each credit to the dealer at the time of sale. Her modified AGI is over both single limits ($150,000 new, $75,000 used) in 2025 and in 2024. So she no longer qualifies, and she repays both credits on Schedule 2. She takes the standard deduction. The return is federal only: Washington has no income tax.
 
-The scenario renders Form 8936 Part I and Schedule 2 lines 1b and 1c. Parts II–V of Form 8936 stay blank. Schedule A (Form 8936) has no catalog in the engine, so it is not rendered; its steps are in the hand check. The scenario `elayne` covers the credits that stand.
+The scenario renders Form 8936 Part I and Schedule 2 lines 1b and 1c. Parts II–V of Form 8936 stay blank. Schedule A (Form 8936) prints one copy per vehicle: lines 4a and 4b, and the line 8d or 13c "Yes" that sends each transferred credit back. The locked golden checks copy 1, the new sedan. The scenario `elayne` covers the credits that stand.
 
-Forms that file: Form 1040, Schedule 2, Form 8936.
+Forms that file: Form 1040, Schedule 2, Form 8936 and Schedule A (Form 8936).
 
 ## Inputs
 

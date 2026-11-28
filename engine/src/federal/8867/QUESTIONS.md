@@ -4,7 +4,7 @@ Form 8867 is the paid preparer's due diligence checklist for the EIC, the CTC/AC
 
 ## Two texts conflict
 
-- Line 8's N/A. The face asks "If the taxpayer is reporting self-employment income, did you ask questions to prepare a complete and correct Schedule C (Form 1040)?" (irs-8867-face-2025::sec::face-part-i::b04). The instructions say "If a taxpayer is not reporting self-employment income on Schedule C, check 'N/A.'" (irs-8867-inst-2025::sec::line-8::b01). Decided: the instructions. N/A unless a Schedule C is on the return, so a farmer or a partner with no Schedule C checks N/A (a `DECISION` comment in `lines.ts`, row A166 of `docs/rule-decisions.md`). Changes dollars: no.
+- Line 8's N/A. The face asks "If the taxpayer is reporting self-employment income, did you ask questions to prepare a complete and correct Schedule C (Form 1040)?" (irs-8867-face-2025::sec::face-part-i::b04). The instructions say "If a taxpayer is not reporting self-employment income on Schedule C, check 'N/A.'" (irs-8867-inst-2025::sec::line-8::b01). Decided: the instructions. N/A unless a Schedule C is on the return, so a farmer or a partner with no Schedule C checks N/A (a `DECISION` comment in `lines.ts`, row A183 of `docs/rule-decisions.md`). Changes dollars: no.
 
 ## Should we do this now
 
@@ -52,7 +52,7 @@ Each item is a default or an own reading with no conflicting text. Each is done,
 | Lines 4a, 4b                            | stated rule (skip when line 4 is No)                              |
 | Line 5's list                           | stated rule; the separator and the 440-character limit: own reading |
 | Line 7a                                 | own reading (from Form 8862 on the return)                        |
-| Line 8                                  | conflict decided (A166)                                           |
+| Line 8                                  | conflict decided (A183)                                           |
 | Lines 9b, 9c                            | stated rule (skip with no child); 9c's N/A: the preparer's answer |
 | Line 11                                 | stated rule; its N/A: own reading                                 |
 | Line 12                                 | stated rule (the preparer's answer, with N/A)                     |
