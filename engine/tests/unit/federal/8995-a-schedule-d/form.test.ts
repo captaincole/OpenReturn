@@ -58,7 +58,13 @@ describe("Schedule D (Form 8995-A): the harilin return", () => {
     expect(run.value("form-8995-a.0.line.14_a")).toBe(1035);
     expect(run.value("form-8995-a.0.line.15_a")).toBe(9572 - 1035);
     expect(run.value("form-8995-a.0.part1.business_a_patron")).toBe(true);
-    expect(run.value("form-1040.line.13a")).toBe(8537);
+    expect(run.value("form-8995-a.1.line.37")).toBe(8537);
+  });
+
+  it("line 38 adds the box 6 section 199A(g) deduction: 8,537 + 2,500 = 11,037", () => {
+    expect(run.value("form-8995-a.1.line.38")).toBe(2500);
+    expect(run.value("form-8995-a.1.line.39")).toBe(11037);
+    expect(run.value("form-1040.line.13a")).toBe(11037);
   });
 
   it("columns B and C are blank with one patron", () => {
@@ -90,6 +96,37 @@ describe("who files Schedule D", () => {
     expect(run.value(`${FORM}.0.line.3_qbi_times_9_percent_a`)).toBe(-360);
     expect(run.value(`${FORM}.0.line.6_patron_reduction_a`)).toBeUndefined();
     expect(run.value("form-8995-a.0.line.15_a")).toBeUndefined();
+  });
+
+  it("box 6 not stated: Cade asks for the farm, and line 39 waits", () => {
+    const run = evaluate(withFarm({ cooperativeSection199AgDeduction: undefined }));
+    expect(run.pending).toContain(FARM_KEY);
+    expect(run.value("form-8995-a.1.line.37")).toBe(8537);
+    expect(run.value("form-8995-a.1.line.38")).toBeUndefined();
+    expect(run.value("form-8995-a.1.line.39")).toBeUndefined();
+    expect(run.value("form-1040.line.13a")).toBeUndefined();
+  });
+
+  it("box 6 of 0: line 38 is blank and line 39 is line 37", () => {
+    const run = evaluate(withFarm({ cooperativeSection199AgDeduction: 0 }));
+    expect(run.pending).not.toContain(FARM_KEY);
+    expect(run.value("form-8995-a.1.line.38")).toBeUndefined();
+    expect(run.value("form-8995-a.1.line.39")).toBe(8537);
+  });
+
+  it("line 38 is at most line 33 minus line 37: 90,112 − 8,537 = 81,575", () => {
+    const run = evaluate(withFarm({ cooperativeSection199AgDeduction: 100_000 }));
+    expect(run.value("form-8995-a.1.line.38")).toBe(81575);
+    expect(run.value("form-8995-a.1.line.39")).toBe(90112);
+  });
+
+  it("no qualified payments: box 6 is not asked and line 38 is blank", () => {
+    const run = evaluate(
+      withFarm({ cooperativeQualifiedPayments: 0, cooperativeSection199AgDeduction: undefined }),
+    );
+    expect(run.pending).not.toContain(FARM_KEY);
+    expect(run.value("form-8995-a.1.line.38")).toBeUndefined();
+    expect(run.value("form-8995-a.1.line.39")).toBe(9572);
   });
 
   it("the smaller amount can be the wages: no allocable wages, no reduction", () => {

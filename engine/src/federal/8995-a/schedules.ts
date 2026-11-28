@@ -4,6 +4,7 @@
  */
 
 import type { QbiAggregationFact } from "../../facts/index.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 import { scheduleAColumnOf } from "../8995-a-schedule-a/lines.js";
 import { isPatronBusiness, scheduleDColumnOf } from "../8995-a-schedule-d/lines.js";
 import type { QbiBusiness, QbiFilingInfo } from "../qbi/filingInfo.js";
@@ -59,6 +60,31 @@ export function patronReduction(
   return column === undefined
     ? undefined
     : num(form[`form-8995-a-schedule-d.0.line.6_patron_reduction_${column}`]);
+}
+
+/*
+ * Line 38: "DPAD under section 199A(g) allocated from an agricultural or
+ * horticultural cooperative. Don't enter more than line 33 minus line 37"
+ * (irs-8995a-face-2025::sec::face-part-iv::b01): the Form 1099-PATR box 6
+ * amounts of the patrons' businesses. Undefined while a patron's box 6 answer
+ * is open; "none" when no business has one.
+ */
+export function section199AgDeductions(info: Info): number | "none" | undefined {
+  const amounts = (info.qbiBusinesses ?? [])
+    .filter(isPatronBusiness)
+    .map((business) => business.section199AgDeduction);
+  if (amounts.some((amount) => amount === undefined)) return undefined;
+  const total = roundDollars(sum(...amounts));
+  return total > 0 ? total : "none";
+}
+
+/* Line 38's amount, at most line 33 minus line 37; blank with no deduction passed through. */
+export function line38(form: Read, info: Info): number | undefined {
+  const total = section199AgDeductions(info);
+  const line33 = num(form["1.line.33"]);
+  const line37 = num(form["1.line.37"]);
+  if (typeof total !== "number" || line33 === undefined || line37 === undefined) return undefined;
+  return Math.min(total, atLeast(0, line33 - line37));
 }
 
 /*

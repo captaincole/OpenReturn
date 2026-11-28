@@ -62,6 +62,23 @@ export function farmsWithoutPatronAllocation(inputs: ResolverInputs): string[] {
     .map((farm) => farm.key);
 }
 
+/*
+ * Form 8995-A line 38: "DPAD under section 199A(g) allocated from an
+ * agricultural or horticultural cooperative" (irs-8995a-face-2025::sec::face-part-iv::b01),
+ * which a specified cooperative passes to its patron on Form 1099-PATR
+ * (irs-1040sf-inst-2025::sec::form-7205-energy-efficient-commercial-buildings-deduc::b02).
+ * The farms with qualified payments whose box 6 answer is open, for Cade to ask.
+ */
+export function farmsWithoutSection199AgAnswer(inputs: ResolverInputs): string[] {
+  return qbiFarms(inputs)
+    .filter(
+      (farm) =>
+        (qualifiedPaymentsOf(farm.value) ?? 0) > 0 &&
+        farm.value.cooperativeSection199AgDeduction === undefined,
+    )
+    .map((farm) => farm.key);
+}
+
 /* The farms with Form 1099-PATR box 7 qualified payments: the columns of Schedule D (Form 8995-A). */
 export function farmsWithQualifiedPayments(inputs: ResolverInputs): string[] {
   return qbiFarms(inputs)
@@ -106,5 +123,9 @@ export function farmQbiBusiness(farm: FarmOnReturn, context: FarmQbiContext): Qb
     qualifiedPayments,
     qbiAllocableToQualifiedPayments: value.qbiAllocableToQualifiedPayments,
     w2WagesAllocableToQualifiedPayments: value.w2WagesAllocableToQualifiedPayments,
+    section199AgDeduction:
+      qualifiedPayments === undefined || qualifiedPayments > 0
+        ? value.cooperativeSection199AgDeduction
+        : 0,
   };
 }

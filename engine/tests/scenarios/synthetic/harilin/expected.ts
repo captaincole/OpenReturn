@@ -147,8 +147,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8995-a.1.line.36": 18022,
       // Line 37 — Qualified business income deduction before the domestic production activities de
       "form-8995-a.1.line.37": 8537,
+      // Line 38 — DPAD under section 199A(g) allocated from a cooperative (Form 1099-PATR box 6), at most line 33 minus line 37
+      "form-8995-a.1.line.38": 2500,
       // Line 39 — Total qualified business income deduction. Add lines 37 and 38
-      "form-8995-a.1.line.39": 8537,
+      "form-8995-a.1.line.39": 11037,
     },
     // Line 1(b): the farm is a cooperative's patron (Form 1099-PATR box 7 above 0).
     renderedChecked: ["form-8995-a.0.part1.business_a_patron"],
@@ -180,21 +182,21 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,
       // Line 13a — Qualified business income deduction from Form 8995 or Form 8995-A
-      "form-1040.line.13a": 8537,
+      "form-1040.line.13a": 11037,
       // Line 14 — Add lines 12e, 13a, and 13b
-      "form-1040.line.14": 24287,
+      "form-1040.line.14": 26787,
       // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 81575,
-      // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 12861,
+      "form-1040.line.15": 79075,
+      // Line 16 — Tax (see instructions): the tax table row 79,050–79,100, single
+      "form-1040.line.16": 12311,
       // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 12861,
+      "form-1040.line.18": 12311,
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 12861,
+      "form-1040.line.22": 12311,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
       "form-1040.line.23": 7276,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 20137,
+      "form-1040.line.24": 19587,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 5900,
       // Line 25d — Add lines 25a through 25c
@@ -203,8 +205,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.26": 14000,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 19900,
-      // Line 37 — Amount you owe
-      "form-1040.line.37": 237,
+      // Line 34 — Overpaid: 19,900 − 19,587
+      "form-1040.line.34": 313,
+      // Line 35a — Refunded to you
+      "form-1040.line.35a": 313,
     },
   },
 };

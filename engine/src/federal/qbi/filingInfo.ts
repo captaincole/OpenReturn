@@ -55,6 +55,8 @@ export interface QbiBusiness {
   /* Schedule D (Form 8995-A) lines 2 and 4: the stated allocations to the qualified payments. */
   qbiAllocableToQualifiedPayments?: number;
   w2WagesAllocableToQualifiedPayments?: number;
+  /* Form 8995-A line 38: the farm's Form 1099-PATR box 6 (0 with no qualified payments); undefined while unanswered. */
+  section199AgDeduction?: number;
 }
 
 /*

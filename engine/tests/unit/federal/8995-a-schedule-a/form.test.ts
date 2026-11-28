@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeBusinessFactKey,
   makeSCorporationK1FactKey,
   type BusinessFactValue,
   type SCorporationK1FactValue,
@@ -155,6 +156,24 @@ describe("Part II: an SSTB that is a PTP", () => {
     });
     const run = evaluate(facts);
     expect(run.reason(`${FORM}.0.line.16_qualified_ptp_income_col_a`)).toContain("PTP");
+  });
+});
+
+describe("more businesses than columns", () => {
+  it("a fourth SSTB: Schedule A fills three columns, and Form 8995-A line 16 is a gap", () => {
+    const advisoryFact = fera.facts.find((fact) => fact.key === ADVISORY_KEY)!;
+    const second = {
+      ...(advisoryFact.value as BusinessFactValue),
+      name: "Talvenor Executive Coaching",
+      ein: "00-0089953",
+      grossReceipts: 5_000,
+      expenses: {},
+    };
+    const key = makeBusinessFactKey("talvenor-executive-coaching");
+    const run = evaluate([...fera.facts, { ...advisoryFact, id: `f-${key}`, key, value: second }]);
+    expect(run.value(`${FORM}.0.line.1a_trade_business_name_col_c`)).toBeDefined();
+    expect(run.reason("form-8995-a.0.line.16")).toContain("Four or more");
+    expect(run.value("form-8995-a.1.line.39")).toBeUndefined();
   });
 });
 

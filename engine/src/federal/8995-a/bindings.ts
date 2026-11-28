@@ -17,8 +17,10 @@ import {
   AGGREGATION_GAP,
   isAggregated,
   isPatron,
+  line38,
   patronReduction,
   scheduleAAmount,
+  section199AgDeductions,
 } from "./schedules.js";
 import type { Form8995A } from "./types.js";
 
@@ -254,10 +256,18 @@ function patronBox(form: Read, info: Info, column: Column) {
   return business && (isPatron(business) ?? unsupported(PATRON));
 }
 
-// Four or more businesses need an attached statement (line 16 instructions), not modeled.
-function line16(form: Read, info: Form8995AFilingInfo): number | undefined {
+/*
+ * "If there are four or more trades or businesses, include line 15 amounts from
+ * all trades or businesses" (irs-8995a-inst-2025::sec::line-16::b01): the fourth
+ * goes on an attached statement, which the engine does not fill, so line 16 is a gap.
+ */
+const FOUR_OR_MORE_GAP =
+  "Four or more trades or businesses: Form 8995-A line 16 adds the line 15 amounts of the attached statement, which the engine does not fill.";
+
+function line16(form: Read, info: Form8995AFilingInfo) {
   const count = partIBusinesses(form, info)?.length ?? 0;
-  if (count === 0 || count > COLUMNS.length) return undefined;
+  if (count > COLUMNS.length) return unsupported(FOUR_OR_MORE_GAP);
+  if (count === 0) return undefined;
   const amounts = COLUMNS.slice(0, count).map((column) => num(form[`0.line.15_${column}`]));
   return amounts.every((amount) => amount !== undefined) ? sum(...amounts) : undefined;
 }
@@ -422,8 +432,10 @@ export function register(): void {
           0,
           sum(form["1.line.33"], form["1.line.34"] === undefined ? 0 : -form["1.line.34"]),
         ),
-      "1.line.39": (form) =>
-        typeof form["1.line.37"] === "number"
+      "1.line.38": (form, info) => line38(form, info),
+      // MANUAL EDIT: line 39 waits while a patron's box 6 answer (line 38) is open.
+      "1.line.39": (form, info) =>
+        typeof form["1.line.37"] === "number" && section199AgDeductions(info) !== undefined
           ? sum(form["1.line.37"], form["1.line.38"])
           : undefined,
     },
@@ -432,8 +444,6 @@ export function register(): void {
       "0.header.name":
         "Full name needs first and last name joined together. There is no single full-name fact and no rule to join text, and binding only first or last name would print a partial name.",
       "1.line.29": "No prior-year REIT/PTP loss carryforward fact ingested yet.",
-      "1.line.38":
-        "Section 199A(g) DPAD from an agricultural/horticultural cooperative (Form 1099-PATR box 6). No fact gives it.",
       "1.line.40":
         "Line 40 is min(line 28 + line 29, 0), the REIT/PTP loss carried forward. fromFields only supports a floor, not a ceiling at 0, and we don't ingest PTP losses or prior-year carryforwards.",
     },

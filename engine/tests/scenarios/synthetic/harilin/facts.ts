@@ -70,6 +70,8 @@ export const grainFarm: FarmFactValue = {
   cooperativeDistributions: 64_000,
   cooperativeDistributionsNotTaxable: 0,
   cooperativeQualifiedPayments: 58_000,
+  // Box 6: the cooperative passes $2,500 of its section 199A(g) deduction through to him.
+  cooperativeSection199AgDeduction: 2_500,
   qbiAllocableToQualifiedPayments: 11_500,
   w2WagesAllocableToQualifiedPayments: 15_000,
   expenses: {
