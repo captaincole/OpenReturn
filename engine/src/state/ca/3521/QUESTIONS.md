@@ -10,7 +10,9 @@ Before this form, a 2025 code 172 credit was stated as an FTB 3801-CR fact (`ca_
 
 1. **Each K-1 rounds before line 3 adds it** (row A153, `resolveInfo.ts`). The Form 1040 rule keeps the cents and rounds only the total (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`). Line 5 and FTB 3801-CR list each passive credit as a whole dollar amount (`ca-3801cr-inst-2025::sec::specific-line-instructions::b01`). The engine rounds each K-1. At most $1 for each K-1. The blind fill read it the other way inside one row: two partnership K-1s of $600.40 share the partner row, so it kept the cents and wrote $1,201 where the engine writes $1,200. FTB 3521's own text ("add the amounts and enter the total on line 3", `part-i-available-credit::b01`) does not say when to round, so the decision stands, as rows A96 and A142 decide for federal K-1 credits.
 
-## Doubts with no conflicting text
+## Should we do this now
+
+Each item below is a doubt with no conflicting text. Items 2 to 10 and 14 to 16 are done: the engine applies the default the item names. Items 11 to 13 and 17, and the gaps at the end, are not done now; each says why.
 
 2. **Line 1 with only K-1 credits.** Source: "Has the eligible basis of any project or building decreased since you received form CTCAC 3521A" (`ca-3521-face-2025::sec::face-part-i::b01`). A K-1 holder receives no certificate. Default: blank when the taxpayer owns no building. No dollars.
 3. **Line 2 building by building.** Source: "The available credit is the smaller of" the certificate, Part III line 20 and the taxpayer certification (`part-i-available-credit::b01`), and "figure the credit separately for each building" (`c-basis::b01`). Default: the smaller amount of each building, then the sum. Changes dollars only against a comparison of totals.
@@ -21,23 +23,26 @@ Before this form, a 2025 code 172 credit was stated as an FTB 3801-CR fact (`ca_
 8. **Each building is its own FTB 3801-CR activity, named "Low-income housing building <BIN>"** (as Form 8586). A column (b) fact for the same building must use that name. Dollars only through FTB 3801-CR's pro rata shares.
 9. **The taxpayer's share of a building.** The fact states the amounts for the taxpayer's own building; a share of a building held with others (not through an entity) is not asked. Default: the whole building. Changes dollars for a co-owner.
 10. **A K-1's passive answer is the taxpayer's.** The K-1 rows state `passive`. For a trust's credit the federal rules for estates and trusts "haven't yet been issued" (`irs-8582cr-inst-2025::sec::material-participation::b06`). Default: the answer decides line 5. Changes dollars.
-11. **Header BIN with more than one building.** "If more than one building, attach a list of all BINs" (`face-header::b01`). The engine writes no list: the header is a gap with more than one BIN. No dollars.
-12. **Two K-1s of one kind.** Column (d) holds their total; "Attach a schedule showing the names and identification numbers" (`part-i-available-credit::b01`). Columns (a) to (c) are a gap. No dollars.
-13. **More than two buildings with a decrease.** "Use additional sheets if necessary" (`face-part-iii::b01`). Columns (a) and (b) print the first two; the column (c) totals are a gap. Line 2 still counts every building. No dollars.
+11. **Header BIN with more than one building.** "If more than one building, attach a list of all BINs" (`face-header::b01`). The engine writes no list: the header is a gap with more than one BIN. No dollars. Not now: the engine writes no attached statement for any form, and a statement is a new output, not a rule.
+12. **Two K-1s of one kind.** Column (d) holds their total; "Attach a schedule showing the names and identification numbers" (`part-i-available-credit::b01`). Columns (a) to (c) are a gap. No dollars. Not now: the same attached schedule as item 11. A second copy of the form (the copies mechanism) does not fit, because line 3 is one total on one form.
+13. **More than two buildings with a decrease.** "Use additional sheets if necessary" (`face-part-iii::b01`). Columns (a) and (b) print the first two; the column (c) totals are a gap. Line 2 still counts every building. No dollars. Not now: the form asks for "additional sheets", not a second FTB 3521, so the copies mechanism does not fit; the sheets are the attached output of item 11.
 14. **One Treasury percentage for the first three years.** Source: the 4th year is "the difference between 30% [or 13%] and the sum of the applicable percentages for the first three years" (`b-ca-and-federal-differences::b04`). Default: the fact states one Treasury percentage, used for each of the first three years (9% gives 3% in year 4). Changes dollars if a building's percentage differed by year. Found by the blind fill.
 15. **Line 7 above line 5.** Source: complete FTB 3801-CR "to determine your allowable credit" (`part-i-available-credit::b02`). Default: line 7 is the amount FTB 3801-CR allows, not capped at line 5, because FTB 3801-CR also allows last year's unallowed credit. Changes dollars when such a credit is allowed. The blind fill agrees.
 16. **Passive credit FTB 3801-CR does not allow.** Default: it is not on line 13; it carries on FTB 3801-CR. Line 13 counts only line 11. The blind fill agrees.
+17. **Only last year's unallowed credit.** A taxpayer with a code 172 credit only in FTB 3801-CR column (b), and no 2025 credit or carryover, files no FTB 3521: the allowed credit goes from FTB 3801-CR to Schedule P (540) or Form 540 as before. FTB 3801-CR says to enter the allowed credit "on the appropriate credit form" (`ca-3801cr-inst-2025::sec::line-17::b01`), so FTB 3521 line 7 could carry it. The dollars are the same either way. Not now: `kiruna` and `leonin` state column (b) next to a stated column (a) credit, so the change belongs with the pattern change below.
 
-## Gaps on purpose
+### Gaps on purpose (not now)
 
-- Line 12a on Form 540NR, or with no Form 540: the credit limits of Form 540NR and Schedule P (540NR) are not filled for this credit.
-- Line 12a with a credit through a disregarded single member LLC: its limit needs the tax figured twice (`d-limitations::b02`).
-- Lines 10 and 12b and the Corporation row of line 3 are for corporations: an individual prints 0 on lines 10 and 12b and leaves the rows blank.
-- A credit from a publicly traded partnership: FTB 3801-CR's gap reaches line 7.
+- Line 12a on Form 540NR, or with no Form 540: the credit limits of Form 540NR and Schedule P (540NR) are not filled for this credit. Not now: the engine figures FTB 3801-CR's credits for Form 540 only, and Form 540NR lines 58 to 60 are a gap for every credit (`540nr/credits.ts`).
+- Line 12a with a credit through a disregarded single member LLC: its limit needs the tax figured twice (`d-limitations::b02`). Not now: a second tax computation is a change to how Form 540 is evaluated.
+- Lines 10 and 12b and the Corporation row of line 3 are for corporations: an individual prints 0 on lines 10 and 12b and leaves the rows blank. Not now: the entity's own return stays out of the engine.
+- A credit from a publicly traded partnership: FTB 3801-CR's gap reaches line 7. Not now: FTB 3801-CR does not figure the PTP steps for any credit.
 
-## Proposals for a discussion
+## Pattern change
 
-- **Retire the stated column (a) credit of code 172.** Before: a 2025 code 172 credit can be an FTB 3801-CR fact or FTB 3521 facts (both at once is a gap). After: Cade records only FTB 3521 facts, `kiruna` and `leonin` move to them, and the column (a) code 172 fact is refused. A person decides, because it changes how two existing scenarios state their facts.
+### Proposals for a discussion
+
+- **Retire the stated column (a) credit of code 172.** Before: a 2025 code 172 credit can be an FTB 3801-CR fact or FTB 3521 facts (both at once is a gap). After: Cade records only FTB 3521 facts, `kiruna` and `leonin` move to them, the column (a) code 172 fact is refused, and a column (b) code 172 fact files FTB 3521 too (item 17). A person decides, because it changes how two existing scenarios state their facts.
 
 ## Second opinions
 
