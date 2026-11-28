@@ -1,0 +1,447 @@
+{
+  "formId": "form-8995-a-schedule-a",
+  "fieldCount": 49,
+  "entries": [
+    {
+      "fieldId": "form-8995-a-schedule-a.0.header.name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-6MWH8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.header.taxpayer_id",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-1QRXG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.10_applicable_percentage",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row10[0].Ln10[0].f1_38[0]",
+          "text": "T-10OAW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row11[0].f1_42[0]",
+          "text": "3,807"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row11[0].f1_43[0]",
+          "text": "1,293"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row11[0].f1_44[0]",
+          "text": "1,101"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.12_applicable_pct_w2_wages_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row12[0].f1_45[0]",
+          "text": "9,298"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.12_applicable_pct_w2_wages_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row12[0].f1_46[0]",
+          "text": "9,084"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.12_applicable_pct_w2_wages_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row12[0].f1_47[0]",
+          "text": "4,481"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.13_applicable_pct_ubia_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row13[0].f1_48[0]",
+          "text": "8,086"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.13_applicable_pct_ubia_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row13[0].f1_49[0]",
+          "text": "5,612"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.13_applicable_pct_ubia_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row13[0].f1_50[0]",
+          "text": "6,417"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.14_ptp_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row14[0].f1_51[0]",
+          "text": "T-1KFH0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.14_ptp_name_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row14[0].f1_52[0]",
+          "text": "T-1VD8F"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.14_ptp_name_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row14[0].f1_53[0]",
+          "text": "T-K98SZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.15_ptp_taxpayer_id_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row15[0].f1_54[0]",
+          "text": "T-GI11N"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.15_ptp_taxpayer_id_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row15[0].f1_55[0]",
+          "text": "T-1JM54"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.15_ptp_taxpayer_id_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row15[0].f1_56[0]",
+          "text": "T-1GMBV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.16_qualified_ptp_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row16[0].f1_57[0]",
+          "text": "3,433"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.16_qualified_ptp_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row16[0].f1_58[0]",
+          "text": "9,815"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.16_qualified_ptp_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row16[0].f1_59[0]",
+          "text": "3,682"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.17_total_ptp_sstb_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_60[0]",
+          "text": "1,794"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.18_taxable_income_before_qbid",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_61[0]",
+          "text": "4,477"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.19_threshold",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_62[0]",
+          "text": "6,197"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1a_trade_business_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_3[0]",
+          "text": "T-10WZX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1a_trade_business_name_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_4[0]",
+          "text": "T-PC9Z3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1a_trade_business_name_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_5[0]",
+          "text": "T-FC1XI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1b_taxpayer_id_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1b[0].f1_6[0]",
+          "text": "T-19R6F"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1b_taxpayer_id_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1b[0].f1_7[0]",
+          "text": "T-1F9C5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1b_taxpayer_id_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1b[0].f1_8[0]",
+          "text": "T-7AOKY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.2_qualified_business_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row2[0].f1_9[0]",
+          "text": "2,147"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.2_qualified_business_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row2[0].f1_10[0]",
+          "text": "9,351"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.2_qualified_business_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row2[0].f1_11[0]",
+          "text": "3,097"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.20_taxable_income_over_threshold",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_63[0]",
+          "text": "3,174"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.21_phase_in_range",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_64[0]",
+          "text": "5,749"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.22_phase_in_ratio",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_65[0]",
+          "text": "T-1NNT8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.23_applicable_percentage",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_66[0]",
+          "text": "T-7O2D2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.24_applicable_pct_ptp_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_67[0]",
+          "text": "1,935"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.3_allocable_w2_wages_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row3[0].f1_12[0]",
+          "text": "7,272"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.3_allocable_w2_wages_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row3[0].f1_13[0]",
+          "text": "6,046"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.3_allocable_w2_wages_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row3[0].f1_14[0]",
+          "text": "9,661"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.4_allocable_ubia_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row4[0].f1_15[0]",
+          "text": "5,058"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.4_allocable_ubia_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row4[0].f1_16[0]",
+          "text": "5,371"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.4_allocable_ubia_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row4[0].f1_17[0]",
+          "text": "5,149"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.5_taxable_income_before_qbid",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row5[0].Ln5[0].f1_18[0]",
+          "text": "5,370"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.6_threshold",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row6[0].Ln6[0].f1_22[0]",
+          "text": "7,699"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.7_taxable_income_over_threshold",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row7[0].Ln7[0].f1_26[0]",
+          "text": "7,925"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.8_phase_in_range",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row8[0].Ln8[0].f1_30[0]",
+          "text": "6,108"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.9_phase_in_ratio",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row9[0].Ln9[0].f1_34[0]",
+          "text": "T-3CZ0G"
+        }
+      ]
+    }
+  ]
+}

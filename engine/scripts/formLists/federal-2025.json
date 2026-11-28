@@ -1228,12 +1228,14 @@
     {
       "name": "Form 8995A Schedule A",
       "title": "Specified Service Trades or Businesses",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "8995-a-schedule-a"
     },
     {
       "name": "Form 8995A Schedule B",
       "title": "Aggregation of Business Operations",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "8995-a-schedule-b"
     },
     {
       "name": "Form 8995A Schedule C",
@@ -1244,17 +1246,20 @@
     {
       "name": "Form 8995A Schedule D",
       "title": "Special Rules for Patrons of Agricultural or Horticultural Cooperatives",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "8995-a-schedule-d"
     },
     {
       "name": "Form 8997",
       "title": "Initial and Annual Statement of Qualified Opportunity Fund (QOF) Investments",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "8997"
     },
     {
       "name": "Form 9000",
       "title": "Alternative Media Preference",
-      "maxPerReturn": "2"
+      "maxPerReturn": "2",
+      "short": "9000"
     },
     {
       "name": "Form 9465",

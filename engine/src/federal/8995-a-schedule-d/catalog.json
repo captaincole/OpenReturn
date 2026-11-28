@@ -1,0 +1,369 @@
+{
+  "form": {
+    "formId": "form-8995-a-schedule-d",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Special Rules for Patrons of Agricultural or Horticultural Cooperatives"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8995-a-schedule-d.0.header.name",
+      "label": "Name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.header.taxpayer_id",
+      "label": "Your taxpayer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1a_trade_name_a",
+      "label": "Line 1a, column A — Trade, business, or aggregation name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1a[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 360.75,
+        "y": 587.967
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1a_trade_name_b",
+      "label": "Line 1a, column B — Trade, business, or aggregation name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1a[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 432.75,
+        "y": 587.967
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1a_trade_name_c",
+      "label": "Line 1a, column C — Trade, business, or aggregation name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1a[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 504.75,
+        "y": 587.967
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1b_taxpayer_id_a",
+      "label": "Line 1b, column A — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1b[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 575.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1b_taxpayer_id_b",
+      "label": "Line 1b, column B — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1b[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 575.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1b_taxpayer_id_c",
+      "label": "Line 1b, column C — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1b[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 575.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.2_qbi_qualified_payments_a",
+      "label": "Line 2, column A — Qualified business income allocable to qualified payments received from cooperative",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row2[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.2_qbi_qualified_payments_b",
+      "label": "Line 2, column B — Qualified business income allocable to qualified payments received from cooperative",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row2[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.2_qbi_qualified_payments_c",
+      "label": "Line 2, column C — Qualified business income allocable to qualified payments received from cooperative",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row2[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.3_qbi_times_9_percent_a",
+      "label": "Line 3, column A — Multiply line 2 by 9% (0.09)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row3[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.3_qbi_times_9_percent_b",
+      "label": "Line 3, column B — Multiply line 2 by 9% (0.09)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row3[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.3_qbi_times_9_percent_c",
+      "label": "Line 3, column C — Multiply line 2 by 9% (0.09)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row3[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.4_w2_wages_qualified_payments_a",
+      "label": "Line 4, column A — W-2 wages from trade or business allocable to the qualified payments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row4[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.4_w2_wages_qualified_payments_b",
+      "label": "Line 4, column B — W-2 wages from trade or business allocable to the qualified payments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row4[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.4_w2_wages_qualified_payments_c",
+      "label": "Line 4, column C — W-2 wages from trade or business allocable to the qualified payments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row4[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.5_wages_times_50_percent_a",
+      "label": "Line 5, column A — Multiply line 4 by 50% (0.50)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row5[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.5_wages_times_50_percent_b",
+      "label": "Line 5, column B — Multiply line 4 by 50% (0.50)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row5[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.5_wages_times_50_percent_c",
+      "label": "Line 5, column C — Multiply line 4 by 50% (0.50)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row5[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.6_patron_reduction_a",
+      "label": "Line 6, column A — Patron reduction. Enter the smaller of line 3 or line 5",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row6[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.6_patron_reduction_b",
+      "label": "Line 6, column B — Patron reduction. Enter the smaller of line 3 or line 5",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row6[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.6_patron_reduction_c",
+      "label": "Line 6, column C — Patron reduction. Enter the smaller of line 3 or line 5",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row6[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 467.968
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8995-a-schedule-d/blank.pdf",
+    "ingestedAt": "2026-11-28T16:36:18.248Z",
+    "totalFields": 23,
+    "skipped": 0,
+    "catalogEntries": 23
+  }
+}
