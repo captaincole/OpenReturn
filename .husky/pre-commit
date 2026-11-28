@@ -1,12 +1,13 @@
 # Pre-commit gate, a quick check that the change broke nothing large:
-#   1. format:check — Prettier, verify only (run `npm run format` to fix)
-#   2. lint         — eslint, one rule: multi-line comments are starred blocks
-#   3. test         — golden suite, values only: engine/tests/golden/runAll.ts
-#   4. test:unit:hook — the unit tests of canon, cade and web, and the engine's
+#   1. lint:hook    — Prettier (verify only; `npm run format` fixes) and eslint,
+#      on the staged files only (scripts/hook-lint.mjs)
+#   2. test         — golden suite, values only: engine/tests/golden/runAll.ts
+#   3. test:unit:hook — the unit tests of canon, cade and web, and the engine's
 #      without the whole-return tests (each form's form.test.ts), which run only
 #      for the forms this commit changes (scripts/hook-unit-tests.mjs)
 #
-# The slow tests do not run here. Every unit test, the integration tests, the full
+# The slow checks do not run here. Format and lint of the whole repository,
+# every unit test, the integration tests, the full
 # required-inputs check and the PDF fill run on GitHub for each pull request
 # (.github/workflows/gates.yml), side by side, and a pull request merges only
 # when its "all gates" check is green. Run one locally when you need it:
@@ -17,7 +18,6 @@
 # in two stages (expected.ts before fact-fix, or vice versa). Don't make
 # that a habit.
 
-npm run format:check
-npm run lint
+npm run lint:hook
 npm test
 npm run test:unit:hook
