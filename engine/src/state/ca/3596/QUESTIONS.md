@@ -1,0 +1,48 @@
+# FTB 3596 — doubts and defaults
+
+FTB 3596 is the paid preparer's due diligence checklist for the California EITC. It holds no amounts, so no doubt here changes a dollar amount on the return. There is no answer key, and the instructions have no worked example.
+
+## Who files
+
+- Source: "Only paid preparers have to complete this form. If you were paid to complete a tax return for any taxpayer claiming the EITC, attach the completed form FTB 3596" (ca-3596-inst-2025::sec::purpose::b01).
+- Default: the form files when a paid preparer's statement is recorded (either fact `ca_eitc_due_diligence.preparer` or `ca_eitc_due_diligence.answers`), a California return files, and FTB 3514 line 20 holds an EITC above 0. A return with neither fact is self-prepared, and the engine never asks whether a paid preparer prepared it. Changes dollars: no.
+- The same block says the form "does not apply to the Young Child Tax Credit and the Foster Youth Tax Credit". A return that claims only the YCTC or the FYTC files no FTB 3596. Changes dollars: no.
+- A part-year resident's EITC is FTB 3514 line 22, which the engine does not compute (Form 540NR). The form follows line 20 there too. Changes dollars: no.
+
+## Line 1
+
+- Source: "Enter the name and preparer tax identification number (PTIN) of the preparer who determined the taxpayer's eligibility for and the amount of the EITC, even if that preparer is not the signing preparer" (ca-3596-inst-2025::sec::line-1a-and-line-1b::b01).
+- Default: line 1 comes from its own fact, not from the paid preparer block of Form 540 (the signer). Form 540's preparer block stays unsupported. Changes dollars: no.
+- Line 1c's state: the face asks it only "If CPA, Attorney, or Other" (ca-3596-face-2025::sec::face-part-i::b01); the instructions say "Enter the state where the tax preparer was licensed" with no condition (ca-3596-inst-2025::sec::line-1c-and-line-1d::b01). Decided: the face, so no state for an EA or a CTEC registrant (a `DECISION` comment in `lines.ts`, row A139 of `docs/rule-decisions.md`). Changes dollars: no.
+- Line 1b's widget holds 9 characters. The PTIN prints as stated, trimmed. Changes dollars: no.
+
+## Line 6's list
+
+- Source: "list the documents in the space provided" (ca-3596-inst-2025::sec::line-6::b01). The form has four lines.
+- Default: one document on each line; a fifth and later document shares the fourth line, separated by "; ". No attached statement. Changes dollars: no.
+
+## Line 8
+
+- Source: "If the taxpayer is not reporting self employment income or net farm profit (loss) on the above federal forms, check 'N/A'" (ca-3596-inst-2025::sec::line-8::b01).
+- Default: the return settles N/A. Self-employment income is a Schedule C business fact, a Schedule F farm fact, or a Schedule K-1 (Form 1065) box 14 code A amount that is not 0. A loss counts as reported income. With such income, the preparer's Yes or No prints; with none, N/A prints whatever the preparer stated. Changes dollars: no.
+
+## Lines 9b and 9c
+
+- Source: "If your client is eligible to claim the EITC without a qualifying child, skip line 9b and line 9c" (ca-3596-inst-2025::sec::line-9a::b01).
+- Default: the count of qualifying children is FTB 3514's (children with an SSN or ITIN who pass the qualifying child tests). With none, lines 9b and 9c are blank and not asked. While a child's test waits on an answer, the two lines wait too; FTB 3514 asks that answer. Changes dollars: no.
+- Line 9c's N/A ("If the taxpayer is not claiming the EITC for a child that is the qualifying child of more than one person", line-9c::b01) is the preparer's answer: no fact records whether a child is another person's qualifying child. Changes dollars: no.
+
+## Confidence
+
+| Field group | Confidence |
+| --- | --- |
+| Who files | stated rule |
+| Header (name, SSN) | stated rule (the return's own identity) |
+| Lines 1a to 1d | stated rule; the state box: own reading of the face over the instructions |
+| Lines 2, 3, 4, 5, 6, 7, 9a, 10 | stated rule (the preparer's answer) |
+| Lines 5a, 5b | stated rule (skip when line 5 is No) |
+| Line 6's list | stated rule; the overflow onto line 4: own reading |
+| Line 8 | stated rule (N/A from the return); K-1 box 14 code A: stated rule |
+| Lines 9b, 9c | stated rule (skip with no child); 9c's N/A: the preparer's answer |
+
+No field is unsupported.

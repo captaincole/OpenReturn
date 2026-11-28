@@ -20,6 +20,7 @@ export * from "./kinds/caChildUnearnedIncome.js";
 export * from "./kinds/caDependentCare.js";
 export * from "./kinds/caEarlierYearReturn.js";
 export * from "./kinds/caEarnedIncomeCredit.js";
+export * from "./kinds/caEitcDueDiligence.js";
 export * from "./kinds/caEmployeeClassification.js";
 export * from "./kinds/caEnterpriseZone.js";
 export * from "./kinds/caExcessBusinessLoss.js";
