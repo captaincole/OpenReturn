@@ -143,7 +143,17 @@ export function descriptionRows(text: string, width: number, rowCount: number): 
     : { kind: "overflow", rowsNeeded: rows.length };
 }
 
-/* An EIN as line 5c's box takes it: the box holds nine characters, so the digits only (QUESTIONS.md item 6). */
+/*
+ * DECISION (2026-11-28, by the author): how line 5c prints an entity's EIN.
+ * The instructions: "On line 5c, enter the entity's EIN (if known). Use
+ * hyphens when entering the EIN" (irs-8886-inst-2025::sec::line-5::b01).
+ * The official fillable form (Rev. December 2019): the two line 5c boxes
+ * (f1_18, f1_19) take at most 9 characters, while every other identifying
+ * number box on the form (the header, lines 6 and 8) takes 11, room for the
+ * hyphens. The engine prints the nine digits with no hyphen, because a
+ * 10-character "XX-XXXXXXX" does not fit the box the IRS made for it.
+ * QUESTIONS.md, "Two texts conflict"; docs/rule-decisions.md row A158.
+ */
 const DIGITS = "0123456789";
 export const einDigits = (ein: string | undefined): string | undefined =>
   ein === undefined ? undefined : [...ein].filter((char) => DIGITS.includes(char)).join("");
