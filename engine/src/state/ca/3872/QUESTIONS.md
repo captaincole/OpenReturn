@@ -23,7 +23,11 @@ changes a dollar amount on the return.
    "Other" kind, which the form adds as box g (`g-other::b01`). The engine
    checks the box the taxpayer states, so the form's text decides. No dollars.
 
-## Defaults with no conflicting text
+## Should we do this now
+
+Each point is a default with no conflicting text. Points 3 to 10, 12 and 13
+are done: the engine applies the default. Point 11 is not done, for the
+reason it gives.
 
 3. **Who files.** "Impacted taxpayers must request an additional relief
    period if the state postponement period expires before federal
@@ -61,12 +65,18 @@ changes a dollar amount on the return.
    facts are a U.S. address with no In-Care-Of name. The owner, officer or
    representative line and the firm lines are blank: an individual signs for
    herself. No dollars.
-10. **One disaster.** Part I has room for one disaster, and the fact holds one
-    request. A second disaster in the same year would need a second form. No
-    case for it yet. No dollars.
+10. **One disaster for each form.** Part I has room for one disaster, and
+    the face speaks of "the disaster listed above" (`face-part-ii::b01`).
+    Default (since the second pass): each request is its own fact
+    (`ca_disaster_relief.<slug>`), and each request that has an additional
+    relief period prints its own copy of the form. The text does not say
+    "a separate form for each disaster", but the form holds no second one.
+    No dollars.
 11. **"Write the name of the disaster at the top of the return"**
     (`important-information::b01`) is an instruction for Form 540, which has
-    no field for it. The engine does not print it. No dollars.
+    no field for it. The engine does not print it. Not now: Form 540's
+    catalog has no widget at the top for the text, so it is the preparer's
+    step when the return is printed. No dollars.
 12. **Box g next to boxes a to f.** Line 1 says "Check all boxes a-g that
     apply" (`part-ii-supporting-documentation::b01`), and box g applies "if
     you are entitled to relief under R&TC Section 18572 and the relief is
@@ -77,6 +87,13 @@ changes a dollar amount on the return.
 13. **An IRS end date not known yet.** The filing test needs both end dates.
     Default: the form files and asks for the request again, so the open
     answer stays in sight (the blind fill chose the same). No dollars.
+
+## Pattern change
+
+None. Before, the request was one fact with one key. After, each request
+is a keyed fact (`ca_disaster_relief.<slug>`, as FTB 3913's moves), and
+the form repeats with the copies mechanism (as FTB 3840); both are
+existing patterns.
 
 ## Blind fill (2026-11-28)
 

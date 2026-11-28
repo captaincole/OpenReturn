@@ -6,7 +6,8 @@
  * postponement periods and the kinds of supporting documentation. No answer
  * comes from an official FTB document, and the documentation itself is given
  * to the FTB only "upon request" (::part-ii-supporting-documentation::b01).
- * One fact: Part I has room for one disaster.
+ * One fact for each disaster: Part I has room for one, so each request is its
+ * own copy of the form (state/ca/index.ts).
  */
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -71,15 +72,33 @@ export interface CaDisasterReliefFactValue {
 }
 
 export const CA_DISASTER_RELIEF_CATEGORY = "other";
-export const CA_DISASTER_RELIEF_KEY = "ca_disaster_relief.request";
 
-/* The request, as stated; undefined when there is none or it is not an object. */
-export function getCaDisasterRelief(
-  facts: ReadonlyArray<FactRow>,
-): Partial<CaDisasterReliefFactValue> | undefined {
-  const row = facts.find((each) => each.key === CA_DISASTER_RELIEF_KEY);
-  const value = row?.value;
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Partial<CaDisasterReliefFactValue>)
-    : undefined;
+/* One fact for each disaster: `ca_disaster_relief.<slug>`. */
+const DISASTER_RELIEF_PREFIX = "ca_disaster_relief.";
+
+export function makeCaDisasterReliefFactKey(disasterSlug: string): string {
+  return `${DISASTER_RELIEF_PREFIX}${disasterSlug}`;
+}
+
+export function isCaDisasterReliefFactKey(key: string): boolean {
+  const parts = key.split(".");
+  return parts.length === 2 && `${parts[0]}.` === DISASTER_RELIEF_PREFIX && parts[1] !== "";
+}
+
+/* The key of a return's one request, and the one asked for when the form files with none stated. */
+export const CA_DISASTER_RELIEF_KEY = makeCaDisasterReliefFactKey("request");
+
+export interface CaDisasterReliefFact {
+  key: string;
+  value: Partial<CaDisasterReliefFactValue>;
+}
+
+/* Each request, as stated, in fact order; a value that is not an object is no request. */
+export function getCaDisasterReliefRequests(facts: ReadonlyArray<FactRow>): CaDisasterReliefFact[] {
+  return facts
+    .filter((row) => isCaDisasterReliefFactKey(row.key))
+    .filter(
+      (row) => typeof row.value === "object" && row.value !== null && !Array.isArray(row.value),
+    )
+    .map((row) => ({ key: row.key, value: row.value as Partial<CaDisasterReliefFactValue> }));
 }

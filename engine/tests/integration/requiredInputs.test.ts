@@ -381,8 +381,8 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "FTB 3913 lists the fact again while an answer inside it (time test, line 4) is missing",
   ],
   [
-    /^ca_disaster_relief\.request$/,
-    "the fact is the whole disaster relief request (FTB 3872); whether the taxpayer asks for an " +
+    /^ca_disaster_relief\.[^.]+$/,
+    "each fact is a whole disaster relief request (FTB 3872); whether the taxpayer asks for an " +
       "additional relief period is Cade's question. FTB 3872 lists the fact again while an answer " +
       "inside it is missing",
   ],

@@ -7,10 +7,12 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DISASTER_RELIEF_KEY,
+  makeCaDisasterReliefFactKey,
   type CaDisasterReliefFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
+import { getFormSpec } from "../../../../../src/registry.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { SAERIN_DISASTER_RELIEF } from "../../../../scenarios/synthetic/saerin/facts.js";
 import { saerinScenario as base } from "../../../../scenarios/synthetic/saerin/index.js";
@@ -97,6 +99,48 @@ describe("FTB 3872 who files", () => {
   it("a disaster before June 27, 2024: no form", () => {
     const run = evaluate(withRequest({ ...SAERIN_DISASTER_RELIEF, dateBegan: "2024-03-01" }));
     expect(run.files()).toBe(false);
+  });
+
+  it("two disasters: one copy for each request that files; copy 0 is the first", () => {
+    const secondKey = makeCaDisasterReliefFactKey("winter-storm");
+    const second: CaDisasterReliefFactValue = {
+      ...SAERIN_DISASTER_RELIEF,
+      disasterName: "Sierra Winter Storms 2026",
+      femaNumber: undefined,
+      dateBegan: "2026-02-03",
+      documentation: ["insurance_claim"],
+    };
+    const noPeriod = makeCaDisasterReliefFactKey("flood");
+    const facts = [
+      ...withFacts(base.facts, secondKey, second),
+      {
+        ...base.facts[0]!,
+        id: "f-flood",
+        key: noPeriod,
+        value: { ...second, federalPostponementEnds: null },
+      },
+    ];
+    const run = evaluate(facts);
+    expect(run.value("0.part1.1_disaster_name_fema_number")).toBe(
+      "Ridgeview Complex Fire 2026, FEMA-4921-DR",
+    );
+    const spec = getFormSpec(FORM);
+    const info = run.result.filingInfo;
+    // The flood has no federal postponement, so no relief period and no copy.
+    expect(spec.copies?.count(info)).toBe(2);
+    const copy = spec.copies?.select(info, 1)?.disasterReliefRequest;
+    expect(copy?.disaster).toBe("Sierra Winter Storms 2026");
+    expect(copy?.dateBegan).toBe("02/03/2026");
+    expect([...(copy?.documentation ?? [])]).toEqual(["insurance_claim"]);
+    expect(run.pending.pendingFacts).not.toContain(secondKey);
+  });
+
+  it("a second request that waits is asked for by its own key", () => {
+    const secondKey = makeCaDisasterReliefFactKey("winter-storm");
+    const { location: _unused, ...second } = SAERIN_DISASTER_RELIEF;
+    const run = evaluate(withFacts(base.facts, secondKey, second));
+    expect(run.pending.pendingFacts).toContain(secondKey);
+    expect(run.pending.pendingFacts).not.toContain(CA_DISASTER_RELIEF_KEY);
   });
 
   it("an answer missing inside the request: the form asks for the request again", () => {

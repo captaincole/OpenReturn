@@ -19,8 +19,10 @@ export interface DisasterReliefRequest {
 }
 
 export interface Form3872FilingInfo extends BaseFilingInfo {
-  /* The stated request; undefined when the form does not file or no request is stated. */
+  /* The copy's request (copy 0 is the first); undefined when the form does not file or no request is stated. */
   disasterReliefRequest?: DisasterReliefRequest;
+  /* One copy of the form for each request that files: Part I holds one disaster. */
+  disasterReliefRequests?: DisasterReliefRequest[];
   /*
    * Form 540 or Form 540NR files, so the form is attached to it and not
    * signed: "If form FTB 3872 is attached to a California tax return, no

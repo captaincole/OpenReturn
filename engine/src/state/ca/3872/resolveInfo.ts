@@ -1,6 +1,7 @@
 import {
   CA_DISASTER_RELIEF_KEY,
-  getCaDisasterRelief,
+  getCaDisasterReliefRequests,
+  type CaDisasterReliefFact,
   type CaDisasterReliefFactValue,
 } from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
@@ -46,6 +47,12 @@ function requestOf(request: Partial<CaDisasterReliefFactValue>): DisasterReliefR
   };
 }
 
+/* The requests that print when the form files: those with a relief period, else (explicit decision) every stated one. */
+const printedRequests = (
+  filing: CaDisasterReliefFact[],
+  stated: CaDisasterReliefFact[],
+): CaDisasterReliefFact[] => (filing.length > 0 ? filing : stated);
+
 /*
  * Who files: "Impacted taxpayers must request an additional relief period if
  * the state postponement period expires before federal postponement period"
@@ -57,26 +64,35 @@ function requestOf(request: Partial<CaDisasterReliefFactValue>): DisasterReliefR
  * makes an impacted taxpayer, is the taxpayer's own answer: a request is stated
  * only then. The explicit decision wins. With Form 540 or Form 540NR the form
  * is attached; with neither it is filed separately and signed.
+ *
+ * Part I has room for one disaster, so each request that files is its own
+ * copy. An explicit decision to file with no request that files by the rule
+ * prints every stated one; with none stated, the form asks for one.
  */
 export function resolve3872Info(inputs: ResolverInputs): Form3872FilingInfo {
-  const request = getCaDisasterRelief(inputs.facts);
-  const stated = request !== undefined;
+  const requests = getCaDisasterReliefRequests(inputs.facts);
+  const filing = requests.filter((each) => requestFiles(each.value));
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: `fallback: a disaster relief request is stated (${stated}) and has an additional relief period`,
-        value: stated && requestFiles(request),
-        triggeredByFactKeys: stated ? [CA_DISASTER_RELIEF_KEY] : [],
+        rule: `fallback: ${filing.length} of ${requests.length} stated disaster relief request(s) have an additional relief period`,
+        value: filing.length > 0,
+        triggeredByFactKeys: filing.map((each) => each.key),
       },
     ],
   });
   const files = resolution.value === true;
-  const waits = !stated || requestWaits(request);
+  const printed = files ? printedRequests(filing, requests) : [];
+  const waiting = printed.filter((each) => requestWaits(each.value)).map((each) => each.key);
+  const copies = printed.map((each) => requestOf(each.value));
   return {
     mustFile: { "form-3872": resolution },
-    missingInputs: { "form-3872": files && waits ? [CA_DISASTER_RELIEF_KEY] : [] },
-    disasterReliefRequest: files && stated ? requestOf(request) : undefined,
+    missingInputs: {
+      "form-3872": files && printed.length === 0 ? [CA_DISASTER_RELIEF_KEY] : waiting,
+    },
+    disasterReliefRequest: copies[0],
+    disasterReliefRequests: copies.length > 0 ? copies : undefined,
     form3872Attached: filesCaliforniaReturn(inputs),
   };
 }
