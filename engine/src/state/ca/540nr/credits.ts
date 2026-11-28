@@ -29,6 +29,7 @@ export const line50ChildDependentCareCredit: Form540NRLine<
 const OTHER_CREDIT_FORMS = [
   "form-3507",
   "form-3510",
+  "form-3540",
   "form-3541",
   "form-3547",
   "form-3801-cr",

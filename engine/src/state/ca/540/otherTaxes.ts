@@ -2,6 +2,7 @@
 
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { creditRecaptureWaits } from "../3540/recapture.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
 
@@ -64,8 +65,10 @@ export const line62BehavioralHealthServicesTax: Form540Line<
 /*
  * MANUAL EDIT: ca-540-inst-2025::sec::line-63-other-taxes-and-credit-recapture::b01:
  * the additional tax on early distributions from form FTB 3805P (its lines
- * 4, 8, 10b and 11). NQDC income, IRC 453A interest and credit recapture
- * (::b02) have no facts. Blank when FTB 3805P is not filed.
+ * 4, 8, 10b and 11), and the credit recapture of FTB 3540 Part II column (c)
+ * (::b02; ca-3540-inst-2025::sec::specific-column-instructions-2::b01). NQDC
+ * income, IRC 453A interest and the other credit recaptures have no facts.
+ * Blank when neither form has an amount.
  */
 export const line63OtherTaxesCreditRecapture: Form540Line<
   "line.63_other_taxes_credit_recapture"
@@ -75,6 +78,8 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
     form["form-3805p.0.part2.line_8_education_able_tax_due"],
     form["form-3805p.0.part3.line_10b_archer_msa_tax_due"],
     form["form-3805p.0.part3.line_11_medicare_advantage_msa_tax_due"],
+    form["form-3540.0.line.2a_fwhc_recapture_amount_col_c"],
+    form["form-3540.0.line.2b_environmental_recapture_amount_col_c"],
   );
 
 export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => {
@@ -93,7 +98,10 @@ export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => 
   // MANUAL EDIT: FTB 5870A Part III files with its tax still unknown (a wait or a gap): the same.
   const trusts = trustBehavioralHealthTax(info);
   const trustTaxUnknown = trusts === "waits" || typeof trusts === "object";
-  if (earlyTaxUnknown || amtUnknown || trustTaxUnknown) return undefined;
+  // MANUAL EDIT: an FTB 3540 recapture stated with an answer still missing: the same.
+  if (earlyTaxUnknown || amtUnknown || trustTaxUnknown || creditRecaptureWaits(info)) {
+    return undefined;
+  }
   if (typeof form["line.48_tax_after_credits"] !== "number") return undefined;
   return sum(
     form["line.48_tax_after_credits"],

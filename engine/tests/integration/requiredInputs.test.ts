@@ -609,6 +609,18 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "3547 lists the fact again while an answer inside it (name, number, credit) is missing",
   ],
   [
+    /^ca_repealed_credit\.carryover\.[^.]+$/,
+    "each fact is one repealed California credit's carryover from last year's FTB 3540 or " +
+      "Schedule P (540) (FTB 3540 Part I column (c)); whether the taxpayer carries one is " +
+      "Cade's question. FTB 3540 lists the fact again while its amount is not stated",
+  ],
+  [
+    /^ca_credit_recapture\.(farmworker_housing|environmental)$/,
+    "each fact is a whole recapture event of FTB 3540 Part II (the farmworker housing credit, " +
+      "the environmental tax credit); whether one happened is Cade's question. FTB 3540 lists " +
+      "the fact again while an answer inside it is missing",
+  ],
+  [
     /^ca_disabled_access_pass_through\.[^.]+$/,
     "each fact is a whole entity's pass-through disabled access credit (FTB 3548 line 5, one " +
       "K-1); whether the taxpayer has one is Cade's question. FTB 3548 lists the fact again " +

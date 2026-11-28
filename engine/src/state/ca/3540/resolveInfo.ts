@@ -1,20 +1,149 @@
+import {
+  CA_CREDIT_RECAPTURE_KEYS,
+  getCaPassiveCreditFacts,
+  getCaRepealedCreditCarryoverFacts,
+  type CaEnvironmentalCreditRecaptureFactValue,
+  type CaFarmworkerHousingRecaptureFactValue,
+} from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
-import type { Form3540FilingInfo } from "./filingInfo.js";
+import type {
+  EnvironmentalCreditRecapture,
+  FarmworkerHousingRecapture,
+  Form3540FilingInfo,
+  RepealedCreditRow,
+} from "./filingInfo.js";
+import { columnC } from "./lines.js";
+import { orderOfUse, repealedCreditOf } from "./repealedCredits.js";
+
+const MUST_FILE_KEY = "decisions.scope.must_file_3540";
+const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
+const MUST_FILE_540NR_KEY = "decisions.scope.must_file_540nr";
+const ORPHAN_DRUG_CODE = "185";
+
+const amountOf = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) ? value : undefined;
+const countOf = (value: unknown) => {
+  const amount = amountOf(value);
+  return amount !== undefined && amount >= 0 ? amount : undefined;
+};
+
+/* The carryovers of $1 or more, or not stated yet, in the order of use. A stated 0 is no row. */
+function repealedCreditRowsOf(inputs: ResolverInputs): RepealedCreditRow[] {
+  const rows = getCaRepealedCreditCarryoverFacts(inputs.facts)
+    .map((fact) => ({ factKey: fact.key, code: fact.code, carryover: amountOf(fact.value) }))
+    .filter((row) => row.carryover === undefined || columnC(row.carryover) > 0);
+  const order = orderOfUse(rows.map((row) => row.code));
+  return order.map((code) => rows.find((row) => row.code === code) as RepealedCreditRow);
+}
+
+const objectAt = (inputs: ResolverInputs, key: string) => {
+  const raw = inputs.factByKey.get(key);
+  return typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : undefined;
+};
+
+function farmworkerHousingOf(inputs: ResolverInputs): FarmworkerHousingRecapture | undefined {
+  const raw = objectAt(inputs, CA_CREDIT_RECAPTURE_KEYS.farmworkerHousing) as
+    Partial<CaFarmworkerHousingRecaptureFactValue> | undefined;
+  if (raw === undefined) return undefined;
+  return {
+    totalCreditClaimed: countOf(raw.totalCreditClaimed),
+    monthsOperated: countOf(raw.monthsOperated),
+  };
+}
+
+function environmentalCreditOf(inputs: ResolverInputs): EnvironmentalCreditRecapture | undefined {
+  const raw = objectAt(inputs, CA_CREDIT_RECAPTURE_KEYS.environmental) as
+    Partial<CaEnvironmentalCreditRecaptureFactValue> | undefined;
+  if (raw === undefined) return undefined;
+  return {
+    totalCreditClaimed: countOf(raw.totalCreditClaimed),
+    yearsRemaining: countOf(raw.yearsRemaining),
+  };
+}
+
+const incomplete = (value: object | undefined) =>
+  value !== undefined && Object.values(value).some((field) => field === undefined);
 
 /*
- * Who files: "Use form FTB 3540, Credit Carryover and Recapture Summary, Part I, Credit
- * Carryover, to figure a prior year credit carryover of one or more repealed credits that no
- * longer have separate credit forms" (ca-3540-inst-2025, "Purpose").
- * The instructions are not in the corpus yet, so no block id is cited.
- * The form has no rules yet, so no fact turns it on: only the decision does.
+ * The fact keys that put a Part I credit on the return: a carryover above 0,
+ * or not stated yet. Schedule P (540) counts them (one code is one credit).
+ */
+export function repealedCreditFactKeys(inputs: ResolverInputs): string[] {
+  return repealedCreditRowsOf(inputs).map((row) => row.factKey);
+}
+
+/*
+ * Schedule P (540) attaches with "credits that are reported in Part III,
+ * Section A1, Section A2, or Section C" (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).
+ * Most FTB 3540 credits offset tax in Section A2, and the solar energy (180)
+ * and commercial solar energy (181) credits in Section B2 and Section C
+ * (ca-540-sched-p-inst-2025::sec::credit-table::b05 to ::b08).
+ */
+export function repealedCreditSectionA2Fallback(inputs: ResolverInputs, files540: boolean) {
+  const rows = repealedCreditRowsOf(inputs).filter((row) => {
+    const credit = repealedCreditOf(row.code);
+    return credit?.section === "A2" || credit?.alsoSectionC === true;
+  });
+  return {
+    rule: `fallback: Form 540 files (${files540}) with ${rows.length} repealed credit carryover(s) in Section A2 or Section C (FTB 3540)`,
+    value: files540 && rows.length > 0,
+    triggeredByFactKeys: rows.map((row) => row.factKey),
+    triggeredByDecisionKeys: [MUST_FILE_540_KEY],
+  };
+}
+
+/*
+ * Who files: "Use form FTB 3540 ... to figure a prior year credit carryover of
+ * one or more repealed credits" (ca-3540-inst-2025::sec::part-i-credit-carryover::b01),
+ * and "complete this form if you are required to report a credit recapture on
+ * Part II" (::part-i-credit-carryover::b03). The form files with a California
+ * return that has a carryover above 0 (one not stated yet counts, so it is
+ * asked) or a recapture fact. With Schedule P (540) the form is not required
+ * for Part I (::b03); the engine files it anyway (QUESTIONS.md). The explicit
+ * decision still wins.
  */
 export function resolve3540Info(inputs: ResolverInputs): Form3540FilingInfo {
+  const filesCalifornia =
+    inputs.decisionByKey.get(MUST_FILE_540_KEY) === true ||
+    inputs.decisionByKey.get(MUST_FILE_540NR_KEY) === true;
+  const rows = repealedCreditRowsOf(inputs);
+  const farmworker = farmworkerHousingOf(inputs);
+  const environmental = environmentalCreditOf(inputs);
+  const recaptureKeys = [
+    ...(farmworker ? [CA_CREDIT_RECAPTURE_KEYS.farmworkerHousing] : []),
+    ...(environmental ? [CA_CREDIT_RECAPTURE_KEYS.environmental] : []),
+  ];
+  const keys = [...rows.map((row) => row.factKey), ...recaptureKeys];
+  const resolution = resolveMustFile(inputs.decisionByKey, {
+    explicitKey: MUST_FILE_KEY,
+    fallbacks: [
+      {
+        rule: `fallback: a California return (${filesCalifornia}) with ${rows.length} repealed credit carryover(s) and ${recaptureKeys.length} credit recapture(s)`,
+        value: filesCalifornia && keys.length > 0,
+        triggeredByFactKeys: keys,
+        triggeredByDecisionKeys: [MUST_FILE_540_KEY, MUST_FILE_540NR_KEY],
+      },
+    ],
+  });
+  const files = resolution.value === true;
+  const passiveOrphanDrug = getCaPassiveCreditFacts(inputs.facts).some(
+    (fact) => fact.value?.creditCode === ORPHAN_DRUG_CODE,
+  );
   return {
-    mustFile: {
-      "form-3540": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_3540",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
+    mustFile: { "form-3540": resolution },
+    /* Each carryover not stated yet, and each recapture fact with an answer missing. */
+    missingInputs: {
+      "form-3540": files
+        ? [
+            ...rows.filter((row) => row.carryover === undefined).map((row) => row.factKey),
+            ...(incomplete(farmworker) ? [CA_CREDIT_RECAPTURE_KEYS.farmworkerHousing] : []),
+            ...(incomplete(environmental) ? [CA_CREDIT_RECAPTURE_KEYS.environmental] : []),
+          ]
+        : [],
     },
+    repealedCredits: files ? rows : [],
+    passiveOrphanDrugCredit: files && passiveOrphanDrug,
+    farmworkerHousingRecapture: files ? farmworker : undefined,
+    environmentalCreditRecapture: files ? environmental : undefined,
   };
 }

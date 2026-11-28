@@ -1,0 +1,233 @@
+/*
+ * The FTB 3540 Part I credits the return takes. Each code offsets tax in the
+ * Schedule P (540) section the Credit Table gives (repealedCredits.ts):
+ * Section A2, where a credit "cannot reduce ... the alternative minimum tax"
+ * (ca-3540-inst-2025::sec::d-limitations::b01) nor regular tax below TMT, or
+ * Section B2. Schedule P (540) lines 6 to 8 and 16 to 18, Form 540 lines 43
+ * to 45, Schedule S line 2, FTB 3801-CR and FTB 3804-CR read them here.
+ * `read` takes a full field id.
+ */
+
+import type { BaseFilingInfo } from "../../../filingInfo.js";
+import { numberOrBlank, sum } from "../../../money.js";
+import { unsupported, type Unsupported } from "../../../types.js";
+import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
+import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
+import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
+import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
+import { ttaCreditUsed } from "../3809/creditUsed.js";
+import { taxBeforeSectionB2 } from "../540/creditBalance.js";
+import type { Form3540FilingInfo } from "./filingInfo.js";
+import { BUSINESS_CREDIT_LIMIT, columnC, PART_I_LINES, usedUpToTax } from "./lines.js";
+import {
+  CORPORATION_ONLY_CODES,
+  repealedCreditOf,
+  type RepealedCreditSection,
+} from "./repealedCredits.js";
+import { repealedCreditScheduleLine } from "./scheduleLine.js";
+
+type ReadField = (fieldId: string) => unknown;
+
+const LINE_35 = "form-540.line.35_total_tax_after_credits";
+const SCHEDULE_P_AMT = "schedule-p.1.line.26_alternative_minimum_tax";
+
+const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
+export const files3540 = (info: BaseFilingInfo) => files(info, "form-3540");
+
+const isGap = (value: unknown): value is Unsupported =>
+  typeof value === "object" && value !== null && "unsupported" in value;
+
+const NONRESIDENT_RETURN = unsupported(
+  "FTB 3540 credits on a Form 540NR return need the credit limits of Form 540NR and Schedule P (540NR), which the engine does not figure for these credits.",
+);
+const NOT_FORM_540 = unsupported(
+  "FTB 3540 credits are figured only against Form 540; a fiduciary or entity return (Form 541, 100, 100S, 565, 568) is not in the engine.",
+);
+const TOO_MANY_CREDITS = unsupported(
+  "The return carries more than five repealed credits, the five lines of FTB 3540 Part I; the engine does not fill a continuation statement.",
+);
+const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
+  "Form 540 line 35 is over $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3540-inst-2025::sec::credit-limitation::b01, ::column-a::b02) can apply; the engine does not figure the limit across every business credit.",
+);
+const SAME_CODE_TWICE = unsupported(
+  "The orphan drug credit (code 185) is both a repealed carryover on FTB 3540 and a passive credit on FTB 3801-CR; Schedule P (540) takes one code on one line of a section (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01), and the engine does not join the two.",
+);
+const NO_SCHEDULE_P = unsupported(
+  "A Section A2 or Section C credit cannot reduce tax below tentative minimum tax, which Schedule P (540) figures; the decision says Schedule P (540) does not file, though such a credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
+);
+const SECTION_C_CREDIT = unsupported(
+  "The solar energy credits (codes 180 and 181) can also reduce AMT in Schedule P (540) Section C (ca-540-sched-p-inst-2025::sec::credit-table::b05, ::b08); with AMT owed and a carryover left after Section B2, the engine does not fill Section C.",
+);
+
+const unknownCode = (code: string) =>
+  unsupported(
+    CORPORATION_ONLY_CODES.includes(code)
+      ? `Code ${code} is a repealed credit for corporations only (ca-3540-inst-2025::sec::code-${code}::b01); Form 540 cannot take it.`
+      : `Code ${code} is not a repealed credit of FTB 3540 that Form 540 takes (ca-540-sched-p-inst-2025::sec::credit-table::b05 to ::b08).`,
+  );
+
+/* A case of the whole return the engine does not handle, else undefined. */
+export function repealedCreditsReturnGap(info: Form3540FilingInfo): Unsupported | undefined {
+  if (files(info, "form-540nr")) return NONRESIDENT_RETURN;
+  if (!files(info, "form-540")) return NOT_FORM_540;
+  const rows = info.repealedCredits ?? [];
+  if (rows.length > PART_I_LINES.length) return TOO_MANY_CREDITS;
+  const unknown = rows.find((row) => repealedCreditOf(row.code) === undefined);
+  if (unknown !== undefined) return unknownCode(unknown.code);
+  if (info.passiveOrphanDrugCredit === true && rows.some((row) => row.code === "185")) {
+    return SAME_CODE_TWICE;
+  }
+  return undefined;
+}
+
+/* One Part I credit offered to Schedule P (540): column (c). */
+export interface RepealedCreditOffer {
+  code: string;
+  name: string;
+  section: RepealedCreditSection;
+  available: number;
+}
+
+/* Every Part I row in the order of use with column (c); undefined while a carryover waits. */
+export function repealedCreditColumnC(info: Form3540FilingInfo): RepealedCreditOffer[] | undefined {
+  const rows = info.repealedCredits ?? [];
+  if (rows.some((row) => row.carryover === undefined)) return undefined;
+  return rows.map((row) => {
+    const credit = repealedCreditOf(row.code);
+    return {
+      code: row.code,
+      name: credit?.name ?? row.code,
+      section: credit?.section ?? "A2",
+      available: columnC(row.carryover as number),
+    };
+  });
+}
+
+/*
+ * The credits of one section, as Schedule P (540) column (a) takes them. None
+ * with no FTB 3540; a gap for the whole return; undefined while a carryover
+ * or line 35 waits. Above $5,000,000 of tax the business credit limit can bind.
+ */
+export function repealedCreditsOffered(
+  read: ReadField,
+  info: Form3540FilingInfo,
+  section?: RepealedCreditSection,
+): RepealedCreditOffer[] | Unsupported | undefined {
+  if (!files3540(info)) return [];
+  // A code not in the table belongs to no section: its gap reaches both.
+  const inSection = (info.repealedCredits ?? []).filter((row) => {
+    const credit = repealedCreditOf(row.code);
+    return section === undefined || credit === undefined || credit.section === section;
+  });
+  if (inSection.length === 0) return [];
+  const gap = repealedCreditsReturnGap(info);
+  if (gap !== undefined) return gap;
+  const offers = repealedCreditColumnC(info);
+  if (offers === undefined) return undefined;
+  const tax = numberOrBlank(read(LINE_35));
+  if (tax === undefined) return undefined;
+  if (tax > BUSINESS_CREDIT_LIMIT) return OVER_BUSINESS_CREDIT_LIMIT;
+  return offers.filter((offer) => section === undefined || offer.section === section);
+}
+
+export interface RepealedCreditUsed extends RepealedCreditOffer {
+  used: number;
+}
+
+/* With Schedule P (540): column (b) of the credit's line, and the Section C check. */
+function usedOnScheduleP(
+  read: ReadField,
+  info: BaseFilingInfo,
+  offer: RepealedCreditOffer,
+  index: number,
+): number | Unsupported | undefined {
+  const place = repealedCreditScheduleLine(read, info, offer.section, index);
+  if (place === undefined || isGap(place)) return place;
+  const used = numberOrBlank(
+    read(`schedule-p.${place.page}.part3.${place.line}_credit_used_col_b`),
+  );
+  if (used === undefined || repealedCreditOf(offer.code)?.alsoSectionC !== true) return used;
+  const amt = numberOrBlank(read(SCHEDULE_P_AMT));
+  if (amt === undefined) return undefined;
+  return amt > 0 && offer.available > used ? SECTION_C_CREDIT : used;
+}
+
+/*
+ * Without Schedule P (540), Section B2 only: Form 540 line 35 less the credits
+ * before Section B2 and the Section B2 credits the engine places before these
+ * (the film, enterprise zone, TTA, College Access and natural heritage
+ * credits), then each credit in turn: the column (b) rule
+ * (ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01).
+ */
+function taxLeftForSectionB2(read: ReadField, info: BaseFilingInfo) {
+  const before = taxBeforeSectionB2(read, info);
+  if (before === undefined) return undefined;
+  const credits = [
+    filmCreditsUsedTotal(read, info),
+    enterpriseZoneCreditUsed(read, info),
+    ttaCreditUsed(read, info),
+    collegeAccessCreditOnReturn(read, info),
+    naturalHeritageCreditUsed(read, info),
+  ];
+  if (credits.some((credit) => credit === undefined)) return undefined;
+  const gap = credits.find(isGap);
+  return gap ?? before - sum(...credits);
+}
+
+/*
+ * Column (d) of each Part I credit: Schedule P (540) column (b) when it is
+ * completed (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01);
+ * without it, a Section B2 credit up to the tax left, and a Section A2 credit
+ * a gap. None with no FTB 3540; undefined while one waits.
+ */
+export function repealedCreditsUsed(
+  read: ReadField,
+  info: Form3540FilingInfo,
+): RepealedCreditUsed[] | Unsupported | undefined {
+  const offers = repealedCreditsOffered(read, info);
+  if (offers === undefined || isGap(offers)) return offers;
+  if (offers.length === 0) return [];
+  if (files(info, "schedule-p")) {
+    // Each credit's place among the FTB 3540 credits of its section.
+    const indexInSection = (offer: RepealedCreditOffer) =>
+      offers.filter((each) => each.section === offer.section).indexOf(offer);
+    const used = offers.map((offer) => usedOnScheduleP(read, info, offer, indexInSection(offer)));
+    const gap = used.find(isGap);
+    if (gap !== undefined) return gap;
+    if (used.some((amount) => amount === undefined)) return undefined;
+    return offers.map((offer, index) => ({ ...offer, used: used[index] as number }));
+  }
+  if (offers.some((offer) => offer.section === "A2" || repealedCreditOf(offer.code)?.alsoSectionC))
+    return NO_SCHEDULE_P;
+  let balance = taxLeftForSectionB2(read, info);
+  if (balance === undefined || isGap(balance)) return balance;
+  return offers.map((offer) => {
+    const used = usedUpToTax(offer.available, balance as number);
+    balance = (balance as number) - used;
+    return { ...offer, used };
+  });
+}
+
+/* The credits taken, with their section, for a reader typed with only the base filing info (Form 540). */
+export const repealedCreditsOnReturn = (read: ReadField, info: BaseFilingInfo) =>
+  repealedCreditsUsed(read, info as Form3540FilingInfo);
+
+/* The total taken: 0 with no FTB 3540; a gap; undefined while it waits. */
+export function repealedCreditsUsedTotal(
+  read: ReadField,
+  info: BaseFilingInfo,
+): number | Unsupported | undefined {
+  const used = repealedCreditsOnReturn(read, info);
+  if (used === undefined || isGap(used)) return used;
+  return sum(...used.map((credit) => credit.used));
+}
+
+/* The Section B2 rows these credits take ahead of the passive credits (FTB 3801-CR). */
+export function repealedSectionB2RowCount(
+  read: ReadField,
+  info: BaseFilingInfo,
+): number | Unsupported | undefined {
+  const offers = repealedCreditsOffered(read, info as Form3540FilingInfo, "B2");
+  if (offers === undefined || isGap(offers)) return offers;
+  return offers.length;
+}

@@ -6,7 +6,8 @@
  * TTA credit carryovers (FTB 3809), the disabled access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
  * Access Tax Credit (FTB 3592), the natural heritage preservation credit
- * (FTB 3503), the other
+ * (FTB 3503), the repealed credit carryovers (FTB 3540, after FTB 3547's
+ * credit in Section A2 and after FTB 3503's in Section B2), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
  * form files. Line 46 stays unsupported in bindings.ts and reads as blank.
@@ -23,6 +24,7 @@ import {
 import { files3507, prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRISON_LABOR_CREDIT_CODE, PRISON_LABOR_CREDIT_NAME } from "../3507/lines.js";
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
+import { files3540, repealedCreditsOnReturn } from "../3540/creditUsed.js";
 import { files3541, filmCreditsUsed } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
 import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
@@ -160,6 +162,12 @@ function otherCredits(
   if (typeof collegeAccess !== "number") return collegeAccess;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
+  const repealed = repealedCreditsOnReturn(read, info);
+  if (repealed === undefined || isGap(repealed)) return repealed;
+  const repealedIn = (section: string) =>
+    repealed
+      .filter((credit) => credit.section === section)
+      .map(({ name, code, used }) => ({ name, code, amount: used }));
   const filmIn = (section: string) =>
     film
       .filter((credit) => credit.program.section === section)
@@ -175,6 +183,7 @@ function otherCredits(
       amount: disabledAccess,
     },
     { name: AG_TRANSPORT_CREDIT_NAME, code: AG_TRANSPORT_CREDIT_CODE, amount: agTransport },
+    ...repealedIn("A2"),
     { name: PRIOR_YEAR_AMT_CREDIT_NAME, code: PRIOR_YEAR_AMT_CREDIT_CODE, amount: priorYearAmt },
     ...filmIn("B2"),
     {
@@ -194,6 +203,7 @@ function otherCredits(
       code: NATURAL_HERITAGE_CREDIT_CODE,
       amount: heritage,
     },
+    ...repealedIn("B2"),
     ...passive.map((credit) => ({ name: credit.name, code: credit.code, amount: credit.used })),
     { name: OTHER_STATE_CREDIT_NAME, code: OTHER_STATE_CREDIT_CODE, amount: otherState },
     { name: PTE_CREDIT_NAME, code: PTE_CREDIT_CODE, amount: pte },
@@ -213,7 +223,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3503(info) ||
   files3547(info) ||
   files3548(info) ||
-  files3592(info);
+  files3592(info) ||
+  files3540(info);
 
 /*
  * "To claim only one or two credits, enter the credit name, code, and amount of

@@ -44,15 +44,16 @@ export const line72BehavioralHealthServicesTax: Form540NRLine<
 /*
  * Line 73: the additional tax on an early distribution from FTB 3805P, and
  * the other taxes the line lists (::line-73-other-taxes-and-credit-recapture::b01).
- * FTB 3805P is figured for Form 540 only: a named gap when needed. NQDC tax,
- * IRC 453A interest and credit recapture have no facts, as on Form 540 line 63.
+ * FTB 3805P and FTB 3540 (its Part II recapture) are figured for Form 540
+ * only: a named gap when needed. NQDC tax, IRC 453A interest and the other
+ * credit recaptures have no facts, as on Form 540 line 63.
  */
 export const line73OtherTaxes: Form540NRLine<"2.line.73_other_taxes_credit_recapture"> = (
   _,
   info,
-) => gapFor(info, "form-3805p");
+) => gapFor(info, "form-3805p", "form-3540");
 
-const OTHER_TAX_FORMS = ["form-5870a", "form-3805p"];
+const OTHER_TAX_FORMS = ["form-5870a", "form-3805p", "form-3540"];
 
 // Line 74: "Add line 63, line 71, line 72, and line 73. This is your total tax" (the form).
 export const line74TotalTax: Form540NRLine<"2.line.74_total_tax"> = (form, info) => {

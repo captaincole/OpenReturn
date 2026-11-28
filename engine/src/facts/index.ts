@@ -43,6 +43,7 @@ export * from "./kinds/capitalLossCarryover.js";
 export * from "./kinds/caPriorYearAmt.js";
 export * from "./kinds/caPrisonInmateLabor.js";
 export * from "./kinds/caPteElectiveCredit.js";
+export * from "./kinds/caRepealedCredit.js";
 export * from "./kinds/caResidency.js";
 export * from "./kinds/casualty.js";
 export * from "./kinds/caTargetedTaxArea.js";

@@ -15,6 +15,7 @@
 
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { naturalHeritageCreditFactKeys } from "../3503/resolveInfo.js";
+import { repealedCreditFactKeys } from "../3540/resolveInfo.js";
 import { FILM_PROGRAMS } from "../3541/lines.js";
 import { caFilmCreditCodesClaimed } from "../3541/resolveInfo.js";
 import { collegeAccessCreditFactKeys } from "../3592/resolveInfo.js";
@@ -38,7 +39,10 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
   const heritage = naturalHeritageCreditFactKeys(inputs);
   // FTB 3592's certificate, pass-through credits and carryover share code 235: one credit.
   const collegeAccess = collegeAccessCreditFactKeys(inputs);
+  // FTB 3540: each repealed credit code is one credit.
+  const repealed = repealedCreditFactKeys(inputs);
   const count =
+    repealed.length +
     (heritage.length > 0 ? 1 : 0) +
     passive.codes.length +
     (otherState.length > 0 ? 1 : 0) +
@@ -59,6 +63,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
       ...tta,
       ...heritage,
       ...collegeAccess,
+      ...repealed,
     ],
     triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
   };

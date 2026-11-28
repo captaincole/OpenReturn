@@ -20,6 +20,8 @@ import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageSectionB2Credit } from "../3503/creditUsed.js";
 import type { Form3503FilingInfo } from "../3503/filingInfo.js";
+import { repealedCreditsOffered } from "../3540/creditUsed.js";
+import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { filmSectionB2Credits } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { PROGRAM_4_0_CODE } from "../3541/lines.js";
@@ -47,7 +49,8 @@ type Info = SchedulePFilingInfo &
   Form3805ZInfo &
   Form3809FilingInfo &
   Form3592FilingInfo &
-  Form3503FilingInfo;
+  Form3503FilingInfo &
+  Form3540FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 type SectionB2Line = (typeof SECTION_B2_LINES)[number];
@@ -101,12 +104,21 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
   const heritage = naturalHeritageSectionB2Credit(read, info);
   if (heritage === undefined || isGap(heritage)) return heritage;
   const heritageRows = heritage === null ? [] : [heritage];
+  // FTB 3540's Section B2 credits after it, before the passive credits (3540/repealedCredits.ts).
+  const repealed = repealedCreditsOffered(read, info, "B2");
+  if (repealed === undefined || isGap(repealed)) return repealed;
+  const repealedRows = repealed.map(({ code, name, available }) => ({
+    code,
+    name,
+    allowed: available,
+  }));
   const count =
     film.length +
     enterpriseZone.length +
     ttaRows.length +
     collegeAccessRows.length +
     heritageRows.length +
+    repealedRows.length +
     passive.length;
   if (count > SECTION_B2_LINES.length) return TOO_MANY_B2_CREDITS;
   return [
@@ -119,6 +131,7 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
     ...ttaRows,
     ...collegeAccessRows,
     ...heritageRows,
+    ...repealedRows,
     ...passive,
   ];
 }

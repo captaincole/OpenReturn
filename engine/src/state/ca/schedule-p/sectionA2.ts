@@ -17,6 +17,8 @@
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { repealedCreditsOffered } from "../3540/creditUsed.js";
+import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { filmCreditsAvailable } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { agTransportCreditOffered } from "../3547/creditUsed.js";
@@ -35,7 +37,8 @@ type Info = SchedulePFilingInfo &
   Form3541FilingInfo &
   Form3807Info &
   Form3548FilingInfo &
-  Form3547FilingInfo;
+  Form3547FilingInfo &
+  Form3540FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
@@ -85,6 +88,9 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
   const agTransport = agTransportCreditOffered((fieldId) => form[fieldId], info);
   if (agTransport === undefined || isGap(agTransport)) return agTransport;
+  // FTB 3540's Section A2 credits after them (3540/repealedCredits.ts, the DECISION).
+  const repealed = repealedCreditsOffered((fieldId) => form[fieldId], info, "A2");
+  if (repealed === undefined || isGap(repealed)) return repealed;
   return [
     ...film
       .filter((credit) => credit.program.section === "A2")
@@ -100,6 +106,7 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
     ...(agTransport > 0
       ? [{ code: AG_TRANSPORT_CREDIT_CODE, name: AG_TRANSPORT_CREDIT_NAME, available: agTransport }]
       : []),
+    ...repealed.map(({ code, name, available }) => ({ code, name, available })),
   ];
 }
 

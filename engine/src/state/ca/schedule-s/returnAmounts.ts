@@ -10,6 +10,7 @@ import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRIOR_YEAR_AMT_CREDIT_USED, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
+import { repealedCreditsUsedTotal } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn } from "../3547/creditUsed.js";
 import { disabledAccessCreditOnReturn } from "../3548/creditUsed.js";
@@ -93,6 +94,9 @@ export function californiaTaxLiability(
   if (typeof collegeAccess !== "number") return collegeAccess;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
+  // FTB 3540's repealed credits (Sections A2 and B2) are on lines 43 to 45 too.
+  const repealed = repealedCreditsUsedTotal(read, info);
+  if (typeof repealed !== "number") return repealed;
   const otherCredits = sum(
     ...OTHER_CREDIT_LINES.map(read),
     passive,
@@ -105,6 +109,7 @@ export function californiaTaxLiability(
     tta,
     collegeAccess,
     heritage,
+    repealed,
   );
   return atLeast(0, line35 - otherCredits);
 }
