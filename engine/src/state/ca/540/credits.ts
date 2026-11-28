@@ -6,7 +6,7 @@
  * TTA credit carryovers (FTB 3809), the disabled access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
  * Access Tax Credit (FTB 3592), the natural heritage preservation credit
- * (FTB 3503), the other
+ * (FTB 3503), the research credit (FTB 3523, in FTB 3801-CR's list), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
  * form files. Line 46 stays unsupported in bindings.ts and reads as blank.
@@ -23,6 +23,7 @@ import {
 import { files3507, prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRISON_LABOR_CREDIT_CODE, PRISON_LABOR_CREDIT_NAME } from "../3507/lines.js";
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
+import { files3523 } from "../3523/creditUsed.js";
 import { files3541, filmCreditsUsed } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
 import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
@@ -213,7 +214,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3503(info) ||
   files3547(info) ||
   files3548(info) ||
-  files3592(info);
+  files3592(info) ||
+  files3523(info);
 
 /*
  * "To claim only one or two credits, enter the credit name, code, and amount of

@@ -1,0 +1,101 @@
+# FTB 3523 — doubts and defaults
+
+The engine fills FTB 3523 for a Form 540 individual: a sole proprietor's own California research (Section A or B), K-1 credits (line 32), the passive research credit FTB 3801-CR allows (line 36), carryovers and Part II. The instructions publish two examples with numbers, both for the 87.7% reduction (`ca-3523-inst-2025::sec::line-17b::b02`, `::b03`); they are unit tests. The scenarios are `ragan` (Section A, the 41(g) limit, a carryover, Schedule CA line 3, Form 540 line 43) and the updated `kiruna` and `leonin` (stated passive research credits, Schedule P (540) Section B2, Form 540 lines 43 to 45).
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header | Stated rule |
+| Lines 1 to 4, 18 to 21 (basic research) | Stated rule: corporations only, blank |
+| Lines 5 to 9, 22 to 26 | Stated rule |
+| Line 10 | Stated rule (the federal fixed-base rules, 16% cap, the no-receipts start-up rule) |
+| Lines 11 to 17a | Stated rule |
+| Lines 17b, 31b | Published example with numbers (the 87.7%) |
+| Lines 27 to 31a | Stated rule |
+| Line 32 | Stated rule; the shared limit for a K-1's carryover is own reading (item 2) |
+| Lines 33 to 38 | Stated rule; the own credit with no 41(g) step is decision A154 |
+| Line 36 | Stated rule (FTB 3801-CR's research credit allowed) |
+| Line 39 | Stated rule (Schedule P (540) column (b), or the tax left) |
+| Lines 40, 41 | Stated rule: an individual assigns none; nothing elected under the limit |
+| Line 42 | Stated rule; the 41(g) excess is decision A155 |
+| Part III | Stated rule: combined report filers only, blank |
+| Schedule CA (540) line 3 | Stated rule; the entries are decision A153 |
+| Above $5,000,000 of tax, Form 540NR, a controlled group, a passive own business, a disregarded SMLLC | Unsupported (named gaps) |
+
+## Two texts conflict
+
+Each is decided by the author, with a `DECISION` comment and a row in `docs/rule-decisions.md`.
+
+- **A153** Schedule CA line 3 shows the two credits, not Pub 1001's two expense totals. `schedule-ca/answerLines.ts`. No dollars change.
+- **A154** The own credit enters line 33 with no IRC section 41(g) step. `sectionC.ts`. The statute contradicts (41(g)(1) names an unincorporated trade or business): for `docs/law-findings.md`.
+- **A155** Line 42 does not add the part of a K-1 credit or carryover over its 41(g) limit. `sectionC.ts`. The statute contradicts (the excess "may be carried"): for `docs/law-findings.md`.
+
+## Doubts with no conflicting text
+
+### 1. Stated passive research credits go on line 32
+
+- Source: line 34 is "the amount of credit on line 33 that is from passive activities" (face); a passive credit is stated on a California passive credit fact (code 183), "as the credit form figures it".
+- Default: the stated current-year passive credits are on line 32 and line 34. A credit from a passive activity the taxpayer owns directly (a rental) is then on line 32, not line 17. Lines 33 to 42 are the same either way.
+- Changes dollars: no.
+
+### 2. A K-1's carryover and its current credit share one 41(g) limit
+
+- Source: "If the non-passive research credit carryover was generated from a pass-through entity, apply the IRC Section 41(g) limitation to the credit carryover before entering the allowable carryover on line 37" (`::line-37::b01`).
+- Default: the entity's current credit takes the limit first (line 32); its carryover gets what is left (line 37). The limit is the tax on one interest, so it is counted once.
+- Changes dollars: yes, when both are above 0 and the limit binds (`ragan`: the $500 carryover gets $0).
+
+### 3. The part over the 41(g) limit is not carried on the form
+
+- Default (A155): a person keeps the record. Next year's line 37 can add it back.
+- Changes dollars: yes, next year.
+
+### 4. Energy research at 100% is federal only
+
+- Source: "California has not conformed to the federal changes made to the IRC by the 2005 Energy Tax Act" (`::federal-state-conformity::b02`); line 8: 65%, or 75% for a consortium (`::line-7::b01`).
+- Default: with no California amounts stated, the federal fact's energy research payments count at 65%, and federal energy consortia payments (Form 6765 line 1) are left out.
+- Changes dollars: yes, for a federal fact with energy research.
+
+### 5. California wages and the work opportunity credit
+
+- Source: federal Section F wages leave out "wages used for the work opportunity credit" (the federal fact); California has no work opportunity credit.
+- Default: with no California amounts stated, line 5 is the federal wages. A taxpayer with work opportunity wages in research states California's wages.
+- Changes dollars: rarely.
+
+### 6. Line 17a and line 31a with the reduced credit election
+
+- Source: line 17a: "If you do not elect the reduced credit ... enter the result here"; line 17b multiplies line 17a (the face).
+- Default: line 17a is always filled; line 17b only with the election.
+- Changes dollars: no.
+
+### 7. The deduction the credit lowers is the own credit before the reduction
+
+- Source: "deductions ... must be reduced by the amount of your current year's research credit" (`::line-17a::b01`); "the amount of the California credit" (Pub 1001 b05).
+- Default: line 17a or 31a, the own credit; a K-1 credit lowers the entity's deduction. With the election, 0.
+- Changes dollars: no for the returns the engine fills.
+
+### 8. A K-1 that notes the reduction, next to an own credit without the election
+
+- Source: "Make your election of the credit reduction consistent with that of the pass-through entity" (`::line-32::b01`).
+- Default: the K-1 note is applied (87.7%) whatever the own election says; the engine does not check that the two are consistent.
+- Changes dollars: no, when the facts are consistent.
+
+### 9. Short years, a credit that terminates, and annualized receipts
+
+- Source: `::line-11::b01`, `::line-27::b01`.
+- Default: the stated amounts are already annualized or prorated.
+- Changes dollars: no for a full-year business.
+
+### 10. Pre-existing: a Schedule CA line 3 gap is 0 on Form 540
+
+- Found while testing: with a federal research reduction and no California research fact, Schedule CA line 3 is the named gap, and Form 540 line 14 still adds it as 0. This is main's behavior, unchanged; the California research fact now fills the line.
+
+## Proposals for a discussion
+
+- **A passive own business.** A sole proprietorship the taxpayer does not materially participate in makes its credit passive. FTB 3801-CR reads only stated passive credit facts, so line 33 is a named gap. Moving the figured credit into FTB 3801-CR's Worksheet 4 as a source changes how that form reads its inputs.
+- **The own credit's 41(g) limit and the carried excess (A154, A155).** If a person decides the statute governs, the limit fits at line 39 (the credit claimed) with the excess left in line 42, and Schedule P (540) column (a) of the research row would be the limited amount.
+
+## Second opinions
+
+- **PolicyEngine-US.** Its California code has no research credit (see `3801-cr/QUESTIONS.md`). Nothing to compare.
+- **Federal Form 6765 in the engine.** The fixed-base and averaging rules are its functions (`federal/6765/lines.ts`), with California's rates.

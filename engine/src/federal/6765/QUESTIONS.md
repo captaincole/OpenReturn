@@ -25,7 +25,7 @@ The blank PDF is Rev. December 2024; the instructions are Rev. December 2025. Ev
 | Section G lines 49(a) to 49(e), 50 to 56 | Stated rule; the text of 49(d) and 49(e), and 49(a) of a business with no EIN: own reading (item 6) |
 | Column 49(f) | Stated rule: original returns leave it blank |
 | The section 280C reduction on Schedule C | Decision A114 (`reduction.ts`) |
-| Schedule CA line 3 with the section 280C reduction | Unsupported: FTB 3523 (item 10) |
+| Schedule CA line 3 with the section 280C reduction | FTB 3523 with the California research fact (decision A153); unsupported without it (item 10) |
 | Section G past 15 components | Unsupported: the additional sheets (item 9) |
 | Form 3800 line 1c or 4i | Stated rule; one line per source is own reading (item 1) |
 
@@ -98,7 +98,7 @@ Each item is a default with no conflicting text.
 
 - Source: "California law conforms to federal law, but requires the amount of research expenses to be reduced by the amount of the California credit" (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05`); the federal expenses go in Schedule CA column C, and the California expenses after the California credit in column B (`::b06`).
 - Default: when the federal reduction lowered a Schedule C line, Schedule CA (540) line 3 columns B and C are a gap (`state/ca/schedule-ca/answerLines.ts` `CA_RESEARCH_GAP`). Schedule CA (540NR) reads the same rule.
-- Not now: the California credit is figured on FTB 3523, which the engine does not have (see the proposal below).
+- Done since 2026-11-28 when the California research fact is stated: FTB 3523 figures the California credit, column B gives back line 28 and column C takes off FTB 3523 line 17a or 31a (decision A153). With no California research fact the gap stays.
 - Changes dollars: yes, California AGI, by the federal credit less the California credit; the gap keeps the return from printing a wrong amount.
 
 ### 11. Form 8820 on the same business — a named gap when the expenses overlap
@@ -114,7 +114,6 @@ None. The section 280C reduction follows the shape main already has for credits 
 ## Proposals for a discussion
 
 - **Form 3800's carryforward after a payroll tax election.** "The unused credit for the current year is determined by reducing the amount on Part I, line 6, and Part II, line 36, by the amount on Form 6765, line 36" (`irs-3800-inst-2025::sec::carryback-and-carryforward-of::b03`). Form 3800's carryforward columns (Part III column (i), Part V column (i)) do not subtract line 36 yet. They print only with a transfer or elective payment election or two sources on one line, and no scenario has both. The change is in `federal/3800` (allocation), so it waits for a person.
-- **California's research credit (FTB 3523).** Schedule CA line 3 is a gap when the federal 280C reduction applies (item 10). Filling it needs FTB 3523, a new California form with its own rules (California "requires the use of the California tax bracket when determining the elective credit amount", `ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05`), and a California research fact or answers on this one. Then column B takes the federal reduction less the California credit.
 - **Research in a farm, a rental or a K-1 entity of one's own.** The fact names a Schedule C business only. Research in a Schedule F farm is a gap on line 28.
 - **Capitalized research expenditures.** A taxpayer who elects section 174A(c) amortization reduces the capital account, not the deduction (`item-a-section-280c-election::b01`). The engine has no section 174A amortization, so it always reduces the Schedule C lines.
 
