@@ -13,6 +13,39 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  // Added 2026-11-28 with Schedule A's rules. Copy 1 is the new sedan; copy 2, the used crossover, is in tests/unit/federal/8936-schedule-a/.
+  "form-8936-schedule-a": {
+    engineFields: {
+      // Line 4a — Enter the transferred amount shown on the seller's report
+      "form-8936-schedule-a.0.line.4a_transferred_amount_seller_report": 7500,
+    },
+    renderedText: {
+      "form-8936-schedule-a.0.header.taxpayer_name": "Birgitte Solvang",
+      "form-8936-schedule-a.0.header.identifying_number": "400-00-8938",
+      "form-8936-schedule-a.0.line.1a_vehicle_year": "2025",
+      "form-8936-schedule-a.0.line.1b_vehicle_make": "Aurelle",
+      "form-8936-schedule-a.0.line.1c_vehicle_model": "Sona S2",
+      "form-8936-schedule-a.0.line.2_vehicle_identification_number": "7AUSN2SX8SA008938",
+      "form-8936-schedule-a.0.line.3_date_placed_in_service": "02/08/2025",
+    },
+    // 162,000 over $150,000 for 2025 (8c) and 155,000 over it for 2024 (8d): repay line 4a on Schedule 2 line 1b.
+    renderedChecked: [
+      "form-8936-schedule-a.0.line.4a_transferred_credit_to_dealer_yes",
+      "form-8936-schedule-a.0.line.4b_directed_by_line_8_or_13",
+      "form-8936-schedule-a.0.line.5_new_clean_vehicle_yes",
+      "form-8936-schedule-a.0.line.8a_resold_within_30_days_no",
+      "form-8936-schedule-a.0.line.8b_individual_income_tax_return_yes",
+      "form-8936-schedule-a.0.line.8c_2025_magi_over_limit_yes",
+      "form-8936-schedule-a.0.line.8d_2024_magi_over_limit_yes",
+    ],
+    // Line 8d "Yes. Stop here": lines 8e–12 stay blank.
+    renderedBlank: [
+      "form-8936-schedule-a.1.line.8e_acquired_for_use_not_resale_yes",
+      "form-8936-schedule-a.1.line.9_tentative_credit_amount",
+      "form-8936-schedule-a.1.line.11_business_use_credit_amount",
+      "form-8936-schedule-a.1.line.12_personal_use_credit_amount",
+    ],
+  },
   "form-8936": {
     engineFields: {
       // Line 1a — Enter the amount from line 11a of your 2025 Form 1040, 1040-SR, or 1040-NR

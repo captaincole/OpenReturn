@@ -2,6 +2,7 @@
 
 import { defineForm } from "../../defineForm.js";
 import { SSN } from "../../values.js";
+import type { VehicleOutcome } from "../8936-schedule-a/lines.js";
 import { namesOnReturn } from "../returnNames.js";
 import {
   excludedIncomeGap,
@@ -14,7 +15,6 @@ import {
 } from "./credit.js";
 import type { Form8936FilingInfo } from "./filingInfo.js";
 import { FILING_STATUS_CODES, businessTotal, type TaxLimitLines } from "./lines.js";
-import type { VehicleOutcome } from "./scheduleA.js";
 import type { Form8936 } from "./types.js";
 
 type Info = Form8936FilingInfo;

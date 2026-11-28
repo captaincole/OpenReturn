@@ -3,12 +3,12 @@
 FTB 3568 identifies a dependent who has no SSN and no ITIN, so that Form 540
 (or 540NR) line 10 can claim the $475 dependent exemption credit for that
 person. The form has no amounts. The form and its instructions publish no
-example. One point has two texts in conflict: decision A139 in
+example. One point has two texts in conflict: decision A154 in
 `docs/rule-decisions.md`. Every other point is a default or a gap.
 
 ## Two texts conflict
 
-- **A dependent with no number whom the form cannot identify** (decision A139,
+- **A dependent with no number whom the form cannot identify** (decision A154,
   the DECISION comment in `state/ca/540/exemptions.ts`). Line 2a "No" or
   line 2b "Yes" means "you do not qualify to use this form, and you must use an
   ITIN or SSN" (`ca-3568-inst-2025::sec::line-2a::b01`, `::line-2b::b01`).
@@ -28,7 +28,7 @@ Done (defaults the engine applies):
   are missing, the form files and asks for them, and line 10 still counts the
   dependent. Its SSN cell stays blank until lines 2a and 2b are answered. No
   dollars change once the answers are in, unless they say the form cannot
-  identify the dependent (A139). The blind fill (2026-11-28, case 8) read it
+  identify the dependent (A154). The blind fill (2026-11-28, case 8) read it
   the other way: no FTB 3568 and line 10 blank while lines 2a and 2b wait,
   so line 11 showed $153, not $628. No text covers a dependent whose answers
   are not known yet: line 10's instructions list the dependents "you listed
@@ -132,7 +132,7 @@ checked"), so the $475 stays on line 10; the FTB can deny it.
   `parameters/.../exemptions/dependent_amount.yaml`. The 2025 dependent
   amount is $475 in both. PolicyEngine counts every federal dependent
   (`tax_unit_dependents`) and has no rule on the SSN or ITIN, and no FTB 3568. So it counts a dependent that the form cannot identify (line 2a "No"
-  or 2b "Yes"), where the engine leaves the dependent off (A139). That is a
+  or 2b "Yes"), where the engine leaves the dependent off (A154). That is a
   scope difference: the FTB 3568 instructions (`::line-2a::b01`,
   `::general-information::b01`) and Cal. Rev. & Tax. Code 17054(d)(2)
   support the engine. No change.
@@ -151,6 +151,6 @@ checked"), so the $475 stays on line 10; the FTB can deny it.
 | Line 7 citizenship, tax number, document boxes and first document | Stated rule                                      |
 | Line 7 school or company                                          | Stated rule                                      |
 | Signature date                                                    | Unsupported                                      |
-| Form 540 line 10 "no id", "Died", count                           | Stated rule; the leave-off case is decision A139 |
+| Form 540 line 10 "no id", "Died", count                           | Stated rule; the leave-off case is decision A154 |
 
 No field has a published example with numbers: the form has no amounts.
