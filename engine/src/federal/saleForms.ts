@@ -1,7 +1,9 @@
 /*
  * The forms of a sale of business property: Form 6252 (an installment sale),
  * Form 8824 (a like-kind exchange) and Form 4797, which takes amounts from
- * both. They are joined here, in this order, and filingInfo.ts takes them as one.
+ * both. Form 8997, the statement of qualified opportunity fund investments
+ * whose deferrals and inclusions go on Form 8949, joins them. They are joined
+ * here, in this order, and filingInfo.ts takes them as one.
  */
 
 import type { BaseFilingInfo } from "../filingInfo.js";
@@ -12,11 +14,17 @@ import type { Form6252FilingInfo } from "./6252/filingInfo.js";
 import { resolve6252Info } from "./6252/resolveInfo.js";
 import type { Form8824FilingInfo } from "./8824/filingInfo.js";
 import { resolve8824Info } from "./8824/resolveInfo.js";
+import type { Form8997FilingInfo } from "./8997/filingInfo.js";
+import { resolve8997Info } from "./8997/resolveInfo.js";
 
-export type SaleFormsFilingInfo = Form6252FilingInfo & Form8824FilingInfo & Form4797FilingInfo;
+export type SaleFormsFilingInfo = Form6252FilingInfo &
+  Form8824FilingInfo &
+  Form4797FilingInfo &
+  Form8997FilingInfo;
 
 export const SALE_FORMS_RESOLVERS: ReadonlyArray<(inputs: ResolverInputs) => BaseFilingInfo> = [
   resolve6252Info,
   resolve8824Info,
   resolve4797Info,
+  resolve8997Info,
 ];

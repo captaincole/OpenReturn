@@ -1,0 +1,163 @@
+/*
+ * Form 8997: one fact per qualified opportunity fund (QOF) investment that the
+ * taxpayer held at any time during the tax year
+ * (irs-8997-form-2025::sec::c-straddle-s::b01, "Who Must File"). The taxpayer
+ * states each value from the fund's statement and last year's Form 8997: the
+ * fund's EIN, the date of the investment, the deferred gain it holds and the
+ * events of the year. A sale of the fund interest is also a trade fact when a
+ * Form 1099-B reports it; this fact holds only what Form 8997 prints.
+ *
+ * A second fact, keyed next to the investment, holds the deferred gain that
+ * remains at the end of the year when an event of the year changed it
+ * (qofYearEndGainKeyOf). Form 8997 asks for it; with no event the deferred gain
+ * at the end is the gain at the start (or the gain deferred this year).
+ */
+
+type FactRow = { key: string; value: unknown; category: string };
+
+/*
+ * Deferred gain by its character: column (e) short-term, column (f) long-term
+ * (irs-8997-form-2025::sec::part-i::b01, "use the appropriate column (either (e)
+ * or (f)) depending on whether the remaining deferred capital gain in the fund
+ * was a short-term or a long-term capital gain"). Absent: none in that column.
+ * One investment can defer both (irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b02).
+ */
+export interface QofGainAmounts {
+  shortTerm?: number;
+  longTerm?: number;
+}
+
+/*
+ * Column (d), the special gain code of where the deferred gain came from
+ * (irs-8997-form-2025::sec::purpose-of-form::b02, c-straddle-s::b01): A section
+ * 1256 gain, B Form 4797 (section 1231), C straddle(s), D collectibles, E exempt
+ * by treaty, F deferred gain relating to a noninclusion transfer (an investment
+ * received from another taxpayer). Absent: a gain with no special code (a sale
+ * on Form 8949). G and H are not origins: the engine prints them on the basis
+ * adjustment rows of Part III.
+ */
+export type QofOriginCode = "A" | "B" | "C" | "D" | "E" | "F";
+
+export const QOF_ORIGIN_CODES: readonly QofOriginCode[] = ["A", "B", "C", "D", "E", "F"];
+
+/* The 5-year (code G) or 7-year (code H) basis increase (irs-8997-form-2025::sec::part-iii::b02). */
+export type QofHoldingPeriod = "5_year" | "7_year";
+
+/*
+ * One event of the tax year in Part III (irs-8997-form-2025::sec::part-iii::b01):
+ * a sale or other transfer, a distribution, a worthless interest, a fund that
+ * ceased to be a QOF, or a transfer that is an exception.
+ */
+export interface QofEventValue {
+  /* Column (b), YYYY-MM-DD, in the tax year. */
+  date: string;
+  /*
+   * Column (c), as the taxpayer words it: "Sale of 100 shares", "Gift of 25%
+   * interest", "Distribution of $1,000". For an exception, the word "Exception"
+   * and the paragraph of Regulations section 1.1400Z2(b)-1(c) it cites.
+   */
+  description: string;
+  /*
+   * Columns (e) and (f): the previously deferred gain now included in income.
+   * Absent: the event is an exception and no deferred gain is included, so
+   * columns (d) to (f) stay blank (part-iii::b01).
+   */
+  includedGain?: QofGainAmounts;
+  /*
+   * The basis increase for a 5-year or 7-year holding period, reported on its
+   * own row with "Adjustment to basis 5-year" or "7-year" in column (c) and
+   * code G or H in column (d) (part-iii::b02). Absent: none.
+   */
+  basisAdjustment?: { holdingPeriod: QofHoldingPeriod; amount: QofGainAmounts };
+  /*
+   * Present when the event disposed of all or part of the investment (a sale,
+   * an exchange, a gift): whether the fund or another third party sent a Form
+   * 1099-B for it (the Part III box, part-iii::b02; Schedule D's question,
+   * irs-1040sd-inst-2025::sec::disposal-of-qof::b01). Absent: not a disposition
+   * (a distribution, a fund that ceased to be a QOF).
+   */
+  disposition?: { form1099BReceived: boolean };
+}
+
+export interface QofInvestmentFactValue {
+  /* Column (a): the fund's employer identification number, "12-3456789". */
+  qofEin: string;
+  /* Column (b), YYYY-MM-DD: before the tax year puts it in Part I, in the tax year in Part II. */
+  dateAcquired: string;
+  /*
+   * Column (c): "100 shares", "25% interest". For an investment received from
+   * another taxpayer in a noninclusion transfer, the transferor's name, TIN and
+   * the date of the transfer (part-i::b01), with code F.
+   */
+  description: string;
+  specialGainCode?: QofOriginCode;
+  /*
+   * For an investment made before the tax year: the deferred gain that remained
+   * in the fund at the start of the year (last year's Form 8997 Part IV). For an
+   * investment made in the tax year: the eligible gain deferred by it, the
+   * amount the Form 8949 code Z row removes.
+   */
+  deferredGain: QofGainAmounts;
+  /*
+   * The investment continues an investment in another QOF (a reorganization):
+   * that fund's EIN, printed in Part IV column (c) after "Formerly"
+   * (irs-8997-form-2025::sec::part-iv::b01). Absent: none.
+   */
+  formerQofEin?: string;
+  /* Part III: the events of the tax year, in date order. Absent or empty: none. */
+  events?: QofEventValue[];
+  /* Part IV lists the investment only when the taxpayer still holds it at the end of the year. */
+  heldAtYearEnd: boolean;
+}
+
+export interface QofInvestmentFact {
+  key: string;
+  value: QofInvestmentFactValue;
+}
+
+const QOF_CATEGORY = "capital_gains";
+const QOF_PREFIX = "qof_investment.";
+const YEAR_END_SUFFIX = ".deferred_gain_at_year_end";
+
+export function makeQofInvestmentFactKey(investmentSlug: string): string {
+  return `${QOF_PREFIX}${investmentSlug}`;
+}
+
+export function isQofInvestmentFactKey(key: string): boolean {
+  const parts = key.split(".");
+  return parts.length === 2 && `${parts[0]}.` === QOF_PREFIX && parts[1] !== "";
+}
+
+/* The answer Part IV asks for an investment that an event of the year changed: a QofGainAmounts. */
+export function qofYearEndGainKeyOf(investmentKey: string): string {
+  return `${investmentKey}${YEAR_END_SUFFIX}`;
+}
+
+/* Every investment fact, in the order recorded: the order of the rows. */
+export function getQofInvestmentFacts(facts: ReadonlyArray<FactRow>): QofInvestmentFact[] {
+  return facts
+    .filter((row) => row.category === QOF_CATEGORY && isQofInvestmentFactKey(row.key))
+    .map((row) => ({ key: row.key, value: row.value as QofInvestmentFactValue }));
+}
+
+/* The stated year-end amounts, by the investment's key. */
+export function getQofYearEndGains(facts: ReadonlyArray<FactRow>): Map<string, QofGainAmounts> {
+  const out = new Map<string, QofGainAmounts>();
+  for (const row of facts) {
+    if (row.category !== QOF_CATEGORY || !row.key.endsWith(YEAR_END_SUFFIX)) continue;
+    const investmentKey = row.key.slice(0, row.key.length - YEAR_END_SUFFIX.length);
+    if (isQofInvestmentFactKey(investmentKey)) out.set(investmentKey, row.value as QofGainAmounts);
+  }
+  return out;
+}
+
+const isAmount = (value: unknown): boolean =>
+  value === undefined || (typeof value === "number" && Number.isFinite(value) && value >= 0);
+
+/* Both columns are amounts of 0 or more, and at least one is present when `needsOne`. */
+export function isQofGainAmounts(value: unknown, needsOne: boolean): value is QofGainAmounts {
+  if (typeof value !== "object" || value === null) return false;
+  const { shortTerm, longTerm } = value as QofGainAmounts;
+  if (!isAmount(shortTerm) || !isAmount(longTerm)) return false;
+  return !needsOne || shortTerm !== undefined || longTerm !== undefined;
+}

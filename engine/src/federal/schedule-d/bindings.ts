@@ -34,6 +34,32 @@ const BOX_LINES: Array<[string, Form8949Box[]]> = [
 
 type Fn = BindingFn<ScheduleD, ScheduleDFilingInfo, keyof ScheduleD>;
 
+/*
+ * MANUAL EDIT: a gain deferred into a qualified opportunity fund (code Z) or a
+ * deferred gain now included (code Y) is a Form 8949 row in box C or I (line 3)
+ * or box F or L (line 10) that the engine does not print (Form 8997, resolveInfo.ts).
+ */
+function qofGapOf(line: string, info: ScheduleDFilingInfo): string | undefined {
+  if (line === "3") return info.qofScheduleDGaps?.shortTerm;
+  if (line === "10") return info.qofScheduleDGaps?.longTerm;
+  return undefined;
+}
+
+const QOF_UNANSWERED =
+  "No qualified opportunity fund investment fact or must-file decision for Form 8997 answers whether a QOF investment was disposed of.";
+
+/*
+ * MANUAL EDIT: "If you disposed of any investment in a QOF during the tax year,
+ * check the box" (irs-1040sd-inst-2025::sec::disposal-of-qof::b01). Form 8997's
+ * facts answer it (qofDisposal); with nothing to answer it the line is a gap.
+ */
+const qofDisposalAnswer =
+  (yes: boolean) =>
+  (_: unknown, info: ScheduleDFilingInfo): true | Unsupported | undefined => {
+    if (info.qofDisposal === undefined) return unsupported(QOF_UNANSWERED);
+    return info.qofDisposal === yes ? true : undefined;
+  };
+
 function boxLineBindings(): Partial<{
   [K in keyof ScheduleD]: BindingFn<ScheduleD, ScheduleDFilingInfo, K>;
 }> {
@@ -58,7 +84,7 @@ function boxLineBindings(): Partial<{
     out[`0.line.${line}_proceeds`] = column("proceeds");
     out[`0.line.${line}_cost`] = column("cost");
     out[`0.line.${line}_gain_loss`] = (form, info) => {
-      const gap = gapOf(info);
+      const gap = gapOf(info) ?? qofGapOf(line, info);
       if (gap !== undefined) return unsupported(gap);
       const proceeds = form[`0.line.${line}_proceeds` as keyof ScheduleD];
       if (typeof proceeds !== "number") return undefined;
@@ -353,6 +379,8 @@ export function register(): void {
   defineForm<ScheduleD, ScheduleDFilingInfo>("schedule-d", {
     bindings: {
       ...boxLineBindings(),
+      "0.header.qof_disposal_yes": qofDisposalAnswer(true),
+      "0.header.qof_disposal_no": qofDisposalAnswer(false),
       // MANUAL EDIT: concatenate first + last, as on 8949 and Schedule CA.
       "0.header.taxpayer_name": (_, info) =>
         info.taxpayerFirstName && info.taxpayerLastName
@@ -442,10 +470,6 @@ export function register(): void {
         "Schedule D Part II line 8a (long-term trades bypassing Form 8949) — no fact-level flag distinguishes long-term bypass from short-term bypass.",
       "0.line.8b_adjustments":
         "Schedule D line 8b col (g) — depends on Form 8949 Part II adjustments, which aren't modeled yet.",
-      "0.header.qof_disposal_yes":
-        "No QOF (Qualified Opportunity Fund) disposal fact or decision has been ingested yet; no scenario modeled.",
-      "0.header.qof_disposal_no":
-        "No QOF disposal decision available; this is the complement of qof_disposal_yes and would require the same missing decision key.",
       "0.line.1a_cost":
         "No fact key exists for aggregated short-term cost basis on 1099-B/DA transactions where basis was reported to IRS with no adjustments (the line 1a bypass bucket). Needs new fact ingestion path.",
       "0.line.2_adjustments":

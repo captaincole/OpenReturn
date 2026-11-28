@@ -245,6 +245,11 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is a whole Armed Forces move (Form 3903); whether one happened is Cade's question",
   ],
   [
+    /^qof_investment\.[^.]+$/,
+    "each fact is a whole qualified opportunity fund investment (Form 8997); whether one was " +
+      "held is Cade's question, and Form 8997 lists the year-end answer it waits for",
+  ],
+  [
     /^energy_efficient_home\.[^.]+$/,
     "each fact is one whole home the taxpayer built and another person bought or leased (Form " +
       "8908); whether one exists is Cade's question, and Form 8908 lists a home fact that is " +
