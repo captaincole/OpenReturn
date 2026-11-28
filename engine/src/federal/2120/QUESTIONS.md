@@ -4,9 +4,9 @@ Form 2120 has no amounts. Each item below is a reading of who files or whom the 
 
 ## Two texts conflict
 
-1. **Pub 501's "your parent's return".** Pub 501's Example 3 says the claimer attaches Form 2120 "to your parent's return" (`irs-pub-501-2025::sec::multiple-support-agreement::b03`); the form says "Attach to Form 1040 or 1040-SR" of the filer it names. Decided: the form goes with the claimer's return (`docs/rule-decisions.md` A157, `resolveInfo.ts`).
+1. **Pub 501's "your parent's return".** Pub 501's Example 3 says the claimer attaches Form 2120 "to your parent's return" (`irs-pub-501-2025::sec::multiple-support-agreement::b03`); the form says "Attach to Form 1040 or 1040-SR" of the filer it names. Decided: the form goes with the claimer's return (`docs/rule-decisions.md` A181, `resolveInfo.ts`).
 
-2. **More than four other eligible persons.** The form says "If there are more than four other eligible persons, attach a statement to your return with the required information" (`irs-2120-form-2025::sec::omb-no-1545-0074::b02`). Pub 501 says Form 2120 "can be used" as the declaration, "or a similar declaration" (`irs-pub-501-2025::sec::multiple-support-agreement::b01`, `::b02`). Decided: a second Form 2120 for the same relative lists persons five to eight (`docs/rule-decisions.md` A158, `lines.ts` `pagesOf`). Nine persons over 10% each (the taxpayer and eight others) is the most the shares allow, so two copies always suffice.
+2. **More than four other eligible persons.** The form says "If there are more than four other eligible persons, attach a statement to your return with the required information" (`irs-2120-form-2025::sec::omb-no-1545-0074::b02`). Pub 501 says Form 2120 "can be used" as the declaration, "or a similar declaration" (`irs-pub-501-2025::sec::multiple-support-agreement::b01`, `::b02`). Decided: a second Form 2120 for the same relative lists persons five to eight (`docs/rule-decisions.md` A182, `lines.ts` `pagesOf`). Nine persons over 10% each (the taxpayer and eight others) is the most the shares allow, so two copies always suffice.
 
 ## Should we do this now
 
@@ -38,7 +38,7 @@ Form 2120 has no amounts. Each item below is a reading of who files or whom the 
 
 ## Second opinions
 
-- **Blind fill (2026-11-28).** A preparer filled 14 cases from the blank form and instructions only. Every field matched the engine: no dollar difference, no blank-against-0 difference. Case 7 (five other persons) matched on the support test; the engine now lists the fifth person on a second copy (A158).
+- **Blind fill (2026-11-28).** A preparer filled 14 cases from the blank form and instructions only. Every field matched the engine: no dollar difference, no blank-against-0 difference. Case 7 (five other persons) matched on the support test; the engine now lists the fifth person on a second copy (A182).
 - **PolicyEngine-US 2.154.4 (commit 8769cc7).** It does not model Form 2120, the support test or multiple support agreements: dependency is an input. The one shared constant agrees: the qualifying relative gross income limit for 2025 is $5,200 (`parameters/gov/irs/income/exemption/amount.yaml`; the engine's `QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT`).
 - **IRS Direct File.** The repository names no checkout of its tax logic, so it was not compared.
 
@@ -48,7 +48,7 @@ Form 2120 has no amounts. Each item below is a reading of who files or whom the 
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Who files, the support test (conditions 1 to 3, 5)   | published examples with numbers (Pub 501 Examples 1–3, 26 CFR 1.152-3(b) Examples 1–2) |
 | Rows 1–4: who is listed and in what order            | published examples with numbers (whom); own reading (order: as recorded)               |
-| A fifth to eighth person: a second copy              | author's decision (A158)                                                               |
+| A fifth to eighth person: a second copy              | author's decision (A182)                                                               |
 | Header: name(s), SSN, calendar year, relative's name | stated rule                                                                            |
 | Condition 4 (the other dependency tests)             | stated rule, three of the tests                                                        |
 | The sheltered workshop exception                     | unsupported                                                                            |

@@ -6,12 +6,12 @@ The current form is Rev. December 2021 (`irs-8611-form-2025`). Its instructions 
 
 Each is decided by the author, with a `DECISION` comment and a row in `docs/rule-decisions.md`.
 
-- **Line 6, the number of places (row A33).** Line 6 is "a decimal amount carried out to at least 3 places" (`face-page-1::b02`), and lines 7 and 9 multiply by "the decimal amount on line 6" (`face-page-1::b02`, `line-9::b01`). The engine keeps exactly 3 places, rounded to the nearest, and multiplies by the printed value (`lines.ts`).
-- **Line 9 on a K-1 recapture (row A34).** A K-1 recipient skips "lines 1–7" (`specific-instructions::b01`), but line 9 steps 3 and 4 multiply by the decimals on lines 4 and 6 (`line-9::b01`). The engine uses the entity's decimals from its statement, stated on the building fact (`copies.ts`).
+- **Line 6, the number of places (row A36).** Line 6 is "a decimal amount carried out to at least 3 places" (`face-page-1::b02`), and lines 7 and 9 multiply by "the decimal amount on line 6" (`face-page-1::b02`, `line-9::b01`). The engine keeps exactly 3 places, rounded to the nearest, and multiplies by the printed value (`lines.ts`).
+- **Line 9 on a K-1 recapture (row A37).** A K-1 recipient skips "lines 1–7" (`specific-instructions::b01`), but line 9 steps 3 and 4 multiply by the decimals on lines 4 and 6 (`line-9::b01`). The engine uses the entity's decimals from its statement, stated on the building fact (`copies.ts`).
 
 ## Should we do this now
 
-- **8. Line 2 Worksheet, decimals e and h. Done.** Source: "Enter decimal amount figured in step 1 of the instructions for line 14" and "Divide line 16 by line 15. Enter the result here" (`part-i::b01`). No number of places is given, and no text conflicts. The engine keeps 3 places, the rule of row A33 for lines 4 and 6, and f and i multiply by the printed value. Changes dollars: under $1 in most cases.
+- **8. Line 2 Worksheet, decimals e and h. Done.** Source: "Enter decimal amount figured in step 1 of the instructions for line 14" and "Divide line 16 by line 15. Enter the result here" (`part-i::b01`). No number of places is given, and no text conflicts. The engine keeps 3 places, the rule of row A36 for lines 4 and 6, and f and i multiply by the printed value. Changes dollars: under $1 in most cases.
 - **1. Line 6, what the decrease is measured against. Done.** Source: "Enter the percentage decrease in qualified basis during the current year. For this purpose, figure qualified basis without regard to any additions to qualified basis after the first year of the credit period. Compare any decrease in qualified basis first to additions to qualified basis" (`line-6::b01`). The engine takes the first-year qualified basis lost, over the first-year qualified basis, when the basis fell this year. The Rev. 1-2006 example enters .3 for a building at 70% of its first-year basis. A decrease that the additions cover is no decrease: "Recapture applies only if the decrease in qualified basis exceeds additions" (`line-6::b01`). So a building that falls from $600,000 to $550,000 with $100,000 of additions over a $500,000 first-year basis files no Form 8611. The building fact states the 2024 and 2025 amounts as totals, with the additions included (`facts/kinds/lowIncomeHousingRecapture.ts`). An earlier comment there asked for the amounts without the additions; with that reading the example above would recapture .100, and pedron's line 6 would be .225, not .175. The comment and a unit test now say totals.
 - **2. Line 7, the earlier recapture. Done.** Source: "If there was a prior recapture of accelerated credits on the building, do not recapture that amount again" (`line-7::b01`). The engine takes line 5 × line 6, less the accelerated portion recaptured earlier (a fact), never below 0. The blind fill took the earlier amount out of line 5 first: (line 5 − earlier) × line 6. For line 5 $8,991, line 6 .100 and $1,000 recaptured earlier, that gives $799; the engine gives $0. The Rev. 1-2006 example settles it: Year 4 recaptures "$9 ($27 ($270 × .333 × .3) minus $18 Year 2 recapture)", and the blind reading gives ($90 − $18) × .3 = $22 there.
 - **3. Line 11, how line 10 is shared among the prior years. Done.** Source: "Figure the interest separately for each prior tax year for which a credit is being recaptured" (`line-11::b01`). Nothing says how much of line 10 belongs to each year. The engine shares it in proportion to each year's credit less its Line 2 Worksheet i (a K-1 recipient: its share of the credit each year). The blind fill shared line 10 by each year's whole credit: $1 more interest in its two cases with a worksheet ($335, not $334; $1,428, not $1,427). A third reading puts the unused credits of line 9 in the newest years (first in, first out), which adds a few dollars of interest. The text does not settle it, and the share by year changes only the interest.
@@ -52,12 +52,12 @@ These are the proposals for a discussion.
 | Items A, B (names, number) | stated rule |
 | Items C to F (building, bonds) | stated rule |
 | Line 1, line 3 | stated rule |
-| Line 2 and the Line 2 Worksheet | stated rule; decimals own reading (doubt 8, A33's rule) |
+| Line 2 and the Line 2 Worksheet | stated rule; decimals own reading (doubt 8, A36's rule) |
 | Line 4 | stated rule (the table) |
 | Lines 5 and 7 | published example with numbers (Rev. 1-2006) |
-| Line 6 | published example with numbers (Rev. 1-2006); places decided (A33) |
+| Line 6 | published example with numbers (Rev. 1-2006); places decided (A36) |
 | Line 8 | stated rule (the K-1 amount) |
-| Line 9 | stated rule; K-1 decimals decided (A34) |
+| Line 9 | stated rule; K-1 decimals decided (A37) |
 | Line 10, lines 12 to 15 | stated rule |
 | Line 11 | stated rule; the share by year is own reading (doubt 3) |
 | Lines 16, 17 | stated rule (blank on an individual return) |
