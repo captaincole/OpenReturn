@@ -65,6 +65,7 @@ import {
   text,
   type ResolverInputs,
 } from "./resolverInputs.js";
+import { files540TwoEZ } from "./state/ca/540-2ez/mustFile.js";
 import type { Form540FilingInfo } from "./state/ca/540/filingInfo.js";
 import { californiaWithholdingOtherForms } from "./state/ca/540/withholding.js";
 import { form540MustFile } from "./state/ca/540nr/mustFile.js";
@@ -196,9 +197,14 @@ function caPayments(
   };
 }
 
-// Default: file with Form 540. Set the explicit decision false to opt out.
+/*
+ * Default: file with Form 540. Set the explicit decision false to opt out.
+ * Form 540 2EZ takes no Schedule CA: its income needs no California adjustment
+ * (ca-540-2ez-booklet-2025::sec::check-the-table-below-to-make-sure-you-qualify-to-use-form-540-2ez::b02).
+ */
 export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingInfo {
-  const files540 = inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true;
+  const files540 =
+    inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true && !files540TwoEZ(inputs);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_schedule_ca",
     fallbacks: [

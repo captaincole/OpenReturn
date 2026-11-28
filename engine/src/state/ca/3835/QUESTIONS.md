@@ -9,14 +9,14 @@ reconciliation (2026-11-28); what it adds is under each item below.
 
 ## Two texts conflict
 
-- **A153, the order in Schedule P (540) Section B2.** Section B2 orders only
+- **A174, the order in Schedule P (540) Section B2.** Section B2 orders only
   limited carryovers before unlimited ones
   (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`). The
   engine puts this credit after FTB 3592 (6-year carryover) and before FTB
   3503 (15 years): this credit carries 8 years
   (`ca-3835-inst-2025::sec::e-carryover::b01`; R&TC 17053.91(f)(2),
   `ca-rtc-2025::sec::s17053.91::f`). See the DECISION in `creditUsed.ts` and
-  row A153 of docs/rule-decisions.md.
+  row A174 of docs/rule-decisions.md.
 
 ## Should we do this now
 
@@ -172,7 +172,7 @@ on lines that change no other line:
 | --- | --- |
 | Header | stated rule |
 | Lines 1 to 4 | stated rule (the form's arithmetic) |
-| Line 5a | stated rule (Schedule P (540) column (b)); order: own reading (A153) |
+| Line 5a | stated rule (Schedule P (540) column (b)); order: own reading (A174) |
 | Lines 5b, 5c | stated rule; 5c above $5,000,000 unsupported |
 | Line 6 | stated rule |
 | Line 7 | own reading (items 1 to 3, 10 to 12); first-of-month count: stated rule (Form 4255 line 10) |

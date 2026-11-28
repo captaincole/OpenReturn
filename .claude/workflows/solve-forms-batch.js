@@ -3,7 +3,7 @@ export const meta = {
   description:
     "Write, test and review the rules of each form in a batch: rules with a scenario, blind fill, reconcile with other projects, tax review, fixes",
   whenToUse:
-    "On demand, to write the rules of several forms that the engine catalogs and that have no rules yet. Make one worktree per form first (branch from main, npm install). args: {corpusDbPath: <absolute path of the main checkout canon/.data/corpus.db>, forms: [{id, branch, root (the worktree, absolute), title, folder, sources, docs, scenario, scenario2, rulesDone (optional: true when the rules stage is already committed on the branch, so the run starts at the blind fill)}]}. Each agent commits on its branch and never pushes; a person or the lead merges the branches one at a time.",
+    'On demand, to write the rules of several forms that the engine catalogs and that have no rules yet. Make one worktree per form first (branch from main, npm install). args: {corpusDbPath: <absolute path of the main checkout canon/.data/corpus.db>, forms: [{id, branch, root (the worktree, absolute), title, folder, sources, docs, scenario, scenario2, rulesDone (optional: true when the rules stage is already committed on the branch, so the run starts at the blind fill)}], models (optional: a model for one stage, for example {blind: "sonnet"})}. Each agent commits on its branch and never pushes; a person or the lead merges the branches one at a time.',
   phases: [
     {
       title: "Rules",
@@ -23,8 +23,12 @@ export const meta = {
 };
 
 /*
- * No agent here names a model. Each one runs on the session's model, or on the
- * model in CLAUDE_CODE_SUBAGENT_MODEL when you set it.
+ * This file names no model. Each agent runs on the session's model, or on the
+ * model in CLAUDE_CODE_SUBAGENT_MODEL when you set it. The caller can give one
+ * stage another model with args.models, for example {blind: "sonnet"}: the
+ * blind fill is arithmetic from the instructions with a known answer, and a
+ * second model makes the check more independent of the agent that wrote the
+ * rules. The rules, the tax review and the fix stay on the default model.
  */
 
 if (!args || !Array.isArray(args.forms) || !args.corpusDbPath) {
@@ -32,6 +36,9 @@ if (!args || !Array.isArray(args.forms) || !args.corpusDbPath) {
 }
 const CORPUS = "CORPUS_DB_PATH=" + args.corpusDbPath + " npm run corpus --";
 const FORMS = args.forms;
+/* The model of one stage when the caller set one, else the default: {} adds no model. */
+const STAGE_MODELS = args.models ?? {};
+const modelOf = (stage) => (STAGE_MODELS[stage] ? { model: STAGE_MODELS[stage] } : {});
 
 const ground = (f) =>
   [
@@ -261,7 +268,7 @@ const rulesPrompt = (f) =>
       "/ (the folder name is fixed: use exactly this name; invent the surname). The scenario MUST show a nonzero value on every line of Form 1040, Form 540 or a schedule that your branch newly binds or changes; if one taxpayer cannot show them all (two branches exclude each other), add a second scenario named exactly " +
       f.scenario2 +
       " for the other branch. Details: (read that folder's README.md; verification \"unverified\"; federal-only in a state with no income tax for a federal form, a California full-year resident for a California form). Design it so the most lines of the form are nonzero. Invent every name and amount; no real person's data. Draft expected values (scripts/draftExpected.ts; if the drafted import path of tests/types.js is wrong for the synthetic folder, fix it by hand), hand-check every line of this form and each line that receives its results through the tax, then lock goldens with scripts/renderScenario.ts --scenario=<name> --golden. That command may rewrite other scenarios' PDF bytes: afterwards git checkout -- every PDF outside your scenario folder. Open the rendered PDF of this form with the Read tool and check each value sits in the right box. Write the scenario README (short sentences; who, what it covers, synthetic and unverified, the hand-check table).",
-    '8. For the blind check that runs after you: write .scratch/blind/cases.md with 12 to 15 input-only cases in plain words (no answers, no hints about the code) that cover the form\'s branches and edges, and say exactly which lines to fill; write .scratch/blind/engine.json with the engine\'s value for those lines per case (an array of {"case": n, "<line key>": number|null}; null = blank), produced by a script .scratch/blind/run.ts that calls your pure functions; and write .scratch/blind/format.md that tells the blind agent the exact JSON keys to use, without revealing any value.',
+    '8. For the blind check that runs after you: write .scratch/blind/cases.md with 12 to 15 input-only cases in plain words (no answers, no hints about the code) that cover the form\'s branches and edges, and say exactly which lines to fill; write .scratch/blind/engine.json with the engine\'s value for those lines per case (an array of {"case": n, "<line key>": number|null}; null = blank), produced by a script .scratch/blind/run.ts that calls your pure functions; and write .scratch/blind/format.md that tells the blind agent the exact JSON keys to use, without revealing any value. For each line that holds a ratio, a percentage or a decimal, format.md also says how many decimal places the box on the form holds (from the field in the catalog), because a blind preparer who reads the box count from the page image can miscount it.',
     "9. Write the doubts file next to the form's code, QUESTIONS.md in " +
       f.folder +
       ": each place where the form and the instructions do not settle a rule, with the exact source text, the block id, the default applied, and whether it changes a dollar amount. Short sentences. Also a short table: each field group and its confidence (published example with numbers / stated rule / own reading / unsupported).",
@@ -358,7 +365,10 @@ const results = await pipeline(
         rules,
         stopped: "rules not done: " + (rules ? rules.blocked || rules.summary : "agent failed"),
       };
-    const blind = await agent(blindPrompt(f), step("Blind", "blind:" + f.id, BLIND_SCHEMA));
+    const blind = await agent(blindPrompt(f), {
+      ...step("Blind", "blind:" + f.id, BLIND_SCHEMA),
+      ...modelOf("blind"),
+    });
     return { rules, blind };
   },
   async (prev, f) => {

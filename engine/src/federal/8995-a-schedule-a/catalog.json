@@ -1,0 +1,765 @@
+{
+  "form": {
+    "formId": "form-8995-a-schedule-a",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Specified Service Trades or Businesses"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8995-a-schedule-a.0.header.name",
+      "label": "Name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.header.taxpayer_id",
+      "label": "Your taxpayer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 454.6,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1a_trade_business_name_col_a",
+      "label": "Line 1a, column A — Trade or business name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 360.756,
+        "y": 557.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1a_trade_business_name_col_b",
+      "label": "Line 1a, column B — Trade or business name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 432.756,
+        "y": 557.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1a_trade_business_name_col_c",
+      "label": "Line 1a, column C — Trade or business name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 504.756,
+        "y": 557.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1b_taxpayer_id_col_a",
+      "label": "Line 1b, column A — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1b[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 360.006,
+        "y": 545.969
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1b_taxpayer_id_col_b",
+      "label": "Line 1b, column B — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1b[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 432.006,
+        "y": 545.969
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.1b_taxpayer_id_col_c",
+      "label": "Line 1b, column C — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row1b[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 504.006,
+        "y": 545.969
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.2_qualified_business_income_col_a",
+      "label": "Line 2, column A — Qualified business income or (loss) from the trade or business",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row2[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 360.006,
+        "y": 533.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.2_qualified_business_income_col_b",
+      "label": "Line 2, column B — Qualified business income or (loss) from the trade or business",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row2[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 432.006,
+        "y": 533.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.2_qualified_business_income_col_c",
+      "label": "Line 2, column C — Qualified business income or (loss) from the trade or business",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row2[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 504.006,
+        "y": 533.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.3_allocable_w2_wages_col_a",
+      "label": "Line 3, column A — Allocable share of W-2 wages from the trade or business",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row3[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 360.006,
+        "y": 521.971
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.3_allocable_w2_wages_col_b",
+      "label": "Line 3, column B — Allocable share of W-2 wages from the trade or business",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row3[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 432.006,
+        "y": 521.971
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.3_allocable_w2_wages_col_c",
+      "label": "Line 3, column C — Allocable share of W-2 wages from the trade or business",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row3[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 504.006,
+        "y": 521.971
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.4_allocable_ubia_col_a",
+      "label": "Line 4, column A — Allocable share of the unadjusted basis immediately after acquisition (UBIA) of all qualified property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row4[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 360.006,
+        "y": 497.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.4_allocable_ubia_col_b",
+      "label": "Line 4, column B — Allocable share of the unadjusted basis immediately after acquisition (UBIA) of all qualified property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row4[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 432.006,
+        "y": 497.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.4_allocable_ubia_col_c",
+      "label": "Line 4, column C — Allocable share of the unadjusted basis immediately after acquisition (UBIA) of all qualified property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row4[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 504.006,
+        "y": 497.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.5_taxable_income_before_qbid",
+      "label": "Line 5 — Taxable income before qualified business income deduction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row5[0].Ln5[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 473.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.6_threshold",
+      "label": "Line 6 — Threshold. Enter $197,300 ($394,600 if married filing jointly)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row6[0].Ln6[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 449.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.7_taxable_income_over_threshold",
+      "label": "Line 7 — Subtract line 6 from line 5",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row7[0].Ln7[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 437.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.8_phase_in_range",
+      "label": "Line 8 — Phase-in range. Enter $50,000 ($100,000 if married filing jointly)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row8[0].Ln8[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 413.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.9_phase_in_ratio",
+      "label": "Line 9 — Divide line 7 by line 8",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row9[0].Ln9[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 401.972
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.10_applicable_percentage",
+      "label": "Line 10 — Applicable percentage. Subtract line 9 from 100%",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row10[0].Ln10[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 377.959
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_a",
+      "label": "Line 11, column A — Applicable percentage of qualified business income or (loss). Multiply line 2 by line 10",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row11[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 360.006,
+        "y": 329.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_b",
+      "label": "Line 11, column B — Applicable percentage of qualified business income or (loss). Multiply line 2 by line 10",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row11[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 432.006,
+        "y": 329.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_c",
+      "label": "Line 11, column C — Applicable percentage of qualified business income or (loss). Multiply line 2 by line 10",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row11[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 504.006,
+        "y": 329.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.12_applicable_pct_w2_wages_col_a",
+      "label": "Line 12, column A — Applicable percentage of W-2 wages. Multiply line 3 by line 10",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row12[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 360.006,
+        "y": 293.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.12_applicable_pct_w2_wages_col_b",
+      "label": "Line 12, column B — Applicable percentage of W-2 wages. Multiply line 3 by line 10",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row12[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 432.006,
+        "y": 293.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.12_applicable_pct_w2_wages_col_c",
+      "label": "Line 12, column C — Applicable percentage of W-2 wages. Multiply line 3 by line 10",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row12[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 504.006,
+        "y": 293.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.13_applicable_pct_ubia_col_a",
+      "label": "Line 13, column A — Applicable percentage of the UBIA of qualified property. Multiply line 4 by line 10",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row13[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 360.006,
+        "y": 257.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.13_applicable_pct_ubia_col_b",
+      "label": "Line 13, column B — Applicable percentage of the UBIA of qualified property. Multiply line 4 by line 10",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row13[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 432.006,
+        "y": 257.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.13_applicable_pct_ubia_col_c",
+      "label": "Line 13, column C — Applicable percentage of the UBIA of qualified property. Multiply line 4 by line 10",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Row13[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 504.006,
+        "y": 257.96
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.14_ptp_name_col_a",
+      "label": "Line 14, column A — Trade or business name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row14[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 360.75,
+        "y": 197.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.14_ptp_name_col_b",
+      "label": "Line 14, column B — Trade or business name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row14[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 432.75,
+        "y": 197.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.14_ptp_name_col_c",
+      "label": "Line 14, column C — Trade or business name",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row14[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 504.75,
+        "y": 197.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.15_ptp_taxpayer_id_col_a",
+      "label": "Line 15, column A — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row15[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 185.969
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.15_ptp_taxpayer_id_col_b",
+      "label": "Line 15, column B — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row15[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 185.969
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.15_ptp_taxpayer_id_col_c",
+      "label": "Line 15, column C — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row15[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 185.969
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.16_qualified_ptp_income_col_a",
+      "label": "Line 16, column A — Qualified PTP income or (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row16[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 173.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.16_qualified_ptp_income_col_b",
+      "label": "Line 16, column B — Qualified PTP income or (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row16[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 173.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.16_qualified_ptp_income_col_c",
+      "label": "Line 16, column C — Qualified PTP income or (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Row16[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 173.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.17_total_ptp_sstb_income",
+      "label": "Line 17 — Total PTP specified service trade or business (SSTB) income or (loss). Combine all amounts on line 16",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 161.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.18_taxable_income_before_qbid",
+      "label": "Line 18 — Taxable income before qualified business income deduction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 149.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.19_threshold",
+      "label": "Line 19 — Threshold. Enter $197,300 ($394,600 if married filing jointly)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 137.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.20_taxable_income_over_threshold",
+      "label": "Line 20 — Subtract line 19 from line 18",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 125.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.21_phase_in_range",
+      "label": "Line 21 — Phase-in range. Enter $50,000 ($100,000 if married filing jointly)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 113.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.22_phase_in_ratio",
+      "label": "Line 22 — Divide line 20 by line 21",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 101.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.23_applicable_percentage",
+      "label": "Line 23 — Applicable percentage. Subtract line 22 from 100%",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 89.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-a.0.line.24_applicable_pct_ptp_income",
+      "label": "Line 24 — Applicable percentage of qualified PTP income or (loss). Multiply line 17 by line 23",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 65.97
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8995-a-schedule-a/blank.pdf",
+    "ingestedAt": "2026-11-28T16:36:00.773Z",
+    "totalFields": 49,
+    "skipped": 0,
+    "catalogEntries": 49
+  }
+}

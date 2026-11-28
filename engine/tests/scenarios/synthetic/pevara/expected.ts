@@ -13,6 +13,43 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  // MANUAL EDIT: added 2026-11-28 with Schedule A (Form 8911); the first copy, the garage charger.
+  "form-8911-schedule-a": {
+    engineFields: {
+      // Line 8 — Enter the cost of the qualified alternative fuel vehicle refueling property
+      "form-8911-schedule-a.0.line.8_refueling_property_cost": 4150,
+      // Line 10 — Multiply line 8 by line 9: 0, so lines 11 through 16 are skipped
+      "form-8911-schedule-a.0.line.10_business_use_cost": 0,
+      // Line 18 — Subtract line 10 from line 8
+      "form-8911-schedule-a.0.line.18_personal_use_cost": 4150,
+      // Line 19 — Multiply line 18 by 30% (0.30)
+      "form-8911-schedule-a.0.line.19_tentative_personal_credit": 1245,
+      // Line 21 — Enter the smaller of line 19 or line 20 ($1,000)
+      "form-8911-schedule-a.0.line.21_personal_use_credit": 1000,
+    },
+    renderedText: {
+      "form-8911-schedule-a.0.header.taxpayer_name": "Pevara Halloran & Teodor Halloran",
+      "form-8911-schedule-a.0.header.identifying_number": "400-00-8911",
+      "form-8911-schedule-a.0.line.2a_property_description":
+        "Level 2 charger, one port, garage wall",
+      "form-8911-schedule-a.0.line.3a_property_address": "2207 Pecan Grove Lane, Austin, TX 78745",
+      "form-8911-schedule-a.0.line.4_date_construction_began": "04/07/2025",
+      "form-8911-schedule-a.0.line.5_date_placed_in_service": "04/11/2025",
+      "form-8911-schedule-a.0.line.6b_census_tract_geoid": "48453002424",
+      "form-8911-schedule-a.0.line.7_certification_permit_number": "2025-TEST-0411 EP",
+      "form-8911-schedule-a.0.line.9_business_use_percentage": "0",
+    },
+    renderedBlank: [
+      "form-8911-schedule-a.0.line.11_section_179_deduction",
+      "form-8911-schedule-a.0.line.12_cost_less_section_179",
+      "form-8911-schedule-a.0.line.14_tentative_business_credit",
+      "form-8911-schedule-a.0.line.16_business_use_credit",
+    ],
+    renderedChecked: [
+      "form-8911-schedule-a.0.line.6a_eligible_census_tract_yes",
+      "form-8911-schedule-a.0.line.17_main_home_yes",
+    ],
+  },
   "form-8911": {
     engineFields: {
       // Line A — Enter the total number of qualified alternative fuel vehicle refueling properties

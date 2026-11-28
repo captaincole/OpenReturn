@@ -6,6 +6,7 @@
 
 import { defineForm } from "../../../defineForm.js";
 import { SSN } from "../../../values.js";
+import { formatDependentId } from "../540/exemptions.js";
 import {
   line50ChildDependentCareCredit,
   line58CreditAmount,
@@ -167,9 +168,9 @@ export function register(): void {
     // As on Form 540: the SSNs print dashed.
     formatters: {
       "1.header.taxpayer_ssn": formatSsn,
-      "0.line.10_dependent_1_ssn": formatSsn,
-      "0.line.10_dependent_2_ssn": formatSsn,
-      "0.line.10_dependent_3_ssn": formatSsn,
+      "0.line.10_dependent_1_ssn": formatDependentId,
+      "0.line.10_dependent_2_ssn": formatDependentId,
+      "0.line.10_dependent_3_ssn": formatDependentId,
     },
 
     unsupported: FORM_540NR_UNSUPPORTED,
