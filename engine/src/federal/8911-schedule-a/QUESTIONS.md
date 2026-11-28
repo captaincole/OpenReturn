@@ -2,7 +2,7 @@
 
 Schedule A is the one source of each property's lines. Form 8911 reads the schedules (`refuelingSchedulesA`) for item A and lines 1 and 4. The instructions have no example with numbers; two IRS publications do (Publication 6027, a home charger; Publication 6029, 60 business ports). Both are unit tests in `tests/unit/federal/8911-schedule-a/lines.test.ts`.
 
-No field is unsupported. No two official texts conflict, so there is no `DECISION` comment.
+No field is unsupported. The two made-up taxpayers are `doesine` (a business part and a personal part, two copies) and `pevara` (two personal chargers, two copies).
 
 ## Confidence by field group
 
@@ -21,111 +21,115 @@ No field is unsupported. No two official texts conflict, so there is no `DECISIO
 | Line 13 | Stated rule (the form face); item 9 |
 | Lines 17–21 | Published example with numbers (Pub. 6027) |
 
-## Doubts
+## Two texts conflict
+
+None. No two official texts conflict on this form, so there is no `DECISION` comment and no row in `docs/rule-decisions.md`. Form 8911's own decision (line 8, row A1) is in Form 8911's QUESTIONS.md.
+
+## Should we do this now
 
 ### 1. A property outside an eligible census tract
 
 - Text: line 6a "No. Stop here. Refueling property must be placed in service in an eligible census tract to qualify for the credit" (irs-8911-scha-face-2025::sec::face-part-i::b01). The note: "Complete a separate Schedule A (Form 8911) for each qualified alternative fuel vehicle refueling property" (face-header::b01).
-- Default: such a property is not qualified, so it files no Schedule A, and Form 8911 item A does not count it. The "No" box is never checked on a printed copy.
-- Dollars: no.
+- Done: such a property is not qualified, so it files no Schedule A, and Form 8911 item A does not count it. The "No" box is never checked on a printed copy. No dollars.
 
 ### 2. Line 3: address or coordinates
 
 - Text: "a Address (if applicable)", "b Coordinates" (face-part-i::b01); "Use the address or coordinates on line 3 ... to obtain the 11-digit census tract GEOID" (line-6::b01).
-- Default: the form needs one of them. A property with neither an address nor both coordinates is listed in missingInputs. Each one that is stated prints.
-- Dollars: no.
+- Done: the form needs one of them. A property with neither an address nor both coordinates is listed in missingInputs. Each one that is stated prints. No dollars.
 
 ### 3. Line 9: how many decimal places
 
 - Text: "Multiply that percentage by the number of months ... and divide the result by 12" (line-9::b01). The form does not say how many places to print.
-- Default: two places, the half up (40% × 5 ÷ 12 = 16.67). Line 10 multiplies line 8 by the printed line 9, as the engine does for every line that is arithmetic on another line. Before this change, Form 8911 kept the whole fraction.
+- Done: two places, the half up (40% × 5 ÷ 12 = 16.67). Line 10 multiplies line 8 by the printed line 9, as the engine does for every line that is arithmetic on another line. Before this change, Form 8911 kept the whole fraction.
 - Dollars: under $1 on a cost below $10,000; for example $6,000 × 16.67% = $1,000.20 against $1,000.00 with the fraction. No existing scenario changes.
 
 ### 4. Line 7 with no permit
 
 - Text: "If there is no applicable certification and/or permit number, do not fill out this line" (line-7::b01).
-- Default: a fact with no permit number reads as "none applies", and the line is blank. Cade should ask for it, because the fact cannot tell "none" from "not asked".
-- Dollars: no.
+- Done for the form: a fact with no permit number reads as "none applies", and the line is blank. Not now for Cade: the fact cannot tell "none" from "not asked", so Cade's skill should ask; that is a prompt change, not an engine rule. No dollars.
 
 ### 5. Line 3b boxes
 
 - Text: "Enter a '+' (plus) or '-' (minus) sign in the first box"; the form has 2 degree boxes for latitude, 3 for longitude, and 6 after the point.
-- Default: the sign is "+" unless the stated value starts with "-". The degrees fill from the right with leading zeros ("05"). The decimal digits fill from the left with trailing zeros; a seventh digit and after are cut.
-- Dollars: no.
+- Done: the sign is "+" unless the stated value starts with "-". The degrees fill from the right with leading zeros ("05"). The decimal digits fill from the left with trailing zeros; a seventh digit and after are cut. No dollars.
 
 ### 6. Line 1 and the elections
 
 - Text: line 1 is for "an elective payment election or transfer election" (face-part-i::b01; specific-instructions-for-schedule-a::b01).
-- Default: the fact states the number when there is an election, and the line is blank otherwise. The engine does not model the elections on Form 3800.
-- Dollars: not on this form.
+- Done: the fact states the number when there is an election, and the line is blank otherwise. Not now for the elections themselves: the engine does not model them on Form 3800, and a person who makes one is outside the target return. No dollars on this form.
 
 ### 7. Line 2b on a joint return
 
 - Text: "If different than filer, enter: (i) Owner's name (ii) Owner's TIN".
-- Default: on a joint return both spouses are the filer, so a spouse's property leaves 2b blank. The fact states a different owner only for a third party.
-- Dollars: no.
+- Done: on a joint return both spouses are the filer, so a spouse's property leaves 2b blank. The fact states a different owner only for a third party. No dollars.
 
 ### 8. Line 11 and Form 4562
 
 - Text: "Enter any section 179 expense deduction you took for the property from Part I of Form 4562" (line-11::b01).
-- Default: the property fact states it. The engine does not check it against Form 4562, because no depreciation fact names the charger (Form 8911 QUESTIONS.md item 5).
-- Dollars: yes, when the two differ.
+- Not now: the property fact states it, and the engine cannot check it against Form 4562, because no depreciation fact names the charger (Form 8911 QUESTIONS.md item 5). Dollars: yes, when the two differ.
 
 ### 9. Line 13 and Form 7220
 
 - Text: "You must file Form 7220 ... to establish compliance with the prevailing wage requirements" (line-13::b01).
-- Default: the fact states the line 13 answer; construction before January 29, 2023 answers "Yes" with no answer needed (the form face). Form 7220 is not checked (Form 8911 QUESTIONS.md item 10).
-- Dollars: 30% in place of 6% on a business part.
+- Done: the fact states the line 13 answer; construction before January 29, 2023 answers "Yes" with no answer needed (the form face). Not now for Form 7220: it is its own form with no rules (Form 8911 QUESTIONS.md item 10). Dollars: 30% in place of 6% on a business part.
 
 ### 10. Line 4 for a personal charger
 
 - Text: line 4 "Date construction began" is printed for every property; the instructions use it only for line 13.
-- Default: every Schedule A asks for it, also with no business part, and a property with no date is listed in missingInputs.
-- Dollars: no.
+- Done: every Schedule A asks for it, also with no business part, and a property with no date is listed in missingInputs. No dollars.
 
 ### 11. Line 11 with no deduction
 
-- Default: line 11 prints 0 when line 10 is above 0 and no deduction is stated, so line 12 follows from printed lines. It is blank when line 10 is 0 ("skip lines 11 through 16").
-- Dollars: no.
+- Done: line 11 prints 0 when line 10 is above 0 and no deduction is stated, so line 12 follows from printed lines. It is blank when line 10 is 0 ("skip lines 11 through 16"). No dollars.
 
 ### 12. The order of the copies
 
-- Default: the copies follow the order the facts were recorded. The form sets no order.
-- Dollars: no.
+- Done: the copies follow the order the facts were recorded. The form sets no order. No dollars.
 
 ### 13. The dates of the credit
 
 - Text: "You can't claim the credit for alternative fuel vehicle refueling property placed in service after June 30, 2026" (what-s-new::b01); "You placed the refueling property in service during your tax year" (qualified-alternative-fuel-vehicle::b01).
-- Default: a 2025 return files a Schedule A only for property placed in service in 2025. The June 30, 2026 end matters on a 2026 return.
-- Dollars: no on a 2025 return.
+- Done: a 2025 return files a Schedule A only for property placed in service in 2025. The June 30, 2026 end matters on a 2026 return. No dollars on a 2025 return.
 
 ### 14. Line 9 for a change from personal use to mixed use
 
 - Text: "If during the tax year you convert refueling property used solely for personal purposes to business/investment use (or vice versa), figure the percentage of business/investment use only for the number of months you use the property in your business ... Multiply that percentage by the number of months ... and divide the result by 12" (line-9::b01). The text names a change to business use, not to mixed use.
-- Default: the same formula for a change to mixed use. Personal for six months, then 30% business: 30% × 6 ÷ 12 = 15%. The blind fill made the same choice.
+- Done: the same formula for a change to mixed use. Personal for six months, then 30% business: 30% × 6 ÷ 12 = 15%. The blind fill made the same choice.
 - Dollars: yes. On a $6,000 charger, line 10 is $900 (not $1,800 with 30%), line 14 is $54 and line 19 is $1,530.
 
 ### 15. Line 10 at exactly 50 cents
 
 - Text: the general rule rounds 50 cents up to the next dollar; the instructions give no rule for line 10.
-- Default: line 10 rounds on its own, and lines 12, 14 and 18 read the rounded line 10. $4,001 × 50% = $2,000.50 gives line 10 $2,001 and line 18 $2,000. The blind fill agrees.
+- Done: line 10 rounds on its own, and lines 12, 14 and 18 read the rounded line 10. $4,001 × 50% = $2,000.50 gives line 10 $2,001 and line 18 $2,000. The blind fill agrees.
 - Dollars: $1 on line 18 against an unrounded line 10 (line 18 $2,001).
 
 ### 16. Line 11 with business use of 50% or less
 
 - Text: "Enter any section 179 expense deduction you took for the property from Part I of Form 4562" (line-11::b01). Section 179 property generally needs business use above 50% (a Form 4562 rule, not on this form).
-- Default: line 11 takes the stated deduction, also at 25% business use. Schedule A does not test whether the deduction was allowed (item 8).
-- Dollars: yes. At 25% use on an $8,000 charger with $500 stated, line 14 is $90 in place of $120.
+- Done: line 11 takes the stated deduction, also at 25% business use. Not now for the test of the deduction: that is Form 4562's rule (item 8). Dollars: yes. At 25% use on an $8,000 charger with $500 stated, line 14 is $90 in place of $120.
+
+### 17. Schedule A stays when Form 8911 leaves (KNOWN GAP)
+
+- Text: Form 8911 lines 7 and 9: "If zero or less, enter -0- and stop here; do not file this form unless you are claiming a credit on line 3" (irs-8911-face-2025::sec::face-part-ii::b01). Schedule A line 21: "Include this credit amount on line 4 in Part II of Form 8911" (face-part-iii::b01).
+- Engine today: Schedule A files from Form 8911's resolver, which runs before Form 8911's check on line 3 and Schedule 3 line 6j. A personal-use charger with no regular tax left after the tentative minimum tax takes Form 8911 off the return, and its Schedule A still prints line 21 (unit test "no credit claimed on Form 8911" in `form.test.ts`).
+- Not now: naming Form 8911's line 3 and Schedule 3 line 6j for Schedule A would also take the schedule off while a line 13 or line 17 answer waits, because another form's blank line never keeps a form. The fix needs the change under "Pattern change" below. No tax amount changes: only an extra page prints.
+
+### 18. Rows past the form's limit
+
+- Done: each property is its own copy (the copies entry in `federal/index.ts`), so the engine prints any number of them. One copy holds one property; the form has no rows that repeat.
+
+## Pattern change
+
+### Proposals for a discussion
+
+The two proposals of Form 8911 still stand and belong to Schedule A's property (Form 8911 QUESTIONS.md, "Proposals for a discussion"):
+
+- **Basis reduction.** Before: "You must reduce the basis of the property by the sum of the amounts entered on lines 16 and 21" (basis-reduction::b01), and no depreciation reads the credit; the doesine scenario leaves the chargers' depreciation out of Schedule C for this reason. After: a depreciation fact for the charger takes its basis from its Schedule A.
+- **Recapture.** Before: no fact holds a recapture for property that no longer qualifies. After: a new fact kind and a Schedule 2 line 1y rule add it.
+- **A form that files only with another form.** Before: `filesOnlyWithAmountOn` keeps a form only with an amount on another form's line, so a schedule cannot follow its parent form off the return (item 17). After: a spec option such as `filesOnlyWith: "form-8911"` takes Schedule A off the return after its parent's amount check removes the parent, and keeps it whenever the parent stays (also while a line waits).
 
 ## Second opinions
 
 - Blind fill (2026-11-28): 14 cases filled by hand from the blank form and the instructions. Every line matched the engine, with no difference of blank against 0. Its doubts are items 3, 11, 14, 15 and 16 above.
 - PolicyEngine-US 2.154.3 (commit fa8c98f4): it does not model the section 30C credit or Form 8911. No variable or parameter under `gov/irs` names refueling, charging, alternative fuel or 30C, and `parameters/gov/irs/credits/non_refundable.yaml` has no entry for it. Nothing to compare.
 - IRS Direct File: no Form 8911 rules (Form 8911 QUESTIONS.md, "Second opinions"). Nothing to compare.
-
-## Proposals for a discussion
-
-The two proposals of Form 8911 still stand and belong to Schedule A's property (Form 8911 QUESTIONS.md, "Proposals for a discussion"):
-
-- **Basis reduction.** "You must reduce the basis of the property by the sum of the amounts entered on lines 16 and 21" (basis-reduction::b01). A depreciation fact for the charger could take its basis from its Schedule A. Today no depreciation reads the credit; the doesine scenario leaves the chargers' depreciation out of Schedule C for this reason.
-- **Recapture.** A new fact kind and a Schedule 2 line 1y rule, for property that no longer qualifies.

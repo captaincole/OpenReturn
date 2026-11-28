@@ -39,7 +39,7 @@ No field of the form is unsupported in general. These cases are gaps (unsupporte
 
 - Text: lines 7 and 9: "If zero or less, enter -0- and stop here; do not file this form unless you are claiming a credit on line 3."
 - Done for Form 8911: the form names line 3 and Schedule 3 line 6j in `filesOnlyWithAmountOn`. With no business part, line 3 is blank while line 10 holds a credit or waits, and 0 when the personal part ends with none, so the form leaves.
-- Not now for Schedule 3 and Form 6251: their resolvers cannot see the tax, so they still file from the facts (KNOWN GAP, as for Form 8936). A fix is a resolver that reads computed lines, which no form has yet. No dollars.
+- Not now for Schedule 3, Form 6251 and Schedule A (Form 8911): their resolvers cannot see the tax, so they still file from the facts (KNOWN GAP, as for Form 8936; Schedule A QUESTIONS.md item 17). A fix is a resolver that reads computed lines, which no form has yet. No dollars.
 
 ### 4. Line 6b credits the engine cannot figure
 

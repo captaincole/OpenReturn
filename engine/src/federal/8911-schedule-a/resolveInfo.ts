@@ -11,7 +11,9 @@ const FORM_ID = "form-8911-schedule-a";
  * year" (irs-8911-scha-face-2025::sec::face-header::b01; Form 8911 item A,
  * irs-8911-inst-2025::sec::specific-instructions-for-form::b01). So the
  * schedules file with Form 8911, one for each property that claims a part of
- * the credit. The explicit decision still wins.
+ * the credit. The explicit decision still wins. KNOWN GAP: when Form 8911
+ * leaves the return after its lines settle (no credit on line 3 or line 10),
+ * the schedules stay (QUESTIONS.md item 17).
  *
  * A Schedule A lists its property in missingInputs while a line 13 or 17
  * answer waits (its amounts), or a Part I answer: the location (line 3), the

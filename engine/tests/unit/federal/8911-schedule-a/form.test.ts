@@ -126,6 +126,29 @@ describe("who files Schedule A (Form 8911)", () => {
     // Form 8911 reads only the schedules: with none, no property credit, and the form leaves.
     expect(run.files("form-8911")).toBe(false);
   });
+
+  it("no credit claimed on Form 8911: the form leaves, and Schedule A stays (a known gap)", () => {
+    /*
+     * A personal-use charger only, and no regular tax: Form 8911 lines 7 and 9 "stop here; do
+     * not file this form unless you are claiming a credit on line 3" (irs-8911-face-2025::sec::face-part-ii::b01).
+     * Schedule A should leave with it; that needs a form that files only with another form
+     * (QUESTIONS.md item 17 and "Pattern change"). No tax amount changes. When the engine
+     * can do it, this test expects false for the schedule and no missing inputs.
+     */
+    const facts = base.facts
+      .filter((fact) => fact.key !== STUDIO && fact.category !== "self_employment")
+      .map((fact) => {
+        if (fact.key === HOME)
+          return { ...fact, value: { ...HOME_CHARGER, businessUsePercent: 0 } };
+        if (fact.category !== "wages") return fact;
+        const w2 = fact.value as Record<string, unknown>;
+        return { ...fact, value: { ...w2, box1: 12000, box3: 12000, box5: 12000 } };
+      });
+    const run = evaluate(facts);
+    expect(run.files("form-8911")).toBe(false);
+    expect(run.files(SCHEDULE)).toBe(true);
+    expect(run.value(SCHEDULE, "0.line.21_personal_use_credit")).toBe(1000);
+  });
 });
 
 describe("the copies", () => {
