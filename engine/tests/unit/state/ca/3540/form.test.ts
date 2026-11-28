@@ -1,7 +1,8 @@
 /*
  * FTB 3540 on a whole return: who files, what it asks, Part I from Schedule
  * P (540) Sections A2 and B2 and without it, Part II and Form 540 line 63,
- * Schedule S line 2, Form 540NR, and "no facts, nothing changes". The
+ * Form 540NR, and "no facts, nothing changes" (Schedule S line 2, FTB 3801-CR
+ * and FTB 3804-CR are in otherCredits.test.ts). The
  * synthetic alviarin and daigian scenarios are the bases.
  */
 
