@@ -54,6 +54,21 @@ none. The tests are limit tests and the made-up taxpayer `kari`.
    years (`::f-carryover::b01`). The engine takes line 5 as stated and does
    not track the year of each part. Dollars: none when the stated amount is
    still within its period.
+9. **Line 3 with K-1 credits in cents.** "add the amounts and enter the
+   total on line 3" (`::part-ii-available-credit::b01`). No California text
+   gives a rounding rule. Default: add with the cents, round only the total,
+   as the federal rule says ("include cents when adding the amounts and round
+   off only the total", `irs-1040-inst-2025::sec::rounding-off-to-whole::b01`).
+   Dollars: $1,200.40 + $800.30 gives $2,001 (rounding each K-1 gives
+   $2,000); $0.49 + $0.49 gives $1 (each rounded gives $0). The blind fill
+   chose the same.
+10. **Line 1 with cents.** Part I asks for the "Approved fair market value
+    amount" (`::specific-line-instructions::b01`), and line 1 prints "00" for
+    cents. Default: line 1 is the value rounded to the dollar, and line 2 is
+    55% of that rounded line 1 (the form's arithmetic: "Multiply the amount
+    on line 1", `::face-part-ii::b01`). Dollars: a $1,000.50 value gives line
+    1 $1,001 and line 2 $551; 55% of the value with its cents ($550.275)
+    would give $550. The blind fill chose the same.
 
 ## Gaps (unsupported, by design)
 
@@ -86,3 +101,19 @@ none. The tests are limit tests and the made-up taxpayer `kari`.
 | Line 8 | stated rule |
 | Schedule CA line 12 and 14 column B | stated rule (FTB 3503); own reading for where (doubt 3) |
 | Federal Schedule A line 12 reduction | stated rule (Pub. 526) with a published example |
+
+## Second opinions
+
+- **Blind fill** (13 cases, from the blank form, its instructions and the
+  Schedule P (540) instructions, 2026-11-28): no dollar difference. The 29
+  differences are all blank against 0: the blind fill leaves lines 3, 5 and
+  7c blank when there is nothing to enter, where the comparison script wrote
+  the pure functions' 0. Its dollar doubts are items 9 and 10 above; its
+  other doubts are items 5 and 8.
+- **PolicyEngine-US 2.154.2** (commit `c1fea42`, sparse checkout of
+  `variables/gov/states/ca` and `parameters/gov/states/ca`, 2026-11-28): no
+  variable or parameter for the Natural Heritage Preservation Credit or
+  FTB 3503. Its California nonrefundable credits are the exemptions, the
+  dependent care credit and the renter's credit. Nothing to compare.
+- **IRS Direct File**: federal only; it has no California form. Nothing to
+  compare.
