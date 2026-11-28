@@ -192,11 +192,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Section A. Line 3 . Subtract line 2 from line 1 . If zero or less enter 0 and see instruct
       "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 5881,
       // Line 6 . Column A. Credit amount.
-      "schedule-p.2.part3.6_credit_amount_col_a": 8369,
+      "schedule-p.2.part3.6_credit_amount_col_a": 8818,
       // Line 6 . Column B*. Credit used this year. *If the taxpayer is subject to the business cre
       "schedule-p.2.part3.6_credit_used_col_b": 5881,
       // Line 6 . Column D. Credit carryover.
-      "schedule-p.2.part3.6_credit_carryover_col_d": 2488,
+      "schedule-p.2.part3.6_credit_carryover_col_d": 2937,
       // Section B. Line 11 . If Part 3, line 3 is zero, enter the amount from line 1 . If line 3 i
       "schedule-p.2.part3.11_tax_balance_col_c": 4567,
     },
@@ -224,9 +224,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 10. Number of full-time hourly employees that were employed for less than 52 weeks du
       "form-3554.0.line.10_current_part_year_hourly_employees": 3,
       // Line 11. Total number of hours worked by employees in line 10 (not to exceed 2,000 hours p
-      "form-3554.0.line.11_current_hourly_hours_worked": 3400,
+      "form-3554.0.line.11_current_hourly_hours_worked": 3700,
       // Line 12. Divide line 11 by 2000. See instructions.
-      "form-3554.0.line.12_current_hourly_equivalents": 1.7,
+      "form-3554.0.line.12_current_hourly_equivalents": 1.85,
       // Line 13. Number of full-time salaried employees that were employed for less than 52 weeks
       "form-3554.0.line.13_current_part_year_salaried_employees": 1,
       // Line 14. Total number of weeks worked by employees in line 13.
@@ -234,27 +234,27 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 15. Divide line 14 by 52. See instructions.
       "form-3554.0.line.15_current_salaried_equivalents": 0.5,
       // Line 16. Current year annual full-time equivalents. Add lines 9, 12 and 15. See instructio
-      "form-3554.0.line.16_current_year_full_time_equivalents": 14.2,
+      "form-3554.0.line.16_current_year_full_time_equivalents": 14.35,
       // Part II, Line 17. Net increase in full-time employees. Subtract line 8 from line 16. If th
-      "form-3554.0.line.17_net_increase_full_time_employees": 2.0231,
+      "form-3554.0.line.17_net_increase_full_time_employees": 2.1731,
       // Line 18. Total qualified full-time employees. See instructions.
       "form-3554.0.line.18_total_qualified_full_time_employees": 3,
       // Line 19. Applicable percentage. Divide line 17 by line 18 (not to exceed 1.0000).
-      "form-3554.0.line.19_applicable_percentage": 0.6744,
+      "form-3554.0.line.19_applicable_percentage": 0.7244,
       // Line 20. Tentative credit.
       "form-3554.0.line.20_tentative_credit": 8981,
       // Line 21. Credit generated. Multiply line 20 by line 19.
-      "form-3554.0.line.21_credit_generated": 6057,
+      "form-3554.0.line.21_credit_generated": 6506,
       // Line 22. Pass-through new employment credit(s) from Schedule K-1 (100S, 541, 565, or 568).
       "form-3554.0.line.22_pass_through_credit_k1": 812,
       // Line 23. Credit carryover from prior year.
       "form-3554.0.line.23_credit_carryover_prior_year": 1500,
       // Line 24. Total available new employment credit. Add line 21, line 22, and line 23.
-      "form-3554.0.line.24_total_available_credit": 8369,
+      "form-3554.0.line.24_total_available_credit": 8818,
       // Line 25a. Credit claimed. Enter the amount of the credit claimed on the current year tax r
       "form-3554.0.line.25a_credit_claimed": 5881,
       // Line 26. Credit carryover available for future years . Add lines 25a, 25b, and 25c, subtra
-      "form-3554.0.line.26_credit_carryover_future_years": 2488,
+      "form-3554.0.line.26_credit_carryover_future_years": 2937,
       // Part III, Line 27. Credit recapture. See instructions.
       "form-3554.0.line.27_credit_recapture": 640,
     },

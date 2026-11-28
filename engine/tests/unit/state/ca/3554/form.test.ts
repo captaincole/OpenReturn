@@ -9,6 +9,7 @@ import {
   CA_DISABLED_ACCESS_KEYS,
   CA_NEW_EMPLOYMENT_KEYS,
   isCaNewEmploymentPassThroughFactKey,
+  isOtherStateTaxFactKey,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -19,6 +20,7 @@ import {
 import type { Form3554FilingInfo } from "../../../../../src/state/ca/3554/filingInfo.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { bodewhinScenario as base } from "../../../../scenarios/synthetic/bodewhin/index.js";
+import { elyasScenario as elyas } from "../../../../scenarios/synthetic/elyas/index.js";
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
   decisionRow({ userId: base.userId, taxYear: base.taxYear, key, decision: value, rationale: "t" });
@@ -81,11 +83,11 @@ describe("FTB 3554 on bodewhin's return", () => {
 
   it("line 25a is Schedule P (540) line 6 column (b), and line 26 carries the rest", () => {
     expect(run.scheduleP("6_credit_code")).toBe("234");
-    expect(run.scheduleP("6_credit_amount_col_a")).toBe(8369);
+    expect(run.scheduleP("6_credit_amount_col_a")).toBe(8818);
     expect(run.line("25a_credit_claimed")).toBe(run.scheduleP("6_credit_used_col_b"));
     expect(run.line("25a_credit_claimed")).toBe(5881);
-    expect(run.line("26_credit_carryover_future_years")).toBe(2488);
-    expect(run.scheduleP("6_credit_carryover_col_d")).toBe(2488);
+    expect(run.line("26_credit_carryover_future_years")).toBe(2937);
+    expect(run.scheduleP("6_credit_carryover_col_d")).toBe(2937);
   });
 
   it("Form 540 line 43 takes the credit and line 63 the recapture", () => {
@@ -191,5 +193,33 @@ describe("FTB 3554 in Schedule P (540) Section A2", () => {
     const offered = newEmploymentCreditOffered(() => 6_000_000, info(["form-3554", "form-540"]));
     expect(offered).toMatchObject({ unsupported: true });
     expect(newEmploymentCreditOffered(() => 10_000, info(["form-3554", "form-540"]))).toBe(100);
+  });
+});
+
+describe("FTB 3554 and Schedule S (540) line 2", () => {
+  /*
+   * Line 2: "Residents – Form 540, line 48 (without other state tax credit and
+   * PTE elective tax credit)" (ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b01),
+   * so the New Employment Credit taken (line 25a) comes off Form 540 line 35.
+   * bodewhin (line 35 $10,448, line 25a $5,881) with elyas's Massachusetts tax.
+   */
+  const withOtherState = [
+    ...base.facts,
+    ...elyas.facts.filter((fact) => isOtherStateTaxFactKey(fact.key)),
+  ];
+
+  it("line 2 is Form 540 line 35 less FTB 3554 line 25a", () => {
+    const run = evaluate(withOtherState);
+    expect(run.files("schedule-s")).toBe(true);
+    expect(run.form540("35_total_tax_after_credits")).toBe(10_448);
+    expect(run.line("25a_credit_claimed")).toBe(5_881);
+    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(10_448 - 5_881);
+  });
+
+  it("with the credit not claimed, line 2 is line 35", () => {
+    const decisions = [...base.decisions, decision("decisions.scope.must_file_3554", false)];
+    const run = evaluate(withOtherState, decisions);
+    expect(run.files("form-3554")).toBe(false);
+    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(10_448);
   });
 });

@@ -75,7 +75,10 @@ const shop: BusinessFactValue = {
  * FTB 3554: the shop's head count for 2022 (the base year: her first
  * qualified hire was in 2023, and "Once the base year is established, it does
  * not change") and for 2025, and the three qualified full-time employees of
- * 2025 from her TCR confirmations and payroll.
+ * 2025 from her TCR confirmations and payroll. The 2025 head count holds the
+ * new hires: Tamsin (hired in March, 1,800 hours) is the 1,800 of the
+ * part-year hourly list, Iselle (hired in July) the 26 salaried weeks, and
+ * Corlan (hired in 2024, all of 2025) is one of the 12 full-year employees.
  */
 const newEmployment: CaNewEmploymentBusinessFactValue = {
   owner: "taxpayer",
@@ -90,7 +93,7 @@ const newEmployment: CaNewEmploymentBusinessFactValue = {
   },
   currentYearHeadCount: {
     fullYearEmployees: 12,
-    partYearHourlyHours: [1000, 1500, 900],
+    partYearHourlyHours: [1000, 1800, 900],
     partYearSalariedWeeks: [26],
   },
   qualifiedEmployees: [
