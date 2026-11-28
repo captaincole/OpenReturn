@@ -4,15 +4,23 @@ import { evaluateScenario, pendingInputs } from "../../src";
 import { isK1FactKey } from "../../src/facts";
 import type { AIDecisionRow, TaxFactRow } from "../../src/facts/rows";
 import { decisionsWithPreparerStyle } from "../helpers/preparer";
+import { sampledScenariosByKey } from "../helpers/sharedAnswers";
 import { loadScenarios } from "../scenarios/index";
 import type { Scenario } from "../types";
 
 /*
- * The check evaluates a whole return once for each answer of each scenario, so
- * it is the slowest test of the engine. This file holds the cases and the list
- * of optional inputs. The files requiredInputs.part<n>.test.ts each run one
- * share of the scenarios, because vitest runs files side by side and the tests
- * of one file one after another.
+ * The check evaluates a whole return once for each answer it removes, so it is
+ * the slowest test of the engine. This file holds the cases and the list of
+ * optional inputs. The files requiredInputs.part<n>.test.ts each run one share
+ * of the scenarios, because vitest runs files side by side and the tests of
+ * one file one after another.
+ *
+ * The everyday run (`npm run test:integration`, the commit hook) removes an
+ * answer that many scenarios share (the name, the filing status) from a fixed
+ * sample of scenarios only, and every other answer from every scenario that
+ * has it (tests/helpers/sharedAnswers.ts). The full run (`npm run test:inputs`,
+ * REQUIRED_INPUTS_FULL=1) removes every answer from every scenario; it must
+ * pass before a pull request merges.
  *
  * On a failure, add a missingInputs entry in the form's resolver, or list the
  * input here with the reason it is optional.
@@ -94,6 +102,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is a whole targeted group employee the taxpayer claims the work opportunity " +
       "credit for (Form 5884); whether one exists is Cade's question, as for a business fact. " +
       "Form 5884 lists the fact again while it is malformed",
+  ],
+  [
+    /^differential_wage_employee\.[^.]+$/,
+    "each fact is a whole employee the taxpayer claims the credit for employer differential " +
+      "wage payments for (Form 8932); whether one exists is Cade's question, as for a business " +
+      "fact. Form 8932 lists the fact again while it is malformed",
   ],
   [
     /^small_employer_plan\.[^.]+$/,
@@ -215,14 +229,32 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "empowerment zone (Form 8844 line 1); whether one exists is Cade's question",
   ],
   [
+    /^paid_leave_employee\.[^.]+$/,
+    "each fact is one whole employee of the taxpayer's business or farm who took paid family " +
+      "and medical leave (Form 8994 line 1); whether one exists is Cade's question. Form 8994 " +
+      "lists the fact again while it is malformed or its other credit wages wait",
+  ],
+  [
     /^armed_forces_move\.[^.]+$/,
     "each fact is a whole Armed Forces move (Form 3903); whether one happened is Cade's question",
+  ],
+  [
+    /^energy_efficient_home\.[^.]+$/,
+    "each fact is one whole home the taxpayer built and another person bought or leased (Form " +
+      "8908); whether one exists is Cade's question, and Form 8908 lists a home fact that is " +
+      "malformed or whose prevailing wage answer is missing",
   ],
   [
     /^disabled_access\.[^.]+$/,
     "each fact is one group of a business's eligible access expenditures (Form 8826 line 1); " +
       "whether a business paid any is Cade's question. Form 8826 lists the fact again while it " +
       "is malformed, and asks the prior-year answers once one exists",
+  ],
+  [
+    /^distilled_spirits\.[^.]+$/,
+    "each fact is one business's whole record of the distilled spirits it bought or stored " +
+      "(Form 8906 line 1); whether a business is an eligible wholesaler, distiller or importer " +
+      "is Cade's question. Form 8906 lists the fact again while it is malformed",
   ],
   [
     /^clean_hydrogen\.facility\.[^.]+$/,
@@ -241,6 +273,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is one whole business's payroll tip records (Form 8846 lines 1 to 4); whether a " +
       "business had tipped employees is Cade's question. Form 8846 lists the fact again while " +
       "its Medicare-only tips are missing",
+  ],
+  [
+    /^low_sulfur_diesel\.[^.]+$/,
+    "each fact is one whole refinery facility's low sulfur diesel production (Form 8896 lines " +
+      "1 to 6); whether the taxpayer is a small business refiner is Cade's question. Form 8896 " +
+      "lists the fact again while it is malformed",
   ],
   [
     /^research_credit$/,
@@ -271,6 +309,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "the fact is the whole railroad track maintenance credit of the taxpayer's own business " +
       "(Form 8900 lines 1 to 5); whether the business paid for track maintenance or assigned " +
       "miles is Cade's question. Form 8900 lists the fact again while it is malformed or line 3a is missing",
+  ],
+  [
+    /^small_employer_health_credit$/,
+    "the fact is the whole Form 8941 of the taxpayer's own employees (lines A to C and " +
+      "Worksheets 1 to 4); whether the business paid health insurance premiums for its " +
+      "employees is Cade's question. Form 8941 lists the fact again while it is malformed",
   ],
   [
     /^section_965\.(inclusion|other_liability|s_corporation|deferred)\.[^.]+$/,
@@ -742,10 +786,45 @@ const scenariosOfPart = (part: number): Scenario[] =>
  * file can hold the worker's event loop past its 60-second RPC timeout on a
  * busy machine. Yield to the event loop before each case.
  */
+/* The keys of the answers the check can remove from a scenario. */
+function removableKeys(scenario: Scenario): string[] {
+  return [
+    ...decisionsWithPreparerStyle(scenario).map((decision) => decision.decisionKey),
+    ...scenario.facts.map((fact) => fact.key).filter((key) => !isDocument(key)),
+  ].filter((key) => !isOptional(key));
+}
+
+/* Scenarios with one filing status and the same state return are one kind. */
+function kindOf(scenario: Scenario): string {
+  const decisionOf = (key: string) =>
+    JSON.stringify(scenario.decisions.find((row) => row.decisionKey === key)?.decision ?? null);
+  return `${decisionOf("decisions.scope.filing_status")} ${decisionOf("decisions.scope.must_file_ca_540")}`;
+}
+
+const SAMPLES = sampledScenariosByKey(
+  ALL_SCENARIOS.map((scenario) => ({
+    name: scenario.name,
+    keys: removableKeys(scenario),
+    group: kindOf(scenario),
+    size: scenario.facts.length,
+  })),
+);
+
+/* Read at call time, so the script's env var decides each run. */
+const fullRun = (): boolean => process.env.REQUIRED_INPUTS_FULL === "1";
+
+const isChecked = (scenario: Scenario, key: string): boolean =>
+  fullRun() || (SAMPLES.get(key)?.has(scenario.name) ?? true);
+
 export function registerRequiredInputsPart(part: number): void {
   beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
 
-  describe.each(scenariosOfPart(part))("required inputs: $name", (scenario) => {
+  /* A suite with no case fails, so a scenario with nothing to check this run is left out. */
+  const withCases = scenariosOfPart(part).filter((scenario) =>
+    removableKeys(scenario).some((key) => isChecked(scenario, key)),
+  );
+
+  describe.each(withCases)("required inputs: $name", (scenario) => {
     const decisions = decisionsWithPreparerStyle(scenario);
     /*
      * Evaluated on first use inside a test, not while the suite is collected:
@@ -775,7 +854,7 @@ export function registerRequiredInputsPart(part: number): void {
               decisions,
             ),
         })),
-    ].filter((input) => !isOptional(input.key));
+    ].filter((input) => !isOptional(input.key) && isChecked(scenario, input.key));
 
     it.each(answers)("missing $key is reported", ({ drop }) => {
       expect(unreported(base(), drop()).slice(0, 3)).toEqual([]);

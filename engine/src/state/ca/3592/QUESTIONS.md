@@ -16,13 +16,13 @@ credits whose program ended; it is not needed here.
 Each is decided by the author, with a `DECISION` comment and a row in
 `docs/rule-decisions.md`.
 
-1. **Section B2 order (A135).** Schedule P (540) says to apply "credits with
+1. **Section B2 order (A151).** Schedule P (540) says to apply "credits with
    limited carryovers before credits with no limitation on carryover"
    (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`) and does
    not order the limited ones among themselves. The engine puts this credit
    after the film, enterprise zone and TTA credits and before the passive
    credits. `creditUsed.ts`.
-2. **Schedule CA line 11 column B (A136).** Schedule CA says to enter "the
+2. **Schedule CA line 11 column B (A152).** Schedule CA says to enter "the
    amount used to calculate the College Access Tax Credit"
    (`ca-540-sched-ca-inst-2025::sec::line-11-gifts-by-cash-or-check::b01`),
    the whole gift; Publication 526 cuts the federal deduction by the credit

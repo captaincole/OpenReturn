@@ -51,7 +51,7 @@ const LINE_14_REASON = "Line 14 col B totals lines 11–13 col B; every upstream
  * Subtracting the whole contribution would remove other gifts too, so the
  * engine subtracts what the federal amount holds of it: the form's arithmetic
  * wins. A $20,000 contribution with a $10,000 credit and $10,000 deducted
- * federally puts $10,000 in column B, not $20,000 (decision A136).
+ * federally puts $10,000 in column B, not $20,000 (decision A152).
  */
 function collegeAccessPart(form: Form, info: Info): number | Unsupported | undefined | null {
   const college = info.collegeAccess;
