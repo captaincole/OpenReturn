@@ -25,6 +25,17 @@ The library's section 45Q(b)(1)(A) is the text after Public Law 119-21: "for any
 - **Form 4255 line 2a column (h) from line 10.** Line 10 goes "in Form 4255, Part I, line 2a, column (h)" (`line-10::b01`). Today Form 4255 takes it from its own stated fact (`otherRecapture.increaseInTax`), and Form 8933 lists that fact as missing while line 10 has an amount. Reading line 10 into Form 4255 would change Form 4255's structure, so it waits.
 - **Schedule A from the operator's table.** Schedule A lines 11 to 14 "should agree with" the operator's Schedule B line 10 or Schedule C line 20. When the taxpayer also files that schedule, the engine could fill them from it. Today they are stated.
 
+## Blind fill doubts (2026-11-28)
+
+A blind preparer filled 14 cases from the blank form and the instructions. Every line matched the engine. Its doubts 1, 2 and 7 are doubts 3 and 10 above; its doubts 3 to 5 are decision A149 and Schedule D items 1 and 7. One doubt that changes dollars is new:
+
+12. **Qualified tons are the lesser of two measurements.** "The amount of qualified carbon oxide is presumed to be the lesser of the amount measured at capture and the amount verified at disposal or injection unless it can be established to the satisfaction of the IRS that the greater amount is the correct amount" (`irs-8933-inst-2025::sec::specific-instructions::b01`). The face adds line 1b and line 1c into line 1d, and the instructions for lines 1 and 2 (`line-1-3::b01`, `line-2-2::b01`) give no limit. The engine follows the face: lines 1d, 2d and 3d are b + c, and line 1a, 2a or 3a only prints. Utilization has its own cap, "can't exceed the amount of qualified carbon oxide measured at the source of capture" (`specific-instructions::b02`), also not applied. Changes dollars only when the stated stored, injected or utilized tons are more than the measured tons.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.3** (commit fa8c98f4, 2026-11-28): no model of section 45Q or Form 8933. A search of its IRS variables and parameters for "45q", "carbon oxide", "sequestration" and "8933" finds nothing (one hit is the Medicare budget sequestration). Its `general_business_credit` is a bare input with no formula, so it cannot check the Form 3800 path either. Nothing to compare.
+- **IRS Direct File**: not reachable from this worktree, and its scope has no business credits. Nothing to compare.
+
 ## Confidence
 
 | Field group | Confidence |
