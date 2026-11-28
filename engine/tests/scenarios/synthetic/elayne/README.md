@@ -4,9 +4,9 @@ Elayne and Gareth Marwick are married and file jointly. They live in Round Rock,
 
 Each spouse has one W-2. In 2025 they bought a new electric SUV and a used electric hatchback from dealers. They use both cars for personal driving only. They kept both credits for the return: no credit went to a dealer. Their 2025 modified AGI is over the $150,000 joint limit for a used vehicle, but their 2024 AGI is under it, so both credits stand. They take the standard deduction. The return is federal only: Texas has no income tax.
 
-The scenario renders Form 8936 Parts I, III and IV. Lines 3a–5 print because the used vehicle reaches Schedule A line 13c. Schedule A (Form 8936) has no catalog in the engine, so it is not rendered; its lines are in the hand check. The published examples that check the rules are unit tests (`tests/unit/federal/8936/`).
+The scenario renders Form 8936 Parts I, III and IV. Lines 3a–5 print because the used vehicle reaches Schedule A line 13c. Schedule A (Form 8936) prints one copy per vehicle, with the lines in the hand check. The locked golden checks copy 1, the new SUV. The published examples that check the rules are unit tests (`tests/unit/federal/8936/`, `tests/unit/federal/8936-schedule-a/`).
 
-Forms that file: Form 1040, Schedule 3, Form 8936.
+Forms that file: Form 1040, Schedule 3, Form 8936 and Schedule A (Form 8936).
 
 ## Inputs
 
