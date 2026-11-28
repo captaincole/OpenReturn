@@ -76,7 +76,7 @@ export interface LeaveEmployee {
  * the reader to the worksheet; applicable-percentage::b01). The engine stops
  * at 25%: the worksheet is optional ("You can use the following Applicable
  * Percentage Worksheet"), and Text B states the rule it computes.
- * docs/rule-decisions.md row A122.
+ * docs/rule-decisions.md row A139.
  */
 export function applicablePercentOf(paymentRatePercent: number): number {
   const line3 = paymentRatePercent - MINIMUM_RATE_PERCENT;

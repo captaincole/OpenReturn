@@ -4,7 +4,7 @@ The form is the January 2021 revision. The instructions are the December 2024 re
 
 ## Two texts conflict
 
-1. **The applicable percentage above a 100% rate.** The worksheet's line 6 has no limit, and the text says "up to a maximum applicable percentage of 25%" (`column-a-qualifying-employees::b01`). The engine stops at 25%. A `DECISION` in `lines.ts`, row A122 of `docs/rule-decisions.md`. Dollars: only for a policy that pays more than 100% of normal wages.
+1. **The applicable percentage above a 100% rate.** The worksheet's line 6 has no limit, and the text says "up to a maximum applicable percentage of 25%" (`column-a-qualifying-employees::b01`). The engine stops at 25%. A `DECISION` in `lines.ts`, row A139 of `docs/rule-decisions.md`. Dollars: only for a policy that pays more than 100% of normal wages.
 
 ### The statute in the law library differs from the 2025 instructions
 
@@ -34,7 +34,7 @@ Each item is a doubt with no conflicting text. The engine has a default for each
 
 ## Pattern change
 
-- **A stated Form 8994 credit next to a figured one.** Before: a stated line 4j credit with a business (`facts/kinds/generalBusinessCredit.ts`) always lowered that business's wages. After: next to employee facts it is a gap on Form 3800 line 4j and no longer lowers the wages (`statedWageCreditsBesideForm8994` in `facts/kinds/paidFamilyLeave.ts`), so the wages go down once; alone it works as before.
+- **A stated Form 8994 credit next to a figured one.** Before: a stated line 4j credit with a business (`facts/kinds/generalBusinessCredit.ts`) always lowered that business's wages. After: next to employee facts it is a gap on Form 3800 line 4j and no longer lowers the wages (`wageCreditsBesideForm8994` in `facts/kinds/paidFamilyLeave.ts`), so the wages go down once; alone it works as before.
 - **A stated credit from a pass-through entity.** Before: a stated line 4j credit that names its pass-through entity went straight to Form 3800 line 4j. After: when Form 8994 files, it is on Form 8994 line 2 next to a K-1, and line 3 carries it to line 4j; when the form does not file, it goes straight to line 4j as before. Line 4j is not in `ENGINE_FORM_LINES` (3800/rows.ts), because that list makes every stated credit of a line a gap, also one alone or one from a pass-through entity.
 
 ## Proposals for a discussion

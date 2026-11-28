@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { evaluateScenario, pendingInputs } from "../../src";
 import { isK1FactKey } from "../../src/facts";
@@ -7,6 +8,12 @@ import { loadScenarios } from "../scenarios/index";
 import type { Scenario } from "../types";
 
 /*
+ * The check evaluates a whole return once for each answer of each scenario, so
+ * it is the slowest test of the engine. This file holds the cases and the list
+ * of optional inputs. The files requiredInputs.part<n>.test.ts each run one
+ * share of the scenarios, because vitest runs files side by side and the tests
+ * of one file one after another.
+ *
  * On a failure, add a missingInputs entry in the form's resolver, or list the
  * input here with the reason it is optional.
  * Document facts are skipped: the scope decisions cover whether they exist.
@@ -89,6 +96,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "Form 5884 lists the fact again while it is malformed",
   ],
   [
+    /^differential_wage_employee\.[^.]+$/,
+    "each fact is a whole employee the taxpayer claims the credit for employer differential " +
+      "wage payments for (Form 8932); whether one exists is Cade's question, as for a business " +
+      "fact. Form 8932 lists the fact again while it is malformed",
+  ],
+  [
     /^small_employer_plan\.[^.]+$/,
     "each fact is the whole retirement plan of the taxpayer's own business or farm that claims " +
       "the Form 8881 credits; whether one exists is Cade's question, as for a business fact. " +
@@ -115,9 +128,36 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "one exists is Cade's question, and Form 3468 lists a property fact whose answers are missing",
   ],
   [
+    /^clean_electricity\.facility\.[^.]+$/,
+    "each fact is one whole Form 7211 facility; whether one exists is Cade's question, and " +
+      "Form 7211 lists a facility fact whose answers are missing",
+  ],
+  [
+    /^renewable_electricity\.facility\.[^.]+$/,
+    "each fact is one whole facility on its own Form 8835; whether one exists is Cade's " +
+      "question, and Form 8835 lists a facility fact whose answers are missing",
+  ],
+  [
+    /^nuclear_facility\.[^.]+$/,
+    "each fact is one whole nuclear power facility the taxpayer owns (one Form 7213 each); " +
+      "whether one exists is Cade's question, and Form 7213 lists a facility fact whose ZEC " +
+      "answer (Part II line 6) is missing",
+  ],
+  [
+    /^clean_fuel_facility\.[^.]+$/,
+    "each fact is one whole Form 7218 fuel facility with its sales; whether one exists is Cade's " +
+      "question, and Form 7218 lists a facility fact whose answers are missing",
+  ],
+  [
     /^tax_credit_bond\.[^.]+$/,
     "each fact is one whole bond or pass-through credit of a Form 8912 Part IV; whether one " +
       "exists is Cade's question, and the form lists a fact whose answers are missing",
+  ],
+  [
+    /^new_markets_investment\.[^.]+$/,
+    "each fact is one whole qualified equity investment (its Form 8874-A and the holder's " +
+      "answers); whether one exists is Cade's question, and Form 8874 lists a fact whose " +
+      "answers are missing",
   ],
   [
     /^prior_year\.tax_credit_bond_credit_carryforward$/,
@@ -203,6 +243,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "section 45Q, section 48(a)(15) or line 5 answers are missing",
   ],
   [
+    /^advanced_manufacturing_facility\.[^.]+$/,
+    "each fact is one whole facility's eligible component sales (Form 7207 Parts I to IV); " +
+      "whether the taxpayer produces eligible components is Cade's question. Form 7207 lists " +
+      "a malformed fact again",
+  ],
+  [
     /^tip_credit\.[^.]+$/,
     "each fact is one whole business's payroll tip records (Form 8846 lines 1 to 4); whether a " +
       "business had tipped employees is Cade's question. Form 8846 lists the fact again while " +
@@ -231,6 +277,18 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "the fact is the whole orphan drug credit of the taxpayer's own business (Form 8820 lines 1 " +
       "to 2b and Part II); whether the business paid for clinical testing of an orphan drug is " +
       "Cade's question. Form 8820 lists the fact again while Part II or line 2b is missing",
+  ],
+  [
+    /^railroad_track_maintenance$/,
+    "the fact is the whole railroad track maintenance credit of the taxpayer's own business " +
+      "(Form 8900 lines 1 to 5); whether the business paid for track maintenance or assigned " +
+      "miles is Cade's question. Form 8900 lists the fact again while it is malformed or line 3a is missing",
+  ],
+  [
+    /^small_employer_health_credit$/,
+    "the fact is the whole Form 8941 of the taxpayer's own employees (lines A to C and " +
+      "Worksheets 1 to 4); whether the business paid health insurance premiums for its " +
+      "employees is Cade's question. Form 8941 lists the fact again while it is malformed",
   ],
   [
     /^section_965\.(inclusion|other_liability|s_corporation|deferred)\.[^.]+$/,
@@ -676,48 +734,65 @@ function unreported(base: Outcome, dropped: Outcome): string[] {
     .map((id) => `${id}: ${base.values.get(id)} → ${dropped.values.get(id)}`);
 }
 
-const SCENARIOS = await loadScenarios();
+/* The number of requiredInputs.part<n>.test.ts files. */
+export const PARTS = 4;
+
+const ALL_SCENARIOS = await loadScenarios();
+
+/* Scenario i goes to part i mod PARTS, so each part gets old and new scenarios alike. */
+const scenariosOfPart = (part: number): Scenario[] =>
+  ALL_SCENARIOS.filter((_, index) => index % PARTS === part - 1);
 
 /*
  * Each case runs synchronously and vitest chains them with microtasks, so the
  * file can hold the worker's event loop past its 60-second RPC timeout on a
  * busy machine. Yield to the event loop before each case.
  */
-beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
+export function registerRequiredInputsPart(part: number): void {
+  beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
 
-describe.each(SCENARIOS)("required inputs: $name", (scenario) => {
-  const decisions = decisionsWithPreparerStyle(scenario);
-  /*
-   * Evaluated on first use inside a test, not while the suite is collected:
-   * one long synchronous collection of every scenario holds the worker past
-   * vitest's RPC timeout on a busy machine.
-   */
-  let baseOutcome: Outcome | undefined;
-  const base = (): Outcome => (baseOutcome ??= evaluate(scenario, scenario.facts, decisions));
-  const answers = [
-    ...decisions.map((decision) => ({
-      key: decision.decisionKey,
-      drop: () =>
-        evaluate(
-          scenario,
-          scenario.facts,
-          decisions.filter((other) => other !== decision),
-        ),
-    })),
-    ...scenario.facts
-      .filter((fact) => !isDocument(fact.key))
-      .map((fact) => ({
-        key: fact.key,
+  describe.each(scenariosOfPart(part))("required inputs: $name", (scenario) => {
+    const decisions = decisionsWithPreparerStyle(scenario);
+    /*
+     * Evaluated on first use inside a test, not while the suite is collected:
+     * one long synchronous collection of every scenario holds the worker past
+     * vitest's RPC timeout on a busy machine.
+     */
+    let baseOutcome: Outcome | undefined;
+    const base = (): Outcome => (baseOutcome ??= evaluate(scenario, scenario.facts, decisions));
+    const answers = [
+      ...decisions.map((decision) => ({
+        key: decision.decisionKey,
         drop: () =>
           evaluate(
             scenario,
-            scenario.facts.filter((other) => other !== fact),
-            decisions,
+            scenario.facts,
+            decisions.filter((other) => other !== decision),
           ),
       })),
-  ].filter((input) => !isOptional(input.key));
+      ...scenario.facts
+        .filter((fact) => !isDocument(fact.key))
+        .map((fact) => ({
+          key: fact.key,
+          drop: () =>
+            evaluate(
+              scenario,
+              scenario.facts.filter((other) => other !== fact),
+              decisions,
+            ),
+        })),
+    ].filter((input) => !isOptional(input.key));
 
-  it.each(answers)("missing $key is reported", ({ drop }) => {
-    expect(unreported(base(), drop()).slice(0, 3)).toEqual([]);
+    it.each(answers)("missing $key is reported", ({ drop }) => {
+      expect(unreported(base(), drop()).slice(0, 3)).toEqual([]);
+    });
   });
+}
+
+it("has one requiredInputs.part<n>.test.ts file for each part, so no scenario is left out", () => {
+  const files = readdirSync(import.meta.dirname).filter(
+    (name) => name.startsWith("requiredInputs.part") && name.endsWith(".test.ts"),
+  );
+  const expected = Array.from({ length: PARTS }, (_, i) => `requiredInputs.part${i + 1}.test.ts`);
+  expect(files.sort()).toEqual(expected);
 });

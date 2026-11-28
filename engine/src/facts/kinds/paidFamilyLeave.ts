@@ -26,13 +26,9 @@ import {
   type LeavePeriod,
 } from "../../federal/8994/lines.js";
 import { sum } from "../../money.js";
+import { differentialWageEmployeesOnReturn, wageCreditsByBusiness } from "./differentialWage.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
-import {
-  getGeneralBusinessCreditFacts,
-  isOwnStatedWageCredit,
-  STATED_WAGE_CREDIT_FORMS,
-  statedWageCreditsByBusiness,
-} from "./generalBusinessCredit.js";
+import { getGeneralBusinessCreditFacts, isOwnStatedWageCredit } from "./generalBusinessCredit.js";
 import { readOrphanDrugCreditFact } from "./orphanDrugCredit.js";
 import { readResearchCreditFact } from "./researchCredit.js";
 import { workOpportunityCreditByActivity } from "./workOpportunity.js";
@@ -183,8 +179,9 @@ function employerPlace(facts: ReadonlyArray<FactRow>, key: string, joint: boolea
 
 /*
  * The businesses and farms with another general business credit figured on
- * wages: Form 5884, Form 8844, a stated Form 8932 of the business's own
- * employees, and the wages of Form 6765 or Form 8820. "The term 'wages'
+ * wages: Form 5884, Form 8844, Form 8932 (an employee fact with payments, or
+ * a stated credit of the business's own employees), and the wages of Form
+ * 6765 or Form 8820. "The term 'wages'
  * doesn't include any amount taken into account for purposes of determining
  * any other general business credit" (irs-8994-inst-2025::sec::how-to-figure-the-credit::b04),
  * and Example 1 there takes the research credit's wages out.
@@ -200,6 +197,9 @@ function employersWithOtherWageCredits(facts: ReadonlyArray<FactRow>, joint: boo
     if (value.sourceForm === "8932" && isOwnStatedWageCredit(value) && value.businessKey) {
       keys.add(value.businessKey);
     }
+  }
+  for (const { value } of differentialWageEmployeesOnReturn(facts, joint).employees) {
+    if (value.differentialWagePayments > 0) keys.add(value.activityKey);
   }
   const research = readResearchCreditFact(facts).fact?.value;
   if (research && sum(research.expenses?.wages) > 0) keys.add(research.businessKey);
@@ -291,24 +291,28 @@ export function paidLeaveFigures(facts: ReadonlyArray<FactRow>, joint: boolean):
 }
 
 /*
- * The stated Form 8932 and 8994 credits that lower wages, by business
- * (statedWageCreditsByBusiness), without a stated Form 8994 credit of the
- * taxpayer's own employees once an employee fact is on the return: Form 8994
- * then figures that credit, and a stated one next to it is a gap on Form 3800
- * line 4j (federal/8994/form3800.ts), so the wages are not lowered twice.
+ * Form 8994 figures the credit of the taxpayer's own employees: an employee
+ * fact is on the return (well formed or not), and no "No" to question A, B or
+ * D stops the form.
  */
-export function statedWageCreditsBesideForm8994(
-  facts: ReadonlyArray<FactRow>,
-): Map<string, number> {
+function form8994Figures(facts: ReadonlyArray<FactRow>): boolean {
   const figured = readPaidLeaveEmployees(facts);
   const anyEmployee = figured.employees.length > 0 || figured.malformedKeys.length > 0;
-  // A "No" to question A, B or D stops Form 8994, so the stated credit stands alone.
   const { policy } = readPaidLeavePolicy(facts);
-  const figures = anyEmployee && !(policy !== undefined && policyStops(policy));
-  return statedWageCreditsByBusiness(
-    facts,
-    figures
-      ? STATED_WAGE_CREDIT_FORMS.filter((form) => form !== FORM_8994)
-      : STATED_WAGE_CREDIT_FORMS,
-  );
+  return anyEmployee && !(policy !== undefined && policyStops(policy));
+}
+
+/*
+ * The stated Form 8932 and 8994 credits and Form 8932 line 2 that lower wages,
+ * by business (wageCreditsByBusiness), without a stated Form 8994 credit of
+ * the taxpayer's own employees while Form 8994 figures one: a stated one next
+ * to it is a gap on Form 3800 line 4j (federal/8994/form3800.ts), so the
+ * wages are not lowered twice. Form 8994 line 1 is its own entry of the
+ * credits that lower a deduction (activitiesOnReturn.ts).
+ */
+export function wageCreditsBesideForm8994(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+): Map<string, number> {
+  return wageCreditsByBusiness(facts, joint, form8994Figures(facts) ? [FORM_8994] : []);
 }

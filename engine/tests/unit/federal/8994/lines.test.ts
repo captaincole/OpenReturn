@@ -69,7 +69,7 @@ describe("the Applicable Percentage Worksheet (applicable-percentage-worksheet::
     expect(applicablePercentOf(60)).toBe(15);
   });
 
-  it("stops at 25% above a 100% rate (DECISION, rule-decisions A122)", () => {
+  it("stops at 25% above a 100% rate (DECISION, rule-decisions A139)", () => {
     expect(applicablePercentOf(120)).toBe(25);
   });
 });
