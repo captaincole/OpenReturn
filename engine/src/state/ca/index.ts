@@ -655,6 +655,12 @@ export const CA_FORMS: FormSpec[] = [
     displayName: "FTB 3872",
     relativeDir: "state/ca/3872",
     register: registerForm3872,
+    /* Part I holds one disaster: one copy for each request (3872/resolveInfo.ts). */
+    copies: {
+      count: (info) => info?.disasterReliefRequests?.length ?? 1,
+      select: (info, index) =>
+        info && { ...info, disasterReliefRequest: info.disasterReliefRequests?.[index] },
+    },
   }),
   makeFormSpec({
     formId: "form-4197",
