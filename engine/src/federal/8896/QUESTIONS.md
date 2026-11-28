@@ -12,7 +12,7 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 | Line 1 (gallons), line 2 | Stated rule |
 | Line 3 (percentage of qualified costs) | Published example with numbers |
 | Lines 4, 5, 6 | Stated rule; line 5 never below 0 is own reading (item 3) |
-| Line 7 (K-1s, cooperative notices) | Stated rule; the K-1 code is a DECISION (item 1); rounding is a DECISION (item 2a, rows A96 and A135) |
+| Line 7 (K-1s, cooperative notices) | Stated rule; the K-1 code is a DECISION (item 1); rounding is a DECISION (item 2a, rows A96 and A142) |
 | Line 8 | Stated rule (the form's arithmetic) |
 | Lines 9 and 10 (cooperatives) | Stated rule: blank on an individual's return |
 | Deduction lowered by line 6 (Schedule C) | Own reading of two texts (item 2, a DECISION) |
@@ -39,7 +39,7 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 
 - Text A: the Form 1040 instructions: "If you have to add two or more amounts to figure the amount to enter on a line, include cents when adding the amounts and round off only the total" (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`).
 - Text B: line 8 goes to "Form 3800, Part III, line 1m" (`irs-8896-form-2025::sec::face-page-1::b01`), whose aggregate "from more than one pass-through entity" is broken down "by the EIN of the pass-through entity ... in Part V" (`irs-3800-inst-2025::sec::part-v-3::b01`), one whole-dollar amount for each source.
-- Decided (DECISION comment above `passThroughLowSulfurCreditsOf` in `resolveInfo.ts`; rows A96 and A135): text B. Each source rounds, then line 7 adds, so line 8 equals Form 3800 line 1m, the rule Forms 8846, 8826, 8820 and 6478 follow.
+- Decided (DECISION comment above `passThroughLowSulfurCreditsOf` in `resolveInfo.ts`; rows A96 and A142): text B. Each source rounds, then line 7 adds, so line 8 equals Form 3800 line 1m, the rule Forms 8846, 8826, 8820 and 6478 follow.
 - Dollars: at most $1 for each source with cents. The blind fill (2026-11-27) followed text A: K-1s of $600.50 and $1,200.50 give $1,801 there and $1,802 in the engine.
 
 ### 14. The certification date (for docs/law-findings.md)
