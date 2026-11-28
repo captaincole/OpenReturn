@@ -263,6 +263,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "its Medicare-only tips are missing",
   ],
   [
+    /^low_sulfur_diesel\.[^.]+$/,
+    "each fact is one whole refinery facility's low sulfur diesel production (Form 8896 lines " +
+      "1 to 6); whether the taxpayer is a small business refiner is Cade's question. Form 8896 " +
+      "lists the fact again while it is malformed",
+  ],
+  [
     /^research_credit$/,
     "the fact is the whole of the taxpayer's own research for Form 6765 (Sections A to G); " +
       "whether the business did qualified research is Cade's question. Form 6765 asks for it when " +

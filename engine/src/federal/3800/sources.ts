@@ -38,6 +38,7 @@ import { isBiodieselK1Credit } from "../8864/k1.js";
 import { newMarketsCreditSourcesOf } from "../8874/form3800.js";
 import { smallEmployerPlanSources } from "../8881/sources.js";
 import { childcareCreditSourcesOf } from "../8882/form3800.js";
+import { lowSulfurDieselSourcesOf, statedOwnLowSulfurGap } from "../8896/form3800.js";
 import { trackMaintenanceSourcesOf } from "../8900/form3800.js";
 import { differentialWageSourcesOf } from "../8932/form3800.js";
 import { smallEmployerHealthSourcesOf } from "../8941/form3800.js";
@@ -76,6 +77,9 @@ function statedGap(value: GeneralBusinessCreditFact["value"]): string | undefine
   // Line 4c: no 2025 biofuel producer credit of the taxpayer's own production (6478/form3800.ts).
   const ownBiofuel = statedOwnBiofuelGap(value);
   if (ownBiofuel) return ownBiofuel;
+  // Line 1m: the taxpayer's own low sulfur diesel credit is figured on Form 8896 (8896/form3800.ts).
+  const ownLowSulfur = statedOwnLowSulfurGap(value);
+  if (ownLowSulfur) return ownLowSulfur;
   if (
     isOwnStatedWageCredit(value) &&
     (value.businessKey === undefined || !isBusinessFactKey(value.businessKey))
@@ -239,6 +243,7 @@ const missingResearch = (source: CreditSource) =>
  * - Line 4h: Form 8941 line 12, the premiums of the taxpayer's own employees (8941/form3800.ts).
  * - Line 1w: Form 8932 line 2, the taxpayer's own employees (8932/form3800.ts).
  * - Line 4j: Form 8994 line 1, the leave paid to the taxpayer's own employees (8994/form3800.ts).
+ * - Line 1m: Form 8896 line 6 of the taxpayer's own refinery facility (8896/form3800.ts).
  */
 function laterFormSources(
   inputs: ResolverInputs,
@@ -259,6 +264,7 @@ function laterFormSources(
     smallEmployerHealthSourcesOf(inputs),
     differentialWageSourcesOf(inputs),
     paidLeaveCreditSourcesOf(inputs),
+    lowSulfurDieselSourcesOf(inputs),
   ];
   return {
     stated: cleanFuel.stated,

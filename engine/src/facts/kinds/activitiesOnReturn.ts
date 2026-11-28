@@ -16,6 +16,7 @@ import { disabledAccessReductions } from "../../federal/8826/figures.js";
 import { tipCreditReductions } from "../../federal/8846/figures.js";
 import { agriBiodieselIncomeByBusiness } from "../../federal/8864/figures.js";
 import { childcareCreditReductions } from "../../federal/8882/figures.js";
+import { lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { atLeast, sum } from "../../money.js";
@@ -233,6 +234,14 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
    * down. California has no such credit (federal/8900/QUESTIONS.md item 7).
    */
   { reductionsOf: trackMaintenanceReductions, californiaAddsBack: false },
+  /*
+   * Form 8896 line 6 comes off the refinery business's deduction the fact
+   * names: "your deductions will be reduced by the amount of your credit. For
+   * details, see section 280C(d)" (irs-8896-form-2025::sec::qualified-costs::b02;
+   * federal/8896/figures.ts). No California text names this credit
+   * (federal/8896/QUESTIONS.md).
+   */
+  { reductionsOf: lowSulfurDieselReductions, californiaAddsBack: false },
   /*
    * Form 8820 without the reduced credit election: "reduce your otherwise
    * allowable deduction for qualified clinical testing expenses by the amount
