@@ -26,7 +26,9 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 - Source: "This credit is taken in lieu of any deduction otherwise allowable for the same eligible transportation costs. Any deduction allowed for these same costs must be reduced by the amount of credit figured for the current taxable year (the amount shown on line 4)" (`ca-3547-form-2025::sec::d-definitions::b04`).
 - Done: federal law has no such credit, so the federal deduction stays whole and the California deduction is smaller: a Schedule CA (540) column C addition. Line 2 (the taxpayer's own costs) goes on line 3 when the costs were deducted on Schedule C, line 6 when on Schedule F, nowhere when they were not deducted (the costs fact says which). Line 3 (the K-1 credits) goes on line 5: the entity reduced its own deduction, and the engine reads the federal K-1 amounts, so the California difference is the partner's share of the credit. Together they are line 4, the amount the instructions name.
 - Doubt: line 5 assumes the K-1 credit and the K-1 deduction are shared in the same proportion. A partnership with a special allocation could differ. The engine has no California K-1 amounts to check it.
-- Doubt: the reduction never exceeds the deduction it reduces. The engine takes the stated deduction to be at least the credit; it does not compare the credit with the Schedule C or F line.
+- Doubt: the reduction never exceeds the deduction it reduces. The engine takes the stated deduction to be at least the credit; it does not compare the credit with the Schedule C or F line. With the mileage method the credit uses $.14 a mile while the deduction is the fuel or the standard mileage amount, so the two are not the same figure; the engine reduces by line 2 and does not cap it.
+- Doubt: the amount. FTB Pub. 1001 says "Under California law, deductions are not allowed for the portion of expenses equal to the credit" (`ftb-pub-1001-2025::sec::alternative-depreciation::b15`), which agrees with line 4. Its "what to do" column says to enter "the portion of the deduction claimed on your federal return that was used to claim the California credit" (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b01`), which could be read as the whole deducted cost (for example $14,800 of costs instead of a $7,400 credit). The engine follows the form's own instructions (line 4); the publication's first sentence says the same.
+- Doubt: the K-1 part. Another reading is that a California entity already reduced its own deduction on its California K-1, so line 5 column C takes nothing for line 3. The engine reads the federal K-1 amounts, so it adds line 3 on line 5. That reading would change line 5 column C to blank when a K-1 credit is present.
 - Dollars: yes, the whole column C amount (padan: $8,550 of California AGI).
 
 ### 3. The credit figured, or the credit used
@@ -77,6 +79,15 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 - A K-1 credit on a return that files FTB 3801: Schedule CA line 5 column C goes through FTB 3801's Schedule E worksheet, which does not take it.
 - A charitable deduction for the costs (Schedule A): the costs fact has no such choice. The credit is for a business "engaged in the business of processing, distributing, or selling agricultural products" (`::c-qualifications::b01`), whose costs are a Schedule C or F expense. Schedule CA Part II line 12 column B is a gap on every return already.
 - A carryover with no current FTB 3547 is still FTB 3547 line 5: the credit is current, not a repealed credit of FTB 3540 (code 175 there is the former agricultural products credit of 1989 to 1991).
+
+## Blind fill
+
+A preparer filled 13 cases by hand from the form and the instructions only (2026-11-28). Every dollar amount matched the engine: lines 1 to 8 and Schedule CA (540) lines 3, 5 and 6 column C. The 37 other differences are blank against 0 (lines 3 and 5 with no K-1 credit or carryover, line 7c, lines 1 and 2 with no costs). The preparer's doubts that change dollars are items 1, 2, 3, 4 and 6 above.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.2 (commit c1fea42a38): its California variables and parameters (`variables/gov/states/ca`, `parameters/gov/states/ca`) have no donated agricultural products transportation credit and no FTB 3547 Schedule CA adjustment. Nothing to compare.
+- The repository names no other reference implementation for California credit forms. IRS Direct File has no California return.
 
 ## Confidence by field group
 
