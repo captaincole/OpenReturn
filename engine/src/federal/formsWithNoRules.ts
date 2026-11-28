@@ -56,6 +56,8 @@ import type { Form8883FilingInfo } from "./8883/filingInfo.js";
 import { resolve8883Info } from "./8883/resolveInfo.js";
 import type { Form8925FilingInfo } from "./8925/filingInfo.js";
 import { resolve8925Info } from "./8925/resolveInfo.js";
+import type { Form8978ScheduleAFilingInfo } from "./8978-schedule-a/filingInfo.js";
+import { resolve8978ScheduleAInfo } from "./8978-schedule-a/resolveInfo.js";
 import type { Form8990FilingInfo } from "./8990/filingInfo.js";
 import { resolve8990Info } from "./8990/resolveInfo.js";
 import type { Form8992FilingInfo } from "./8992/filingInfo.js";
@@ -68,6 +70,10 @@ import type { Form8995AScheduleDFilingInfo } from "./8995-a-schedule-d/filingInf
 import { resolve8995AScheduleDInfo } from "./8995-a-schedule-d/resolveInfo.js";
 import type { Form8997FilingInfo } from "./8997/filingInfo.js";
 import { resolve8997Info } from "./8997/resolveInfo.js";
+import type { Form970FilingInfo } from "./970/filingInfo.js";
+import { resolve970Info } from "./970/resolveInfo.js";
+import type { FormTTimberFilingInfo } from "./t-timber/filingInfo.js";
+import { resolveTTimberInfo } from "./t-timber/resolveInfo.js";
 export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8992FilingInfo &
   Form1116ScheduleBFilingInfo &
@@ -98,7 +104,10 @@ export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8866FilingInfo &
   Form8873FilingInfo &
   Form8883FilingInfo &
-  Form8925FilingInfo;
+  Form8925FilingInfo &
+  Form8978ScheduleAFilingInfo &
+  Form970FilingInfo &
+  FormTTimberFilingInfo;
 
 export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   (inputs: ResolverInputs) => BaseFilingInfo
@@ -134,4 +143,7 @@ export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve8873Info,
   resolve8883Info,
   resolve8925Info,
+  resolve8978ScheduleAInfo,
+  resolve970Info,
+  resolveTTimberInfo,
 ];

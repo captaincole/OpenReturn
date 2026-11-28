@@ -1196,7 +1196,8 @@
     {
       "name": "Form 8978 Schedule A",
       "title": "Partner's Additional Reporting Year Tax (Schedule of Adjustments)",
-      "maxPerReturn": "6"
+      "maxPerReturn": "6",
+      "short": "8978-schedule-a"
     },
     {
       "name": "Form 8990",
@@ -1296,7 +1297,8 @@
     {
       "name": "Form 970",
       "title": "Application to Use LIFO Inventory Method",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "970"
     },
     {
       "name": "Form 982",
@@ -1319,7 +1321,8 @@
     {
       "name": "Form T",
       "title": "Forest Activities Schedule",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "t-timber"
     },
     {
       "name": "Form W2",
