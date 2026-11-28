@@ -155,9 +155,23 @@ describe("subtotals and Part III", () => {
 });
 
 describe("the 2-year rule date", () => {
-  it("is 24 months after the column 5 date", () => {
+  it("is 24 months after the end of the relation back year", () => {
     expect(twoYearRuleDate("12/31/2023")).toBe("12/31/2025");
-    expect(twoYearRuleDate("04/05/2023")).toBe("04/05/2025");
+    expect(twoYearRuleDate("06/30/2023")).toBe("06/30/2025");
+  });
+
+  it("counts from the U.S. tax year in column 1, not the foreign tax year in column 5", () => {
+    const [block] = yearBlocks("Part II", [
+      row({
+        change: "decrease",
+        relationBackYearEnd: "12/31/2023",
+        foreignTaxYearEnd: "04/05/2023",
+        date: undefined,
+        twoYearRule: true,
+      }),
+    ]) as YearBlock[];
+    expect(block.rows[0].date).toBe("12/31/2025");
+    expect(block.rows[0].foreignTaxYearEnd).toBe("04/05/2023");
   });
 
   it("a February 29 lands on February 28; a date not MM/DD/YYYY gives none", () => {

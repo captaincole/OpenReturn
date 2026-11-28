@@ -131,7 +131,7 @@ function payorRow(fact: ForeignTaxRedeterminationFact): PayorRow {
     payorName: value.payorName,
     payorId: value.payorId,
     country: value.country,
-    date: twoYearRule ? twoYearRuleDate(value.foreignTaxYearEnd) : value.date,
+    date: twoYearRule ? twoYearRuleDate(value.relationBackYearEnd) : value.date,
     foreignTaxYearEnd: value.foreignTaxYearEnd,
     rate: value.originalExchangeRate,
     amounts: rowAmounts(value),

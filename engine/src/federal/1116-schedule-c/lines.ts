@@ -118,11 +118,15 @@ export function redeterminedForeignTaxes(
 /*
  * Part II column 4 under the 2-year rule: "enter in column 4 the date that is
  * 24 months after the close of the tax year to which the foreign income taxes
- * relate" (part-ii::b01), from column 5's date. A February 29 lands on
- * February 28. Undefined when the date is not "MM/DD/YYYY".
+ * relate" (part-ii::b01). The "tax year" is the U.S. tax year, the relation
+ * back year of column 1 (who-must-file::b03); the same block names column 5
+ * "the foreign tax year". The regulation says so too: "24 months after the
+ * close of the taxable year of the section 901 taxpayer"
+ * (cfr-26-2025::sec::s1.905-3::a-p3). A February 29 lands on February 28.
+ * Undefined when the date is not "MM/DD/YYYY".
  */
-export function twoYearRuleDate(foreignTaxYearEnd: string): string | undefined {
-  const isoDay = isoDayOf(foreignTaxYearEnd);
+export function twoYearRuleDate(relationBackYearEnd: string): string | undefined {
+  const isoDay = isoDayOf(relationBackYearEnd);
   if (isoDay === undefined) return undefined;
   const [year, month, day] = isoDay.split("-");
   const later = String(Number(year) + TWO_YEAR_RULE_YEARS);

@@ -1,7 +1,7 @@
 /*
  * A made-up single filer in Washington (README.md): back from work abroad, with
  * 2025 changes to the German, UK, Japanese and Swiss taxes of the 2023 and
- * 2024 returns. Schedule C (Form 1116) in two copies (general, passive), all
+ * 2024 returns. Schedule C (Form 1116) in two copies (general; treaty, Germany), all
  * five parts. Federal only. UNVERIFIED: no answer key; the expected values
  * are engine output checked by hand, so a failure means "the engine changed".
  */

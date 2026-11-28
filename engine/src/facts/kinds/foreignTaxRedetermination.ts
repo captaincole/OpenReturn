@@ -43,7 +43,7 @@ export interface ForeignTaxRedeterminationValue {
   /*
    * Column 4: the day the additional tax was paid (Part I) or refunded (Part II)
    * (part-i::b01, part-ii::b01). Absent under the 2-year rule: the engine
-   * enters the day 24 months after the column 5 date.
+   * enters the day 24 months after the relation back year ends (column 1).
    */
   date?: string;
   /* Column 5: the last day of the foreign tax year the tax relates to. */
