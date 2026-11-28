@@ -1,11 +1,11 @@
 # Form 8908: open questions
 
-Block ids are in `irs-8908-inst-2025` unless they name another document. The two decisions (rows A133 and A134 in `docs/rule-decisions.md`) are in `resolveInfo.ts`.
+Block ids are in `irs-8908-inst-2025` unless they name another document. The two decisions (rows A145 and A146 in `docs/rule-decisions.md`) are in `resolveInfo.ts`.
 
 ## Two texts conflict
 
-1. **A home that fails an item** (row A134). The items ask "For each home for which you are claiming the credit" (`specific-instructions::b01`); the form says "If you answered 'No' to question A, B, or C, STOP, you cannot claim the credit" (`irs-8908-face-2025::sec::face-page-1::b02`). Decided: the home that answers No is not claimed, and the items show Yes for the homes that are. **Changes dollars**: the credit of the other homes.
-2. **Line 7 rounding** (row A133). The Form 1040 instructions round only the total (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`); Form 3800 Part V lists each pass-through entity's amount in whole dollars (`irs-3800-inst-2025::sec::part-v-3::b01`). Decided: each K-1 rounds first, so line 8 equals Form 3800 line 1p. At most $1 a K-1.
+1. **A home that fails an item** (row A146). The items ask "For each home for which you are claiming the credit" (`specific-instructions::b01`); the form says "If you answered 'No' to question A, B, or C, STOP, you cannot claim the credit" (`irs-8908-face-2025::sec::face-page-1::b02`). Decided: the home that answers No is not claimed, and the items show Yes for the homes that are. **Changes dollars**: the credit of the other homes.
+2. **Line 7 rounding** (row A145). The Form 1040 instructions round only the total (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`); Form 3800 Part V lists each pass-through entity's amount in whole dollars (`irs-3800-inst-2025::sec::part-v-3::b01`). Decided: each K-1 rounds first, so line 8 equals Form 3800 line 1p. At most $1 a K-1.
 3. **Eligible contractor: the statute and the instructions.** The statute: "the person who constructed the qualified new energy efficient home" (`usc-26-2025::sec::s45l::b`). The instructions: the person that "constructed the qualified new energy efficient home and owned and had a basis in the home during its construction"; a hired "third-party contractor isn't an eligible contractor" (`eligible-contractor::b01`, from Notice 2023-65). The instructions decide, as for every form; the home fact's item A and B answers carry it. A reading of "constructed", not a conflict of amounts. For `docs/law-findings.md`.
 
 ## Should we do this now
@@ -47,9 +47,9 @@ Block ids are in `irs-8908-inst-2025` unless they name another document. The two
 | Field group | Confidence |
 | --- | --- |
 | Lines 1a–6b (count times the printed amount) | stated rule (form face and instructions; no published example with numbers) |
-| Line 7 (K-1 code AM) | stated rule; rounding decided (A133) |
+| Line 7 (K-1 code AM) | stated rule; rounding decided (A145) |
 | Line 8 and Form 3800 line 1p | stated rule |
-| Items A–C | stated rule; a failing home decided (A134) |
+| Items A–C | stated rule; a failing home decided (A146) |
 | Items D and E | stated rule; D by name is own reading |
 | Part II columns (a)–(d) | stated rule; column (d) 0 is own reading |
 | Part III | stated rule |
