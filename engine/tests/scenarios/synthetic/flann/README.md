@@ -9,11 +9,12 @@ The scenario covers the branches that `elam` cannot: the employee test, line 1 w
 - Form 8826 lines 1, 3, 5, 6 and 8. Line 7 is blank: no K-1.
 - Schedule C line 21: the repairs less line 6.
 - Form 3800 Part III line 1e and Schedule 3 line 6a.
-- Schedule CA (540) line 3 column B: California allows the whole deduction, less only a California credit, and the engine files no FTB 3548. So the expense the federal credit took off comes back as a subtraction (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04). Form 540 line 14 takes it.
+- Schedule CA (540) line 3 column B: California allows the whole deduction, less only a California credit. So the expense the federal credit took off comes back as a subtraction (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04). Form 540 line 14 takes it.
+- FTB 3548, the California credit for the same expenditure: $125, used in full through Schedule P (540) Section A2 and taken on Form 540 line 43. Its $125 comes off the deduction in Schedule CA line 3 column C (decision A149). His 2024 return had no FTB 3548, so line 7 is 0.
 
 Simplifications: the expenditure and the 2024 answers are stated from the company's books, payroll and the contractor's invoice, which no official form holds. No California estimated tax was paid, so Form 540 shows an amount owed.
 
-Forms that file: Form 1040, Schedules 1, 2, 3, C and SE, Forms 3800, 6251, 8826 and 8995, Schedule CA (540) and Form 540.
+Forms that file: Form 1040, Schedules 1, 2, 3, C and SE, Forms 3800, 6251, 8826 and 8995, Schedule CA (540), Schedule P (540), FTB 3548 and Form 540.
 
 ## Hand check
 
@@ -34,4 +35,10 @@ Forms that file: Form 1040, Schedules 1, 2, 3, C and SE, Forms 3800, 6251, 8826 
 | Form 3800 line 1e and line 38; Schedule 3 line 6a | 8826 line 8; the limit is 20,768 − 11,437 | 1,426 |
 | Form 1040 line 37 | 20,768 − 1,426 + 24,505 − 36,000 | 7,847 |
 | Schedule CA line 3 column B | the credit that reduced line 21 | 1,426 |
-| Form 540 line 14, line 17 | 161,173 − 1,426 | 1,426 / 159,747 |
+| FTB 3548 lines 1, 3, 4, 6, 8 | 3,101; smaller of 3,101 and 250; × 50%; no K-1; no carryover | 3,101 / 250 / 125 / 125 / 125 |
+| Schedule CA line 3 column C | FTB 3548 line 4 | 125 |
+| Form 540 lines 14, 16, 17 | 161,173 − 1,426 + 125 | 1,426 / 125 / 159,872 |
+| Form 540 lines 19, 31, 35 | 159,872 − 5,706; rate schedule; less 153 | 154,166 / 10,776 / 10,623 |
+| Schedule P Part III line 3 | 10,623 − 4,699 (TMT) | 5,924 |
+| Schedule P line 6 (a), (b); FTB 3548 line 9a | the whole 125 fits | 125 / 125 / 125 |
+| Form 540 lines 43, 48, 111 | code 205; 10,623 − 125 | 125 / 10,498 / 10,498 |

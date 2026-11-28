@@ -11,12 +11,14 @@ import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
+import { disabledAccessCreditOffered } from "../3548/creditUsed.js";
+import type { Form3548FilingInfo } from "../3548/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import type { Form3547FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line2, line3, line4, line5, line6 } from "./lines.js";
 
 export type ReadField = (fieldId: string) => unknown;
-export type Info = Form3547FilingInfo & Form3541FilingInfo & Form3807Info;
+export type Info = Form3547FilingInfo & Form3541FilingInfo & Form3807Info & Form3548FilingInfo;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
 /* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
@@ -41,7 +43,7 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3547-form-2025::sec::d-definitions::b04), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits and FTB 3807's LAMBRA credit fill Schedule P (540) Section A2 lines 6 to 8, so code 204 goes on line 9, which the engine does not fill.",
+  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit and FTB 3548's disabled access credit fill Schedule P (540) Section A2 lines 6 to 8, so code 204 goes on line 9, which the engine does not fill.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
@@ -114,8 +116,8 @@ export function agTransportCreditOffered(
 /*
  * DECISION (2026-11-28, by the author): in Schedule P (540) Section A2 the
  * donated agricultural products transportation credit takes the line after
- * FTB 3541's original and new motion picture credits and FTB 3807's LAMBRA
- * credit.
+ * FTB 3541's original and new motion picture credits, FTB 3807's LAMBRA
+ * credit and FTB 3548's disabled access credit (decision A148).
  * - Schedule P (540) Section A2: "Follow the Credit Table Instructions to find
  *   out in which section to claim your credit. Then complete column (a)
  *   through column (d) for each credit in each section before going to the
@@ -127,9 +129,14 @@ export function agTransportCreditOffered(
  *   limit ("until exhausted", ca-3547-form-2025::sec::g-carryover::b01), and
  *   the film (9 years) and LAMBRA (10 years) carryovers are limited, so they go
  *   first.
- * The engine puts code 204 after them, the same order on every return. It
- * changes dollars only when the tax over TMT cannot cover every Section A2
- * credit; the credit not used then carries over with no limit.
+ * The engine puts code 204 after them, the same order on every return. The
+ * disabled access credit (205) also carries over with no limit ("until
+ * exhausted", ca-3548-form-2025::sec::h-carryover::b01), so the carryover
+ * rule does not order the two; the Credit Table prints code 205 before code
+ * 204 (ca-540-sched-p-inst-2025::sec::credit-table::b01), and the engine
+ * follows that order (decision A150). It changes dollars only when the tax
+ * over TMT cannot cover every Section A2 credit; the credit not used then
+ * carries over with no limit.
  */
 export function agTransportScheduleLine(
   read: ReadField,
@@ -139,8 +146,11 @@ export function agTransportScheduleLine(
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOffered(read, info);
   if (lambra === undefined || isGap(lambra)) return lambra;
+  const disabledAccess = disabledAccessCreditOffered(read, info);
+  if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
-  const line = SECTION_A2_FILM_LINES[0] + filmA2 + (lambra > 0 ? 1 : 0);
+  const before = filmA2 + (lambra > 0 ? 1 : 0) + (disabledAccess > 0 ? 1 : 0);
+  const line = SECTION_A2_FILM_LINES[0] + before;
   return line > LAST_SECTION_A2_LINE ? NO_SECTION_A2_LINE : line;
 }
 

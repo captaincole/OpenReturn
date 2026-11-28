@@ -132,9 +132,8 @@ function recaptureColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addi
  * - Form 8826: "California law conforms to this provision, but the maximum
  *   credit is $125" (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04):
  *   no deduction for an amount the California credit (FTB 3548) allows. The
- *   engine does not file FTB 3548, so no California credit reduces the
- *   California deduction, and the whole federal reduction comes back
- *   (federal/8826/QUESTIONS.md).
+ *   whole federal reduction comes back here, and column C takes the
+ *   California credit off (disabledAccessColumn).
  * - Form 8820: "Enter the amount of the federal Orphan Drug Credit that
  *   reduced the federal deduction for qualified clinical testing expenses on
  *   Schedule CA (540), Part I ... line 3, line 5, or line 6, column B"
@@ -148,6 +147,23 @@ function recaptureColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addi
  */
 const businessCreditColumn = (info: ScheduleCaFilingInfo, side: "subtraction" | "addition") =>
   side === "subtraction" ? (info.caBusinessCreditAddBack ?? 0) : 0;
+
+/*
+ * FTB 3548 line 4: "This credit is taken in lieu of any deduction or credit
+ * otherwise allowable for the same eligible access expenditures. Any deduction
+ * allowed for these same expenditures must be reduced by the amount of credit"
+ * (ca-3548-form-2025::sec::f-limitations::b03; the amount is the DECISION in
+ * 3548/resolveInfo.ts). The federal Schedule C line holds the expenditures less
+ * the federal credit, and column B gives that credit back (businessCreditColumn),
+ * so column C takes the California credit off: each credit is its own entry.
+ * Column C only; a gap or an answer that waits stops the line.
+ */
+function disabledAccessColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
+  const credit = info.caDisabledAccessCredit;
+  if (side === "subtraction" || credit === undefined) return 0;
+  if (typeof credit === "number") return credit;
+  return "gap" in credit ? unsupported(credit.gap) : undefined;
+}
 
 /*
  * The federal research credit reduced the Schedule C research expenses
@@ -179,11 +195,14 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
   if (info.businessDepreciationAdjustment?.waits) return undefined;
   const recapture = recaptureColumn(info, side);
   if (recapture !== undefined && typeof recapture !== "number") return recapture;
+  const disabledAccess = disabledAccessColumn(info, side);
+  if (typeof disabledAccess !== "number") return disabledAccess;
   const total =
     (employee ?? 0) +
     (depreciation ?? 0) +
     (recapture ?? 0) +
     businessCreditColumn(info, side) +
+    disabledAccess +
     agTransport;
   return positive(total);
 }

@@ -12,6 +12,7 @@ import { prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRIOR_YEAR_AMT_CREDIT_USED, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn } from "../3547/creditUsed.js";
+import { disabledAccessCreditOnReturn } from "../3548/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { lambraCreditOnReturn } from "../3807/creditUsed.js";
@@ -72,12 +73,15 @@ export function californiaTaxLiability(
   const film = filmCreditsUsedTotal(read, info);
   if (typeof film !== "number") return film;
   /*
-   * On lines 43 to 45 too, in Schedule P (540) order: FTB 3807's LAMBRA credit
-   * and FTB 3547's credit (Section A2), then FTB 3805Z's enterprise zone, FTB
-   * 3809's TTA and FTB 3503's natural heritage preservation credits (Section B2).
+   * On lines 43 to 45 too, in Schedule P (540) order: FTB 3807's LAMBRA credit,
+   * FTB 3548's disabled access credit and FTB 3547's credit (Section A2), then
+   * FTB 3805Z's enterprise zone, FTB 3809's TTA and FTB 3503's natural heritage
+   * preservation credits (Section B2).
    */
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
+  const disabledAccess = disabledAccessCreditOnReturn(read, info);
+  if (typeof disabledAccess !== "number") return disabledAccess;
   const agTransport = agTransportCreditOnReturn(read, info);
   if (typeof agTransport !== "number") return agTransport;
   const enterpriseZone = enterpriseZoneCreditUsed(read, info);
@@ -92,6 +96,7 @@ export function californiaTaxLiability(
     prisonLabor,
     film,
     lambra,
+    disabledAccess,
     agTransport,
     enterpriseZone,
     tta,

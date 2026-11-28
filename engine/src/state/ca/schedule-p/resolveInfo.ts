@@ -13,6 +13,7 @@ import {
 import { prisonLaborCreditFactKeys } from "../3507/resolveInfo.js";
 import { claimsCaPriorYearAmtCredit } from "../3510/resolveInfo.js";
 import { agTransportSectionA2Fallback } from "../3547/resolveInfo.js";
+import { disabledAccessSectionA2Fallback } from "../3548/resolveInfo.js";
 import { lambraSectionA2Fallback } from "../3807/resolveInfo.js";
 import { filmSectionA2Fallback, moreThanTwoCreditsFallback } from "./creditCount.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
@@ -80,6 +81,7 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
       moreThanTwoCreditsFallback(inputs, files540),
       filmSectionA2Fallback(inputs, files540),
       lambraSectionA2Fallback(inputs, files540),
+      disabledAccessSectionA2Fallback(inputs, files540),
       agTransportSectionA2Fallback(inputs, files540),
     ],
   });

@@ -17,7 +17,8 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 
 - Text A: "complete column (a) through column (d) for each credit in each section before going to the next section" (`ca-540-sched-p-inst-2025::sec::section-a2-instructions::b01`): no order inside a section.
 - Text B: "Generally, it is to your advantage to apply credits with limited carryovers before credits with no limitation on carryover" (`::section-b2-instructions::b01`).
-- Done: code 204 takes the line after FTB 3541's original and new credits and FTB 3807's LAMBRA credit. This credit's carryover has no limit ("until exhausted", `ca-3547-form-2025::sec::g-carryover::b01`); theirs are limited to 9 and 10 years. The `DECISION` comment is above `agTransportScheduleLine` in `creditUsed.ts`.
+- Done: code 204 takes the line after FTB 3541's original and new credits and FTB 3807's LAMBRA credit. This credit's carryover has no limit ("until exhausted", `ca-3547-form-2025::sec::g-carryover::b01`); theirs are limited to 9 and 10 years. The `DECISION` comment is above `agTransportScheduleLine` in `creditUsed.ts` Row A148.
+- After the join with FTB 3548: code 204 also comes after FTB 3548's disabled access credit (205). Both carry over with no limit, so text B does not order them; the Credit Table prints 205 before 204 (`ca-540-sched-p-inst-2025::sec::credit-table::b01`), and the engine follows the printed order (row A150).
 - Dollars: only when the tax over TMT cannot cover every Section A2 credit; the part of code 204 not used then carries over with no limit.
 
 ## Should we do this now
@@ -90,7 +91,7 @@ Each is an `unsupported` reason. Not now: each needs a computation the engine do
 - Form 540NR: the credit limits of Form 540NR and Schedule P (540NR) are not figured for this credit. Line 7a is a gap, and Form 540NR lines 58 to 63 name FTB 3547 (`540nr/californiaForms.ts`). The model forms (FTB 3807, FTB 3809) do the same.
 - Form 541, 100, 100S, 565, 568: entity returns are not in the engine (out of scope).
 - Form 540 line 35 above $5,000,000 (item 5): the limit runs across every business credit, and no form figures it yet.
-- A fourth Section A2 credit: FTB 3541's two Section A2 credits and the LAMBRA credit fill lines 6 to 8, and the engine does not fill line 9. Code 204 and the Section A2 rows are then a gap. Schedule P (540) has four Section A2 rows; a fifth credit needs an attached statement, which no form has yet.
+- A fourth Section A2 credit: any three of FTB 3541's two Section A2 credits, the LAMBRA credit and FTB 3548's disabled access credit fill lines 6 to 8, and the engine does not fill line 9. Code 204 and the Section A2 rows are then a gap. Schedule P (540) has four Section A2 rows; a fifth credit needs an attached statement, which no form has yet.
 - A K-1 credit on a return that files FTB 3801: Schedule CA line 5 column C goes through FTB 3801's Schedule E worksheet, which does not take it.
 - A charitable deduction for the costs (Schedule A): the costs fact has no such choice. The credit is for a business "engaged in the business of processing, distributing, or selling agricultural products" (`::c-qualifications::b01`), whose costs are a Schedule C or F expense. Schedule CA Part II line 12 column B is a gap on every return already.
 - Not a gap: a carryover with no current FTB 3547 is still FTB 3547 line 5. The credit is current, not a repealed credit of FTB 3540 (code 175 there is the former agricultural products credit of 1989 to 1991).
