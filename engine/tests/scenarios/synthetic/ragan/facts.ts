@@ -126,12 +126,7 @@ export const research: ResearchCreditFactValue = {
 export const californiaResearch: CaResearchCreditFactValue = {
   method: "regular",
   reducedCreditElection: false,
-  expenses: {
-    wages: 150000,
-    supplies: 20000,
-    computerRental: 6000,
-    contractResearch: { researchConsortium: 10000, other: 30000 },
-  },
+  expenses: { contractResearch: { other: 30000 } },
   grossReceiptsPriorYears: [300000, 340000, 380000, 400000],
 };
 

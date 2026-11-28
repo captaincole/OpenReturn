@@ -192,6 +192,33 @@ describe("the elections and the methods", () => {
     expect(run.value("schedule-ca", "0.line.b3_additions")).toBe(3540);
   });
 
+  it("only the contract research stated: the other QREs are the federal amounts", () => {
+    const facts = withCalifornia({
+      method: "regular",
+      reducedCreditElection: false,
+      grossReceiptsPriorYears: [300000, 340000, 380000, 400000],
+      expenses: { contractResearch: { other: 30000 } },
+    });
+    const run = evaluate(facts);
+    expect(run.missing).toEqual([]);
+    expect(run.line("0.line.5_wages_qualified_services")).toBe(150000);
+    expect(run.line("0.line.6_cost_of_supplies")).toBe(20000);
+    expect(run.line("0.line.7_computer_rental_lease_costs")).toBe(6000);
+    // 10,000 × 75% + 30,000 × 65%: the consortium amount is the federal one.
+    expect(run.line("0.line.8_contract_research_expenses")).toBe(27000);
+    expect(run.line("0.line.9_total_qualified_research_expenses")).toBe(203000);
+    expect(run.line("0.line.17a_regular_credit")).toBe(15225);
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBe(15225);
+  });
+
+  it("an amount stated as 0 stays 0, not the federal amount", () => {
+    const facts = withCalifornia({
+      ...californiaResearch,
+      expenses: { ...californiaResearch.expenses, wages: 0 },
+    });
+    expect(evaluate(facts).line("0.line.5_wages_qualified_services")).toBe(0);
+  });
+
   it("no California amounts stated: the federal Section F, energy research at 65%", () => {
     const facts = withCalifornia({ method: "regular", reducedCreditElection: false });
     const run = evaluate(facts);

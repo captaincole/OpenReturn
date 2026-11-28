@@ -50,7 +50,8 @@ export interface CaResearchCreditFactValue {
   /*
    * The California QREs. Absent: every QRE of the federal research fact was
    * paid for research in California, and its Section F amounts are the
-   * California amounts. Required with no federal research fact.
+   * California amounts. An amount left out of it is the federal fact's amount
+   * (0 is stated as 0). Required with no federal research fact.
    */
   expenses?: CaResearchExpenses;
   /* Section A, line 10, in California amounts. Absent: the federal fact's fixed-base inputs. */

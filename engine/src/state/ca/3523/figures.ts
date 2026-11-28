@@ -63,14 +63,22 @@ function federalPaid(value: ResearchCreditFactValue): ResearchPaid {
   };
 }
 
-function californiaPaid(value: CaResearchCreditFactValue): ResearchPaid {
+/*
+ * The California amounts, each one the federal fact's amount when the
+ * California fact leaves it out: "An amount left out is the federal fact's
+ * amount" (facts/kinds/caResearchCredit.ts). Line 9 adds all four QRE lines
+ * (ca-3523-face-2025::sec::face-part-i::b01), so a California fact that
+ * states only its contract research keeps the federal wages, supplies and
+ * computer rental.
+ */
+function californiaPaid(value: CaResearchCreditFactValue, federal: ResearchPaid): ResearchPaid {
   const expenses = value.expenses;
   return {
-    wages: expenses?.wages,
-    supplies: expenses?.supplies,
-    computerRental: expenses?.computerRental,
-    consortium: expenses?.contractResearch?.researchConsortium,
-    otherContract: expenses?.contractResearch?.other,
+    wages: expenses?.wages ?? federal.wages,
+    supplies: expenses?.supplies ?? federal.supplies,
+    computerRental: expenses?.computerRental ?? federal.computerRental,
+    consortium: expenses?.contractResearch?.researchConsortium ?? federal.consortium,
+    otherContract: expenses?.contractResearch?.other ?? federal.otherContract,
   };
 }
 
@@ -81,7 +89,8 @@ const jointOf = (inputs: ResolverInputs) => {
 
 /* The California inputs, each from the California fact or else the federal fact; undefined while one waits. */
 function inputsOf(ca: CaResearchCreditFactValue, federal: ResearchCreditFactValue | undefined) {
-  const paid = ca.expenses ? californiaPaid(ca) : federal ? federalPaid(federal) : undefined;
+  const fromFederal = federal ? federalPaid(federal) : undefined;
+  const paid = ca.expenses ? californiaPaid(ca, fromFederal ?? {}) : fromFederal;
   const businessKey = federal?.businessKey ?? ca.businessKey;
   const controlledGroup = federal?.controlledGroup ?? ca.controlledGroup;
   if (paid === undefined || businessKey === undefined || controlledGroup === undefined) {
