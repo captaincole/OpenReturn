@@ -152,6 +152,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "answer (Part II line 6) is missing",
   ],
   [
+    /^carbon_oxide\.(facility|election|storage_owner|operator|recapture|utilization)\.[^.]+$/,
+    "each fact is one whole Form 8933 facility, Schedule E election, or Schedule A, B, C, D or " +
+      "F certification; whether one exists is Cade's question. Form 8933 lists a facility fact " +
+      "whose line 33 answer is missing, and Schedule F one whose line 11 answer is",
+  ],
+  [
     /^clean_fuel_facility\.[^.]+$/,
     "each fact is one whole Form 7218 fuel facility with its sales; whether one exists is Cade's " +
       "question, and Form 7218 lists a facility fact whose answers are missing",
@@ -666,6 +672,23 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is one whole California credit from a passive activity (one FTB 3801-CR " +
       "worksheet row); whether the taxpayer has one is Cade's question. FTB 3801-CR lists the " +
       "fact again while an answer inside it (code, column, amount, the activity's answers) is missing",
+  ],
+  [
+    /^ca_low_income_housing_building\.[^.]+$/,
+    "each fact is one whole low-income housing building the taxpayer owns in California (FTB " +
+      "3521 line 2 and a Part III column); whether one exists is Cade's question. FTB 3521 lists " +
+      "the fact again while an answer inside it (BIN, month, amounts, Part III inputs) is missing",
+  ],
+  [
+    /^ca_low_income_housing_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through California low-income housing credit (FTB 3521 " +
+      "line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3521 lists the fact " +
+      "again while an answer inside it (kind, name, number, BIN, credit, passive) is missing",
+  ],
+  [
+    /^prior_year\.ca_low_income_housing_credit_carryover$/,
+    "an answer Cade records only when the user carries a low-income housing credit from the " +
+      "2024 FTB 3521; above 0 it files FTB 3521, which asks for it whenever it files",
   ],
   [
     /^decisions\.scope\.must_file_schedule_p$/,

@@ -4,8 +4,8 @@ Block ids are in `ca-540-2ez-booklet-2025::sec::` unless named. Each item gives 
 
 ## Two texts conflict
 
-1. **The wage minimum (row A139 of `docs/rule-decisions.md`).** Line 6 and FAQ 1 say a filer with wages below $5,256 (single) cannot use the form (`line-6-can-you-be-claimed-as-a-dependent::b01`, `frequently-asked-questions::b01`). The qualifying table limits the rule to a filer someone can claim (`check-the-table-below-to-make-sure-you-qualify-to-use-form-540-2ez::b03`). Decided: the table; the test applies only with line 6 checked (`qualificationLines.ts`). No dollars change; only which form files.
-2. **Tier 2 railroad retirement (row A140).** The table allows "Tier 1 and Tier 2 railroad retirement payments" (`check-the-table...::b01`); line 12 names Tier 2 benefits as a federal/state difference that rules the form out (`line-12-total-pension-income::b01`). Decided: line 12, the line's own rule (`qualification.ts`). The engine reads no RRB-1099-R, so no return reaches it today.
+1. **The wage minimum (row A159 of `docs/rule-decisions.md`).** Line 6 and FAQ 1 say a filer with wages below $5,256 (single) cannot use the form (`line-6-can-you-be-claimed-as-a-dependent::b01`, `frequently-asked-questions::b01`). The qualifying table limits the rule to a filer someone can claim (`check-the-table-below-to-make-sure-you-qualify-to-use-form-540-2ez::b03`). Decided: the table; the test applies only with line 6 checked (`qualificationLines.ts`). No dollars change; only which form files.
+2. **Tier 2 railroad retirement (row A160).** The table allows "Tier 1 and Tier 2 railroad retirement payments" (`check-the-table...::b01`); line 12 names Tier 2 benefits as a federal/state difference that rules the form out (`line-12-total-pension-income::b01`). Decided: line 12, the line's own rule (`qualification.ts`). The engine reads no RRB-1099-R, so no return reaches it today.
 3. **The renter's credit for a filer someone can claim: the booklet and the statute differ (for `docs/law-findings.md`).** Booklet questions 4 and 5: "Can you be claimed as a dependent by ... any other person" and "did you live in the home of the person who can claim you as a dependent?" (`nonrefundable-renter-s-credit-qualification-record::b03`). The statute: a qualified renter does not include "An individual whose principal place of residence for more than 50 percent of the taxable year is with another person who claimed that individual as a dependent" (`ca-rtc-2025::sec::s17053.5::d`). "Can claim" is wider than "claimed". The engine follows the booklet, the form's own instructions. Changes $60 or $120 for a filer who could be claimed and was not. PolicyEngine follows the statute.
 
 ## Should we do this now
@@ -64,7 +64,7 @@ Block ids are in `ca-540-2ez-booklet-2025::sec::` unless named. Each item gives 
 
 ## Blind fill (2026-11-28)
 
-A preparer filled 15 made-up cases by hand from the booklet and the 2EZ Tables only. The engine and the blind fill agree on every line of every case, qualification included (three cases do not qualify: income above $100,000, a dependent with income of $18,956 or less, a dependent with wages below $5,256). The preparer's doubts that change dollars are items 13, 19, 20 and 21 and row A139.
+A preparer filled 15 made-up cases by hand from the booklet and the 2EZ Tables only. The engine and the blind fill agree on every line of every case, qualification included (three cases do not qualify: income above $100,000, a dependent with income of $18,956 or less, a dependent with wages below $5,256). The preparer's doubts that change dollars are items 13, 19, 20 and 21 and row A159.
 
 ## Second opinions
 

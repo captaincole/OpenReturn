@@ -3,9 +3,12 @@
  * is filed by individuals ... with any of the following credits from passive
  * activities: Orphan drug credit carryover – 185, Low-income housing – 172,
  * Research – 183" (ca-3801cr-inst-2025::sec::c-who-must-file::b01). The taxpayer
- * states each credit as its credit form figures it, before the passive limit:
- * FTB 3521 and FTB 3540 are not in the engine, and FTB 3523 takes a stated
- * research credit on its lines 32 and 34 (state/ca/3523/resolveInfo.ts).
+ * states each credit as its credit form figures it, before the passive limit.
+ * FTB 3540 is not in the engine. FTB 3523 takes a stated research credit on
+ * its lines 32 and 34 (state/ca/3523/resolveInfo.ts). FTB 3521 is in the
+ * engine: while it files, its line 5 is the 2025 low-income housing credit
+ * (state/ca/3521/passive.ts), and a column (a) fact of code 172 next to it is
+ * a gap; column (b) of code 172 stays a fact of this kind.
  *
  * One fact per activity, credit and column, as the federal Worksheets 1 to 4
  * list them ("Use California amounts when completing these worksheets",
