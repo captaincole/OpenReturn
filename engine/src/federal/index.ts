@@ -1720,5 +1720,12 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 9000",
     relativeDir: "federal/9000",
     register: registerForm9000,
+    /* One form for each spouse who elects (irs-9000-form-2025::sec::department-of-the-treasury::b01). */
+    copies: {
+      count: (info) => info?.form9000Filers?.length ?? 1,
+      select: (info, index) => info && { ...info, form9000CopyIndex: index },
+      // Page 1 is the form; pages 2 to 4 are a blank page and the instructions.
+      laterCopyPages: [0],
+    },
   }),
 ];

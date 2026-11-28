@@ -775,6 +775,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "Form 3800 line 4c (K-1 instructions, box 15 code I); without the decision Form 3800 " +
       "takes the same credit and no other value changes",
   ],
+  [
+    /^identity\.(spouse\.)?alternative_media_format$/,
+    "each fact is a person's whole request for IRS letters in an accessible format (one Form " +
+      "9000); whether a person asks is Cade's question. Form 9000 lists the taxpayer's answer " +
+      "when the decision files it with no format stated",
+  ],
 ];
 
 const isDocument = (key: string) =>
