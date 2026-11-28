@@ -119,6 +119,7 @@ export * from "./kinds/nuclearFacility.js";
 export * from "./kinds/orphanDrugCredit.js";
 export * from "./kinds/otherIncome.js";
 export * from "./kinds/otherStateTax.js";
+export * from "./kinds/paidFamilyLeave.js";
 export * from "./kinds/partnerAdjustmentYear.js";
 export * from "./kinds/partnershipAdjustment.js";
 export * from "./kinds/paymentTransactions.js";
