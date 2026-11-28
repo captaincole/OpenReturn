@@ -12,7 +12,7 @@ member states it. Schedule CA (540) takes the amounts off federal income
    (`ca-540-sched-ca-inst-2025::sec::line-1a-through-line-1i-and-line-1z::b02`).
    Decided: the form files whenever a member's certification is stated, and
    Schedule CA subtracts only when it files. The `DECISION` comment is in
-   `resolveInfo.ts`; row A139 in `docs/rule-decisions.md`. Dollars: none when
+   `resolveInfo.ts`; row A153 in `docs/rule-decisions.md`. Dollars: none when
    the member attaches it.
 
 ## Should we do this now

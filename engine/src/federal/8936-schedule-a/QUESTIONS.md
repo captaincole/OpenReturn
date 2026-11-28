@@ -7,7 +7,7 @@ Each item is a place where the schedule and the instructions do not settle a rul
 ### 8. Line 9 for a transferred credit that still qualifies
 
 - Source: lines 8c and 8d (13b and 13c the same): "No. If you transferred the credit amount to the dealer at the time of sale, stop here and see instructions" (`irs-8936-scha-face-2025::sec::face-part-ii::b01`, `::b02`). Basis reduction: "reduce the basis of each vehicle by the amount entered on line 9 ... if: ... 2. You transferred the credit to the dealer" (`new-clean-vehicle-certification-and::b03`, `::b04`).
-- Default: lines 9–12 (14–17) blank; line 4a holds the transferred amount. Decided by the author: `docs/rule-decisions.md` row A148 and the `DECISION` comment in `steps.ts`.
+- Default: lines 9–12 (14–17) blank; line 4a holds the transferred amount. Decided by the author: `docs/rule-decisions.md` row A161 and the `DECISION` comment in `steps.ts`.
 - Changes dollars: line 9 only (blank, not the tentative credit); no credit or tax changes.
 
 ## Should we do this now
