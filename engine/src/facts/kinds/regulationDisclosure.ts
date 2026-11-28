@@ -32,7 +32,9 @@ export interface RegulationDisclosureItem {
   /*
    * Column (f), when the item is a whole line the engine computes: that line's
    * full field id ("schedule-c.0.line.16b"). Column (f) then reads the line, and
-   * the stated amount is not used.
+   * the stated amount is not used. A field id names the first copy of a form
+   * that prints in copies (Schedule C, one for each business): an item on a
+   * later copy states its amount (federal/8275-r/QUESTIONS.md item 13).
    */
   amountFieldId?: string;
   /*
