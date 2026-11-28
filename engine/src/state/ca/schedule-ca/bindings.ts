@@ -24,6 +24,7 @@ import { LINE_10_SUBTRACTIONS_BEFORE_NOL } from "./line10.js";
 import { line5bSubtractions } from "./lumpSum.js";
 import { mortgageCreditBindings } from "./mortgageCredit.js";
 import { movingExpenseBindings } from "./movingExpenses.js";
+import { naturalHeritageBindings } from "./naturalHeritage.js";
 import { nolDeductionBindings } from "./nolDeduction.js";
 import { otherGainsBindings } from "./otherGains.js";
 import { sectionCBindings } from "./sectionC.js";
@@ -153,7 +154,9 @@ export const SCHEDULE_CA_BINDINGS: Bindings = waitsWithIncreasedStandard({
   ...form8853Bindings,
   // MANUAL EDIT: line 8c columns A and C from Schedule 1 and Form 982 (canceledDebt.ts).
   ...canceledDebtBindings,
-  // MANUAL EDIT: lines 11 and 14 column B for a College Access contribution (collegeAccessGift.ts).
+  // MANUAL EDIT: line 12 column B takes out the FTB 3503 property's deduction (naturalHeritage.ts).
+  ...naturalHeritageBindings,
+  // MANUAL EDIT: line 11 column B for a College Access contribution, and line 14's total (collegeAccessGift.ts).
   ...collegeAccessGiftBindings,
   /*
    * MANUAL EDIT: CA does not conform to HSAs. Employer contributions
@@ -727,8 +730,6 @@ export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
   "4.page2.interest_8e_subtractions":
     "Line 8e col B has no column B rows on lines 8a–8c, and the instructions name no subtraction for line 8.",
   "5.page2.charity_11_additions": "The instructions name no column C adjustment for line 11.",
-  "5.page2.charity_12_subtractions":
-    "Line 12 col B (the CA 50%-of-AGI contribution limit, conservation easements at 30%) needs the contribution limitation worksheet with CA percentages; not modeled.",
   "5.page2.charity_12_additions": "The instructions name no column C adjustment for line 12.",
   "5.page2.charity_13_subtractions":
     "Line 13 col B (expired CA conservation carryover, pre-2002 appreciated stock) needs a CA carryover history; no fact kind holds it.",

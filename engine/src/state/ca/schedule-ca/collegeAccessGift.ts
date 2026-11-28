@@ -15,13 +15,15 @@ import type { BindingFn } from "../../../defineForm.js";
 import { isGap } from "../../../federal/3800/cells.js";
 import { numberOrBlank, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import type { Form3503FilingInfo } from "../3503/filingInfo.js";
 import { files3592 } from "../3592/creditUsed.js";
 import type { Form3592FilingInfo } from "../3592/filingInfo.js";
 import { caContributionLimitCanBind, deductedContribution } from "../3592/lines.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import { LINE_12_SUBTRACTIONS_GAP, naturalHeritageLine12Subtraction } from "./naturalHeritage.js";
 import type { ScheduleCa } from "./types.js";
 
-type Info = ScheduleCaFilingInfo & Form3592FilingInfo;
+type Info = ScheduleCaFilingInfo & Form3592FilingInfo & Form3503FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleCa]: BindingFn<ScheduleCa, Info, K> }>;
 type Form = Record<string, unknown>;
 
@@ -78,16 +80,23 @@ function line11Subtraction(form: Form, info: Info) {
 }
 
 /*
- * Line 14: "Add lines 11 through 13" (the form). Lines 12 and 13 column B
- * stay unsupported and read as blank, as line 17 reads them.
+ * Line 14: "Add lines 11 through 13" (the form). Line 11 holds the College
+ * Access part and line 12 the FTB 3503 property's deduction
+ * (naturalHeritage.ts); line 13 column B stays unsupported and reads as
+ * blank, as line 17 reads it. With neither, main's reason stays.
  */
 function line14Subtraction(form: Form, info: Info) {
   const part = collegeAccessPart(form, info);
-  if (part === null || isGap(part)) return unsupported(LINE_14_REASON);
-  if (part === undefined) return undefined;
+  type HeritageForm = Parameters<typeof naturalHeritageLine12Subtraction>[0];
+  const heritage = naturalHeritageLine12Subtraction(form as HeritageForm, info);
+  const noHeritage = isGap(heritage) && heritage.reason === LINE_12_SUBTRACTIONS_GAP;
+  if (part === null && noHeritage) return unsupported(LINE_14_REASON);
+  if (isGap(part)) return unsupported(LINE_14_REASON);
+  if (isGap(heritage) && !noHeritage) return heritage;
+  if (part === undefined || heritage === undefined) return undefined;
   return sumOrBlank(
-    form["5.page2.charity_11_subtractions"],
-    form["5.page2.charity_12_subtractions"],
+    part ?? undefined,
+    noHeritage ? undefined : heritage,
     form["5.page2.charity_13_subtractions"],
   );
 }

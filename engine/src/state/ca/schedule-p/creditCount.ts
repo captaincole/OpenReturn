@@ -14,6 +14,7 @@
  */
 
 import type { ResolverInputs } from "../../../resolverInputs.js";
+import { naturalHeritageCreditFactKeys } from "../3503/resolveInfo.js";
 import { FILM_PROGRAMS } from "../3541/lines.js";
 import { caFilmCreditCodesClaimed } from "../3541/resolveInfo.js";
 import { collegeAccessCreditFactKeys } from "../3592/resolveInfo.js";
@@ -33,9 +34,12 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
   const enterpriseZone = enterpriseZoneCreditKeys(inputs);
   // FTB 3809's two carryovers share code 210: one credit.
   const tta = ttaCreditFactKeys(inputs);
+  // FTB 3503's contribution, pass-through credits and carryover share code 213: one credit.
+  const heritage = naturalHeritageCreditFactKeys(inputs);
   // FTB 3592's certificate, pass-through credits and carryover share code 235: one credit.
   const collegeAccess = collegeAccessCreditFactKeys(inputs);
   const count =
+    (heritage.length > 0 ? 1 : 0) +
     passive.codes.length +
     (otherState.length > 0 ? 1 : 0) +
     (pte.length > 0 ? 1 : 0) +
@@ -44,7 +48,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
     (tta.length > 0 ? 1 : 0) +
     (collegeAccess.length > 0 ? 1 : 0);
   return {
-    rule: `fallback: Form 540 files (${files540}) with ${count} credit(s) from FTB 3801-CR, Schedule S, FTB 3804-CR, FTB 3541, FTB 3805Z, FTB 3809 and FTB 3592, more than two`,
+    rule: `fallback: Form 540 files (${files540}) with ${count} credit(s) from FTB 3801-CR, Schedule S, FTB 3804-CR, FTB 3541, FTB 3805Z, FTB 3809, FTB 3592 and FTB 3503, more than two`,
     value: files540 && count > 2,
     triggeredByFactKeys: [
       ...passive.factKeys,
@@ -53,6 +57,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
       ...film.factKeys,
       ...enterpriseZone,
       ...tta,
+      ...heritage,
       ...collegeAccess,
     ],
     triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],

@@ -7,7 +7,8 @@
  *
  * In Section B2 the credit comes after FTB 3541's motion picture credits, FTB
  * 3805Z's enterprise zone credit and FTB 3809's TTA credit, and before FTB
- * 3801-CR's passive credits (the DECISION below).
+ * 3503's natural heritage preservation credit and FTB 3801-CR's passive
+ * credits (the DECISION below).
  */
 
 import { isGap } from "../../../federal/3800/cells.js";
@@ -112,8 +113,9 @@ export function collegeAccessCreditAvailable(
 /*
  * DECISION (2026-11-28, by the author): in Schedule P (540) Section B2 the
  * College Access Tax Credit (code 235) takes the line after FTB 3809's TTA
- * credit (code 210) and before FTB 3801-CR's research, orphan drug and
- * low-income housing credits.
+ * credit (code 210) and before FTB 3503's natural heritage preservation
+ * credit (code 213) and FTB 3801-CR's research, orphan drug and low-income
+ * housing credits.
  * - Schedule P (540) Section B2: "Generally, it is to your advantage to apply
  *   credits with limited carryovers before credits with no limitation on
  *   carryover. However, you may apply credits with no limitation on carryover
@@ -127,8 +129,12 @@ export function collegeAccessCreditAvailable(
  * Section B2's rule puts every limited carryover before the research credit
  * and does not order the limited ones among themselves. The engine keeps the
  * film, enterprise zone and TTA credits on their lines and puts this credit
- * on the next one, the same order on every return; it changes dollars only
- * when the tax left cannot cover all of them (decision A151).
+ * on the next one. FTB 3503's credit carries over 15 years
+ * (ca-3503-form-2025::sec::f-carryover::b01), longer than this one's six, so
+ * it comes after this credit (decision A147), and the Credit Table prints
+ * College Access first (ca-540-sched-p-inst-2025::sec::credit-table::b01,
+ * ::b02). The same order on every return; it changes dollars only when the
+ * tax left cannot cover all of them (decision A151).
  */
 export function collegeAccessScheduleLine(
   read: ReadField,

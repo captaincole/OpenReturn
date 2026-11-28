@@ -21,7 +21,9 @@ Each is decided by the author, with a `DECISION` comment and a row in
    (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`) and does
    not order the limited ones among themselves. The engine puts this credit
    after the film, enterprise zone and TTA credits and before the passive
-   credits. `creditUsed.ts`.
+   credits. After the join with FTB 3503: before the natural heritage
+   preservation credit (213), whose carryover runs 15 years, not six; the
+   Credit Table prints College Access first too (A147). `creditUsed.ts`.
 2. **Schedule CA line 11 column B (A152).** Schedule CA says to enter "the
    amount used to calculate the College Access Tax Credit"
    (`ca-540-sched-ca-inst-2025::sec::line-11-gifts-by-cash-or-check::b01`),
