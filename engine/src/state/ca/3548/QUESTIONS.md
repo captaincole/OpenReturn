@@ -49,7 +49,7 @@ None. Before: California credits on Form 540 lines 43 to 45 came from the list i
 ## Second opinions
 
 - **Blind fill** (14 cases, from the blank form and instructions only): every form line matches; one difference in dollars, on the Schedule CA reduction.
-  - Cases 9 and 13, the Schedule CA (540) line 3 column C reduction: the engine $125 (line 4), the blind fill $100 and $60 (the smaller of line 4 and line 9a, the tax limiting line 9a). Kept for the engine: decision item 1 (row A135), with the blind fill's reading recorded there.
+  - Cases 9 and 13, the Schedule CA (540) line 3 column C reduction: the engine $125 (line 4), the blind fill $100 and $60 (the smaller of line 4 and line 9a, the tax limiting line 9a). Kept for the engine: decision item 1 (row A139), with the blind fill's reading recorded there.
   - Line 9c: 0 in the engine, blank in the blind fill (no FTB 3870 election). No dollar change (item 7).
   - Line 6 with lines 4 and 5 both blank (a carryover alone, case 8): 0 in the engine, blank in the blind fill. No dollar change.
   - Blind doubts that match the engine: the K-1 credit above the $125 cap is lost (item 5), a business that is not an eligible small business gets no own credit but keeps its K-1 credit, and the rounding of lines 1, 4 and 5 (item 9).
