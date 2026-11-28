@@ -1,8 +1,8 @@
 /*
  * FTB 3548 on a whole return: who files, what it asks, line 9a's limits, the
  * gaps, Schedule P (540) Section A2, Form 540 line 43, Schedule CA (540) line
- * 3 column C and "no facts, nothing changes". The synthetic leya scenario is
- * the base.
+ * 3 column C, Schedule S line 2 and "no facts, nothing changes". The synthetic
+ * leya scenario is the base; flann is the base of Schedule S line 2.
  */
 
 import { describe, expect, it } from "vitest";
@@ -11,12 +11,15 @@ import {
   DISABLED_ACCESS_KEYS,
   isCaDisabledAccessPassThroughFactKey,
   isDisabledAccessFactKey,
+  isOtherStateTaxFactKey,
   makeCaDisabledAccessPassThroughFactKey,
   type CaDisabledAccessPassThroughFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { elyasScenario as elyas } from "../../../../scenarios/synthetic/elyas/index.js";
+import { flannScenario as flann } from "../../../../scenarios/synthetic/flann/index.js";
 import { leyaScenario as base } from "../../../../scenarios/synthetic/leya/index.js";
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
@@ -207,6 +210,55 @@ describe("FTB 3548 line 9a, Schedule P (540) and Form 540", () => {
     const k1 = passThrough("smllc", { ...K1, credit: 30, throughDisregardedSmllc: true });
     const viaK1 = evaluate([...base.facts, k1]);
     expect(isGap(viaK1.field("form-3548", "0.line.9a_credit_claimed"))).toBe(true);
+  });
+});
+
+describe("FTB 3548 and Schedule S (540) line 2", () => {
+  /*
+   * Line 2: "Residents – Form 540, line 48 (without other state tax credit and
+   * PTE elective tax credit)" (ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b01),
+   * so line 48 has the disabled access credit taken off. flann (Form 540 line
+   * 35 $10,623, line 9a $125) with elyas's Massachusetts tax.
+   */
+  const isOtherState = (fact: TaxFactRow) => isOtherStateTaxFactKey(fact.key);
+  const flannWithOtherState = [...flann.facts, ...elyas.facts.filter(isOtherState)];
+  const scheduleS = (decisions: AIDecisionRow[]) => {
+    const result = evaluateScenario({
+      filing: { id: "form-3548-schedule-s", taxYear: flann.taxYear },
+      facts: flannWithOtherState,
+      decisions,
+      authEmail: null,
+    });
+    const found = (formId: string, id: string) =>
+      result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+    const value = (formId: string, id: string) => {
+      const field = found(formId, id);
+      return field?.ok ? field.value : undefined;
+    };
+    return {
+      line2: value("schedule-s", "0.line.2_california_tax_liability"),
+      line35: value("form-540", "line.35_total_tax_after_credits"),
+      line9a: value("form-3548", "0.line.9a_credit_claimed"),
+    };
+  };
+
+  it("flann: line 2 is Form 540 line 35 less FTB 3548 line 9a", () => {
+    expect(scheduleS(flann.decisions)).toEqual({ line2: 10498, line35: 10623, line9a: 125 });
+  });
+
+  it("flann: with the credit not claimed, line 2 is line 35", () => {
+    const noCredit = [
+      ...flann.decisions.filter((each) => each.decisionKey !== "decisions.scope.must_file_3548"),
+      decisionRow({
+        userId: flann.userId,
+        taxYear: flann.taxYear,
+        key: "decisions.scope.must_file_3548",
+        decision: false,
+        rationale: "t",
+      }),
+    ];
+    // Without the credit Schedule CA adds back no $125 (column C), so line 35 is $12 lower too.
+    expect(scheduleS(noCredit)).toEqual({ line2: 10611, line35: 10611, line9a: undefined });
   });
 });
 

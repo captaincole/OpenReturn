@@ -27,8 +27,11 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 10. **The header.** The facility is the address of the business of the first expenditure fact (Schedule C line E). A business with no address of its own is run from the home (`irs-1040sc-inst-2025::sec::line-e::b01`), so the home address prints. Two businesses at two addresses print the first. With only K-1 credits the facility is the entity's, so it is blank. The Secretary of State file number is an LLC's or a corporation's: blank. No dollars.
 11. **The credit name.** The Credit Table name, "Disabled Access for Eligible Small Businesses", does not fit the name box of Form 540 line 43 or Schedule P (540); the line prints "Disabled Access", and code 205 names the credit. No dollars.
 12. **Basis.** "Taxpayers that claim this credit cannot increase the basis of the property ... by the amount of credit" (`::f-limitations::b04`). Capitalized expenditures are already a gap on Form 8826; FTB 3548 lines 1 to 8 and Schedule CA line 3 column C share that gap.
+13. **Schedule S (540) line 2 with this credit.** Line 2 is "Form 540, line 48 (without other state tax credit and PTE elective tax credit)" (`ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b01`), so it takes off line 9a. No scenario files both forms, so a unit test locks it: `flann` with another state's tax gives line 2 = $10,623 − $125 = $10,498 (`tests/unit/state/ca/3548/form.test.ts`). Done.
 
-## Gaps (unsupported, with a reason)
+### Not now: the gaps (unsupported, with a reason)
+
+Each case below is unsupported with a reason. None is reached by a common return of the target user, and each needs a part of the engine that does not exist yet.
 
 - **Form 540NR.** Line 9a needs Form 540NR and Schedule P (540NR) limits for this credit; Schedule CA (540NR) gets no column C entry. The model forms (FTB 3807, FTB 3507) do the same.
 - **A disregarded single member LLC.** Its credit is limited to the regular tax with its income less the tax without it (`::f-limitations::b02`); the engine figures the tax once. The fact `ca_disabled_access.own_business_disregarded_smllc` (own business) and `throughDisregardedSmllc` (a K-1 row) mark it. Lines 1 to 8 still print.
@@ -38,6 +41,10 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 - **Federal Form 8826 gaps** (capitalized expenditures, a controlled group, a business that is not on Schedule C): lines 1 to 8 share them.
 - **A carryover with no current credit** is still on FTB 3548 (line 7), so it needs no FTB 3540.
 - **Entities** (S corporation 1/3 rule, assigned credits, Form 100S, 541, 565, 568): the entity's own return is not in the engine.
+
+## Pattern change
+
+None. Before: California credits on Form 540 lines 43 to 45 came from the list in `540/credits.ts`, each read from its own `creditUsed.ts`. After: the same; FTB 3548 is one more entry, and its facts reuse the federal Form 8826 expenditure facts with one new California fact kind (carryover, K-1 rows) of the existing shape.
 
 ## Second opinions
 
