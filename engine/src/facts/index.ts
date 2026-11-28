@@ -102,6 +102,7 @@ export * from "./kinds/likeKindExchange.js";
 export * from "./kinds/lookBackInterest.js";
 export * from "./kinds/lowIncomeHousingBuilding.js";
 export * from "./kinds/lowIncomeHousingRecapture.js";
+export * from "./kinds/lowSulfurDiesel.js";
 export * from "./kinds/ltcBenefits.js";
 export * from "./kinds/lumpSumDistribution.js";
 export * from "./kinds/marketplaceCoverage.js";

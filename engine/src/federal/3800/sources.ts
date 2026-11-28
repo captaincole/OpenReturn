@@ -37,6 +37,7 @@ import { biodieselCreditSourcesOf } from "../8864/form3800.js";
 import { isBiodieselK1Credit } from "../8864/k1.js";
 import { smallEmployerPlanSources } from "../8881/sources.js";
 import { childcareCreditSourcesOf } from "../8882/form3800.js";
+import { lowSulfurDieselSourcesOf, statedOwnLowSulfurGap } from "../8896/form3800.js";
 import type { ReceivedItem } from "../passThrough/receipts.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
 import { gap, type Cell } from "./cells.js";
@@ -71,6 +72,9 @@ function statedGap(value: GeneralBusinessCreditFact["value"]): string | undefine
   // Line 4c: no 2025 biofuel producer credit of the taxpayer's own production (6478/form3800.ts).
   const ownBiofuel = statedOwnBiofuelGap(value);
   if (ownBiofuel) return ownBiofuel;
+  // Line 1m: the taxpayer's own low sulfur diesel credit is figured on Form 8896 (8896/form3800.ts).
+  const ownLowSulfur = statedOwnLowSulfurGap(value);
+  if (ownLowSulfur) return ownLowSulfur;
   if (
     isOwnStatedWageCredit(value) &&
     (value.businessKey === undefined || !isBusinessFactKey(value.businessKey))
@@ -229,6 +233,7 @@ const missingResearch = (source: CreditSource) =>
  *   next to one, a stated line 1q credit with no entity is a gap (7218/form3800.ts),
  *   so this returns the stated sources too, in their own place.
  * - Line 1b: Form 7207 line 8a of each facility the taxpayer operates (7207/form3800.ts).
+ * - Line 1m: Form 8896 line 6 of the taxpayer's own refinery facility (8896/form3800.ts).
  */
 function laterFormSources(
   inputs: ResolverInputs,
@@ -244,6 +249,7 @@ function laterFormSources(
     nuclearProductionSources(inputs),
     cleanFuel,
     { sources: form7207CreditSources(inputs), missing: [] },
+    lowSulfurDieselSourcesOf(inputs),
   ];
   return {
     stated: cleanFuel.stated,
