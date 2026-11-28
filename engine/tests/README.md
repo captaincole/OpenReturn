@@ -16,7 +16,7 @@ are in `cade/tests/`; the corpus tests are in `canon/tests/`.
 | `scenarios/` | The scenario data. Each folder with an `index.ts` is a scenario; `scenarios/index.ts` finds them. `scenarios/synthetic/` holds the taxpayers we made up with no outside source (its README). | — |
 | `helpers/` | Shared assertion, fixture, and golden-PDF code. | — |
 
-The pre-commit hook runs the scenario values and the unit tests. Every pull request runs all of them on GitHub (`.github/workflows/gates.yml`), as parallel jobs, and merges only when the `all gates` check is green. All are offline: no network, no AI.
+The pre-commit hook runs the scenario values and the unit tests; of the whole-return unit tests (each form's `form.test.ts`, 10 to 40 seconds a file) it runs only those of the forms the commit changes. Every pull request runs all of them on GitHub (`.github/workflows/gates.yml`), as parallel jobs, and merges only when the `all gates` check is green. All are offline: no network, no AI.
 
 **Where a new test goes.** A rule, worksheet, or table test goes in
 `unit/`, next to the same path as its module. Give it small inputs of its
