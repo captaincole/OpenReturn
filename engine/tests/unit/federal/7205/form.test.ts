@@ -6,13 +6,19 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { loadFromFixtures } from "../../../../src/catalog.js";
+import { evaluateForm } from "../../../../src/engine.js";
 import {
   makeEnergyEfficientBuildingFactKey,
   type EnergyEfficientBuildingFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { resolveFilingInfo } from "../../../../src/filingInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
+import { getFormSpec } from "../../../../src/registry.js";
+import { makeDecisionsView, makeFactsView } from "../../../../src/types.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { catalogPath } from "../../../helpers/formPaths.js";
 import {
   annexRetrofit,
   BUILDINGS,
@@ -131,6 +137,29 @@ describe("with no building facts", () => {
     ]);
     expect(refused.files("form-7205")).toBe(false);
   });
+
+  it("the decision false with building facts is a gap: no deduction or basis cut without the form", () => {
+    const refused = evaluate(base.facts, [
+      ...base.decisions,
+      decision("decisions.scope.must_file_7205", false),
+    ]);
+    expect(refused.isGap("schedule-c", LINE_27A)).toBe(true);
+    expect(refused.isGap("schedule-c", "0.line.13")).toBe(true);
+    expect(refused.isGap("schedule-c", LINE_31)).toBe(true);
+    expect(refused.isGap("schedule-e", LINE_19)).toBe(true);
+    expect(refused.isGap("schedule-e", "0.line.21_income_or_loss_a")).toBe(true);
+    expect(refused.value("form-1040", "line.15")).toBeUndefined();
+  });
+
+  it("the decision true keeps the deduction and the basis cut", () => {
+    const kept = evaluate(base.facts, [
+      ...base.decisions,
+      decision("decisions.scope.must_file_7205", true),
+    ]);
+    expect(kept.value("schedule-c", LINE_27A)).toBe(60_340);
+    expect(kept.value("schedule-e", LINE_19)).toBe(5_600);
+    expect(kept.value("form-4562", BASIS_19J)).toBe(180_000 - 57_840);
+  });
 });
 
 describe("who files", () => {
@@ -206,13 +235,40 @@ describe("gaps", () => {
     expect(out.isGap("schedule-e", LINE_19)).toBe(true);
   });
 
-  it("more than four buildings need a second form", () => {
+  it("more than four buildings file a second form; line 3 on the first holds the total", async () => {
     const extra = [1, 2].map((count) =>
       row(makeEnergyEfficientBuildingFactKey(`extra-${count}`), { ...annexRetrofit }),
     );
-    const out = evaluate(factsWith({}, extra));
-    expect(out.isGap("form-7205", LINE_3)).toBe(true);
-    expect(out.isGap("schedule-c", LINE_31)).toBe(true);
+    const facts = factsWith({}, extra);
+    const out = evaluate(facts);
+    expect(out.value("form-7205", LINE_3)).toBe(65_940 + 2 * 2_500);
+    expect(out.value("schedule-c", LINE_27A)).toBe(60_340 + 2 * 2_500);
+    const spec = getFormSpec("form-7205");
+    spec.register?.();
+    const catalog = await loadFromFixtures([catalogPath(spec)]);
+    const filingInfo = resolveFilingInfo({
+      facts: facts.map(({ key, value, category }) => ({ key, value, category })),
+      decisions: base.decisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
+    });
+    expect(spec.copies?.count(filingInfo)).toBe(2);
+    const second = evaluateForm(
+      spec.formId,
+      {
+        taxYear: base.taxYear,
+        facts: makeFactsView(facts),
+        decisions: makeDecisionsView(base.decisions),
+        filingInfo: spec.copies?.select(filingInfo, 1),
+      },
+      catalog,
+    );
+    const value = (id: string) => {
+      const found = second.fields.find((each) => each.fieldId === `form-7205.${id}`)?.result;
+      return found?.ok ? found.value : undefined;
+    };
+    expect(value("0.line.2_row_a_section_179d_deduction_col_k")).toBe(2_500);
+    expect(value("0.line.2_row_b_section_179d_deduction_col_k")).toBeUndefined();
+    expect(value(OWNER)).toBe(true);
+    expect(value(LINE_3)).toBeUndefined();
   });
 
   it("an EECBP row that names no 2025 asset stops the business's lines, not the form", () => {

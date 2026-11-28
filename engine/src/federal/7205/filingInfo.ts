@@ -14,4 +14,6 @@ export interface Form7205Figures {
 export interface Form7205FilingInfo extends BaseFilingInfo {
   /* Undefined while Form 7205 does not file. */
   form7205?: Form7205Figures;
+  /* Which Form 7205 this is: four rows to a form (index.ts copies). */
+  form7205CopyIndex?: number;
 }

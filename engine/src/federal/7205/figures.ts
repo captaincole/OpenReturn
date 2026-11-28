@@ -113,7 +113,18 @@ export function rowEligibilityGap(row: EnergyEfficientBuildingFact): string | un
 
 const MIXED_GAP =
   'The building facts claim both as the building owner and as a designer: "Check only one status" (irs-7205-inst-2025::sec::who-is-claiming-the-deduction::b01), and the engine prints one Form 7205.';
-const ROWS_GAP = `More than ${FORM_ROWS} buildings: "complete and attach as many Forms 7205 as needed to list the properties" (irs-7205-inst-2025::sec::specific-instructions::b01), and the engine prints one Form 7205.`;
+
+/*
+ * "If claiming the deduction for more than four properties, complete and
+ * attach as many Forms 7205 as needed to list the properties"
+ * (irs-7205-inst-2025::sec::specific-instructions::b01): one form for each
+ * four rows, at least one.
+ */
+export function form7205CopyCount(rows: number): number {
+  let copies = 1;
+  while (copies * FORM_ROWS < rows) copies += 1;
+  return copies;
+}
 
 /* The one status the rows claim as; undefined with none or both. */
 export function claimantOf(rows: ReadonlyArray<BuildingRow>): BuildingClaimant | undefined {
@@ -124,7 +135,6 @@ export function claimantOf(rows: ReadonlyArray<BuildingRow>): BuildingClaimant |
 /* Why the form's line 3 cannot be figured; undefined when it can. */
 export function formGap(rows: ReadonlyArray<BuildingRow>): string | undefined {
   if (new Set(rows.map((row) => row.value.claimant)).size > 1) return MIXED_GAP;
-  if (rows.length > FORM_ROWS) return ROWS_GAP;
   return rows.map(rowEligibilityGap).find((gap) => gap !== undefined);
 }
 

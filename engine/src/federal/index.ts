@@ -284,6 +284,7 @@ import { register as registerForm4547 } from "./4547/bindings.js";
 import form4547CatalogJson from "./4547/catalog.json";
 import { register as registerForm7205 } from "./7205/bindings.js";
 import form7205CatalogJson from "./7205/catalog.json";
+import { form7205CopyCount } from "./7205/figures.js";
 import { register as registerForm7217 } from "./7217/bindings.js";
 import form7217CatalogJson from "./7217/catalog.json";
 import { register as registerForm8082 } from "./8082/bindings.js";
@@ -1674,6 +1675,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 7205",
     relativeDir: "federal/7205",
     register: registerForm7205,
+    /* Four building rows to a form (federal/7205/figures.ts form7205CopyCount). */
+    copies: {
+      count: (info) => form7205CopyCount(info?.form7205?.rows.length ?? 0),
+      select: (info, index) => info && { ...info, form7205CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-7217",

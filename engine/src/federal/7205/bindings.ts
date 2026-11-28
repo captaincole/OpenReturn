@@ -37,7 +37,11 @@ export function twoPlacesText(value: number): string {
 const MIXED_BOX_GAP =
   'The building facts claim both as the building owner and as a designer: "Check only one status" (irs-7205-inst-2025::sec::who-is-claiming-the-deduction::b01).';
 
-const rowsOf = (info: Form7205FilingInfo) => info.form7205?.rows ?? [];
+const copyOf = (info: Form7205FilingInfo) => info.form7205CopyIndex ?? 0;
+
+/* This copy's rows: four to a form, in the order recorded (figures.ts form7205CopyCount). */
+const rowsOf = (info: Form7205FilingInfo) =>
+  (info.form7205?.rows ?? []).slice(copyOf(info) * FORM_ROWS, (copyOf(info) + 1) * FORM_ROWS);
 
 /* A header box: checked for the status every row claims as; blank with no row. */
 function claimantBox(
@@ -136,12 +140,18 @@ function rowBindings(): Record<string, Fn> {
   return out;
 }
 
-/* Line 3: column 2(k) of every row; blank with none; the gap of a form the engine cannot fill. */
+/*
+ * Line 3: column 2(k) of every row; blank with none; the gap of a form the
+ * engine cannot fill. With more than one form, "complete line 3 on only one
+ * form. That line 3 amount should include the combined total of all
+ * properties reported on all Forms 7205" (irs-7205-inst-2025::sec::line-3::b01):
+ * the first copy holds it, the others leave it blank.
+ */
 function line3(info: Form7205FilingInfo): number | Unsupported | undefined {
   const figures = info.form7205;
-  if (figures === undefined || figures.rows.length === 0) return undefined;
+  if (figures === undefined || figures.rows.length === 0 || copyOf(info) > 0) return undefined;
   if (figures.gap !== undefined) return unsupported(figures.gap);
-  return line3Of(figures.rows.slice(0, FORM_ROWS).map((row) => row.figures));
+  return line3Of(figures.rows.map((row) => row.figures));
 }
 
 const twoPlaces: FormatterFn<number> = (value) => twoPlacesText(value);

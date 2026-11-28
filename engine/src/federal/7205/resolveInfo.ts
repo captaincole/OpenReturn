@@ -1,8 +1,7 @@
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { MUST_FILE_7205_KEY as MUST_FILE_KEY } from "./declined.js";
 import { claimantOf, energyEfficientBuildingRows, formGap, unplacedGap } from "./figures.js";
 import type { Form7205FilingInfo } from "./filingInfo.js";
-
-const MUST_FILE_KEY = "decisions.scope.must_file_7205";
 
 /*
  * Who files: "Individuals and business entities that qualify to claim the
