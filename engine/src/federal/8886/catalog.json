@@ -1,0 +1,1506 @@
+{
+  "form": {
+    "formId": "form-8886",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Reportable Transaction Disclosure Statement"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8886.0.header.taxpayer_name",
+      "label": "Name(s) shown on return (individuals enter last name, first name, middle initial)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8886.0.header.street_address",
+      "label": "Number, street, and room or suite no.",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.city",
+      "label": "City or town",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 274.6,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.state",
+      "label": "State",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 659.967
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8886.0.header.zip",
+      "label": "ZIP code",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "zip",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 532.8,
+        "y": 659.967
+      },
+      "maxLength": 5
+    },
+    {
+      "fieldId": "form-8886.0.header.a_statement_number",
+      "label": "Line A — If you are filing more than one Form 8886 with your tax return, sequentially number each Form 8886 and enter the statement number for this Form 8886: Statement number",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.a_statement_count",
+      "label": "Line A — Statement number … of (total number of Forms 8886 filed with your tax return)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.b_tax_return_form_number",
+      "label": "Line B — Enter the form number of the tax return to which this form is attached or related",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 475.2,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.b_tax_return_year",
+      "label": "Line B — Enter the year of the tax return identified above",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 475.2,
+        "y": 611.968
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8886.0.header.b_amended_return_yes",
+      "label": "Line B — Is this Form 8886 being filed with an amended tax return? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 492.435,
+        "y": 601.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.b_amended_return_no",
+      "label": "Line B — Is this Form 8886 being filed with an amended tax return? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 535.635,
+        "y": 601.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.c_initial_year_filer",
+      "label": "Line C — Check the box(es) that apply: Initial year filer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 589.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.header.c_protective_disclosure",
+      "label": "Line C — Check the box(es) that apply: Protective disclosure",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 589.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.1a_reportable_transaction_name",
+      "label": "Line 1a — Name of reportable transaction",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.1b_initial_year_participated",
+      "label": "Line 1b — Initial year participated in transaction",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 539.968
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8886.0.line.1c_transaction_registration_number",
+      "label": "Line 1c — Reportable transaction or tax shelter registration number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.2a_listed",
+      "label": "Line 2a — Identify the type of reportable transaction: Listed",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 517.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.2c_contractual_protection",
+      "label": "Line 2c — Identify the type of reportable transaction: Contractual protection",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 180,
+        "y": 517.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.2e_transaction_of_interest",
+      "label": "Line 2e — Identify the type of reportable transaction: Transaction of interest",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 517.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.2b_confidential",
+      "label": "Line 2b — Identify the type of reportable transaction: Confidential",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 505.968
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.2d_loss",
+      "label": "Line 2d — Identify the type of reportable transaction: Loss",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 180,
+        "y": 505.968
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.3_published_guidance_number",
+      "label": "Line 3 — If you checked box 2a or 2e, enter the published guidance number for the listed transaction or transaction of interest",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.4_substantially_similar_transactions",
+      "label": "Line 4 — Enter the number of “same as or substantially similar” transactions reported on this form",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 484.8,
+        "y": 455.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5a_partnership_col_a",
+      "label": "Line 5a — Type of entity (first entity): Partnership",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 421.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5a_trust_col_a",
+      "label": "Line 5a — Type of entity (first entity): Trust",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 421.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5a_partnership_col_b",
+      "label": "Line 5a — Type of entity (second entity): Partnership",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 421.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5a_trust_col_b",
+      "label": "Line 5a — Type of entity (second entity): Trust",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 421.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5a_s_corporation_col_a",
+      "label": "Line 5a — Type of entity (first entity): S corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 409.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5a_foreign_col_a",
+      "label": "Line 5a — Type of entity (first entity): Foreign",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 409.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5a_s_corporation_col_b",
+      "label": "Line 5a — Type of entity (second entity): S corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 409.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5a_foreign_col_b",
+      "label": "Line 5a — Type of entity (second entity): Foreign",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 409.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5b_entity_name_col_a",
+      "label": "Line 5b — Name (first entity)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 383.969
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8886.0.line.5b_entity_name_col_b",
+      "label": "Line 5b — Name (second entity)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 418.6,
+        "y": 383.969
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8886.0.line.5c_entity_ein_col_a",
+      "label": "Line 5c — Employer identification number (EIN), if known (first entity)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow2[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 359.968
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "form-8886.0.line.5c_entity_ein_col_b",
+      "label": "Line 5c — Employer identification number (EIN), if known (second entity)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow2[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 359.968
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "form-8886.0.line.5d_k1_received_date_col_a",
+      "label": "Line 5d — Date Schedule K-1 received from entity (enter “none” if Schedule K-1 not received) (first entity)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.5d_k1_received_date_col_b",
+      "label": "Line 5d — Date Schedule K-1 received from entity (enter “none” if Schedule K-1 not received) (second entity)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow3[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6a_advisor_name",
+      "label": "Line 6a — Name of individual or entity to whom you paid a fee with regard to the transaction",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 275.966
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6a_advisor_identifying_number",
+      "label": "Line 6a — Identifying number (if known)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 275.966
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8886.0.line.6a_fees_paid",
+      "label": "Line 6a — Fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 475.2,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6a_advisor_street_address",
+      "label": "Line 6a — Number, street, and room or suite no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6a_advisor_city",
+      "label": "Line 6a — City or town",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 274.6,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6a_advisor_state",
+      "label": "Line 6a — State",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 251.968
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8886.0.line.6a_advisor_zip",
+      "label": "Line 6a — ZIP code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "zip",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 532.8,
+        "y": 251.968
+      },
+      "maxLength": 5
+    },
+    {
+      "fieldId": "form-8886.0.line.6b_advisor_name",
+      "label": "Line 6b — Name of individual or entity to whom you paid a fee with regard to the transaction",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 227.967
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6b_advisor_identifying_number",
+      "label": "Line 6b — Identifying number (if known)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 227.967
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8886.0.line.6b_fees_paid",
+      "label": "Line 6b — Fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 475.2,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6b_advisor_street_address",
+      "label": "Line 6b — Number, street, and room or suite no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 203.966
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6b_advisor_city",
+      "label": "Line 6b — City or town",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 274.6,
+        "y": 203.966
+      }
+    },
+    {
+      "fieldId": "form-8886.0.line.6b_advisor_state",
+      "label": "Line 6b — State",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 203.966
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8886.0.line.6b_advisor_zip",
+      "label": "Line 6b — ZIP code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "zip",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 532.8,
+        "y": 203.966
+      },
+      "maxLength": 5
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_deductions",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Deductions",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 709.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_exclusions_from_gross_income",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Exclusions from gross income",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 151.2,
+        "y": 709.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_absence_of_basis_adjustments",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Absence of adjustments to basis",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 709.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_tax_credits",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Tax credits",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 709.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_capital_loss",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Capital loss",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 697.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_nonrecognition_of_gain",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Nonrecognition of gain",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 151.2,
+        "y": 697.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_deferral",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Deferral",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 697.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_ordinary_loss",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Ordinary loss",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 685.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_adjustments_to_basis",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Adjustments to basis",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 151.2,
+        "y": 685.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_other",
+      "label": "Line 7a — Identify the type of tax benefit generated by the transaction. Check all the boxes that apply: Other",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 685.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7a_other_description",
+      "label": "Line 7a — Other (describe the type of tax benefit)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7b_total_tax_benefits",
+      "label": "Line 7b — Enter the total dollar amount of your tax benefits identified in 7a",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 671.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7c_years_of_tax_benefits",
+      "label": "Line 7c — Enter the anticipated number of years the transaction provides the tax benefits stated in 7b",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7d_total_investment_or_basis",
+      "label": "Line 7d — Enter your total investment or basis in the transaction",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 647.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7e_description_line_1",
+      "label": "Line 7e — Further describe the amount and nature of the expected tax treatment and expected tax benefits generated by the transaction for all affected years (line 1 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 587.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7e_description_line_2",
+      "label": "Line 7e — Further describe the amount and nature of the expected tax treatment and expected tax benefits generated by the transaction for all affected years (line 2 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7e_description_line_3",
+      "label": "Line 7e — Further describe the amount and nature of the expected tax treatment and expected tax benefits generated by the transaction for all affected years (line 3 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7e_description_line_4",
+      "label": "Line 7e — Further describe the amount and nature of the expected tax treatment and expected tax benefits generated by the transaction for all affected years (line 4 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7e_description_line_5",
+      "label": "Line 7e — Further describe the amount and nature of the expected tax treatment and expected tax benefits generated by the transaction for all affected years (line 5 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7e_description_line_6",
+      "label": "Line 7e — Further describe the amount and nature of the expected tax treatment and expected tax benefits generated by the transaction for all affected years (line 6 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.7e_description_line_7",
+      "label": "Line 7e — Further describe the amount and nature of the expected tax treatment and expected tax benefits generated by the transaction for all affected years (line 7 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_tax_exempt",
+      "label": "Line 8a — Type of individual or entity: Tax-exempt",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 187.2,
+        "y": 457.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_foreign",
+      "label": "Line 8a — Type of individual or entity: Foreign",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 273.6,
+        "y": 457.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_related",
+      "label": "Line 8a — Type of individual or entity: Related",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 457.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_party_name",
+      "label": "Line 8a — Name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_party_identifying_number",
+      "label": "Line 8a — Identifying number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 431.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_party_address",
+      "label": "Line 8a — Address",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 407.967
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_description_line_1",
+      "label": "Line 8a — Description of the individual's or entity's involvement in the transaction (line 1 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 383.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_description_line_2",
+      "label": "Line 8a — Description of the individual's or entity's involvement in the transaction (line 2 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_description_line_3",
+      "label": "Line 8a — Description of the individual's or entity's involvement in the transaction (line 3 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 359.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_description_line_4",
+      "label": "Line 8a — Description of the individual's or entity's involvement in the transaction (line 4 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_description_line_5",
+      "label": "Line 8a — Description of the individual's or entity's involvement in the transaction (line 5 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_description_line_6",
+      "label": "Line 8a — Description of the individual's or entity's involvement in the transaction (line 6 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8a_description_line_7",
+      "label": "Line 8a — Description of the individual's or entity's involvement in the transaction (line 7 of 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 311.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_tax_exempt",
+      "label": "Line 8b — Type of individual or entity: Tax-exempt",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 187.2,
+        "y": 289.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_foreign",
+      "label": "Line 8b — Type of individual or entity: Foreign",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 273.6,
+        "y": 289.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_related",
+      "label": "Line 8b — Type of individual or entity: Related",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 289.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_party_name",
+      "label": "Line 8b — Name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 263.967
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_party_identifying_number",
+      "label": "Line 8b — Identifying number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 263.967
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_party_address",
+      "label": "Line 8b — Address",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 72,
+        "y": 239.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_description_line_1",
+      "label": "Line 8b — Description of the individual's or entity's involvement in the transaction (line 1 of 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 215.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_description_line_2",
+      "label": "Line 8b — Description of the individual's or entity's involvement in the transaction (line 2 of 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_description_line_3",
+      "label": "Line 8b — Description of the individual's or entity's involvement in the transaction (line 3 of 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_description_line_4",
+      "label": "Line 8b — Description of the individual's or entity's involvement in the transaction (line 4 of 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_description_line_5",
+      "label": "Line 8b — Description of the individual's or entity's involvement in the transaction (line 5 of 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-8886.1.line.8b_description_line_6",
+      "label": "Line 8b — Description of the individual's or entity's involvement in the transaction (line 6 of 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 155.97
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8886/blank.pdf",
+    "ingestedAt": "2026-11-28T16:30:42.418Z",
+    "totalFields": 98,
+    "skipped": 0,
+    "catalogEntries": 98
+  }
+}

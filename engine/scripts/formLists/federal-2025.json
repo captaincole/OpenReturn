@@ -628,7 +628,8 @@
     {
       "name": "Form 8275R",
       "title": "Regulation Disclosure Statement",
-      "maxPerReturn": "2"
+      "maxPerReturn": "2",
+      "short": "8275-r"
     },
     {
       "name": "Form 8283",
@@ -683,7 +684,8 @@
     {
       "name": "Form 8594",
       "title": "Asset Acquisition Statement Under Section 1060",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8594"
     },
     {
       "name": "Form 8606",
@@ -944,7 +946,8 @@
     {
       "name": "Form 8867",
       "title": "Paid Preparer's Due Diligence Checklist",
-      "maxPerReturn": "4"
+      "maxPerReturn": "4",
+      "short": "8867"
     },
     {
       "name": "Form 8873",
@@ -983,7 +986,8 @@
     {
       "name": "Form 8886",
       "title": "Reportable Transaction Disclosure Statement",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8886"
     },
     {
       "name": "Form 8888",
@@ -1182,7 +1186,8 @@
     {
       "name": "Form 8990",
       "title": "Limitation on Business Interest Expense Under Section 163(j)",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8990"
     },
     {
       "name": "Form 8992",

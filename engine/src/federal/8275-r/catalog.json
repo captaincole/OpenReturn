@@ -1,0 +1,1586 @@
+{
+  "form": {
+    "formId": "form-8275-r",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Regulation Disclosure Statement"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8275-r.0.header.taxpayer_name",
+      "label": "Name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.header.identifying_number",
+      "label": "Identifying number shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 671.966
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8275-r.0.header.foreign_entity_name",
+      "label": "If Form 8275-R relates to an information return for a foreign entity (for example, Form 5471), enter: Name of foreign entity",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 129.6,
+        "y": 647.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.header.foreign_entity_ein",
+      "label": "Foreign entity employer identification number, if any",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 635.969
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8275-r.0.header.foreign_entity_reference_id",
+      "label": "Foreign entity reference ID number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.1_detailed_description_col_c",
+      "label": "Part I line 1 — (c) Detailed description of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].#subform[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.1_regulation_section_col_a",
+      "label": "Part I line 1 — (a) Regulation section",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 563.966
+      },
+      "maxLength": 19
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.1_item_or_group_col_b",
+      "label": "Part I line 1 — (b) Item or group of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 563.966
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.1_description_continued_col_c",
+      "label": "Part I line 1 — (c) Detailed description of items (continued)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].#subform[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.1_form_or_schedule_col_d",
+      "label": "Part I line 1 — (d) Form or schedule",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 433,
+        "y": 563.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.1_line_no_col_e",
+      "label": "Part I line 1 — (e) Line no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 563.966
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.1_amount_col_f",
+      "label": "Part I line 1 — (f) Amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 563.966
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.2_detailed_description_col_c",
+      "label": "Part I line 2 — (c) Detailed description of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].#subform[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.2_regulation_section_col_a",
+      "label": "Part I line 2 — (a) Regulation section",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 539.965
+      },
+      "maxLength": 19
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.2_item_or_group_col_b",
+      "label": "Part I line 2 — (b) Item or group of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 539.965
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.2_description_continued_col_c",
+      "label": "Part I line 2 — (c) Detailed description of items (continued)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].#subform[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.2_form_or_schedule_col_d",
+      "label": "Part I line 2 — (d) Form or schedule",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 433,
+        "y": 539.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.2_line_no_col_e",
+      "label": "Part I line 2 — (e) Line no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 539.965
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.2_amount_col_f",
+      "label": "Part I line 2 — (f) Amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 539.965
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.3_detailed_description_col_c",
+      "label": "Part I line 3 — (c) Detailed description of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].#subform[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.3_regulation_section_col_a",
+      "label": "Part I line 3 — (a) Regulation section",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 515.964
+      },
+      "maxLength": 19
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.3_item_or_group_col_b",
+      "label": "Part I line 3 — (b) Item or group of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 515.964
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.3_description_continued_col_c",
+      "label": "Part I line 3 — (c) Detailed description of items (continued)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].#subform[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.3_form_or_schedule_col_d",
+      "label": "Part I line 3 — (d) Form or schedule",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 433,
+        "y": 515.964
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.3_line_no_col_e",
+      "label": "Part I line 3 — (e) Line no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 515.964
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.3_amount_col_f",
+      "label": "Part I line 3 — (f) Amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 515.964
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.4_detailed_description_col_c",
+      "label": "Part I line 4 — (c) Detailed description of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].#subform[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.4_regulation_section_col_a",
+      "label": "Part I line 4 — (a) Regulation section",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 491.963
+      },
+      "maxLength": 19
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.4_item_or_group_col_b",
+      "label": "Part I line 4 — (b) Item or group of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 491.963
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.4_description_continued_col_c",
+      "label": "Part I line 4 — (c) Detailed description of items (continued)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].#subform[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 491.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.4_form_or_schedule_col_d",
+      "label": "Part I line 4 — (d) Form or schedule",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 433,
+        "y": 491.963
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.4_line_no_col_e",
+      "label": "Part I line 4 — (e) Line no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 491.963
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.4_amount_col_f",
+      "label": "Part I line 4 — (f) Amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 491.963
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.5_detailed_description_col_c",
+      "label": "Part I line 5 — (c) Detailed description of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].#subform[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 479.964
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.5_regulation_section_col_a",
+      "label": "Part I line 5 — (a) Regulation section",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 467.962
+      },
+      "maxLength": 19
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.5_item_or_group_col_b",
+      "label": "Part I line 5 — (b) Item or group of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 467.962
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.5_description_continued_col_c",
+      "label": "Part I line 5 — (c) Detailed description of items (continued)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].#subform[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 467.965
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.5_form_or_schedule_col_d",
+      "label": "Part I line 5 — (d) Form or schedule",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 433,
+        "y": 467.962
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.5_line_no_col_e",
+      "label": "Part I line 5 — (e) Line no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 467.962
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.5_amount_col_f",
+      "label": "Part I line 5 — (f) Amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 467.962
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.6_detailed_description_col_c",
+      "label": "Part I line 6 — (c) Detailed description of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].#subform[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 455.963
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.6_regulation_section_col_a",
+      "label": "Part I line 6 — (a) Regulation section",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 443.961
+      },
+      "maxLength": 19
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.6_item_or_group_col_b",
+      "label": "Part I line 6 — (b) Item or group of items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 152.2,
+        "y": 443.961
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.6_description_continued_col_c",
+      "label": "Part I line 6 — (c) Detailed description of items (continued)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].#subform[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 217,
+        "y": 443.961
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.6_form_or_schedule_col_d",
+      "label": "Part I line 6 — (d) Form or schedule",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 433,
+        "y": 443.961
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.6_line_no_col_e",
+      "label": "Part I line 6 — (e) Line no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 443.961
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8275-r.0.part1.6_amount_col_f",
+      "label": "Part I line 6 — (f) Amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 443.961
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.1_detailed_explanation",
+      "label": "Part II line 1 — Detailed explanation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.1_explanation_continued_2",
+      "label": "Part II line 1 — Detailed explanation (continued, second row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.1_explanation_continued_3",
+      "label": "Part II line 1 — Detailed explanation (continued, third row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.2_detailed_explanation",
+      "label": "Part II line 2 — Detailed explanation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 383.969
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.2_explanation_continued_2",
+      "label": "Part II line 2 — Detailed explanation (continued, second row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.2_explanation_continued_3",
+      "label": "Part II line 2 — Detailed explanation (continued, third row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.3_detailed_explanation",
+      "label": "Part II line 3 — Detailed explanation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.3_explanation_continued_2",
+      "label": "Part II line 3 — Detailed explanation (continued, second row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.3_explanation_continued_3",
+      "label": "Part II line 3 — Detailed explanation (continued, third row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.4_detailed_explanation",
+      "label": "Part II line 4 — Detailed explanation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 311.969
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.4_explanation_continued_2",
+      "label": "Part II line 4 — Detailed explanation (continued, second row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 299.97
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.4_explanation_continued_3",
+      "label": "Part II line 4 — Detailed explanation (continued, third row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 287.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.5_detailed_explanation",
+      "label": "Part II line 5 — Detailed explanation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.5_explanation_continued_2",
+      "label": "Part II line 5 — Detailed explanation (continued, second row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 263.97
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.5_explanation_continued_3",
+      "label": "Part II line 5 — Detailed explanation (continued, third row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.6_detailed_explanation",
+      "label": "Part II line 6 — Detailed explanation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1-63[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.6_explanation_continued_2",
+      "label": "Part II line 6 — Detailed explanation (continued, second row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part2.6_explanation_continued_3",
+      "label": "Part II line 6 — Detailed explanation (continued, third row)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 215.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.2_entity_identifying_number",
+      "label": "Part III line 2 — Identifying number of pass-through entity",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 119.97
+      }
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.3_entity_tax_year_begin_month",
+      "label": "Part III line 3 — Tax year of pass-through entity, beginning month",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 95.969
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.3_entity_tax_year_begin_day",
+      "label": "Part III line 3 — Tax year of pass-through entity, beginning day",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 95.969
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.3_entity_tax_year_begin_year",
+      "label": "Part III line 3 — Tax year of pass-through entity, beginning year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 95.969
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.3_entity_tax_year_end_month",
+      "label": "Part III line 3 — Tax year of pass-through entity, ending month",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 95.969
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.3_entity_tax_year_end_day",
+      "label": "Part III line 3 — Tax year of pass-through entity, ending day",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 95.969
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.3_entity_tax_year_end_year",
+      "label": "Part III line 3 — Tax year of pass-through entity, ending year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 95.969
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.1_entity_name_address_zip",
+      "label": "Part III line 1 — Name, address, and ZIP code of pass-through entity",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 59.969
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8275-r.0.part3.4_entity_irs_service_center",
+      "label": "Part III line 4 — Internal Revenue Service Center where the pass-through entity filed its return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 59.969
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row1",
+      "label": "Part IV — Explanations (continued from Parts I and/or II)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 707.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row2",
+      "label": "Part IV — Explanations (continued, row 2)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row3",
+      "label": "Part IV — Explanations (continued, row 3)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row4",
+      "label": "Part IV — Explanations (continued, row 4)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 635.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row5",
+      "label": "Part IV — Explanations (continued, row 5)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row6",
+      "label": "Part IV — Explanations (continued, row 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row7",
+      "label": "Part IV — Explanations (continued, row 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row8",
+      "label": "Part IV — Explanations (continued, row 8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row9",
+      "label": "Part IV — Explanations (continued, row 9)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row10",
+      "label": "Part IV — Explanations (continued, row 10)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 491.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row11",
+      "label": "Part IV — Explanations (continued, row 11)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row12",
+      "label": "Part IV — Explanations (continued, row 12)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 443.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row13",
+      "label": "Part IV — Explanations (continued, row 13)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 419.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row14",
+      "label": "Part IV — Explanations (continued, row 14)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row15",
+      "label": "Part IV — Explanations (continued, row 15)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 371.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row16",
+      "label": "Part IV — Explanations (continued, row 16)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 347.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row17",
+      "label": "Part IV — Explanations (continued, row 17)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row18",
+      "label": "Part IV — Explanations (continued, row 18)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 299.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row19",
+      "label": "Part IV — Explanations (continued, row 19)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 275.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row20",
+      "label": "Part IV — Explanations (continued, row 20)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row21",
+      "label": "Part IV — Explanations (continued, row 21)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 227.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row22",
+      "label": "Part IV — Explanations (continued, row 22)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 203.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row23",
+      "label": "Part IV — Explanations (continued, row 23)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row24",
+      "label": "Part IV — Explanations (continued, row 24)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 155.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row25",
+      "label": "Part IV — Explanations (continued, row 25)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 131.966
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row26",
+      "label": "Part IV — Explanations (continued, row 26)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 107.968
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row27",
+      "label": "Part IV — Explanations (continued, row 27)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 83.967
+      }
+    },
+    {
+      "fieldId": "form-8275-r.1.part4.explanations_row28",
+      "label": "Part IV — Explanations (continued, row 28)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 59.966
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8275-r/blank.pdf",
+    "ingestedAt": "2026-11-28T16:29:39.787Z",
+    "totalFields": 102,
+    "skipped": 0,
+    "catalogEntries": 102
+  }
+}
