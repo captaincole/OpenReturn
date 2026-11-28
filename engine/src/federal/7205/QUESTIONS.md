@@ -13,6 +13,9 @@ Form 7205 (Rev. December 2023) with the December 2025 instructions (`irs-7205-in
 7. **The termination date does not apply in 2025.** "terminated ... for property the construction of which begins after June 30, 2026" (`what-s-new::b01`). Property placed in service in 2025 began construction before that date, so no fact asks it. Changes dollars: no.
 8. **Schedule E line 19 lists the deduction by name.** With other stated line 19 expenses, the description joins both ("Repairs reserve; Energy efficient commercial buildings deduction (Form 7205)"). A stated amount with no description leaves the description blank, as before. Changes dollars: no.
 9. **The increased amount box is one stated answer.** Column 1(d) is met by installation begun before January 29, 2023, or by the wage and apprenticeship rules (`part-i-building-and-eep-information::b02`). The statement and the records stay with the taxpayer. Changes dollars: no.
+10. **The 25% test comes before the rounding.** Worksheet line 2a: "If the percentage is less than 25%, STOP ... If the percentage is 25% or greater, enter the percentage as a decimal, rounded to two decimal places" (`part-iv-designer-allocation::b01`). The engine tests the stated percentage, so 24.80% claims nothing; rounding first would give 0.25 and $0.58 a square foot. The blind fill read it the same way. Changes dollars: yes, at a percentage from 24.50% to 24.99%.
+11. **Column 1(h) uses the whole building; column 2(h) takes the share.** Column 1(h) multiplies column 1(f) by column 1(g) (`irs-7205-face-2025::sec::face-part-i::b01`), and column 2(h) allocates the deduction among owners (`part-ii-computation-of-energy::b03`). The engine applies the share once, at 2(h). The blind fill did the same. Changes dollars: yes, if the share were applied twice.
+12. **The prior-years window is in the stated amount.** Column 2(a) counts deductions "claimed for the building in the prior 3 (or 4, if applicable) tax years", by the taxpayer and others, previous owners included; "Use a 4-tax-year period if the deduction is allowable to the designer" (`part-ii-computation-of-energy::b01`). The fact holds the dollars the taxpayer states for that window; the engine does not pick the years. For a 2025 return, a 2023 deduction counts (2022 to 2024). Changes dollars: yes, when the stated amount is wrong.
 
 ## Statute and instructions (for docs/law-findings.md)
 
@@ -35,18 +38,24 @@ Form 7205 (Rev. December 2023) with the December 2025 instructions (`irs-7205-in
 
 - **California add-back.** California does not allow section 179D. A full rule needs two pieces: Schedule CA line 3 or 5 column C adds the federal deduction back, and FTB 3885A depreciates the asset on its basis before the reduction (the asset's `californiaBasis`). No FTB instruction in the corpus names the line, so the engine keeps it a gap until a person picks the line.
 
+## Second opinions
+
+- Blind fill (2026-11-28, 15 cases, `.scratch/blind`): every dollar and per-foot amount matches the engine. The only differences are 12 blank-against-0 values: column 2(e) when column 2(c) is checked. The instructions say "skip column 2(e) and column 2(f)" (`part-ii-computation-of-energy::b02`); the blind fill left the box null, the engine writes it unchecked (0). Both print an empty box. The preparer's doubts that can change dollars are questions 10 to 12.
+- PolicyEngine-US 2.154.4 (commit 8769cc75bc): it does not model section 179D. Its IRS variables and parameters have no energy efficient commercial building deduction, no rate per square foot and no basis reduction. Nothing to compare.
+- IRS Direct File (issue #140): no checkout in this worktree. Not compared.
+
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN, status boxes) | stated rule |
-| Part I columns (a) to (e), (g) | stated rule (facts as stated) |
-| Column 1(f) worksheet | published example with numbers (instructions' amounts; CRS case) |
-| Column 1(h) | stated rule |
-| Columns 2(a), 2(b) | stated rule; own reading on cents and the floor at 0 |
-| Columns 2(c) to 2(k), line 3 | stated rule |
-| Parts III and IV | stated rule (facts as stated) |
-| Schedule C line 27a, Schedule E line 19 | stated rule (`line-27a::b01`, `line-19::b01`) |
-| Basis reduction on Form 4562 | stated rule (`who-is-claiming-the-deduction::b02`, `irs-4562-inst-2025::sec::section-b::b09`) |
-| EEBRP claim year | own reading (decision) |
-| California | unsupported |
+| Field group                             | Confidence                                                                                    |
+| --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Header (name, SSN, status boxes)        | stated rule                                                                                   |
+| Part I columns (a) to (e), (g)          | stated rule (facts as stated)                                                                 |
+| Column 1(f) worksheet                   | published example with numbers (instructions' amounts; CRS case)                              |
+| Column 1(h)                             | stated rule                                                                                   |
+| Columns 2(a), 2(b)                      | stated rule; own reading on cents and the floor at 0                                          |
+| Columns 2(c) to 2(k), line 3            | stated rule                                                                                   |
+| Parts III and IV                        | stated rule (facts as stated)                                                                 |
+| Schedule C line 27a, Schedule E line 19 | stated rule (`line-27a::b01`, `line-19::b01`)                                                 |
+| Basis reduction on Form 4562            | stated rule (`who-is-claiming-the-deduction::b02`, `irs-4562-inst-2025::sec::section-b::b09`) |
+| EEBRP claim year                        | own reading (decision)                                                                        |
+| California                              | unsupported                                                                                   |
