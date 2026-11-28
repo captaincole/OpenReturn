@@ -25,6 +25,16 @@ The unit tests use 26 CFR 1.199A-1(d)(4)(viii), Example 8, for the totals.
 5. **An RPE's aggregations.** A K-1 whose entity aggregates must be attached
    (::b14). No K-1 fact says so; not modeled.
 
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc75, 2026-11-28) has no aggregation:
+  it holds one QBI, W-2 wage and UBIA amount for each person, so it has no
+  Schedule B to compare.
+- The blind fill gave line 4(c) as $2,000,002 for three bakeries with QBI of
+  $1,000,000, $1,000,000 and $2,000. Line 4 says "Total columns (c), (d), and
+  (e)" (irs-8995a-schb-face-2025::sec::face-page-1::b02); the total is
+  $2,002,000, as the engine has. An arithmetic slip; no change.
+
 ## Proposals for a discussion
 
 - **The aggregated column on Form 8995-A.** The instructions put the

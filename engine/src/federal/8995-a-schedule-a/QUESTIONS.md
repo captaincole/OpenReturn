@@ -34,6 +34,32 @@ with numbers; the unit tests use 26 CFR 1.199A-1(d)(4)(vi), Example 6.
 8. **A loss of an SSTB carried from an earlier year** "isn't included on the
    Schedule A" (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b19).
    Default: line 2 is a gap, as on Form 8995-A. Dollars: yes, rare.
+9. **A loss on line 2.** The face asks for "QBI or (loss)" on line 2 and
+   multiplies line 2 by line 10 on line 11 with no other rule
+   (irs-8995a-scha-face-2025::sec::face-part-i::b01). Default: a loss is
+   reduced like a gain (−$40,000 × 50% = −$20,000), so only the applicable
+   percentage of the loss nets against other QBI. The blind fill read it the
+   same way. Dollars: yes, for an SSTB with a loss in the range.
+
+## Second opinions
+
+Compared with PolicyEngine-US 2.154.4 (commit 8769cc75, 2026-11-28),
+`qbid_amount.py` and `parameters/gov/irs/deductions/qbi/`.
+
+- **Thresholds and range, 2025.** $197,300 for single, head of household,
+  married filing separately and qualifying surviving spouse; $394,600 for a
+  joint return; a range of $50,000 ($100,000 joint). Same as the engine and
+  the face (irs-8995a-scha-face-2025::sec::face-part-i::b01).
+- **Lines 9 to 13.** PolicyEngine applies `1 − excess / length` to the SSTB's
+  QBI, W-2 wages and UBIA, with no rounding of the ratio. The engine rounds
+  line 9 to five places (doubt 1) and each line to the dollar; that is a
+  form-line difference, not a formula difference.
+- **A loss.** PolicyEngine multiplies an SSTB loss by the applicable
+  percentage too (`eligible_sstb_qbi = sstb_qbi * applicable_rate`), as in
+  doubt 9.
+- **Part II (PTP).** PolicyEngine gives qualified PTP income 20% with no
+  phase-in for an SSTB; the engine leaves Part II as a gap (doubt 6).
+- No disagreement on a constant or a formula; no change.
 
 ## Confidence
 

@@ -29,6 +29,18 @@ them. Form 8995-A line 14 takes line 6. The unit tests use the examples of
 5. **Columns.** The columns are Form 8995-A's Part I businesses with
    qualified payments, in Part I order; an aggregation (Schedule B) is not a
    column yet. Dollars: none.
+6. **Rounding line 3 before line 6.** Line 3 is "Multiply line 2 by 9%
+   (0.09)" and line 6 is "the smaller of line 3 or line 5"
+   (irs-8995a-schd-face-2025::sec::face-page-1::b01). Default: line 3 is
+   rounded to the dollar (11,111 × 9% = 999.99 → $1,000) and line 6 compares
+   the rounded lines, by the engine's one money rule. The blind fill did the
+   same. Dollars: under $1.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc75, 2026-11-28) has no patron
+  reduction: no variable or parameter names a cooperative, a patron or
+  section 199A(g). Nothing to compare.
 
 ## Proposals for a discussion
 
