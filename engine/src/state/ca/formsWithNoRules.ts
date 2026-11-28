@@ -6,10 +6,6 @@
 
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
-import type { Form3521FilingInfo } from "./3521/filingInfo.js";
-import { resolve3521Info } from "./3521/resolveInfo.js";
-import type { Form3523FilingInfo } from "./3523/filingInfo.js";
-import { resolve3523Info } from "./3523/resolveInfo.js";
 import type { Form3531FilingInfo } from "./3531/filingInfo.js";
 import { resolve3531Info } from "./3531/resolveInfo.js";
 import type { Form3540FilingInfo } from "./3540/filingInfo.js";
@@ -34,8 +30,6 @@ import type { ScheduleXFilingInfo } from "./schedule-x/filingInfo.js";
 import { resolveScheduleXInfo } from "./schedule-x/resolveInfo.js";
 
 export type CaliforniaFormsWithNoRulesFilingInfo = ScheduleXFilingInfo &
-  Form3521FilingInfo &
-  Form3523FilingInfo &
   Form3531FilingInfo &
   Form3540FilingInfo &
   Form3808FilingInfo &
@@ -51,8 +45,6 @@ export const CALIFORNIA_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   (inputs: ResolverInputs) => BaseFilingInfo
 > = [
   resolveScheduleXInfo,
-  resolve3521Info,
-  resolve3523Info,
   resolve3531Info,
   resolve3540Info,
   resolve3808Info,

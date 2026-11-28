@@ -650,6 +650,18 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "while an answer inside it (name, number, credit) is missing",
   ],
   [
+    /^ca_research_pass_through\.[^.]+$/,
+    "each fact is a whole entity's non-passive California research credit (FTB 3523 line 32, " +
+      "one K-1); whether the taxpayer has one is Cade's question. FTB 3523 lists the fact again " +
+      "while an answer inside it (name, number, credit, attributable income) is missing",
+  ],
+  [
+    /^ca_research_credit$/,
+    "the fact is the whole of the taxpayer's own California research (FTB 3523 Section A or B); " +
+      "whether the business did research in California is Cade's question, and a K-1 credit " +
+      "alone skips both sections. FTB 3523 lists the fact again while an answer inside it is missing",
+  ],
+  [
     /^ca_college_access_pass_through\.[^.]+$/,
     "each fact is a whole entity's pass-through College Access Tax Credit (FTB 3592 line 2, " +
       "one K-1); whether the taxpayer has one is Cade's question. FTB 3592 lists the fact again " +
@@ -672,6 +684,23 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is one whole California credit from a passive activity (one FTB 3801-CR " +
       "worksheet row); whether the taxpayer has one is Cade's question. FTB 3801-CR lists the " +
       "fact again while an answer inside it (code, column, amount, the activity's answers) is missing",
+  ],
+  [
+    /^ca_low_income_housing_building\.[^.]+$/,
+    "each fact is one whole low-income housing building the taxpayer owns in California (FTB " +
+      "3521 line 2 and a Part III column); whether one exists is Cade's question. FTB 3521 lists " +
+      "the fact again while an answer inside it (BIN, month, amounts, Part III inputs) is missing",
+  ],
+  [
+    /^ca_low_income_housing_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through California low-income housing credit (FTB 3521 " +
+      "line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3521 lists the fact " +
+      "again while an answer inside it (kind, name, number, BIN, credit, passive) is missing",
+  ],
+  [
+    /^prior_year\.ca_low_income_housing_credit_carryover$/,
+    "an answer Cade records only when the user carries a low-income housing credit from the " +
+      "2024 FTB 3521; above 0 it files FTB 3521, which asks for it whenever it files",
   ],
   [
     /^decisions\.scope\.must_file_schedule_p$/,
