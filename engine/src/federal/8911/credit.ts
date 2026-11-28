@@ -19,6 +19,7 @@ import { nonrefundableCreditGap } from "../8863/credit.js";
 import type { Form8863FilingInfo } from "../8863/filingInfo.js";
 import { creditGap } from "../8880/credit.js";
 import type { Form8880FilingInfo } from "../8880/filingInfo.js";
+import type { ScheduleALines } from "../8911-schedule-a/lines.js";
 import { cleanVehicleCreditGap } from "../8936/credit.js";
 import { line6lGap } from "../8978/receivers.js";
 import type { Form8911FilingInfo } from "./filingInfo.js";
@@ -28,7 +29,6 @@ import {
   personalCreditLines,
   scheduleATotal,
   type NetRegularTax,
-  type ScheduleALines,
 } from "./lines.js";
 
 export type Accessor = { readonly [fieldId: string]: unknown };
@@ -45,11 +45,11 @@ export type Form8911CreditInfo = Form8911FilingInfo &
 
 const files = (info: Form8911CreditInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 
-/* The Schedules A, or undefined while one waits on line 13 or line 17. */
+/* The lines of the Schedules A, or undefined while one waits on line 13 or line 17. */
 function schedulesAOf(info: Form8911FilingInfo): ScheduleALines[] | undefined {
   const sheets = info.refuelingSchedulesA ?? [];
-  if (sheets.some((sheet) => sheet.lines === undefined)) return undefined;
-  return sheets.map((sheet) => sheet.lines as ScheduleALines);
+  if (sheets.some((sheet) => sheet.amountsWait)) return undefined;
+  return sheets.map((sheet) => sheet.lines);
 }
 
 /* Item A: "the total number of ... properties for which you are claiming this credit"; -0- with only line 2. */

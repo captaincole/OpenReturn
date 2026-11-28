@@ -13,14 +13,40 @@
 
 type FactRow = { key: string; value: unknown; category: string };
 
+/*
+ * Schedule A line 3b: a coordinate in decimal degrees as text, with its sign
+ * when negative ("47.658812", "-117.426047"), at most six digits after the
+ * point (the form has six boxes).
+ */
+export type DecimalDegrees = string;
+
 export interface RefuelingPropertyFactValue {
+  /*
+   * Schedule A line 1: the IRS-issued registration number, only for an
+   * elective payment election or a transfer election
+   * (irs-8911-inst-2025::sec::specific-instructions-for-schedule-a::b01). Absent: no election.
+   */
+  registrationNumber?: string;
   /* Schedule A line 2a: "Level 2 home charger, garage", as the taxpayer names it. */
   description: string;
+  /* Line 2b: the owner's name and TIN, only when the owner is not the filer. Absent: the filer owns it. */
+  ownerName?: string;
+  ownerTin?: string;
+  /*
+   * Line 3: the location, an address (3a, "if applicable") or the coordinates
+   * (3b), or both. Line 6 finds the census tract from "the address or
+   * coordinates on line 3" (irs-8911-inst-2025::sec::line-6::b01), so one of
+   * them is asked.
+   */
+  address?: string;
+  latitude?: DecimalDegrees;
+  longitude?: DecimalDegrees;
   /* Line 5: the date the property was placed in service (operational), YYYY-MM-DD (line-5::b01). */
   placedInServiceDate: string;
   /*
    * Line 4: the date construction began, YYYY-MM-DD (line-4::b01). Before
-   * January 29, 2023, line 13 is "Yes" with no further test. Absent: not stated.
+   * January 29, 2023, line 13 is "Yes" with no further test. Absent: not
+   * stated yet; Schedule A asks for it.
    */
   constructionBeganDate?: string;
   /*
@@ -28,8 +54,14 @@ export interface RefuelingPropertyFactValue {
    * eligible tracts (line-6::b01). False: no credit for this property.
    */
   eligibleCensusTract: boolean;
-  /* Line 6b: the 11-digit census tract GEOID. */
+  /* Line 6b: the 11-digit census tract GEOID. Asked when line 6a is "Yes". */
   censusTractGeoid?: string;
+  /*
+   * Line 7: the certification or permit number from the local or state
+   * government. "If there is no applicable certification and/or permit
+   * number, do not fill out this line" (irs-8911-inst-2025::sec::line-7::b01). Absent: none.
+   */
+  permitNumber?: string;
   /*
    * Line 8: the cost of the single item, with the cost of the associated
    * property directly attributable to it (wall mount, panel and wiring used
