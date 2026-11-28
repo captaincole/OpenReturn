@@ -187,6 +187,7 @@ export const ENGINE_FORM_LINES: Readonly<Record<string, string>> = {
   "1aa": "Form 8936",
   "1h": "Form 8820",
   "4f": "Form 8846",
+  "1n": "Form 8906",
 };
 
 export const partIIIRow = (line: string) => PART_III_ROWS.find((each) => each.line === line);

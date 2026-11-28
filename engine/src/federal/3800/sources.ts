@@ -37,6 +37,7 @@ import { biodieselCreditSourcesOf } from "../8864/form3800.js";
 import { isBiodieselK1Credit } from "../8864/k1.js";
 import { smallEmployerPlanSources } from "../8881/sources.js";
 import { childcareCreditSourcesOf } from "../8882/form3800.js";
+import { distilledSpiritsSourcesOf } from "../8906/form3800.js";
 import type { ReceivedItem } from "../passThrough/receipts.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
 import { gap, type Cell } from "./cells.js";
@@ -229,6 +230,7 @@ const missingResearch = (source: CreditSource) =>
  *   next to one, a stated line 1q credit with no entity is a gap (7218/form3800.ts),
  *   so this returns the stated sources too, in their own place.
  * - Line 1b: Form 7207 line 8a of each facility the taxpayer operates (7207/form3800.ts).
+ * - Line 1n: Form 8906 line 3, the taxpayer's own distilled spirits (8906/form3800.ts).
  */
 function laterFormSources(
   inputs: ResolverInputs,
@@ -244,6 +246,7 @@ function laterFormSources(
     nuclearProductionSources(inputs),
     cleanFuel,
     { sources: form7207CreditSources(inputs), missing: [] },
+    distilledSpiritsSourcesOf(inputs),
   ];
   return {
     stated: cleanFuel.stated,
