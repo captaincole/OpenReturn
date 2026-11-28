@@ -10,7 +10,7 @@ import type {
   NoncashGiftFactValue,
   NoncashPropertyType,
 } from "../../facts/index.js";
-import { roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
 
 /* Section A has rows A–D; more gifts take another Form 8283 (who-must-file::b01: "one or more Forms 8283"). */
 export const ROWS_PER_FORM = 4;
@@ -117,6 +117,36 @@ function vehicleLimit(gift: NoncashGiftFactValue): number | undefined {
  * the engine does not make them.
  */
 export function giftDeduction(gift: NoncashGiftFactValue): number | undefined {
+  const deduction = deductionBeforeStateTaxCredit(gift);
+  if (deduction === undefined) return undefined;
+  return reducedByStateTaxCredit(deduction, gift.fairMarketValue, gift.stateTaxCredit);
+}
+
+/*
+ * irs-pub-526-2025::sec::deductible-as::b04: "If you make a payment or
+ * transfer property to or for the use of a qualified organization and receive
+ * or expect to receive a state or local tax credit in return, then the amount
+ * treated as a charitable contribution deduction is reduced by the amount of
+ * the state or local tax credit you receive or expect to receive", and ::b05:
+ * "If the state or local tax credit you receive or expect to receive doesn't
+ * exceed 15% of your payment amount or 15% of the FMV of the transferred
+ * property, then your charitable contribution deduction isn't reduced."
+ */
+export const STATE_TAX_CREDIT_SAFE_HARBOR_RATE = 0.15;
+
+/* The deduction less a state or local tax credit above 15% of the FMV, not below 0. */
+export function reducedByStateTaxCredit(
+  deduction: number,
+  fairMarketValue: number,
+  stateTaxCredit: number | undefined,
+): number {
+  if (stateTaxCredit === undefined || stateTaxCredit <= 0) return deduction;
+  if (stateTaxCredit <= fairMarketValue * STATE_TAX_CREDIT_SAFE_HARBOR_RATE) return deduction;
+  return atLeast(0, deduction - stateTaxCredit);
+}
+
+/* Column (h) before the state or local tax credit reduction. */
+function deductionBeforeStateTaxCredit(gift: NoncashGiftFactValue): number | undefined {
   if (wornItemNotDeductible(gift)) return 0;
   const limited = vehicleLimit(gift);
   if (limited === undefined) return undefined;

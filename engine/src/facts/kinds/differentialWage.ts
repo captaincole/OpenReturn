@@ -177,13 +177,19 @@ export function differentialWageCreditByActivity(
  * lowers nothing: it is a named gap on Form 3800 line 1w
  * (federal/8932/form3800.ts), so no dollar is taken twice. Without one, a
  * stated Form 8932 credit lowers its business's wages as before.
+ * figuredElsewhere names the other source forms that another form figures on
+ * this return, whose stated credits lower nothing here (paidFamilyLeave.ts).
  */
 export function wageCreditsByBusiness(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  figuredElsewhere: ReadonlyArray<string> = [],
 ): Map<string, number> {
   const figured = differentialWageCreditOf(facts, joint) !== undefined;
-  const out = statedWageCreditsByBusiness(facts, figured ? [DIFFERENTIAL_WAGE_SOURCE_FORM] : []);
+  const out = statedWageCreditsByBusiness(facts, [
+    ...figuredElsewhere,
+    ...(figured ? [DIFFERENTIAL_WAGE_SOURCE_FORM] : []),
+  ]);
   for (const [key, amount] of differentialWageCreditByActivity(facts, joint)) {
     if (amount > 0) out.set(key, sum(out.get(key), amount));
   }
