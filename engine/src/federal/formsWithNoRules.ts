@@ -64,8 +64,6 @@ import type { Form8995AScheduleDFilingInfo } from "./8995-a-schedule-d/filingInf
 import { resolve8995AScheduleDInfo } from "./8995-a-schedule-d/resolveInfo.js";
 import type { Form8997FilingInfo } from "./8997/filingInfo.js";
 import { resolve8997Info } from "./8997/resolveInfo.js";
-import type { ScheduleLepFilingInfo } from "./schedule-lep/filingInfo.js";
-import { resolveScheduleLepInfo } from "./schedule-lep/resolveInfo.js";
 export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8933FilingInfo &
   Form8992FilingInfo &
@@ -77,7 +75,6 @@ export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8933ScheduleDFilingInfo &
   Form8933ScheduleEFilingInfo &
   Form8933ScheduleFFilingInfo &
-  ScheduleLepFilingInfo &
   Form1116ScheduleBFilingInfo &
   Form1116ScheduleCFilingInfo &
   Form1310FilingInfo &
@@ -111,7 +108,6 @@ export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve8933ScheduleDInfo,
   resolve8933ScheduleEInfo,
   resolve8933ScheduleFInfo,
-  resolveScheduleLepInfo,
   resolve1116ScheduleBInfo,
   resolve1116ScheduleCInfo,
   resolve1310Info,

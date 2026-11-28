@@ -38,6 +38,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
   ],
   [/^identity\.address\.apt$/, "not every address has an apartment"],
   [
+    /^language_preference\.(taxpayer|spouse)$/,
+    "each fact is one person's whole request for IRS letters in another language (Schedule " +
+      "LEP); the form is not mandatory, so whether one exists is Cade's question. Schedule LEP " +
+      "lists the fact again while its choice is not on the form's list",
+  ],
+  [
     /^hsa\.distributions_rolled_over$/,
     "Form 8889 line 14b, recorded only when the user rolled a distribution over or took out " +
       "an excess contribution by the due date; blank otherwise",
