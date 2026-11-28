@@ -30,7 +30,7 @@ Documents: `docs/01-schedule-k1-bighorn-carbon-partners.pdf` (made by `generate-
 | Schedule C line 15 | Yes to line 10, No to line 12: ISO 27916 | checked |
 | Schedule D Part II line 5 | 6,200 − 5,000 | 1,200 |
 | line 9 column (c) | LIFO: all from 2024 (4,000 stored) | 1,200; 0; 0 |
-| line 9E | 1,200 − 1,200 (rule-decisions A149) | 0 |
+| line 9E | 1,200 − 1,200 (rule-decisions A163) | 0 |
 | Part III row 8A (g) | 1,200 elected tons × $32.04 | 38,448 |
 | line 8E; 8933 line 10 | the owner's recapture | 38,448 |
 | Form 4255 line 2a (h) | Form 8933 line 10 (irs-8933-inst-2025::sec::line-10::b01) | 38,448 |

@@ -6,16 +6,16 @@ The instructions print no example with numbers. The only published example is Re
 
 Each is decided by the author, with a `DECISION` comment and a row in `docs/rule-decisions.md`.
 
-1. **A148: 2023 equipment takes $17 and $12.** The line 28c instructions say "after 2023"; the form and the general instructions say "after 2022". `rates.ts`.
-2. **A149: Schedule D line 9E is line 5 less line 9D(c).** The face's order gives zero or less every time. `recapture.ts`.
-3. **A150: the section 45Q(b)(3) election after 2022.** Line 28a applies the $28.43 and $14.21 rates with no date limit (`irs-8933-inst-2025::sec::line-28a::b01`). Schedule E line 16 offers the election only with box 15a, 15b or 15c, equipment from 2018 through 2022 (`irs-8933-sche-face-2025::sec::face-part-i::b04`). Each form follows its own text. `election.ts`.
-4. **A151: Schedule E line 6 has no five-times amount.** Line 1e takes the elected tons off before line 1i multiplies by 5, while Schedule E line 6 gives the claimant tons times the base rate (`irs-8933-sche-face-2025::sec::face-part-ii::b02`). The engine follows the schedule's arithmetic. `election.ts`.
+1. **A162: 2023 equipment takes $17 and $12.** The line 28c instructions say "after 2023"; the form and the general instructions say "after 2022". `rates.ts`.
+2. **A163: Schedule D line 9E is line 5 less line 9D(c).** The face's order gives zero or less every time. `recapture.ts`.
+3. **A164: the section 45Q(b)(3) election after 2022.** Line 28a applies the $28.43 and $14.21 rates with no date limit (`irs-8933-inst-2025::sec::line-28a::b01`). Schedule E line 16 offers the election only with box 15a, 15b or 15c, equipment from 2018 through 2022 (`irs-8933-sche-face-2025::sec::face-part-i::b04`). Each form follows its own text. `election.ts`.
+4. **A165: Schedule E line 6 has no five-times amount.** Line 1e takes the elected tons off before line 1i multiplies by 5, while Schedule E line 6 gives the claimant tons times the base rate (`irs-8933-sche-face-2025::sec::face-part-ii::b02`). The engine follows the schedule's arithmetic. `election.ts`.
 
 ### Where the statute disagrees (for `docs/law-findings.md`)
 
 - **DAC and the July 4, 2025 split.** The library's section 45Q(b)(1)(A) is the text after Public Law 119-21: "for any taxable year beginning in a calendar year after 2024 and before 2027, $17" (`usc-26-2025::sec::s45q::b-1-A`), and (b)(1)(B) substitutes "$36" for "$17" for a DAC facility (`::b-1-B`). The instructions keep $12 for injection and utilization by equipment placed in service before July 5, 2025, and $26 for DAC (`irs-8933-inst-2025::sec::how-to-figure-the-credit::b04`; the form, `irs-8933-face-2025::sec::face-part-i::b06`, gives DAC "$36 ... and $26" with no July 4 split). The effective dates are in the statutory notes, which the library does not hold. The engine follows the instructions.
-- **A150.** Section 45Q(b)(3) lets the taxpayer elect the old rates for equipment "originally placed in service at a qualified facility on or after the date of the enactment of the Bipartisan Budget Act of 2018", with no end date (`usc-26-2025::sec::s45q::b-3`). Schedule E line 16 stops at 2022 (`irs-8933-sche-face-2025::sec::face-part-i::b04`).
-- **A151.** Section 45Q(f)(3)(B)(i): with the election, "the credit under this section ... shall be allowable to the person that disposes of the qualified carbon oxide" (`usc-26-2025::sec::s45q::f-3-B`). Schedule E line 6 gives the claimant only the base rate (`irs-8933-sche-face-2025::sec::face-part-ii::b02`).
+- **A164.** Section 45Q(b)(3) lets the taxpayer elect the old rates for equipment "originally placed in service at a qualified facility on or after the date of the enactment of the Bipartisan Budget Act of 2018", with no end date (`usc-26-2025::sec::s45q::b-3`). Schedule E line 16 stops at 2022 (`irs-8933-sche-face-2025::sec::face-part-i::b04`).
+- **A165.** Section 45Q(f)(3)(B)(i): with the election, "the credit under this section ... shall be allowable to the person that disposes of the qualified carbon oxide" (`usc-26-2025::sec::s45q::f-3-B`). Schedule E line 6 gives the claimant only the base rate (`irs-8933-sche-face-2025::sec::face-part-ii::b02`).
 
 ## Should we do this now
 
@@ -42,7 +42,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 
 - **PolicyEngine-US 2.154.3** (commit fa8c98f4, 2026-11-28): no model of section 45Q or Form 8933. A search of its IRS variables and parameters for "45q", "carbon oxide", "sequestration" and "8933" finds nothing. Its `general_business_credit` is a bare input with no formula.
 - **IRS Direct File**: not reachable from this worktree, and its scope has no business credits.
-- **Blind fill (2026-11-28)**: a blind preparer filled 14 cases from the blank form and the instructions. Every line matched the engine. Its doubts are A151, Should-we items 3 and 5, A149 and Schedule D items.
+- **Blind fill (2026-11-28)**: a blind preparer filled 14 cases from the blank form and the instructions. Every line matched the engine. Its doubts are A165, Should-we items 3 and 5, A163 and Schedule D items.
 
 ## Confidence
 
@@ -51,7 +51,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 | Part I Sections 1 to 4 | stated rule (each line prints its stated answer) |
 | Part I line 33 | stated rule (Should-we item 3) |
 | Part II | own reading (Should-we item 6) |
-| Part III lines 1 to 3, rates | stated rule; rates printed in the instructions; 2023 by decision A148 |
+| Part III lines 1 to 3, rates | stated rule; rates printed in the instructions; 2023 by decision A162 |
 | Lines 4 to 6 (bonds) | stated rule; before 2023 unsupported (section 142 coordination) |
 | Lines 7a to 7f | stated rule |
 | Line 8 | stated rule (K-1 code AW) |

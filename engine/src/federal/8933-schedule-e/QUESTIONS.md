@@ -4,8 +4,8 @@ See `../8933/QUESTIONS.md`.
 
 ## Two texts conflict
 
-1. **A150: the section 45Q(b)(3) election after 2022.** Schedule E line 16 offers it only with box 15a, 15b or 15c, while Form 8933 line 28a has no date limit. Each form follows its own text. `DECISION` comment in `../8933/election.ts`.
-2. **A151: line 6 has no five-times amount.** Line 6 multiplies line 4 by the base rate of line 17, while the instructions multiply the rates by 5 for a facility that meets the requirements. The engine follows the schedule. `DECISION` comment in `../8933/election.ts`.
+1. **A164: the section 45Q(b)(3) election after 2022.** Schedule E line 16 offers it only with box 15a, 15b or 15c, while Form 8933 line 28a has no date limit. Each form follows its own text. `DECISION` comment in `../8933/election.ts`.
+2. **A165: line 6 has no five-times amount.** Line 6 multiplies line 4 by the base rate of line 17, while the instructions multiply the rates by 5 for a facility that meets the requirements. The engine follows the schedule. `DECISION` comment in `../8933/election.ts`.
 
 ## Should we do this now
 
@@ -21,5 +21,5 @@ None.
 | Field group | Confidence |
 | --- | --- |
 | Part I lines 1 to 14 | stated rule |
-| Lines 15 to 17 | stated rule (rate table); A150 |
-| Part II | stated rule; A151 |
+| Lines 15 to 17 | stated rule (rate table); A164 |
+| Part II | stated rule; A165 |

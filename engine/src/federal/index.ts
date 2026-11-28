@@ -272,6 +272,46 @@ import scheduleRCatalogJson from "./schedule-r/catalog.json";
 import scheduleSECatalogJson from "./schedule-se/catalog.json";
 
 /* parse() narrows the widened JSON types and fails at boot when a catalog drifts. */
+import { register as registerForm1116ScheduleB } from "./1116-schedule-b/bindings.js";
+import form1116ScheduleBCatalogJson from "./1116-schedule-b/catalog.json";
+import { register as registerForm1116ScheduleC } from "./1116-schedule-c/bindings.js";
+import form1116ScheduleCCatalogJson from "./1116-schedule-c/catalog.json";
+import { register as registerForm1310 } from "./1310/bindings.js";
+import form1310CatalogJson from "./1310/catalog.json";
+import { register as registerForm2120 } from "./2120/bindings.js";
+import form2120CatalogJson from "./2120/catalog.json";
+import { register as registerForm4547 } from "./4547/bindings.js";
+import form4547CatalogJson from "./4547/catalog.json";
+import { register as registerForm7205 } from "./7205/bindings.js";
+import form7205CatalogJson from "./7205/catalog.json";
+import { register as registerForm7217 } from "./7217/bindings.js";
+import form7217CatalogJson from "./7217/catalog.json";
+import { register as registerForm8082 } from "./8082/bindings.js";
+import form8082CatalogJson from "./8082/catalog.json";
+import { register as registerForm8275R } from "./8275-r/bindings.js";
+import form8275RCatalogJson from "./8275-r/catalog.json";
+import { register as registerForm8275 } from "./8275/bindings.js";
+import form8275CatalogJson from "./8275/catalog.json";
+import { register as registerForm8594 } from "./8594/bindings.js";
+import form8594CatalogJson from "./8594/catalog.json";
+import { register as registerForm8867 } from "./8867/bindings.js";
+import form8867CatalogJson from "./8867/catalog.json";
+import { register as registerForm8886 } from "./8886/bindings.js";
+import form8886CatalogJson from "./8886/catalog.json";
+import { register as registerForm8990 } from "./8990/bindings.js";
+import form8990CatalogJson from "./8990/catalog.json";
+import { register as registerForm8995AScheduleA } from "./8995-a-schedule-a/bindings.js";
+import form8995AScheduleACatalogJson from "./8995-a-schedule-a/catalog.json";
+import { register as registerForm8995AScheduleB } from "./8995-a-schedule-b/bindings.js";
+import form8995AScheduleBCatalogJson from "./8995-a-schedule-b/catalog.json";
+import { register as registerForm8995AScheduleD } from "./8995-a-schedule-d/bindings.js";
+import form8995AScheduleDCatalogJson from "./8995-a-schedule-d/catalog.json";
+import { register as registerForm8997 } from "./8997/bindings.js";
+import form8997CatalogJson from "./8997/catalog.json";
+import { register as registerForm9000 } from "./9000/bindings.js";
+import form9000CatalogJson from "./9000/catalog.json";
+import { register as registerScheduleLep } from "./schedule-lep/bindings.js";
+import scheduleLepCatalogJson from "./schedule-lep/catalog.json";
 export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8949CatalogJson),
   fixtureFileSchema.parse(scheduleDCatalogJson),
@@ -401,6 +441,26 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8933ScheduleDCatalogJson),
   fixtureFileSchema.parse(form8933ScheduleECatalogJson),
   fixtureFileSchema.parse(form8933ScheduleFCatalogJson),
+  fixtureFileSchema.parse(scheduleLepCatalogJson),
+  fixtureFileSchema.parse(form1116ScheduleBCatalogJson),
+  fixtureFileSchema.parse(form1116ScheduleCCatalogJson),
+  fixtureFileSchema.parse(form1310CatalogJson),
+  fixtureFileSchema.parse(form2120CatalogJson),
+  fixtureFileSchema.parse(form4547CatalogJson),
+  fixtureFileSchema.parse(form7205CatalogJson),
+  fixtureFileSchema.parse(form7217CatalogJson),
+  fixtureFileSchema.parse(form8082CatalogJson),
+  fixtureFileSchema.parse(form8275CatalogJson),
+  fixtureFileSchema.parse(form8275RCatalogJson),
+  fixtureFileSchema.parse(form8594CatalogJson),
+  fixtureFileSchema.parse(form8867CatalogJson),
+  fixtureFileSchema.parse(form8886CatalogJson),
+  fixtureFileSchema.parse(form8990CatalogJson),
+  fixtureFileSchema.parse(form8995AScheduleACatalogJson),
+  fixtureFileSchema.parse(form8995AScheduleBCatalogJson),
+  fixtureFileSchema.parse(form8995AScheduleDCatalogJson),
+  fixtureFileSchema.parse(form8997CatalogJson),
+  fixtureFileSchema.parse(form9000CatalogJson),
 ];
 
 export const FEDERAL_FORMS: FormSpec[] = [
@@ -1476,6 +1536,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule A (Form 8911)",
     relativeDir: "federal/8911-schedule-a",
     register: registerForm8911ScheduleA,
+    // One Schedule A for each item of refueling property (8911-schedule-a/properties.ts).
+    copies: {
+      count: (info) => info?.refuelingSchedulesA?.length ?? 1,
+      select: (info, index) => info && { ...info, form8911ScheduleACopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8936-schedule-a",
@@ -1483,6 +1548,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule A (Form 8936)",
     relativeDir: "federal/8936-schedule-a",
     register: registerForm8936ScheduleA,
+    /* "Complete a separate Schedule A (Form 8936) for each clean vehicle placed in service" (8936-schedule-a/resolveInfo.ts). */
+    copies: {
+      count: (info) => Math.max(1, info?.cleanVehicles?.length ?? 1),
+      select: (info, index) => info && { ...info, form8936ScheduleACopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8933-schedule-a",
@@ -1555,5 +1625,145 @@ export const FEDERAL_FORMS: FormSpec[] = [
       count: (info) => info?.form8933ScheduleFCopies?.length ?? 1,
       select: (info, index) => info && { ...info, form8933ScheduleFCopyIndex: index },
     },
+  }),
+  makeFormSpec({
+    formId: "schedule-lep",
+    shortId: "schedule-lep",
+    displayName: "Schedule LEP (Form 1040)",
+    relativeDir: "federal/schedule-lep",
+    register: registerScheduleLep,
+  }),
+  makeFormSpec({
+    formId: "form-1116-schedule-b",
+    shortId: "1116-schedule-b",
+    displayName: "Schedule B (Form 1116)",
+    relativeDir: "federal/1116-schedule-b",
+    register: registerForm1116ScheduleB,
+  }),
+  makeFormSpec({
+    formId: "form-1116-schedule-c",
+    shortId: "1116-schedule-c",
+    displayName: "Schedule C (Form 1116)",
+    relativeDir: "federal/1116-schedule-c",
+    register: registerForm1116ScheduleC,
+  }),
+  makeFormSpec({
+    formId: "form-1310",
+    shortId: "1310",
+    displayName: "Form 1310",
+    relativeDir: "federal/1310",
+    register: registerForm1310,
+  }),
+  makeFormSpec({
+    formId: "form-2120",
+    shortId: "2120",
+    displayName: "Form 2120",
+    relativeDir: "federal/2120",
+    register: registerForm2120,
+  }),
+  makeFormSpec({
+    formId: "form-4547",
+    shortId: "4547",
+    displayName: "Form 4547",
+    relativeDir: "federal/4547",
+    register: registerForm4547,
+  }),
+  makeFormSpec({
+    formId: "form-7205",
+    shortId: "7205",
+    displayName: "Form 7205",
+    relativeDir: "federal/7205",
+    register: registerForm7205,
+  }),
+  makeFormSpec({
+    formId: "form-7217",
+    shortId: "7217",
+    displayName: "Form 7217",
+    relativeDir: "federal/7217",
+    register: registerForm7217,
+  }),
+  makeFormSpec({
+    formId: "form-8082",
+    shortId: "8082",
+    displayName: "Form 8082",
+    relativeDir: "federal/8082",
+    register: registerForm8082,
+  }),
+  makeFormSpec({
+    formId: "form-8275",
+    shortId: "8275",
+    displayName: "Form 8275",
+    relativeDir: "federal/8275",
+    register: registerForm8275,
+  }),
+  makeFormSpec({
+    formId: "form-8275-r",
+    shortId: "8275-r",
+    displayName: "Form 8275-R",
+    relativeDir: "federal/8275-r",
+    register: registerForm8275R,
+  }),
+  makeFormSpec({
+    formId: "form-8594",
+    shortId: "8594",
+    displayName: "Form 8594",
+    relativeDir: "federal/8594",
+    register: registerForm8594,
+  }),
+  makeFormSpec({
+    formId: "form-8867",
+    shortId: "8867",
+    displayName: "Form 8867",
+    relativeDir: "federal/8867",
+    register: registerForm8867,
+  }),
+  makeFormSpec({
+    formId: "form-8886",
+    shortId: "8886",
+    displayName: "Form 8886",
+    relativeDir: "federal/8886",
+    register: registerForm8886,
+  }),
+  makeFormSpec({
+    formId: "form-8990",
+    shortId: "8990",
+    displayName: "Form 8990",
+    relativeDir: "federal/8990",
+    register: registerForm8990,
+  }),
+  makeFormSpec({
+    formId: "form-8995-a-schedule-a",
+    shortId: "8995-a-schedule-a",
+    displayName: "Schedule A (Form 8995-A)",
+    relativeDir: "federal/8995-a-schedule-a",
+    register: registerForm8995AScheduleA,
+  }),
+  makeFormSpec({
+    formId: "form-8995-a-schedule-b",
+    shortId: "8995-a-schedule-b",
+    displayName: "Schedule B (Form 8995-A)",
+    relativeDir: "federal/8995-a-schedule-b",
+    register: registerForm8995AScheduleB,
+  }),
+  makeFormSpec({
+    formId: "form-8995-a-schedule-d",
+    shortId: "8995-a-schedule-d",
+    displayName: "Schedule D (Form 8995-A)",
+    relativeDir: "federal/8995-a-schedule-d",
+    register: registerForm8995AScheduleD,
+  }),
+  makeFormSpec({
+    formId: "form-8997",
+    shortId: "8997",
+    displayName: "Form 8997",
+    relativeDir: "federal/8997",
+    register: registerForm8997,
+  }),
+  makeFormSpec({
+    formId: "form-9000",
+    shortId: "9000",
+    displayName: "Form 9000",
+    relativeDir: "federal/9000",
+    register: registerForm9000,
   }),
 ];

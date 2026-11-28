@@ -4,7 +4,7 @@ See `../8933/QUESTIONS.md`.
 
 ## Two texts conflict
 
-1. **A149: line 9E is line 5 less line 9D(c).** Decided by the author (`docs/rule-decisions.md`, `DECISION` comment in `../8933/recapture.ts`).
+1. **A163: line 9E is line 5 less line 9D(c).** Decided by the author (`docs/rule-decisions.md`, `DECISION` comment in `../8933/recapture.ts`).
 
 ## Should we do this now
 
@@ -26,5 +26,5 @@ None.
 | Part I | stated rule |
 | Part II lines 1 to 5, 7 | stated rule |
 | Line 9 column (c), 9D | published example (Regulations 1.45Q-5(g)(6), Example 2) |
-| Line 9E | own reading (decision A149) |
+| Line 9E | own reading (decision A163) |
 | Part III line 8 | stated rule; the example's totals |

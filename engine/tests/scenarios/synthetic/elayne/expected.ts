@@ -13,6 +13,41 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  // Added 2026-11-28 with Schedule A's rules. Copy 1 is the new SUV; copy 2, the used hatchback, is in tests/unit/federal/8936-schedule-a/.
+  "form-8936-schedule-a": {
+    engineFields: {
+      // Line 9 — Tentative credit amount
+      "form-8936-schedule-a.1.line.9_tentative_credit_amount": 7500,
+      // Line 11 — Multiply line 9 by line 10 (0% business use)
+      "form-8936-schedule-a.1.line.11_business_use_credit_amount": 0,
+      // Line 12 — Subtract line 11 from line 9
+      "form-8936-schedule-a.1.line.12_personal_use_credit_amount": 7500,
+    },
+    renderedText: {
+      "form-8936-schedule-a.0.header.taxpayer_name": "Elayne Marwick & Gareth Marwick",
+      "form-8936-schedule-a.0.header.identifying_number": "400-00-8936",
+      "form-8936-schedule-a.0.line.1a_vehicle_year": "2025",
+      "form-8936-schedule-a.0.line.1b_vehicle_make": "Aurelle",
+      "form-8936-schedule-a.0.line.1c_vehicle_model": "Ridgeline E4",
+      "form-8936-schedule-a.0.line.2_vehicle_identification_number": "7AUEL4RX5SA000936",
+      "form-8936-schedule-a.0.line.3_date_placed_in_service": "03/14/2025",
+      "form-8936-schedule-a.1.line.10_business_investment_use_percentage": "0",
+    },
+    // 158,400 not over $300,000 (8c "No"): skip 8d, go to 8e.
+    renderedChecked: [
+      "form-8936-schedule-a.0.line.4a_transferred_credit_to_dealer_no",
+      "form-8936-schedule-a.0.line.5_new_clean_vehicle_yes",
+      "form-8936-schedule-a.0.line.8a_resold_within_30_days_no",
+      "form-8936-schedule-a.0.line.8b_individual_income_tax_return_yes",
+      "form-8936-schedule-a.0.line.8c_2025_magi_over_limit_no",
+      "form-8936-schedule-a.1.line.8e_acquired_for_use_not_resale_yes",
+    ],
+    renderedBlank: [
+      "form-8936-schedule-a.0.line.4a_transferred_amount_seller_report",
+      "form-8936-schedule-a.0.line.8d_2024_magi_over_limit_yes",
+      "form-8936-schedule-a.0.line.8d_2024_magi_over_limit_no",
+    ],
+  },
   "form-8936": {
     engineFields: {
       // Line 1a — Enter the amount from line 11a of your 2025 Form 1040, 1040-SR, or 1040-NR

@@ -37,7 +37,6 @@ export const MISSING_FORMS: MissingForm[] = [
     "Employee retention credit for employers affected by qualified disasters",
   ),
   federal("Form 5884-B", "credits", "New hire retention credit"),
-  federal("Form 7205", "credits", "Energy efficient commercial buildings deduction"),
   federal("Form 8830", "credits", "Enhanced oil recovery credit"),
   federal("Form 8845", "credits", "Indian employment credit"),
   federal(

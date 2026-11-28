@@ -411,6 +411,18 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "FTB 3913 lists the fact again while an answer inside it (time test, line 4) is missing",
   ],
   [
+    /^ca_tribal_member\.(taxpayer|spouse)$/,
+    "each fact is a whole enrolled tribal member's certification (FTB 3504); whether the person " +
+      "is a member who lives in California Indian country is Cade's question. FTB 3504 lists the " +
+      "fact again while an answer inside it (line 1, line 2, the designee, line 4, line 5) is missing",
+  ],
+  [
+    /^ca_disaster_relief\.[^.]+$/,
+    "each fact is a whole disaster relief request (FTB 3872); whether the taxpayer asks for an " +
+      "additional relief period is Cade's question. FTB 3872 lists the fact again while an answer " +
+      "inside it is missing",
+  ],
+  [
     /^adjustments\.armed_forces_storage_fees_only$/,
     "an answer Cade records only for storage fees alone from an earlier move (Schedule 1 line 14 box)",
   ],
@@ -603,6 +615,41 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "fact again while an answer inside it (name, number, credit) is missing",
   ],
   [
+    /^ca_ag_transport\.costs$/,
+    "the fact is the whole cost of the taxpayer's own trips with donated agricultural products " +
+      "(FTB 3547 line 1); whether the business hauled any is Cade's question. FTB 3547 lists " +
+      "the fact again while it files (a K-1 credit or a carryover) and the costs are not complete",
+  ],
+  [
+    /^ca_ag_transport_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through donated agricultural products transportation " +
+      "credit (FTB 3547 line 3, one K-1); whether the taxpayer has one is Cade's question. FTB " +
+      "3547 lists the fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_disabled_access_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through disabled access credit (FTB 3548 line 5, one " +
+      "K-1); whether the taxpayer has one is Cade's question. FTB 3548 lists the fact again " +
+      "while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_disabled_access\.own_business_disregarded_smllc$/,
+    "recorded only when the business that paid the expenditures is a disregarded single member " +
+      "LLC (FTB 3548 line 9a's limit); absent, the taxpayer runs the business directly",
+  ],
+  [
+    /^ca_college_access_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through College Access Tax Credit (FTB 3592 line 2, " +
+      "one K-1); whether the taxpayer has one is Cade's question. FTB 3592 lists the fact again " +
+      "while an answer inside it (name, number type, number, credit) is missing",
+  ],
+  [
+    /^ca_college_access\.certificate$/,
+    "the whole CEFA certificate of the taxpayer's own contribution (FTB 3592 lines 1a and 1b); " +
+      "whether one exists is Cade's question, and a credit from a K-1 alone skips both lines. " +
+      "FTB 3592 lists the fact again while its credit or number is missing",
+  ],
+  [
     /^ca_film_credit\.[^.]+$/,
     "each fact is one whole California Film Commission credit certificate (one FTB 3541); " +
       "whether the taxpayer has one is Cade's question. FTB 3541 lists the fact again while an " +
@@ -729,10 +776,28 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "$500 or more, which the resolver cannot see before evaluation.",
   ],
   [
+    /^ca_(tax_expenditure_exclusion|cannabis_activity|cannabis_pass_through)\.[^.]+$/,
+    "an FTB 4197 item: each fact is one whole excluded amount, cannabis business or cannabis " +
+      "pass-through entity, and whether one exists is Cade's question; the form changes no tax",
+  ],
+  [
     /^decisions\.scope\.must_file_6478$/,
     "a choice: a pass-through biofuel producer credit goes on Form 6478 line 3 or straight to " +
       "Form 3800 line 4c (K-1 instructions, box 15 code I); without the decision Form 3800 " +
       "takes the same credit and no other value changes",
+  ],
+  [
+    /^ca_contribution\.code_\d+$/,
+    "a voluntary contribution (Form 540 2EZ codes 400 to 449); no fact means no contribution",
+  ],
+  [
+    /^ca_refund_deposit\.account_[12]$/,
+    "a refund account for direct deposit (Form 540 2EZ lines 37 and 38); without one the FTB mails a check",
+  ],
+  [
+    /^ca_return\.(voter_information|health_coverage_information|organ_donor\.(taxpayer|spouse)|third_party_designee)$/,
+    "a yes/no choice on a California return (voter, Covered California, organ donor, designee); " +
+      "the form allows the box to stay blank",
   ],
 ];
 

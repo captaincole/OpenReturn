@@ -1,0 +1,876 @@
+{
+  "form": {
+    "formId": "form-8867",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Paid Preparer's Due Diligence Checklist"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8867.0.header.tax_year",
+      "label": "For tax year 20__ (last two digits)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PgHeader[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 722.968
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8867.0.header.taxpayer_name",
+      "label": "Taxpayer name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.966
+      }
+    },
+    {
+      "fieldId": "form-8867.0.header.taxpayer_tin",
+      "label": "Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 671.966
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8867.0.header.preparer_name",
+      "label": "Preparer's name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 647.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.header.preparer_tin",
+      "label": "Preparer tax identification number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 647.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8867.0.line.credit_claimed_eic",
+      "label": "Part I — Credit(s) and/or HOH filing status claimed on the return: EIC",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 614.468
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.credit_claimed_ctc_actc_odc",
+      "label": "Part I — Credit(s) and/or HOH filing status claimed on the return: CTC/ACTC/ODC",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 614.468
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.credit_claimed_aotc",
+      "label": "Part I — Credit(s) and/or HOH filing status claimed on the return: AOTC",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 475.2,
+        "y": 614.468
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.credit_claimed_hoh",
+      "label": "Part I — Credit(s) and/or HOH filing status claimed on the return: HOH",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 532.8,
+        "y": 614.468
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.1_info_from_taxpayer_yes",
+      "label": "Line 1 — Did you complete the return based on information for the applicable tax year provided by the taxpayer or reasonably obtained by you? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 589.97
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.1_info_from_taxpayer_no",
+      "label": "Line 1 — Did you complete the return based on information for the applicable tax year provided by the taxpayer or reasonably obtained by you? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 589.97
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.2_completed_credit_worksheets_yes",
+      "label": "Line 2 — If credits are claimed on the return, did you complete the applicable EIC and/or CTC/ACTC/ODC worksheets and/or the AOTC worksheet, or your own worksheet(s), and all related forms and schedules for each credit claimed? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 541.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.2_completed_credit_worksheets_no",
+      "label": "Line 2 — If credits are claimed on the return, did you complete the applicable EIC and/or CTC/ACTC/ODC worksheets and/or the AOTC worksheet, or your own worksheet(s), and all related forms and schedules for each credit claimed? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 541.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.2_completed_credit_worksheets_na",
+      "label": "Line 2 — If credits are claimed on the return, did you complete the applicable EIC and/or CTC/ACTC/ODC worksheets and/or the AOTC worksheet, or your own worksheet(s), and all related forms and schedules for each credit claimed? N/A",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[2]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 541.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.3_knowledge_requirement_yes",
+      "label": "Line 3 — Did you satisfy the knowledge requirement? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 469.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.3_knowledge_requirement_no",
+      "label": "Line 3 — Did you satisfy the knowledge requirement? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 469.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.4_info_appeared_incorrect_yes",
+      "label": "Line 4 — Did any information provided by the taxpayer or a third party for use in preparing the return, or information reasonably known to you, appear to be incorrect, incomplete, or inconsistent? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 433.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.4_info_appeared_incorrect_no",
+      "label": "Line 4 — Did any information provided by the taxpayer or a third party for use in preparing the return, or information reasonably known to you, appear to be incorrect, incomplete, or inconsistent? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 433.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.4a_made_reasonable_inquiries_yes",
+      "label": "Line 4a — Did you make reasonable inquiries to determine the correct, complete, and consistent information? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 421.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.4a_made_reasonable_inquiries_no",
+      "label": "Line 4a — Did you make reasonable inquiries to determine the correct, complete, and consistent information? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 421.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.4b_documented_inquiries_yes",
+      "label": "Line 4b — Did you contemporaneously document your inquiries? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.4b_documented_inquiries_no",
+      "label": "Line 4b — Did you contemporaneously document your inquiries? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.5_record_retention_requirement_yes",
+      "label": "Line 5 — Did you satisfy the record retention requirement? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 319.97
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.5_record_retention_requirement_no",
+      "label": "Line 5 — Did you satisfy the record retention requirement? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_11[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 319.97
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.5_documents_relied_on",
+      "label": "Line 5 — List those documents provided by the taxpayer, if any, that you relied on",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line5Entry[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 257.969
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8867.0.line.6_asked_for_substantiation_yes",
+      "label": "Line 6 — Did you ask the taxpayer whether he/she could provide documentation to substantiate eligibility for the credit(s) and/or HOH filing status and the amount(s) of any credit(s) claimed on the return if his/her return is selected for audit? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 223.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.6_asked_for_substantiation_no",
+      "label": "Line 6 — Did you ask the taxpayer whether he/she could provide documentation to substantiate eligibility for the credit(s) and/or HOH filing status and the amount(s) of any credit(s) claimed on the return if his/her return is selected for audit? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_12[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 223.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.7_credits_previously_disallowed_yes",
+      "label": "Line 7 — Did you ask the taxpayer if any of these credits were disallowed or reduced in a previous year? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 211.97
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.7_credits_previously_disallowed_no",
+      "label": "Line 7 — Did you ask the taxpayer if any of these credits were disallowed or reduced in a previous year? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_13[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 211.97
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.7_credits_previously_disallowed_na",
+      "label": "Line 7 — Did you ask the taxpayer if any of these credits were disallowed or reduced in a previous year? N/A",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_13[2]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 211.97
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.7a_completed_form_8862_yes",
+      "label": "Line 7a — Did you complete the required recertification Form 8862? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 187.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.7a_completed_form_8862_no",
+      "label": "Line 7a — Did you complete the required recertification Form 8862? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_14[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 187.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.7a_completed_form_8862_na",
+      "label": "Line 7a — Did you complete the required recertification Form 8862? N/A",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_14[2]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 187.969
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.8_schedule_c_questions_yes",
+      "label": "Line 8 — If the taxpayer is reporting self-employment income, did you ask questions to prepare a complete and correct Schedule C (Form 1040)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 500,
+        "y": 163.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.8_schedule_c_questions_no",
+      "label": "Line 8 — If the taxpayer is reporting self-employment income, did you ask questions to prepare a complete and correct Schedule C (Form 1040)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_15[1]",
+      "position": {
+        "page": 0,
+        "x": 528.8,
+        "y": 163.968
+      }
+    },
+    {
+      "fieldId": "form-8867.0.line.8_schedule_c_questions_na",
+      "label": "Line 8 — If the taxpayer is reporting self-employment income, did you ask questions to prepare a complete and correct Schedule C (Form 1040)? N/A",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_15[2]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 163.968
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.9a_eic_eligibility_determined_yes",
+      "label": "Line 9a — Have you determined that the taxpayer is eligible to claim the EIC for the number of qualifying children claimed, or is eligible to claim the EIC without a qualifying child? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 500,
+        "y": 697.97
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.9a_eic_eligibility_determined_no",
+      "label": "Line 9a — Have you determined that the taxpayer is eligible to claim the EIC for the number of qualifying children claimed, or is eligible to claim the EIC without a qualifying child? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 697.97
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.9b_asked_child_residency_yes",
+      "label": "Line 9b — Did you ask the taxpayer if the child lived with the taxpayer for over half of the year, even if the taxpayer has supported the child the entire year? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 500,
+        "y": 673.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.9b_asked_child_residency_no",
+      "label": "Line 9b — Did you ask the taxpayer if the child lived with the taxpayer for over half of the year, even if the taxpayer has supported the child the entire year? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 673.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.9c_explained_eic_tiebreaker_yes",
+      "label": "Line 9c — Did you explain to the taxpayer the rules about claiming the EIC when a child is the qualifying child of more than one person (tiebreaker rules)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 500,
+        "y": 649.968
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.9c_explained_eic_tiebreaker_no",
+      "label": "Line 9c — Did you explain to the taxpayer the rules about claiming the EIC when a child is the qualifying child of more than one person (tiebreaker rules)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 649.968
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.9c_explained_eic_tiebreaker_na",
+      "label": "Line 9c — Did you explain to the taxpayer the rules about claiming the EIC when a child is the qualifying child of more than one person (tiebreaker rules)? N/A",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[2]",
+      "position": {
+        "page": 1,
+        "x": 557.6,
+        "y": 649.968
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.10_qualifying_person_dependent_yes",
+      "label": "Line 10 — Have you determined that each qualifying person for the CTC/ACTC/ODC is the taxpayer's dependent who is a citizen, national, or resident of the United States? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 500,
+        "y": 601.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.10_qualifying_person_dependent_no",
+      "label": "Line 10 — Have you determined that each qualifying person for the CTC/ACTC/ODC is the taxpayer's dependent who is a citizen, national, or resident of the United States? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 601.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.11_explained_ctc_residency_rule_yes",
+      "label": "Line 11 — Did you explain to the taxpayer that he/she may not claim the CTC/ACTC if the child has not lived with the taxpayer for over half of the year, even if the taxpayer has supported the child, unless the child's custodial parent has released a claim to exemption for the child? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 500,
+        "y": 565.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.11_explained_ctc_residency_rule_no",
+      "label": "Line 11 — Did you explain to the taxpayer that he/she may not claim the CTC/ACTC if the child has not lived with the taxpayer for over half of the year, even if the taxpayer has supported the child, unless the child's custodial parent has released a claim to exemption for the child? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 565.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.11_explained_ctc_residency_rule_na",
+      "label": "Line 11 — Did you explain to the taxpayer that he/she may not claim the CTC/ACTC if the child has not lived with the taxpayer for over half of the year, even if the taxpayer has supported the child, unless the child's custodial parent has released a claim to exemption for the child? N/A",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[2]",
+      "position": {
+        "page": 1,
+        "x": 557.6,
+        "y": 565.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.12_explained_divorced_parents_rules_yes",
+      "label": "Line 12 — Did you explain to the taxpayer the rules about claiming the CTC/ACTC/ODC for a child of divorced or separated parents (or parents who live apart), including any requirement to attach a Form 8332 or similar statement to the return? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 500,
+        "y": 529.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.12_explained_divorced_parents_rules_no",
+      "label": "Line 12 — Did you explain to the taxpayer the rules about claiming the CTC/ACTC/ODC for a child of divorced or separated parents (or parents who live apart), including any requirement to attach a Form 8332 or similar statement to the return? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 529.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.12_explained_divorced_parents_rules_na",
+      "label": "Line 12 — Did you explain to the taxpayer the rules about claiming the CTC/ACTC/ODC for a child of divorced or separated parents (or parents who live apart), including any requirement to attach a Form 8332 or similar statement to the return? N/A",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[2]",
+      "position": {
+        "page": 1,
+        "x": 557.6,
+        "y": 529.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.13_aotc_substantiation_provided_yes",
+      "label": "Line 13 — Did the taxpayer provide substantiation for the credit, such as a Form 1098-T and/or receipts for the qualified tuition and related expenses for the claimed AOTC? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 493.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.13_aotc_substantiation_provided_no",
+      "label": "Line 13 — Did the taxpayer provide substantiation for the credit, such as a Form 1098-T and/or receipts for the qualified tuition and related expenses for the claimed AOTC? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_7[1]",
+      "position": {
+        "page": 1,
+        "x": 557.6,
+        "y": 493.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.14_hoh_eligibility_determined_yes",
+      "label": "Line 14 — Have you determined that the taxpayer was unmarried or considered unmarried on the last day of the tax year and provided more than half of the cost of keeping up a home for the year for a qualifying person? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 457.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.14_hoh_eligibility_determined_no",
+      "label": "Line 14 — Have you determined that the taxpayer was unmarried or considered unmarried on the last day of the tax year and provided more than half of the cost of keeping up a home for the year for a qualifying person? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_8[1]",
+      "position": {
+        "page": 1,
+        "x": 557.6,
+        "y": 457.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.15_certify_answers_true_yes",
+      "label": "Line 15 — Do you certify that all of the answers on this Form 8867 are, to the best of your knowledge, true, correct, and complete? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 528.8,
+        "y": 169.969
+      }
+    },
+    {
+      "fieldId": "form-8867.1.line.15_certify_answers_true_no",
+      "label": "Line 15 — Do you certify that all of the answers on this Form 8867 are, to the best of your knowledge, true, correct, and complete? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_9[1]",
+      "position": {
+        "page": 1,
+        "x": 557.6,
+        "y": 169.969
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8867/blank.pdf",
+    "ingestedAt": "2026-11-28T16:30:12.527Z",
+    "totalFields": 57,
+    "skipped": 0,
+    "catalogEntries": 57
+  }
+}
