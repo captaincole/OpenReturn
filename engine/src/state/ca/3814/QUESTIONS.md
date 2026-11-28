@@ -72,6 +72,18 @@ points. Each says "Done" or why not now.
 - Line 6b prints 0: "If you are not a corporation, enter 0" (the form). Line 6c prints 0 (item 8). Lines 3 and 4 print 0 with no K-1 credit or carryover. Line 7 prints 0 when the credit is used in full.
 - The name is the names on the return, the box is "SSN or ITIN", the number is the taxpayer's SSN. The Secretary of State file number is for an LLC or a corporation, so it is blank.
 
+### 12. A credit figured but not used this year (from the blind fill)
+
+- Source: the deduction "must be reduced by the amount of credit figured for the current taxable year" (`::line-1::b01`). The text says "figured", not "claimed" or "used".
+- Done: the reduction is line 2 even when line 6a is 0 and the whole credit carries over. A $8,000 donation with no tax available reduces the Schedule F deduction by $1,200 this year.
+- Doubt: no text says whether the carryover year reduces the deduction instead. The blind fill reached the same answer.
+
+### 13. K-1 credits with cents (from the blind fill)
+
+- Source: "add the amounts and enter the total" (`::line-3::b01`).
+- Done: line 3 adds the K-1 credits with their cents and rounds the total once (CLAUDE.md, a document sum). Two K-1 credits of $100.30 give $201, not $200; one of $49.50 gives $50.
+- Doubt: no text says whether each K-1 amount rounds first. At most $1 for each K-1.
+
 ### 10. Stated answers the engine does not check
 
 - The certificate: "No credit will be allowed unless the taxpayer received a certificate from the food bank" (`::d-limitations::b01`). The engine records each donation from its certificate; it does not ask whether one exists.
@@ -98,6 +110,12 @@ Each is an `unsupported` reason.
 - A K-1 credit on a return that files FTB 3801: Schedule CA line 5 column C goes through FTB 3801's Schedule E worksheet, which does not take it.
 - A charitable deduction for the food (item 4).
 - Not a gap: the repealed Donated Fresh Fruits or Vegetables credit (code 224, FTB 3540) is a different credit.
+
+## Second opinions
+
+- Blind fill (2026-11-28): a preparer filled 13 cases from the blank form and the 2025 instructions only. All 13 cases match the engine on every line of Part I line 2, Part II lines 1 to 7 and Schedule CA lines 3, 5 and 6 column C. No blank-against-0 difference. The blind doubts that change dollars are items 2, 4, 12 and 13.
+- PolicyEngine-US 2.154.3 (commit fa8c98f4): it does not model this credit. Its California nonrefundable credits are the exemption credit, the dependent care credit and the renter's credit only. Nothing to compare.
+- IRS Direct File: federal only, no California credits. Not compared.
 
 ## Proposals for a discussion
 
