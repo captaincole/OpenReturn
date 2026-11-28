@@ -15,6 +15,7 @@ import type {
   NaturalHeritageContribution,
   NaturalHeritagePassThroughRow,
 } from "./filingInfo.js";
+import { line2 } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_3503";
 const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
@@ -25,15 +26,34 @@ const finite = (value: unknown) =>
 const filled = (value: unknown) =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 
-/* The federal deduction of the linked gift: 0 with none, undefined while the gift or its credit waits. */
+/*
+ * The credit the linked gift states must be this form's line 2 for the same
+ * property: the federal deduction "is reduced by the amount of the state or
+ * local tax credit you receive or expect to receive ... even if you can't
+ * claim the state tax credit in the year" (irs-pub-526-2025::sec::deductible-as::b04),
+ * so the whole 55% credit, not the part line 7a uses. $1 of difference is
+ * rounding (a value with cents; line 2 is 55% of the rounded line 1).
+ */
+const ROUNDING_TOLERANCE = 1;
+const statesLine2 = (stateTaxCredit: number, fairMarketValue: number) =>
+  Math.abs(stateTaxCredit - line2(fairMarketValue)) <= ROUNDING_TOLERANCE;
+
+/*
+ * The federal deduction of the linked gift: 0 with none; undefined while the
+ * gift waits, its credit is not stated, or the credit it states is not line 2
+ * (the gift is asked again, so a wrong credit never reaches Schedule CA).
+ */
 function federalGiftDeductionOf(
   inputs: ResolverInputs,
   giftKey: string | null | undefined,
+  fairMarketValue: number | undefined,
 ): number | undefined {
   if (giftKey === null) return 0;
-  if (giftKey === undefined) return undefined;
+  if (giftKey === undefined || fairMarketValue === undefined) return undefined;
   const gift = getNoncashGiftFacts(inputs.facts).find((each) => each.factKey === giftKey);
-  if (gift === undefined || gift.gift.stateTaxCredit === undefined) return undefined;
+  const credit = gift?.gift.stateTaxCredit;
+  if (gift === undefined || credit === undefined) return undefined;
+  if (!statesLine2(credit, fairMarketValue)) return undefined;
   return roundDollars(giftDeduction(gift.gift));
 }
 
@@ -43,16 +63,17 @@ function contributionOf(
 ): NaturalHeritageContribution {
   const value = (fact.value ?? {}) as Partial<CaNaturalHeritageContributionFactValue>;
   const giftKey = value.federalGiftFactKey === null ? null : filled(value.federalGiftFactKey);
+  const fairMarketValue = finite(value.fairMarketValue);
   return {
     factKey: fact.key,
     donorName: filled(value.donorName),
     propertyType: filled(value.propertyType),
     acceptedDate: filled(value.acceptedDate),
-    fairMarketValue: finite(value.fairMarketValue),
+    fairMarketValue,
     projectName: filled(value.projectName),
     wcbId: filled(value.wcbId),
     federalGiftFactKey: giftKey,
-    federalGiftDeduction: federalGiftDeductionOf(inputs, giftKey),
+    federalGiftDeduction: federalGiftDeductionOf(inputs, giftKey, fairMarketValue),
     throughDisregardedEntity: value.throughDisregardedEntity === true,
   };
 }
@@ -107,8 +128,9 @@ export function naturalHeritageCreditFactKeys(inputs: ResolverInputs): string[] 
 /*
  * The answers the form waits for: each contribution while an entry is
  * missing, the gift it names while that gift is not recorded or does not
- * state the credit it brings back (the federal deduction waits for it), each
- * row while an answer inside it is missing, and line 5.
+ * state the credit it brings back as line 2 (the federal deduction waits for
+ * it; asked once the value is known), each row while an answer inside it is
+ * missing, and line 5.
  */
 function missingOf(
   contributions: NaturalHeritageContribution[],
@@ -117,7 +139,7 @@ function missingOf(
 ): string[] {
   const gifts = contributions
     .filter((row) => typeof row.federalGiftFactKey === "string")
-    .filter((row) => row.federalGiftDeduction === undefined)
+    .filter((row) => row.fairMarketValue !== undefined && row.federalGiftDeduction === undefined)
     .map((row) => row.federalGiftFactKey as string);
   return [
     ...contributions.filter((row) => !contributionComplete(row)).map((row) => row.factKey),

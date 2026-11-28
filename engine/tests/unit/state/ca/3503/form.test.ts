@@ -158,6 +158,21 @@ describe("FTB 3503 asks", () => {
     expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBeUndefined();
   });
 
+  it("asks for the gift again while its credit is not line 2: the part line 7a uses, or 0", () => {
+    const gift = baseFact(GIFT_KEY);
+    const stating = (stateTaxCredit: number) =>
+      evaluate(facts({ add: [{ ...gift, value: { ...(gift.value as object), stateTaxCredit } }] }));
+    for (const wrong of [23936, 0]) {
+      const run = stating(wrong);
+      expect(run.missing).toEqual([GIFT_KEY]);
+      expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBeUndefined();
+    }
+    // Within $1 of line 2 (82,500) is rounding: the deduction is taken out.
+    const close = stating(82500.4);
+    expect(close.missing).toEqual([]);
+    expect(close.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(67500);
+  });
+
   it("asks nothing about a gift when the property is not deducted federally", () => {
     const run = evaluate(
       facts({ drop: (key) => key === GIFT_KEY, add: [contribution({ federalGiftFactKey: null })] }),
