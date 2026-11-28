@@ -405,6 +405,18 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "FTB 3913 lists the fact again while an answer inside it (time test, line 4) is missing",
   ],
   [
+    /^ca_tribal_member\.(taxpayer|spouse)$/,
+    "each fact is a whole enrolled tribal member's certification (FTB 3504); whether the person " +
+      "is a member who lives in California Indian country is Cade's question. FTB 3504 lists the " +
+      "fact again while an answer inside it (line 1, line 2, the designee, line 4, line 5) is missing",
+  ],
+  [
+    /^ca_disaster_relief\.[^.]+$/,
+    "each fact is a whole disaster relief request (FTB 3872); whether the taxpayer asks for an " +
+      "additional relief period is Cade's question. FTB 3872 lists the fact again while an answer " +
+      "inside it is missing",
+  ],
+  [
     /^adjustments\.armed_forces_storage_fees_only$/,
     "an answer Cade records only for storage fees alone from an earlier move (Schedule 1 line 14 box)",
   ],
@@ -770,10 +782,28 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "$500 or more, which the resolver cannot see before evaluation.",
   ],
   [
+    /^ca_(tax_expenditure_exclusion|cannabis_activity|cannabis_pass_through)\.[^.]+$/,
+    "an FTB 4197 item: each fact is one whole excluded amount, cannabis business or cannabis " +
+      "pass-through entity, and whether one exists is Cade's question; the form changes no tax",
+  ],
+  [
     /^decisions\.scope\.must_file_6478$/,
     "a choice: a pass-through biofuel producer credit goes on Form 6478 line 3 or straight to " +
       "Form 3800 line 4c (K-1 instructions, box 15 code I); without the decision Form 3800 " +
       "takes the same credit and no other value changes",
+  ],
+  [
+    /^ca_contribution\.code_\d+$/,
+    "a voluntary contribution (Form 540 2EZ codes 400 to 449); no fact means no contribution",
+  ],
+  [
+    /^ca_refund_deposit\.account_[12]$/,
+    "a refund account for direct deposit (Form 540 2EZ lines 37 and 38); without one the FTB mails a check",
+  ],
+  [
+    /^ca_return\.(voter_information|health_coverage_information|organ_donor\.(taxpayer|spouse)|third_party_designee)$/,
+    "a yes/no choice on a California return (voter, Covered California, organ donor, designee); " +
+      "the form allows the box to stay blank",
   ],
 ];
 

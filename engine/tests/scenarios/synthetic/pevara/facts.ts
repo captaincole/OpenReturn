@@ -107,9 +107,15 @@ const daughter: DependentFactValue = {
  * Two charging ports at their home, each a single item with its own Schedule A.
  * The garage charger costs $4,150 with its panel and wiring: 30% is $1,245,
  * over the $1,000 limit. The driveway charger costs $2,080: 30% is $624.
+ * Both are at the home's address (Schedule A line 3a); each permit number is
+ * on its invoice (line 7).
  */
+const HOME_ADDRESS = `${PEVARA.street}, ${PEVARA.city}, ${PEVARA.state} ${PEVARA.zip}`;
+
 export const GARAGE_CHARGER: RefuelingPropertyFactValue = {
   description: "Level 2 charger, one port, garage wall",
+  address: HOME_ADDRESS,
+  permitNumber: "2025-TEST-0411 EP",
   placedInServiceDate: "2025-04-11",
   constructionBeganDate: "2025-04-07",
   eligibleCensusTract: true,
@@ -121,6 +127,8 @@ export const GARAGE_CHARGER: RefuelingPropertyFactValue = {
 
 export const DRIVEWAY_CHARGER: RefuelingPropertyFactValue = {
   description: "Level 2 charger, one port, driveway pedestal",
+  address: HOME_ADDRESS,
+  permitNumber: "2025-TEST-0926 EP",
   placedInServiceDate: "2025-09-26",
   constructionBeganDate: "2025-09-22",
   eligibleCensusTract: true,
@@ -166,12 +174,12 @@ export const pevaraFacts: TaxFactRow[] = [
     "other",
     makeRefuelingPropertyFactKey("garage-charger"),
     GARAGE_CHARGER,
-    "Installer's invoice (docs/01-invoice-garage-charger.pdf); census tract, main home and use stated by Pevara.",
+    "Installer's invoice (docs/01-invoice-garage-charger.pdf), with the address and the permit; census tract, main home and use stated by Pevara.",
   ),
   fact(
     "other",
     makeRefuelingPropertyFactKey("driveway-charger"),
     DRIVEWAY_CHARGER,
-    "Installer's invoice (docs/02-invoice-driveway-charger.pdf); census tract, main home and use stated by Pevara.",
+    "Installer's invoice (docs/02-invoice-driveway-charger.pdf), with the address and the permit; census tract, main home and use stated by Pevara.",
   ),
 ];

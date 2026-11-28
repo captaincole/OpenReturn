@@ -9,7 +9,7 @@ She is also a general partner in a sonar partnership. Its federal Schedule K-1 (
 - Federal Form 6765 Section A (start-up, 3%), with no section 280C election: line 28 comes off Schedule C line 26.
 - FTB 3523 Section A in California amounts: the California fact states only what differs (contract research done in California, sales shipped to California); the fixed-base percentage is the federal fact's.
 - Line 32 under the IRC section 41(g) limit, line 37 (her carryover; the K-1's carryover gets no limit left), lines 38 to 42 with a carryover.
-- Schedule CA line 3: column B gives back the federal credit, column C takes off the California credit (decision A153).
+- Schedule CA line 3: column B gives back the federal credit, column C takes off the California credit (decision A167).
 - Form 540 line 43 (Research, code 183): the credit takes all of line 35.
 - Not covered here: Section B, line 17b, lines 34 and 36 (see `kiruna`, `leonin` and the unit tests).
 

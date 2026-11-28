@@ -1,0 +1,132 @@
+{
+  "formId": "form-9000",
+  "fieldCount": 14,
+  "entries": [
+    {
+      "fieldId": "form-9000.0.header.apt_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+          "text": "T-E7EXN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.header.city_state_zip",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+          "text": "T-FIHU2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.header.foreign_country_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+          "text": "T-OQJ8B"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.header.foreign_postal_code",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+          "text": "T-WVO93"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.header.foreign_province_state_county",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+          "text": "T-1PWNX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.header.ssn",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.header.street_address",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+          "text": "T-1W373"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.header.taxpayer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+          "text": "T-FCVIY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.line.1_format_00_standard_print",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.line.1_format_01_large_print",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.line.1_format_02_braille",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.line.1_format_03_audio_mp3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[3]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.line.1_format_04_plain_text",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[4]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-9000.0.line.1_format_05_braille_ready",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[5]",
+          "checked": true
+        }
+      ]
+    }
+  ]
+}

@@ -25,7 +25,7 @@ The blank PDF is Rev. December 2024; the instructions are Rev. December 2025. Ev
 | Section G lines 49(a) to 49(e), 50 to 56 | Stated rule; the text of 49(d) and 49(e), and 49(a) of a business with no EIN: own reading (item 6) |
 | Column 49(f) | Stated rule: original returns leave it blank |
 | The section 280C reduction on Schedule C | Decision A114 (`reduction.ts`) |
-| Schedule CA line 3 with the section 280C reduction | FTB 3523 with the California research fact (decision A153); unsupported without it (item 10) |
+| Schedule CA line 3 with the section 280C reduction | FTB 3523 with the California research fact (decision A167); unsupported without it (item 10) |
 | Section G past 15 components | Unsupported: the additional sheets (item 9) |
 | Form 3800 line 1c or 4i | Stated rule; one line per source is own reading (item 1) |
 
@@ -98,7 +98,7 @@ Each item is a default with no conflicting text.
 
 - Source: "California law conforms to federal law, but requires the amount of research expenses to be reduced by the amount of the California credit" (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05`); the federal expenses go in Schedule CA column C, and the California expenses after the California credit in column B (`::b06`).
 - Default: when the federal reduction lowered a Schedule C line, Schedule CA (540) line 3 columns B and C are a gap (`state/ca/schedule-ca/answerLines.ts` `CA_RESEARCH_GAP`). Schedule CA (540NR) reads the same rule.
-- Done since 2026-11-28 when the California research fact is stated: FTB 3523 figures the California credit, column B gives back line 28 and column C takes off FTB 3523 line 17a or 31a (decision A153). With no California research fact the gap stays.
+- Done since 2026-11-28 when the California research fact is stated: FTB 3523 figures the California credit, column B gives back line 28 and column C takes off FTB 3523 line 17a or 31a (decision A167). With no California research fact the gap stays.
 - Changes dollars: yes, California AGI, by the federal credit less the California credit; the gap keeps the return from printing a wrong amount.
 
 ### 11. Form 8820 on the same business — a named gap when the expenses overlap

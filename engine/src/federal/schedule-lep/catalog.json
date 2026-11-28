@@ -1,0 +1,363 @@
+{
+  "form": {
+    "formId": "schedule-lep",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Request for Change in Language Preference"
+  },
+  "fields": [
+    {
+      "fieldId": "schedule-lep.0.header.requester_name",
+      "label": "Name of person making request (as shown on tax return)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.998
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.header.requester_ssn",
+      "label": "Social security number of person making request",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 671.998
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_cancel_previous_election",
+      "label": "Line 1 — 000 Cancel previous election",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 614
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_french",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 011 French (Français)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].French[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 614
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_spanish",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 001 Spanish (Español)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Spanish[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 601.998
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_japanese",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 012 Japanese (日本語)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Japanese[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 601.998
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_korean",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 002 Korean (한국어)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Korean[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 589.999
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_gujarati",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 013 Gujarati (ગુજરાતી)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Gujarati[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 589.999
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_vietnamese",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 003 Vietnamese (Tiếng Việt)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Vietnamese[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 578
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_punjabi",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 014 Punjabi (ਪੰਜਾਬੀ)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Punjabi[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 578
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_russian",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 004 Russian (Русский)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Russian[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 565.998
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_khmer",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 015 Khmer (ខ្មែរ)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Khmer[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 565.998
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_arabic",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 005 Arabic (العربية)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Arabic[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 553.999
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_urdu",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 016 Urdu (اردو)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Urdu[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 553.999
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_haitian_creole",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 006 Haitian Creole (Kreyòl Ayisyen)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].HaitianCreole[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 542
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_bengali",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 017 Bengali (বাংলা)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Bengali[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 542
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_tagalog",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 007 Tagalog (Tagalog)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Tagalog[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 529.998
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_italian",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 018 Italian (Italiano)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Italian[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 529.998
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_portuguese",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 008 Portuguese (Português)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Portuguese[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 517.999
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_chinese_traditional",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 019 Chinese (Traditional) 中文 (繁體)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].ChineseTraditional[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 517.999
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_polish",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 009 Polish (Polski)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Polish[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 506
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_chinese_simplified",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 020 Chinese (Simplified) 中文 (简体)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].ChineseSimplified[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 506
+      }
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_farsi",
+      "label": "Line 1 — I would prefer to receive written communications from the IRS in the following language: 010 Farsi (فارسی)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Farsi[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 493.998
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/schedule-lep/blank.pdf",
+    "ingestedAt": "2026-11-28T16:20:59.488Z",
+    "totalFields": 23,
+    "skipped": 0,
+    "catalogEntries": 23
+  }
+}

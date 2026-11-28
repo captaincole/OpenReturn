@@ -1,0 +1,519 @@
+{
+  "formId": "form-8867",
+  "fieldCount": 57,
+  "entries": [
+    {
+      "fieldId": "form-8867.0.header.preparer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-1AXR3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.header.preparer_tin",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-F8ZE4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.header.tax_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].PgHeader[0].f1_1[0]",
+          "text": "45"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.header.taxpayer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-TIV9F"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.header.taxpayer_tin",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.1_info_from_taxpayer_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.1_info_from_taxpayer_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.2_completed_credit_worksheets_na",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_6[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.2_completed_credit_worksheets_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.2_completed_credit_worksheets_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.3_knowledge_requirement_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.3_knowledge_requirement_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.4_info_appeared_incorrect_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.4_info_appeared_incorrect_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.4a_made_reasonable_inquiries_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_9[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.4a_made_reasonable_inquiries_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.4b_documented_inquiries_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_10[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.4b_documented_inquiries_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.5_documents_relied_on",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line5Entry[0].f1_6[0]",
+          "text": "T-4OWMD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.5_record_retention_requirement_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_11[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.5_record_retention_requirement_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_11[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.6_asked_for_substantiation_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_12[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.6_asked_for_substantiation_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_12[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.7_credits_previously_disallowed_na",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_13[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.7_credits_previously_disallowed_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_13[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.7_credits_previously_disallowed_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_13[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.7a_completed_form_8862_na",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_14[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.7a_completed_form_8862_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_14[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.7a_completed_form_8862_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_14[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.8_schedule_c_questions_na",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_15[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.8_schedule_c_questions_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_15[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.8_schedule_c_questions_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_15[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.credit_claimed_aotc",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.credit_claimed_ctc_actc_odc",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.credit_claimed_eic",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.0.line.credit_claimed_hoh",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.10_qualifying_person_dependent_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.10_qualifying_person_dependent_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.11_explained_ctc_residency_rule_na",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.11_explained_ctc_residency_rule_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.11_explained_ctc_residency_rule_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.12_explained_divorced_parents_rules_na",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.12_explained_divorced_parents_rules_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.12_explained_divorced_parents_rules_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.13_aotc_substantiation_provided_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.13_aotc_substantiation_provided_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.14_hoh_eligibility_determined_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_8[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.14_hoh_eligibility_determined_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.15_certify_answers_true_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_9[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.15_certify_answers_true_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_9[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.9a_eic_eligibility_determined_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.9a_eic_eligibility_determined_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.9b_asked_child_residency_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.9b_asked_child_residency_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.9c_explained_eic_tiebreaker_na",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.9c_explained_eic_tiebreaker_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8867.1.line.9c_explained_eic_tiebreaker_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+          "checked": true
+        }
+      ]
+    }
+  ]
+}

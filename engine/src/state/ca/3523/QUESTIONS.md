@@ -14,13 +14,13 @@ The engine fills FTB 3523 for a Form 540 individual: a sole proprietor's own Cal
 | Lines 17b, 31b                                                                                       | Published example with numbers (the 87.7%)                                         |
 | Lines 27 to 31a                                                                                      | Stated rule                                                                        |
 | Line 32                                                                                              | Stated rule; the shared limit for a K-1's carryover is own reading (item 2)        |
-| Lines 33 to 38                                                                                       | Stated rule; the own credit with no 41(g) step is decision A154                    |
+| Lines 33 to 38                                                                                       | Stated rule; the own credit with no 41(g) step is decision A168                    |
 | Line 36                                                                                              | Stated rule (FTB 3801-CR's research credit allowed)                                |
 | Line 39                                                                                              | Stated rule (Schedule P (540) column (b), or the tax left)                         |
 | Lines 40, 41                                                                                         | Stated rule: an individual assigns none; nothing elected under the limit           |
-| Line 42                                                                                              | Stated rule; the 41(g) excess is decision A155                                     |
+| Line 42                                                                                              | Stated rule; the 41(g) excess is decision A169                                     |
 | Part III                                                                                             | Stated rule: combined report filers only, blank                                    |
-| Schedule CA (540) line 3                                                                             | Stated rule; the entries are decision A153                                         |
+| Schedule CA (540) line 3                                                                             | Stated rule; the entries are decision A167                                         |
 | Above $5,000,000 of tax, Form 540NR, a controlled group, a passive own business, a disregarded SMLLC | Unsupported (named gaps)                                                           |
 
 The form has no row an individual can run out of: line 32 is one total of every K-1 credit, and Part III's seven rows are for combined report filers only.
@@ -29,9 +29,9 @@ The form has no row an individual can run out of: line 32 is one total of every 
 
 Each is decided by the author, with a `DECISION` comment and a row in `docs/rule-decisions.md`.
 
-- **A153** Schedule CA line 3 shows the two credits, not Pub 1001's two expense totals. `schedule-ca/answerLines.ts`. No dollars change.
-- **A154** The own credit enters line 33 with no IRC section 41(g) step. `sectionC.ts`. The statute contradicts (41(g)(1) names an unincorporated trade or business): for `docs/law-findings.md`.
-- **A155** Line 42 does not add the part of a K-1 credit or carryover over its 41(g) limit. `sectionC.ts`. The statute contradicts (the excess "may be carried"): for `docs/law-findings.md`.
+- **A167** Schedule CA line 3 shows the two credits, not Pub 1001's two expense totals. `schedule-ca/answerLines.ts`. No dollars change.
+- **A168** The own credit enters line 33 with no IRC section 41(g) step. `sectionC.ts`. The statute contradicts (41(g)(1) names an unincorporated trade or business): for `docs/law-findings.md`.
+- **A169** Line 42 does not add the part of a K-1 credit or carryover over its 41(g) limit. `sectionC.ts`. The statute contradicts (the excess "may be carried"): for `docs/law-findings.md`.
 
 ## Should we do this now
 
@@ -53,9 +53,9 @@ Doubts with no conflicting text. Each says whether it is done, or why not now.
 
 ### 3. The part over the 41(g) limit is not carried on the form
 
-- Default (A155): a person keeps the record. Next year's line 37 can add it back.
+- Default (A169): a person keeps the record. Next year's line 37 can add it back.
 - Changes dollars: yes, next year.
-- Now? Not now: carrying it needs a record across years that no fact holds; A155 records the choice.
+- Now? Not now: carrying it needs a record across years that no fact holds; A169 records the choice.
 
 ### 4. Energy research at 100% is federal only
 
@@ -141,7 +141,7 @@ Doubts with no conflicting text. Each says whether it is done, or why not now.
 ### Proposals for a discussion
 
 - **A passive own business.** Before: a sole proprietorship the taxpayer does not materially participate in makes line 33 a named gap, because FTB 3801-CR reads only stated passive credit facts. After: the figured credit would be a source of FTB 3801-CR's Worksheet 4, which changes how that form reads its inputs.
-- **The own credit's 41(g) limit and the carried excess (A154, A155).** Before: the own credit takes no 41(g) step, and line 42 leaves out a K-1 credit's excess. After (if a person decides the statute governs): the limit fits at line 39 (the credit claimed) with the excess left in line 42, and Schedule P (540) column (a) of the research row would be the limited amount.
+- **The own credit's 41(g) limit and the carried excess (A168, A169).** Before: the own credit takes no 41(g) step, and line 42 leaves out a K-1 credit's excess. After (if a person decides the statute governs): the limit fits at line 39 (the credit claimed) with the excess left in line 42, and Schedule P (540) column (a) of the research row would be the limited amount.
 
 ## Second opinions
 

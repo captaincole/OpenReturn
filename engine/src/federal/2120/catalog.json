@@ -1,0 +1,262 @@
+{
+  "form": {
+    "formId": "form-2120",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Multiple Support Declaration"
+  },
+  "fields": [
+    {
+      "fieldId": "form-2120.0.header.taxpayer_name",
+      "label": "Name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 684.008
+      }
+    },
+    {
+      "fieldId": "form-2120.0.header.ssn",
+      "label": "Your social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].YourSocialSecurity[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 684.008
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "form-2120.0.header.calendar_year",
+      "label": "During the calendar year (enter the year), the eligible persons listed below each paid over 10% of the support of your qualifying relative",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 136.8,
+        "y": 672.009
+      }
+    },
+    {
+      "fieldId": "form-2120.0.header.qualifying_relative_name",
+      "label": "Name of your qualifying relative",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 654.006
+      }
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person1_name",
+      "label": "Eligible person 1 — Eligible person’s name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person1_ssn",
+      "label": "Eligible person 1 — Social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].SSN1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 600.009
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person1_address",
+      "label": "Eligible person 1 — Address (number, street, apt. no., city, state, and ZIP code)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 576.005
+      }
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person2_name",
+      "label": "Eligible person 2 — Eligible person’s name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 552.007
+      }
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person2_ssn",
+      "label": "Eligible person 2 — Social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].SSN2[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 552.01
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person2_address",
+      "label": "Eligible person 2 — Address (number, street, apt. no., city, state, and ZIP code)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 528.006
+      }
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person3_name",
+      "label": "Eligible person 3 — Eligible person’s name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 504.005
+      }
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person3_ssn",
+      "label": "Eligible person 3 — Social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].SSN3[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 504.008
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person3_address",
+      "label": "Eligible person 3 — Address (number, street, apt. no., city, state, and ZIP code)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person4_name",
+      "label": "Eligible person 4 — Eligible person’s name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person4_ssn",
+      "label": "Eligible person 4 — Social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].SSN4[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 456.009
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "form-2120.0.line.eligible_person4_address",
+      "label": "Eligible person 4 — Address (number, street, apt. no., city, state, and ZIP code)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 432.005
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/2120/blank.pdf",
+    "ingestedAt": "2026-11-28T16:21:11.706Z",
+    "totalFields": 16,
+    "skipped": 0,
+    "catalogEntries": 16
+  }
+}
