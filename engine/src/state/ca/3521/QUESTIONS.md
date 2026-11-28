@@ -8,7 +8,7 @@ Before this form, a 2025 code 172 credit was stated as an FTB 3801-CR fact (`ca_
 
 ## Two texts conflict
 
-1. **Each K-1 rounds before line 3 adds it** (row A153, `resolveInfo.ts`). The Form 1040 rule keeps the cents and rounds only the total (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`). Line 5 and FTB 3801-CR list each passive credit as a whole dollar amount (`ca-3801cr-inst-2025::sec::specific-line-instructions::b01`). The engine rounds each K-1. At most $1 for each K-1.
+1. **Each K-1 rounds before line 3 adds it** (row A153, `resolveInfo.ts`). The Form 1040 rule keeps the cents and rounds only the total (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`). Line 5 and FTB 3801-CR list each passive credit as a whole dollar amount (`ca-3801cr-inst-2025::sec::specific-line-instructions::b01`). The engine rounds each K-1. At most $1 for each K-1. The blind fill read it the other way inside one row: two partnership K-1s of $600.40 share the partner row, so it kept the cents and wrote $1,201 where the engine writes $1,200. FTB 3521's own text ("add the amounts and enter the total on line 3", `part-i-available-credit::b01`) does not say when to round, so the decision stands, as rows A96 and A142 decide for federal K-1 credits.
 
 ## Doubts with no conflicting text
 
@@ -24,6 +24,9 @@ Before this form, a 2025 code 172 credit was stated as an FTB 3801-CR fact (`ca_
 11. **Header BIN with more than one building.** "If more than one building, attach a list of all BINs" (`face-header::b01`). The engine writes no list: the header is a gap with more than one BIN. No dollars.
 12. **Two K-1s of one kind.** Column (d) holds their total; "Attach a schedule showing the names and identification numbers" (`part-i-available-credit::b01`). Columns (a) to (c) are a gap. No dollars.
 13. **More than two buildings with a decrease.** "Use additional sheets if necessary" (`face-part-iii::b01`). Columns (a) and (b) print the first two; the column (c) totals are a gap. Line 2 still counts every building. No dollars.
+14. **One Treasury percentage for the first three years.** Source: the 4th year is "the difference between 30% [or 13%] and the sum of the applicable percentages for the first three years" (`b-ca-and-federal-differences::b04`). Default: the fact states one Treasury percentage, used for each of the first three years (9% gives 3% in year 4). Changes dollars if a building's percentage differed by year. Found by the blind fill.
+15. **Line 7 above line 5.** Source: complete FTB 3801-CR "to determine your allowable credit" (`part-i-available-credit::b02`). Default: line 7 is the amount FTB 3801-CR allows, not capped at line 5, because FTB 3801-CR also allows last year's unallowed credit. Changes dollars when such a credit is allowed. The blind fill agrees.
+16. **Passive credit FTB 3801-CR does not allow.** Default: it is not on line 13; it carries on FTB 3801-CR. Line 13 counts only line 11. The blind fill agrees.
 
 ## Gaps on purpose
 
@@ -36,23 +39,29 @@ Before this form, a 2025 code 172 credit was stated as an FTB 3801-CR fact (`ca_
 
 - **Retire the stated column (a) credit of code 172.** Before: a 2025 code 172 credit can be an FTB 3801-CR fact or FTB 3521 facts (both at once is a gap). After: Cade records only FTB 3521 facts, `kiruna` and `leonin` move to them, and the column (a) code 172 fact is refused. A person decides, because it changes how two existing scenarios state their facts.
 
+## Second opinions
+
+- **Blind fill (2026-11-28).** A preparer filled 14 cases from the blank form and the instructions only. Every dollar matched but one: case 11, two partnership K-1s of $600.40 (item 1). The other differences are blank against 0: the engine prints 0 on line 8 with a stated carryover of 0, and on line 7 when no credit is passive.
+- **PolicyEngine-US 2.154.3** (commit fa8c98f4): it does not model the California low-income housing credit (no FTB 3521, code 172 or low-income housing variable under `gov/states/ca`), so nothing was compared.
+- **IRS Direct File**: federal only; it has no California credit.
+
 ## For docs/law-findings.md
 
 None: the statute was not read. No instruction conflicts with another on a rule of law.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN, type) | stated rule |
-| Header BIN | stated rule; a gap with more than one (item 11) |
-| Line 1 | stated rule; own reading with no building (item 2) |
-| Line 2 | stated rule (item 3) |
-| Line 3 rows and total | stated rule; rounding decided (item 1); a gap for two of a kind (item 12) |
-| Lines 4, 6, 9, 11, 13 | stated rule (form arithmetic) |
-| Line 5 | own reading for buildings (item 7) and trusts (item 10) |
-| Line 7 | stated rule (FTB 3801-CR) |
-| Line 8 | stated rule |
-| Lines 10, 12b, the Corporation row | stated rule (corporations only) |
-| Line 12a | stated rule (Schedule P (540) column (b), or the tax left) |
-| Part III lines 14 to 20 | stated rule; own reading for decimals (item 5) and line 19's inputs (item 6) |
+| Field group                        | Confidence                                                                   |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| Header (name, SSN, type)           | stated rule                                                                  |
+| Header BIN                         | stated rule; a gap with more than one (item 11)                              |
+| Line 1                             | stated rule; own reading with no building (item 2)                           |
+| Line 2                             | stated rule (item 3)                                                         |
+| Line 3 rows and total              | stated rule; rounding decided (item 1); a gap for two of a kind (item 12)    |
+| Lines 4, 6, 9, 11, 13              | stated rule (form arithmetic)                                                |
+| Line 5                             | own reading for buildings (item 7) and trusts (item 10)                      |
+| Line 7                             | stated rule (FTB 3801-CR)                                                    |
+| Line 8                             | stated rule                                                                  |
+| Lines 10, 12b, the Corporation row | stated rule (corporations only)                                              |
+| Line 12a                           | stated rule (Schedule P (540) column (b), or the tax left)                   |
+| Part III lines 14 to 20            | stated rule; own reading for decimals (item 5) and line 19's inputs (item 6) |
