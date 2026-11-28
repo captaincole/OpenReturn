@@ -12,7 +12,11 @@ import type {
   Form3540FilingInfo,
   RepealedCreditRow,
 } from "./filingInfo.js";
-import { columnC } from "./lines.js";
+import {
+  columnC,
+  environmentalCreditRecaptureDue,
+  farmworkerHousingRecaptureDue,
+} from "./lines.js";
 import { orderOfUse, repealedCreditOf } from "./repealedCredits.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_3540";
@@ -45,20 +49,24 @@ function farmworkerHousingOf(inputs: ResolverInputs): FarmworkerHousingRecapture
   const raw = objectAt(inputs, CA_CREDIT_RECAPTURE_KEYS.farmworkerHousing) as
     Partial<CaFarmworkerHousingRecaptureFactValue> | undefined;
   if (raw === undefined) return undefined;
-  return {
-    totalCreditClaimed: countOf(raw.totalCreditClaimed),
-    monthsOperated: countOf(raw.monthsOperated),
-  };
+  const monthsOperated = countOf(raw.monthsOperated);
+  // Stopped after the 360 months: no recapture, so no line 2a and nothing to ask.
+  if (monthsOperated !== undefined && !farmworkerHousingRecaptureDue(monthsOperated)) {
+    return undefined;
+  }
+  return { totalCreditClaimed: countOf(raw.totalCreditClaimed), monthsOperated };
 }
 
 function environmentalCreditOf(inputs: ResolverInputs): EnvironmentalCreditRecapture | undefined {
   const raw = objectAt(inputs, CA_CREDIT_RECAPTURE_KEYS.environmental) as
     Partial<CaEnvironmentalCreditRecaptureFactValue> | undefined;
   if (raw === undefined) return undefined;
-  return {
-    totalCreditClaimed: countOf(raw.totalCreditClaimed),
-    yearsRemaining: countOf(raw.yearsRemaining),
-  };
+  const yearsRemaining = countOf(raw.yearsRemaining);
+  // Sold after the five-year term: no recapture, so no line 2b and nothing to ask.
+  if (yearsRemaining !== undefined && !environmentalCreditRecaptureDue(yearsRemaining)) {
+    return undefined;
+  }
+  return { totalCreditClaimed: countOf(raw.totalCreditClaimed), yearsRemaining };
 }
 
 const incomplete = (value: object | undefined) =>

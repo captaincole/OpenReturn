@@ -114,6 +114,40 @@ describe("FTB 3540 who files", () => {
     expect(run.files("schedule-p")).toBe(false);
   });
 
+  it("takes no recapture after its period: 360 months or more, or no year of the term left", () => {
+    const after = evaluate(
+      with3540(
+        base,
+        [],
+        [
+          [
+            CA_CREDIT_RECAPTURE_KEYS.farmworkerHousing,
+            { totalCreditClaimed: 12000, monthsOperated: 400 },
+          ],
+          [CA_CREDIT_RECAPTURE_KEYS.environmental, { totalCreditClaimed: 5000, yearsRemaining: 0 }],
+        ],
+      ),
+    );
+    expect(after.files("form-3540")).toBe(false);
+    expect(after.form540("63_other_taxes_credit_recapture")).toBeUndefined();
+    const mixed = evaluate(
+      with3540(
+        base,
+        [],
+        [
+          [CA_CREDIT_RECAPTURE_KEYS.farmworkerHousing, { monthsOperated: 360 }],
+          [CA_CREDIT_RECAPTURE_KEYS.environmental, { totalCreditClaimed: 5000, yearsRemaining: 1 }],
+        ],
+      ),
+    );
+    expect(mixed.files("form-3540")).toBe(true);
+    expect(mixed.missing).toEqual([]);
+    expect(mixed.line("2a_fwhc_total_claimed_col_a")).toBeUndefined();
+    expect(mixed.line("2a_fwhc_proration_percentage_col_b")).toBeUndefined();
+    expect(mixed.line("2a_fwhc_recapture_amount_col_c")).toBeUndefined();
+    expect(mixed.form540("63_other_taxes_credit_recapture")).toBe(1000);
+  });
+
   it("attaches Schedule P (540) for a Section C credit (180, 181)", () => {
     const run = evaluate(
       with3540(daigianScenario, [["181", 900]]),

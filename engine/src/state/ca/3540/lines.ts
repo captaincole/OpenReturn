@@ -61,6 +61,17 @@ export const columnG = (available: number, used: number, assigned: number, elect
  * difference is at most a few dollars ($30,000 at 240 months: $9,999, not
  * $10,000). Code 218's fifths are exact at four places, so only line 2a moves.
  */
+/*
+ * A recapture is due only inside its period: housing that stops "within 360
+ * months after completion" (ca-3540-inst-2025::sec::b-credit-recapture-definition::b01),
+ * a facility sold "within five years of the taxable year during which the
+ * credit was first claimed" (ca-3540-inst-2025::sec::credit-218-2::b01).
+ * After it, Part II has no line: blank, not a share of 0.
+ */
+export const farmworkerHousingRecaptureDue = (monthsOperated: number) =>
+  monthsOperated < FARMWORKER_HOUSING_MONTHS;
+export const environmentalCreditRecaptureDue = (yearsRemaining: number) => yearsRemaining > 0;
+
 /* Line 2a column (b): the share of the 360 months the facility did not operate, four places. */
 export function farmworkerHousingProration(monthsOperated: number): number {
   const left = atLeast(0, FARMWORKER_HOUSING_MONTHS - monthsOperated);

@@ -35,7 +35,14 @@ four-place proration) in `docs/rule-decisions.md`.
    not check that.
 6. **Line 2a, the months operated.** The form prints "360 months less number
    of months facility operated ÷ 360 months". The taxpayer states the months.
-   At 360 months or more the share is 0.
+   Recapture applies only to housing that stops "within 360 months after
+   completion" (`ca-3540-inst-2025::sec::b-credit-recapture-definition::b01`),
+   and to a facility sold "within five years"
+   (`::credit-218-2::b01`). At 360 months or more, or with no year of the term
+   left, there is no recapture: Part II's line is blank (not a share of 0),
+   and the fact alone does not file the form. The blind fill found this
+   (its case 10: 400 months; the engine first printed $12,000 in column (a)
+   with 0.0000 and $0).
 7. **The solar energy credits (180, 181) in Section C.** They offset tax in
    Section B2 and can also reduce AMT in Section C
    (`ca-540-sched-p-inst-2025::sec::credit-table::b05`, `::b08`). With AMT
@@ -58,6 +65,15 @@ four-place proration) in `docs/rule-decisions.md`.
 12. **"FTB 3540" next to Form 540 line 63.** The instructions say to write it
     there (`ca-3540-inst-2025::sec::specific-column-instructions-2::b01`).
     The form has no field for it; the engine fills the amount only.
+13. **The order of two Section B2 credits with no limit.** Schedule P (540)
+    allows either order ("you may apply credits with no limitation on
+    carryover first", `ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`),
+    and no text breaks a tie. The engine keeps the Credit Table's printed
+    order (row A153), so code 196 comes before code 185. The blind fill used
+    the order the taxpayer stated them. With $4,000 of tax, $3,000 of 185 and
+    $2,500 of 196, the engine carries $1,500 of 185; the blind fill carries
+    $1,500 of 196. The credit used this year is $4,000 either way; only which
+    code carries forward changes.
 
 ## Confidence
 
@@ -72,6 +88,17 @@ four-place proration) in `docs/rule-decisions.md`.
 | Part II lines 2a and 2b | stated rule; the rounding is own reading (A154) |
 | Form 540 line 63 | stated rule |
 | Section C, more than five credits, a fourth Section A2 credit, line 35 over $5,000,000 | unsupported |
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.3** (commit fa8c98f, 2026-11-28),
+  `variables/gov/states/ca` and `parameters/gov/states/ca`: it does not
+  model FTB 3540. It has no repealed credit carryover, no farmworker housing
+  or environmental tax credit recapture, and no Schedule P (540) credit
+  sections; its California nonrefundable credits are the renter's and
+  dependent care credits. Nothing to compare.
+- **IRS Direct File** has no California return. No other reference
+  implementation of FTB 3540 was found.
 
 ## Proposals for a discussion
 

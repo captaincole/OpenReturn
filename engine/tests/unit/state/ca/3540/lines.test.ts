@@ -9,7 +9,9 @@ import {
   columnC,
   columnG,
   environmentalCreditProration,
+  environmentalCreditRecaptureDue,
   farmworkerHousingProration,
+  farmworkerHousingRecaptureDue,
   prorationText,
   recaptureAmount,
   usedUpToTax,
@@ -55,6 +57,14 @@ describe("FTB 3540 Part II prorations", () => {
   it("line 2a: 360 months or more leaves nothing to recapture", () => {
     expect(farmworkerHousingProration(360)).toBe(0);
     expect(farmworkerHousingProration(400)).toBe(0);
+  });
+
+  it("a recapture is due only inside its period", () => {
+    expect(farmworkerHousingRecaptureDue(359)).toBe(true);
+    expect(farmworkerHousingRecaptureDue(360)).toBe(false);
+    expect(farmworkerHousingRecaptureDue(400)).toBe(false);
+    expect(environmentalCreditRecaptureDue(1)).toBe(true);
+    expect(environmentalCreditRecaptureDue(0)).toBe(false);
   });
 
   it("line 2b: the remaining term over five years, never above 1 or below 0", () => {
