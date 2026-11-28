@@ -8,7 +8,9 @@
  * Schedule P (540) Section B2 for codes 172, 183 and 185
  * (ca-540-sched-p-inst-2025::sec::credit-table::b02, ::b03, ::b06). Form 540
  * lines 43 to 45, Schedule P (540) lines 16 to 18, Schedule S line 2 and FTB
- * 3804-CR read them here. `read` takes a full field id.
+ * 3804-CR read them here. When FTB 3523 files, the research credit's row is
+ * its line 38; while FTB 3521 files, the low-income housing credit's amount is
+ * its line 11 (passiveCreditsAllowed). `read` takes a full field id.
  */
 
 import {
@@ -16,12 +18,16 @@ import {
   CA_PASSIVE_CREDIT_NAMES,
   type CaPassiveCreditCode,
 } from "../../../facts/index.js";
-import { isGap } from "../../../federal/3800/cells.js";
+import { isGap, type Cell } from "../../../federal/3800/cells.js";
 import { allocate } from "../../../federal/8582-cr/allocation.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed, naturalHeritageSectionB2RowCount } from "../3503/creditUsed.js";
+import { files3521, lowIncomeHousingAvailable } from "../3521/available.js";
+import type { Form3521FilingInfo } from "../3521/filingInfo.js";
+import { LOW_INCOME_HOUSING_CREDIT_NAME } from "../3521/lines.js";
+import { researchCreditTotal } from "../3523/creditUsed.js";
 import { filmCreditsUsedTotal, filmSectionB2Credits } from "../3541/creditUsed.js";
 import { collegeAccessCreditUsed, collegeAccessSectionB2RowCount } from "../3592/creditUsed.js";
 import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
@@ -82,13 +88,19 @@ const PUBLICLY_TRADED_GAP = unsupported(
  * by the Credit Table, with one order for every return: the taxpayer does not
  * pick the better order.
  */
-const ORDER_OF_USE: ReadonlyArray<CaPassiveCreditCode> = ["183", "185", CA_LOW_INCOME_HOUSING_CODE];
+const RESEARCH_CODE: CaPassiveCreditCode = "183";
+const ORDER_OF_USE: ReadonlyArray<CaPassiveCreditCode> = [
+  RESEARCH_CODE,
+  "185",
+  CA_LOW_INCOME_HOUSING_CODE,
+];
 
 /*
- * The allowed credit of each code, in the order of use, above 0; [] with no
- * FTB 3801-CR; a gap; undefined while a line waits.
+ * The credit FTB 3801-CR allows for each code under the passive rules alone,
+ * in the order of use, above 0; [] with no FTB 3801-CR; a gap; undefined while
+ * a line waits. FTB 3523 line 36 reads the research credit here.
  */
-export function passiveCreditsAllowed(
+export function passiveCreditsOn3801Cr(
   read: ReadField,
   info: Form3801CRInfo,
 ): PassiveCreditTaken[] | Unsupported | undefined {
@@ -116,6 +128,85 @@ export function passiveCreditsAllowed(
     name: CA_PASSIVE_CREDIT_NAMES[code],
     allowed: allowedOf(code),
   })).filter((credit) => credit.allowed > 0);
+}
+
+/*
+ * FTB 3521 line 7: "Enter the allowable low-income housing credit from
+ * passive activities" (ca-3521-face-2025::sec::face-part-i::b02), the code 172
+ * credit FTB 3801-CR allows (ca-3521-inst-2025::sec::part-i-available-credit::b02).
+ * 0 with no FTB 3801-CR.
+ */
+export function lowIncomeHousingAllowedByPassiveRules(read: ReadField, info: Form3801CRInfo): Cell {
+  const credits = passiveCreditsOn3801Cr(read, info);
+  if (credits === undefined || isGap(credits)) return credits;
+  return credits.find((credit) => credit.code === CA_LOW_INCOME_HOUSING_CODE)?.allowed ?? 0;
+}
+
+/*
+ * The research credit (code 183) from FTB 3523 line 38 when FTB 3523 files.
+ * Line 38 already holds the passive research credit FTB 3801-CR allows (its
+ * line 36) with the non-passive credit and carryover, so code 183 keeps one
+ * row, first in the order of use (the DECISION above). With no FTB 3523, the
+ * list unchanged.
+ */
+function withResearchCredit(
+  read: ReadField,
+  info: Form3801CRInfo,
+  credits: PassiveCreditTaken[],
+): PassiveCreditTaken[] | Unsupported | undefined {
+  const research = researchCreditTotal(read, info);
+  if (research === null) return credits;
+  if (research === undefined || isGap(research)) return research;
+  const others = credits.filter((credit) => credit.code !== RESEARCH_CODE);
+  if (research <= 0) return others;
+  const row = {
+    code: RESEARCH_CODE,
+    name: CA_PASSIVE_CREDIT_NAMES[RESEARCH_CODE],
+    allowed: research,
+  };
+  return [row, ...others];
+}
+
+/*
+ * The low-income housing credit (code 172) from FTB 3521 line 11, the total
+ * available credit, when FTB 3521 files: line 7 (what FTB 3801-CR allows,
+ * from `passive`) plus the credit from nonpassive activities (line 6) and
+ * last year's carryover (line 8), "the amount of credit available to offset
+ * tax" of Schedule P (540) column (a)
+ * (ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01).
+ * It keeps its place last (the DECISION above). With no FTB 3521, the list
+ * unchanged.
+ */
+function withLowIncomeHousingCredit(
+  info: Form3801CRInfo,
+  passive: PassiveCreditTaken[],
+  credits: PassiveCreditTaken[],
+): PassiveCreditTaken[] | Unsupported | undefined {
+  if (!files3521(info)) return credits;
+  const line7 = passive.find((credit) => credit.code === CA_LOW_INCOME_HOUSING_CODE)?.allowed ?? 0;
+  const available = lowIncomeHousingAvailable(info as Form3521FilingInfo, line7);
+  if (available === undefined || isGap(available)) return available;
+  const others = credits.filter((credit) => credit.code !== CA_LOW_INCOME_HOUSING_CODE);
+  if (available <= 0) return others;
+  const housing = { code: CA_LOW_INCOME_HOUSING_CODE, name: LOW_INCOME_HOUSING_CREDIT_NAME };
+  return [...others, { ...housing, allowed: available }];
+}
+
+/*
+ * The Section B2 credits of this list, in the order of use, above 0:
+ * FTB 3801-CR's, with FTB 3523's research credit and FTB 3521's low-income
+ * housing credit in place of their passive parts. One source for each
+ * credit. [] with no credit; a gap; undefined while a line waits.
+ */
+export function passiveCreditsAllowed(
+  read: ReadField,
+  info: Form3801CRInfo,
+): PassiveCreditTaken[] | Unsupported | undefined {
+  const passive = passiveCreditsOn3801Cr(read, info);
+  if (passive === undefined || isGap(passive)) return passive;
+  const withResearch = withResearchCredit(read, info, passive);
+  if (withResearch === undefined || isGap(withResearch)) return withResearch;
+  return withLowIncomeHousingCredit(info, passive, withResearch);
 }
 
 export interface PassiveCreditUsed extends PassiveCreditTaken {
@@ -195,7 +286,7 @@ function usedUpToTaxLeft(
   });
 }
 
-/* The total taken: 0 with no FTB 3801-CR; a gap; undefined while it waits. */
+/* The total taken: 0 with no FTB 3801-CR or FTB 3523; a gap; undefined while it waits. */
 export function passiveCreditsUsedTotal(
   read: ReadField,
   info: Form3801CRInfo,

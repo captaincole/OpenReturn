@@ -7,16 +7,19 @@
  * the other state tax credit (Schedule S, one code for every state), the
  * PTE elective tax credit (FTB 3804-CR), the enterprise zone credit
  * carryovers (FTB 3805Z, one code for both), the TTA credit carryovers (FTB
- * 3809, one code for both) and the College Access Tax Credit (FTB 3592, one
- * code for the certificate, the K-1 credits and the carryover), the State
- * Historic Rehabilitation Tax Credit (FTB 3835, one code for the allocation
- * and the carryover) and FTB 3503's credit. A credit counts when its facts hold
+ * 3809, one code for both), the College Access Tax Credit (FTB 3592, one
+ * code for the certificate, the K-1 credits and the carryover), FTB 3523's
+ * research credit (code 183, with the passive one), the State Historic
+ * Rehabilitation Tax Credit (FTB 3835, one code for the allocation and the
+ * carryover) and FTB 3503's credit. A credit counts when its facts hold
  * an amount above 0; a passive credit that FTB 3801-CR then allows at 0 still
  * attaches the schedule, which the instructions say to complete in any case.
  */
 
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { naturalHeritageCreditFactKeys } from "../3503/resolveInfo.js";
+import { RESEARCH_CREDIT_CODE } from "../3523/lines.js";
+import { nonPassiveResearchFactKeys } from "../3523/resolveInfo.js";
 import { FILM_PROGRAMS } from "../3541/lines.js";
 import { caFilmCreditCodesClaimed } from "../3541/resolveInfo.js";
 import { collegeAccessCreditFactKeys } from "../3592/resolveInfo.js";
@@ -41,9 +44,13 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
   const heritage = naturalHeritageCreditFactKeys(inputs);
   // FTB 3592's certificate, pass-through credits and carryover share code 235: one credit.
   const collegeAccess = collegeAccessCreditFactKeys(inputs);
+  // FTB 3523's own, K-1 and carried research credits share code 183 with the passive ones: one credit.
+  const research = nonPassiveResearchFactKeys(inputs);
+  const researchOnlyHere = research.length > 0 && !passive.codes.includes(RESEARCH_CREDIT_CODE);
   // FTB 3835's allocation and carryover share code 243: one credit.
   const historicRehab = historicRehabCreditFactKeys(inputs);
   const count =
+    (researchOnlyHere ? 1 : 0) +
     (historicRehab.length > 0 ? 1 : 0) +
     (heritage.length > 0 ? 1 : 0) +
     passive.codes.length +
@@ -54,7 +61,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
     (tta.length > 0 ? 1 : 0) +
     (collegeAccess.length > 0 ? 1 : 0);
   return {
-    rule: `fallback: Form 540 files (${files540}) with ${count} credit(s) from FTB 3801-CR, Schedule S, FTB 3804-CR, FTB 3541, FTB 3805Z, FTB 3809, FTB 3592, FTB 3835 and FTB 3503, more than two`,
+    rule: `fallback: Form 540 files (${files540}) with ${count} credit(s) from FTB 3801-CR, Schedule S, FTB 3804-CR, FTB 3541, FTB 3805Z, FTB 3809, FTB 3592, FTB 3835, FTB 3503 and FTB 3523, more than two`,
     value: files540 && count > 2,
     triggeredByFactKeys: [
       ...passive.factKeys,
@@ -65,6 +72,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
       ...tta,
       ...heritage,
       ...collegeAccess,
+      ...research,
       ...historicRehab,
     ],
     triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],

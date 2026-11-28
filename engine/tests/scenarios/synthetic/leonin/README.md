@@ -19,7 +19,11 @@ hand against the forms and their instructions, then the engine's output was lock
 ## Documents
 
 None. The W-2 has no PDF. The rental, the credits and last year's unallowed
-credit are his answers; the credit forms (FTB 3521, 3523) are not in the engine.
+credit are his answers. FTB 3521 is not in the engine. FTB 3523 files since
+2026-11-28: it takes the stated research credit on lines 32 and 34, line 36 is
+FTB 3801-CR's research credit allowed ($1,200), and lines 38 and 39 are
+$1,200, the same credit Form 540 line 43 claims. He has no 2024 FTB 3523
+carryover. No other value changed.
 
 ## What it covers
 

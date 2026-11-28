@@ -627,6 +627,18 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "3547 lists the fact again while an answer inside it (name, number, credit) is missing",
   ],
   [
+    /^ca_fresh_fruit_donation\.[^.]+$/,
+    "each fact is one whole donation to a food bank (one FTB 3814 Part I row, from its " +
+      "certificate); whether the taxpayer gave any is Cade's question. FTB 3814 lists the fact " +
+      "again while an answer inside it (date, product, quantity, county, valuation) is missing",
+  ],
+  [
+    /^ca_fresh_fruit_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through new donated fresh fruits or vegetables credit " +
+      "(FTB 3814 line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3814 " +
+      "lists the fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
     /^ca_disabled_access_pass_through\.[^.]+$/,
     "each fact is a whole entity's pass-through disabled access credit (FTB 3548 line 5, one " +
       "K-1); whether the taxpayer has one is Cade's question. FTB 3548 lists the fact again " +
@@ -636,6 +648,30 @@ const OPTIONAL: Array<[RegExp, string]> = [
     /^ca_disabled_access\.own_business_disregarded_smllc$/,
     "recorded only when the business that paid the expenditures is a disregarded single member " +
       "LLC (FTB 3548 line 9a's limit); absent, the taxpayer runs the business directly",
+  ],
+  [
+    /^ca_new_employment\.business$/,
+    "the fact is the whole business that generates the New Employment Credit (FTB 3554 items A " +
+      "to C, Part I and Worksheet 1); whether the taxpayer hired qualified full-time employees " +
+      "is Cade's question. FTB 3554 lists the fact again while an answer inside it is missing",
+  ],
+  [
+    /^ca_new_employment_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through New Employment Credit (FTB 3554 line 22, one " +
+      "K-1); whether the taxpayer has one is Cade's question. FTB 3554 lists the fact again " +
+      "while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_research_pass_through\.[^.]+$/,
+    "each fact is a whole entity's non-passive California research credit (FTB 3523 line 32, " +
+      "one K-1); whether the taxpayer has one is Cade's question. FTB 3523 lists the fact again " +
+      "while an answer inside it (name, number, credit, attributable income) is missing",
+  ],
+  [
+    /^ca_research_credit$/,
+    "the fact is the whole of the taxpayer's own California research (FTB 3523 Section A or B); " +
+      "whether the business did research in California is Cade's question, and a K-1 credit " +
+      "alone skips both sections. FTB 3523 lists the fact again while an answer inside it is missing",
   ],
   [
     /^ca_college_access_pass_through\.[^.]+$/,
@@ -671,6 +707,23 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is one whole California credit from a passive activity (one FTB 3801-CR " +
       "worksheet row); whether the taxpayer has one is Cade's question. FTB 3801-CR lists the " +
       "fact again while an answer inside it (code, column, amount, the activity's answers) is missing",
+  ],
+  [
+    /^ca_low_income_housing_building\.[^.]+$/,
+    "each fact is one whole low-income housing building the taxpayer owns in California (FTB " +
+      "3521 line 2 and a Part III column); whether one exists is Cade's question. FTB 3521 lists " +
+      "the fact again while an answer inside it (BIN, month, amounts, Part III inputs) is missing",
+  ],
+  [
+    /^ca_low_income_housing_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through California low-income housing credit (FTB 3521 " +
+      "line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3521 lists the fact " +
+      "again while an answer inside it (kind, name, number, BIN, credit, passive) is missing",
+  ],
+  [
+    /^prior_year\.ca_low_income_housing_credit_carryover$/,
+    "an answer Cade records only when the user carries a low-income housing credit from the " +
+      "2024 FTB 3521; above 0 it files FTB 3521, which asks for it whenever it files",
   ],
   [
     /^decisions\.scope\.must_file_schedule_p$/,
