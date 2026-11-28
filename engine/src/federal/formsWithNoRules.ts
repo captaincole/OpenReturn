@@ -6,16 +6,24 @@
 
 import type { BaseFilingInfo } from "../filingInfo.js";
 import type { ResolverInputs } from "../resolverInputs.js";
+import type { Form1065ScheduleDFilingInfo } from "./1065-schedule-d/filingInfo.js";
+import { resolve1065ScheduleDInfo } from "./1065-schedule-d/resolveInfo.js";
 import type { Form1116ScheduleBFilingInfo } from "./1116-schedule-b/filingInfo.js";
 import { resolve1116ScheduleBInfo } from "./1116-schedule-b/resolveInfo.js";
 import type { Form1116ScheduleCFilingInfo } from "./1116-schedule-c/filingInfo.js";
 import { resolve1116ScheduleCInfo } from "./1116-schedule-c/resolveInfo.js";
 import type { Form2120FilingInfo } from "./2120/filingInfo.js";
 import { resolve2120Info } from "./2120/resolveInfo.js";
+import type { Form3115FilingInfo } from "./3115/filingInfo.js";
+import { resolve3115Info } from "./3115/resolveInfo.js";
 import type { Form4547FilingInfo } from "./4547/filingInfo.js";
 import { resolve4547Info } from "./4547/resolveInfo.js";
+import type { Form5074FilingInfo } from "./5074/filingInfo.js";
+import { resolve5074Info } from "./5074/resolveInfo.js";
 import type { Form5471FilingInfo } from "./5471/filingInfo.js";
 import { resolve5471Info } from "./5471/resolveInfo.js";
+import type { Form7204FilingInfo } from "./7204/filingInfo.js";
+import { resolve7204Info } from "./7204/resolveInfo.js";
 import type { Form7205FilingInfo } from "./7205/filingInfo.js";
 import { resolve7205Info } from "./7205/resolveInfo.js";
 import type { Form7217FilingInfo } from "./7217/filingInfo.js";
@@ -24,6 +32,8 @@ import type { Form8082FilingInfo } from "./8082/filingInfo.js";
 import { resolve8082Info } from "./8082/resolveInfo.js";
 import type { Form8594FilingInfo } from "./8594/filingInfo.js";
 import { resolve8594Info } from "./8594/resolveInfo.js";
+import type { Form8689FilingInfo } from "./8689/filingInfo.js";
+import { resolve8689Info } from "./8689/resolveInfo.js";
 import type { Form8867FilingInfo } from "./8867/filingInfo.js";
 import { resolve8867Info } from "./8867/resolveInfo.js";
 import type { Form8990FilingInfo } from "./8990/filingInfo.js";
@@ -53,7 +63,12 @@ export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8995AScheduleAFilingInfo &
   Form8995AScheduleBFilingInfo &
   Form8995AScheduleDFilingInfo &
-  Form8997FilingInfo;
+  Form8997FilingInfo &
+  Form1065ScheduleDFilingInfo &
+  Form3115FilingInfo &
+  Form5074FilingInfo &
+  Form7204FilingInfo &
+  Form8689FilingInfo;
 
 export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   (inputs: ResolverInputs) => BaseFilingInfo
@@ -74,4 +89,9 @@ export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve8995AScheduleBInfo,
   resolve8995AScheduleDInfo,
   resolve8997Info,
+  resolve1065ScheduleDInfo,
+  resolve3115Info,
+  resolve5074Info,
+  resolve7204Info,
+  resolve8689Info,
 ];

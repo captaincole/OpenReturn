@@ -1,0 +1,740 @@
+{
+  "form": {
+    "formId": "form-8689",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Allocation of Individual Income Tax to the U.S. Virgin Islands"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8689.0.header.name",
+      "label": "Name(s) shown on Form 1040 or 1040-SR (your tax return)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 684
+      }
+    },
+    {
+      "fieldId": "form-8689.0.header.ssn",
+      "label": "Your social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 461.8,
+        "y": 684
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8689.0.line.1_wages_salaries_tips",
+      "label": "Line 1 — Wages, salaries, tips, etc.",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 660.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.2_taxable_interest",
+      "label": "Line 2 — Taxable interest",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 648
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.3_ordinary_dividends",
+      "label": "Line 3 — Ordinary dividends",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 636.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.4_taxable_refunds_local_taxes",
+      "label": "Line 4 — Taxable refunds, credits, or offsets of local USVI income taxes",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 624.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.5_alimony_received",
+      "label": "Line 5 — Alimony received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 612
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.6_business_income_loss",
+      "label": "Line 6 — Business income or (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 600.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.7_capital_gain_loss",
+      "label": "Line 7 — Capital gain or (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 588.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.8_other_gains_losses",
+      "label": "Line 8 — Other gains or (losses)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 576
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.9_ira_distributions",
+      "label": "Line 9 — IRA distributions (taxable amount)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 564.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.10_pensions_annuities",
+      "label": "Line 10 — Pensions and annuities (taxable amount)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 552.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.11_rental_royalties_pass_through",
+      "label": "Line 11 — Rental real estate, royalties, partnerships, S corporations, trusts, etc.",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 540
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.12_farm_income_loss",
+      "label": "Line 12 — Farm income or (loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 528.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.13_unemployment_compensation",
+      "label": "Line 13 — Unemployment compensation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 516.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.14_social_security_benefits",
+      "label": "Line 14 — Social security benefits (taxable amount)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.15_other_income_type",
+      "label": "Line 15 — Other income. List type",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 214.8,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.15_other_income",
+      "label": "Line 15 — Other income. List type and amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.16_total_usvi_income",
+      "label": "Line 16 — Add lines 1 through 15. This is your total USVI income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.17_educator_expenses",
+      "label": "Line 17 — Educator expenses",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 456.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.18_reservist_artist_official_expenses",
+      "label": "Line 18 — Certain business expenses of reservists, performing artists, and fee-basis government officials",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.19_hsa_deduction",
+      "label": "Line 19 — Health savings account deduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.20_moving_expenses_armed_forces",
+      "label": "Line 20 — Moving expenses for members of the armed forces",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.21_deductible_se_tax",
+      "label": "Line 21 — Deductible part of self-employment tax",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.22_self_employed_retirement_plans",
+      "label": "Line 22 — Self-employed SEP, SIMPLE, and qualified plans",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.23_self_employed_health_insurance",
+      "label": "Line 23 — Self-employed health insurance deduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.24_early_withdrawal_penalty",
+      "label": "Line 24 — Penalty on early withdrawal of savings",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.25_ira_deduction",
+      "label": "Line 25 — IRA deduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.26_student_loan_interest_deduction",
+      "label": "Line 26 — Student loan interest deduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.29_total_adjustments",
+      "label": "Line 29 — Add lines 17 through 28",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.30_usvi_agi",
+      "label": "Line 30 — Subtract line 29 from line 16. This is your USVI adjusted gross income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.31_total_tax",
+      "label": "Line 31 — Enter the amount from the total tax line on your tax return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.32_certain_amounts",
+      "label": "Line 32 — Enter total of certain amounts (see instructions on page 4)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.33_tax_after_certain_amounts",
+      "label": "Line 33 — Subtract line 32 from line 31",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.34_total_agi",
+      "label": "Line 34 — Enter the amount from the adjusted gross income line on your tax return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.35_usvi_ratio_whole",
+      "label": "Line 35 — Divide line 30 by line 34 (digit before the decimal point; not more than 1.000)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 204.001
+      },
+      "maxLength": 1
+    },
+    {
+      "fieldId": "form-8689.0.line.35_usvi_ratio_decimal",
+      "label": "Line 35 — Divide line 30 by line 34 (decimal places, rounded to at least 3 places)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 532.8,
+        "y": 204.001
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8689.0.line.36_tax_allocated_to_usvi",
+      "label": "Line 36 — Multiply line 33 by line 35. This is your tax allocated to the USVI",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.37_usvi_income_tax_withheld",
+      "label": "Line 37 — Income tax withheld by the USVI",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.38_estimated_tax_payments",
+      "label": "Line 38 — 2025 estimated tax payments and amount applied from 2024 return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 156.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.39_form_4868_payment",
+      "label": "Line 39 — Amount paid with Form 4868 (extension request)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.40_total_payments_to_usvi",
+      "label": "Line 40 — Add lines 37 through 39. These are your total payments to the USVI",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.41_smaller_of_36_or_40",
+      "label": "Line 41 — Enter the smaller of line 36 or line 40",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 108
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.42_overpayment_to_usvi",
+      "label": "Line 42 — Overpayment to the USVI",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 96.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.43_refunded_to_you",
+      "label": "Line 43 — Amount of line 42 you want refunded to you",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 84.002
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.44_applied_to_2026_estimated_tax",
+      "label": "Line 44 — Amount of line 42 you want applied to your 2026 estimated tax",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 72
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.45_amount_you_owe_usvi",
+      "label": "Line 45 — Amount you owe to the USVI",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 60.001
+      }
+    },
+    {
+      "fieldId": "form-8689.0.line.46_amount_to_pay_with_return",
+      "label": "Line 46 — Enter the amount from line 45 that you will pay when you file your income tax return",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 36
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8689/blank.pdf",
+    "ingestedAt": "2026-11-28T22:30:35.963Z",
+    "totalFields": 48,
+    "skipped": 0,
+    "catalogEntries": 48
+  }
+}

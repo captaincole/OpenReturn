@@ -272,6 +272,8 @@ import scheduleRCatalogJson from "./schedule-r/catalog.json";
 import scheduleSECatalogJson from "./schedule-se/catalog.json";
 
 /* parse() narrows the widened JSON types and fails at boot when a catalog drifts. */
+import { register as registerForm1065ScheduleD } from "./1065-schedule-d/bindings.js";
+import form1065ScheduleDCatalogJson from "./1065-schedule-d/catalog.json";
 import { register as registerForm1116ScheduleB } from "./1116-schedule-b/bindings.js";
 import form1116ScheduleBCatalogJson from "./1116-schedule-b/catalog.json";
 import { register as registerForm1116ScheduleC } from "./1116-schedule-c/bindings.js";
@@ -280,8 +282,14 @@ import { register as registerForm1310 } from "./1310/bindings.js";
 import form1310CatalogJson from "./1310/catalog.json";
 import { register as registerForm2120 } from "./2120/bindings.js";
 import form2120CatalogJson from "./2120/catalog.json";
+import { register as registerForm3115 } from "./3115/bindings.js";
+import form3115CatalogJson from "./3115/catalog.json";
 import { register as registerForm4547 } from "./4547/bindings.js";
 import form4547CatalogJson from "./4547/catalog.json";
+import { register as registerForm5074 } from "./5074/bindings.js";
+import form5074CatalogJson from "./5074/catalog.json";
+import { register as registerForm7204 } from "./7204/bindings.js";
+import form7204CatalogJson from "./7204/catalog.json";
 import { register as registerForm7205 } from "./7205/bindings.js";
 import form7205CatalogJson from "./7205/catalog.json";
 import { register as registerForm7217 } from "./7217/bindings.js";
@@ -294,6 +302,8 @@ import { register as registerForm8275 } from "./8275/bindings.js";
 import form8275CatalogJson from "./8275/catalog.json";
 import { register as registerForm8594 } from "./8594/bindings.js";
 import form8594CatalogJson from "./8594/catalog.json";
+import { register as registerForm8689 } from "./8689/bindings.js";
+import form8689CatalogJson from "./8689/catalog.json";
 import { register as registerForm8867 } from "./8867/bindings.js";
 import form8867CatalogJson from "./8867/catalog.json";
 import { register as registerForm8886 } from "./8886/bindings.js";
@@ -461,6 +471,11 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8995AScheduleDCatalogJson),
   fixtureFileSchema.parse(form8997CatalogJson),
   fixtureFileSchema.parse(form9000CatalogJson),
+  fixtureFileSchema.parse(form1065ScheduleDCatalogJson),
+  fixtureFileSchema.parse(form3115CatalogJson),
+  fixtureFileSchema.parse(form5074CatalogJson),
+  fixtureFileSchema.parse(form7204CatalogJson),
+  fixtureFileSchema.parse(form8689CatalogJson),
 ];
 
 export const FEDERAL_FORMS: FormSpec[] = [
@@ -1797,5 +1812,40 @@ export const FEDERAL_FORMS: FormSpec[] = [
       // Page 1 is the form; pages 2 to 4 are a blank page and the instructions.
       laterCopyPages: [0],
     },
+  }),
+  makeFormSpec({
+    formId: "form-1065-schedule-d",
+    shortId: "1065-schedule-d",
+    displayName: "Schedule D (Form 1065)",
+    relativeDir: "federal/1065-schedule-d",
+    register: registerForm1065ScheduleD,
+  }),
+  makeFormSpec({
+    formId: "form-3115",
+    shortId: "3115",
+    displayName: "Form 3115",
+    relativeDir: "federal/3115",
+    register: registerForm3115,
+  }),
+  makeFormSpec({
+    formId: "form-5074",
+    shortId: "5074",
+    displayName: "Form 5074",
+    relativeDir: "federal/5074",
+    register: registerForm5074,
+  }),
+  makeFormSpec({
+    formId: "form-7204",
+    shortId: "7204",
+    displayName: "Form 7204",
+    relativeDir: "federal/7204",
+    register: registerForm7204,
+  }),
+  makeFormSpec({
+    formId: "form-8689",
+    shortId: "8689",
+    displayName: "Form 8689",
+    relativeDir: "federal/8689",
+    register: registerForm8689,
   }),
 ];

@@ -178,7 +178,8 @@
     {
       "name": "Form 1065 Schedule D",
       "title": "Capital Gains and Losses",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1065-schedule-d"
     },
     {
       "name": "Form 1099R",
@@ -294,7 +295,8 @@
     {
       "name": "Form 3115",
       "title": "Application for Change in Accounting Method",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "3115"
     },
     {
       "name": "Form 3468",
@@ -410,7 +412,8 @@
     {
       "name": "Form 5074",
       "title": "Allocation of Individual Income Tax to Guam or the Commonwealth of the Northern Mariana Islands (CNMI)",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "5074"
     },
     {
       "name": "Form 5329",
@@ -563,7 +566,8 @@
     {
       "name": "Form 7204",
       "title": "Consent To Extend the Time To Assess Tax Related to Contested Foreign Income Taxes- Provisional Foreign Tax Credit Agreement",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "7204"
     },
     {
       "name": "Form 7205",
@@ -722,7 +726,8 @@
     {
       "name": "Form 8689",
       "title": "Allocation of Individual Income Tax to the U.S. Virgin Islands",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "8689"
     },
     {
       "name": "Form 8697",
