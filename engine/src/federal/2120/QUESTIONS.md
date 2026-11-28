@@ -28,15 +28,23 @@ Form 2120 has no amounts. Each doubt below is a reading of who files or whom the
 
 12. **Head of household.** A parent claimed under a multiple support agreement does not make the filer head of household (`irs-1040-inst-2025::sec::head-of-household::b02`). The engine takes filing status as an answer, so it does not test this. The haman scenario files single.
 
+13. **Divorced parents of an adult child.** The special support test for divorced parents needs "The child is in the custody of one or both parents for more than half of the year" (`irs-pub-501-2025::sec::support-test-for-children-of::b02`). An adult son in his own apartment is in no parent's custody, so the multiple support agreement governs and the other parent is listed. The blind fill read it the same way (its case 13). Changes no dollars on this form.
+
+## Second opinions
+
+- **Blind fill (2026-11-28).** A preparer filled 14 cases from the blank form and instructions only. Every field matched the engine: no dollar difference, no blank-against-0 difference. Case 7 (five other persons) matched on the support test; the engine's copy is still a gap past four persons (doubt 2).
+- **PolicyEngine-US 2.154.4 (commit 8769cc7).** It does not model Form 2120, the support test or multiple support agreements: dependency is an input. The one shared constant agrees: the qualifying relative gross income limit for 2025 is $5,200 (`parameters/gov/irs/income/exemption/amount.yaml`; the engine's `QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT`).
+- **IRS Direct File.** The repository names no checkout of its tax logic, so it was not compared.
+
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Who files, the support test (conditions 1 to 3, 5) | published examples with numbers (Pub 501 Examples 1–3, 26 CFR 1.152-3(b) Examples 1–2) |
-| Rows 1–4: who is listed and in what order | published examples with numbers (whom); own reading (order: as recorded) |
-| Header: name(s), SSN, calendar year, relative's name | stated rule |
-| Condition 4 (the other dependency tests) | stated rule, three of the tests |
-| More than four rows, the sheltered workshop exception | unsupported |
+| Field group                                           | Confidence                                                                             |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Who files, the support test (conditions 1 to 3, 5)    | published examples with numbers (Pub 501 Examples 1–3, 26 CFR 1.152-3(b) Examples 1–2) |
+| Rows 1–4: who is listed and in what order             | published examples with numbers (whom); own reading (order: as recorded)               |
+| Header: name(s), SSN, calendar year, relative's name  | stated rule                                                                            |
+| Condition 4 (the other dependency tests)              | stated rule, three of the tests                                                        |
+| More than four rows, the sheltered workshop exception | unsupported                                                                            |
 
 ## Proposals for a discussion
 
