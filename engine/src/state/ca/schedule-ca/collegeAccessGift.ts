@@ -1,0 +1,98 @@
+/*
+ * Schedule CA (540) Part II line 11 column B, and its total on line 14, for
+ * a contribution to the College Access Tax Credit Fund: "If you deducted a
+ * charitable contribution amount for the College Access Tax Credit Fund on
+ * your federal Schedule A (Form 1040) and are claiming the College Access Tax
+ * Credit on your Form 540, enter the amount used to calculate the College
+ * Access Tax Credit on line 11, column B"
+ * (ca-540-sched-ca-inst-2025::sec::line-11-gifts-by-cash-or-check::b01).
+ * The other line 11 adjustment, California's 50%-of-AGI limit, is not
+ * modeled: the line has a value only when that limit cannot change the
+ * deduction. With no such contribution, both lines keep main's reasons.
+ */
+
+import type { BindingFn } from "../../../defineForm.js";
+import { isGap } from "../../../federal/3800/cells.js";
+import { numberOrBlank, sumOrBlank } from "../../../money.js";
+import { unsupported, type Unsupported } from "../../../types.js";
+import { files3592 } from "../3592/creditUsed.js";
+import type { Form3592FilingInfo } from "../3592/filingInfo.js";
+import { caContributionLimitCanBind, deductedContribution } from "../3592/lines.js";
+import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import type { ScheduleCa } from "./types.js";
+
+type Info = ScheduleCaFilingInfo & Form3592FilingInfo;
+type Bindings = Partial<{ [K in keyof ScheduleCa]: BindingFn<ScheduleCa, Info, K> }>;
+type Form = Record<string, unknown>;
+
+/* With no College Access contribution: main's reasons, word for word. */
+const LINE_11_REASON =
+  "Line 11 col B (the CA 50%-of-AGI contribution limit, College Access Tax Credit) needs the contribution limitation worksheet with CA percentages; not modeled.";
+const LINE_14_REASON = "Line 14 col B totals lines 11–13 col B; every upstream row is unsupported.";
+
+/*
+ * DECISION (2026-11-28, by the author): line 11 column B takes the part of
+ * the federal cash gifts that is the College Access contribution, as stated,
+ * never more than Schedule A line 11; not the whole contribution when the
+ * federal deduction was already cut by the credit.
+ * - Schedule CA (540): "enter the amount used to calculate the College Access
+ *   Tax Credit on line 11, column B"
+ *   (ca-540-sched-ca-inst-2025::sec::line-11-gifts-by-cash-or-check::b01),
+ *   the whole contribution the 50% credit is figured on.
+ * - Publication 526: with a state tax credit above 15% of the payment, "the
+ *   amount treated as a charitable contribution deduction is reduced by the
+ *   amount of the state or local tax credit"
+ *   (irs-pub-526-2025::sec::deductible-as::b04, ::b05), so federal Schedule A
+ *   holds only half of a College Access contribution.
+ * Column B is subtracted from the federal amount in column A, and California
+ * allows no deduction for the contribution (R&TC 17053.87(c)(2), "A deduction
+ * shall not be allowed under this part for amounts taken into account under
+ * this section in calculating the credit", ca-rtc-2025::sec::s17053.87::c).
+ * Subtracting the whole contribution would remove other gifts too, so the
+ * engine subtracts what the federal amount holds of it: the form's arithmetic
+ * wins. A $20,000 contribution with a $10,000 credit and $10,000 deducted
+ * federally puts $10,000 in column B, not $20,000 (decision A136).
+ */
+function collegeAccessPart(form: Form, info: Info): number | Unsupported | undefined | null {
+  const college = info.collegeAccess;
+  if (!files3592(info) || college === undefined) return null;
+  if (college.certificate === undefined && college.passThroughRows.length === 0) return null;
+  const federalLine11 = numberOrBlank(form["5.page2.charity_11_federal"]);
+  if (federalLine11 === undefined || federalLine11 <= 0) return null;
+  const stated = college.federalCashGiftDeducted;
+  if (stated === undefined) return undefined;
+  const part = deductedContribution(stated, federalLine11);
+  if (part <= 0) return null;
+  const federalLine14 = numberOrBlank(form["5.page2.charity_14_federal"]);
+  const federalAgi = numberOrBlank(form["form-1040.line.11b"]);
+  if (federalLine14 === undefined || federalAgi === undefined) return undefined;
+  if (caContributionLimitCanBind(federalLine14, part, federalAgi)) {
+    return unsupported(LINE_11_REASON);
+  }
+  return part;
+}
+
+function line11Subtraction(form: Form, info: Info) {
+  const part = collegeAccessPart(form, info);
+  return part === null ? unsupported(LINE_11_REASON) : part;
+}
+
+/*
+ * Line 14: "Add lines 11 through 13" (the form). Lines 12 and 13 column B
+ * stay unsupported and read as blank, as line 17 reads them.
+ */
+function line14Subtraction(form: Form, info: Info) {
+  const part = collegeAccessPart(form, info);
+  if (part === null || isGap(part)) return unsupported(LINE_14_REASON);
+  if (part === undefined) return undefined;
+  return sumOrBlank(
+    form["5.page2.charity_11_subtractions"],
+    form["5.page2.charity_12_subtractions"],
+    form["5.page2.charity_13_subtractions"],
+  );
+}
+
+export const collegeAccessGiftBindings: Bindings = {
+  "5.page2.charity_11_subtractions": line11Subtraction,
+  "5.page2.charity_14_subtractions": line14Subtraction,
+};

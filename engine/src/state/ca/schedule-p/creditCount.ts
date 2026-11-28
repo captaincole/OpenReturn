@@ -6,8 +6,9 @@
  * by itself (Section A2): each California passive credit code (FTB 3801-CR),
  * the other state tax credit (Schedule S, one code for every state), the
  * PTE elective tax credit (FTB 3804-CR), the enterprise zone credit
- * carryovers (FTB 3805Z, one code for both) and the TTA credit carryovers (FTB
- * 3809, one code for both). A credit counts when its facts hold
+ * carryovers (FTB 3805Z, one code for both), the TTA credit carryovers (FTB
+ * 3809, one code for both) and the College Access Tax Credit (FTB 3592, one
+ * code for the certificate, the K-1 credits and the carryover). A credit counts when its facts hold
  * an amount above 0; a passive credit that FTB 3801-CR then allows at 0 still
  * attaches the schedule, which the instructions say to complete in any case.
  */
@@ -15,6 +16,7 @@
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { FILM_PROGRAMS } from "../3541/lines.js";
 import { caFilmCreditCodesClaimed } from "../3541/resolveInfo.js";
+import { collegeAccessCreditFactKeys } from "../3592/resolveInfo.js";
 import { caPassiveCreditsClaimed } from "../3801-cr/resolveInfo.js";
 import { pteCreditFactKeys } from "../3804-cr/resolveInfo.js";
 import { enterpriseZoneCreditKeys } from "../3805z/resolveInfo.js";
@@ -31,15 +33,18 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
   const enterpriseZone = enterpriseZoneCreditKeys(inputs);
   // FTB 3809's two carryovers share code 210: one credit.
   const tta = ttaCreditFactKeys(inputs);
+  // FTB 3592's certificate, pass-through credits and carryover share code 235: one credit.
+  const collegeAccess = collegeAccessCreditFactKeys(inputs);
   const count =
     passive.codes.length +
     (otherState.length > 0 ? 1 : 0) +
     (pte.length > 0 ? 1 : 0) +
     film.codes.length +
     (enterpriseZone.length > 0 ? 1 : 0) +
-    (tta.length > 0 ? 1 : 0);
+    (tta.length > 0 ? 1 : 0) +
+    (collegeAccess.length > 0 ? 1 : 0);
   return {
-    rule: `fallback: Form 540 files (${files540}) with ${count} credit(s) from FTB 3801-CR, Schedule S, FTB 3804-CR, FTB 3541, FTB 3805Z and FTB 3809, more than two`,
+    rule: `fallback: Form 540 files (${files540}) with ${count} credit(s) from FTB 3801-CR, Schedule S, FTB 3804-CR, FTB 3541, FTB 3805Z, FTB 3809 and FTB 3592, more than two`,
     value: files540 && count > 2,
     triggeredByFactKeys: [
       ...passive.factKeys,
@@ -48,6 +53,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
       ...film.factKeys,
       ...enterpriseZone,
       ...tta,
+      ...collegeAccess,
     ],
     triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
   };
