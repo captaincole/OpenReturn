@@ -27,9 +27,13 @@
  * Form 8874, the new markets credit of each qualified equity investment;
  * Form 8900, the railroad track maintenance credit; Form 8941, the credit for
  * small employer health insurance premiums; Form 8932, the credit for
- * employer differential wage payments; and Form 8908, the energy efficient
- * home credit of each home the taxpayer built, which adds a source to Form
- * 3800 Part III line 1p.
+ * employer differential wage payments; Form 8994, the employer credit for
+ * paid family and medical leave; Form 8896, the low sulfur diesel fuel
+ * production credit of a small business refiner, which adds a source to Form
+ * 3800 Part III line 1m; Form 8906, the distilled spirits credit of the
+ * taxpayer's own businesses, which adds a source to Form 3800 Part III line
+ * 1n; and Form 8908, the energy efficient home credit of each home the
+ * taxpayer built, which adds a source to Form 3800 Part III line 1p.
  * They are joined here, in this order, and filingInfo.ts takes them as one, so
  * that file stays under its line limit. A new credit form adds its type and
  * resolver here, not to filingInfo.ts.
@@ -83,8 +87,12 @@ import type { Form8881FilingInfo } from "./8881/filingInfo.js";
 import { resolve8881Info } from "./8881/resolveInfo.js";
 import type { Form8882FilingInfo } from "./8882/filingInfo.js";
 import { resolve8882Info } from "./8882/resolveInfo.js";
+import type { Form8896FilingInfo } from "./8896/filingInfo.js";
+import { resolve8896Info } from "./8896/resolveInfo.js";
 import type { Form8900FilingInfo } from "./8900/filingInfo.js";
 import { resolve8900Info } from "./8900/resolveInfo.js";
+import type { Form8906FilingInfo } from "./8906/filingInfo.js";
+import { resolve8906Info } from "./8906/resolveInfo.js";
 import type { Form8908FilingInfo } from "./8908/filingInfo.js";
 import { resolve8908Info } from "./8908/resolveInfo.js";
 import type { Form8912FilingInfo } from "./8912/filingInfo.js";
@@ -93,6 +101,8 @@ import type { Form8932FilingInfo } from "./8932/filingInfo.js";
 import { resolve8932Info } from "./8932/resolveInfo.js";
 import type { Form8941FilingInfo } from "./8941/filingInfo.js";
 import { resolve8941Info } from "./8941/resolveInfo.js";
+import type { Form8994FilingInfo } from "./8994/filingInfo.js";
+import { resolve8994Info } from "./8994/resolveInfo.js";
 
 export type CreditFormsFilingInfo = Form3800FilingInfo &
   Form8582CRFilingInfo &
@@ -121,6 +131,9 @@ export type CreditFormsFilingInfo = Form3800FilingInfo &
   Form8900FilingInfo &
   Form8941FilingInfo &
   Form8932FilingInfo &
+  Form8994FilingInfo &
+  Form8896FilingInfo &
+  Form8906FilingInfo &
   Form8908FilingInfo;
 
 export const CREDIT_FORMS_RESOLVERS: ReadonlyArray<(inputs: ResolverInputs) => BaseFilingInfo> = [
@@ -151,5 +164,8 @@ export const CREDIT_FORMS_RESOLVERS: ReadonlyArray<(inputs: ResolverInputs) => B
   resolve8900Info,
   resolve8941Info,
   resolve8932Info,
+  resolve8994Info,
+  resolve8896Info,
+  resolve8906Info,
   resolve8908Info,
 ];
