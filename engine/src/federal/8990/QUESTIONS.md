@@ -21,6 +21,12 @@ Line 22 depends on tentative taxable income, which depends on the interest the l
 11. **Line 7 "to the extent".** Line 7's additions are "limited to the amount the additional item affected tentative taxable income" (`line-7::b01`). Default: the standard or itemized deduction, the Schedule 1-A deductions, the Schedule 1 adjustments other than half of self-employment tax, and a capital loss, as Form 1040 prints them. That is the amount each affected line 6 while line 6 is above 0.
 12. **Who must answer the small business test.** The form files from the facts for a partnership's excess business interest expense, for a taxpayer the answers say is not a small business taxpayer, and for a business whose 2025 receipts alone pass $31 million. A business below that with related entities above it is not asked (KNOWN GAP); Cade records the answers when it knows.
 
+## Second opinions
+
+- **Blind fill** (14 cases, from the blank form and instructions only): no difference from the engine, line by line, on every case (lines 1 to 5, 22 to 31, Schedule A columns (e), (h) and (i), the carryforward allowed, and Schedule C lines 16a and 16b after the limit). The blind doubts that could change dollars match the engine's defaults: which interest is disallowed first (doubt 3), the split between lines 16a and 16b (doubt 3), the rounding of the shares (doubt 4), the self-employment tax deduction in line 22 (doubt 1), and a partner not subject to the limit (doubt 7). Average gross receipts of exactly $31,000,000 meet the test: "$31 million or less" (`who-must-file::b07`); the engine compares with `<=`.
+- **PolicyEngine-US 2.154.4** (commit 8769cc75bc, 2026-11-28): a search of `variables/gov/irs` and `parameters/gov/irs` finds no section 163(j), business interest, floor plan or gross receipts variable or parameter (`e58990` is the PUF's investment interest election, not Form 8990). It does not model the limit, so the 30% rate, the $31 million test and the line order were not compared.
+- **IRS Direct File** (IRS-Public/direct-file, commit e365f9f): its fact dictionary (`backend/src/main/resources/tax`) has no Schedule C, Form 8990 or business interest fact. Nothing to compare.
+
 ## Supported, and the gaps
 
 | Field group | Confidence |
