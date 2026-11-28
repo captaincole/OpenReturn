@@ -44,6 +44,25 @@ Each item is a place where the schedule and the instructions do not settle a rul
 - Default: the order the vehicle facts were recorded.
 - Changes dollars: no.
 
+## 8. Line 9 for a transferred credit that still qualifies
+
+- Source: lines 8c and 8d (13b and 13c the same): "No. If you transferred the credit amount to the dealer at the time of sale, stop here and see instructions" (`irs-8936-scha-face-2025::sec::face-part-ii::b01`, `::b02`). Basis reduction: "reduce the basis of each vehicle by the amount entered on line 9 ... if: ... 2. You transferred the credit to the dealer" (`new-clean-vehicle-certification-and::b03`, `::b04`).
+- Default: lines 9–12 (14–17) blank; line 4a holds the transferred amount. Decided by the author: `docs/rule-decisions.md` row A148 and the `DECISION` comment in `steps.ts`.
+- Changes dollars: line 9 only (blank, not the tentative credit); no credit or tax changes.
+
+## Blind fill (2026-11-28)
+
+A blind preparer filled 15 cases (new, previously owned and commercial vehicles; transfers, resales, the September 30 cutoff) from the blank schedule and the instructions. Every amount matched. One difference, blank against 0:
+
+- Line 20 with no section 179 deduction: 0 in the blind fill, blank in the engine. Item 4; engine kept, line 21 is the same.
+
+The blind doubts: line 10 for personal use only (0%, as the engine), line 10's decimals (item 1), a transferred credit that still qualifies (item 8), a vehicle that is both new and commercial (item 5), line 20 (item 4), the joint return note on 8d, 13c, 13d and line 13e at $25,000 (Form 8936 `QUESTIONS.md` items 1, 8, 9).
+
+## Second opinions
+
+- PolicyEngine-US 2.154.3 (commit fa8c98f4cf), `variables/gov/irs/credits/clean_vehicle/`: the new and the previously owned credits only. Constants agree: the MAGI limits of both charts, 30% of the sales price, the $4,000 maximum, the $25,000 price limit. Logic agrees: either year's MAGI under its own year's status limit qualifies; the price test is "not more than". Scope differences, not rules: no commercial credit (Part V: 15% or 30%, the $7,500 and $40,000 maximums, the 14,000-pound line), no business-use split (lines 10–12), no transfer or repayment, the new credit figured from battery components instead of the seller report, and no September 30 cutoff (its own note calls the year-end end an approximation). Nothing to change.
+- IRS Direct File: no clean vehicle credit (Form 8936 `QUESTIONS.md`, Second opinions). Nothing to compare.
+
 ## Confidence
 
 | Field group | Confidence |
@@ -53,7 +72,7 @@ Each item is a place where the schedule and the instructions do not settle a rul
 | Lines 4a, 4b | stated rule (`line-4::b01`); a transfer that lines 5–7 rule out is unsupported (8936 item 7) |
 | Lines 5–7 | stated rule for the dates (`what-s-new::b01`); the kind is own reading (5) |
 | Part II lines 8a–8e | stated rule; 8b own reading (2); the change-in-status example has numbers (`lines-1a-and-3a::b03`) |
-| Lines 9–12 | stated rule; line 10's partial year has a published example (`line-10::b02`); its decimals are own reading (1) |
+| Lines 9–12 | stated rule; line 10's partial year has a published example (`line-10::b02`); its decimals are own reading (1); blank after a transfer is decided by the author (8) |
 | Part IV lines 13a–17 | stated rule (form face; `previously-owned-clean-vehicle::b01`) |
 | Part V lines 18b–26 | stated rule (`qualified-commercial-clean-vehicle::b01`–`b03`, `line-18d::b01`, `line-20::b01`); line 20 blank is own reading (4) |
 | Line 18a | stated rule: blank for an individual (3) |

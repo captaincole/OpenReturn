@@ -82,6 +82,18 @@ const JOINT_GAP =
  * Lines 8c–8d or 13b–13c. "No" at either step: eligible, but a credit already
  * transferred "stop[s] here" — the dealer paid it at the time of sale. "Yes" at
  * both: no credit, and a transferred credit is repaid.
+ *
+ * DECISION (2026-11-28, by the author): an eligible vehicle whose credit was
+ * transferred leaves lines 9–12 (and 14–17) blank. The schedule: "No. If you
+ * transferred the credit amount to the dealer at the time of sale, stop here
+ * and see instructions" (irs-8936-scha-face-2025::sec::face-part-ii::b01). The
+ * instructions: "You must reduce the basis of each vehicle by the amount
+ * entered on line 9 of Schedule A (Form 8936) for that vehicle if: ... 2. You
+ * transferred the credit to the dealer at the time of sale for that vehicle"
+ * (irs-8936-inst-2025::sec::new-clean-vehicle-certification-and::b03, ::b04),
+ * which reads as if line 9 held an amount. The engine follows the printed
+ * stop, because an amount on line 9 would run on to line 12 and claim again a
+ * credit the dealer already paid; line 4a holds the transferred amount.
  */
 function magiTest(
   vehicle: CleanVehicleFactValue,
