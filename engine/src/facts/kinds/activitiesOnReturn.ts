@@ -18,6 +18,10 @@ import { agriBiodieselIncomeByBusiness } from "../../federal/8864/figures.js";
 import { childcareCreditReductions } from "../../federal/8882/figures.js";
 import { lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
+import {
+  energyEfficientHomeBusinessReductions,
+  energyEfficientHomeRentalReductions,
+} from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { atLeast, sum } from "../../money.js";
 import {
@@ -266,6 +270,18 @@ const BUSINESS_CREDIT_REDUCTIONS: ReadonlyArray<CreditReduction> = [
     californiaAddsBack: true,
   },
   /*
+   * Form 8908: "you must reduce the expenses incurred in the construction of
+   * each new home by the amount of the credit when figuring your basis in the
+   * property" (irs-8908-inst-2025::sec::part-i-information-about-your::b01):
+   * the cost of the business's 2025 asset that holds a leased home. A sold
+   * home's cost is in Part III, which the engine does not model: a gap on Form
+   * 3800 line 1p (federal/8908/form3800.ts). California: federal/8908/QUESTIONS.md.
+   */
+  {
+    reductionsOf: (facts) => energyEfficientHomeBusinessReductions(facts),
+    californiaAddsBack: false,
+  },
+  /*
    * Form 6765 without the reduced credit election: the research expenses the
    * business deducts go down by line 28, on the lines the credits above left
    * (federal/6765/reduction.ts), Form 8820's among them, so it is last. California is a named gap on
@@ -335,8 +351,11 @@ function lessOne(value: BusinessFactValue, reduction: BusinessCreditReduction) {
   return { value: { ...value, otherExpenses }, taken: entries[at].amount - lowered };
 }
 
-/* The business with the cost of its first 2025 asset of the description lowered, and the dollars taken. */
-function lessOnAsset(value: BusinessFactValue, reduction: { asset: string; amount: number }) {
+/* The business or rental with the cost of its first 2025 asset of the description lowered, and the dollars taken. */
+function lessOnAsset<T extends { depreciation?: ScopedDepreciation }>(
+  value: T,
+  reduction: { asset: string; amount: number },
+): { value: T; taken: number } {
   const assets = value.depreciation?.assets ?? [];
   const at = assets.findIndex((asset) => asset.description === reduction.asset);
   if (value.depreciation === undefined || at < 0) return { value, taken: 0 };
@@ -446,9 +465,29 @@ export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean
   return { ...result, businesses: withCredits(businesses, facts, joint).businesses };
 }
 
-/* statedRentalsOnReturn, with the return's depreciation scope. */
+/*
+ * Form 8908: the credit of a home the taxpayer leased lowers the cost of the
+ * property's 2025 asset that holds it (federal/8908/figures.ts), its basis for
+ * depreciation on Form 4562.
+ */
+function withHomeCredits<T extends { key: string; value: RentalFactValue }>(
+  properties: T[],
+  facts: ReadonlyArray<FactRow>,
+): T[] {
+  const reductions = energyEfficientHomeRentalReductions(facts);
+  if (reductions.size === 0) return properties;
+  return properties.map((property) => ({
+    ...property,
+    value: (reductions.get(property.key) ?? []).reduce(
+      (value, reduction) => lessOnAsset(value, reduction).value,
+      property.value,
+    ),
+  }));
+}
+
+/* statedRentalsOnReturn, with the return's depreciation scope and the credits that lower an asset's cost. */
 export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
-  return { ...result, properties: marked(result.properties, shared) };
+  return { ...result, properties: withHomeCredits(marked(result.properties, shared), facts) };
 }
