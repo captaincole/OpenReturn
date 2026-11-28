@@ -43,6 +43,7 @@ import { trackMaintenanceSourcesOf } from "../8900/form3800.js";
 import { distilledSpiritsSourcesOf } from "../8906/form3800.js";
 import { energyEfficientHomeSources } from "../8908/form3800.js";
 import { differentialWageSourcesOf } from "../8932/form3800.js";
+import { carbonOxideSourcesOf } from "../8933/form3800.js";
 import { smallEmployerHealthSourcesOf } from "../8941/form3800.js";
 import { paidLeaveCreditSourcesOf } from "../8994/form3800.js";
 import type { ReceivedItem } from "../passThrough/receipts.js";
@@ -248,6 +249,8 @@ const missingResearch = (source: CreditSource) =>
  * - Line 1m: Form 8896 line 6 of the taxpayer's own refinery facility (8896/form3800.ts).
  * - Line 1n: Form 8906 line 3, the taxpayer's own distilled spirits (8906/form3800.ts).
  * - Line 1p: Form 8908 lines 1b to 6b, the taxpayer's own homes (8908/form3800.ts).
+ * - Line 1x: Form 8933 line 9 of each capture facility the taxpayer owns, and
+ *   each credit another taxpayer elected to allow it (8933/form3800.ts).
  */
 function laterFormSources(
   inputs: ResolverInputs,
@@ -271,6 +274,7 @@ function laterFormSources(
     lowSulfurDieselSourcesOf(inputs),
     distilledSpiritsSourcesOf(inputs),
     energyEfficientHomeSources(inputs),
+    carbonOxideSourcesOf(inputs),
   ];
   return {
     stated: cleanFuel.stated,

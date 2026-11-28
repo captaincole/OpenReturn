@@ -1,18 +1,22 @@
-import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { getCarbonOxideElectionFacts } from "../../facts/index.js";
+import type { ResolverInputs } from "../../resolverInputs.js";
+import { resolveScheduleFiling } from "../8933/scheduleFiling.js";
+import { scheduleECopies } from "./copies.js";
 import type { Form8933ScheduleEFilingInfo } from "./filingInfo.js";
 
 /*
- * Who files: the owner of a capture facility that supplied qualified carbon oxide to another person and elects under section 45Q(f)(3)(B) to allow the credit to that person, one election for each facility.
- * The instructions are in the Instructions for Form 8933 (Rev. December 2025, "Schedule E, Election Certification"), whose sidecar is irs-8933-inst-2025.
- * The form has no rules yet, and the engine has no fact for a carbon capture facility, so no fact turns it on: only the decision does.
+ * Who files: the electing taxpayer, "by filing a Schedule E (Form 8933)"
+ * (irs-8933-inst-2025::sec::section-45q-f-3-b-election::b02), and the credit
+ * claimant, who attaches "A copy of the electing taxpayer's Schedule E (Form
+ * 8933)" (section-45q-f-3-b-election::b05): one for each election fact.
  */
 export function resolve8933ScheduleEInfo(inputs: ResolverInputs): Form8933ScheduleEFilingInfo {
-  return {
-    mustFile: {
-      "form-8933-schedule-e": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_8933_schedule_e",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
-    },
-  };
+  const { info, copies } = resolveScheduleFiling(inputs, {
+    formId: "form-8933-schedule-e",
+    explicitKey: "decisions.scope.must_file_8933_schedule_e",
+    what: "section 45Q(f)(3)(B) election(s) made or received",
+    factKeys: getCarbonOxideElectionFacts(inputs.facts).map((fact) => fact.key),
+    copies: () => scheduleECopies(inputs),
+  });
+  return { ...info, form8933ScheduleECopies: copies };
 }

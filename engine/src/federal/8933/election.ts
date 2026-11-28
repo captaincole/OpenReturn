@@ -1,0 +1,175 @@
+/*
+ * Schedule E (Form 8933) as figures: the boxes of Part I lines 15 to 17 and
+ * the arithmetic of Part II (irs-8933-sche-face-2025::sec::face-part-i::b02 to
+ * face-part-ii::b02). Form 8933 reads them too: an election the taxpayer made
+ * adds its line 4 to the facility's line 1e, 2e or 3e, and a received copy's
+ * line 6 is a row of line 7.
+ */
+
+import {
+  getCarbonOxideElectionFacts,
+  getCarbonOxideFacilityFacts,
+  type CarbonOxideElectionFact,
+  type CarbonOxideFacilityFactValue,
+  type CarbonOxidePath,
+  type ElectingTaxpayerFacility,
+} from "../../facts/index.js";
+import { sum } from "../../money.js";
+import type { ResolverInputs } from "../../resolverInputs.js";
+import { electionCredit } from "./lines.js";
+import {
+  AFTER_2022_FROM,
+  NEW_EQUIPMENT_FROM,
+  rateOf,
+  rateTierOf,
+  scheduleEBoxOf,
+  type RateTier,
+} from "./rates.js";
+
+/* Line 15's boxes: a to c for equipment placed in service from February 9, 2018, through 2022; d to f after 2022. */
+const BOXES_BEFORE_2023: Readonly<Record<CarbonOxidePath, string>> = {
+  disposal: "15a",
+  injection: "15b",
+  utilization: "15c",
+};
+const BOXES_AFTER_2022: Readonly<Record<CarbonOxidePath, string>> = {
+  disposal: "15d",
+  injection: "15e",
+  utilization: "15f",
+};
+
+export interface ElectionFigures {
+  facility: ElectingTaxpayerFacility;
+  /* Undefined with a gap: equipment with no 2025 rate (rates.ts). */
+  tier?: RateTier;
+  gap?: string;
+  box15?: string;
+  /* Line 16: the old-equipment rates, only with box 15a, 15b or 15c. */
+  oldRatesElected: boolean;
+  box17?: string;
+  rate?: number;
+  /* Part II lines 4 to 8. */
+  tonsAllowed: number;
+  credit?: number;
+  tonsKept: number;
+  creditKept?: number;
+}
+
+const NO_FACILITY_GAP =
+  "The election names no Form 8933 facility of the taxpayer's (facilityKey), so Part I Section 1 and the rate cannot be figured.";
+/* Line 11: "If you can't answer 'Yes,' you can't elect to allow the credit claimant to claim any of your credit" (irs-8933-sche-face-2025::sec::face-part-i::b01). */
+const SUBCONTRACTOR_GAP =
+  "The electing taxpayer does not attest that the credit claimant isn't a subcontractor (line 11), so the election cannot allow the claimant any credit.";
+
+/* Section 1 lines 4 to 7b of an election the taxpayer makes, from its Form 8933 facility. */
+export function electingFacilityOf(
+  facility: CarbonOxideFacilityFactValue,
+  industrialFacilityType: string,
+): ElectingTaxpayerFacility {
+  return {
+    captureFacilityLocation: facility.address ?? "",
+    placedInService: facility.placedInService,
+    industrialFacilityType,
+    registrationNumber:
+      facility.transfer?.registrationNumber ?? facility.electivePayment?.registrationNumber,
+    eggrtIds: facility.eggrtIds,
+    directAirCapture: facility.directAirCapture,
+    section45QB3Election: facility.section45QB3Election,
+  };
+}
+
+/* Line 6 of Section 1 and line 11 of Form 8933: what kind of facility captured the carbon oxide. */
+export function industrialFacilityTypeOf(facility: CarbonOxideFacilityFactValue): string {
+  if (facility.directAirCapture) return "Direct air capture facility";
+  if (facility.industrial?.electricityGenerating) return "Electricity generating facility";
+  return facility.industrial?.nature ?? "Industrial facility";
+}
+
+function facilityOf(
+  inputs: ResolverInputs,
+  fact: CarbonOxideElectionFact,
+): { facility?: ElectingTaxpayerFacility; f6: boolean } {
+  const value = fact.value;
+  if (value.role === "received") return { facility: value.electingFacility, f6: false };
+  const own = getCarbonOxideFacilityFacts(inputs.facts).find(
+    (each) => each.key === value.facilityKey,
+  );
+  if (own === undefined) return { f6: false };
+  const type = industrialFacilityTypeOf(own.value);
+  return { facility: electingFacilityOf(own.value, type), f6: own.value.section45QF6Election };
+}
+
+/* Every figure of one Schedule E. */
+export function electionFigures(
+  inputs: ResolverInputs,
+  fact: CarbonOxideElectionFact,
+): ElectionFigures | { gap: string } {
+  const { facility, f6 } = facilityOf(inputs, fact);
+  if (facility === undefined) return { gap: NO_FACILITY_GAP };
+  const { path, tonsAllowed, claimantTons } = fact.value;
+  const placed = f6 ? NEW_EQUIPMENT_FROM : facility.placedInService;
+  const before2023 = placed >= NEW_EQUIPMENT_FROM && placed < AFTER_2022_FROM;
+  // Line 16: "If box 15a, 15b, or 15c was checked, check here if you elect ..." (face-part-i::b04).
+  const oldRatesElected = before2023 && facility.section45QB3Election;
+  const tier = rateTierOf({
+    placedInService: facility.placedInService,
+    directAirCapture: facility.directAirCapture,
+    section45QB3Election: oldRatesElected,
+    section45QF6Election: f6,
+  });
+  const tonsKept = claimantTons - tonsAllowed;
+  if (typeof tier === "object" || !fact.value.claimantNotSubcontractor) {
+    const gap = typeof tier === "object" ? tier.gap : SUBCONTRACTOR_GAP;
+    return { facility, gap, oldRatesElected, tonsAllowed, tonsKept };
+  }
+  const rate = rateOf(tier, path);
+  return {
+    facility,
+    tier,
+    box15: before2023 ? BOXES_BEFORE_2023[path] : BOXES_AFTER_2022[path],
+    oldRatesElected,
+    box17: scheduleEBoxOf(tier, path),
+    rate,
+    tonsAllowed,
+    // Line 6: "Multiply line 4 by line 5"; line 8: "Multiply line 7 by line 5".
+    credit: electionCredit(tonsAllowed, rate),
+    tonsKept,
+    creditKept: electionCredit(tonsKept, rate),
+  };
+}
+
+/* Lines 1e, 2e and 3e: the line 4 tons of each election the taxpayer made for the facility, by path. */
+export function tonsAllowedToOthers(
+  inputs: ResolverInputs,
+  facilityKey: string,
+  path: CarbonOxidePath,
+): number | undefined {
+  const made = getCarbonOxideElectionFacts(inputs.facts).filter(
+    ({ value }) =>
+      value.role === "made" &&
+      value.facilityKey === facilityKey &&
+      value.path === path &&
+      value.claimantNotSubcontractor,
+  );
+  if (made.length === 0) return undefined;
+  return sum(...made.map(({ value }) => value.tonsAllowed));
+}
+
+/* The received copies: the credit claimant's elections (line 7). */
+export const receivedElections = (inputs: ResolverInputs) =>
+  getCarbonOxideElectionFacts(inputs.facts).filter(({ value }) => value.role === "received");
+
+/*
+ * Schedule A line 17 and Schedule F Part III line 14: "Check here if you
+ * attest that the supplier of qualified carbon oxide elected to allow you to
+ * claim ... If you checked the box, attach Schedule E": the taxpayer holds a
+ * received Schedule E from that supplier (its TIN) for one of the paths.
+ */
+export const supplierElectedToYou = (
+  inputs: ResolverInputs,
+  supplierEin: string,
+  paths: ReadonlyArray<CarbonOxidePath>,
+) =>
+  receivedElections(inputs).some(
+    ({ value }) => value.electingTaxpayer.tin === supplierEin && paths.includes(value.path),
+  );
