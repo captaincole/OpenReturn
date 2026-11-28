@@ -27,6 +27,7 @@ import { nolDeductionBindings } from "./nolDeduction.js";
 import { otherGainsBindings } from "./otherGains.js";
 import { sectionCBindings } from "./sectionC.js";
 import { treatyExemptionBindings } from "./treatyExemption.js";
+import { withTribalExemption } from "./tribalExemption.js";
 import { trustDistributionBindings } from "./trustDistribution.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -134,7 +135,7 @@ function adjustmentsTotalFederal(form: FormAccessor<ScheduleCa>) {
  * The rules of every field, exported so that Schedule CA (540NR) runs the
  * same column A to C rules on its own lines (schedule-ca-540nr/fromScheduleCa.ts).
  */
-export const SCHEDULE_CA_BINDINGS: Bindings = waitsWithIncreasedStandard({
+const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   ...sectionCBindings,
   // MANUAL EDIT: lines 8d and 24j from federal Form 2555 (foreignExclusion.ts).
   ...foreignExclusionBindings,
@@ -569,6 +570,9 @@ export const SCHEDULE_CA_BINDINGS: Bindings = waitsWithIncreasedStandard({
   },
 });
 
+// MANUAL EDIT: the FTB 3504 exemption on lines 1a, 1z, 8z, 10 and Part II lines 24 and 29 (tribalExemption.ts).
+export const SCHEDULE_CA_BINDINGS: Bindings = withTribalExemption(BINDINGS_BEFORE_FTB_3504);
+
 export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
   FormSpec<ScheduleCa, ScheduleCaFilingInfo>["unsupported"]
 > = {
@@ -579,12 +583,9 @@ export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
   "0.line.1e_federal":
     "Taxable dependent care benefits from Form 2441 (federal 1040 line 1e) — no scenario modeled yet.",
   "0.line.1h_federal": "Other earned income (federal 1040 line 1h) — no scenario modeled yet.",
-  "0.line.1z_subtractions": "Aggregate of line 1 subtractions; all upstream rows are unsupported.",
   "0.line.2a_federal": "Tax-exempt interest (federal 1040 line 2a) — no scenario modeled yet.",
   "3.line.c25_additions":
     "Line 25 col C — aggregates 24a-24z col C; all upstream rows are unsupported.",
-  "0.line.1a_subtractions":
-    "CA-specific subtraction adjustments to W-2 wages (e.g. active-duty military pay exclusions, combat zone exclusions) require specialized facts/scenarios not yet ingested.",
   "0.line.1b_subtractions":
     "CA-specific subtraction adjustments to household employee wages not on W-2; no scenario modeled yet.",
   "0.line.1b_additions":
