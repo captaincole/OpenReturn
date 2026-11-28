@@ -152,6 +152,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "answer (Part II line 6) is missing",
   ],
   [
+    /^carbon_oxide\.(facility|election|storage_owner|operator|recapture|utilization)\.[^.]+$/,
+    "each fact is one whole Form 8933 facility, Schedule E election, or Schedule A, B, C, D or " +
+      "F certification; whether one exists is Cade's question. Form 8933 lists a facility fact " +
+      "whose line 33 answer is missing, and Schedule F one whose line 11 answer is",
+  ],
+  [
     /^clean_fuel_facility\.[^.]+$/,
     "each fact is one whole Form 7218 fuel facility with its sales; whether one exists is Cade's " +
       "question, and Form 7218 lists a facility fact whose answers are missing",

@@ -11,7 +11,7 @@ changes a dollar amount on the return.
    disaster"; the instruction says "Enter the address during disaster, must be
    your principal residence or principal place of business during the
    disaster" (`line-3-location-of-the-disaster::b01`). Decided (DECISION in
-   `facts/kinds/caDisasterRelief.ts`, row A139 in `docs/rule-decisions.md`):
+   `facts/kinds/caDisasterRelief.ts`, row A156 in `docs/rule-decisions.md`):
    the instruction's address. No dollars.
 2. **Box d and the statute (for `docs/law-findings.md`).** The instruction
    describes "a statement ... from a tax professional indicating that records
@@ -118,7 +118,7 @@ changes a dollar amount, because the form has none.
 | Who files (resolver) | stated rule |
 | Header: name, SSNs, address | stated rule (`specific-line-instructions::b01`) |
 | Header: entity numbers, PMB, foreign, additional information | own reading (as FTB 3840) |
-| Part I lines 1 to 3 | stated rule, line 3 decided (A139) |
+| Part I lines 1 to 3 | stated rule, line 3 decided (A156) |
 | Part II line 1, boxes a to g | stated rule |
 | Part II line 2 | stated rule, own reading without box g |
 | Part III, attached | stated rule (`d-signature::b01`) |

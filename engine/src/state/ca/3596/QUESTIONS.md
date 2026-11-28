@@ -4,7 +4,7 @@ FTB 3596 is the paid preparer's due diligence checklist for the California EITC.
 
 ## Two texts conflict
 
-- Line 1c's state: the face asks it only "If CPA, Attorney, or Other, enter license, registration, or enrollment state" (ca-3596-face-2025::sec::face-part-i::b01); the instructions say "Enter the state where the tax preparer was licensed, registered, or enrolled" with no condition (ca-3596-inst-2025::sec::line-1c-and-line-1d::b01). Decided: the face, so no state for an EA or a CTEC registrant (a `DECISION` comment in `lines.ts`, row A139 of `docs/rule-decisions.md`). Changes dollars: no.
+- Line 1c's state: the face asks it only "If CPA, Attorney, or Other, enter license, registration, or enrollment state" (ca-3596-face-2025::sec::face-part-i::b01); the instructions say "Enter the state where the tax preparer was licensed, registered, or enrolled" with no condition (ca-3596-inst-2025::sec::line-1c-and-line-1d::b01). Decided: the face, so no state for an EA or a CTEC registrant (a `DECISION` comment in `lines.ts`, row A155 of `docs/rule-decisions.md`). Changes dollars: no.
 
 ## Should we do this now
 
@@ -26,7 +26,7 @@ FTB 3596 is the paid preparer's due diligence checklist for the California EITC.
 ## Blind fill
 
 - A blind preparer filled 13 cases from the blank form and the instructions only (2026-11-28). Every line matched the engine: who files, line 1c's state and "Other" text, lines 5a and 5b, line 6's four lines, line 8 and lines 9b and 9c.
-- The blind preparer's doubts were already here: the line 1c state (decided, A139), line 8's N/A over the preparer's answer, a loss counting as self-employment, the K-1 box 14 code A, and line 6's overflow onto line 4. Two more change nothing on the return: the state prints as its two-letter code, and a document prints in the preparer's own words.
+- The blind preparer's doubts were already here: the line 1c state (decided, A155), line 8's N/A over the preparer's answer, a loss counting as self-employment, the K-1 box 14 code A, and line 6's overflow onto line 4. Two more change nothing on the return: the state prints as its two-letter code, and a document prints in the preparer's own words.
 
 ## Second opinions
 

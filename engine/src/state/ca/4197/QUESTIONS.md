@@ -9,7 +9,7 @@ that conflict (decided, with a `DECISION` comment and a row in
 
 ## Two texts conflict
 
-### 10. A farm's column (b): Schedule F line 33 or line 49 (decided, A139)
+### 10. A farm's column (b): Schedule F line 33 or line 49 (decided, A157)
 
 - Source: "Total deductions do not include cost of goods sold (COGS). The
   total amount of deductions claimed should come from ... Federal Schedule F
@@ -17,11 +17,11 @@ that conflict (decided, with a `DECISION` comment and a row in
   California amounts" (`ca-4197-inst-2025::sec::column-a::b02`). Schedule F
   line 49 is "Cost of livestock, produce, grains, and other products sold"
   (`irs-1040sf-face-2025::sec::face-part-iii::b01`), an accrual farm's COGS.
-- Default: line 33 for every farm. Decision A139 in `docs/rule-decisions.md`.
+- Default: line 33 for every farm. Decision A157 in `docs/rule-decisions.md`.
 - Changes dollars: yes, on this form only. An accrual farm with $7,000 of
   expenses and $20,000 on line 49 reports $7,000. The blind fill chose the same.
 
-### 11. TWWE and ZWE: the federal or the California exclusion (decided, A140)
+### 11. TWWE and ZWE: the federal or the California exclusion (decided, A158)
 
 - Source: the chart says "Enter the amount excluded for federal purposes in
   column (e)" (`ca-4197-inst-2025::sec::tax-expenditure-item-code-enter::b01`);
@@ -32,7 +32,7 @@ that conflict (decided, with a `DECISION` comment and a row in
   `ca-rtc-2025::sec::s17139.3::a` for Zogg): the whole settlement. The
   statute does not say what the form reports.
 - Default: the amount excluded for federal purposes, a stated answer. The
-  chart's row names the code. Decision A140 in `docs/rule-decisions.md`.
+  chart's row names the code. Decision A158 in `docs/rule-decisions.md`.
 - Changes dollars: yes, on this form only, when the two exclusions differ. The
   blind fill read column (e) as the California exclusion; its cases gave the
   same amount either way.
