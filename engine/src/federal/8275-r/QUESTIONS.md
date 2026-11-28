@@ -57,16 +57,41 @@ The form computes no amount. Each item below is a reading of the layout or of an
 - The rows of column (c), Part II and Part IV have no maxLength. The engine counts about 4.44 points a character at the 8-point font (47, 118 and 121 characters). The rendered PDF of the selande scenario shows room to spare.
 - Dollars: none.
 
+## 10. The sign of a loss in column (f)
+
+- Text: "the amount of the item(s) in column (f)" (`part-i::b02`).
+- The doubt: the text does not say whether a loss or an exclusion prints as a negative amount. The blind fill read it as the amount at the location in columns (d) and (e): a loss in the loss column of Schedule E line 28 prints positive, a negative Schedule 1 line 8z amount prints negative.
+- Default: column (f) prints the stated amount with its stated sign, or the named engine line's value as the engine holds it. The engine does not change a sign.
+- Dollars: the printed amount only (9,800 or −9,800 for one loss); no tax changes.
+
+## 11. An item whose amount is not known yet
+
+- Text: the disclosure must "apprise the IRS of the identity of the item, its amount, and the nature of the controversy" (`part-ii::b01`, `part-ii::b02`).
+- Default: an item with no stated amount and no named line leaves column (f) blank and lists `items[n].amount` as a missing input, so the return waits. No amount is made up.
+- Dollars: the printed amount only; no tax changes.
+
+## 12. Which form is first
+
+- Text: "you must complete and file a separate Form 8275-R for items reported by each entity" (`how-to-file::b01`). No order is given.
+- Default: the forms follow the order of their facts. The blind fill put the taxpayer's own items first; the engine does the same when that fact is recorded first.
+- Dollars: none.
+
+## Second opinions
+
+- **Blind fill (2026-11-28).** A preparer filled 14 cases by hand from the blank form and `irs-8275r-inst-2025`, `irs-8275r-face-2025`. Every value matched the engine: the number of forms, column (f) lines 1 to 6, the first Part IV amount and Part III. No blank-against-0 difference and no dollar difference. The blind doubts that touch a printed amount are items 10 and 11 above.
+- **PolicyEngine-US 2.154.4 (commit 8769cc75bc).** It does not model Form 8275-R or any disclosure statement: a search of its IRS variables and parameters for "8275", "disclosure statement", "contrary to regulation" and section 6662 found nothing. The form computes no tax, so there is no constant or formula to compare.
+- **Other projects.** The repository names no other reference implementation that fills this form, so no other project was compared.
+
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header: name, identifying number | stated rule (the return's names and SSN) |
-| Header: foreign entity lines | stated rule (stated answers) |
+| Field group                             | Confidence                                                       |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| Header: name, identifying number        | stated rule (the return's names and SSN)                         |
+| Header: foreign entity lines            | stated rule (stated answers)                                     |
 | Part I columns (a) to (e), lines 1 to 6 | stated rule; the overflow to Part IV is own reading (items 1, 4) |
-| Part I column (f) | stated rule; the read of an engine line is own reading (item 3) |
-| Part II, lines 1 to 6 | stated rule; three rows each, the rest in Part IV |
-| Part III | stated rule (face labels; line 4 from `line-4::b01`) |
-| Part IV | own reading of `specific-instructions::b01` (items 1, 2, 4) |
+| Part I column (f)                       | stated rule; the read of an engine line is own reading (item 3)  |
+| Part II, lines 1 to 6                   | stated rule; three rows each, the rest in Part IV                |
+| Part III                                | stated rule (face labels; line 4 from `line-4::b01`)             |
+| Part IV                                 | own reading of `specific-instructions::b01` (items 1, 2, 4)      |
 
 No field is unsupported in general. Each content line is a gap only when the decision files the form with no disclosure, when Part IV overflows (item 2), or when column (f) names something that is not an engine line (item 3). No published example with numbers exists for this form.
