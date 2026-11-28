@@ -1,0 +1,1725 @@
+{
+  "form": {
+    "formId": "form-7205",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Energy Efficient Commercial Buildings Deduction"
+  },
+  "fields": [
+    {
+      "fieldId": "form-7205.0.header.taxpayer_name",
+      "label": "Name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 454.6,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-7205.0.header.claiming_as_building_owner",
+      "label": "Claiming deduction as (check one): Building owner",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 674.219
+      }
+    },
+    {
+      "fieldId": "form-7205.0.header.claiming_as_designer",
+      "label": "Claiming deduction as (check one): Designer of energy efficient property (EEP)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 674.219
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_a_address_col_a",
+      "label": "Line 1 row A — (a) Address of building",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1A[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 551.967
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_a_date_placed_in_service_col_b",
+      "label": "Line 1 row A — (b) Date EEP placed in service",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1A[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 172.8,
+        "y": 551.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_a_energy_savings_pct_col_c",
+      "label": "Line 1 row A — (c) Energy efficient commercial building property (EECBP) system computed energy savings percentage, or energy efficient building retrofit property (EEBRP) energy use intensity reduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1A[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 551.967
+      },
+      "maxLength": 5
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_a_increased_amount_met_col_d",
+      "label": "Line 1 row A — (d) Check if Increased Deduction Amount criteria are met",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1A[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 320,
+        "y": 553.967
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_a_qualified_retrofit_plan_col_e",
+      "label": "Line 1 row A — (e) Check if EEBRP was installed under a Qualified Retrofit Plan",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1A[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 363.2,
+        "y": 553.967
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_a_amount_per_sq_ft_col_f",
+      "label": "Line 1 row A — (f) Potential amount per square foot",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1A[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_a_square_footage_col_g",
+      "label": "Line 1 row A — (g) Building square footage",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1A[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_a_potential_deduction_col_h",
+      "label": "Line 1 row A — (h) Potential section 179D deduction amount (multiply column 1(f) by column 1(g))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1A[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_b_address_col_a",
+      "label": "Line 1 row B — (a) Address of building",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1B[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 527.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_b_date_placed_in_service_col_b",
+      "label": "Line 1 row B — (b) Date EEP placed in service",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1B[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 172.8,
+        "y": 527.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_b_energy_savings_pct_col_c",
+      "label": "Line 1 row B — (c) Energy efficient commercial building property (EECBP) system computed energy savings percentage, or energy efficient building retrofit property (EEBRP) energy use intensity reduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1B[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 527.966
+      },
+      "maxLength": 5
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_b_increased_amount_met_col_d",
+      "label": "Line 1 row B — (d) Check if Increased Deduction Amount criteria are met",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1B[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 320,
+        "y": 529.966
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_b_qualified_retrofit_plan_col_e",
+      "label": "Line 1 row B — (e) Check if EEBRP was installed under a Qualified Retrofit Plan",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1B[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 363.2,
+        "y": 529.966
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_b_amount_per_sq_ft_col_f",
+      "label": "Line 1 row B — (f) Potential amount per square foot",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1B[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_b_square_footage_col_g",
+      "label": "Line 1 row B — (g) Building square footage",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1B[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_b_potential_deduction_col_h",
+      "label": "Line 1 row B — (h) Potential section 179D deduction amount (multiply column 1(f) by column 1(g))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1B[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_c_address_col_a",
+      "label": "Line 1 row C — (a) Address of building",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1C[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 503.965
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_c_date_placed_in_service_col_b",
+      "label": "Line 1 row C — (b) Date EEP placed in service",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1C[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 172.8,
+        "y": 503.965
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_c_energy_savings_pct_col_c",
+      "label": "Line 1 row C — (c) Energy efficient commercial building property (EECBP) system computed energy savings percentage, or energy efficient building retrofit property (EEBRP) energy use intensity reduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1C[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 503.965
+      },
+      "maxLength": 5
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_c_increased_amount_met_col_d",
+      "label": "Line 1 row C — (d) Check if Increased Deduction Amount criteria are met",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1C[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 320,
+        "y": 505.965
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_c_qualified_retrofit_plan_col_e",
+      "label": "Line 1 row C — (e) Check if EEBRP was installed under a Qualified Retrofit Plan",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1C[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 363.2,
+        "y": 505.965
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_c_amount_per_sq_ft_col_f",
+      "label": "Line 1 row C — (f) Potential amount per square foot",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1C[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_c_square_footage_col_g",
+      "label": "Line 1 row C — (g) Building square footage",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1C[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_c_potential_deduction_col_h",
+      "label": "Line 1 row C — (h) Potential section 179D deduction amount (multiply column 1(f) by column 1(g))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1C[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_d_address_col_a",
+      "label": "Line 1 row D — (a) Address of building",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1D[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 479.964
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_d_date_placed_in_service_col_b",
+      "label": "Line 1 row D — (b) Date EEP placed in service",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1D[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 172.8,
+        "y": 479.964
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_d_energy_savings_pct_col_c",
+      "label": "Line 1 row D — (c) Energy efficient commercial building property (EECBP) system computed energy savings percentage, or energy efficient building retrofit property (EEBRP) energy use intensity reduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1D[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 479.964
+      },
+      "maxLength": 5
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_d_increased_amount_met_col_d",
+      "label": "Line 1 row D — (d) Check if Increased Deduction Amount criteria are met",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1D[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 320,
+        "y": 481.964
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_d_qualified_retrofit_plan_col_e",
+      "label": "Line 1 row D — (e) Check if EEBRP was installed under a Qualified Retrofit Plan",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1D[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 363.2,
+        "y": 481.964
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_d_amount_per_sq_ft_col_f",
+      "label": "Line 1 row D — (f) Potential amount per square foot",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1D[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 479.964
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_d_square_footage_col_g",
+      "label": "Line 1 row D — (g) Building square footage",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1D[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 479.964
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.1_row_d_potential_deduction_col_h",
+      "label": "Line 1 row D — (h) Potential section 179D deduction amount (multiply column 1(f) by column 1(g))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].Row1D[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 479.964
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_prior_years_claimed_col_a",
+      "label": "Line 2 row A — (a) Total per square foot amount claimed in prior years",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2A[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_max_less_prior_col_b",
+      "label": "Line 2 row A — (b) Subtract column 2(a) from the maximum amount allowed",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2A[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_greater_or_equal_col_c",
+      "label": "Line 2 row A — (c) Check if the amount in column 2(b) is greater than or equal to column 1(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2A[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 287.6,
+        "y": 397.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_amount_from_1h_col_d",
+      "label": "Line 2 row A — (d) If column 2(c) is checked, enter amount from column 1(h), skip column 2(e) and column 2(f) and go to column 2(g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2A[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_less_than_col_e",
+      "label": "Line 2 row A — (e) Check if the amount from column 2(b) is less than the amount in column 1(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2A[0].c1_10[1]",
+      "position": {
+        "page": 0,
+        "x": 446,
+        "y": 397.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_2b_times_1g_col_f",
+      "label": "Line 2 row A — (f) If column 2(e) is checked, multiply column 2(b) by column 1(g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2A[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_prior_years_claimed_col_a",
+      "label": "Line 2 row B — (a) Total per square foot amount claimed in prior years",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2B[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 383.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_max_less_prior_col_b",
+      "label": "Line 2 row B — (b) Subtract column 2(a) from the maximum amount allowed",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2B[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 383.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_greater_or_equal_col_c",
+      "label": "Line 2 row B — (c) Check if the amount in column 2(b) is greater than or equal to column 1(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2B[0].c1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 287.6,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_amount_from_1h_col_d",
+      "label": "Line 2 row B — (d) If column 2(c) is checked, enter amount from column 1(h), skip column 2(e) and column 2(f) and go to column 2(g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2B[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 383.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_less_than_col_e",
+      "label": "Line 2 row B — (e) Check if the amount from column 2(b) is less than the amount in column 1(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2B[0].c1_11[1]",
+      "position": {
+        "page": 0,
+        "x": 446,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_2b_times_1g_col_f",
+      "label": "Line 2 row B — (f) If column 2(e) is checked, multiply column 2(b) by column 1(g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2B[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 383.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_prior_years_claimed_col_a",
+      "label": "Line 2 row C — (a) Total per square foot amount claimed in prior years",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2C[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_max_less_prior_col_b",
+      "label": "Line 2 row C — (b) Subtract column 2(a) from the maximum amount allowed",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2C[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_greater_or_equal_col_c",
+      "label": "Line 2 row C — (c) Check if the amount in column 2(b) is greater than or equal to column 1(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2C[0].c1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 287.6,
+        "y": 373.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_amount_from_1h_col_d",
+      "label": "Line 2 row C — (d) If column 2(c) is checked, enter amount from column 1(h), skip column 2(e) and column 2(f) and go to column 2(g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2C[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_less_than_col_e",
+      "label": "Line 2 row C — (e) Check if the amount from column 2(b) is less than the amount in column 1(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2C[0].c1_12[1]",
+      "position": {
+        "page": 0,
+        "x": 446,
+        "y": 373.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_2b_times_1g_col_f",
+      "label": "Line 2 row C — (f) If column 2(e) is checked, multiply column 2(b) by column 1(g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2C[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_prior_years_claimed_col_a",
+      "label": "Line 2 row D — (a) Total per square foot amount claimed in prior years",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2D[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_max_less_prior_col_b",
+      "label": "Line 2 row D — (b) Subtract column 2(a) from the maximum amount allowed",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2D[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_greater_or_equal_col_c",
+      "label": "Line 2 row D — (c) Check if the amount in column 2(b) is greater than or equal to column 1(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2D[0].c1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 287.6,
+        "y": 361.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_amount_from_1h_col_d",
+      "label": "Line 2 row D — (d) If column 2(c) is checked, enter amount from column 1(h), skip column 2(e) and column 2(f) and go to column 2(g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2D[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_less_than_col_e",
+      "label": "Line 2 row D — (e) Check if the amount from column 2(b) is less than the amount in column 1(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2D[0].c1_13[1]",
+      "position": {
+        "page": 0,
+        "x": 446,
+        "y": 361.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_2b_times_1g_col_f",
+      "label": "Line 2 row D — (f) If column 2(e) is checked, multiply column 2(b) by column 1(g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsA-F[0].Row2D[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_eep_cost_col_g",
+      "label": "Line 2 row A — (g) Cost of EEP placed in service during the tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2A[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 287.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_greater_of_d_or_f_col_h",
+      "label": "Line 2 row A — (h) Enter the greater of column 2(d) or column 2(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2A[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 287.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_lesser_of_g_or_h_col_i",
+      "label": "Line 2 row A — (i) Enter the lesser of column 2(g) or column 2(h)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2A[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 287.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_designer_allocation_col_j",
+      "label": "Line 2 row A — (j) Designers enter the amount of the section 179D deduction allocated to you as the designer",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2A[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 287.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_a_section_179d_deduction_col_k",
+      "label": "Line 2 row A — (k) Section 179D deduction for the building (designers, enter the lesser of column 2(i) or column 2(j); building owners, enter the amount from column 2(i))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2A[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 287.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_eep_cost_col_g",
+      "label": "Line 2 row B — (g) Cost of EEP placed in service during the tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2B[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_greater_of_d_or_f_col_h",
+      "label": "Line 2 row B — (h) Enter the greater of column 2(d) or column 2(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2B[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_lesser_of_g_or_h_col_i",
+      "label": "Line 2 row B — (i) Enter the lesser of column 2(g) or column 2(h)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2B[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_designer_allocation_col_j",
+      "label": "Line 2 row B — (j) Designers enter the amount of the section 179D deduction allocated to you as the designer",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2B[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_b_section_179d_deduction_col_k",
+      "label": "Line 2 row B — (k) Section 179D deduction for the building (designers, enter the lesser of column 2(i) or column 2(j); building owners, enter the amount from column 2(i))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2B[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_eep_cost_col_g",
+      "label": "Line 2 row C — (g) Cost of EEP placed in service during the tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2C[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 263.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_greater_of_d_or_f_col_h",
+      "label": "Line 2 row C — (h) Enter the greater of column 2(d) or column 2(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2C[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 263.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_lesser_of_g_or_h_col_i",
+      "label": "Line 2 row C — (i) Enter the lesser of column 2(g) or column 2(h)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2C[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 263.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_designer_allocation_col_j",
+      "label": "Line 2 row C — (j) Designers enter the amount of the section 179D deduction allocated to you as the designer",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2C[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 263.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_c_section_179d_deduction_col_k",
+      "label": "Line 2 row C — (k) Section 179D deduction for the building (designers, enter the lesser of column 2(i) or column 2(j); building owners, enter the amount from column 2(i))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2C[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 263.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_eep_cost_col_g",
+      "label": "Line 2 row D — (g) Cost of EEP placed in service during the tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2D[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 251.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_greater_of_d_or_f_col_h",
+      "label": "Line 2 row D — (h) Enter the greater of column 2(d) or column 2(f)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2D[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 251.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_lesser_of_g_or_h_col_i",
+      "label": "Line 2 row D — (i) Enter the lesser of column 2(g) or column 2(h)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2D[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 251.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_designer_allocation_col_j",
+      "label": "Line 2 row D — (j) Designers enter the amount of the section 179D deduction allocated to you as the designer",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2D[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 251.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.2_row_d_section_179d_deduction_col_k",
+      "label": "Line 2 row D — (k) Section 179D deduction for the building (designers, enter the lesser of column 2(i) or column 2(j); building owners, enter the amount from column 2(i))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2_ColsG-K[0].Row2D[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 251.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.3_total_section_179d_deduction",
+      "label": "Line 3 — Total section 179D deduction. Add amounts from column 2(k)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_a_certifier_name_col_a",
+      "label": "Line 4 row A — (a) Name of Qualified Individual completing certification",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4A[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_a_certification_date_col_b",
+      "label": "Line 4 row A — (b) Date of certification",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4A[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_a_certifier_employer_col_c",
+      "label": "Line 4 row A — (c) Employer of Qualified Individual",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4A[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 238.6,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_a_certifier_address_col_d",
+      "label": "Line 4 row A — (d) Address of Qualified Individual",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4A[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 368.2,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_b_certifier_name_col_a",
+      "label": "Line 4 row B — (a) Name of Qualified Individual completing certification",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4B[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_b_certification_date_col_b",
+      "label": "Line 4 row B — (b) Date of certification",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4B[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_b_certifier_employer_col_c",
+      "label": "Line 4 row B — (c) Employer of Qualified Individual",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4B[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 238.6,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_b_certifier_address_col_d",
+      "label": "Line 4 row B — (d) Address of Qualified Individual",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4B[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 368.2,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_c_certifier_name_col_a",
+      "label": "Line 4 row C — (a) Name of Qualified Individual completing certification",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4C[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 155.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_c_certification_date_col_b",
+      "label": "Line 4 row C — (b) Date of certification",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4C[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 155.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_c_certifier_employer_col_c",
+      "label": "Line 4 row C — (c) Employer of Qualified Individual",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4C[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 238.6,
+        "y": 155.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_c_certifier_address_col_d",
+      "label": "Line 4 row C — (d) Address of Qualified Individual",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4C[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 368.2,
+        "y": 155.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_d_certifier_name_col_a",
+      "label": "Line 4 row D — (a) Name of Qualified Individual completing certification",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4D[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_d_certification_date_col_b",
+      "label": "Line 4 row D — (b) Date of certification",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4D[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_d_certifier_employer_col_c",
+      "label": "Line 4 row D — (c) Employer of Qualified Individual",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4D[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 238.6,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.4_row_d_certifier_address_col_d",
+      "label": "Line 4 row D — (d) Address of Qualified Individual",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line4[0].Row4D[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 368.2,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_a_identified_owner_col_a",
+      "label": "Line 5 row A — (a) Identified owner of building",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5A[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 58.606,
+        "y": 95.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_a_allocation_date_col_b",
+      "label": "Line 5 row A — (b) Date of allocation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5A[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 187.206,
+        "y": 95.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_a_owner_rep_name_col_c",
+      "label": "Line 5 row A — (c) Name of building owner's authorized representative completing allocation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5A[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 238.606,
+        "y": 95.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_a_owner_rep_address_col_d",
+      "label": "Line 5 row A — (d) Address of building owner's authorized representative",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5A[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 368.206,
+        "y": 95.969
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_b_identified_owner_col_a",
+      "label": "Line 5 row B — (a) Identified owner of building",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5B[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 58.606,
+        "y": 83.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_b_allocation_date_col_b",
+      "label": "Line 5 row B — (b) Date of allocation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5B[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 187.206,
+        "y": 83.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_b_owner_rep_name_col_c",
+      "label": "Line 5 row B — (c) Name of building owner's authorized representative completing allocation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5B[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 238.606,
+        "y": 83.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_b_owner_rep_address_col_d",
+      "label": "Line 5 row B — (d) Address of building owner's authorized representative",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5B[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 368.206,
+        "y": 83.97
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_c_identified_owner_col_a",
+      "label": "Line 5 row C — (a) Identified owner of building",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5C[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 58.606,
+        "y": 71.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_c_allocation_date_col_b",
+      "label": "Line 5 row C — (b) Date of allocation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5C[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 187.206,
+        "y": 71.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_c_owner_rep_name_col_c",
+      "label": "Line 5 row C — (c) Name of building owner's authorized representative completing allocation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5C[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 238.606,
+        "y": 71.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_c_owner_rep_address_col_d",
+      "label": "Line 5 row C — (d) Address of building owner's authorized representative",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5C[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 368.206,
+        "y": 71.971
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_d_identified_owner_col_a",
+      "label": "Line 5 row D — (a) Identified owner of building",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5D[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 58.606,
+        "y": 59.972
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_d_allocation_date_col_b",
+      "label": "Line 5 row D — (b) Date of allocation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5D[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 187.206,
+        "y": 59.972
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_d_owner_rep_name_col_c",
+      "label": "Line 5 row D — (c) Name of building owner's authorized representative completing allocation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5D[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 238.606,
+        "y": 59.972
+      }
+    },
+    {
+      "fieldId": "form-7205.0.line.5_row_d_owner_rep_address_col_d",
+      "label": "Line 5 row D — (d) Address of building owner's authorized representative",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line5[0].Row5D[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 368.206,
+        "y": 59.972
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/7205/blank.pdf",
+    "ingestedAt": "2026-11-28T16:23:53.351Z",
+    "totalFields": 113,
+    "skipped": 0,
+    "catalogEntries": 113
+  }
+}

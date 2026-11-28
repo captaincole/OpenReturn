@@ -1,0 +1,2048 @@
+{
+  "form": {
+    "formId": "form-8990",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Limitation on Business Interest Expense Under Section 163(j)"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8990.0.header.taxpayer_name",
+      "label": "Taxpayer name(s) shown on tax return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 684
+      }
+    },
+    {
+      "fieldId": "form-8990.0.header.identification_number",
+      "label": "Identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 454.6,
+        "y": 684
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8990.0.header.a_foreign_entity_name",
+      "label": "A — If Form 8990 relates to an information return for a foreign entity (for example, Form 5471), enter: Name of foreign entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 660.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.header.a_foreign_entity_ein",
+      "label": "A — Foreign entity: Employer identification number, if any",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 230.4,
+        "y": 648
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.0.header.a_foreign_entity_reference_id",
+      "label": "A — Foreign entity: Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 636.001
+      }
+    },
+    {
+      "fieldId": "form-8990.0.header.b_cfc_group_member_yes",
+      "label": "B — Is the foreign entity a CFC group member? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 626.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.header.b_cfc_group_member_no",
+      "label": "B — Is the foreign entity a CFC group member? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 544,
+        "y": 626.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.header.c_filed_by_group_parent_yes",
+      "label": "C — Is this Form 8990 filed by the specified group parent for an entire CFC group? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 614
+      }
+    },
+    {
+      "fieldId": "form-8990.0.header.c_filed_by_group_parent_no",
+      "label": "C — Is this Form 8990 filed by the specified group parent for an entire CFC group? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 544,
+        "y": 614
+      }
+    },
+    {
+      "fieldId": "form-8990.0.header.d_cfc_safe_harbor_election_yes",
+      "label": "D — Has a CFC or a CFC group made a safe harbor election? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 591.252
+      }
+    },
+    {
+      "fieldId": "form-8990.0.header.d_cfc_safe_harbor_election_no",
+      "label": "D — Has a CFC or a CFC group made a safe harbor election? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 544,
+        "y": 591.252
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.1_current_year_business_interest",
+      "label": "Line 1 — Current year business interest expense (not including floor plan financing interest expense), before the section 163(j) limitation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 510.001
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.2_disallowed_interest_carryforwards",
+      "label": "Line 2 — Disallowed business interest expense carryforwards from prior years (Does not apply to a partnership)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 486
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.3_partner_excess_interest_expense",
+      "label": "Line 3 — Partner's excess business interest expense treated as paid or accrued in current year (Schedule A, line 44, column (h))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 462.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.4_floor_plan_financing_interest",
+      "label": "Line 4 — Floor plan financing interest expense",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.5_total_business_interest_expense",
+      "label": "Line 5 — Total business interest expense. Add lines 1 through 4",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 438.001
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.6_tentative_taxable_income",
+      "label": "Line 6 — Tentative taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.7_nonbusiness_loss_deduction",
+      "label": "Line 7 — Any item of loss or deduction that is not properly allocable to a trade or business of the taxpayer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.8_interest_expense_not_passthrough",
+      "label": "Line 8 — Any business interest expense not from a pass-through entity",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.9_net_operating_loss_deduction",
+      "label": "Line 9 — Amount of any net operating loss deduction under section 172",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.10_qualified_business_income_deduction",
+      "label": "Line 10 — Amount of any qualified business income deduction allowed under section 199A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.11_depreciation_amortization_depletion",
+      "label": "Line 11 — Deduction allowable for depreciation, amortization, or depletion attributable to a trade or business",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.12_passthrough_loss_deduction_items",
+      "label": "Line 12 — Amount of any loss or deduction items from a pass-through entity",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.13_other_additions",
+      "label": "Line 13 — Other additions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.14_partner_excess_taxable_income",
+      "label": "Line 14 — Total current year partner's excess taxable income (Schedule A, line 44, column (f))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.15_s_corp_shareholder_excess_taxable_income",
+      "label": "Line 15 — Total current year S corporation shareholder's excess taxable income (Schedule B, line 46, column (c))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.16_total_additions",
+      "label": "Line 16 — Total. Add lines 7 through 15",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.17_nonbusiness_income_gain",
+      "label": "Line 17 — Any item of income or gain that is not properly allocable to a trade or business of the taxpayer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 150.001
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.18_interest_income_not_passthrough",
+      "label": "Line 18 — Any business interest income not from a pass-through entity",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 138.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.19_passthrough_income_gain_items",
+      "label": "Line 19 — Amount of any income or gain items from a pass-through entity",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 126
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.20_other_reductions",
+      "label": "Line 20 — Other reductions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 114.001
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.21_total_reductions",
+      "label": "Line 21 — Total. Combine lines 17 through 20",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 508,
+        "y": 102.002
+      }
+    },
+    {
+      "fieldId": "form-8990.0.line.22_adjusted_taxable_income",
+      "label": "Line 22 — Adjusted taxable income. Combine lines 6, 16, and 21",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 90
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.23_current_business_interest_income",
+      "label": "Line 23 — Current year business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 714.002
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.24_passthrough_excess_interest_income",
+      "label": "Line 24 — Excess business interest income from pass-through entities (total of Schedule A, line 44, column (g), and Schedule B, line 46, column (d))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 690.001
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.25_total_business_interest_income",
+      "label": "Line 25 — Total. Add lines 23 and 24",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 678.002
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.26_ati_times_applicable_percentage",
+      "label": "Line 26 — Multiply the adjusted taxable income from line 22 by the applicable percentage",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 618.001
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.27_business_interest_income",
+      "label": "Line 27 — Business interest income (line 25)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 606.002
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.28_floor_plan_financing_interest",
+      "label": "Line 28 — Floor plan financing interest expense (line 4)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 594
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.29_total_interest_limitation",
+      "label": "Line 29 — Total. Add lines 26, 27, and 28",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 582.001
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.30_allowed_interest_expense_deduction",
+      "label": "Line 30 — Total current year business interest expense deduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 552.002
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.31_disallowed_business_interest_expense",
+      "label": "Line 31 — Disallowed business interest expense. Subtract line 29 from line 5. (If zero or less, enter -0-.)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 522
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.32_partnership_excess_interest_expense",
+      "label": "Line 32 — Excess business interest expense. Enter amount from line 31",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 456.001
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.33_partnership_line5_less_lines_4_25",
+      "label": "Line 33 — Subtract the sum of lines 4 and 25 from line 5. (If zero or less, enter -0-.)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 426.002
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.34_partnership_line26_less_line33",
+      "label": "Line 34 — Subtract line 33 from line 26. (If zero or less, enter -0-.)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 414
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.35_partnership_ratio_decimal_whole",
+      "label": "Line 35 — Divide line 34 by line 26. Enter the result as a decimal (If line 26 is zero, enter -0-.) — digits before the decimal point",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 402.001
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8990.1.line.35_partnership_ratio_decimal_fraction",
+      "label": "Line 35 — Divide line 34 by line 26. Enter the result as a decimal (If line 26 is zero, enter -0-.) — digits after the decimal point",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.36_partnership_excess_taxable_income",
+      "label": "Line 36 — Excess taxable income. Multiply line 35 by line 22",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.37_partnership_excess_interest_income",
+      "label": "Line 37 — Excess business interest income. Subtract the sum of lines 1, 2, and 3 from line 25. (If zero or less, enter -0-.)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.38_s_corp_line5_less_lines_4_25",
+      "label": "Line 38 — Subtract the sum of lines 4 and 25 from line 5. (If zero or less, enter -0-.)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 282.002
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.39_s_corp_line26_less_line38",
+      "label": "Line 39 — Subtract line 38 from line 26. (If zero or less, enter -0-.)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 270
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.40_s_corp_ratio_decimal_whole",
+      "label": "Line 40 — Divide line 39 by line 26. Enter the result as a decimal (If line 26 is zero, enter -0-.) — digits before the decimal point",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f1_19[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 258.001
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8990.1.line.40_s_corp_ratio_decimal_fraction",
+      "label": "Line 40 — Divide line 39 by line 26. Enter the result as a decimal (If line 26 is zero, enter -0-.) — digits after the decimal point",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f1_20[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 258.001
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.41_s_corp_excess_taxable_income",
+      "label": "Line 41 — Excess taxable income. Multiply line 40 by line 22",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 246.002
+      }
+    },
+    {
+      "fieldId": "form-8990.1.line.42_s_corp_excess_interest_income",
+      "label": "Line 42 — Excess business interest income. Subtract the sum of lines 1, 2, and 3 from line 25. (If zero or less, enter -0-.)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_name_col_a",
+      "label": "Line 43 — Schedule A, row 1 — (a) Name of partnership",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 474.001
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_ein_col_b",
+      "label": "Line 43 — Schedule A, row 1 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 187.2,
+        "y": 474.001
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_current_excess_interest_expense_col_c",
+      "label": "Line 43 — Schedule A, row 1 — Excess business interest expense — (c) Current year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 252,
+        "y": 474.001
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_prior_excess_interest_carryforward_col_d",
+      "label": "Line 43 — Schedule A, row 1 — Excess business interest expense — (d) Prior year carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 474.001
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_total_excess_interest_expense_col_e",
+      "label": "Line 43 — Schedule A, row 1 — Excess business interest expense — (e) Total ((c) plus (d))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_5[0]",
+      "position": {
+        "page": 2,
+        "x": 396,
+        "y": 474.001
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_current_excess_taxable_income_col_f",
+      "label": "Line 43 — Schedule A, row 1 — (f) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_6[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 474.001
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_current_excess_interest_income_col_g",
+      "label": "Line 43 — Schedule A, row 1 — (g) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_7[0]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 474.001
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_excess_expense_treated_paid_col_h",
+      "label": "Line 43 — Schedule A, row 1 — (h) Excess business interest expense treated as paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_8[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 474.001
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_excess_expense_carryforward_col_i",
+      "label": "Line 43 — Schedule A, row 1 — (i) Current year excess business interest expense carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_9[0]",
+      "position": {
+        "page": 2,
+        "x": 684,
+        "y": 474.001
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_name_col_a",
+      "label": "Line 43 — Schedule A, row 2 — (a) Name of partnership",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_10[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 450
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_ein_col_b",
+      "label": "Line 43 — Schedule A, row 2 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_11[0]",
+      "position": {
+        "page": 2,
+        "x": 187.2,
+        "y": 450
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_current_excess_interest_expense_col_c",
+      "label": "Line 43 — Schedule A, row 2 — Excess business interest expense — (c) Current year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_12[0]",
+      "position": {
+        "page": 2,
+        "x": 252,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_prior_excess_interest_carryforward_col_d",
+      "label": "Line 43 — Schedule A, row 2 — Excess business interest expense — (d) Prior year carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_13[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_total_excess_interest_expense_col_e",
+      "label": "Line 43 — Schedule A, row 2 — Excess business interest expense — (e) Total ((c) plus (d))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_14[0]",
+      "position": {
+        "page": 2,
+        "x": 396,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_current_excess_taxable_income_col_f",
+      "label": "Line 43 — Schedule A, row 2 — (f) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_15[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_current_excess_interest_income_col_g",
+      "label": "Line 43 — Schedule A, row 2 — (g) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_16[0]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_excess_expense_treated_paid_col_h",
+      "label": "Line 43 — Schedule A, row 2 — (h) Excess business interest expense treated as paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_17[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_excess_expense_carryforward_col_i",
+      "label": "Line 43 — Schedule A, row 2 — (i) Current year excess business interest expense carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_18[0]",
+      "position": {
+        "page": 2,
+        "x": 684,
+        "y": 450
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_name_col_a",
+      "label": "Line 43 — Schedule A, row 3 — (a) Name of partnership",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_19[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 425.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_ein_col_b",
+      "label": "Line 43 — Schedule A, row 3 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_20[0]",
+      "position": {
+        "page": 2,
+        "x": 187.2,
+        "y": 425.999
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_current_excess_interest_expense_col_c",
+      "label": "Line 43 — Schedule A, row 3 — Excess business interest expense — (c) Current year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_21[0]",
+      "position": {
+        "page": 2,
+        "x": 252,
+        "y": 425.999
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_prior_excess_interest_carryforward_col_d",
+      "label": "Line 43 — Schedule A, row 3 — Excess business interest expense — (d) Prior year carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_22[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 425.999
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_total_excess_interest_expense_col_e",
+      "label": "Line 43 — Schedule A, row 3 — Excess business interest expense — (e) Total ((c) plus (d))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_23[0]",
+      "position": {
+        "page": 2,
+        "x": 396,
+        "y": 425.999
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_current_excess_taxable_income_col_f",
+      "label": "Line 43 — Schedule A, row 3 — (f) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_24[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 425.999
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_current_excess_interest_income_col_g",
+      "label": "Line 43 — Schedule A, row 3 — (g) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_25[0]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 425.999
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_excess_expense_treated_paid_col_h",
+      "label": "Line 43 — Schedule A, row 3 — (h) Excess business interest expense treated as paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_26[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 425.999
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_excess_expense_carryforward_col_i",
+      "label": "Line 43 — Schedule A, row 3 — (i) Current year excess business interest expense carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_27[0]",
+      "position": {
+        "page": 2,
+        "x": 684,
+        "y": 425.999
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_name_col_a",
+      "label": "Line 43 — Schedule A, row 4 — (a) Name of partnership",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_28[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 401.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_ein_col_b",
+      "label": "Line 43 — Schedule A, row 4 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_29[0]",
+      "position": {
+        "page": 2,
+        "x": 187.2,
+        "y": 401.998
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_current_excess_interest_expense_col_c",
+      "label": "Line 43 — Schedule A, row 4 — Excess business interest expense — (c) Current year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_30[0]",
+      "position": {
+        "page": 2,
+        "x": 252,
+        "y": 401.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_prior_excess_interest_carryforward_col_d",
+      "label": "Line 43 — Schedule A, row 4 — Excess business interest expense — (d) Prior year carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_31[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 401.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_total_excess_interest_expense_col_e",
+      "label": "Line 43 — Schedule A, row 4 — Excess business interest expense — (e) Total ((c) plus (d))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_32[0]",
+      "position": {
+        "page": 2,
+        "x": 396,
+        "y": 401.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_current_excess_taxable_income_col_f",
+      "label": "Line 43 — Schedule A, row 4 — (f) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_33[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 401.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_current_excess_interest_income_col_g",
+      "label": "Line 43 — Schedule A, row 4 — (g) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_34[0]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 401.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_excess_expense_treated_paid_col_h",
+      "label": "Line 43 — Schedule A, row 4 — (h) Excess business interest expense treated as paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_35[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 401.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_excess_expense_carryforward_col_i",
+      "label": "Line 43 — Schedule A, row 4 — (i) Current year excess business interest expense carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_36[0]",
+      "position": {
+        "page": 2,
+        "x": 684,
+        "y": 401.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_name_col_a",
+      "label": "Line 43 — Schedule A, row 5 — (a) Name of partnership",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_37[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 377.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_ein_col_b",
+      "label": "Line 43 — Schedule A, row 5 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_38[0]",
+      "position": {
+        "page": 2,
+        "x": 187.2,
+        "y": 377.997
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_current_excess_interest_expense_col_c",
+      "label": "Line 43 — Schedule A, row 5 — Excess business interest expense — (c) Current year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_39[0]",
+      "position": {
+        "page": 2,
+        "x": 252,
+        "y": 377.997
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_prior_excess_interest_carryforward_col_d",
+      "label": "Line 43 — Schedule A, row 5 — Excess business interest expense — (d) Prior year carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_40[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 377.997
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_total_excess_interest_expense_col_e",
+      "label": "Line 43 — Schedule A, row 5 — Excess business interest expense — (e) Total ((c) plus (d))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_41[0]",
+      "position": {
+        "page": 2,
+        "x": 396,
+        "y": 377.997
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_current_excess_taxable_income_col_f",
+      "label": "Line 43 — Schedule A, row 5 — (f) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_42[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 377.997
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_current_excess_interest_income_col_g",
+      "label": "Line 43 — Schedule A, row 5 — (g) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_43[0]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 377.997
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_excess_expense_treated_paid_col_h",
+      "label": "Line 43 — Schedule A, row 5 — (h) Excess business interest expense treated as paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_44[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 377.997
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_excess_expense_carryforward_col_i",
+      "label": "Line 43 — Schedule A, row 5 — (i) Current year excess business interest expense carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_45[0]",
+      "position": {
+        "page": 2,
+        "x": 684,
+        "y": 377.997
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_name_col_a",
+      "label": "Line 43 — Schedule A, row 6 — (a) Name of partnership",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_46[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 353.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_ein_col_b",
+      "label": "Line 43 — Schedule A, row 6 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_47[0]",
+      "position": {
+        "page": 2,
+        "x": 187.2,
+        "y": 353.996
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_current_excess_interest_expense_col_c",
+      "label": "Line 43 — Schedule A, row 6 — Excess business interest expense — (c) Current year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_48[0]",
+      "position": {
+        "page": 2,
+        "x": 252,
+        "y": 353.996
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_prior_excess_interest_carryforward_col_d",
+      "label": "Line 43 — Schedule A, row 6 — Excess business interest expense — (d) Prior year carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_49[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 353.996
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_total_excess_interest_expense_col_e",
+      "label": "Line 43 — Schedule A, row 6 — Excess business interest expense — (e) Total ((c) plus (d))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_50[0]",
+      "position": {
+        "page": 2,
+        "x": 396,
+        "y": 353.996
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_current_excess_taxable_income_col_f",
+      "label": "Line 43 — Schedule A, row 6 — (f) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_51[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 353.996
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_current_excess_interest_income_col_g",
+      "label": "Line 43 — Schedule A, row 6 — (g) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_52[0]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 353.996
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_excess_expense_treated_paid_col_h",
+      "label": "Line 43 — Schedule A, row 6 — (h) Excess business interest expense treated as paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_53[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 353.996
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_excess_expense_carryforward_col_i",
+      "label": "Line 43 — Schedule A, row 6 — (i) Current year excess business interest expense carryforward",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_54[0]",
+      "position": {
+        "page": 2,
+        "x": 684,
+        "y": 353.996
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.44_partnership_total_current_excess_taxable_income_col_f",
+      "label": "Line 44 — Schedule A total — (f) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_55[0]",
+      "position": {
+        "page": 2,
+        "x": 468,
+        "y": 329.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.44_partnership_total_current_excess_interest_income_col_g",
+      "label": "Line 44 — Schedule A total — (g) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_56[0]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 329.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.44_partnership_total_excess_expense_treated_paid_col_h",
+      "label": "Line 44 — Schedule A total — (h) Excess business interest expense treated as paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_57[0]",
+      "position": {
+        "page": 2,
+        "x": 612,
+        "y": 329.998
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row1_name_col_a",
+      "label": "Line 45 — Schedule B, row 1 — (a) Name of S corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row1[0].f3_58[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 246.002
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row1_ein_col_b",
+      "label": "Line 45 — Schedule B, row 1 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row1[0].f3_59[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 246.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row1_current_excess_taxable_income_col_c",
+      "label": "Line 45 — Schedule B, row 1 — (c) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row1[0].f3_60[0]",
+      "position": {
+        "page": 2,
+        "x": 453.6,
+        "y": 246.002
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row1_current_excess_interest_income_col_d",
+      "label": "Line 45 — Schedule B, row 1 — (d) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row1[0].f3_61[0]",
+      "position": {
+        "page": 2,
+        "x": 604.8,
+        "y": 246.002
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row2_name_col_a",
+      "label": "Line 45 — Schedule B, row 2 — (a) Name of S corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row2[0].f3_62[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 234.003
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row2_ein_col_b",
+      "label": "Line 45 — Schedule B, row 2 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row2[0].f3_63[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 234.003
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row2_current_excess_taxable_income_col_c",
+      "label": "Line 45 — Schedule B, row 2 — (c) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row2[0].f3_64[0]",
+      "position": {
+        "page": 2,
+        "x": 453.6,
+        "y": 234.003
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row2_current_excess_interest_income_col_d",
+      "label": "Line 45 — Schedule B, row 2 — (d) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row2[0].f3_65[0]",
+      "position": {
+        "page": 2,
+        "x": 604.8,
+        "y": 234.003
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row3_name_col_a",
+      "label": "Line 45 — Schedule B, row 3 — (a) Name of S corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row3[0].f3_66[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 222.004
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row3_ein_col_b",
+      "label": "Line 45 — Schedule B, row 3 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row3[0].f3_67[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 222.004
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row3_current_excess_taxable_income_col_c",
+      "label": "Line 45 — Schedule B, row 3 — (c) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row3[0].f3_68[0]",
+      "position": {
+        "page": 2,
+        "x": 453.6,
+        "y": 222.004
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row3_current_excess_interest_income_col_d",
+      "label": "Line 45 — Schedule B, row 3 — (d) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row3[0].f3_69[0]",
+      "position": {
+        "page": 2,
+        "x": 604.8,
+        "y": 222.004
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row4_name_col_a",
+      "label": "Line 45 — Schedule B, row 4 — (a) Name of S corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row4[0].f3_70[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 210.005
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row4_ein_col_b",
+      "label": "Line 45 — Schedule B, row 4 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row4[0].f3_71[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 210.005
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row4_current_excess_taxable_income_col_c",
+      "label": "Line 45 — Schedule B, row 4 — (c) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row4[0].f3_72[0]",
+      "position": {
+        "page": 2,
+        "x": 453.6,
+        "y": 210.005
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row4_current_excess_interest_income_col_d",
+      "label": "Line 45 — Schedule B, row 4 — (d) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row4[0].f3_73[0]",
+      "position": {
+        "page": 2,
+        "x": 604.8,
+        "y": 210.005
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row5_name_col_a",
+      "label": "Line 45 — Schedule B, row 5 — (a) Name of S corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row5[0].f3_74[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 198.006
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row5_ein_col_b",
+      "label": "Line 45 — Schedule B, row 5 — (b) EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row5[0].f3_75[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 198.006
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row5_current_excess_taxable_income_col_c",
+      "label": "Line 45 — Schedule B, row 5 — (c) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row5[0].f3_76[0]",
+      "position": {
+        "page": 2,
+        "x": 453.6,
+        "y": 198.006
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row5_current_excess_interest_income_col_d",
+      "label": "Line 45 — Schedule B, row 5 — (d) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row5[0].f3_77[0]",
+      "position": {
+        "page": 2,
+        "x": 604.8,
+        "y": 198.006
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.46_s_corp_total_current_excess_taxable_income_col_c",
+      "label": "Line 46 — Schedule B total — (c) Current year excess taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_78[0]",
+      "position": {
+        "page": 2,
+        "x": 453.6,
+        "y": 173.999
+      }
+    },
+    {
+      "fieldId": "form-8990.2.line.46_s_corp_total_current_excess_interest_income_col_d",
+      "label": "Line 46 — Schedule B total — (d) Current year excess business interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_79[0]",
+      "position": {
+        "page": 2,
+        "x": 604.8,
+        "y": 173.999
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8990/blank.pdf",
+    "ingestedAt": "2026-11-28T16:35:43.840Z",
+    "totalFields": 134,
+    "skipped": 0,
+    "catalogEntries": 134
+  }
+}

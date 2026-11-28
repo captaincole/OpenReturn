@@ -1,0 +1,213 @@
+{
+  "formId": "schedule-lep",
+  "fieldCount": 23,
+  "entries": [
+    {
+      "fieldId": "schedule-lep.0.header.requester_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-6IS09"
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.header.requester_ssn",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_cancel_previous_election",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_arabic",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Arabic[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_bengali",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Bengali[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_chinese_simplified",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].ChineseSimplified[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_chinese_traditional",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].ChineseTraditional[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_farsi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Farsi[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_french",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].French[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_gujarati",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Gujarati[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_haitian_creole",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].HaitianCreole[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_italian",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Italian[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_japanese",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Japanese[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_khmer",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Khmer[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_korean",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Korean[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_polish",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Polish[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_portuguese",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Portuguese[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_punjabi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Punjabi[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_russian",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Russian[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_spanish",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Spanish[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_tagalog",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Tagalog[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_urdu",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Urdu[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "schedule-lep.0.line.1_language_vietnamese",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line1_ReadOrder[0].Vietnamese[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    }
+  ]
+}
