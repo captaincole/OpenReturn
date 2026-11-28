@@ -15,7 +15,8 @@ import type { ExpectedResults } from "../../../types.js";
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   /*
    * Copy 1, Samitsu's own request (copy 2, Benedita's, checks 008 Portuguese and
-   * carries her name and SSN; the golden PDF holds both copies).
+   * carries her name and SSN). The golden PDF holds copy 1 only; the rendered
+   * return appends copy 2.
    */
   "schedule-lep": {
     engineFields: {},
