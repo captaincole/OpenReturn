@@ -7,6 +7,7 @@
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
@@ -95,7 +96,18 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
-  return taxLeftForCredit(tax, [...before, film, enterpriseZone, tta, passive, otherState]);
+  // FTB 3503's natural heritage preservation credit: Section B2 after the TTA credit.
+  const heritage = naturalHeritageCreditUsed(read, info);
+  if (typeof heritage !== "number") return heritage;
+  return taxLeftForCredit(tax, [
+    ...before,
+    film,
+    enterpriseZone,
+    tta,
+    heritage,
+    passive,
+    otherState,
+  ]);
 }
 
 /*

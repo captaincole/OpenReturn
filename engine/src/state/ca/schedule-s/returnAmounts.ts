@@ -7,6 +7,7 @@
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRIOR_YEAR_AMT_CREDIT_USED, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
@@ -76,7 +77,11 @@ export function californiaTaxLiability(
   if (typeof lambra !== "number") return lambra;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  // FTB 3503's natural heritage preservation credit is on lines 43 to 45 too.
+  const heritage = naturalHeritageCreditUsed(read, info);
+  if (typeof heritage !== "number") return heritage;
   const otherCredits = sum(
+    heritage,
     ...OTHER_CREDIT_LINES.map(read),
     passive,
     prisonLabor,
