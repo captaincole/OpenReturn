@@ -17,6 +17,8 @@ import {
   SECTION_B2_FIRST_LINE,
 } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
+import { collegeAccessCreditUsed, collegeAccessSectionB2RowCount } from "../3592/creditUsed.js";
+import type { Form3592FilingInfo } from "../3592/filingInfo.js";
 import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
 import type { Info as Form3805ZInfo } from "../3805z/figures.js";
 import { ttaCreditUsed, ttaSectionB2RowCount } from "../3809/creditUsed.js";
@@ -36,7 +38,7 @@ import {
 } from "./lines.js";
 
 type ReadField = (fieldId: string) => unknown;
-type Info = FiguresInfo & Form3541FilingInfo & Form3805ZInfo & Form3809Info;
+type Info = FiguresInfo & Form3541FilingInfo & Form3805ZInfo & Form3809Info & Form3592FilingInfo;
 
 export { files3503, NATURAL_HERITAGE_CREDIT_CODE, NATURAL_HERITAGE_CREDIT_NAME };
 
@@ -49,7 +51,7 @@ const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3503-form-2025::sec::credit-limitation::b01, ::line-7c::b01) can apply to the natural heritage preservation credit; the engine does not figure them.",
 );
 const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture (FTB 3541), enterprise zone (FTB 3805Z) and TTA (FTB 3809) credits fill Schedule P (540) lines 16 to 18, so the natural heritage preservation credit needs line 19, which the engine does not fill.",
+  "The motion picture (FTB 3541), enterprise zone (FTB 3805Z), TTA (FTB 3809) and College Access (FTB 3592) credits fill Schedule P (540) lines 16 to 18, so the natural heritage preservation credit needs line 19, which the engine does not fill.",
 );
 
 /*
@@ -74,9 +76,9 @@ export function naturalHeritageCreditAvailable(
 /*
  * DECISION (2026-11-28, by the author): in Schedule P (540) Section B2 the
  * natural heritage preservation credit (code 213) comes after FTB 3541's
- * motion picture credits, FTB 3805Z's enterprise zone credit and FTB 3809's
- * TTA credit, and before FTB 3801-CR's research, orphan drug and low-income
- * housing credits.
+ * motion picture credits, FTB 3805Z's enterprise zone credit, FTB 3809's
+ * TTA credit and FTB 3592's College Access Tax Credit (code 235), and before
+ * FTB 3801-CR's research, orphan drug and low-income housing credits.
  * - Schedule P (540) Section B2: "Generally, it is to your advantage to apply
  *   credits with limited carryovers before credits with no limitation on
  *   carryover. However, you may apply credits with no limitation on carryover
@@ -91,9 +93,12 @@ export function naturalHeritageCreditAvailable(
  * be applied after any business credits are applied",
  * ca-540-sched-p-inst-2025::sec::how-to-compute-the-limitation::b01); its
  * carryover runs longer than the enterprise zone and TTA carryovers, so it
- * comes after them, which is also the order of the codes. One order for every
- * return; it changes dollars only when the tax left cannot cover all of them
- * (decision A147).
+ * comes after them. The College Access credit carries over "for up to six
+ * years" (ca-3592-form-2025::sec::f-carryover::b01), less than this credit's
+ * 15, so it comes first too; the Credit Table also prints it first
+ * (ca-540-sched-p-inst-2025::sec::credit-table::b01, ::b02), though its code
+ * is higher. One order for every return; it changes dollars only when the tax
+ * left cannot cover all of them (decision A147).
  */
 export function naturalHeritageScheduleLine(
   read: ReadField,
@@ -105,7 +110,9 @@ export function naturalHeritageScheduleLine(
   if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
   const tta = ttaSectionB2RowCount(read, info);
   if (tta === undefined || isGap(tta)) return tta;
-  const line = SECTION_B2_FIRST_LINE + film.length + enterpriseZone + tta;
+  const collegeAccess = collegeAccessSectionB2RowCount(read, info);
+  if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
+  const line = SECTION_B2_FIRST_LINE + film.length + enterpriseZone + tta + collegeAccess;
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;
 }
 
@@ -137,7 +144,7 @@ export function naturalHeritageSectionB2RowCount(
  * FTB 3503 line 7a, the credit the return takes. With Schedule P (540), its
  * Section B2 line column (b) (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01).
  * Without it, line 6 up to the tax left after the credits before it (the
- * film, enterprise zone and TTA credits): the same column (b) rule
+ * film, enterprise zone, TTA and College Access credits): the same column (b) rule
  * (::column-a-through-column-d-instructions::b01). 0 with no FTB 3503.
  */
 export function naturalHeritageCreditUsed(
@@ -159,5 +166,7 @@ export function naturalHeritageCreditUsed(
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
-  return line7a(available, before - film - enterpriseZone - tta);
+  const collegeAccess = collegeAccessCreditUsed(read, info);
+  if (typeof collegeAccess !== "number") return collegeAccess;
+  return line7a(available, before - film - enterpriseZone - tta - collegeAccess);
 }

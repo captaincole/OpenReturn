@@ -13,6 +13,7 @@ import { PRIOR_YEAR_AMT_CREDIT_USED, priorYearAmtCreditWaits } from "../3510/cre
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn } from "../3547/creditUsed.js";
 import { disabledAccessCreditOnReturn } from "../3548/creditUsed.js";
+import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { lambraCreditOnReturn } from "../3807/creditUsed.js";
@@ -75,8 +76,8 @@ export function californiaTaxLiability(
   /*
    * On lines 43 to 45 too, in Schedule P (540) order: FTB 3807's LAMBRA credit,
    * FTB 3548's disabled access credit and FTB 3547's credit (Section A2), then
-   * FTB 3805Z's enterprise zone, FTB 3809's TTA and FTB 3503's natural heritage
-   * preservation credits (Section B2).
+   * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3592's College Access and
+   * FTB 3503's natural heritage preservation credits (Section B2).
    */
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
@@ -88,6 +89,8 @@ export function californiaTaxLiability(
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  const collegeAccess = collegeAccessCreditOnReturn(read, info);
+  if (typeof collegeAccess !== "number") return collegeAccess;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
   const otherCredits = sum(
@@ -100,6 +103,7 @@ export function californiaTaxLiability(
     agTransport,
     enterpriseZone,
     tta,
+    collegeAccess,
     heritage,
   );
   return atLeast(0, line35 - otherCredits);

@@ -12,6 +12,7 @@ import {
   scheduleDCaAdjustment,
 } from "./capitalGain.js";
 import { childIncomeBindings } from "./childIncome.js";
+import { collegeAccessGiftBindings } from "./collegeAccessGift.js";
 import { line12Adjustment, line12Federal } from "./employeeBusinessExpenses.js";
 import { excessBusinessLossBindings } from "./excessBusinessLoss.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
@@ -153,8 +154,10 @@ export const SCHEDULE_CA_BINDINGS: Bindings = waitsWithIncreasedStandard({
   ...form8853Bindings,
   // MANUAL EDIT: line 8c columns A and C from Schedule 1 and Form 982 (canceledDebt.ts).
   ...canceledDebtBindings,
-  // MANUAL EDIT: lines 12 and 14 column B take out the FTB 3503 property's deduction (naturalHeritage.ts).
+  // MANUAL EDIT: line 12 column B takes out the FTB 3503 property's deduction (naturalHeritage.ts).
   ...naturalHeritageBindings,
+  // MANUAL EDIT: line 11 column B for a College Access contribution, and line 14's total (collegeAccessGift.ts).
+  ...collegeAccessGiftBindings,
   /*
    * MANUAL EDIT: CA does not conform to HSAs. Employer contributions
    * (W-2 box 12 code W) are CA wages: line 1a col C, carried to line 27.
@@ -726,8 +729,6 @@ export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
     "Line 8c col C needs the federal limit on non-1098 points (Pub. 936); not modeled.",
   "4.page2.interest_8e_subtractions":
     "Line 8e col B has no column B rows on lines 8a–8c, and the instructions name no subtraction for line 8.",
-  "5.page2.charity_11_subtractions":
-    "Line 11 col B (the CA 50%-of-AGI contribution limit, College Access Tax Credit) needs the contribution limitation worksheet with CA percentages; not modeled.",
   "5.page2.charity_11_additions": "The instructions name no column C adjustment for line 11.",
   "5.page2.charity_12_additions": "The instructions name no column C adjustment for line 12.",
   "5.page2.charity_13_subtractions":
