@@ -32,17 +32,28 @@ FTB 3596 is the paid preparer's due diligence checklist for the California EITC.
 - Default: the count of qualifying children is FTB 3514's (children with an SSN or ITIN who pass the qualifying child tests). With none, lines 9b and 9c are blank and not asked. While a child's test waits on an answer, the two lines wait too; FTB 3514 asks that answer. Changes dollars: no.
 - Line 9c's N/A ("If the taxpayer is not claiming the EITC for a child that is the qualifying child of more than one person", line-9c::b01) is the preparer's answer: no fact records whether a child is another person's qualifying child. Changes dollars: no.
 
+## Blind fill
+
+- A blind preparer filled 13 cases from the blank form and the instructions only (2026-11-28). Every line matched the engine: who files, line 1c's state and "Other" text, lines 5a and 5b, line 6's four lines, line 8 and lines 9b and 9c.
+- The blind preparer's doubts were already here: the line 1c state (decided, A139), line 8's N/A over the preparer's answer, a loss counting as self-employment, the K-1 box 14 code A, and line 6's overflow onto line 4. Two more change nothing on the return: the state prints as its two-letter code, and a document prints in the preparer's own words.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.2 (commit c1fea42a, 2026-11-27): it does not model FTB 3596. No variable or parameter under `gov/states/ca` names FTB 3596, due diligence or a paid preparer. Nothing to compare on lines 1 to 10.
+- The one input the form shares with it is the count of qualifying children, which decides the skip of lines 9b and 9c. Its `ca_is_qualifying_child_for_caleitc` counts a federal EITC qualifying child with an SSN or ITIN; the engine reads FTB 3514's count with the same tests. They agree.
+- IRS Direct File has no paid preparer and no state checklist, so it has nothing to compare.
+
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Who files | stated rule |
-| Header (name, SSN) | stated rule (the return's own identity) |
-| Lines 1a to 1d | stated rule; the state box: own reading of the face over the instructions |
-| Lines 2, 3, 4, 5, 6, 7, 9a, 10 | stated rule (the preparer's answer) |
-| Lines 5a, 5b | stated rule (skip when line 5 is No) |
-| Line 6's list | stated rule; the overflow onto line 4: own reading |
-| Line 8 | stated rule (N/A from the return); K-1 box 14 code A: stated rule |
-| Lines 9b, 9c | stated rule (skip with no child); 9c's N/A: the preparer's answer |
+| Field group                    | Confidence                                                                |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| Who files                      | stated rule                                                               |
+| Header (name, SSN)             | stated rule (the return's own identity)                                   |
+| Lines 1a to 1d                 | stated rule; the state box: own reading of the face over the instructions |
+| Lines 2, 3, 4, 5, 6, 7, 9a, 10 | stated rule (the preparer's answer)                                       |
+| Lines 5a, 5b                   | stated rule (skip when line 5 is No)                                      |
+| Line 6's list                  | stated rule; the overflow onto line 4: own reading                        |
+| Line 8                         | stated rule (N/A from the return); K-1 box 14 code A: stated rule         |
+| Lines 9b, 9c                   | stated rule (skip with no child); 9c's N/A: the preparer's answer         |
 
 No field is unsupported.
