@@ -21,7 +21,18 @@ texts in conflict is a decision (row A139 in `docs/rule-decisions.md`).
 - **The answers wait, the credit stays.** While a dependent's FTB 3568 answers
   are missing, the form files and asks for them, and line 10 still counts the
   dependent. Its SSN cell stays blank until lines 2a and 2b are answered. No
-  dollars change once the answers are in.
+  dollars change once the answers are in, unless they say the form cannot
+  identify the dependent (A139). The blind fill (2026-11-28, case 8) read it
+  the other way: no FTB 3568 and line 10 blank while lines 2a and 2b wait,
+  so line 11 showed $153, not $628. No text covers a dependent whose answers
+  are not known yet: line 10's instructions list the dependents "you listed
+  as dependents on your federal income tax return"
+  (`ca-540-inst-2025::sec::line-10-dependent-exemptions::b01`), and "For each
+  dependent being claimed that does not have an SSN and an ITIN, a form FTB
+  3568 must be provided" (`::b02`). The engine keeps its default: the
+  dependent is claimed on the federal return, the form stays on the return so
+  its missing answers stay in sight, and the return is not ready to file
+  until they are in. The draft shows $475 that the answers can still remove.
 - **The explicit decision `decisions.scope.must_file_3568` false** keeps the
   form off. Line 10 still writes "no id" and counts the dependent. Source:
   none; the decision wins for the form, as on every form. It can change $475
@@ -66,19 +77,48 @@ texts in conflict is a decision (row A139 in `docs/rule-decisions.md`).
   federal return lists such a person is a federal question; this form does
   not change it.
 
+## Blind fill (2026-11-28)
+
+A preparer filled 14 cases from the blank form and the instructions only.
+Every value matched the engine except case 8 (see "The answers wait, the
+credit stays" above). Its other doubts change no dollars or are already
+here: the box for a national identification card or a foreign voter card
+(the engine takes the stated type; the instructions' table lists both, and
+the form has (2) Driver's license/state I.D. and (5) Other,
+`ca-3568-inst-2025::sec::supporting-documentation::b01`), several documents
+of one type (one box), and a birth certificate alone for an adult (no
+photograph: "At least one document must contain your dependent's
+photograph, unless your dependent is under age 14 (under age 18 if a
+student)", `::c-supporting-documentation-requirements::b01`). The engine
+does not check that rule (see "The documentation rules are not checked"),
+so the $475 stays on line 10; the FTB can deny it.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.2** (commit c1fea42a38),
+  `variables/gov/states/ca/tax/income/exemptions/ca_exemptions.py` and
+  `parameters/.../exemptions/dependent_amount.yaml`. The 2025 dependent
+  amount is $475 in both. PolicyEngine counts every federal dependent
+  (`tax_unit_dependents`) and has no rule on the SSN or ITIN, and no FTB 3568. So it counts a dependent that the form cannot identify (line 2a
+  "No" or 2b "Yes"), where the engine leaves the dependent off (A139). That
+  is a scope difference: the FTB 3568 instructions (`::line-2a::b01`,
+  `::general-information::b01`) and Cal. Rev. & Tax. Code 17054(d)(2)
+  support the engine. No change.
+- **IRS Direct File** has no California return logic; not compared.
+
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (year, name, SSN) | Stated rule |
-| Part I, lines 1, 2a, 2b, and who files | Stated rule |
-| Line 3 name, date of birth, sex, country of birth | Stated rule |
-| Line 3 place of birth (optional) | Own reading (State or Province) |
-| Line 4 name at birth | Stated rule |
-| Lines 5 and 6 addresses | Stated rule (line 5 optional: own reading) |
-| Line 7 citizenship, tax number, document boxes and first document | Stated rule |
-| Line 7 school or company | Stated rule |
-| Signature date | Unsupported |
-| Form 540 line 10 "no id", "Died", count | Stated rule; the leave-off case is decision A139 |
+| Field group                                                       | Confidence                                       |
+| ----------------------------------------------------------------- | ------------------------------------------------ |
+| Header (year, name, SSN)                                          | Stated rule                                      |
+| Part I, lines 1, 2a, 2b, and who files                            | Stated rule                                      |
+| Line 3 name, date of birth, sex, country of birth                 | Stated rule                                      |
+| Line 3 place of birth (optional)                                  | Own reading (State or Province)                  |
+| Line 4 name at birth                                              | Stated rule                                      |
+| Lines 5 and 6 addresses                                           | Stated rule (line 5 optional: own reading)       |
+| Line 7 citizenship, tax number, document boxes and first document | Stated rule                                      |
+| Line 7 school or company                                          | Stated rule                                      |
+| Signature date                                                    | Unsupported                                      |
+| Form 540 line 10 "no id", "Died", count                           | Stated rule; the leave-off case is decision A139 |
 
 No field has a published example with numbers: the form has no amounts.
