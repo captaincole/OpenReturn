@@ -52,21 +52,34 @@ Each place where the form and its instructions do not settle a rule, or where th
 - The Line 1 Reconciliation Worksheet is for amending a 2021 credit (`line-1-reconciliation-worksheet::b01`): not used. Carrybacks into 2025 on an amended return (`line-3::b01`) are not figured.
 - Spouses who filed separate returns in a year of the carryover need an allocation (`irs-pub-514-2025::sec::married-couples::b02`). The engine takes the stated amounts as the return's own.
 
+## 9. The sign of line 5
+
+- Text: the instructions say "For the 10th preceding tax year (column (i)), combine lines 3 and 4 and enter the result on line 5, column (i)" (`irs-1116-schb-inst-2025::sec::line-5::b01`). The form face prints line 5 "(enter as a negative number)" (`irs-1116-schb-face-2025::sec::face-page-1::b02`), and line 8 says "Combine lines 3 through 7" (`irs-1116-schb-face-2025::sec::face-page-2::b02`).
+- Default: line 5 is the amount the instructions give, entered as a negative number. Line 8 column (i) is then 0, as the 10th year must leave nothing to carry. A positive line 5 would carry twice the expired amount on line 8.
+- Dollars: yes, on line 8, if the sign were read the other way. The blind fill read it the same way.
+
+## Second opinions
+
+- Blind fill (14 cases, `.scratch/blind`, 2026-11-28): no dollar difference. The only differences are line 2a columns (xii) and (xiv) in 10 cases with no stated carryback adjustment: the engine leaves them blank, the blind fill wrote 0 (question 3). The blind fill's doubts on line 4 with no excess limitation, line 5 with nothing to expire, lines 6 and 7 with no excess foreign taxes, the line 2a sign and the column for each tax year match the engine; the sign of line 5 is question 9.
+- PolicyEngine-US 2.154.4 (commit 8769cc75bc): it does not model the foreign tax carryover or carryback. `foreign_tax_credit_potential` is a bare input, and `foreign_tax_credit` is its smaller with the tax before credits. No constant (10 years forward, 1 year back) and no line logic to compare.
+- IRS Direct File (issue #140): no checkout in this worktree. Not compared.
+- The law (`law/federal.db`) is not installed in this worktree, so the statute was not read. No two instructions conflict on this form.
+
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header: year, name, number, boxes c and d | stated rule |
-| Boxes b, e, f, g and lines h, i (blank) | stated rule (categories the engine does not figure) |
-| Line 1 | stated rule (last year's line 8) |
-| Line 2a | published example with numbers (Sam) |
-| Lines 2b to 2g | stated rule (stated amounts) |
-| Line 3, Form 1116 line 10 | stated rule |
-| Line 4 | published example with numbers (Bob; Pub. 514 Example 2) |
-| Line 5 | stated rule; own reading with an excess limitation (2) |
-| Line 6 | stated rule |
-| Line 7 | published example with numbers (Pub. 514 Example 1); stated answer |
-| Line 8 | stated rule (the form's arithmetic) |
+| Field group                               | Confidence                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| Header: year, name, number, boxes c and d | stated rule                                                        |
+| Boxes b, e, f, g and lines h, i (blank)   | stated rule (categories the engine does not figure)                |
+| Line 1                                    | stated rule (last year's line 8)                                   |
+| Line 2a                                   | published example with numbers (Sam)                               |
+| Lines 2b to 2g                            | stated rule (stated amounts)                                       |
+| Line 3, Form 1116 line 10                 | stated rule                                                        |
+| Line 4                                    | published example with numbers (Bob; Pub. 514 Example 2)           |
+| Line 5                                    | stated rule; own reading with an excess limitation (2)             |
+| Line 6                                    | stated rule                                                        |
+| Line 7                                    | published example with numbers (Pub. 514 Example 1); stated answer |
+| Line 8                                    | stated rule (the form's arithmetic)                                |
 
 ## Proposals for a discussion
 
