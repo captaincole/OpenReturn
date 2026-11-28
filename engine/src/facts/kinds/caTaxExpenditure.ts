@@ -62,7 +62,7 @@ export interface CaTaxExpenditureExclusionFactValue {
    * (ca-4197-inst-2025::sec::tax-expenditure-item-code-enter::b01); column (e)
    * says "enter in column (e) the amount of gross income exclusion this year"
    * (ca-4197-inst-2025::sec::column-a::b05). The chart's row names these two
-   * codes, so the more specific text wins. Decision A140 in docs/rule-decisions.md.
+   * codes, so the more specific text wins. Decision A158 in docs/rule-decisions.md.
    */
   amount: number;
 }
