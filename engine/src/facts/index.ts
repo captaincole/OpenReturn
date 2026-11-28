@@ -32,6 +32,7 @@ export * from "./kinds/caLumpSumDistribution.js";
 export * from "./kinds/caMiscellaneousDeductions.js";
 export * from "./kinds/canceledDebt.js";
 export * from "./kinds/caNetOperatingLoss.js";
+export * from "./kinds/caNoIdDependent.js";
 export * from "./kinds/caPassiveCarryover.js";
 export * from "./kinds/caPassiveCredit.js";
 export * from "./kinds/caPayments.js";

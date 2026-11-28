@@ -575,6 +575,11 @@ export const CA_FORMS: FormSpec[] = [
     displayName: "FTB 3568",
     relativeDir: "state/ca/3568",
     register: registerForm3568,
+    /* "For each dependent being claimed that does not have an SSN and an ITIN, a form FTB 3568". */
+    copies: {
+      count: (info) => info?.form3568Dependents?.length ?? 1,
+      select: (info, index) => info && { ...info, form3568CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-3592",

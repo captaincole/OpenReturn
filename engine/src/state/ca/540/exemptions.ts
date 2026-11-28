@@ -3,7 +3,8 @@
 import type { BindingFn } from "../../../defineForm.js";
 import type { DependentFactValue } from "../../../facts/kinds/dependents.js";
 import { sum } from "../../../money.js";
-import { ssn } from "../../../values.js";
+import { SSN, ssn } from "../../../values.js";
+import { bornAndDiedIn } from "../3568/lines.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Line } from "./form540Binding.js";
 import type { Form540 } from "./types.js";
@@ -95,14 +96,58 @@ type DependentRowLine = BindingFn<
   `dependents.dep${DependentRow}_${DependentColumn}`
 >;
 
+/*
+ * DECISION (2026-11-28, by the author): a dependent with no SSN or ITIN whom
+ * FTB 3568 cannot identify (line 2a "No" or line 2b "Yes") is left off line 10.
+ * Text A: "The persons you list as dependents must be the same persons you
+ * listed as dependents on your federal income tax return"
+ * (ca-540-inst-2025::sec::line-10-dependent-exemptions::b01). Text B: "you do
+ * not qualify to use this form, and you must use an ITIN or SSN when claiming
+ * the dependent exemption credit" (ca-3568-inst-2025::sec::line-2a::b01,
+ * ::line-2b::b01), and "a dependent exemption credit is only allowed if the
+ * dependent's identification number ... is included on the tax return"
+ * (::general-information::b01). The engine follows Text B: the credit's own
+ * rule on the number decides, and the same block of Text A lets the California
+ * list differ from the federal one for FTB 3568.
+ */
+const californiaDependents = (info: Form540FilingInfo) => {
+  const leftOff = new Set(info.form3568IneligibleDependentKeys ?? []);
+  return (info.dependents ?? []).filter((row) => !leftOff.has(row.factKey));
+};
+
+const dependentRowOf = (row: DependentRow, info: Form540FilingInfo) =>
+  californiaDependents(info)[row - 1];
+
 const dependentInRow = (row: DependentRow, info: Form540FilingInfo) =>
-  info.dependents?.[row - 1]?.dependent;
+  dependentRowOf(row, info)?.dependent;
+
+/*
+ * The SSN cell of a dependent FTB 3568 identifies: "write “no id” in the SSN
+ * field of line 10" (ca-540-inst-2025::sec::line-10-dependent-exemptions::b02).
+ */
+export const NO_ID = "no id";
+/* A child born and died in 2025 with no SSN or ITIN: "write “Died” in the space provided for the SSN" (::b04). */
+export const DIED = "Died";
+const TAX_YEAR = 2025;
 
 // MANUAL EDIT: the SSN, else the ITIN ("SSN or ITIN", line 10 instructions), as nine digits for the formatter.
 function dependentTin(dep: DependentFactValue | undefined) {
   const raw = dep?.ssn ?? dep?.tin;
   return raw === undefined ? undefined : ssn(raw);
 }
+
+/* The SSN or ITIN; "Died" or "no id" without one; blank while FTB 3568's answers are missing. */
+function dependentIdCell(row: DependentRow, info: Form540FilingInfo) {
+  const found = dependentRowOf(row, info);
+  const tin = dependentTin(found?.dependent);
+  if (tin !== undefined || found === undefined) return tin;
+  if (bornAndDiedIn(found.dependent, TAX_YEAR)) return DIED;
+  return info.form3568NoIdDependentKeys?.includes(found.factKey) ? NO_ID : undefined;
+}
+
+/* The SSN cell's printed form: an SSN or ITIN dashed, "no id" and "Died" as written. */
+export const formatDependentId = (value: unknown): string =>
+  value === NO_ID || value === DIED ? value : SSN.format(value as Parameters<typeof SSN.format>[0]);
 
 export const line10DependentFirstName =
   (row: DependentRow): DependentRowLine =>
@@ -115,7 +160,7 @@ export const line10DependentLastName =
 export const line10DependentSsn =
   (row: DependentRow): DependentRowLine =>
   (_, info) =>
-    dependentTin(dependentInRow(row, info));
+    dependentIdCell(row, info);
 export const line10DependentRelationship =
   (row: DependentRow): DependentRowLine =>
   (_, info) =>
@@ -125,12 +170,16 @@ export const line10DependentRelationship =
  * MANUAL EDIT: "Count the number of dependents listed and enter the total
  * in the box on line 10. Multiply the number you entered by the
  * pre-printed dollar amount" (ca-540-inst-2025::sec::line-10-dependent-exemptions::b01).
- * No dependents: both widgets stay blank.
+ * No dependents: both widgets stay blank. A dependent FTB 3568 cannot
+ * identify is not listed (californiaDependents).
  */
 export const line10DependentExemptionCount: Form540Line<"line.10_dependent_exemption_count"> = (
   _,
   info,
-) => (info.dependents && info.dependents.length > 0 ? info.dependents.length : undefined);
+) => {
+  const listed = californiaDependents(info).length;
+  return listed > 0 ? listed : undefined;
+};
 
 export const line10DependentExemptionAmount: Form540Line<"line.10_dependent_exemption_amount"> = (
   form,
