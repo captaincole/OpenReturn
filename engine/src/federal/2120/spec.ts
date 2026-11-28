@@ -11,4 +11,9 @@ export const form2120Spec = makeFormSpec({
   relativeDir: "federal/2120",
   register,
   resolveInfo: resolve2120Info,
+  // One Form 2120 per relative claimed under a multiple support agreement; more than four persons take a second.
+  copies: {
+    count: (info) => Math.max(1, info?.form2120Copies?.length ?? 0),
+    select: (info, index) => info && { ...info, form2120CopyIndex: index },
+  },
 });
