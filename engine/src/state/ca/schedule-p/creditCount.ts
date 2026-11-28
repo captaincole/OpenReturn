@@ -13,6 +13,7 @@
  */
 
 import type { ResolverInputs } from "../../../resolverInputs.js";
+import { naturalHeritageCreditFactKeys } from "../3503/resolveInfo.js";
 import { FILM_PROGRAMS } from "../3541/lines.js";
 import { caFilmCreditCodesClaimed } from "../3541/resolveInfo.js";
 import { caPassiveCreditsClaimed } from "../3801-cr/resolveInfo.js";
@@ -31,7 +32,10 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
   const enterpriseZone = enterpriseZoneCreditKeys(inputs);
   // FTB 3809's two carryovers share code 210: one credit.
   const tta = ttaCreditFactKeys(inputs);
+  // FTB 3503's contribution, pass-through credits and carryover share code 213: one credit.
+  const heritage = naturalHeritageCreditFactKeys(inputs);
   const count =
+    (heritage.length > 0 ? 1 : 0) +
     passive.codes.length +
     (otherState.length > 0 ? 1 : 0) +
     (pte.length > 0 ? 1 : 0) +
@@ -48,6 +52,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
       ...film.factKeys,
       ...enterpriseZone,
       ...tta,
+      ...heritage,
     ],
     triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
   };

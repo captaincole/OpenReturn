@@ -31,6 +31,7 @@ export * from "./kinds/caLambra.js";
 export * from "./kinds/caLikeKindExchange.js";
 export * from "./kinds/caLumpSumDistribution.js";
 export * from "./kinds/caMiscellaneousDeductions.js";
+export * from "./kinds/caNaturalHeritage.js";
 export * from "./kinds/canceledDebt.js";
 export * from "./kinds/caNetOperatingLoss.js";
 export * from "./kinds/caPassiveCarryover.js";
