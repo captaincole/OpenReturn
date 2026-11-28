@@ -1,0 +1,172 @@
+/*
+ * Who may use Form 540 2EZ, from the facts and the other forms' resolvers: the
+ * booklet's table and its list of returns that "cannot use Form 540 2EZ"
+ * (ca-540-2ez-booklet-2025::sec::check-the-table-below-to-make-sure-you-qualify-to-use-form-540-2ez::b01
+ * to b03, ::things-you-need-to-know-before-you-complete-form-540-2ez::b01). Each
+ * test that fails gives one reason. The tests that need the federal lines run
+ * when the lines are figured (qualificationLines.ts).
+ */
+
+import {
+  BLINDNESS_KEYS,
+  CA_PAYMENT_KEYS,
+  CA_RESIDENCY,
+  CA_RESIDENCY_DECISION_KEY,
+  isDividendFactKey,
+  isW2FactKey,
+  type DividendFactValue,
+  type W2FactValue,
+} from "../../../facts/index.js";
+import { sum } from "../../../money.js";
+import {
+  factsInCategory,
+  filingStatusOf,
+  num,
+  type ResolverInputs,
+} from "../../../resolverInputs.js";
+import { californiaWithholdingOtherForms } from "../540/withholding.js";
+import { asFullYearResident, FORMS_ONLY_WITH_540 } from "../540nr/californiaForms.js";
+
+/*
+ * The forms that file with Form 540 only and that Form 540 2EZ still allows:
+ * FTB 3514 (lines 23a to 23c) and FTB 3853 (line 27: "go to form FTB 3853 to
+ * determine if you have an individual shared responsibility penalty",
+ * ::line-27-individual-shared-responsibility-isr-penalty::b01). FTB 5805 is not
+ * attached: "If you did not pay enough through withholding, you may have an
+ * underpayment penalty. The FTB will figure the underpayment penalty for you"
+ * (::line-33-tax-due::b01).
+ */
+const ALLOWED_WITH_2EZ = new Set(["form-3514", "form-3853", "form-5805"]);
+
+const CALIFORNIA = "CA";
+
+/* "General | California resident entire year": undefined while the residency is not stated. */
+function residencyReason(inputs: ResolverInputs): string | undefined | "waiting" {
+  const residency = inputs.decisionByKey.get(CA_RESIDENCY_DECISION_KEY);
+  if (residency === undefined) return "waiting";
+  return residency === CA_RESIDENCY.fullYear
+    ? undefined
+    : "Form 540 2EZ is for a California resident for the entire year; this return files Form 540NR.";
+}
+
+/* "Filing Status | Single Married/RDP filing jointly Head of household Qualifying surviving spouse/RDP". */
+function filingStatusReason(inputs: ResolverInputs): string | undefined | "waiting" {
+  const status = filingStatusOf(inputs);
+  if (status === undefined) return "waiting";
+  return status === "married_filing_separately"
+    ? "A married/RDP person who files a separate return cannot use Form 540 2EZ; file Form 540."
+    : undefined;
+}
+
+/* "General | ... Not blind": the taxpayer, and the spouse on a joint return. */
+function blindReason(inputs: ResolverInputs): string | undefined {
+  const joint = filingStatusOf(inputs) === "married_filing_jointly";
+  const blind =
+    inputs.factByKey.get(BLINDNESS_KEYS.taxpayer) === true ||
+    (joint && inputs.factByKey.get(BLINDNESS_KEYS.spouse) === true);
+  return blind
+    ? "A visually impaired filer claims the blind exemption on Form 540, not Form 540 2EZ."
+    : undefined;
+}
+
+/* "You made estimate payments or have an estimated tax payment transfer from 2024"; an FTB 3519 payment too (FAQ 3). */
+function paymentsReason(inputs: ResolverInputs): string | undefined {
+  const paid = sum(...Object.values(CA_PAYMENT_KEYS).map((key) => num(inputs, key)));
+  return paid > 0
+    ? "A return with California estimated tax, a 2024 overpayment applied or an extension payment cannot use Form 540 2EZ (Payments: only W-2 and 1099-R withholding)."
+    : undefined;
+}
+
+/* "Payments | Only withholding shown on federal Form(s) W-2 and 1099-R". */
+function otherWithholdingReason(
+  inputs: ResolverInputs,
+  retirement: number | undefined,
+): string | undefined {
+  const other = sum(
+    californiaWithholdingOtherForms(inputs),
+    retirement === undefined ? 0 : -retirement,
+  );
+  return other > 0
+    ? "California tax withheld on a form other than a W-2 or a 1099-R cannot go on Form 540 2EZ (Payments: only W-2 and 1099-R withholding)."
+    : undefined;
+}
+
+/* "You have income from a source outside of California": a W-2 whose state box names another state. */
+function otherStateWagesReason(inputs: ResolverInputs): string | undefined {
+  const otherState = factsInCategory(inputs, "wages")
+    .filter((row) => isW2FactKey(row.key))
+    .map((row) => (row.value as W2FactValue).box15?.trim().toUpperCase())
+    .some((state) => state !== undefined && state !== "" && !state.startsWith(CALIFORNIA));
+  return otherState
+    ? "A W-2 from another state is income from a source outside California; file Form 540 (line-9-total-wages::b01)."
+    : undefined;
+}
+
+/*
+ * Line 13: capital gain distributions only "if ... The federal Form 1099-DIV
+ * does not have amounts in box 2b, 2c, or 2d"; line 11: exempt-interest
+ * dividends may be a federal/state difference.
+ */
+function dividendReason(inputs: ResolverInputs): string | undefined {
+  const forms = factsInCategory(inputs, "investment_income")
+    .filter((row) => isDividendFactKey(row.key))
+    .map((row) => row.value as DividendFactValue);
+  if (forms.some((form) => sum(form.box2b, form.box2d) > 0)) {
+    return "A 1099-DIV with an amount in box 2b, 2c or 2d is a capital gain that Form 540 2EZ cannot report (line-13::b01).";
+  }
+  return forms.some((form) => sum(form.box12) > 0)
+    ? "Exempt-interest dividends may be taxed by California and not federally, a difference Form 540 2EZ cannot report (line-11::b01)."
+    : undefined;
+}
+
+/*
+ * DECISION (2026-11-28, by the author): Tier 2 railroad retirement benefits
+ * rule the form out. Text A, the table: "Types of Income | ... Tier 1 and
+ * Tier 2 railroad retirement payments" (check-the-table...::b01). Text B, line
+ * 12: a federal/state difference arises from "Tier 2 railroad retirement
+ * benefits ... If you have a federal/state difference in the taxable amount of
+ * pension income, you cannot file Form 540 2EZ" (line-12-total-pension-income::b01).
+ * The engine follows Text B, the line's own rule; Tier 1 benefits are social
+ * security, which the form leaves out. The engine reads no RRB-1099-R, so no
+ * test is needed today: a Tier 2 1099-R would come with that document's facts.
+ */
+
+/*
+ * A form that files with Form 540 only and that the return would need: each
+ * is a credit, an income, a tax or an adjustment that Form 540 2EZ has no line
+ * for ("You have income from a source not listed on this form"; "Credits |
+ * Nonrefundable Renter's Credit ... Refundable Foster Youth Tax Credit").
+ */
+function formsOnly540Reason(inputs: ResolverInputs): string | undefined {
+  const resident = asFullYearResident(inputs);
+  const needed = FORMS_ONLY_WITH_540.filter(
+    ({ formId, resolve }) =>
+      !ALLOWED_WITH_2EZ.has(formId) && resolve(resident).mustFile?.[formId]?.value === true,
+  ).map(({ name }) => name);
+  return needed.length > 0
+    ? `This return needs ${needed.join(", ")}, which Form 540 2EZ cannot carry; file Form 540.`
+    : undefined;
+}
+
+export interface FactQualification {
+  reasons: string[];
+  waits: boolean;
+}
+
+/* Every test the facts settle. */
+export function factQualification(
+  inputs: ResolverInputs,
+  retirementCaWithholding: number | undefined,
+): FactQualification {
+  const settled = [residencyReason(inputs), filingStatusReason(inputs)];
+  const reasons = [
+    ...settled,
+    blindReason(inputs),
+    paymentsReason(inputs),
+    otherWithholdingReason(inputs, retirementCaWithholding),
+    otherStateWagesReason(inputs),
+    dividendReason(inputs),
+    formsOnly540Reason(inputs),
+  ].filter((reason): reason is string => typeof reason === "string" && reason !== "waiting");
+  return { reasons, waits: settled.includes("waiting") };
+}

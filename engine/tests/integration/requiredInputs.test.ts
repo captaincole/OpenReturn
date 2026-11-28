@@ -692,6 +692,19 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "Form 3800 line 4c (K-1 instructions, box 15 code I); without the decision Form 3800 " +
       "takes the same credit and no other value changes",
   ],
+  [
+    /^ca_contribution\.code_\d+$/,
+    "a voluntary contribution (Form 540 2EZ codes 400 to 449); no fact means no contribution",
+  ],
+  [
+    /^ca_refund_deposit\.account_[12]$/,
+    "a refund account for direct deposit (Form 540 2EZ lines 37 and 38); without one the FTB mails a check",
+  ],
+  [
+    /^ca_return\.(voter_information|health_coverage_information|organ_donor\.(taxpayer|spouse)|third_party_designee)$/,
+    "a yes/no choice on a California return (voter, Covered California, organ donor, designee); " +
+      "the form allows the box to stay blank",
+  ],
 ];
 
 const isDocument = (key: string) =>
