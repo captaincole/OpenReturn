@@ -15,6 +15,7 @@ import { atLeast, sum } from "../../money.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
 import { differentialWageCreditByActivity } from "./differentialWage.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
+import { paidLeaveFigures } from "./paidFamilyLeave.js";
 import { reducedExpenses, smallEmployerPlanReductions } from "./smallEmployerPlan.js";
 import { workOpportunityCreditByActivity } from "./workOpportunity.js";
 
@@ -154,7 +155,7 @@ export interface FarmFactValue {
   /*
    * Line 22: the credits of Forms 5884, 8844, 8932 and 8994 for the farm's
    * labor that no employee fact figures. farmsOnReturn adds the Form 5884,
-   * Form 8844 and Form 8932 credits of the farm's employee facts
+   * 8844, 8932 and 8994 credits of the farm's employee facts
    * (FARM_LABOR_CREDITS); a credit those facts figure is not stated here.
    */
   employmentCredits?: number;
@@ -293,11 +294,12 @@ export function farmOwnerOf(farm: FarmFactValue): FarmOwner {
  * Schedule F line 22: "Reduce your deduction by the amounts claimed on the
  * following. • Form 5884, Work Opportunity Credit. • Form 8844, Empowerment
  * Zone Employment Credit. • Form 8932, Credit for Employer Differential Wage
- * Payments" (irs-1040sf-inst-2025::sec::line-22::b01). The credits the engine
- * figures from the farm's own employees, by farm key: Form 5884 line 2
+ * Payments ... • Form 8994, Employer Credit for Paid Family and Medical Leave."
+ * (irs-1040sf-inst-2025::sec::line-22::b01). The credits the engine figures
+ * from the farm's own employees, by farm key: Form 5884 line 2
  * (workOpportunity.ts), the farm's share of Form 8844 line 2
- * (empowermentZone.ts) and the farm's share of Form 8932 line 2
- * (differentialWage.ts). A new credit form adds one entry.
+ * (empowermentZone.ts), of Form 8932 line 2 (differentialWage.ts) and of Form
+ * 8994 line 1 (paidFamilyLeave.ts). A new credit form adds one entry.
  */
 const FARM_LABOR_CREDITS: ReadonlyArray<
   (facts: ReadonlyArray<FactRow>, joint: boolean) => ReadonlyMap<string, number>
@@ -305,6 +307,7 @@ const FARM_LABOR_CREDITS: ReadonlyArray<
   (facts) => workOpportunityCreditByActivity(facts),
   (facts, joint) => empowermentZoneFigures(facts, joint).creditByEmployer,
   differentialWageCreditByActivity,
+  (facts, joint) => paidLeaveFigures(facts, joint).creditByEmployer,
 ];
 
 /* Each farm's figured labor credits, added. */
@@ -416,8 +419,8 @@ export function farmsOnReturn(
 }
 
 /*
- * The figured part of the farms' line 22 reductions (Forms 5884, 8844 and
- * 8932; Schedule CA line 6): the farms' figured credits in total, and the labor
+ * The figured part of the farms' line 22 reductions (Forms 5884, 8844,
+ * 8932 and 8994; Schedule CA line 6): the farms' figured credits in total, and the labor
  * hired they took off, at most each farm's stated labor hired, so the two
  * credits of one farm take no dollar twice.
  */

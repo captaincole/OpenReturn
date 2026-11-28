@@ -267,8 +267,44 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-ca.3.line.c27_federal": 161173,
       // Line 27. Column B. Subtractions.
       "schedule-ca.3.line.c27_subtractions": 1426,
+      // Line 3 column C: FTB 3548 line 4, the California credit off the same deduction.
+      "schedule-ca.0.line.b3_additions": 125,
+      "schedule-ca.2.line.b10_additions": 125,
+      "schedule-ca.3.line.c27_additions": 125,
       // Line 30. Enter the larger of the amount on line 29 or your standard deduction shown below:
       "schedule-ca.5.page2.total_itemized_30_standard_or_itemized": 5706,
+    },
+  },
+  "schedule-p": {
+    engineFields: {
+      "schedule-p.0.line.1_standard_deduction": 5706,
+      "schedule-p.0.line.14_total_adjustments_preferences": 5706,
+      "schedule-p.0.line.15_taxable_income": 154166,
+      "schedule-p.1.line.19_combine_lines_14_through_18": 159872,
+      "schedule-p.1.line.21_alternative_minimum_taxable_income": 159872,
+      "schedule-p.1.line.22_exemption_amount": 92749,
+      "schedule-p.1.line.23_amti_less_exemption": 67123,
+      "schedule-p.1.line.24_tentative_minimum_tax": 4699,
+      "schedule-p.1.line.25_regular_tax_before_credits": 10776,
+      "schedule-p.1.part3.1_tax_from_form_540_line_35": 10623,
+      "schedule-p.1.part3.2_tentative_minimum_tax": 4699,
+      "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 5924,
+      // Section A2 line 6: code 205, the whole $125 used.
+      "schedule-p.2.part3.6_credit_amount_col_a": 125,
+      "schedule-p.2.part3.6_credit_used_col_b": 125,
+      "schedule-p.2.part3.6_tax_balance_col_c": 5799,
+      "schedule-p.2.part3.11_tax_balance_col_c": 10498,
+    },
+  },
+  "form-3548": {
+    engineFields: {
+      // Line 1: the $3,101.40 remodel, rounded; line 3 the $250 cap; line 4 half of it.
+      "form-3548.0.line.1_eligible_access_expenditures": 3101,
+      "form-3548.0.line.3_smaller_of_line_1_or_2": 250,
+      "form-3548.0.line.4_current_year_credit": 125,
+      "form-3548.0.line.6_total_current_year_credit": 125,
+      "form-3548.0.line.8_total_available_credit": 125,
+      "form-3548.0.line.9a_credit_claimed": 125,
     },
   },
   "form-540": {
@@ -285,30 +321,39 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-540.line.14_ca_adjustments_subtractions": 1426,
       // Line 15. Subtract line 14 from line 13. If less than zero, enter the result in parentheses
       "form-540.line.15_ca_agi_before_additions": 159747,
+      // Line 16: Schedule CA line 27 column C, FTB 3548's credit.
+      "form-540.line.16_ca_adjustments_additions": 125,
       // Line 17. California adjusted gross income. Combine line 15 and line 16.
-      "form-540.line.17_ca_agi": 159747,
+      "form-540.line.17_ca_agi": 159872,
       // Line 18. Enter the larger of your California itemized deductions from Schedule CA (540), P
       "form-540.line.18_deductions": 5706,
       // Line 19. Subtract line 18 from line 17. This is your taxable income. If less than zero, en
-      "form-540.line.19_taxable_income": 154041,
+      "form-540.line.19_taxable_income": 154166,
       // Line 31. Tax amount.
-      "form-540.line.31_tax_amount": 10764,
+      "form-540.line.31_tax_amount": 10776,
       // Line 32. Exemption credits. Enter the amount from line 11. If your federal adjusted gross
       "form-540.line.32_exemption_credits": 153,
       // Line 33. Subtract line 32 from line 31. If less than zero, enter 0.
-      "form-540.line.33_tax_after_exemption_credits": 10611,
+      "form-540.line.33_tax_after_exemption_credits": 10623,
       // Line 35. Add line 33 and line 34.
-      "form-540.line.35_total_tax_after_credits": 10611,
+      "form-540.line.35_total_tax_after_credits": 10623,
+      // Line 43: FTB 3548 line 9a, code 205.
+      "form-540.line.43_credit_amount": 125,
+      "form-540.line.47_total_credits": 125,
       // Line 48. Subtract line 47 from line 35. If less than zero, enter 0.
-      "form-540.line.48_tax_after_credits": 10611,
+      "form-540.line.48_tax_after_credits": 10498,
       // Line 64. Add line 48, line 61, line 62, and line 63. This is your total tax.
-      "form-540.line.64_total_tax": 10611,
+      "form-540.line.64_total_tax": 10498,
       // Line 100. Tax due. If line 95 is less than line 64, subtract line 95 from line 64.
-      "form-540.line.100_tax_due": 10611,
+      "form-540.line.100_tax_due": 10498,
       // Amount You Owe. Line 111. Amount You Owe. If you do not have an amount on line 99, add lin
-      "form-540.line.111_amount_you_owe": 10611,
+      "form-540.line.111_amount_you_owe": 10498,
       // Line 114. Total amount due. See instructions. Enclose, but do not staple, any payment.
-      "form-540.line.114_total_amount_due": 10611,
+      "form-540.line.114_total_amount_due": 10498,
+    },
+    renderedText: {
+      "form-540.line.43_credit_name": "Disabled Access",
+      "form-540.line.43_credit_code": "205",
     },
   },
 };

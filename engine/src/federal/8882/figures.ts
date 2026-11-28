@@ -15,6 +15,7 @@ import {
   type ChildcareExpenditureFact,
 } from "../../facts/kinds/childcareCredit.js";
 import { empowermentZoneFigures } from "../../facts/kinds/empowermentZone.js";
+import { paidLeaveFigures } from "../../facts/kinds/paidFamilyLeave.js";
 import { smallEmployerPlanReductions } from "../../facts/kinds/smallEmployerPlan.js";
 import { workOpportunityCreditByActivity } from "../../facts/kinds/workOpportunity.js";
 import { sum } from "../../money.js";
@@ -53,13 +54,14 @@ const NOT_A_BUSINESS = (fact: ChildcareExpenditureFact) =>
 /*
  * What the credits before Form 8882 in BUSINESS_CREDIT_REDUCTIONS
  * (facts/kinds/activitiesOnReturn.ts) take off a business's expense line:
- * Forms 5884 and 8844 on wages, Form 8846 on taxes, Forms 8826 and 8881 on the
- * lines their facts name.
+ * Forms 5884, 8844 and 8994 on wages, Form 8846 on taxes, Forms 8826 and 8881
+ * on the lines their facts name.
  */
 function otherCredits(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const wages = [
     workOpportunityCreditByActivity(facts),
     empowermentZoneFigures(facts, joint).creditByEmployer,
+    paidLeaveFigures(facts, joint).creditByEmployer,
   ];
   const taxes = tipCreditReductions(facts, joint);
   const access = disabledAccessReductions(facts, joint);

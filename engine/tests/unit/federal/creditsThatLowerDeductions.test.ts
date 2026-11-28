@@ -1,16 +1,18 @@
 /*
  * Credits on one business: the work opportunity credit (Form 5884) and the
  * empowerment zone employment credit (Form 8844) lower Schedule C line 26,
- * wages, as the differential wage credit (Form 8932) does, and the tip
- * credit (Form 8846) lowers line 23, taxes. The disabled access (Form 8826),
- * retirement plan (Form 8881), childcare (Form 8882), orphan drug (Form 8820)
- * and research (Form 6765) credits lower the lines their facts hold. On a
- * farm the two wage credits lower Schedule F line 22, labor hired. Each form
- * was written without the others; this test holds them together. The salon is
- * the synthetic natti scenario's; the certified employees are the synthetic daved
- * scenario's, moved to the salon; the zone employees are the synthetic jaret
- * scenario's, moved to the salon. The farm is the synthetic byar scenario's,
- * with the synthetic marin scenario's zone hands.
+ * wages, as the differential wage (Form 8932) and paid leave (Form 8994)
+ * credits do, and the tip credit (Form 8846) lowers line 23, taxes. The
+ * disabled access (Form 8826), retirement plan (Form 8881), childcare (Form
+ * 8882), orphan drug (Form 8820) and research (Form 6765) credits lower the
+ * lines their facts hold. On a farm the two wage credits lower Schedule F
+ * line 22, labor hired. Each form was written without the others; this test
+ * holds them together. The salon is the synthetic natti scenario's; the
+ * certified employees are the synthetic daved scenario's, moved to the salon;
+ * the zone employees are the synthetic jaret scenario's, moved to the salon.
+ * The farm is the synthetic byar scenario's, with the synthetic marin
+ * scenario's zone hands. The print shop and its leave employees are the
+ * synthetic dav scenario's.
  */
 
 import { describe, expect, it } from "vitest";
@@ -18,10 +20,12 @@ import {
   businessCreditAddBack,
   DIFFERENTIAL_WAGE_CREDIT_KEYS,
   DISABLED_ACCESS_KEYS,
+  isPaidLeaveEmployeeFactKey,
   makeChildcareExpenditureFactKey,
   makeDifferentialWageEmployeeFactKey,
   makeDisabledAccessFactKey,
   makeEmpowermentZoneEmployeeFactKey,
+  makePaidLeaveEmployeeFactKey,
   makeSmallEmployerPlanFactKey,
   makeWorkOpportunityEmployeeFactKey,
   ORPHAN_DRUG_CREDIT_KEY,
@@ -30,6 +34,7 @@ import {
   type DifferentialWageEmployeeFactValue,
   type DisabledAccessFactValue,
   type EmpowermentZoneEmployeeFactValue,
+  type PaidLeaveEmployeeFactValue,
   type ResearchCreditFactValue,
   type SmallEmployerPlanFactValue,
 } from "../../../src/facts/index.js";
@@ -39,6 +44,11 @@ import { CA_RESEARCH_GAP } from "../../../src/state/ca/schedule-ca/answerLines.j
 import { decisionRow } from "../../helpers/fixtureBuilders.js";
 import { pecans, PECANS_KEY } from "../../scenarios/synthetic/byar/facts.js";
 import { byarScenario as byar } from "../../scenarios/synthetic/byar/index.js";
+import {
+  BUSINESS_KEY as DAV_BUSINESS_KEY,
+  EMPLOYEES as LEAVE_EMPLOYEES,
+} from "../../scenarios/synthetic/dav/facts.js";
+import { davScenario as dav } from "../../scenarios/synthetic/dav/index.js";
 import { EMPLOYEES } from "../../scenarios/synthetic/daved/facts.js";
 import { orphanDrugCredit, TRIALS_KEY } from "../../scenarios/synthetic/eward/facts.js";
 import { ewardScenario as eward } from "../../scenarios/synthetic/eward/index.js";
@@ -569,6 +579,67 @@ describe("a business with the work opportunity, differential wage and orphan dru
     const more = evaluate(trialsWithWageCredits(3500), eward.decisions);
     expect(more.value("form-8820", "0.line.2b_form_8932_wages_portion_dollars")).toBeUndefined();
     expect(more.value("schedule-c", "0.line.26")).toBe(140000 - 4000 - 3000);
+  });
+});
+
+/*
+ * Form 8932 and Form 8994 on the same business: dav's print shop, with dav's
+ * six leave employees and one employee on active duty.
+ * - Form 8994 line 1, from dav's employees: $4,221 (dav/README.md), when each
+ *   employee states 0 of the leave wages in another credit.
+ * - Form 8932: $15,000 of differential wage payments; line 2 20% = $3,000.
+ * Schedule C line 26: $210,000 − $4,221 − $3,000 = $202,779, each credit
+ * once. California gives both back: $7,221. While the leave employees have
+ * not said which of their wages the Form 8932 credit used, Form 8994 waits
+ * and only the Form 8932 credit comes off line 26.
+ */
+const onActiveDutyAtPrintShop = row(
+  dav,
+  "self_employment",
+  makeDifferentialWageEmployeeFactKey("tamsin-reyes"),
+  {
+    name: "Tamsin Reyes",
+    activityKey: DAV_BUSINESS_KEY,
+    differentialWagePayments: 15000,
+    employedPrior91Days: true,
+  } satisfies DifferentialWageEmployeeFactValue,
+);
+const leaveEmployees = (otherCreditWages: number | undefined) =>
+  Object.entries(LEAVE_EMPLOYEES).map(([slug, value]) =>
+    row(dav, "self_employment", makePaidLeaveEmployeeFactKey(slug), {
+      ...value,
+      leave: value.leave.map((period) => ({ ...period, otherCreditWages })),
+    } satisfies PaidLeaveEmployeeFactValue),
+  );
+const printShopWithBothCredits = (otherCreditWages: number | undefined) => [
+  ...dav.facts.filter((fact) => !isPaidLeaveEmployeeFactKey(fact.key)),
+  ...leaveEmployees(otherCreditWages),
+  onActiveDutyAtPrintShop,
+  row(dav, "self_employment", DIFFERENTIAL_WAGE_CREDIT_KEYS.underReemploymentOrder, false),
+];
+
+describe("a business with the differential wage and paid leave credits", () => {
+  const facts = printShopWithBothCredits(0);
+  const { value } = evaluate(facts, dav.decisions);
+
+  it("figures both credits", () => {
+    expect(value("form-8932", "0.line.2_line1_times_20_percent")).toBe(3000);
+    expect(value("form-8994", "0.line.1_paid_leave_credit_figured")).toBe(4221);
+  });
+
+  it("each credit lowers the wages once", () => {
+    expect(value("schedule-c", "0.line.26")).toBe(210000 - 4221 - 3000);
+  });
+
+  it("California gives back both reductions", () => {
+    expect(businessCreditAddBack(facts, false)).toBe(4221 + 3000);
+  });
+
+  it("Form 8994 waits for the other credit wages, and only Form 8932 lowers the wages", () => {
+    const waiting = evaluate(printShopWithBothCredits(undefined), dav.decisions);
+    expect(waiting.value("form-8994", "0.line.1_paid_leave_credit_figured")).toBeUndefined();
+    expect(waiting.missing("form-8994")).toContain(makePaidLeaveEmployeeFactKey("mara-holloway"));
+    expect(waiting.value("schedule-c", "0.line.26")).toBe(210000 - 3000);
   });
 });
 

@@ -20,9 +20,9 @@ type Bindings = Partial<{
   [K in keyof ScheduleCa]: BindingFn<ScheduleCa, ScheduleCaFilingInfo, K>;
 }>;
 
-const LINE_8Z_SUBTRACTIONS_GAP =
+export const LINE_8Z_SUBTRACTIONS_GAP =
   "Line 8z 'Other income' CA subtractions are catch-all adjustments (e.g. Native American earned income, state income tax refunds reclassified, etc.) that require per-item CA guidance and no structured fact path exists for the general 8z bucket.";
-const LINE_8Z_ADDITIONS_GAP =
+export const LINE_8Z_ADDITIONS_GAP =
   "Line 8z 'Other income' CA additions are catch-all adjustments (e.g. expanded IRC 529 use, tribal income differences) requiring per-item CA guidance; no structured fact path exists for this bucket.";
 const LINE_9A_ADDITIONS_GAP =
   "Section B line 9a col C — aggregates other-income additions we don't model yet.";

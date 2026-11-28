@@ -520,6 +520,11 @@ export const CA_FORMS: FormSpec[] = [
     displayName: "FTB 3504",
     relativeDir: "state/ca/3504",
     register: registerForm3504,
+    /* One form per enrolled member: "Your first name", "SSN" (ca-3504-face-2025). */
+    copies: {
+      count: (info) => info?.form3504Copies?.length || 1,
+      select: (info, index) => info && { ...info, form3504CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-3521",
@@ -576,6 +581,11 @@ export const CA_FORMS: FormSpec[] = [
     displayName: "FTB 3568",
     relativeDir: "state/ca/3568",
     register: registerForm3568,
+    /* "For each dependent being claimed that does not have an SSN and an ITIN, a form FTB 3568". */
+    copies: {
+      count: (info) => info?.form3568Dependents?.length ?? 1,
+      select: (info, index) => info && { ...info, form3568CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-3592",
@@ -646,6 +656,12 @@ export const CA_FORMS: FormSpec[] = [
     displayName: "FTB 3872",
     relativeDir: "state/ca/3872",
     register: registerForm3872,
+    /* Part I holds one disaster: one copy for each request (3872/resolveInfo.ts). */
+    copies: {
+      count: (info) => info?.disasterReliefRequests?.length ?? 1,
+      select: (info, index) =>
+        info && { ...info, disasterReliefRequest: info.disasterReliefRequests?.[index] },
+    },
   }),
   makeFormSpec({
     formId: "form-4197",

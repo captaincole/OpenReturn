@@ -7,6 +7,7 @@
 import type { FormSpec } from "../../../defineForm.js";
 import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
+import { agTransportDeductionReduction } from "../3547/deductionReduction.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { scheduleEAdjustment } from "../3801/worksheetBindings.js";
 import type { DepreciationAdjustment } from "./activities.js";
@@ -71,16 +72,27 @@ function depreciationColumn(
  * (ca-3801-inst-2025::sec::individuals::b01; "Use form FTB 3801 to figure the
  * total adjustment for line 5", ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b01).
  * Otherwise FTB 3885A line 8a/14a in column B, 8b/14b in column C
- * (ca-3885a-inst-2025::sec::line-8a-and-line-8b::b01).
+ * (ca-3885a-inst-2025::sec::line-8a-and-line-8b::b01). Column C also adds
+ * FTB 3547 line 3, the K-1 credits that reduce the entity's deduction
+ * (3547/deductionReduction.ts); with FTB 3801 filed that amount is a gap.
  */
+const AG_TRANSPORT_WITH_3801_GAP =
+  "FTB 3547 line 3 (a K-1 donated agricultural products transportation credit) reduces the entity's deduction for the same costs (ca-3547-form-2025::sec::d-definitions::b04), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
+
 export function line5Column(
   form: Record<string, unknown>,
   info: ScheduleCaFilingInfo,
   side: "subtraction" | "addition",
 ) {
+  const agTransport = side === "addition" ? agTransportDeductionReduction(info, "line5") : 0;
+  if (agTransport === undefined) return undefined;
   if (info.mustFile?.["form-3801"]?.value !== true) {
-    return depreciationColumn(info.rentalDepreciationAdjustment, side);
+    const column = depreciationColumn(info.rentalDepreciationAdjustment, side);
+    if (agTransport === 0 || isUnsupportedResult(column)) return column;
+    if (info.rentalDepreciationAdjustment?.waits) return undefined;
+    return (column ?? 0) + agTransport;
   }
+  if (agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
   const adjustment = scheduleEAdjustment(form, info);
   if (adjustment === undefined || isUnsupportedResult(adjustment)) return adjustment;
   const amount = side === "subtraction" ? -adjustment : adjustment;
@@ -120,9 +132,8 @@ function recaptureColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addi
  * - Form 8826: "California law conforms to this provision, but the maximum
  *   credit is $125" (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b04):
  *   no deduction for an amount the California credit (FTB 3548) allows. The
- *   engine does not file FTB 3548, so no California credit reduces the
- *   California deduction, and the whole federal reduction comes back
- *   (federal/8826/QUESTIONS.md).
+ *   whole federal reduction comes back here, and column C takes the
+ *   California credit off (disabledAccessColumn).
  * - Form 8820: "Enter the amount of the federal Orphan Drug Credit that
  *   reduced the federal deduction for qualified clinical testing expenses on
  *   Schedule CA (540), Part I ... line 3, line 5, or line 6, column B"
@@ -136,6 +147,23 @@ function recaptureColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addi
  */
 const businessCreditColumn = (info: ScheduleCaFilingInfo, side: "subtraction" | "addition") =>
   side === "subtraction" ? (info.caBusinessCreditAddBack ?? 0) : 0;
+
+/*
+ * FTB 3548 line 4: "This credit is taken in lieu of any deduction or credit
+ * otherwise allowable for the same eligible access expenditures. Any deduction
+ * allowed for these same expenditures must be reduced by the amount of credit"
+ * (ca-3548-form-2025::sec::f-limitations::b03; the amount is the DECISION in
+ * 3548/resolveInfo.ts). The federal Schedule C line holds the expenditures less
+ * the federal credit, and column B gives that credit back (businessCreditColumn),
+ * so column C takes the California credit off: each credit is its own entry.
+ * Column C only; a gap or an answer that waits stops the line.
+ */
+function disabledAccessColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
+  const credit = info.caDisabledAccessCredit;
+  if (side === "subtraction" || credit === undefined) return 0;
+  if (typeof credit === "number") return credit;
+  return "gap" in credit ? unsupported(credit.gap) : undefined;
+}
 
 /*
  * The federal research credit reduced the Schedule C research expenses
@@ -152,10 +180,14 @@ export const CA_RESEARCH_GAP =
 /*
  * Line 3 column B or C: a California employee's profit or loss, plus the FTB
  * 3885A business difference, the Schedule D-1 Part IV difference and, in
- * column B, the expenses the federal business credits took off.
+ * column B, the expenses the federal business credits took off. Column C also
+ * adds FTB 3547 line 2 when the costs it credits were deducted on Schedule C
+ * (3547/deductionReduction.ts).
  */
 export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
   if (info.caFederalResearchReduction !== undefined) return unsupported(CA_RESEARCH_GAP);
+  const agTransport = side === "addition" ? agTransportDeductionReduction(info, "line3") : 0;
+  if (agTransport === undefined) return undefined;
   const employee =
     side === "subtraction" ? info.caEmployeeAmounts?.netProfit : info.caEmployeeAmounts?.netLoss;
   const depreciation = depreciationColumn(info.businessDepreciationAdjustment, side);
@@ -163,8 +195,15 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
   if (info.businessDepreciationAdjustment?.waits) return undefined;
   const recapture = recaptureColumn(info, side);
   if (recapture !== undefined && typeof recapture !== "number") return recapture;
+  const disabledAccess = disabledAccessColumn(info, side);
+  if (typeof disabledAccess !== "number") return disabledAccess;
   const total =
-    (employee ?? 0) + (depreciation ?? 0) + (recapture ?? 0) + businessCreditColumn(info, side);
+    (employee ?? 0) +
+    (depreciation ?? 0) +
+    (recapture ?? 0) +
+    businessCreditColumn(info, side) +
+    disabledAccess +
+    agTransport;
   return positive(total);
 }
 
@@ -212,7 +251,10 @@ export function line6Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
     employmentCredits > (figured?.credit ?? 0) ||
     farms.some((farm) => (farm.value.smallEmployerHealthCredit ?? 0) > 0);
   if (otherCredits) return unsupported(FARM_WAGE_CREDIT_GAP);
-  return side === "subtraction" ? positive(figured?.reduction) : undefined;
+  if (side === "subtraction") return positive(figured?.reduction);
+  // Column C: FTB 3547 line 2 when its costs were deducted on Schedule F (3547/deductionReduction.ts).
+  const agTransport = agTransportDeductionReduction(info, "line6");
+  return agTransport === undefined ? undefined : positive(agTransport);
 }
 
 export function answerLines(): Bindings {
