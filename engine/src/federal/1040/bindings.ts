@@ -37,6 +37,7 @@ import {
   filingStatusSingle,
   headerApartment,
   headerCity,
+  headerDeceased,
   headerDigitalAssetsNo,
   headerDigitalAssetsYes,
   headerFirstNameMi,
@@ -45,11 +46,17 @@ import {
   headerLivedApartMfsHoh,
   headerMainHomeUsOverHalfYear,
   headerMfsSpouseFullName,
+  headerSpouseDeceasedDay,
+  headerSpouseDeceasedMonth,
+  headerSpouseDeceasedYear,
   headerSpouseFirstNameMi,
   headerSpouseLastName,
   headerSpouseSsn,
   headerSsn,
   headerState,
+  headerTaxpayerDeceasedDay,
+  headerTaxpayerDeceasedMonth,
+  headerTaxpayerDeceasedYear,
   headerZip,
   hohQssQualifyingChildName,
   moreThanFourDependents,
@@ -123,6 +130,13 @@ import type { Form1040 } from "./types.js";
 export function register(): void {
   defineForm<Form1040, Form1040FilingInfo>("form-1040", {
     bindings: {
+      "header.taxpayer_deceased_checkbox": headerDeceased,
+      "header.taxpayer_deceased_month": headerTaxpayerDeceasedMonth,
+      "header.taxpayer_deceased_day": headerTaxpayerDeceasedDay,
+      "header.taxpayer_deceased_year": headerTaxpayerDeceasedYear,
+      "header.spouse_deceased_month": headerSpouseDeceasedMonth,
+      "header.spouse_deceased_day": headerSpouseDeceasedDay,
+      "header.spouse_deceased_year": headerSpouseDeceasedYear,
       "header.first_name_mi": headerFirstNameMi,
       "header.last_name": headerLastName,
       "header.ssn": headerSsn,
@@ -237,20 +251,6 @@ export function register(): void {
         "No combat zone fact or decision has been ingested; no military/combat zone scenario exists in the current MVP.",
       "header.combat_zone_text":
         "No combat zone fact or decision has been ingested; no military/combat zone scenario exists in the current MVP.",
-      "header.taxpayer_deceased_checkbox":
-        "No deceased-taxpayer scenario or fact has been ingested; deceased filer handling requires a dedicated data path not yet built.",
-      "header.taxpayer_deceased_month":
-        "No deceased-taxpayer scenario or fact has been ingested; date-of-death fields require a dedicated ingestion path not yet built.",
-      "header.taxpayer_deceased_day":
-        "No deceased-taxpayer scenario or fact has been ingested; date-of-death fields require a dedicated ingestion path not yet built.",
-      "header.taxpayer_deceased_year":
-        "No deceased-taxpayer scenario or fact has been ingested; date-of-death fields require a dedicated ingestion path not yet built.",
-      "header.spouse_deceased_month":
-        "No deceased-spouse scenario ingested yet; spouse date-of-death fields require a MFJ/surviving-spouse scenario we haven't built.",
-      "header.spouse_deceased_day":
-        "No deceased-spouse scenario ingested yet; spouse date-of-death fields require a MFJ/surviving-spouse scenario we haven't built.",
-      "header.spouse_deceased_year":
-        "No deceased-spouse scenario ingested yet; spouse date-of-death fields require a MFJ/surviving-spouse scenario we haven't built.",
       "header.other_checkbox":
         "This 'Other' header checkbox covers edge cases (fiscal year, combat zone extension, etc.) with no fact or decision key defined for it yet.",
       "header.other_description":

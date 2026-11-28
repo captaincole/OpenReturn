@@ -38,6 +38,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
   ],
   [/^identity\.address\.apt$/, "not every address has an apartment"],
   [
+    /^language_preference\.(taxpayer|spouse)$/,
+    "each fact is one person's whole request for IRS letters in another language (Schedule " +
+      "LEP); the form is not mandatory, so whether one exists is Cade's question. Schedule LEP " +
+      "lists the fact again while its choice is not on the form's list",
+  ],
+  [
     /^hsa\.distributions_rolled_over$/,
     "Form 8889 line 14b, recorded only when the user rolled a distribution over or took out " +
       "an excess contribution by the due date; blank otherwise",
@@ -196,10 +202,29 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "lists the fact again while an answer inside it (Part I) is missing",
   ],
   [
+    /^reportable_transaction\.[^.]+$/,
+    "each fact is one whole reportable transaction (one Form 8886); whether the taxpayer took " +
+      "part in one is Cade's question, and the engine does not judge whether a transaction is " +
+      "reportable. Form 8886 lists the fact again while an answer inside it is missing",
+  ],
+  [
     /^treaty_position\.[^.]+$/,
     "each fact is one whole treaty-based return position (one Form 8833); whether the taxpayer " +
       "takes one is Cade's question. Form 8833 lists the fact again while an answer inside it " +
       "(the boxes, lines 1a to 2, 5 and 6) is missing",
+  ],
+  [
+    /^regulation_disclosure\.[^.]+$/,
+    "each fact is one whole Form 8275-R (the items of one entity, or the taxpayer's own); " +
+      "whether the return takes a position contrary to a regulation is Cade's question. Form " +
+      "8275-R lists the fact again while an answer inside it (an item's columns or explanation, " +
+      "a line of Part III) is missing",
+  ],
+  [
+    /^disclosure_statement\.[^.]+$/,
+    "each fact is one whole Form 8275 (the items it discloses, its pass-through or foreign " +
+      "entity); whether the taxpayer discloses a position is Cade's question. Form 8275 lists " +
+      "the fact again while an answer inside it (an item's columns or explanation) is missing",
   ],
   [
     /^retirement\.qualified_disaster\.[^.]+$/,
@@ -743,6 +768,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "share of itemized deductions is missing",
   ],
   [
+    /^refund_claim\.decedent\.(taxpayer|spouse)$/,
+    "the whole claim for a decedent's refund (Form 1310): whether someone other than a " +
+      "surviving spouse on a joint return claims it is Cade's question. Form 1310 lists the " +
+      "fact again while an answer inside it (the claimant, Part II) is missing",
+  ],
+  [
     /^estimated_tax\.payment\.[^.]+$/,
     "each fact is one 2025 estimated tax payment (Form 1040 line 26, Form 2210 line 11); " +
       "whether one was made is Cade's question",
@@ -839,6 +870,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     /^ca_return\.(voter_information|health_coverage_information|organ_donor\.(taxpayer|spouse)|third_party_designee)$/,
     "a yes/no choice on a California return (voter, Covered California, organ donor, designee); " +
       "the form allows the box to stay blank",
+  ],
+  [
+    /^identity\.(spouse\.)?alternative_media_format$/,
+    "each fact is a person's whole request for IRS letters in an accessible format (one Form " +
+      "9000); whether a person asks is Cade's question. Form 9000 lists the taxpayer's answer " +
+      "when the decision files it with no format stated",
   ],
 ];
 

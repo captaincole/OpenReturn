@@ -25,7 +25,7 @@ Arguments: `$ARGUMENTS`. The first is the form (`federal/<short>` or `state/<st>
 
 ## 3. Label the pages
 
-Start one `form-labeler` per page that needs labels, all at once: each writes its own `labels.page-<n>.json`. Give each one the form, the formId, the page, the work folder, its widgets (the `unlabeled` list, or all), and the fieldIds already in `labels.json`.
+Start one `form-labeler` per page that needs labels, all at once: each writes its own `labels.page-<n>.json`. Give each one the form, the formId, the page, the work folder, its widgets (the `unlabeled` list, or all), and the fieldIds already in `labels.json`. A labeler's task is narrow (one page, a mechanical check after it), so it can run on a smaller model than the session's: name the model on the Agent call when you want that. The agent's own definition names none.
 
 ## 4. Write the catalog
 
