@@ -1,0 +1,1212 @@
+{
+  "formId": "form-8990",
+  "fieldCount": 134,
+  "entries": [
+    {
+      "fieldId": "form-8990.0.header.a_foreign_entity_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-129XD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.a_foreign_entity_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "T-H4LGZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.a_foreign_entity_reference_id",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-1MTJX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.b_cfc_group_member_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.b_cfc_group_member_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.c_filed_by_group_parent_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.c_filed_by_group_parent_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.d_cfc_safe_harbor_election_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.d_cfc_safe_harbor_election_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.identification_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-AZF5X"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.header.taxpayer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-1YEIF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.1_current_year_business_interest",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "8,862"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.10_qualified_business_income_deduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+          "text": "6,223"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.11_depreciation_amortization_depletion",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+          "text": "3,278"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.12_passthrough_loss_deduction_items",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+          "text": "4,001"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.13_other_additions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+          "text": "6,941"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.14_partner_excess_taxable_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+          "text": "3,776"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.15_s_corp_shareholder_excess_taxable_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+          "text": "6,037"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.16_total_additions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+          "text": "5,236"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.17_nonbusiness_income_gain",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+          "text": "6,298"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.18_interest_income_not_passthrough",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+          "text": "7,735"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.19_passthrough_income_gain_items",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+          "text": "4,621"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.2_disallowed_interest_carryforwards",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+          "text": "2,270"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.20_other_reductions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+          "text": "6,885"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.21_total_reductions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+          "text": "1,455"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.22_adjusted_taxable_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+          "text": "6,603"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.3_partner_excess_interest_expense",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+          "text": "4,874"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.4_floor_plan_financing_interest",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+          "text": "2,982"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.5_total_business_interest_expense",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+          "text": "7,180"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.6_tentative_taxable_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+          "text": "5,160"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.7_nonbusiness_loss_deduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+          "text": "7,411"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.8_interest_expense_not_passthrough",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+          "text": "1,313"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.0.line.9_net_operating_loss_deduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+          "text": "3,548"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.23_current_business_interest_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+          "text": "7,014"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.24_passthrough_excess_interest_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+          "text": "6,790"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.25_total_business_interest_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+          "text": "7,562"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.26_ati_times_applicable_percentage",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+          "text": "4,030"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.27_business_interest_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_5[0]",
+          "text": "9,390"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.28_floor_plan_financing_interest",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_6[0]",
+          "text": "7,074"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.29_total_interest_limitation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_7[0]",
+          "text": "9,319"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.30_allowed_interest_expense_deduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_8[0]",
+          "text": "8,495"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.31_disallowed_business_interest_expense",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_9[0]",
+          "text": "5,198"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.32_partnership_excess_interest_expense",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_10[0]",
+          "text": "6,232"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.33_partnership_line5_less_lines_4_25",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_11[0]",
+          "text": "2,845"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.34_partnership_line26_less_line33",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_12[0]",
+          "text": "7,787"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.35_partnership_ratio_decimal_fraction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_14[0]",
+          "text": "T-7SJZF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.35_partnership_ratio_decimal_whole",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_13[0]",
+          "text": "603"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.36_partnership_excess_taxable_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_15[0]",
+          "text": "4,979"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.37_partnership_excess_interest_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_16[0]",
+          "text": "8,979"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.38_s_corp_line5_less_lines_4_25",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_17[0]",
+          "text": "9,645"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.39_s_corp_line26_less_line38",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_18[0]",
+          "text": "2,616"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.40_s_corp_ratio_decimal_fraction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f1_20[0]",
+          "text": "T-1NS4S"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.40_s_corp_ratio_decimal_whole",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f1_19[0]",
+          "text": "858"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.41_s_corp_excess_taxable_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_21[0]",
+          "text": "5,575"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.1.line.42_s_corp_excess_interest_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_22[0]",
+          "text": "6,965"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_current_excess_interest_expense_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_3[0]",
+          "text": "6,370"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_current_excess_interest_income_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_7[0]",
+          "text": "5,559"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_current_excess_taxable_income_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_6[0]",
+          "text": "8,795"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_2[0]",
+          "text": "T-1L7Y1"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_excess_expense_carryforward_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_9[0]",
+          "text": "6,192"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_excess_expense_treated_paid_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_8[0]",
+          "text": "3,911"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_1[0]",
+          "text": "T-1QLIZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_prior_excess_interest_carryforward_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_4[0]",
+          "text": "2,872"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row1_total_excess_interest_expense_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row1[0].f3_5[0]",
+          "text": "6,049"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_current_excess_interest_expense_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_12[0]",
+          "text": "9,137"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_current_excess_interest_income_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_16[0]",
+          "text": "7,787"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_current_excess_taxable_income_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_15[0]",
+          "text": "8,983"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_11[0]",
+          "text": "T-581OU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_excess_expense_carryforward_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_18[0]",
+          "text": "3,226"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_excess_expense_treated_paid_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_17[0]",
+          "text": "7,835"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_10[0]",
+          "text": "T-15PNJ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_prior_excess_interest_carryforward_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_13[0]",
+          "text": "2,584"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row2_total_excess_interest_expense_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row2[0].f3_14[0]",
+          "text": "1,221"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_current_excess_interest_expense_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_21[0]",
+          "text": "1,809"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_current_excess_interest_income_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_25[0]",
+          "text": "8,984"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_current_excess_taxable_income_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_24[0]",
+          "text": "6,866"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_20[0]",
+          "text": "T-1AK2S"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_excess_expense_carryforward_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_27[0]",
+          "text": "1,159"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_excess_expense_treated_paid_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_26[0]",
+          "text": "1,364"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_19[0]",
+          "text": "T-YD635"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_prior_excess_interest_carryforward_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_22[0]",
+          "text": "3,863"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row3_total_excess_interest_expense_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row3[0].f3_23[0]",
+          "text": "1,197"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_current_excess_interest_expense_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_30[0]",
+          "text": "3,205"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_current_excess_interest_income_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_34[0]",
+          "text": "1,467"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_current_excess_taxable_income_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_33[0]",
+          "text": "6,656"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_29[0]",
+          "text": "T-4WEAG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_excess_expense_carryforward_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_36[0]",
+          "text": "1,393"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_excess_expense_treated_paid_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_35[0]",
+          "text": "8,426"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_28[0]",
+          "text": "T-O0IE2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_prior_excess_interest_carryforward_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_31[0]",
+          "text": "4,187"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row4_total_excess_interest_expense_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row4[0].f3_32[0]",
+          "text": "4,136"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_current_excess_interest_expense_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_39[0]",
+          "text": "6,483"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_current_excess_interest_income_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_43[0]",
+          "text": "7,180"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_current_excess_taxable_income_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_42[0]",
+          "text": "4,398"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_38[0]",
+          "text": "T-1BJ2Z"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_excess_expense_carryforward_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_45[0]",
+          "text": "3,098"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_excess_expense_treated_paid_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_44[0]",
+          "text": "9,225"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_37[0]",
+          "text": "T-H6SVC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_prior_excess_interest_carryforward_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_40[0]",
+          "text": "6,984"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row5_total_excess_interest_expense_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row5[0].f3_41[0]",
+          "text": "1,649"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_current_excess_interest_expense_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_48[0]",
+          "text": "2,703"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_current_excess_interest_income_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_52[0]",
+          "text": "3,909"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_current_excess_taxable_income_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_51[0]",
+          "text": "6,046"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_47[0]",
+          "text": "T-1QKPE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_excess_expense_carryforward_col_i",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_54[0]",
+          "text": "1,511"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_excess_expense_treated_paid_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_53[0]",
+          "text": "4,132"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_46[0]",
+          "text": "T-9KFO6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_prior_excess_interest_carryforward_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_49[0]",
+          "text": "8,003"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.43_partnership_row6_total_excess_interest_expense_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleA[0].Row6[0].f3_50[0]",
+          "text": "6,059"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.44_partnership_total_current_excess_interest_income_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_56[0]",
+          "text": "7,382"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.44_partnership_total_current_excess_taxable_income_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_55[0]",
+          "text": "1,139"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.44_partnership_total_excess_expense_treated_paid_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_57[0]",
+          "text": "2,377"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row1_current_excess_interest_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row1[0].f3_61[0]",
+          "text": "4,047"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row1_current_excess_taxable_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row1[0].f3_60[0]",
+          "text": "4,485"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row1_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row1[0].f3_59[0]",
+          "text": "T-TGUXT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row1_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row1[0].f3_58[0]",
+          "text": "T-1WD9O"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row2_current_excess_interest_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row2[0].f3_65[0]",
+          "text": "9,365"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row2_current_excess_taxable_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row2[0].f3_64[0]",
+          "text": "8,754"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row2_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row2[0].f3_63[0]",
+          "text": "T-PWS2E"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row2_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row2[0].f3_62[0]",
+          "text": "T-143C0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row3_current_excess_interest_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row3[0].f3_69[0]",
+          "text": "3,164"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row3_current_excess_taxable_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row3[0].f3_68[0]",
+          "text": "3,868"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row3_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row3[0].f3_67[0]",
+          "text": "T-TKWN6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row3_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row3[0].f3_66[0]",
+          "text": "T-89GJ7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row4_current_excess_interest_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row4[0].f3_73[0]",
+          "text": "1,184"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row4_current_excess_taxable_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row4[0].f3_72[0]",
+          "text": "8,718"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row4_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row4[0].f3_71[0]",
+          "text": "T-QYEYA"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row4_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row4[0].f3_70[0]",
+          "text": "T-OHLOR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row5_current_excess_interest_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row5[0].f3_77[0]",
+          "text": "5,475"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row5_current_excess_taxable_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row5[0].f3_76[0]",
+          "text": "2,738"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row5_ein_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row5[0].f3_75[0]",
+          "text": "T-11781"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.45_s_corp_row5_name_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].Table_ScheduleB[0].Row5[0].f3_74[0]",
+          "text": "T-1VE8S"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.46_s_corp_total_current_excess_interest_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_79[0]",
+          "text": "7,484"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8990.2.line.46_s_corp_total_current_excess_taxable_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_78[0]",
+          "text": "6,142"
+        }
+      ]
+    }
+  ]
+}

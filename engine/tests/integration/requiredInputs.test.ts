@@ -229,14 +229,32 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "empowerment zone (Form 8844 line 1); whether one exists is Cade's question",
   ],
   [
+    /^paid_leave_employee\.[^.]+$/,
+    "each fact is one whole employee of the taxpayer's business or farm who took paid family " +
+      "and medical leave (Form 8994 line 1); whether one exists is Cade's question. Form 8994 " +
+      "lists the fact again while it is malformed or its other credit wages wait",
+  ],
+  [
     /^armed_forces_move\.[^.]+$/,
     "each fact is a whole Armed Forces move (Form 3903); whether one happened is Cade's question",
+  ],
+  [
+    /^energy_efficient_home\.[^.]+$/,
+    "each fact is one whole home the taxpayer built and another person bought or leased (Form " +
+      "8908); whether one exists is Cade's question, and Form 8908 lists a home fact that is " +
+      "malformed or whose prevailing wage answer is missing",
   ],
   [
     /^disabled_access\.[^.]+$/,
     "each fact is one group of a business's eligible access expenditures (Form 8826 line 1); " +
       "whether a business paid any is Cade's question. Form 8826 lists the fact again while it " +
       "is malformed, and asks the prior-year answers once one exists",
+  ],
+  [
+    /^distilled_spirits\.[^.]+$/,
+    "each fact is one business's whole record of the distilled spirits it bought or stored " +
+      "(Form 8906 line 1); whether a business is an eligible wholesaler, distiller or importer " +
+      "is Cade's question. Form 8906 lists the fact again while it is malformed",
   ],
   [
     /^clean_hydrogen\.facility\.[^.]+$/,
@@ -255,6 +273,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is one whole business's payroll tip records (Form 8846 lines 1 to 4); whether a " +
       "business had tipped employees is Cade's question. Form 8846 lists the fact again while " +
       "its Medicare-only tips are missing",
+  ],
+  [
+    /^low_sulfur_diesel\.[^.]+$/,
+    "each fact is one whole refinery facility's low sulfur diesel production (Form 8896 lines " +
+      "1 to 6); whether the taxpayer is a small business refiner is Cade's question. Form 8896 " +
+      "lists the fact again while it is malformed",
   ],
   [
     /^research_credit$/,
@@ -381,10 +405,17 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "FTB 3913 lists the fact again while an answer inside it (time test, line 4) is missing",
   ],
   [
+<<<<<<< HEAD
     /^ca_disaster_relief\.[^.]+$/,
     "each fact is a whole disaster relief request (FTB 3872); whether the taxpayer asks for an " +
       "additional relief period is Cade's question. FTB 3872 lists the fact again while an answer " +
       "inside it is missing",
+=======
+    /^ca_tribal_member\.(taxpayer|spouse)$/,
+    "each fact is a whole enrolled tribal member's certification (FTB 3504); whether the person " +
+      "is a member who lives in California Indian country is Cade's question. FTB 3504 lists the " +
+      "fact again while an answer inside it (line 1, line 2, the designee, line 4, line 5) is missing",
+>>>>>>> origin/main
   ],
   [
     /^adjustments\.armed_forces_storage_fees_only$/,
@@ -565,6 +596,53 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is a whole entity's pass-through prison inmate labor credit (FTB 3507 line 3, " +
       "one K-1); whether the taxpayer has one is Cade's question. FTB 3507 lists the fact again " +
       "while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_natural_heritage_contribution\.[^.]+$/,
+    "each fact is one whole contribution the Wildlife Conservation Board approved (FTB 3503 " +
+      "Part I, one certificate); whether the taxpayer made one is Cade's question. FTB 3503 " +
+      "lists the fact again while an entry inside it is missing",
+  ],
+  [
+    /^ca_natural_heritage_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through natural heritage preservation credit (FTB 3503 " +
+      "line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3503 lists the " +
+      "fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_ag_transport\.costs$/,
+    "the fact is the whole cost of the taxpayer's own trips with donated agricultural products " +
+      "(FTB 3547 line 1); whether the business hauled any is Cade's question. FTB 3547 lists " +
+      "the fact again while it files (a K-1 credit or a carryover) and the costs are not complete",
+  ],
+  [
+    /^ca_ag_transport_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through donated agricultural products transportation " +
+      "credit (FTB 3547 line 3, one K-1); whether the taxpayer has one is Cade's question. FTB " +
+      "3547 lists the fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_disabled_access_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through disabled access credit (FTB 3548 line 5, one " +
+      "K-1); whether the taxpayer has one is Cade's question. FTB 3548 lists the fact again " +
+      "while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_disabled_access\.own_business_disregarded_smllc$/,
+    "recorded only when the business that paid the expenditures is a disregarded single member " +
+      "LLC (FTB 3548 line 9a's limit); absent, the taxpayer runs the business directly",
+  ],
+  [
+    /^ca_college_access_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through College Access Tax Credit (FTB 3592 line 2, " +
+      "one K-1); whether the taxpayer has one is Cade's question. FTB 3592 lists the fact again " +
+      "while an answer inside it (name, number type, number, credit) is missing",
+  ],
+  [
+    /^ca_college_access\.certificate$/,
+    "the whole CEFA certificate of the taxpayer's own contribution (FTB 3592 lines 1a and 1b); " +
+      "whether one exists is Cade's question, and a credit from a K-1 alone skips both lines. " +
+      "FTB 3592 lists the fact again while its credit or number is missing",
   ],
   [
     /^ca_film_credit\.[^.]+$/,

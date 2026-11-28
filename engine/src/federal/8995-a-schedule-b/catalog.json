@@ -1,0 +1,426 @@
+{
+  "form": {
+    "formId": "form-8995-a-schedule-b",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Aggregation of Business Operations"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8995-a-schedule-b.0.header.name",
+      "label": "Name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.header.taxpayer_id",
+      "label": "Your taxpayer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 454.6,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.header.aggregation_number",
+      "label": "Aggregation No.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 112,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.1_aggregation_description_1",
+      "label": "Line 1, row 1 — Provide a description of the aggregated trade or business and an explanation of the factors met that allow the aggregation in accordance with Regulations section 1.199A-4",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.1_aggregation_description_2",
+      "label": "Line 1, row 2 — Provide a description of the aggregated trade or business and an explanation of the factors met that allow the aggregation in accordance with Regulations section 1.199A-4",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.1_aggregation_description_3",
+      "label": "Line 1, row 3 — Provide a description of the aggregated trade or business and an explanation of the factors met that allow the aggregation in accordance with Regulations section 1.199A-4",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.2_aggregation_change_explanation_1",
+      "label": "Line 2, row 1 — Has this trade or business aggregation changed from the prior year? If \"Yes,\" explain",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 455.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.2_aggregation_change_explanation_2",
+      "label": "Line 2, row 2 — Has this trade or business aggregation changed from the prior year? If \"Yes,\" explain",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.2_aggregation_change_explanation_3",
+      "label": "Line 2, row 3 — Has this trade or business aggregation changed from the prior year? If \"Yes,\" explain",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_a_name_a",
+      "label": "Line 3, row A (a) — Name of trade or business",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_b_taxpayer_id_a",
+      "label": "Line 3, row A (b) — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 347.969
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_c_qbi_a",
+      "label": "Line 3, row A (c) — Qualified business income/(loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_d_w2_wages_a",
+      "label": "Line 3, row A (d) — W-2 wages",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_e_ubia_a",
+      "label": "Line 3, row A (e) — Unadjusted basis immediately after acquisition",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_a_name_b",
+      "label": "Line 3, row B (a) — Name of trade or business",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row2[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_b_taxpayer_id_b",
+      "label": "Line 3, row B (b) — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row2[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 335.97
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_c_qbi_b",
+      "label": "Line 3, row B (c) — Qualified business income/(loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row2[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_d_w2_wages_b",
+      "label": "Line 3, row B (d) — W-2 wages",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row2[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_e_ubia_b",
+      "label": "Line 3, row B (e) — Unadjusted basis immediately after acquisition",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row2[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_a_name_c",
+      "label": "Line 3, row C (a) — Name of trade or business",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_b_taxpayer_id_c",
+      "label": "Line 3, row C (b) — Taxpayer identification number",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row3[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 323.971
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_c_qbi_c",
+      "label": "Line 3, row C (c) — Qualified business income/(loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row3[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_d_w2_wages_c",
+      "label": "Line 3, row C (d) — W-2 wages",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row3[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.3_col_e_ubia_c",
+      "label": "Line 3, row C (e) — Unadjusted basis immediately after acquisition",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line3[0].Row3[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.4_total_qbi_col_c",
+      "label": "Line 4 (c) — Totals. Total column (c), qualified business income/(loss)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.4_total_w2_wages_col_d",
+      "label": "Line 4 (d) — Totals. Total column (d), W-2 wages",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-8995-a-schedule-b.0.line.4_total_ubia_col_e",
+      "label": "Line 4 (e) — Totals. Total column (e), unadjusted basis immediately after acquisition",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 275.969
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8995-a-schedule-b/blank.pdf",
+    "ingestedAt": "2026-11-28T16:31:00.246Z",
+    "totalFields": 27,
+    "skipped": 0,
+    "catalogEntries": 27
+  }
+}

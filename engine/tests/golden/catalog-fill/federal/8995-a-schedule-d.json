@@ -1,0 +1,213 @@
+{
+  "formId": "form-8995-a-schedule-d",
+  "fieldCount": 23,
+  "entries": [
+    {
+      "fieldId": "form-8995-a-schedule-d.0.header.name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+          "text": "T-JFWG2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.header.taxpayer_id",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+          "text": "T-IU6R4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1a_trade_name_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1a[0].f1_03[0]",
+          "text": "T-XX9RU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1a_trade_name_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1a[0].f1_04[0]",
+          "text": "T-X70KC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1a_trade_name_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1a[0].f1_05[0]",
+          "text": "T-8NGUG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1b_taxpayer_id_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1b[0].f1_06[0]",
+          "text": "T-M5CHQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1b_taxpayer_id_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1b[0].f1_07[0]",
+          "text": "T-QFMQS"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.1b_taxpayer_id_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row1b[0].f1_08[0]",
+          "text": "T-4LZG4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.2_qbi_qualified_payments_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row2[0].f1_09[0]",
+          "text": "1,701"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.2_qbi_qualified_payments_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row2[0].f1_10[0]",
+          "text": "7,021"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.2_qbi_qualified_payments_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row2[0].f1_11[0]",
+          "text": "4,250"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.3_qbi_times_9_percent_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row3[0].f1_12[0]",
+          "text": "2,333"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.3_qbi_times_9_percent_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row3[0].f1_13[0]",
+          "text": "7,460"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.3_qbi_times_9_percent_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row3[0].f1_14[0]",
+          "text": "9,467"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.4_w2_wages_qualified_payments_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row4[0].f1_15[0]",
+          "text": "9,636"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.4_w2_wages_qualified_payments_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row4[0].f1_16[0]",
+          "text": "2,346"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.4_w2_wages_qualified_payments_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row4[0].f1_17[0]",
+          "text": "4,423"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.5_wages_times_50_percent_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row5[0].f1_18[0]",
+          "text": "2,621"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.5_wages_times_50_percent_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row5[0].f1_19[0]",
+          "text": "4,261"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.5_wages_times_50_percent_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row5[0].f1_20[0]",
+          "text": "5,119"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.6_patron_reduction_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row6[0].f1_21[0]",
+          "text": "7,355"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.6_patron_reduction_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row6[0].f1_22[0]",
+          "text": "2,699"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8995-a-schedule-d.0.line.6_patron_reduction_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_SchD[0].Row6[0].f1_23[0]",
+          "text": "7,389"
+        }
+      ]
+    }
+  ]
+}

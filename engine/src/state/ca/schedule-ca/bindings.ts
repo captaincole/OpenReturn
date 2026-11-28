@@ -12,6 +12,7 @@ import {
   scheduleDCaAdjustment,
 } from "./capitalGain.js";
 import { childIncomeBindings } from "./childIncome.js";
+import { collegeAccessGiftBindings } from "./collegeAccessGift.js";
 import { line12Adjustment, line12Federal } from "./employeeBusinessExpenses.js";
 import { excessBusinessLossBindings } from "./excessBusinessLoss.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
@@ -23,10 +24,12 @@ import { LINE_10_SUBTRACTIONS_BEFORE_NOL } from "./line10.js";
 import { line5bSubtractions } from "./lumpSum.js";
 import { mortgageCreditBindings } from "./mortgageCredit.js";
 import { movingExpenseBindings } from "./movingExpenses.js";
+import { naturalHeritageBindings } from "./naturalHeritage.js";
 import { nolDeductionBindings } from "./nolDeduction.js";
 import { otherGainsBindings } from "./otherGains.js";
 import { sectionCBindings } from "./sectionC.js";
 import { treatyExemptionBindings } from "./treatyExemption.js";
+import { withTribalExemption } from "./tribalExemption.js";
 import { trustDistributionBindings } from "./trustDistribution.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -134,7 +137,7 @@ function adjustmentsTotalFederal(form: FormAccessor<ScheduleCa>) {
  * The rules of every field, exported so that Schedule CA (540NR) runs the
  * same column A to C rules on its own lines (schedule-ca-540nr/fromScheduleCa.ts).
  */
-export const SCHEDULE_CA_BINDINGS: Bindings = waitsWithIncreasedStandard({
+const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   ...sectionCBindings,
   // MANUAL EDIT: lines 8d and 24j from federal Form 2555 (foreignExclusion.ts).
   ...foreignExclusionBindings,
@@ -152,6 +155,10 @@ export const SCHEDULE_CA_BINDINGS: Bindings = waitsWithIncreasedStandard({
   ...form8853Bindings,
   // MANUAL EDIT: line 8c columns A and C from Schedule 1 and Form 982 (canceledDebt.ts).
   ...canceledDebtBindings,
+  // MANUAL EDIT: line 12 column B takes out the FTB 3503 property's deduction (naturalHeritage.ts).
+  ...naturalHeritageBindings,
+  // MANUAL EDIT: line 11 column B for a College Access contribution, and line 14's total (collegeAccessGift.ts).
+  ...collegeAccessGiftBindings,
   /*
    * MANUAL EDIT: CA does not conform to HSAs. Employer contributions
    * (W-2 box 12 code W) are CA wages: line 1a col C, carried to line 27.
@@ -569,6 +576,9 @@ export const SCHEDULE_CA_BINDINGS: Bindings = waitsWithIncreasedStandard({
   },
 });
 
+// MANUAL EDIT: the FTB 3504 exemption on lines 1a, 1z, 8z, 10 and Part II lines 24 and 29 (tribalExemption.ts).
+export const SCHEDULE_CA_BINDINGS: Bindings = withTribalExemption(BINDINGS_BEFORE_FTB_3504);
+
 export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
   FormSpec<ScheduleCa, ScheduleCaFilingInfo>["unsupported"]
 > = {
@@ -579,12 +589,9 @@ export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
   "0.line.1e_federal":
     "Taxable dependent care benefits from Form 2441 (federal 1040 line 1e) — no scenario modeled yet.",
   "0.line.1h_federal": "Other earned income (federal 1040 line 1h) — no scenario modeled yet.",
-  "0.line.1z_subtractions": "Aggregate of line 1 subtractions; all upstream rows are unsupported.",
   "0.line.2a_federal": "Tax-exempt interest (federal 1040 line 2a) — no scenario modeled yet.",
   "3.line.c25_additions":
     "Line 25 col C — aggregates 24a-24z col C; all upstream rows are unsupported.",
-  "0.line.1a_subtractions":
-    "CA-specific subtraction adjustments to W-2 wages (e.g. active-duty military pay exclusions, combat zone exclusions) require specialized facts/scenarios not yet ingested.",
   "0.line.1b_subtractions":
     "CA-specific subtraction adjustments to household employee wages not on W-2; no scenario modeled yet.",
   "0.line.1b_additions":
@@ -723,18 +730,12 @@ export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
     "Line 8c col C needs the federal limit on non-1098 points (Pub. 936); not modeled.",
   "4.page2.interest_8e_subtractions":
     "Line 8e col B has no column B rows on lines 8a–8c, and the instructions name no subtraction for line 8.",
-  "5.page2.charity_11_subtractions":
-    "Line 11 col B (the CA 50%-of-AGI contribution limit, College Access Tax Credit) needs the contribution limitation worksheet with CA percentages; not modeled.",
   "5.page2.charity_11_additions": "The instructions name no column C adjustment for line 11.",
-  "5.page2.charity_12_subtractions":
-    "Line 12 col B (the CA 50%-of-AGI contribution limit, conservation easements at 30%) needs the contribution limitation worksheet with CA percentages; not modeled.",
   "5.page2.charity_12_additions": "The instructions name no column C adjustment for line 12.",
   "5.page2.charity_13_subtractions":
     "Line 13 col B (expired CA conservation carryover, pre-2002 appreciated stock) needs a CA carryover history; no fact kind holds it.",
   "5.page2.charity_13_additions":
     "Line 13 col C (a CA carryover larger than the federal) needs a CA carryover history; no fact kind holds it.",
-  "5.page2.charity_14_subtractions":
-    "Line 14 col B totals lines 11–13 col B; every upstream row is unsupported.",
   "5.page2.charity_14_additions":
     "Line 14 col C totals lines 11–13 col C; every upstream row is unsupported.",
   "5.page2.casualty_15_subtractions":
