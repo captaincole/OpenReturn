@@ -5,7 +5,7 @@ statute was read in the law library (`usc-26-2025`, section 5011, 280C, 6102).
 
 ## Two texts conflict
 
-### Line 4: each K-1 rounds before the add (decision A133)
+### Line 4: each K-1 rounds before the add (decision A143)
 
 - Line 4 adds the distilled spirits credits that partnerships and S
   corporations pass through on K-1s.
@@ -15,13 +15,13 @@ statute was read in the law library (`usc-26-2025`, section 5011, 280C, 6102).
   down "by the EIN of the pass-through entity ... in Part V"
   (`irs-3800-inst-2025::sec::part-v-3::b01`), one whole-dollar amount a K-1.
 - Engine: each K-1 rounds, then they add, so line 5 equals Form 3800 line 1n
-  (`resolveInfo.ts`, row A133, as row A96). The blind fill rounded once: two
+  (`resolveInfo.ts`, row A143, as row A96). The blind fill rounded once: two
   K-1s of $300.40 give $601 there and $600 here.
 - Statute: 6102(c) applies whole-dollar rounding "only to such final amount"
   (`usc-26-2025::sec::s6102::c`). It does not say whether each K-1, which
   Form 3800 shows by EIN, is a final amount.
 
-### Who files with a K-1 alone (decision A134)
+### Who files with a K-1 alone (decision A144)
 
 - K-1 instructions: "Code AL. Distilled spirits credit. Report this amount on
   Form 8906; or Form 3800, Part III, line 1n"
@@ -29,7 +29,7 @@ statute was read in the law library (`usc-26-2025`, section 5011, 280C, 6102).
 - Form 8906: such a taxpayer is "not required to complete or file this form"
   (`irs-8906-form-2025::sec::purpose-of-form::b01`).
 - Engine: a K-1 credit alone goes on Form 3800 line 1n and does not file Form
-  8906 (`resolveInfo.ts`, row A134, as row A126). No dollar changes.
+  8906 (`resolveInfo.ts`, row A144, as row A126). No dollar changes.
 - Statute: silent. Section 5011(a) makes the credit a section 38 credit and
   names no form (`usc-26-2025::sec::s5011::a`).
 
@@ -133,9 +133,9 @@ patterns.
 | Line 1, the lot formula | Published example with numbers; the statute differs (above) |
 | Line 1, rounding of the total | Own reading |
 | Line 3 | Stated rule (the form's arithmetic and the 1040 rounding rule) |
-| Line 4 | Stated rule; K-1 rounding by decision A133 (row A96's rule) |
+| Line 4 | Stated rule; K-1 rounding by decision A143 (row A96's rule) |
 | Line 5 and Form 3800 line 1n | Stated rule |
-| Who files with a K-1 alone | Decision A134 (row A126's rule) |
+| Who files with a K-1 alone | Decision A144 (row A126's rule) |
 | Income inclusion or reduced deduction | Own reading (the texts list neither) |
 
 ### Blind fill (2026-11-27)
@@ -145,7 +145,7 @@ only. Every line matches the engine but one:
 
 - Case 6, two K-1s of $300.40 each. The blind fill added the cents and rounded
   once (line 4 = $601, line 5 = $898). The engine rounds each K-1 first
-  (line 4 = $600, line 5 = $897), by decision A133 above. The same rule holds
+  (line 4 = $600, line 5 = $897), by decision A143 above. The same rule holds
   on Forms 8846, 8586, 8826, 8882, 6478 and 8820.
 - Line 1 shows three decimal places in the engine and four in the blind fill
   (0.111 against 0.1111). No dollar changes.
