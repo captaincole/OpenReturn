@@ -12,7 +12,7 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 | Line 1 (gallons), line 2 | Stated rule |
 | Line 3 (percentage of qualified costs) | Published example with numbers |
 | Lines 4, 5, 6 | Stated rule; line 5 never below 0 is own reading (item 3) |
-| Line 7 (K-1s, cooperative notices) | Stated rule; the K-1 code is a DECISION (item 1); rounding is row A96 |
+| Line 7 (K-1s, cooperative notices) | Stated rule; the K-1 code is a DECISION (item 1); rounding is a DECISION (item 2a, rows A96 and A135) |
 | Line 8 | Stated rule (the form's arithmetic) |
 | Lines 9 and 10 (cooperatives) | Stated rule: blank on an individual's return |
 | Deduction lowered by line 6 (Schedule C) | Own reading of two texts (item 2, a DECISION) |
@@ -34,6 +34,13 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 - Text B: section 280C(d): "The deductions otherwise allowed under this chapter for the taxable year shall be reduced by the amount of the credit determined for the taxable year under section 45H(a)" (`usc-26-2025::sec::s280c::d`).
 - Neither names a deduction. Decided (DECISION comment above `lowSulfurDieselReductions` in `figures.ts`): line 6 comes off the one Schedule C line or Part V entry of the refinery business that the fact names (`deductionReducedOn`). A credit larger than that line is a named gap.
 - Dollars: none on the total. Which line changes, not the net profit.
+
+### 2a. Line 7 rounding with more than one source
+
+- Text A: the Form 1040 instructions: "If you have to add two or more amounts to figure the amount to enter on a line, include cents when adding the amounts and round off only the total" (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`).
+- Text B: line 8 goes to "Form 3800, Part III, line 1m" (`irs-8896-form-2025::sec::face-page-1::b01`), whose aggregate "from more than one pass-through entity" is broken down "by the EIN of the pass-through entity ... in Part V" (`irs-3800-inst-2025::sec::part-v-3::b01`), one whole-dollar amount for each source.
+- Decided (DECISION comment above `passThroughLowSulfurCreditsOf` in `resolveInfo.ts`; rows A96 and A135): text B. Each source rounds, then line 7 adds, so line 8 equals Form 3800 line 1m, the rule Forms 8846, 8826, 8820 and 6478 follow.
+- Dollars: at most $1 for each source with cents. The blind fill (2026-11-27) followed text A: K-1s of $600.50 and $1,200.50 give $1,801 there and $1,802 in the engine.
 
 ## Doubts with no conflicting text
 
@@ -81,6 +88,24 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 
 - Default: a facility of a Schedule C business the owner did not materially participate in makes Form 3800 line 1m a gap, as Form 8846 does: the engine does not figure Form 8582-CR for a passive Schedule C business.
 
+### 12. The line 3 percentage is not rounded
+
+- Source: "the 25% is reduced (but not below zero) by multiplying it by 1 minus your excess over 155,000 barrels divided by 50,000 barrels" (`form-8896-rev-12-2019-page-2::b01`). No rounding rule for the percentage.
+- Default: the exact percentage (24.5% at 156,000 barrels), and only the dollar result of line 3 rounds. A rounded percentage could change line 3 by many dollars on large qualified costs. The blind fill made the same choice.
+
+### 13. The election out and a K-1 credit
+
+- Source: 45H(g): "No credit shall be determined under subsection (a) for the taxable year if the taxpayer elects not to have subsection (a) apply" (`usc-26-2025::sec::s45h::g`).
+- Default: `electNotToClaim` removes only the facility's own credit (lines 1 to 6). A K-1 credit is the entity's credit and still reaches Form 3800 line 1m. The blind fill made the same choice.
+
+### 14. The certification date (for docs/law-findings.md)
+
+- Text A, the form: the certification "must be obtained not later than June 29, 2008, or, if later, the date that is 30 months after the first day of the first tax year in which the credit is determined" (`qualified-costs::b01`), citing Rev. Proc. 2007-69.
+- Text B, 45H(e)(1): "not later than the date which is 30 months after the first day of the first taxable year in which the low sulfur diesel fuel production credit is determined" (`usc-26-2025::sec::s45h::e-1`). The statute has no June 29, 2008 date.
+- Engine: no dollar effect. The refiner states `certifiedByIrs`, and the engine checks no date. The form's text decides; this is a law finding, not a change.
+
 ## Second opinions
 
-- PolicyEngine-US does not model Form 8896 (`general_business_credit` is a bare input). IRS Direct File has no checkout in the repo (issue #140).
+- PolicyEngine-US 2.154.2 (commit c1fea42a38, compared 2026-11-27): no variable or parameter names section 45H, low sulfur diesel or Form 8896. `general_business_credit` is a bare input with no formula, so it checks no constant or line of this form.
+- IRS Direct File has no checkout in the repo (issue #140), and it does not model business credit forms.
+- Blind fill (2026-11-27, 13 cases from the blank form and its instructions): every line agrees except case 11 line 7 and line 8 ($1, item 2a) and four lines where the engine prints 0 and the blind fill leaves the line blank (line 4 with no prior credits; no dollar).
