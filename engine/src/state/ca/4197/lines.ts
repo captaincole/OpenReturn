@@ -30,8 +30,25 @@ export const isGap4197 = (figure: unknown): figure is Gap4197 =>
 export const statedDollars = (amount: number | undefined): number =>
   atLeast(0, roundDollars(amount ?? 0));
 
-export const OVERFLOW_GAP =
-  "More items than the five rows of the part hold; the engine fills one FTB 4197 and writes no second form or statement.";
+/*
+ * More items than five rows hold: the instructions say nothing (QUESTIONS.md,
+ * item 3), so the engine fills another FTB 4197, as a form with a fixed
+ * number of rows does elsewhere. Copy n prints the items 5n to 5n + 4 of
+ * each part; each part counts on its own.
+ */
+export function form4197CopyCount(
+  partI: readonly unknown[] | undefined,
+  partII: readonly unknown[] | undefined,
+): number {
+  const items = Math.max(partI?.length ?? 0, partII?.length ?? 0);
+  let copies = 1;
+  while (copies * ROWS_PER_PART < items) copies += 1;
+  return copies;
+}
+
+/* The item of a part that a copy prints on its line (1 to 5). */
+export const itemOnCopy = (copyIndex: number, line: number): number =>
+  copyIndex * ROWS_PER_PART + line - 1;
 
 export const CREDITS_USED_GAP =
   "The credits claimed or used this year are what Schedule P (540) takes (ca-4197-inst-2025::sec::column-a::b03), and the California credit forms of a business are not in the engine, so the amount is not known.";

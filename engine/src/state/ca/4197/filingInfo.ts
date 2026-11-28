@@ -40,4 +40,6 @@ export interface Form4197FilingInfo extends BaseFilingInfo {
   taxExpenditurePartI?: PartIRow[];
   /* Part II rows in the order the facts were recorded. */
   taxExpenditurePartII?: PartIIRow[];
+  /* The copy being filled: copy n prints the items 5n to 5n + 4 of each part. */
+  form4197CopyIndex?: number;
 }

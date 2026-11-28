@@ -12,7 +12,9 @@ import {
   CREDITS_USED_GAP,
   creditsClaimedUsed,
   exclusionRows,
+  form4197CopyCount,
   isGap4197,
+  itemOnCopy,
   partIIDeductionsClaimed,
   partIRows,
   PASSIVE_WORKSHEET_GAP,
@@ -176,5 +178,21 @@ describe("stated amounts", () => {
     expect(statedDollars(1234.5)).toBe(1235);
     expect(statedDollars(-10)).toBe(0);
     expect(statedDollars(undefined)).toBe(0);
+  });
+});
+
+describe("copies", () => {
+  it("one form holds five items in each part; a sixth in either part needs another", () => {
+    const items = (count: number) => Array.from({ length: count }, (_, index) => index);
+    expect(form4197CopyCount(undefined, undefined)).toBe(1);
+    expect(form4197CopyCount(items(5), items(5))).toBe(1);
+    expect(form4197CopyCount(items(6), items(2))).toBe(2);
+    expect(form4197CopyCount(items(1), items(11))).toBe(3);
+  });
+
+  it("copy n prints the items 5n to 5n + 4", () => {
+    expect(itemOnCopy(0, 1)).toBe(0);
+    expect(itemOnCopy(1, 1)).toBe(5);
+    expect(itemOnCopy(1, 5)).toBe(9);
   });
 });

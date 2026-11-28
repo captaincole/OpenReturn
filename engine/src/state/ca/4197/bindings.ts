@@ -8,7 +8,7 @@ import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
 import type { Figure4197, Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
-import { isGap4197, OVERFLOW_GAP, ROWS_PER_PART } from "./lines.js";
+import { isGap4197, itemOnCopy, ROWS_PER_PART } from "./lines.js";
 import type { Form4197 } from "./types.js";
 
 type Info = Form4197FilingInfo;
@@ -20,8 +20,8 @@ const valueOf = (figure: Figure4197): number | Unsupported | undefined =>
   isGap4197(figure) ? unsupported(figure.gap) : figure;
 
 /*
- * Line 1 to 5 of a part. With more items than lines, the last line says so:
- * the engine fills one form.
+ * Line 1 to 5 of a part. With more items than lines, another copy of the
+ * form prints the next five (lines.ts, form4197CopyCount).
  */
 function rowField<R>(
   rows: (info: Info) => R[] | undefined,
@@ -29,10 +29,7 @@ function rowField<R>(
   read: (row: R) => Value,
 ): (form: unknown, info: Info) => Value {
   return (_, info) => {
-    const all = rows(info);
-    if (all === undefined) return undefined;
-    if (line === ROWS_PER_PART && all.length > ROWS_PER_PART) return unsupported(OVERFLOW_GAP);
-    const row = all[line - 1];
+    const row = rows(info)?.[itemOnCopy(info.form4197CopyIndex ?? 0, line)];
     return row === undefined ? undefined : read(row);
   };
 }

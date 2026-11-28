@@ -16,16 +16,15 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
+import { getFormSpec } from "../../../../../src/registry.js";
+import { form4197Bindings } from "../../../../../src/state/ca/4197/bindings.js";
 import {
   COST_OF_GOODS_SOLD_GAP,
   FARM_CALIFORNIA_GAP,
   RETURN_WIDE_ADJUSTMENT_GAP,
 } from "../../../../../src/state/ca/4197/cannabisActivities.js";
-import {
-  CREDITS_USED_GAP,
-  OVERFLOW_GAP,
-  PASSIVE_WORKSHEET_GAP,
-} from "../../../../../src/state/ca/4197/lines.js";
+import type { Form4197FilingInfo } from "../../../../../src/state/ca/4197/filingInfo.js";
+import { CREDITS_USED_GAP, PASSIVE_WORKSHEET_GAP } from "../../../../../src/state/ca/4197/lines.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { ASSAY_ID, LAB_ID, LAB_KEY } from "../../../../scenarios/synthetic/weiramon/facts.js";
 import { weiramonScenario as base } from "../../../../scenarios/synthetic/weiramon/index.js";
@@ -99,7 +98,7 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     }
     return values;
   };
-  return { files, field, value, missing, others };
+  return { files, field, value, missing, others, info: result.filingInfo };
 }
 
 const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason;
@@ -213,14 +212,27 @@ describe("FTB 4197 Part I, CBIS", () => {
     expect(reasonOf(gap.field("0.part1.1_deductions_claimed_col_b"))).toBe(FARM_CALIFORNIA_GAP);
   });
 
-  it("more than five items: row 5 says so", () => {
+  it("more than five items: a second FTB 4197 prints the sixth", () => {
     const run = evaluate([
       ...base.facts,
       row(makeCaTaxExpenditureExclusionFactKey("mitigation"), { code: "WMP", amount: 900 }),
     ]);
-    expect(run.value("0.part1.4_expenditure_code_col_a")).toBe("ARPSLF");
-    expect(reasonOf(run.field("0.part1.5_expenditure_code_col_a"))).toBe(OVERFLOW_GAP);
-    expect(reasonOf(run.field("0.part1.5_exclusions_col_e"))).toBe(OVERFLOW_GAP);
+    expect(run.value("0.part1.5_expenditure_code_col_a")).toBe("ZWE");
+    expect(run.value("0.part1.5_exclusions_col_e")).toBe(6000);
+    const spec = getFormSpec(FORM);
+    expect(spec.copies?.count(run.info)).toBe(2);
+    expect(spec.copies?.count(evaluate(base.facts).info)).toBe(1);
+    const second = spec.copies?.select(run.info, 1) as Form4197FilingInfo;
+    const bindings = form4197Bindings() as Record<
+      string,
+      (form: unknown, info: unknown) => unknown
+    >;
+    const read = (id: string) => bindings[id](undefined, second);
+    expect(read("0.part1.1_expenditure_code_col_a")).toBe("WMP");
+    expect(read("0.part1.1_exclusions_col_e")).toBe(900);
+    expect(read("0.part1.2_expenditure_code_col_a")).toBeUndefined();
+    expect(read("0.part2.1_pte_code_col_a")).toBeUndefined();
+    expect(read("0.header.name_on_return")).toBe("Weiramon Taborwin");
   });
 
   it("column (g) and the SOS number stay blank for an individual", () => {
