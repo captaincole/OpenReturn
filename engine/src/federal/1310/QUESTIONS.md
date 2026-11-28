@@ -24,20 +24,30 @@ Form 1310 has no amounts. No doubt below changes a dollar on the return.
 - A line C claimant who answers Yes to line 2a or 2b: "the personal representative must file for the refund" (`face-part-ii::b01`). Default: the engine prints the answers; Cade should point the user to the representative. Dollars: none.
 - Line 3 No: "a refund cannot be made until you submit a court certificate ... or other evidence" (`face-part-ii::b01`). Default: printed as answered. Dollars: none.
 - Line 2b when line 2a is Yes: both boxes blank. The form asks it only after a No.
+- Line C when a court appointed a representative who is not the claimant. The face says "C Person, other than A or B, claiming refund for the decedent's estate" (`face-part-i::b01`). The instructions say line C is for a claimant when "there is not a court-appointed or certified personal representative" (`line-c::b01`). Part II line 2a asks whether a court appointed one, so the form expects a Yes there. Default: line C, with 2a Yes. The blind fill chose the same. Dollars: none.
 
 ## Form 1040
 
 - The "Deceased" box and dates (`irs-1040-inst-2025::sec::death-of-a-taxpayer::b01`, `b02`) now read the date of death facts. The spouse's date prints only on a joint return.
 - Not done: "Filing as surviving spouse" in the signature area (`death-of-a-taxpayer::b02`), and the personal representative's name and address in the address field when no joint return is filed (`irs-pub-559-2025::sec::name-address-and-signature::b01`). Both are Form 1040's signing and address rules, not Form 1310's.
 
+## Blind fill
+
+A blind preparer filled 14 cases from the blank form and its instructions only (2026-11-28). All 182 boxes matched the engine: no difference, not even blank against 0. The preparer's seven doubts change no dollars; each is a default above.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc7): no Form 1310 and no claim of a decedent's refund. Its only decedent rules are the estate tax and income in respect of a decedent. Nothing to compare.
+- IRS Direct File (commit e365f9f): no Form 1310. It supports a deceased taxpayer only as the spouse on a joint return filed by the surviving spouse (`/inScopeDeceasedSpouse` in `filers.xml`: filing status married filing jointly and widowed in the tax year). That is the case the instructions exempt from Form 1310 (`who-must-file::b01`), and the engine files no form for it either. No disagreement.
+
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Who files, Part I lines A, B, C | stated rule (the instructions' examples: line C, Mr. Green, E. Green) |
-| Part II lines 1 to 3 | stated rule (the line C example) |
-| Decedent name, SSN, date of death | stated rule |
-| Claimant name, SSN, address | stated rule; the surviving spouse default is own reading |
-| Tax year spaces | own reading |
-| Phone | stated rule (optional) |
-| Form 1040 "Deceased" box and dates | stated rule |
+| Field group                        | Confidence                                                            |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| Who files, Part I lines A, B, C    | stated rule (the instructions' examples: line C, Mr. Green, E. Green) |
+| Part II lines 1 to 3               | stated rule (the line C example)                                      |
+| Decedent name, SSN, date of death  | stated rule                                                           |
+| Claimant name, SSN, address        | stated rule; the surviving spouse default is own reading              |
+| Tax year spaces                    | own reading                                                           |
+| Phone                              | stated rule (optional)                                                |
+| Form 1040 "Deceased" box and dates | stated rule                                                           |
