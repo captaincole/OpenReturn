@@ -117,7 +117,7 @@ function partIIBindings(): Record<string, Answer<unknown>> {
  * Part IV row `row` (1 to 27). An item after line 6 prints here with its
  * amount, so a gap in that amount makes the rows a gap. Text that needs more
  * than 27 rows makes every row a gap: the engine writes no continuation sheet
- * (specific-instructions::b01; QUESTIONS.md item 4). The rows wait while an
+ * (specific-instructions::b01; QUESTIONS.md item 14). The rows wait while an
  * answer of the statement is missing.
  */
 function partIVRow(row: number): Answer<string> {

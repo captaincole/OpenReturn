@@ -48,8 +48,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
    * Form 8275 has no tax: the first copy prints her seven items (facts.ts,
    * items.ts), laid out by federal/8275/lines.ts. Columns (f) of lines 1 and 2
    * read Schedule 1 line 8z and Form 1040 line 2b. Checked by hand against the
-   * rendered PDF (README.md). The second copy, the fund's statement, is in the
-   * golden PDF.
+   * rendered PDF (README.md). The golden PDF holds this first copy only; the
+   * second copy, the fund's statement, is checked in
+   * tests/unit/federal/8275/form.test.ts.
    */
   "form-8275": {
     renderedText: {
