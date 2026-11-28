@@ -3,6 +3,7 @@
 import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
+import type { Form8995AScheduleBFilingInfo } from "../8995-a-schedule-b/filingInfo.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import {
@@ -12,10 +13,17 @@ import {
 } from "../qbi/lines.js";
 import type { Form8995AFilingInfo } from "./filingInfo.js";
 import { aboveThreshold, needsScheduleA, partIBusinesses, qbiLimits } from "./lines.js";
+import {
+  AGGREGATION_GAP,
+  isAggregated,
+  isPatron,
+  patronReduction,
+  scheduleAAmount,
+} from "./schedules.js";
 import type { Form8995A } from "./types.js";
 
-/* Schedule E's resolver fills rentalProperties; a rental column reads its property. */
-type Info = Form8995AFilingInfo;
+/* Schedule E's resolver fills rentalProperties; a rental column reads its property. Schedule B's, the aggregations. */
+type Info = Form8995AFilingInfo & Pick<Form8995AScheduleBFilingInfo, "qbiAggregations">;
 
 /* Part II rates: lines 3, 5, 6 and 8. */
 const QBI_RATE = 0.2;
@@ -29,12 +37,8 @@ const PHASE_IN_SCALE = 100000;
 const COLUMNS = ["a", "b", "c"] as const;
 type Column = (typeof COLUMNS)[number];
 
-const AGGREGATION =
-  "No fact or decision elects to aggregate businesses (Schedule B (Form 8995-A)); each business is figured on its own.";
 const PATRON =
   "No fact says whether the business is a patron of an agricultural or horticultural cooperative (Form 1099-PATR).";
-const PATRON_REDUCTION =
-  "No fact says whether the business is a cooperative patron, so there is no Schedule D (Form 8995-A) line 6.";
 
 type Read = Record<string, unknown>;
 
@@ -125,11 +129,12 @@ function line25(form: Read, info: Form8995AFilingInfo, column: Column): number |
  * C line 31 less the deductible part of SE tax and the self-employed plan
  * deduction), or a rental's allowed income. No facts give SE health insurance or a
  * prior-year qualified business loss carryforward; line 2 counts neither. An SSTB
- * in the phase-in range needs Schedule A (Form 8995-A), not modeled.
+ * in the phase-in range takes Schedule A (Form 8995-A) line 11.
  */
 function qbiWithoutNetting(form: Read, info: Info, business: QbiBusiness): number | undefined {
-  if (needsScheduleA(form, info, business)) return undefined;
-  const qbi = qbiOf(form, info, business);
+  const qbi = needsScheduleA(form, info, business)
+    ? scheduleAAmount(form, info, business, "qbi")
+    : qbiOf(form, info, business);
   // A rental's loss needs Schedule C (Form 8995-A).
   return business.kind === "rental" && qbi !== undefined && qbi < 0 ? undefined : qbi;
 }
@@ -148,6 +153,7 @@ function line2(form: Read, info: Info, column: Column) {
   if (!business) return undefined;
   if (business.qbiGap) return unsupported(business.qbiGap);
   if ((business.priorYearQbiLoss ?? 0) > 0) return unsupported(PRIOR_YEAR_QBI_LOSS_GAP);
+  if (isAggregated(info, business)) return unsupported(AGGREGATION_GAP);
   // MANUAL EDIT: an excess business loss (Form 461) holds the column (qbi/excessBusinessLoss.ts).
   const hold = excessBusinessLossHold(form, info, info.qbiBusinesses);
   if (hold !== undefined) return hold === "waiting" ? undefined : hold;
@@ -158,11 +164,26 @@ function line2(form: Read, info: Info, column: Column) {
   return netting === false ? qbiWithoutNetting(form, info, business) : undefined;
 }
 
-/* Lines 4 and 7: zero when line 2 is zero or less (line-4-3::b01, line-7::b02). */
-function limitInput(form: Read, column: Column, amount: number | undefined): number | undefined {
+/*
+ * Lines 4 and 7: zero when line 2 is zero or less (line-4-3::b01, line-7::b02).
+ * An SSTB in the phase-in range takes Schedule A lines 12 and 13.
+ */
+function limitInput(
+  form: Read,
+  info: Info,
+  column: Column,
+  amount: "w2Wages" | "ubia",
+): number | undefined {
+  const business = businessIn(form, info, column);
   const line2Value = num(form[`0.line.2_${column}`]);
-  if (amount === undefined || line2Value === undefined) return undefined;
-  return line2Value <= 0 ? 0 : roundDollars(amount);
+  if (!business || line2Value === undefined) return undefined;
+  const value = needsScheduleA(form, info, business)
+    ? scheduleAAmount(form, info, business, amount)
+    : amount === "w2Wages"
+      ? business.w2WagesPaid
+      : business.qualifiedPropertyUbia;
+  if (value === undefined) return undefined;
+  return line2Value <= 0 ? 0 : roundDollars(value);
 }
 
 function line9(form: Read, column: Column): number | undefined {
@@ -204,10 +225,33 @@ function line13(form: Read, info: Form8995AFilingInfo, column: Column): number |
   return line12 === undefined ? undefined : Math.max(line11Value, line12);
 }
 
-function line15(form: Read, column: Column): number | undefined {
+// Line 14: Schedule D line 6 for a patron (schedules.ts); blank for any other business.
+function line14(form: Read, info: Info, column: Column): number | undefined {
+  const business = businessIn(form, info, column);
+  const reduction = business && patronReduction(form, info, business);
+  return reduction === "none" ? undefined : reduction;
+}
+
+// Line 15: line 13 less line 14, at least 0; a patron's waits for line 14.
+function line15(form: Read, info: Info, column: Column): number | undefined {
   const line13Value = num(form[`0.line.13_${column}`]);
-  if (line13Value === undefined) return undefined;
-  return atLeast(0, line13Value - (num(form[`0.line.14_${column}`]) ?? 0));
+  const business = businessIn(form, info, column);
+  if (line13Value === undefined || !business) return undefined;
+  const reduction = patronReduction(form, info, business);
+  if (reduction === undefined) return undefined;
+  return atLeast(0, line13Value - (reduction === "none" ? 0 : reduction));
+}
+
+// Line 1(c): checked for a business in an aggregation, which is a gap (schedules.ts).
+function aggregationBox(form: Read, info: Info, column: Column) {
+  const business = businessIn(form, info, column);
+  if (!business) return undefined;
+  return isAggregated(info, business) ? unsupported(AGGREGATION_GAP) : false;
+}
+
+function patronBox(form: Read, info: Info, column: Column) {
+  const business = businessIn(form, info, column);
+  return business && (isPatron(business) ?? unsupported(PATRON));
 }
 
 // Four or more businesses need an attached statement (line 16 instructions), not modeled.
@@ -266,27 +310,30 @@ export function register(): void {
       "0.part1.business_c_specified_service": (form, info) =>
         businessIn(form, info, "c")?.specifiedService,
       "0.part1.business_c_tin": (form, info) => tin(form, info, "c"),
+      "0.part1.business_a_aggregation": (form, info) => aggregationBox(form, info, "a"),
+      "0.part1.business_b_aggregation": (form, info) => aggregationBox(form, info, "b"),
+      "0.part1.business_c_aggregation": (form, info) => aggregationBox(form, info, "c"),
+      "0.part1.business_a_patron": (form, info) => patronBox(form, info, "a"),
+      "0.part1.business_b_patron": (form, info) => patronBox(form, info, "b"),
+      "0.part1.business_c_patron": (form, info) => patronBox(form, info, "c"),
       "0.line.2_a": (form, info) => line2(form, info, "a"),
       "0.line.2_b": (form, info) => line2(form, info, "b"),
       "0.line.2_c": (form, info) => line2(form, info, "c"),
       "0.line.3_a": (form) => percentOf(form["0.line.2_a"], QBI_RATE),
       "0.line.3_b": (form) => percentOf(form["0.line.2_b"], QBI_RATE),
       "0.line.3_c": (form) => percentOf(form["0.line.2_c"], QBI_RATE),
-      "0.line.4_a": (form, info) => limitInput(form, "a", businessIn(form, info, "a")?.w2WagesPaid),
-      "0.line.4_b": (form, info) => limitInput(form, "b", businessIn(form, info, "b")?.w2WagesPaid),
-      "0.line.4_c": (form, info) => limitInput(form, "c", businessIn(form, info, "c")?.w2WagesPaid),
+      "0.line.4_a": (form, info) => limitInput(form, info, "a", "w2Wages"),
+      "0.line.4_b": (form, info) => limitInput(form, info, "b", "w2Wages"),
+      "0.line.4_c": (form, info) => limitInput(form, info, "c", "w2Wages"),
       "0.line.5_a": (form) => percentOf(form["0.line.4_a"], WAGE_RATE),
       "0.line.5_b": (form) => percentOf(form["0.line.4_b"], WAGE_RATE),
       "0.line.5_c": (form) => percentOf(form["0.line.4_c"], WAGE_RATE),
       "0.line.6_a": (form) => percentOf(form["0.line.4_a"], WAGE_WITH_UBIA_RATE),
       "0.line.6_b": (form) => percentOf(form["0.line.4_b"], WAGE_WITH_UBIA_RATE),
       "0.line.6_c": (form) => percentOf(form["0.line.4_c"], WAGE_WITH_UBIA_RATE),
-      "0.line.7_a": (form, info) =>
-        limitInput(form, "a", businessIn(form, info, "a")?.qualifiedPropertyUbia),
-      "0.line.7_b": (form, info) =>
-        limitInput(form, "b", businessIn(form, info, "b")?.qualifiedPropertyUbia),
-      "0.line.7_c": (form, info) =>
-        limitInput(form, "c", businessIn(form, info, "c")?.qualifiedPropertyUbia),
+      "0.line.7_a": (form, info) => limitInput(form, info, "a", "ubia"),
+      "0.line.7_b": (form, info) => limitInput(form, info, "b", "ubia"),
+      "0.line.7_c": (form, info) => limitInput(form, info, "c", "ubia"),
       "0.line.8_a": (form) => percentOf(form["0.line.7_a"], UBIA_RATE),
       "0.line.8_b": (form) => percentOf(form["0.line.7_b"], UBIA_RATE),
       "0.line.8_c": (form) => percentOf(form["0.line.7_c"], UBIA_RATE),
@@ -306,9 +353,12 @@ export function register(): void {
       "0.line.13_a": (form, info) => line13(form, info, "a"),
       "0.line.13_b": (form, info) => line13(form, info, "b"),
       "0.line.13_c": (form, info) => line13(form, info, "c"),
-      "0.line.15_a": (form) => line15(form, "a"),
-      "0.line.15_b": (form) => line15(form, "b"),
-      "0.line.15_c": (form) => line15(form, "c"),
+      "0.line.14_a": (form, info) => line14(form, info, "a"),
+      "0.line.14_b": (form, info) => line14(form, info, "b"),
+      "0.line.14_c": (form, info) => line14(form, info, "c"),
+      "0.line.15_a": (form, info) => line15(form, info, "a"),
+      "0.line.15_b": (form, info) => line15(form, info, "b"),
+      "0.line.15_c": (form, info) => line15(form, info, "c"),
       "0.line.16": (form, info) => line16(form, info),
       // MANUAL EDIT: Part III per column through partIIIColumn. REIT/PTP-only filers skip Parts I–III.
       "1.line.17_a": (form, info) =>
@@ -379,20 +429,11 @@ export function register(): void {
     },
 
     unsupported: {
-      "0.part1.business_a_aggregation": AGGREGATION,
-      "0.part1.business_a_patron": PATRON,
-      "0.part1.business_b_aggregation": AGGREGATION,
-      "0.part1.business_b_patron": PATRON,
-      "0.part1.business_c_aggregation": AGGREGATION,
-      "0.part1.business_c_patron": PATRON,
-      "0.line.14_a": PATRON_REDUCTION,
-      "0.line.14_b": PATRON_REDUCTION,
-      "0.line.14_c": PATRON_REDUCTION,
       "0.header.name":
         "Full name needs first and last name joined together. There is no single full-name fact and no rule to join text, and binding only first or last name would print a partial name.",
       "1.line.29": "No prior-year REIT/PTP loss carryforward fact ingested yet.",
       "1.line.38":
-        "Section 199A(g) DPAD from an agricultural/horticultural cooperative (Form 1099-PATR). We don't ingest cooperative patron data and have no scenario for it.",
+        "Section 199A(g) DPAD from an agricultural/horticultural cooperative (Form 1099-PATR box 6). No fact gives it.",
       "1.line.40":
         "Line 40 is min(line 28 + line 29, 0), the REIT/PTP loss carried forward. fromFields only supports a floor, not a ceiling at 0, and we don't ingest PTP losses or prior-year carryforwards.",
     },

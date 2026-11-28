@@ -19,6 +19,10 @@ export function qbiFarms(inputs: ResolverInputs): FarmOnReturn[] {
 /* Schedule F line 3a holds cooperative distributions: the farmer is a cooperative's patron. */
 const isPatron = (farm: FarmFactValue) => (farm.cooperativeDistributions ?? 0) > 0;
 
+/* Form 1099-PATR box 7 qualified payments: 0 for a farm with nothing on line 3a, undefined while unanswered. */
+const qualifiedPaymentsOf = (farm: FarmFactValue) =>
+  isPatron(farm) ? farm.cooperativeQualifiedPayments : 0;
+
 /*
  * irs-8995-inst-2025::sec::who-can-take-the-deduction::b01: Form 8995 only if
  * "You aren't a patron in a specified agricultural or horticultural
@@ -42,13 +46,28 @@ export function farmsWithoutQualifiedPaymentsAnswer(inputs: ResolverInputs): str
  * irs-8995-inst-2025::sec::determining-your-qualified-business::b07: "If you
  * received qualified payments reported to you on Form 1099-PATR from a
  * specified agricultural or horticultural cooperative, you must reduce your QBI
- * by the patron reduction and use Form 8995-A". The reduction is the lesser of
- * 9% of the QBI allocable to qualified payments or 50% of the W-2 wages
- * allocable to them (irs-8995a-inst-2025::sec::line-14::b01), on Schedule D
- * (Form 8995-A); no fact gives that allocation.
+ * by the patron reduction and use Form 8995-A". Schedule D (Form 8995-A) figures
+ * it from the QBI and W-2 wages allocable to the payments
+ * (irs-8995a-inst-2025::sec::line-14::b01): the farms with qualified payments
+ * whose two allocations are not stated, for Cade to ask.
  */
-export const PATRON_REDUCTION_GAP =
-  "The farm received qualified payments from a specified agricultural or horticultural cooperative (Form 1099-PATR box 7), so Form 8995-A line 14 takes the patron reduction from Schedule D (Form 8995-A), which needs the QBI and W-2 wages allocable to those payments; not modeled.";
+export function farmsWithoutPatronAllocation(inputs: ResolverInputs): string[] {
+  return qbiFarms(inputs)
+    .filter(
+      (farm) =>
+        (qualifiedPaymentsOf(farm.value) ?? 0) > 0 &&
+        (farm.value.qbiAllocableToQualifiedPayments === undefined ||
+          farm.value.w2WagesAllocableToQualifiedPayments === undefined),
+    )
+    .map((farm) => farm.key);
+}
+
+/* The farms with Form 1099-PATR box 7 qualified payments: the columns of Schedule D (Form 8995-A). */
+export function farmsWithQualifiedPayments(inputs: ResolverInputs): string[] {
+  return qbiFarms(inputs)
+    .filter((farm) => (qualifiedPaymentsOf(farm.value) ?? 0) > 0)
+    .map((farm) => farm.key);
+}
 
 export interface FarmQbiContext {
   /* The taxpayer's own businesses and farms: one alone is the owner's only business. */
@@ -62,13 +81,13 @@ export interface FarmQbiContext {
 
 /*
  * A farm's QBI row. Its QBI waits while a patron's qualified payments are not
- * stated, and is a gap when there are some (the patron reduction).
+ * stated. With some, Form 8995-A line 14 takes the patron reduction from
+ * Schedule D (Form 8995-A); the QBI itself does not change.
  */
 export function farmQbiBusiness(farm: FarmOnReturn, context: FarmQbiContext): QbiBusiness {
   const { key, value, owner } = farm;
   const line34 = netFarmProfit(value, key);
-  const qualifiedPayments = isPatron(value) ? value.cooperativeQualifiedPayments : 0;
-  const patronGap = (qualifiedPayments ?? 0) > 0 ? PATRON_REDUCTION_GAP : undefined;
+  const qualifiedPayments = qualifiedPaymentsOf(value);
   return {
     factKey: key,
     kind: "business",
@@ -81,8 +100,11 @@ export function farmQbiBusiness(farm: FarmOnReturn, context: FarmQbiContext): Qb
       line34.kind === "amount" && qualifiedPayments !== undefined ? line34.amount : undefined,
     ownersOnlyBusiness: owner === "taxpayer" && context.taxpayerCount === 1,
     retirementPlanDeduction: context.activities === 1 ? context.planDeduction : undefined,
-    qbiGap: line34.kind === "gap" ? line34.reason : (patronGap ?? context.planGap),
+    qbiGap: line34.kind === "gap" ? line34.reason : context.planGap,
     w2WagesPaid: value.w2WagesPaid,
     qualifiedPropertyUbia: value.qualifiedPropertyUbia,
+    qualifiedPayments,
+    qbiAllocableToQualifiedPayments: value.qbiAllocableToQualifiedPayments,
+    w2WagesAllocableToQualifiedPayments: value.w2WagesAllocableToQualifiedPayments,
   };
 }
