@@ -1662,6 +1662,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8275-R",
     relativeDir: "federal/8275-r",
     register: registerForm8275R,
+    // One Form 8275-R for each regulation disclosure (federal/8275-r/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8275RDisclosures?.length ?? 1),
+      select: (info, index) => info && { ...info, form8275RCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8594",
