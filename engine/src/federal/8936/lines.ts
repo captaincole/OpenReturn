@@ -1,7 +1,7 @@
 /*
  * Form 8936 (2025): the chart under line 5 and the arithmetic of Parts I–V.
  * Pure functions with the 2025 amounts as named constants; the per-vehicle
- * Schedule A (Form 8936) is in scheduleA.ts.
+ * Schedule A (Form 8936) is its own form (federal/8936-schedule-a).
  */
 
 import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";

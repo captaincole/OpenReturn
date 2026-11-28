@@ -4,8 +4,8 @@ Form 1310 has no amounts. No item below changes a dollar on the return.
 
 ## Two texts conflict
 
-- Line B and a court certificate sent to the IRS before (decided, `docs/rule-decisions.md` A157, `lines.ts`). Form 1310 attaches the certificate "even if you have already sent the court certificate to the IRS" (`irs-1310-form-2025::sec::line-b::b01`). Pub. 559 lets an amended return write "Certificate Previously Filed" instead (`irs-pub-559-2025::sec::filing-reminders::b02`). The engine follows the form: the certificate always goes with line B.
-- Line C when a court appointed a representative who is not the claimant (decided, A158, `lines.ts`). The instructions use line C only "if there is not a court-appointed or certified personal representative" (`line-c::b01`). The face reads "Person, other than A or B" (`face-part-i::b01`), and Part II line 2a asks whether a court appointed one (`face-part-ii::b01`). The engine follows the face: line C, with 2a Yes. The blind fill chose the same.
+- Line B and a court certificate sent to the IRS before (decided, `docs/rule-decisions.md` A179, `lines.ts`). Form 1310 attaches the certificate "even if you have already sent the court certificate to the IRS" (`irs-1310-form-2025::sec::line-b::b01`). Pub. 559 lets an amended return write "Certificate Previously Filed" instead (`irs-pub-559-2025::sec::filing-reminders::b02`). The engine follows the form: the certificate always goes with line B.
+- Line C when a court appointed a representative who is not the claimant (decided, A180, `lines.ts`). The instructions use line C only "if there is not a court-appointed or certified personal representative" (`line-c::b01`). The face reads "Person, other than A or B" (`face-part-i::b01`), and Part II line 2a asks whether a court appointed one (`face-part-ii::b01`). The engine follows the face: line C, with 2a Yes. The blind fill chose the same.
 
 ## Should we do this now
 

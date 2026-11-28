@@ -14,6 +14,7 @@ import { pevaraExpected } from "./expected.js";
 import { PEVARA_TAX_YEAR, PEVARA_USER_ID, pevaraFacts } from "./facts.js";
 
 const FORM_IDS = [
+  "form-8911-schedule-a",
   "form-8911",
   "form-6251",
   "schedule-3",

@@ -14,6 +14,7 @@ import {
   text,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { files540TwoEZ } from "../540-2ez/mustFile.js";
 import { caEitcChildren, isYoungChild } from "./children.js";
 import {
   caEitcWages,
@@ -172,7 +173,9 @@ export function resolve3514Info(inputs: ResolverInputs): Form3514FilingInfo {
   const joint = filingStatusOf(inputs) === "married_filing_jointly";
   const { listed, open } = caEitcChildren(inputs);
   const answers = caEitcAnswers(inputs);
-  const files540 = inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true;
+  // Form 540 2EZ lines 23a to 23c take the credits too (ca-540-2ez-booklet-2025::sec::line-23a-earned-income-tax-credit-eitc::b01).
+  const files540 =
+    inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true || files540TwoEZ(inputs);
   const residency = inputs.decisionByKey.get("decisions.scope.ca_residency");
   // A missing residency answer files the form and asks it; another residency is Form 540NR's.
   const fullYear = residency === undefined || residency === "full_year";

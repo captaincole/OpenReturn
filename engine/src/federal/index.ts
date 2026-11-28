@@ -1126,6 +1126,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8933",
     relativeDir: "federal/8933",
     register: registerForm8933,
+    // One Form 8933 for each facility, one for the elected credits and one for the K-1 credits (8933/copies.ts).
+    copies: {
+      count: (info) => info?.form8933Copies?.length ?? 1,
+      select: (info, index) => info && { ...info, form8933CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8936",
@@ -1531,6 +1536,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule A (Form 8911)",
     relativeDir: "federal/8911-schedule-a",
     register: registerForm8911ScheduleA,
+    // One Schedule A for each item of refueling property (8911-schedule-a/properties.ts).
+    copies: {
+      count: (info) => info?.refuelingSchedulesA?.length ?? 1,
+      select: (info, index) => info && { ...info, form8911ScheduleACopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8936-schedule-a",
@@ -1538,6 +1548,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule A (Form 8936)",
     relativeDir: "federal/8936-schedule-a",
     register: registerForm8936ScheduleA,
+    /* "Complete a separate Schedule A (Form 8936) for each clean vehicle placed in service" (8936-schedule-a/resolveInfo.ts). */
+    copies: {
+      count: (info) => Math.max(1, info?.cleanVehicles?.length ?? 1),
+      select: (info, index) => info && { ...info, form8936ScheduleACopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8933-schedule-a",
@@ -1545,6 +1560,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule A (Form 8933)",
     relativeDir: "federal/8933-schedule-a",
     register: registerForm8933ScheduleA,
+    // One for each supplier (8933-schedule-a/copies.ts).
+    copies: {
+      count: (info) => info?.form8933ScheduleACopies?.length ?? 1,
+      select: (info, index) => info && { ...info, form8933ScheduleACopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8933-schedule-b",
@@ -1552,6 +1572,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule B (Form 8933)",
     relativeDir: "federal/8933-schedule-b",
     register: registerForm8933ScheduleB,
+    // One for each disposal site the taxpayer operates (8933-schedule-b/copies.ts).
+    copies: {
+      count: (info) => info?.form8933ScheduleBCopies?.length ?? 1,
+      select: (info, index) => info && { ...info, form8933ScheduleBCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8933-schedule-c",
@@ -1559,6 +1584,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule C (Form 8933)",
     relativeDir: "federal/8933-schedule-c",
     register: registerForm8933ScheduleC,
+    // One for each EOR project the taxpayer operates (8933-schedule-c/copies.ts).
+    copies: {
+      count: (info) => info?.form8933ScheduleCCopies?.length ?? 1,
+      select: (info, index) => info && { ...info, form8933ScheduleCCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8933-schedule-d",
@@ -1566,6 +1596,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule D (Form 8933)",
     relativeDir: "federal/8933-schedule-d",
     register: registerForm8933ScheduleD,
+    // One for each supplier of each recapture event (8933-schedule-d/copies.ts).
+    copies: {
+      count: (info) => info?.form8933ScheduleDCopies?.length ?? 1,
+      select: (info, index) => info && { ...info, form8933ScheduleDCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8933-schedule-e",
@@ -1573,6 +1608,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule E (Form 8933)",
     relativeDir: "federal/8933-schedule-e",
     register: registerForm8933ScheduleE,
+    // One for each election made or received (8933-schedule-e/copies.ts).
+    copies: {
+      count: (info) => info?.form8933ScheduleECopies?.length ?? 1,
+      select: (info, index) => info && { ...info, form8933ScheduleECopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8933-schedule-f",
@@ -1580,6 +1620,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule F (Form 8933)",
     relativeDir: "federal/8933-schedule-f",
     register: registerForm8933ScheduleF,
+    // One for each supplier of each utilization facility (8933-schedule-f/copies.ts).
+    copies: {
+      count: (info) => info?.form8933ScheduleFCopies?.length ?? 1,
+      select: (info, index) => info && { ...info, form8933ScheduleFCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "schedule-lep",
@@ -1587,6 +1632,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule LEP (Form 1040)",
     relativeDir: "federal/schedule-lep",
     register: registerScheduleLep,
+    // One Schedule LEP for each person who asks (federal/schedule-lep/filingInfo.ts).
+    copies: {
+      count: (info) => info?.scheduleLepRequests?.length ?? 1,
+      select: (info, index) => info && { ...info, scheduleLepCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-1116-schedule-b",
@@ -1655,6 +1705,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8275",
     relativeDir: "federal/8275",
     register: registerForm8275,
+    // One Form 8275 for each disclosure statement (federal/8275/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8275Statements?.length ?? 1),
+      select: (info, index) => info && { ...info, form8275CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8275-r",
@@ -1662,6 +1717,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8275-R",
     relativeDir: "federal/8275-r",
     register: registerForm8275R,
+    // One Form 8275-R for each regulation disclosure (federal/8275-r/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8275RDisclosures?.length ?? 1),
+      select: (info, index) => info && { ...info, form8275RCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8594",
@@ -1683,6 +1743,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8886",
     relativeDir: "federal/8886",
     register: registerForm8886,
+    // One Form 8886 for each reportable transaction (federal/8886/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8886Transactions?.length ?? 1),
+      select: (info, index) => info && { ...info, form8886CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8990",
@@ -1725,5 +1790,12 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 9000",
     relativeDir: "federal/9000",
     register: registerForm9000,
+    /* One form for each spouse who elects (irs-9000-form-2025::sec::department-of-the-treasury::b01). */
+    copies: {
+      count: (info) => info?.form9000Filers?.length ?? 1,
+      select: (info, index) => info && { ...info, form9000CopyIndex: index },
+      // Page 1 is the form; pages 2 to 4 are a blank page and the instructions.
+      laterCopyPages: [0],
+    },
   }),
 ];

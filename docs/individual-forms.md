@@ -15,7 +15,7 @@ This page lists each form that an individual income tax return can hold, and wha
 
 Source: [Tax year 2025 accepted forms and schedules for individual tax returns and extensions](https://www.irs.gov/pub/irs-efile/tax-year-2025-accepted-forms-schedules-individual-tax-returns-extensions.xlsx), IRS, dated 2025-11-18.
 
-The list has 225 rows, and 197 are forms and schedules to compute. The engine has 128 of them, and 117 have rules. Of the 43 tier 1 forms, the engine has 43, and 43 have rules.
+The list has 225 rows, and 197 are forms and schedules to compute. The engine has 148 of them, and 117 have rules. Of the 43 tier 1 forms, the engine has 43, and 43 have rules.
 
 | Form | Title | Tier 1 | Engine | Copies |
 | --- | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 1040 Schedule F | Profit or Loss From Farming |  | Rules | unbounded |
 | Form 1040 Schedule H | Household Employment Taxes | Yes | Rules | 2 |
 | Form 1040 Schedule J | Income Averaging for Farmers and Fishermen |  | Rules | 1 |
-| Form 1040 Schedule LEP | Request for Change in Language Preference |  | Not in the engine | 2 |
+| Form 1040 Schedule LEP | Request for Change in Language Preference |  | No rules yet | 2 |
 | Form 1040 Schedule R | Credit for the Elderly or the Disabled |  | Rules | 1 |
 | Form 1040 Schedule SE | Self-Employment Tax | Yes | Rules | 2 |
 | Form 1040NR | U.S. Nonresident Alien Income Tax Return |  | Not a form: another return or a request |  |
@@ -49,17 +49,17 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 1065 Schedule D | Capital Gains and Losses |  | Not in the engine | unbounded |
 | Form 1099R | Distributions From Pensions, Annuities, Retirement or Profit-Sharing Plans, IRAs, Insurance Contracts, etc. |  | Not a form: a document | unbounded |
 | Form 1116 | Foreign Tax Credit (Individual, Estate, or Trust) | Yes | Rules | unbounded |
-| Form 1116 Schedule B | Foreign Tax Carryover Reconciliation Schedule |  | Not in the engine | unbounded |
-| Form 1116 Schedule C | Foreign Tax Redeterminations |  | Not in the engine | unbounded |
+| Form 1116 Schedule B | Foreign Tax Carryover Reconciliation Schedule |  | No rules yet | unbounded |
+| Form 1116 Schedule C | Foreign Tax Redeterminations |  | No rules yet | unbounded |
 | Form 1118 | Foreign Tax Credit-Corporations |  | Not in the engine | unbounded |
 | Form 1118 Schedule I | Reduction of Foreign Oil and Gas Taxes |  | Not in the engine | unbounded |
 | Form 1118 Schedule J | Adjustments to Separate Limitation Income (Loss) Categories for Determining Numerators of Limitation Fractions, Year-End Recharacterization Balances, and Overall Foreign and Domestic Loss Account Balances |  | Not in the engine | unbounded |
 | Form 1118 Schedule K | Foreign Tax Carryover Reconcilliation Schedule |  | Not in the engine | unbounded |
 | Form 1118 Schedule L | Foreign Tax Redeterminations |  | Not in the engine | 1 |
-| Form 1310 | Statement of Person Claiming Refund Due a Deceased Taxpayer |  | Not in the engine | 2 |
+| Form 1310 | Statement of Person Claiming Refund Due a Deceased Taxpayer |  | No rules yet | 2 |
 | Form 172 | Net Operating Losses (NOLs) |  | Rules | unbounded |
 | Form 2106 | Employee Business Expenses |  | Rules | 4 |
-| Form 2120 | Multiple Support Declaration |  | Not in the engine | 4 |
+| Form 2120 | Multiple Support Declaration |  | No rules yet | 4 |
 | Form 2210 | Underpayment of Estimated Tax by Individuals, Estates, and Trusts | Yes | Rules | 1 |
 | Form 2210F | Underpayment of Estimated Tax By Farmers and Fishermen |  | Rules | 1 |
 | Form 2350 | (no title in IRS listing) |  | Not a form: another return or a request |  |
@@ -73,7 +73,7 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 4136 | Credit For Federal Tax Paid On Fuels |  | Rules | 1 |
 | Form 4137 | Social Security and Medicare Tax On Unreported Tip Income |  | Rules | 2 |
 | Form 4255 | Recapture of Investment Credit |  | Rules | unbounded |
-| Form 4547 | Trump Account Election(s) |  | Not in the engine | unbounded |
+| Form 4547 | Trump Account Election(s) |  | No rules yet | unbounded |
 | Form 4562 | Depreciation and Amortization (Including Information on Listed Property) | Yes | Rules | unbounded |
 | Form 4563 | Exclusion of Income for Bona Fide Residents of American Samoa |  | Rules | 2 |
 | Form 461 | Limitation on Business Losses | Yes | Rules | 1 |
@@ -113,17 +113,17 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 6781 | Gains and Losses From Section 1256 Contracts and Straddles | Yes | Rules | unbounded |
 | Form 7203 | S Corporation Shareholder Stock and Debt Basis Limitations | Yes | Rules | unbounded |
 | Form 7204 | Consent To Extend the Time To Assess Tax Related to Contested Foreign Income Taxes- Provisional Foreign Tax Credit Agreement |  | Not in the engine | unbounded |
-| Form 7205 | Energy Efficient Commercial Buildings Deduction |  | Not in the engine | unbounded |
+| Form 7205 | Energy Efficient Commercial Buildings Deduction |  | No rules yet | unbounded |
 | Form 7206 | Self-Employed Health Insurance Deduction |  | Rules | unbounded |
 | Form 7207 | Advanced Manufacturing Production Credit |  | Rules | unbounded |
 | Form 7210 | Clean Hydrogen Production Credit |  | Rules | unbounded |
 | Form 7211 | Clean Electricity Production Credit |  | Rules | unbounded |
 | Form 7213 | Nuclear Power Production Credit |  | Rules | 3 |
-| Form 7217 | Partner's Report of Property Distributed by a Partnership |  | Not in the engine | unbounded |
+| Form 7217 | Partner's Report of Property Distributed by a Partnership |  | No rules yet | unbounded |
 | Form 7218 | Clean Fuel Production Credit |  | Rules | unbounded |
-| Form 8082 | Notice of Inconsistent Treatment or Administrative Adjustment Request (AAR) |  | Not in the engine | unbounded |
-| Form 8275 | Disclosure Statement |  | Not in the engine | 2 |
-| Form 8275R | Regulation Disclosure Statement |  | Not in the engine | 2 |
+| Form 8082 | Notice of Inconsistent Treatment or Administrative Adjustment Request (AAR) |  | No rules yet | unbounded |
+| Form 8275 | Disclosure Statement |  | No rules yet | 2 |
+| Form 8275R | Regulation Disclosure Statement |  | No rules yet | 2 |
 | Form 8283 | Noncash Charitable Contributions | Yes | Rules | unbounded |
 | Form 8288A | Statement of Withholding on Dispositions by Foreign Persons of U.S. Real Property Interests |  | Not a form: a document |  |
 | Form 8332 | Release/Revocation of Release of Claim to Exemption for Child by Custodial Parent |  | Rules | 100 |
@@ -132,7 +132,7 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8582 | Passive Activity Loss Limitations | Yes | Rules | 1 |
 | Form 8582CR | Passive Activity Credit Limitations | Yes | Rules | 1 |
 | Form 8586 | Low-Income Housing Credit |  | Rules | unbounded |
-| Form 8594 | Asset Acquisition Statement Under Section 1060 |  | Not in the engine | unbounded |
+| Form 8594 | Asset Acquisition Statement Under Section 1060 |  | No rules yet | unbounded |
 | Form 8606 | Nondeductible IRAs | Yes | Rules | 25 |
 | Form 8609A | Annual Statement for Low-Income Housing Credit |  | Rules | unbounded |
 | Form 8611 | Recapture of Low-Income Housing Credit |  | Rules | unbounded |
@@ -178,14 +178,14 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8865 Schedule O | Transfer of Property to a Foreign Partnership |  | Not in the engine | unbounded |
 | Form 8865 Schedule P | Acquisitions, Dispositions, and Changes of Interests in a Foreign Partnership |  | Not in the engine | unbounded |
 | Form 8866 | Interest Computation Under the Look-Back Method for Property Depreciated Under the Income Forecast Method |  | Not in the engine | 5 |
-| Form 8867 | Paid Preparer's Due Diligence Checklist |  | Not in the engine | 4 |
+| Form 8867 | Paid Preparer's Due Diligence Checklist |  | No rules yet | 4 |
 | Form 8873 | Extraterritorial Income Exclusion |  | Not in the engine | unbounded |
 | Form 8874 | New Markets Credit |  | Rules | unbounded |
 | Form 8880 | Credit for Qualified Retirement Savings Contributions |  | Rules | 1 |
 | Form 8881 | Credit for Small Employer Pension Plan Startup Costs |  | Rules | unbounded |
 | Form 8882 | Credit for Employer-Provided Childcare Facilities and Services |  | Rules | unbounded |
 | Form 8883 | Asset Allocation Statement Under Section 338 |  | Not in the engine | unbounded |
-| Form 8886 | Reportable Transaction Disclosure Statement |  | Not in the engine | unbounded |
+| Form 8886 | Reportable Transaction Disclosure Statement |  | No rules yet | unbounded |
 | Form 8888 | Allocation of Refund (Including Savings Bond Purchases) |  | Rules | 1 |
 | Form 8889 | Health Savings Accounts (HSAs) | Yes | Rules | 2 |
 | Form 8896 | Low Sulfur Diesel Fuel Production Credit |  | Rules | unbounded |
@@ -218,19 +218,19 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8962 | Premium Tax Credit |  | Rules | 1 |
 | Form 8978 | Partner's Additional Reporting Year Tax |  | Rules | 6 |
 | Form 8978 Schedule A | Partner's Additional Reporting Year Tax (Schedule of Adjustments) |  | Not in the engine | 6 |
-| Form 8990 | Limitation on Business Interest Expense Under Section 163(j) |  | Not in the engine | unbounded |
+| Form 8990 | Limitation on Business Interest Expense Under Section 163(j) |  | No rules yet | unbounded |
 | Form 8992 | Calculation of Net Controlled Foreign Corporation Tested Income (NCTI) |  | No rules yet | 2 |
 | Form 8992 Schedule A | Schedule of Controlled Foreign Corporation (CFC)/Foreign Controlled Foreign Corporation (FCFC)) Information to Compute Net CFC Tested Income (NCTI) |  | Not in the engine | 2 |
 | Form 8993 | Section 250 Deduction for Foreign Derived Intangible Income (FDII) and Global Intangible Low-Taxed Income (GILTI) |  | Not in the engine | 1 |
 | Form 8994 | Employer Credit for Paid Family and Medical Leave |  | Rules | unbounded |
 | Form 8995 | Qualified Business Income Deduction Simplified Computation | Yes | Rules | 1 |
 | Form 8995A | Qualified Business Income Deduction | Yes | Rules | 1 |
-| Form 8995A Schedule A | Specified Service Trades or Businesses |  | Not in the engine | 1 |
-| Form 8995A Schedule B | Aggregation of Business Operations |  | Not in the engine | 1 |
+| Form 8995A Schedule A | Specified Service Trades or Businesses |  | No rules yet | 1 |
+| Form 8995A Schedule B | Aggregation of Business Operations |  | No rules yet | 1 |
 | Form 8995A Schedule C | Loss Netting and Carryforward |  | Rules | 1 |
-| Form 8995A Schedule D | Special Rules for Patrons of Agricultural or Horticultural Cooperatives |  | Not in the engine | 1 |
-| Form 8997 | Initial and Annual Statement of Qualified Opportunity Fund (QOF) Investments |  | Not in the engine | 1 |
-| Form 9000 | Alternative Media Preference |  | Not in the engine | 2 |
+| Form 8995A Schedule D | Special Rules for Patrons of Agricultural or Horticultural Cooperatives |  | No rules yet | 1 |
+| Form 8997 | Initial and Annual Statement of Qualified Opportunity Fund (QOF) Investments |  | No rules yet | 1 |
+| Form 9000 | Alternative Media Preference |  | No rules yet | 2 |
 | Form 9465 | Installment Agreement Request |  | Not a form: another return or a request | 1 |
 | Form 926 | Return by a U.S. Transferor of Property to a Foreign Corporation |  | Not in the engine | unbounded |
 | Form 965A | Individual Report of Net 965 Tax Liability |  | Rules | 1 |
@@ -249,18 +249,18 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 
 Source: [Forms you can e-file for individuals (tax year 2025)](https://www.ftb.ca.gov/tax-pros/efile/individual-efile-forms.html), FTB, dated 2026-01-02.
 
-The list has 65 rows, and 62 are forms and schedules to compute. The engine has 61 of them, and 37 have rules. Of the 22 tier 1 forms, the engine has 22, and 22 have rules.
+The list has 65 rows, and 62 are forms and schedules to compute. The engine has 61 of them, and 47 have rules. Of the 22 tier 1 forms, the engine has 22, and 22 have rules.
 
 | Form | Title | Tier 1 | Engine | Copies |
 | --- | --- | --- | --- | --- |
 | Form 540 | California Resident Income Tax Return | Yes | Rules | 1 |
-| Form 540 2EZ | California Resident Income Tax Return |  | No rules yet | 1 |
+| Form 540 2EZ | California Resident Income Tax Return |  | Rules | 1 |
 | Form 540NR | California Nonresident or Part-Year Resident Income Tax Return | Yes | Rules | 1 |
 | Form 592-B | Resident and Nonresident Withholding Tax Statement |  | Not a form: a document | unbounded |
 | Form 593 | Real Estate Withholding Statement |  | Not a form: a document | unbounded |
 | Form 3461 | California Limitations on Business Losses | Yes | Rules | 1 |
-| Form 3503 | Natural Heritage Preservation Credit |  | No rules yet | unbounded |
-| Form 3504 | Enrolled Tribal Member Certification |  | No rules yet | 2 |
+| Form 3503 | Natural Heritage Preservation Credit |  | Rules | unbounded |
+| Form 3504 | Enrolled Tribal Member Certification |  | Rules | 2 |
 | Form 3506 | Child and Dependent Care Expenses Credit |  | Rules | 1 |
 | Form 3507 | Prison Inmate Labor Credit |  | Rules | 1 |
 | Form 3510 | Credit for Prior Year Alternative Minimum Tax – Individuals/Fiduciaries | Yes | Rules | 1 |
@@ -272,12 +272,12 @@ The list has 65 rows, and 62 are forms and schedules to compute. The engine has 
 | Form 3532 | Head of Household Filing Status Schedule |  | Rules | 1 |
 | Form 3540 | Credit Carryover and Recapture Summary |  | No rules yet | 1 |
 | Form 3541 | California Motion Picture and Television Production Credit |  | Rules | unbounded |
-| Form 3547 | Donated Agricultural Products Transportation Credit |  | No rules yet | 1 |
-| Form 3548 | Disabled Access Credit for Eligible Small Businesses |  | No rules yet | unbounded |
+| Form 3547 | Donated Agricultural Products Transportation Credit |  | Rules | 1 |
+| Form 3548 | Disabled Access Credit for Eligible Small Businesses |  | Rules | unbounded |
 | Form 3554 | New Employment Credit |  | No rules yet | unbounded |
-| Form 3568 | Alternative Identifying Information for the Dependent Exemption Credit |  | No rules yet | unbounded |
-| Form 3592 | College Access Tax Credit |  | No rules yet | unbounded |
-| Form 3596 | Paid Preparer’s Due Diligence Checklist for California Earned Income Tax Credit |  | No rules yet | 1 |
+| Form 3568 | Alternative Identifying Information for the Dependent Exemption Credit |  | Rules | unbounded |
+| Form 3592 | College Access Tax Credit |  | Rules | unbounded |
+| Form 3596 | Paid Preparer’s Due Diligence Checklist for California Earned Income Tax Credit |  | Rules | 1 |
 | Form 3800 | Tax Computation for Certain Children with Unearned Income |  | Rules | 1 |
 | Form 3801 | Passive Activity Loss Limitations | Yes | Rules | 1 |
 | Form 3801-CR | Passive Activity Credit Limitations | Yes | Rules | 1 |
@@ -298,10 +298,10 @@ The list has 65 rows, and 62 are forms and schedules to compute. The engine has 
 | Form 3840 | California Like-Kind Exchanges | Yes | Rules | unbounded |
 | Form 3853 | Health Coverage Exemptions and Individual Shared Responsibility Penalty |  | Rules | 1 |
 | Form 3870 | Election for Refundable Credit |  | No rules yet | 1 |
-| Form 3872 | California Disaster Relief Request for Postponement of Tax Deadlines |  | No rules yet | unbounded |
+| Form 3872 | California Disaster Relief Request for Postponement of Tax Deadlines |  | Rules | unbounded |
 | Form 3885A | Depreciation and Amortization Adjustments | Yes | Rules | unbounded |
 | Form 3913 | Moving Expense Deduction |  | Rules | unbounded |
-| Form 4197 | Information on Tax Expenditure Items |  | No rules yet | unbounded |
+| Form 4197 | Information on Tax Expenditure Items |  | Rules | unbounded |
 | Form 5805 | Underpayment of Estimated Tax by Individuals and Fiduciaries | Yes | Rules | 1 |
 | Form 5805F | Underpayment of Estimated Tax by Farmers and Fishermen |  | Rules | 1 |
 | Form 5870A | Tax on Accumulation Distribution of Trusts |  | Rules | 1 per t/p |

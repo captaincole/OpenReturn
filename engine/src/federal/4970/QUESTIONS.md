@@ -8,7 +8,7 @@ Form 4970 figures the extra tax on trust income that a trust kept in earlier yea
 
 - Text A, the lines' own labels: line 4 "Taxes imposed on the trust on amounts from line 3", line 8 "earlier tax years in which amounts on line 7 are considered distributed" (`face-part-i::b01`).
 - Text B, the sources the same lines name: Schedule J (Form 1041) line 37, columns (b) and (c), and "the 'throwback years' for which there are entries on lines 32 through 36" (`line-8::b01`).
-- Decided: Text A, because line 9 averages line 3 over line 8. Row A18 of `docs/rule-decisions.md` and the `DECISION` comment in `lines.ts`.
+- Decided: Text A, because line 9 averages line 3 over line 8. Row A20 of `docs/rule-decisions.md` and the `DECISION` comment in `lines.ts`.
 - Dollars: $1,512 of partial tax for `seaine`; Text B gives $0.
 
 ## Should we do this now
