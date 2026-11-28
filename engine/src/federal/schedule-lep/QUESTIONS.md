@@ -20,13 +20,19 @@ Schedule LEP has no amounts. No question below changes a dollar amount. The form
 
 8. **Paper and e-file.** "If you e-file Schedule LEP with your tax return, don't file the paper version" (`how-to-file::b01`). The engine fills the paper form only. No dollars.
 
+## Second opinions
+
+- **Blind fill (2026-11-28).** A preparer filled 14 cases from the form and its instructions only. Every count, code and SSN matched the engine. The preparer's doubts are doubts 3, 4, 5 and 7 above; none changes a dollar amount.
+- **PolicyEngine-US 2.154.4 (commit 8769cc75bc).** It has no variable or parameter for a language preference or Schedule LEP. Nothing to compare.
+- **IRS Direct File (commit e365f9f).** It models Schedule LEP (`refundPrefs.xml` facts `/wantsCustomLanguage` and `/languagePreference`; `pdf/2024/SCHEDULE_LEP/en/configuration.yml`). Its 21 choices are in the same order as ours, and its "english" choice checks the 000 box, as our cancel does. One difference: it files one copy per return, with the primary filer's name and SSN only. The instructions say to file "for each spouse who prefers an alternative language" (`joint-return::b01`). The engine follows the instructions: a scope limit of Direct File, not a bug on either side. No change.
+
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Who files (a stated request; one copy per spouse on a joint return) | stated rule |
-| Header: name | own reading (doubt 1) |
-| Header: SSN | stated rule |
-| Line 1: the 21 boxes, one checked | stated rule (the face's codes) |
+| Field group                                                         | Confidence                     |
+| ------------------------------------------------------------------- | ------------------------------ |
+| Who files (a stated request; one copy per spouse on a joint return) | stated rule                    |
+| Header: name                                                        | own reading (doubt 1)          |
+| Header: SSN                                                         | stated rule                    |
+| Line 1: the 21 boxes, one checked                                   | stated rule (the face's codes) |
 
 No field is unsupported.
