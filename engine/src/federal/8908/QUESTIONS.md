@@ -32,6 +32,13 @@ Block ids are in `irs-8908-inst-2025` unless they name another document. The two
 
 17. **Eligible contractor.** The statute: "the person who constructed the qualified new energy efficient home" (`usc-26-2025::sec::s45l::b`). The instructions: the person that "owned and had a basis in the home during its construction"; a hired third-party builder "isn't an eligible contractor" (`eligible-contractor::b01`, from Notice 2023-65). The instructions decide; the home fact's item A and B answers carry it. A reading of "constructed", not a conflict of amounts. For `docs/law-findings.md`.
 
+## Second opinions
+
+- **Blind fill (2026-11-28).** A preparer filled 15 cases from the blank form and the instructions only. Every item and line matched the engine, so there was no blank-against-0 difference and no dollar difference. Its doubts are rows 1, 2, 3, 8 and 9 above, and row A133 for line 7 rounding.
+- **PolicyEngine-US 2.154.2 (commit c1fea42a38, 2026-11-27).** It does not model section 45L or Form 8908: it has the section 25C home improvement credit only. Nothing to compare.
+- **IRS Direct File.** It covers no business credit, and the repo names no checkout of it. Not compared.
+- **The statute, as a check of the constants.** `usc-26-2025::sec::s45l::a-2` gives $2,500 and $5,000 for a single-family or manufactured home and $500 and $1,000 for a multifamily unit. `usc-26-2025::sec::s45l::g-1` gives $2,500 and $5,000 for a multifamily unit that meets the prevailing wage requirements. `usc-26-2025::sec::s45l::h` ends the credit for a home acquired after June 30, 2026. The engine's amounts and end date are the same.
+
 ## Proposals for a discussion
 
 - **Schedule C Part III (cost of goods sold).** A homebuilder that sells homes holds them as inventory. Modeling Part III (inventory at the start and end, purchases, labor, materials, other costs) would let the credit lower line 4 of the business that sold the home, in place of the gap on Form 3800 line 1p. It is a change to Schedule C and to the business fact, so it is not made here.
