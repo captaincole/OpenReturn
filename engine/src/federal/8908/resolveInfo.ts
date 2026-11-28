@@ -23,7 +23,7 @@ const K1_AMOUNT_GAP =
  * instructions: "include cents when adding the amounts and round off only the
  * total" (irs-1040-inst-2025::sec::rounding-off-to-whole::b01). Text B, line
  * 8: "All others, report this amount on Form 3800, Part III, line 1p"
- * (irs-8908-face-2025::sec::face-page-2::b01), where credits "from more than
+ * (irs-8908-face-2025::sec::face-page-2::b01), where amounts from "more than
  * one pass-through entity" are listed by each entity's EIN in Part V
  * (irs-3800-inst-2025::sec::part-v-3::b01), one whole-dollar amount each. The
  * engine follows text B, so line 8 equals Form 3800 line 1p (docs/rule-decisions.md).
