@@ -192,11 +192,38 @@ function disabledAccessColumn(info: ScheduleCaFilingInfo, side: "subtraction" | 
  * amount of research expenses to be reduced by the amount of the California
  * credit" (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05):
  * the federal expenses go in column C and the California expenses after the
- * California credit in column B (::b06). The California credit is figured on
- * FTB 3523, which the engine does not have, so line 3 is a gap.
+ * California credit in column B (::b06). The California credit is FTB 3523's
+ * (researchColumn); with no California research fact the credit is not
+ * known, so line 3 is a gap.
  */
 export const CA_RESEARCH_GAP =
   "The federal research credit (Form 6765 line 28) reduced the Schedule C research expenses, and California reduces them by its own research credit instead (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05, ::b06); the California credit is figured on form FTB 3523, which the engine does not figure.";
+
+/*
+ * DECISION (2026-11-28, by the author): Schedule CA (540) line 3 shows the
+ * research difference as two credits, not as two expense amounts.
+ * - FTB Pub 1001: "Enter the amount of research expenses deducted on your
+ *   federal return on Schedule CA (540), Part I ... line 3 ... column C. Enter
+ *   the amount of California research expenses after reduction for
+ *   California research credit on ... column B"
+ *   (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b06).
+ * - Schedule CA (540): the adjustments to federal business income "generally
+ *   are necessary because of the difference between California and federal
+ *   law relating to ... special credits"
+ *   (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b01).
+ * Column B gives back the federal credit that lowered the federal deduction
+ * (Form 6765 line 28 as placed, the same entry as the other federal credits,
+ * businessCreditColumn) and column C takes off FTB 3523 line 17a or 31a (the
+ * same entry as FTB 3548's credit, decision A149). California AGI is the
+ * same either way; the engine does not know the research expenses that are
+ * not QREs, which the gross entries would need.
+ */
+function researchColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
+  if (side === "subtraction") return info.caFederalResearchReduction ?? 0;
+  const credit = info.caResearchCreditReduction;
+  if (credit === undefined || typeof credit === "number") return credit ?? 0;
+  return "gap" in credit ? unsupported(credit.gap) : undefined;
+}
 
 /*
  * Line 3 column B or C: a California employee's profit or loss, plus the FTB
@@ -206,10 +233,15 @@ export const CA_RESEARCH_GAP =
  * deducted on Schedule C (each deductionReduction.ts).
  */
 export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
-  if (info.caFederalResearchReduction !== undefined) return unsupported(CA_RESEARCH_GAP);
+  const californiaCredit = info.caResearchCreditReduction;
+  if (info.caFederalResearchReduction !== undefined && californiaCredit === undefined) {
+    return unsupported(CA_RESEARCH_GAP);
+  }
+  const research = researchColumn(info, side);
+  if (typeof research !== "number") return research;
   const credits = side === "addition" ? sameCostCredits(info, "line3") : NO_CREDITS;
   if (credits === undefined || isUnsupportedResult(credits)) return credits;
-  const agTransport = credits.total;
+  const sameCost = credits.total;
   const employee =
     side === "subtraction" ? info.caEmployeeAmounts?.netProfit : info.caEmployeeAmounts?.netLoss;
   const depreciation = depreciationColumn(info.businessDepreciationAdjustment, side);
@@ -225,7 +257,8 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
     (recapture ?? 0) +
     businessCreditColumn(info, side) +
     disabledAccess +
-    agTransport;
+    research +
+    sameCost;
   return positive(total);
 }
 

@@ -20,6 +20,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 - Done: code 204 takes the line after FTB 3541's original and new credits and FTB 3807's LAMBRA credit. This credit's carryover has no limit ("until exhausted", `ca-3547-form-2025::sec::g-carryover::b01`); theirs are limited to 9 and 10 years. The `DECISION` comment is above `agTransportScheduleLine` in `creditUsed.ts` Row A148.
 - After the join with FTB 3548: code 204 also comes after FTB 3548's disabled access credit (205). Both carry over with no limit, so text B does not order them; the Credit Table prints 205 before 204 (`ca-540-sched-p-inst-2025::sec::credit-table::b01`), and the engine follows the printed order (row A150).
 - After the join with FTB 3814: code 204 also comes after FTB 3814's credit (238), whose carryover is limited to seven years (row A172).
+- After the join with FTB 3554: code 204 also comes after FTB 3554's credit (234), whose carryover is limited to five years (row A171).
 - Dollars: only when the tax over TMT cannot cover every Section A2 credit; the part of code 204 not used then carries over with no limit.
 
 ## Should we do this now

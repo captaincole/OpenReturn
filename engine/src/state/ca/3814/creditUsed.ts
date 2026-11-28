@@ -11,12 +11,14 @@ import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
+import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
+import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import type { Form3814FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line2, line3, line4, line5, partILine2 } from "./lines.js";
 
 export type ReadField = (fieldId: string) => unknown;
-export type Info = Form3814FilingInfo & Form3541FilingInfo & Form3807Info;
+export type Info = Form3814FilingInfo & Form3541FilingInfo & Form3807Info & Form3554FilingInfo;
 
 const FORM_540_LINE_35 = "form-540.line.35_total_tax_after_credits";
 /* The last Schedule P (540) Section A2 line the engine fills (schedule-p/sectionA2.ts). */
@@ -41,7 +43,7 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3814-inst-2025::sec::d-limitations::b03), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits and FTB 3807's LAMBRA credit fill Schedule P (540) Section A2 lines 6 to 8, so code 238 goes on line 9, which the engine does not fill.",
+  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit and FTB 3554's New Employment Credit fill Schedule P (540) Section A2 lines 6 to 8, so code 238 goes on line 9, which the engine does not fill.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
@@ -131,9 +133,10 @@ export function freshFruitA2Count(read: ReadField, info: BaseFilingInfo) {
 /*
  * DECISION (2026-11-28, by the author): in Schedule P (540) Section A2 the new
  * donated fresh fruits or vegetables credit (238) takes the line after FTB
- * 3541's original and new motion picture credits and FTB 3807's LAMBRA
- * credit, and before FTB 3548's disabled access credit (205) and FTB 3547's
- * donated agricultural products transportation credit (204).
+ * 3541's original and new motion picture credits, FTB 3807's LAMBRA credit
+ * and FTB 3554's New Employment Credit (234), and before FTB 3548's disabled
+ * access credit (205) and FTB 3547's donated agricultural products
+ * transportation credit (204) (decision A172).
  * - Schedule P (540) Section A2: "complete column (a) through column (d) for
  *   each credit in each section before going to the next section"
  *   (ca-540-sched-p-inst-2025::sec::section-a2-instructions::b01): no order
@@ -142,12 +145,15 @@ export function freshFruitA2Count(read: ReadField, info: BaseFilingInfo) {
  *   apply credits with limited carryovers before credits with no limitation on
  *   carryover" (::section-b2-instructions::b01). This credit carries over "for
  *   seven years" (ca-3814-inst-2025::sec::a-purpose::b01, ::f-carryover::b01),
- *   a limited carryover; codes 205 and 204 carry over "until exhausted".
+ *   a limited carryover; code 234 "for five years" (decision A171); codes 205
+ *   and 204 carry over "until exhausted".
  * The engine applies that rule in Section A2, as decisions A148 and A150 do:
  * the limited carryover goes before the two unlimited ones. Among the limited
  * carryovers it takes the line after the film and LAMBRA credits, as FTB
- * 3592's 6-year credit follows the 10-year ones in Section B2 (decision A151).
- * One order for every return. It changes dollars only when the tax over TMT
+ * 3592's 6-year credit follows the 10-year ones in Section B2 (decision A151),
+ * and after the 5-year code 234: among the credits placed after those, the
+ * shorter carryover goes first, as decisions A147 and A151 put 6 years before
+ * 15. One order for every return. It changes dollars only when the tax over TMT
  * cannot cover every Section A2 credit.
  */
 export function freshFruitScheduleLine(
@@ -158,8 +164,11 @@ export function freshFruitScheduleLine(
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOffered(read, info);
   if (lambra === undefined || isGap(lambra)) return lambra;
+  const newEmployment = newEmploymentCreditOffered(read, info);
+  if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
-  const line = SECTION_A2_FILM_LINES[0] + filmA2 + (lambra > 0 ? 1 : 0);
+  const line =
+    SECTION_A2_FILM_LINES[0] + filmA2 + (lambra > 0 ? 1 : 0) + (newEmployment > 0 ? 1 : 0);
   return line > LAST_SECTION_A2_LINE ? NO_SECTION_A2_LINE : line;
 }
 
