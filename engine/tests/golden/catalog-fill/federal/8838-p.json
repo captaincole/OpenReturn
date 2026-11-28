@@ -1,0 +1,249 @@
+{
+  "formId": "form-8838-p",
+  "fieldCount": 27,
+  "entries": [
+    {
+      "fieldId": "form-8838-p.0.header.city_state_zip",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+          "text": "T-1PXH3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.header.consenting_taxpayer_names",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+          "text": "T-1QUPZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.header.identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+          "text": "T-LXPPR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.header.spouse_ssn",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.header.street_address",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+          "text": "T-19S46"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_assess_by_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+          "text": "T-17IBA"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_assess_by_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+          "text": "T-WO1Q4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_assess_by_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+          "text": "1601"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_year_end_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+          "text": "T-1X2PP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_year_end_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+          "text": "T-HZJX5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_year_end_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+          "text": "2796"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_assess_by_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+          "text": "T-QHMOG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_assess_by_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+          "text": "T-V9SU2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_assess_by_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+          "text": "8357"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_tax_year_end_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+          "text": "T-4DJZO"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_tax_year_end_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+          "text": "T-1V1C2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_tax_year_end_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+          "text": "7996"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_assess_by_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+          "text": "T-JUD4G"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_assess_by_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+          "text": "T-15TDZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_assess_by_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+          "text": "6619"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_year_end_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+          "text": "T-1HJ51"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_year_end_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+          "text": "T-KZYIJ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_year_end_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+          "text": "0750"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.5a_date_of_contribution",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+          "text": "T-1LCTP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.5b_property_description_line_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+          "text": "T-12MKU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.5b_property_description_line_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+          "text": "T-1DGZQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838-p.0.line.5c_partnership_name_and_id",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+          "text": "T-13Y8D"
+        }
+      ]
+    }
+  ]
+}

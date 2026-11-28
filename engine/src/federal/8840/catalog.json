@@ -1,0 +1,959 @@
+{
+  "form": {
+    "formId": "form-8840",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Closer Connection Exception Statement for Aliens"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8840.0.header.tax_year_beginning",
+      "label": "For calendar year 2025 or other tax year beginning (date), 2025",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 695.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.header.tax_year_ending",
+      "label": "Tax year ending (date)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 695.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.header.tax_year_ending_year",
+      "label": "Tax year ending, 20 (two-digit year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 695.97
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8840.0.header.first_name",
+      "label": "Your first name and initial",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.966
+      }
+    },
+    {
+      "fieldId": "form-8840.0.header.last_name",
+      "label": "Last name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 253,
+        "y": 671.966
+      }
+    },
+    {
+      "fieldId": "form-8840.0.header.taxpayer_id_number",
+      "label": "Your U.S. taxpayer identification number, if any",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 671.966
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8840.0.header.address_country_of_residence",
+      "label": "Address in country of residence",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 116.2,
+        "y": 599.969
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.0.header.address_united_states",
+      "label": "Address in the United States",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 339.4,
+        "y": 599.969
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.0.line.1_visa_type_and_entry_date",
+      "label": "Line 1 — Type of U.S. visa (for example, F, J, M, etc.) and date you entered the United States",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.2_citizenship_countries",
+      "label": "Line 2 — Of what country or countries were you a citizen during the tax year?",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.3_passport_countries",
+      "label": "Line 3 — What country or countries issued you a passport?",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.4_passport_numbers",
+      "label": "Line 4 — Enter your passport number(s)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 194.4,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.5_days_present_2025",
+      "label": "Line 5 — Number of days you were present in the United States during 2025",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 86.4,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.5_days_present_2024",
+      "label": "Line 5 — Number of days you were present in the United States during 2024",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.5_days_present_2023",
+      "label": "Line 5 — Number of days you were present in the United States during 2023",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.6_applied_for_green_card_yes",
+      "label": "Line 6 — During 2025, did you apply for, or take other affirmative steps to apply for, lawful permanent resident status in the United States or have an application pending to change your status to that of a lawful permanent resident? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 481.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.6_applied_for_green_card_no",
+      "label": "Line 6 — Applied for lawful permanent resident status: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 481.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.7_tax_home_2025",
+      "label": "Line 7 — Where was your tax home during 2025?",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 230.4,
+        "y": 455.969
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.8_closer_connection_country",
+      "label": "Line 8 — Enter the name of the foreign country to which you had a closer connection than to the United States during 2025",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.9_tax_home_jan_1",
+      "label": "Line 9 — Where was your tax home on January 1, 2025?",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.10_tax_home_remainder_of_year",
+      "label": "Line 10 — After changing your tax home from its location on January 1, 2025, where was your tax home for the remainder of 2025?",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line10Field[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 347.969
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.0.line.11_closer_connection_each_country_yes",
+      "label": "Line 11 — Did you have a closer connection to each foreign country listed on lines 9 and 10 than to the United States for the period during which you maintained a tax home in that foreign country? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 325.968
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.11_closer_connection_each_country_no",
+      "label": "Line 11 — Closer connection to each foreign country than to the United States: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 325.968
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.12_subject_to_resident_tax_yes",
+      "label": "Line 12 — Were you subject to tax as a resident under the internal laws of (a) either of the countries listed on lines 9 and 10 during all of 2025, or (b) both of the countries listed on lines 9 and 10 for the period during which you maintained a tax home in each country? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 279.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.12_subject_to_resident_tax_no",
+      "label": "Line 12 — Subject to tax as a resident under the internal laws of the countries listed on lines 9 and 10: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 279.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.13_filed_tax_returns_yes",
+      "label": "Line 13 — Have you filed or will you file tax returns for 2025 in the countries listed on lines 9 and 10? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 265.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.13_filed_tax_returns_no",
+      "label": "Line 13 — Filed or will file tax returns for 2025 in the countries listed on lines 9 and 10: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[1]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 265.97
+      }
+    },
+    {
+      "fieldId": "form-8840.0.line.13_explanation",
+      "label": "If \"No\" to either line 12 or line 13, please explain",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line13Field[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 215.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.1.line.14_permanent_home_location",
+      "label": "Line 14 — Where was your regular or principal permanent home located during 2025?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 719.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.15_other_permanent_homes",
+      "label": "Line 15 — If you had more than one permanent home available to you at all times during 2025, list the location of each and explain",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 695.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.16_family_location",
+      "label": "Line 16 — Where was your family located?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.17_automobile_location",
+      "label": "Line 17 — Where was your automobile(s) located?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 230.4,
+        "y": 671.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.18_automobile_registration",
+      "label": "Line 18 — Where was your automobile(s) registered?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Line18Field[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 635.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.1.line.19_personal_belongings_location",
+      "label": "Line 19 — Where were your personal belongings, furniture, etc., located?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Line19Field[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 599.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.1.line.20a_bank_location",
+      "label": "Line 20a — Where was the bank with which you conducted your routine personal banking activities located?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Lines20a-d_ReadOrder[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.20c_bank_location",
+      "label": "Line 20c — Where was the bank with which you conducted your routine personal banking activities located?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Lines20a-d_ReadOrder[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.20b_bank_location",
+      "label": "Line 20b — Where was the bank with which you conducted your routine personal banking activities located?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Lines20a-d_ReadOrder[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.20d_bank_location",
+      "label": "Line 20d — Where was the bank with which you conducted your routine personal banking activities located?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Lines20a-d_ReadOrder[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.21_business_elsewhere_yes",
+      "label": "Line 21 — Did you conduct business activities in a location other than your tax home? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 553.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.21_business_elsewhere_no",
+      "label": "Line 21 — Did you conduct business activities in a location other than your tax home? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 553.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.21_business_location",
+      "label": "Line 21 — If \"Yes,\" where?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 136.8,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.22a_drivers_license_issued",
+      "label": "Line 22a — Where was your driver's license issued?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 230.4,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.22b_second_license_issued",
+      "label": "Line 22b — If you hold a second driver's license, where was it issued?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Line22bField[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 491.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.1.line.23_voter_registration",
+      "label": "Line 23 — Where were you registered to vote?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 208.8,
+        "y": 479.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.24_country_of_residence_listed",
+      "label": "Line 24 — When completing official documents, forms, etc., what country do you list as your residence?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 446.4,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.25a_form_w8_completed_yes",
+      "label": "Line 25a — Have you ever completed Form W-8BEN or any other W-8 form (relating to foreign status)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 445.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.25a_form_w8_completed_no",
+      "label": "Line 25a — Have you ever completed Form W-8BEN or any other W-8 form (relating to foreign status)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 445.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.25b_form_w9_completed_yes",
+      "label": "Line 25b — Have you ever completed Form W-9, Request for Taxpayer Identification Number and Certification? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 433.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.25b_form_w9_completed_no",
+      "label": "Line 25b — Have you ever completed Form W-9, Request for Taxpayer Identification Number and Certification? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 433.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.25c_other_us_forms_listed",
+      "label": "Line 25c — Any other U.S. official forms? If \"Yes,\" indicate the form(s)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.25c_other_us_forms_yes",
+      "label": "Line 25c — Have you ever completed any other U.S. official forms? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 421.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.25c_other_us_forms_no",
+      "label": "Line 25c — Have you ever completed any other U.S. official forms? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 421.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.26_documents_kept_countries",
+      "label": "Line 26 — In what country or countries did you keep your personal, financial, and legal documents?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Line26Field[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 383.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.1.line.27_income_source_countries",
+      "label": "Line 27 — From what country or countries did you derive the majority of your 2025 income?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Line27Field[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 347.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.1.line.28_us_source_income_yes",
+      "label": "Line 28 — Did you have any income from U.S. sources? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 337.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.28_us_source_income_no",
+      "label": "Line 28 — Did you have any income from U.S. sources? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 337.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.28_us_income_type",
+      "label": "Line 28 — If \"Yes,\" what type?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 151.2,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.29_investment_countries",
+      "label": "Line 29 — In what country or countries were your investments located?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Line29Field[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 287.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8840.1.line.30_foreign_health_plan_yes",
+      "label": "Line 30 — Did you qualify for any type of \"national\" health plan sponsored by a foreign country? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 511.2,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.30_foreign_health_plan_no",
+      "label": "Line 30 — Did you qualify for any type of \"national\" health plan sponsored by a foreign country? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.30_health_plan_country",
+      "label": "Line 30 — If \"Yes,\" in what country?",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 172.8,
+        "y": 263.97
+      }
+    },
+    {
+      "fieldId": "form-8840.1.line.30_no_health_plan_explanation",
+      "label": "Line 30 — If \"No,\" please explain",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 158.4,
+        "y": 251.968
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8840/blank.pdf",
+    "ingestedAt": "2026-11-28T23:06:09.007Z",
+    "totalFields": 62,
+    "skipped": 0,
+    "catalogEntries": 62
+  }
+}

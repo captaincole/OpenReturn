@@ -304,6 +304,16 @@ import { register as registerForm8594 } from "./8594/bindings.js";
 import form8594CatalogJson from "./8594/catalog.json";
 import { register as registerForm8689 } from "./8689/bindings.js";
 import form8689CatalogJson from "./8689/catalog.json";
+import { register as registerForm8825 } from "./8825/bindings.js";
+import form8825CatalogJson from "./8825/catalog.json";
+import { register as registerForm8838P } from "./8838-p/bindings.js";
+import form8838PCatalogJson from "./8838-p/catalog.json";
+import { register as registerForm8838 } from "./8838/bindings.js";
+import form8838CatalogJson from "./8838/catalog.json";
+import { register as registerForm8840 } from "./8840/bindings.js";
+import form8840CatalogJson from "./8840/catalog.json";
+import { register as registerForm8843 } from "./8843/bindings.js";
+import form8843CatalogJson from "./8843/catalog.json";
 import { register as registerForm8867 } from "./8867/bindings.js";
 import form8867CatalogJson from "./8867/catalog.json";
 import { register as registerForm8886 } from "./8886/bindings.js";
@@ -476,6 +486,11 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form5074CatalogJson),
   fixtureFileSchema.parse(form7204CatalogJson),
   fixtureFileSchema.parse(form8689CatalogJson),
+  fixtureFileSchema.parse(form8825CatalogJson),
+  fixtureFileSchema.parse(form8838CatalogJson),
+  fixtureFileSchema.parse(form8838PCatalogJson),
+  fixtureFileSchema.parse(form8840CatalogJson),
+  fixtureFileSchema.parse(form8843CatalogJson),
 ];
 
 export const FEDERAL_FORMS: FormSpec[] = [
@@ -1847,5 +1862,40 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8689",
     relativeDir: "federal/8689",
     register: registerForm8689,
+  }),
+  makeFormSpec({
+    formId: "form-8825",
+    shortId: "8825",
+    displayName: "Form 8825",
+    relativeDir: "federal/8825",
+    register: registerForm8825,
+  }),
+  makeFormSpec({
+    formId: "form-8838",
+    shortId: "8838",
+    displayName: "Form 8838",
+    relativeDir: "federal/8838",
+    register: registerForm8838,
+  }),
+  makeFormSpec({
+    formId: "form-8838-p",
+    shortId: "8838-p",
+    displayName: "Form 8838-P",
+    relativeDir: "federal/8838-p",
+    register: registerForm8838P,
+  }),
+  makeFormSpec({
+    formId: "form-8840",
+    shortId: "8840",
+    displayName: "Form 8840",
+    relativeDir: "federal/8840",
+    register: registerForm8840,
+  }),
+  makeFormSpec({
+    formId: "form-8843",
+    shortId: "8843",
+    displayName: "Form 8843",
+    relativeDir: "federal/8843",
+    register: registerForm8843,
   }),
 ];

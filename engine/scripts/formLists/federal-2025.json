@@ -776,7 +776,8 @@
     {
       "name": "Form 8825",
       "title": "Rental Real Estate Income and Expenses of a Partnership or an S Corporation",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8825"
     },
     {
       "name": "Form 8826",
@@ -817,12 +818,14 @@
     {
       "name": "Form 8838",
       "title": "Consent to Extend the Time To Assess Tax Under Section 367-Gain Recognition Agreement",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8838"
     },
     {
       "name": "Form 8838P",
       "title": "Consent To Extend the Time To Assess Tax Pursuant to the Gain Deferral Method (Section 721(c))",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8838-p"
     },
     {
       "name": "Form 8839",
@@ -832,11 +835,13 @@
     },
     {
       "name": "Form 8840",
-      "title": "Closer Connection Exception Statement for Aliens"
+      "title": "Closer Connection Exception Statement for Aliens",
+      "short": "8840"
     },
     {
       "name": "Form 8843",
-      "title": "Statement for Exempt Individuals and Individuals With a Medical Condition"
+      "title": "Statement for Exempt Individuals and Individuals With a Medical Condition",
+      "short": "8843"
     },
     {
       "name": "Form 8844",
