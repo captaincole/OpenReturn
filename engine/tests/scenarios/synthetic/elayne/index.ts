@@ -13,7 +13,7 @@ import { elayneDecisions } from "./decisions.js";
 import { elayneExpected } from "./expected.js";
 import { ELAYNE_TAX_YEAR, ELAYNE_USER_ID, elayneFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8936", "schedule-3", "form-1040"];
+const FORM_IDS = ["form-8936-schedule-a", "form-8936", "schedule-3", "form-1040"];
 
 export const elayneScenario: Scenario = {
   name: "elayne",

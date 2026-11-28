@@ -1,54 +1,73 @@
 # Schedule A (Form 8936): open questions
 
-Each item is a place where the schedule and the instructions do not settle a rule. The engine applies the default shown. Block ids are in `irs-8936-inst-2025` unless named; the form face is `irs-8936-scha-face-2025`. The questions that Form 8936 shares with the schedule (a 2025 joint return after a 2024 return that was not joint, line 13d on a joint return, a transfer that lines 5–7 rule out, Schedule 2 line 1b or 1c) are in `federal/8936/QUESTIONS.md`.
+Each item is a place where the schedule and the instructions do not settle a rule. The engine applies the default shown. Block ids are in `irs-8936-inst-2025` unless named; the form face is `irs-8936-scha-face-2025`. The questions that Form 8936 shares with the schedule (a 2025 joint return after a 2024 return that was not joint, line 13d on a joint return, a transfer that lines 5–7 rule out, Schedule 2 line 1b or 1c) are in `federal/8936/QUESTIONS.md`. The items keep their numbers; the headings sort them.
 
-## 1. Line 10 with a partial year
+## Two texts conflict
 
-- Source: "Multiply that percentage by the number of months you use the property in your business ... and divide the result by 12" (`line-10::b02`). The example gives a whole number (25%). The instructions do not say how many decimals line 10 keeps.
-- Default: line 10 keeps at most two decimals (50% for 7 months is 29.17%), and line 11 multiplies the printed line 10.
-- Changes dollars: at most $1 on line 11, and only for a percentage with more than two decimals.
-
-## 2. Line 8b
-
-- Source: "Are you filing this form with an individual income tax return?"
-- Default: always "Yes". The engine prepares individual returns only.
-- Changes dollars: no.
-
-## 3. Line 18a
-
-- Source: "If making an elective payment election, enter the IRS-issued registration number for the vehicle." The election for this credit is for the applicable entities the instructions list (`tax-exempt-and-governmental::b01`, `::b02`).
-- Default: blank. An individual is not an applicable entity.
-- Changes dollars: no.
-
-## 4. Line 20 with no section 179 deduction
-
-- Source: "Enter any section 179 expense deduction you claimed for the vehicle from Part I of Form 4562" (`line-20::b01`).
-- Default: line 20 is blank when the vehicle fact states none, and line 21 equals line 19. The amount is stated on the vehicle fact; the engine does not read it from Form 4562, which has no asset list for the vehicle.
-- Changes dollars: no.
-
-## 5. Lines 5–7 trust the vehicle's kind
-
-- Source: lines 5–7 say "See instructions for definitions". A previously owned vehicle "Has a model year that is at least 2 years earlier than the calendar year in which you acquire the vehicle" (`previously-owned-clean-vehicle::b02`); a vehicle that qualifies as new and as commercial lets the taxpayer "choose which of those credits to claim" (`line-5::b01`, `line-7::b01`).
-- Default: the fact's `kind` decides the line (Cade records it from the seller report or the taxpayer's choice). The engine checks the dates of lines 5–7, not the vehicle definitions.
-- Changes dollars: only if Cade records the kind wrong.
-
-## 6. A line after a gap
-
-- Source: none; the schedule asks its questions in order.
-- Default: when a vehicle's walk stops on a gap inside its part (a missing answer, a joint return in 2025 after a separate one in 2024, Form 2555 on line 2), each line of that part it did not reach is unsupported with the gap's reason. The lines it answered still print. Line 4b is unsupported only when a credit was transferred.
-- Changes dollars: no.
-
-## 7. The order of the copies
-
-- Source: "Complete a separate Schedule A (Form 8936) for each clean vehicle placed in service during the tax year" (form face, Notes). No order is given.
-- Default: the order the vehicle facts were recorded.
-- Changes dollars: no.
-
-## 8. Line 9 for a transferred credit that still qualifies
+### 8. Line 9 for a transferred credit that still qualifies
 
 - Source: lines 8c and 8d (13b and 13c the same): "No. If you transferred the credit amount to the dealer at the time of sale, stop here and see instructions" (`irs-8936-scha-face-2025::sec::face-part-ii::b01`, `::b02`). Basis reduction: "reduce the basis of each vehicle by the amount entered on line 9 ... if: ... 2. You transferred the credit to the dealer" (`new-clean-vehicle-certification-and::b03`, `::b04`).
 - Default: lines 9–12 (14–17) blank; line 4a holds the transferred amount. Decided by the author: `docs/rule-decisions.md` row A148 and the `DECISION` comment in `steps.ts`.
 - Changes dollars: line 9 only (blank, not the tentative credit); no credit or tax changes.
+
+## Should we do this now
+
+### 1. Line 10 with a partial year
+
+- Source: "Multiply that percentage by the number of months you use the property in your business ... and divide the result by 12" (`line-10::b02`). The example gives a whole number (25%). The instructions do not say how many decimals line 10 keeps.
+- Default: line 10 keeps at most two decimals (50% for 7 months is 29.17%), and line 11 multiplies the printed line 10.
+- Changes dollars: at most $1 on line 11, and only for a percentage with more than two decimals.
+- Now: done, as the default.
+
+### 2. Line 8b
+
+- Source: "Are you filing this form with an individual income tax return?"
+- Default: always "Yes". The engine prepares individual returns only.
+- Changes dollars: no.
+- Now: done.
+
+### 3. Line 18a
+
+- Source: "If making an elective payment election, enter the IRS-issued registration number for the vehicle." The election for this credit is for the applicable entities the instructions list (`tax-exempt-and-governmental::b01`, `::b02`).
+- Default: blank. An individual is not an applicable entity.
+- Changes dollars: no.
+- Now: done.
+
+### 4. Line 20 with no section 179 deduction
+
+- Source: "Enter any section 179 expense deduction you claimed for the vehicle from Part I of Form 4562" (`line-20::b01`).
+- Default: line 20 is blank when the vehicle fact states none, and line 21 equals line 19. The amount is stated on the vehicle fact; the engine does not read it from Form 4562.
+- Changes dollars: no.
+- Now: the blank is done. Reading line 20 from Form 4562 is not: no fact joins a vehicle to its Form 4562 asset (see "Proposals for a discussion").
+
+### 5. Lines 5–7 trust the vehicle's kind
+
+- Source: lines 5–7 say "See instructions for definitions". A previously owned vehicle "Has a model year that is at least 2 years earlier than the calendar year in which you acquire the vehicle" (`previously-owned-clean-vehicle::b02`); a vehicle that qualifies as new and as commercial lets the taxpayer "choose which of those credits to claim" (`line-5::b01`, `line-7::b01`).
+- Default: the fact's `kind` decides the line (Cade records it from the seller report or the taxpayer's choice). The engine checks the dates of lines 5–7, not the vehicle definitions.
+- Changes dollars: only if Cade records the kind wrong.
+- Now: not done. The definition has eight tests and the engine can see one (the model year); the seller report the dealer files through Energy Credits Online already names the kind, and a check of one test would suggest the other seven are checked.
+
+### 6. A line after a gap
+
+- Source: none; the schedule asks its questions in order.
+- Default: when a vehicle's walk stops on a gap inside its part (a missing answer, a joint return in 2025 after a separate one in 2024, Form 2555 on line 2), each line of that part it did not reach is unsupported with the gap's reason. The lines it answered still print. Line 4b is unsupported only when a credit was transferred.
+- Changes dollars: no.
+- Now: done.
+
+### 7. The order of the copies
+
+- Source: "Complete a separate Schedule A (Form 8936) for each clean vehicle placed in service during the tax year" (form face, Notes). No order is given.
+- Default: the order the vehicle facts were recorded. There is no limit on the number of vehicles: each one is a copy (`copies` in `federal/index.ts`), and Form 8936 lines 6, 9, 14 and 19 total every copy.
+- Changes dollars: no.
+- Now: done.
+
+## Pattern change
+
+- The per-vehicle schedule. Before: Form 8936 figured each vehicle in its own `scheduleA.ts`, and the schedule was never printed. After: the schedule is its own form with one copy per vehicle, the same walk (`steps.ts`) prints each copy and gives Form 8936 its totals, and the repeat uses the existing `copies` entry, so no new pattern.
+
+## Proposals for a discussion
+
+- Join a vehicle fact to its Form 4562 asset. Line 20 could then read the section 179 deduction from Form 4562 Part I, and Form 4562 could reduce the vehicle's basis by lines 9, 17 or 26 (Form 8936 `QUESTIONS.md` item 6). Today both are stated on the vehicle fact or not applied.
 
 ## Blind fill (2026-11-28)
 

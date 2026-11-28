@@ -18,6 +18,7 @@ import { evaluateScenario } from "../../../../src/index.js";
 import { getFormSpec } from "../../../../src/registry.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { birgitteScenario } from "../../../scenarios/synthetic/birgitte/index.js";
+import { elayneScenario } from "../../../scenarios/synthetic/elayne/index.js";
 import { MERANA_NEW_VEHICLE } from "../../../scenarios/synthetic/merana/facts.js";
 import { meranaScenario as base } from "../../../scenarios/synthetic/merana/index.js";
 
@@ -283,6 +284,29 @@ describe("transfers, repayments and gaps", () => {
       "1.line.13c_2024_magi_over_limit_yes": true,
     });
     expect(second["1.line.14_vehicle_sales_price"]).toBeUndefined();
+  });
+
+  it("elayne: copy 2, the used car on a joint return, stops at the $4,000 of line 16", () => {
+    const { copy } = evaluate(elayneScenario.facts, elayneScenario.decisions, "elayne");
+    const used = copy(1);
+    expect(used).toMatchObject({
+      "0.line.3_date_placed_in_service": "06/21/2025",
+      "1.line.14_vehicle_sales_price": 14600,
+      "1.line.15_sales_price_times_30_percent": 4380,
+      "1.line.17_previously_owned_credit_amount": 4000,
+    });
+    expect(checked(used)).toEqual([
+      "0.line.4a_transferred_credit_to_dealer_no",
+      "0.line.5_new_clean_vehicle_no",
+      "0.line.6_previously_owned_vehicle_yes",
+      "1.line.13a_resold_within_30_days_no",
+      "1.line.13b_2025_magi_over_limit_yes",
+      "1.line.13c_2024_magi_over_limit_no",
+      "1.line.13d_prior_used_credit_3_years_no",
+      "1.line.13e_sales_price_over_25000_no",
+      "1.line.13f_acquired_for_use_not_resale_yes",
+      "1.line.13g_claimed_as_dependent_no",
+    ]);
   });
 
   it("a transferred credit for a vehicle acquired after September 30: line 4b is a gap, Part II blank", () => {
