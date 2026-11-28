@@ -770,6 +770,11 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "$500 or more, which the resolver cannot see before evaluation.",
   ],
   [
+    /^ca_(tax_expenditure_exclusion|cannabis_activity|cannabis_pass_through)\.[^.]+$/,
+    "an FTB 4197 item: each fact is one whole excluded amount, cannabis business or cannabis " +
+      "pass-through entity, and whether one exists is Cade's question; the form changes no tax",
+  ],
+  [
     /^decisions\.scope\.must_file_6478$/,
     "a choice: a pass-through biofuel producer credit goes on Form 6478 line 3 or straight to " +
       "Form 3800 line 4c (K-1 instructions, box 15 code I); without the decision Form 3800 " +

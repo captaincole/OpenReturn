@@ -49,6 +49,7 @@ export * from "./kinds/caPteElectiveCredit.js";
 export * from "./kinds/caResidency.js";
 export * from "./kinds/casualty.js";
 export * from "./kinds/caTargetedTaxArea.js";
+export * from "./kinds/caTaxExpenditure.js";
 export * from "./kinds/caTribalMember.js";
 export * from "./kinds/caWorkMove.js";
 export * from "./kinds/childcareCredit.js";
