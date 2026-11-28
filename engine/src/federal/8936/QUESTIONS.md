@@ -95,5 +95,5 @@ The blind doubts that change a dollar amount, and what settles each:
 | Part III lines 9–13 | stated rule; "6I" is own reading (2) |
 | Part IV lines 14–18 | stated rule |
 | Part V lines 19, 21 | stated rule |
-| Schedule A (not printed: no catalog) | stated rule; the 2025 joint-return case is unsupported (1) |
+| Schedule A (its own form, one copy per vehicle: `federal/8936-schedule-a/QUESTIONS.md`) | stated rule; the 2025 joint-return case is unsupported (1) |
 | Schedule 2 lines 1b, 1c; Schedule 3 lines 6f, 6m | stated rule (irs-1040-inst-2025 line-1b-2, line-1c-2, line-6f, line-6m) |
