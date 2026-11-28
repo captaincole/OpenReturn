@@ -99,7 +99,13 @@ export const hydrotreater: LowSulfurDieselFactValue = {
 export const PARTNERSHIP_ID = "caprock-hydrotreating-partners";
 export const PARTNERSHIP_EIN = "00-0008896";
 
-/* A partnership that runs a second small refinery: box 15 code AI is its low sulfur diesel credit. */
+/*
+ * A partnership that runs a second small refinery: box 15 code AI is its low
+ * sulfur diesel credit. Aludra is a limited partner, so her share of box 1 is
+ * not self-employment income and box 14 is blank (section 1402(a)(13)). She
+ * works more than 500 hours a year in its refinery, so she materially
+ * participates (Temp. Reg. 1.469-5T(e)(2), test (1)).
+ */
 export const caprockK1: PartnershipK1FactValue = {
   form: "1065",
   entityName: "Caprock Hydrotreating Partners LP",
@@ -107,7 +113,7 @@ export const caprockK1: PartnershipK1FactValue = {
   finalK1: false,
   amendedK1: false,
   publiclyTraded: false,
-  partnerType: "general",
+  partnerType: "limited",
   profitPercent: 10,
   lossPercent: 10,
   capitalPercent: 10,

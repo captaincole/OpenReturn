@@ -42,7 +42,15 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 - Decided (DECISION comment above `passThroughLowSulfurCreditsOf` in `resolveInfo.ts`; rows A96 and A135): text B. Each source rounds, then line 7 adds, so line 8 equals Form 3800 line 1m, the rule Forms 8846, 8826, 8820 and 6478 follow.
 - Dollars: at most $1 for each source with cents. The blind fill (2026-11-27) followed text A: K-1s of $600.50 and $1,200.50 give $1,801 there and $1,802 in the engine.
 
-## Doubts with no conflicting text
+### 14. The certification date (for docs/law-findings.md)
+
+- Text A, the form: the certification "must be obtained not later than June 29, 2008, or, if later, the date that is 30 months after the first day of the first tax year in which the credit is determined" (`qualified-costs::b01`), citing Rev. Proc. 2007-69.
+- Text B, 45H(e)(1): "not later than the date which is 30 months after the first day of the first taxable year in which the low sulfur diesel fuel production credit is determined" (`usc-26-2025::sec::s45h::e-1`). The statute has no June 29, 2008 date.
+- Engine: no dollar effect. The refiner states `certifiedByIrs`, and the engine checks no date. The form's text decides; this is a law finding, not a change, so it has no DECISION comment.
+
+## Should we do this now
+
+Each item below is a doubt with no conflicting text. Each is done as its Default says. Items 5, 9 and 11 also say why the rest of the case waits.
 
 ### 3. Line 5 when the prior credits are more than line 3
 
@@ -58,6 +66,7 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 
 - Source: line 3 is "the qualified costs ... for the facility that produced the fuel reported on line 1" (`form-8896-rev-12-2019-page-2::b01`); 45H(b) limits the credit "with respect to any facility".
 - Default: a second facility fact is a named gap on lines 1 to 8 and Form 3800 line 1m. The form has room for one facility's limit; the instructions do not say how to report two.
+- Not now: one copy of the form for each facility (the copies mechanism, `federal/index.ts`) would print line 7 and line 8 on every copy, and the instructions do not say which copy takes the pass-through credits. A refiner with two certified facilities that still have limit left is rare in 2025.
 
 ### 6. Refinery runs or retained production
 
@@ -78,6 +87,7 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 
 - Source: line 7 lists "Form 1099-PATR ... box 12 ..., or other notice of credit allocation" (`line-7::b01`).
 - Default: the engine reads no Form 1099-PATR. A cooperative's allocation is a stated Form 3800 line 1m credit with the cooperative's EIN; it counts on line 7 and on Form 3800. A stated line 1m credit with no EIN is a gap on both (`STATED_OWN_GAP`): it can only be the taxpayer's own production, which also lowers a deduction.
+- Not now: Form 1099-PATR as an input document is a new document family for every cooperative credit, not a rule of this form.
 
 ### 10. California
 
@@ -87,6 +97,7 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 ### 11. A passive refinery business
 
 - Default: a facility of a Schedule C business the owner did not materially participate in makes Form 3800 line 1m a gap, as Form 8846 does: the engine does not figure Form 8582-CR for a passive Schedule C business.
+- Not now: a passive Schedule C business is a gap of Form 8582 and Form 8582-CR for every credit, not of this form.
 
 ### 12. The line 3 percentage is not rounded
 
@@ -98,11 +109,9 @@ The instructions publish one example with numbers: the line 3 percentage at 165,
 - Source: 45H(g): "No credit shall be determined under subsection (a) for the taxable year if the taxpayer elects not to have subsection (a) apply" (`usc-26-2025::sec::s45h::g`).
 - Default: `electNotToClaim` removes only the facility's own credit (lines 1 to 6). A K-1 credit is the entity's credit and still reaches Form 3800 line 1m. The blind fill made the same choice.
 
-### 14. The certification date (for docs/law-findings.md)
+## Pattern change
 
-- Text A, the form: the certification "must be obtained not later than June 29, 2008, or, if later, the date that is 30 months after the first day of the first tax year in which the credit is determined" (`qualified-costs::b01`), citing Rev. Proc. 2007-69.
-- Text B, 45H(e)(1): "not later than the date which is 30 months after the first day of the first taxable year in which the low sulfur diesel fuel production credit is determined" (`usc-26-2025::sec::s45h::e-1`). The statute has no June 29, 2008 date.
-- Engine: no dollar effect. The refiner states `certifiedByIrs`, and the engine checks no date. The form's text decides; this is a law finding, not a change.
+None. The facility fact (`facts/kinds/lowSulfurDiesel.ts`), the entry in the list of credits that lower a deduction, the Form 3800 source and the K-1 code AI route follow the shapes that Forms 8846, 8882 and 6478 already use.
 
 ## Second opinions
 

@@ -2,7 +2,7 @@
 
 Aludra Senvarre is single and lives in Odessa, Texas. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form and its instructions, then locked (`verification: "unverified"`).
 
-Aludra owns a small refinery (Schedule C). It processes crude oil for others under tolling contracts, so it holds no inventory. Its hydrotreater produced 1,000,000 gallons of low sulfur diesel fuel in 2025. The facility's qualified costs of 2003 to 2009 were $40,000,000, the IRS certified them, and the credits of earlier years used all but $40,000 of the limit. Aludra is also a general partner in a refinery partnership. Its Schedule K-1 (Form 1065) reports business income in box 1 and the same credit in box 15 code AI. She takes the standard deduction and paid four estimated tax payments. The return is federal only: Texas has no income tax.
+Aludra owns a small refinery (Schedule C). It processes crude oil for others under tolling contracts, so it holds no inventory. Its hydrotreater produced 1,000,000 gallons of low sulfur diesel fuel in 2025. The facility's qualified costs of 2003 to 2009 were $40,000,000, the IRS certified them, and the credits of earlier years used all but $40,000 of the limit. Aludra is also a limited partner in a refinery partnership, and she works more than 500 hours a year in its refinery, so she materially participates. Its Schedule K-1 (Form 1065) reports business income in box 1 and the same credit in box 15 code AI. She takes the standard deduction and paid four estimated tax payments. The return is federal only: Texas has no income tax.
 
 The scenario fills lines 1 to 8 of Form 8896:
 
@@ -12,7 +12,7 @@ The scenario fills lines 1 to 8 of Form 8896:
 - Schedule C line 22 (supplies) is the stated supplies less line 6 (section 280C(d)).
 - Form 3800 lets $33,022 of the credit against the tax: the tentative minimum tax limits it. Part V carries $9,978 of the facility's credit to 2026.
 
-Lines 9 and 10 are for cooperatives and stay blank. The facility's amounts are stated answers from the refinery's records: no information return reports them. The K-1 prints no box 14 and no section 199A statement, so the partnership adds no self-employment tax and no QBI.
+Lines 9 and 10 are for cooperatives and stay blank. The facility's amounts are stated answers from the refinery's records: no information return reports them. A limited partner's share of box 1 is not self-employment income, so the K-1 prints no box 14. It also prints no section 199A statement, so the partnership adds no QBI.
 
 Forms that file: Form 1040, Schedules 1, 2, 3, C, E and SE, Forms 8995-A, 8959, 6251, 3800 and 8896.
 
