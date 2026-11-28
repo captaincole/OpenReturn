@@ -3,7 +3,8 @@
  * 3506. Lines 43 to 45 hold the other credits the engine figures: the prison
  * inmate labor credit (FTB 3507), the credit for prior year AMT (FTB 3510), the passive credits (FTB 3801-CR),
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
- * TTA credit carryovers (FTB 3809), the other
+ * TTA credit carryovers (FTB 3809), the donated agricultural products
+ * transportation credit (FTB 3547), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
  * form files. Line 46 stays unsupported in bindings.ts and reads as blank.
@@ -15,6 +16,8 @@ import { files3507, prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRISON_LABOR_CREDIT_CODE, PRISON_LABOR_CREDIT_NAME } from "../3507/lines.js";
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { files3541, filmCreditsUsed } from "../3541/creditUsed.js";
+import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
+import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
 import { files3801Cr, passiveCreditsUsed } from "../3801-cr/creditUsed.js";
 import { files3804Cr, pteCreditOnReturn } from "../3804-cr/creditUsed.js";
 import { PTE_CREDIT_CODE, PTE_CREDIT_NAME } from "../3804-cr/lines.js";
@@ -89,7 +92,8 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * completed (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01),
  * in Part III order: line 4 (prison inmate labor, FTB 3507), lines 6 and 7
  * (FTB 3541's original and new credits), the next Section A2 line (the LAMBRA
- * credit, FTB 3807), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
+ * credit, FTB 3807), the line after it (FTB 3547's credit, code 204, the
+ * DECISION in 3547/creditUsed.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
  * other film credits, FTB 3805Z's enterprise zone credit, FTB 3809's TTA
  * credit, then FTB 3801-CR's passive credits), line 20 (other state tax), line
  * 21 (PTE elective tax). The LAMBRA credit (198) offsets tax in Section A2 and
@@ -125,6 +129,8 @@ function otherCredits(
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
+  const agTransport = agTransportCreditOnReturn(read, info);
+  if (typeof agTransport !== "number") return agTransport;
   const enterpriseZone = enterpriseZoneCreditUsed(read, info);
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
@@ -138,6 +144,7 @@ function otherCredits(
     { name: PRISON_LABOR_CREDIT_NAME, code: PRISON_LABOR_CREDIT_CODE, amount: prisonLabor },
     ...filmIn("A2"),
     { name: LAMBRA_CREDIT_NAME, code: LAMBRA_CREDIT_CODE, amount: lambra },
+    { name: AG_TRANSPORT_CREDIT_NAME, code: AG_TRANSPORT_CREDIT_CODE, amount: agTransport },
     { name: PRIOR_YEAR_AMT_CREDIT_NAME, code: PRIOR_YEAR_AMT_CREDIT_CODE, amount: priorYearAmt },
     ...filmIn("B2"),
     {
@@ -161,7 +168,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3541(info) ||
   files3805Z(info) ||
   files3807(info) ||
-  files3809(info);
+  files3809(info) ||
+  files3547(info);
 
 /*
  * "To claim only one or two credits, enter the credit name, code, and amount of

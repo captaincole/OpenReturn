@@ -1,0 +1,92 @@
+# FTB 3547 — open questions
+
+The 2025 form and its instructions (`ca-3547-form-2025`) have no example with
+numbers, and no FTB publication has one. The rules were written from the form,
+its instructions, Schedule P (540) (`ca-540-sched-p-inst-2025`) and R&TC
+section 17053.12 (`ca-rtc-2025::sec::s17053.12`). The made-up taxpayers
+`padan` (actual costs, a K-1 credit, a carryover, a credit limited by the tax,
+Schedule CA lines 3 and 5) and `jori` (the mileage method, Schedule F, the
+credit used in full, Schedule CA line 6) are the scenarios.
+
+## Two texts conflict
+
+Each is decided by the author, with a `DECISION` comment and a row in `docs/rule-decisions.md`.
+
+### 1. The order inside Schedule P (540) Section A2
+
+- Text A: "complete column (a) through column (d) for each credit in each section before going to the next section" (`ca-540-sched-p-inst-2025::sec::section-a2-instructions::b01`): no order inside a section.
+- Text B: "Generally, it is to your advantage to apply credits with limited carryovers before credits with no limitation on carryover" (`::section-b2-instructions::b01`).
+- Done: code 204 takes the line after FTB 3541's original and new credits and FTB 3807's LAMBRA credit. This credit's carryover has no limit ("until exhausted", `ca-3547-form-2025::sec::g-carryover::b01`); theirs are limited to 9 and 10 years. The `DECISION` comment is above `agTransportScheduleLine` in `creditUsed.ts`.
+- Dollars: only when the tax over TMT cannot cover every Section A2 credit; the part of code 204 not used then carries over with no limit.
+
+## Doubts with no conflicting text
+
+### 2. Which deduction line 2 and line 3 reduce
+
+- Source: "This credit is taken in lieu of any deduction otherwise allowable for the same eligible transportation costs. Any deduction allowed for these same costs must be reduced by the amount of credit figured for the current taxable year (the amount shown on line 4)" (`ca-3547-form-2025::sec::d-definitions::b04`).
+- Done: federal law has no such credit, so the federal deduction stays whole and the California deduction is smaller: a Schedule CA (540) column C addition. Line 2 (the taxpayer's own costs) goes on line 3 when the costs were deducted on Schedule C, line 6 when on Schedule F, nowhere when they were not deducted (the costs fact says which). Line 3 (the K-1 credits) goes on line 5: the entity reduced its own deduction, and the engine reads the federal K-1 amounts, so the California difference is the partner's share of the credit. Together they are line 4, the amount the instructions name.
+- Doubt: line 5 assumes the K-1 credit and the K-1 deduction are shared in the same proportion. A partnership with a special allocation could differ. The engine has no California K-1 amounts to check it.
+- Doubt: the reduction never exceeds the deduction it reduces. The engine takes the stated deduction to be at least the credit; it does not compare the credit with the Schedule C or F line.
+- Dollars: yes, the whole column C amount (padan: $8,550 of California AGI).
+
+### 3. The credit figured, or the credit used
+
+- Source: the instructions name "the amount of credit figured for the current taxable year (the amount shown on line 4)" (`::d-definitions::b04`). The statute: "any deduction otherwise allowed under this part for that amount of the cost paid or incurred by the taxpayer which is eligible for the credit that is claimed shall be reduced by the amount of the credit allowed" (`ca-rtc-2025::sec::s17053.12::b`).
+- Done: line 4, the credit figured, as the instructions say. "Allowed" could be read as the credit used this year (line 7a), which is smaller when the tax limits the credit.
+- Dollars: yes, when line 7a is less than line 4. In `padan` the reduction is $8,550; with the credit used it would be at most $5,372.
+- For `docs/law-findings.md`: the instruction (`ca-3547-form-2025::sec::d-definitions::b04`) and R&TC 17053.12(b) (`ca-rtc-2025::sec::s17053.12::b`).
+
+### 4. Line 1: the taxpayer's share and the rounding
+
+- Source: "If two or more taxpayers share in the expenses eligible for the credit, each taxpayer shall be eligible to receive the tax credit in proportion to their respective share of the expenses paid or incurred" and "multiply the total miles ... by $.14" (`::line-1::b01`).
+- Done: the costs fact holds the taxpayer's own share, as miles or as dollars. The mileage method rounds miles × $.14 to the nearest dollar; line 2 is half of the whole-dollar line 1, rounded (1,295 × 50% = $648 in `jori`).
+- Dollars: at most $1.
+
+### 5. Line 7c and the $5,000,000 limit
+
+- Source: line 7c is the credit "that would have otherwise been available to reduce tax in this tax year but for the $5,000,000 credit limitation" (`::line-7c::b01`).
+- Done: with Form 540 line 35 at $5,000,000 or less the credits cannot reduce the net tax by more than $5,000,000, so line 7c is 0. Above it the credit offered, line 7a, line 7c and line 8 are a gap: the limit runs across every business credit of Part III, and the engine does not figure it (FTB 3807 does the same).
+- Dollars: none at or below the limit.
+
+### 6. Line 3 rounds once
+
+- Source: "add the amounts and enter the total" (`::line-3-pass-through-donated-agricultural-products-transportation::b01`).
+- Done: the stated K-1 credits keep their cents while adding, and only the total is rounded (CLAUDE.md, document sums). Dollars: at most $1.
+
+### 7. Line 5 is the stated carryover
+
+- Source: the form, "Credit carryover from a prior year".
+- Done: last year's line 8 as the taxpayer states it. The carryover has no time limit (`::g-carryover::b01`; R&TC 17053.12(d)), so the engine does not track its years. A carryover from the $5,000,000 limit is "extended by the number of taxable years the credit was not allowed" (`::credit-limitation::b02`); the engine does not track that either.
+
+### 8. Lines that print 0, and the header
+
+- Line 7b prints 0: "If you are not a corporation, enter -0-" (the form). Line 7c prints 0 (item 5). Line 8 prints 0 when the credit is used in full. Lines 3 and 5 print 0 with no K-1 credit or carryover.
+- The name is the names on the return, the box is "SSN or ITIN", the number is the taxpayer's SSN. The Secretary of State file number is for an LLC or a corporation, so it is blank.
+
+### 9. The name on Form 540 line 43 and Schedule P (540)
+
+- The Credit Table's name for code 204 is "Donated Agricultural Products Transportation" (`ca-540-sched-p-inst-2025::sec::credit-table::b01`). It does not fit the printed box, so the engine prints "Donated Ag Transportation"; the code names the credit.
+
+## Named gaps
+
+- A credit through a disregarded single member LLC: the limit is the regular tax with that LLC's income less the regular tax without it (`::d-definitions::b03`). Line 7a and line 8 are a gap.
+- Form 540NR: the credit limits of Form 540NR and Schedule P (540NR) are not figured for this credit. Line 7a is a gap, and Form 540NR lines 58 to 63 name FTB 3547 (`540nr/californiaForms.ts`).
+- Form 541, 100, 100S, 565, 568: entity returns are not in the engine.
+- Form 540 line 35 above $5,000,000 (item 5).
+- A fourth Section A2 credit: FTB 3541's two Section A2 credits and the LAMBRA credit fill lines 6 to 8, and the engine does not fill line 9. Code 204 and the Section A2 rows are then a gap.
+- A K-1 credit on a return that files FTB 3801: Schedule CA line 5 column C goes through FTB 3801's Schedule E worksheet, which does not take it.
+- A charitable deduction for the costs (Schedule A): the costs fact has no such choice. The credit is for a business "engaged in the business of processing, distributing, or selling agricultural products" (`::c-qualifications::b01`), whose costs are a Schedule C or F expense. Schedule CA Part II line 12 column B is a gap on every return already.
+- A carryover with no current FTB 3547 is still FTB 3547 line 5: the credit is current, not a repealed credit of FTB 3540 (code 175 there is the former agricultural products credit of 1989 to 1991).
+
+## Confidence by field group
+
+| Fields | Confidence |
+| --- | --- |
+| Header | stated rule |
+| Line 1 (mileage or actual) | stated rule |
+| Lines 2 to 6 | stated rule (the form's arithmetic) |
+| Line 7a | stated rule (Schedule P (540) Section A2 column (b)); the line order is the author's decision (item 1) |
+| Line 7b | stated rule |
+| Line 7c | stated rule up to $5,000,000; unsupported above |
+| Line 8 | stated rule |
+| Schedule CA lines 3, 5, 6 column C | own reading of a stated rule (items 2 and 3) |

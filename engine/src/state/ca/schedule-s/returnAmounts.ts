@@ -10,6 +10,7 @@ import { unsupported, type Unsupported } from "../../../types.js";
 import { prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRIOR_YEAR_AMT_CREDIT_USED, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
+import { agTransportCreditOnReturn } from "../3547/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { lambraCreditOnReturn } from "../3807/creditUsed.js";
@@ -76,6 +77,9 @@ export function californiaTaxLiability(
   if (typeof lambra !== "number") return lambra;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  // FTB 3547's credit is on lines 43 to 45 too.
+  const agTransport = agTransportCreditOnReturn(read, info);
+  if (typeof agTransport !== "number") return agTransport;
   const otherCredits = sum(
     ...OTHER_CREDIT_LINES.map(read),
     passive,
@@ -84,6 +88,7 @@ export function californiaTaxLiability(
     enterpriseZone,
     lambra,
     tta,
+    agTransport,
   );
   return atLeast(0, line35 - otherCredits);
 }
