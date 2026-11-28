@@ -5,7 +5,7 @@
  * (QUESTIONS.md). Amounts are whole dollars unless named.
  */
 
-import { fullYearsBetween, recapturePercent } from "../../../federal/4255/lines.js";
+import { firstOfMonth, fullYearsBetween, recapturePercent } from "../../../federal/4255/lines.js";
 import { atLeast, roundDollars, sum } from "../../../money.js";
 
 /* "Use credit code 243" (ca-3835-inst-2025::sec::line-5a-credit-claimed::b01). */
@@ -95,13 +95,16 @@ export const residenceRecapture = (creditAllowed: number): number => roundDollar
  * Section 50(a)" (::line-7-credit-recapture::b01). The recapture percentage
  * by full years since the building was placed in service, from the Form 4255
  * table of section 50(a) (irs-4255-inst-2025::sec::line-15::b01; "Don't enter
- * partial years", ::line-12::b01), times the credit allowed.
+ * partial years", ::line-12::b01), times the credit allowed. The years count
+ * from "the first day of the month in which the property was placed in
+ * service" (irs-4255-inst-2025::sec::line-10::b01; Reg. 1.47-1(c)(1)(i),
+ * cfr-26-2025::sec::s1.47-1::c-1), as Form 4255 does.
  */
 export function dispositionRecapture(
   creditAllowed: number,
   placedInService: string,
   eventDate: string,
 ): number {
-  const percent = recapturePercent(fullYearsBetween(placedInService, eventDate));
+  const percent = recapturePercent(fullYearsBetween(firstOfMonth(placedInService), eventDate));
   return roundDollars((creditAllowed * percent) / 100);
 }

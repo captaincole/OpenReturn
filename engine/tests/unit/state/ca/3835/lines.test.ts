@@ -81,12 +81,18 @@ describe("FTB 3835 line 7, recapture", () => {
 
   it("a disposition recaptures 100, 80, 60, 40, 20 and 0 percent by full years (Form 4255 line 15 table)", () => {
     const placed = "2020-06-15";
-    expect(dispositionRecapture(40000, placed, "2021-06-14")).toBe(40000);
+    expect(dispositionRecapture(40000, placed, "2021-05-31")).toBe(40000);
+    expect(dispositionRecapture(40000, placed, "2021-06-01")).toBe(32000);
     expect(dispositionRecapture(40000, placed, "2021-06-15")).toBe(32000);
     expect(dispositionRecapture(40000, placed, "2022-09-30")).toBe(24000);
     expect(dispositionRecapture(40000, placed, "2023-06-15")).toBe(16000);
     expect(dispositionRecapture(40000, placed, "2024-12-31")).toBe(8000);
     expect(dispositionRecapture(40000, placed, "2025-06-15")).toBe(0);
+  });
+
+  it("counts full years from the first day of the month placed in service (Form 4255 line 10)", () => {
+    // 2022-06-01 to 2025-06-10 is 3 full years (40%); from 2022-06-20 it would be 2 (60%).
+    expect(dispositionRecapture(40000, "2022-06-20", "2025-06-10")).toBe(16000);
   });
 
   it("is never more than the credit allowed", () => {
