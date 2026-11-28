@@ -869,7 +869,8 @@
     {
       "name": "Form 8854",
       "title": "Initial and Annual Expatriation Information Statement",
-      "maxPerReturn": "2"
+      "maxPerReturn": "2",
+      "short": "8854"
     },
     {
       "name": "Form 8858",
@@ -951,7 +952,8 @@
     {
       "name": "Form 8866",
       "title": "Interest Computation Under the Look-Back Method for Property Depreciated Under the Income Forecast Method",
-      "maxPerReturn": "5"
+      "maxPerReturn": "5",
+      "short": "8866"
     },
     {
       "name": "Form 8867",
@@ -962,7 +964,8 @@
     {
       "name": "Form 8873",
       "title": "Extraterritorial Income Exclusion",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8873"
     },
     {
       "name": "Form 8874",
@@ -991,7 +994,8 @@
     {
       "name": "Form 8883",
       "title": "Asset Allocation Statement Under Section 338",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8883"
     },
     {
       "name": "Form 8886",
@@ -1074,7 +1078,8 @@
     {
       "name": "Form 8925",
       "title": "Report of Employer-Owned Life Insurance Contracts",
-      "maxPerReturn": "8"
+      "maxPerReturn": "8",
+      "short": "8925"
     },
     {
       "name": "Form 8932",

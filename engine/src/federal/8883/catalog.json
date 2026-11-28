@@ -1,0 +1,1208 @@
+{
+  "form": {
+    "formId": "form-8883",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Asset Allocation Statement Under Section 338"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8883.0.line.1a_filer_name",
+      "label": "Line 1a — Name as shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.1b_filer_identifying_number",
+      "label": "Line 1b — Identifying number as shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 383.6,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.1d_form_8023_filed_yes",
+      "label": "Line 1d — Was a valid and timely Form 8023 filed? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 649.968
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.1d_form_8023_filed_no",
+      "label": "Line 1d — Was a valid and timely Form 8023 filed? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_02[1]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 649.968
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.1c_old_target",
+      "label": "Line 1c — Old target",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 638.469
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.1c_new_target",
+      "label": "Line 1c — New target",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01[1]",
+      "position": {
+        "page": 0,
+        "x": 151.2,
+        "y": 638.469
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.1d_form_8023_date_filed",
+      "label": "Line 1d — If \"Yes,\" enter the date filed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 414.524,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.2a_other_party_name",
+      "label": "Line 2a — Name of other party to the transaction",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.2b_other_party_identifying_number",
+      "label": "Line 2b — Other party's identifying number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 383.6,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.2_other_party_address",
+      "label": "Line 2 — Other party's address (number, street, and room or suite no.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.2_other_party_city_state_zip",
+      "label": "Line 2 — Other party's city or town, state, and ZIP code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 515.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.3b_target_ein",
+      "label": "Line 3b — Employer identification number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 326,
+        "y": 467.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8883.0.line.3a_target_name_address",
+      "label": "Line 3a — Name and address of target corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 431.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8883.0.line.3c_target_state_country",
+      "label": "Line 3c — State or country of incorporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 326,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.4b_i_pct_purchased_12_months",
+      "label": "Line 4b(i) — Percentage of target corporation stock purchased during the 12-month acquisition period",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 383.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.4a_acquisition_date",
+      "label": "Line 4a — Acquisition date",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 371.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.4b_ii_pct_purchased_acquisition_date",
+      "label": "Line 4b(ii) — Percentage of target corporation stock purchased on the acquisition date",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.5a_stock_price",
+      "label": "Line 5a — Stock price",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 53,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.5b_acquisition_selling_costs",
+      "label": "Line 5b — Acquisition costs/Selling costs",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 195,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.5c_target_liabilities",
+      "label": "Line 5c — Target liabilities",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 339,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.5d_agub_adsp",
+      "label": "Line 5d — AGUB/ADSP",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 468.6,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.6_filer_affiliated_group_yes",
+      "label": "Line 6 — Was the filer listed in Part I a member of an affiliated group of corporations before the acquisition date? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 313.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.6_filer_affiliated_group_no",
+      "label": "Line 6 — Was the filer listed in Part I a member of an affiliated group of corporations before the acquisition date? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_03[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 313.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.7_target_affiliated_group_yes",
+      "label": "Line 7 — Was the target corporation a member of an affiliated group before the acquisition date? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 301.97
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.7_target_affiliated_group_no",
+      "label": "Line 7 — Was the target corporation a member of an affiliated group before the acquisition date? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_04[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 301.97
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8a_cfc_preceding_5_years",
+      "label": "Line 8a — If \"No,\" check here if it was a CFC at any time during the preceding 5 years",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 515.952,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8a_controlled_foreign_corp_yes",
+      "label": "Line 8a — Is the target corporation or any target affiliate a controlled foreign corporation? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8a_controlled_foreign_corp_no",
+      "label": "Line 8a — Is the target corporation or any target affiliate a controlled foreign corporation? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_06[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8b_foreign_corp_eci_yes",
+      "label": "Line 8b — A foreign corporation with income, gain, or loss effectively connected with the conduct of a trade or business within the United States? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 259.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8b_foreign_corp_eci_no",
+      "label": "Line 8b — A foreign corporation with income, gain, or loss effectively connected with the conduct of a trade or business within the United States? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_07[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 259.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8c_qualifying_foreign_target_yes",
+      "label": "Line 8c — A qualifying foreign target under Regulations section 1.338-2(e)(1)(iii)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 241.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8c_qualifying_foreign_target_no",
+      "label": "Line 8c — A qualifying foreign target under Regulations section 1.338-2(e)(1)(iii)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_08[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 241.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8d_electing_1504d_953d_yes",
+      "label": "Line 8d — A corporation electing under section 1504(d) or section 953(d)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 229.97
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8d_electing_1504d_953d_no",
+      "label": "Line 8d — A corporation electing under section 1504(d) or section 953(d)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_09[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 229.97
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8e_disc_yes",
+      "label": "Line 8e — A domestic international sales corporation (DISC)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 217.968
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8e_disc_no",
+      "label": "Line 8e — A domestic international sales corporation (DISC)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 217.968
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8f_pfic_yes",
+      "label": "Line 8f — A passive foreign investment company (PFIC)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 205.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8f_pfic_no",
+      "label": "Line 8f — A passive foreign investment company (PFIC)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_11[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 205.969
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8g_pedigreed_qef_yes",
+      "label": "Line 8g — If the answer to item 8f is \"Yes,\" is the PFIC a pedigreed qualified electing fund? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 539.2,
+        "y": 193.97
+      }
+    },
+    {
+      "fieldId": "form-8883.0.line.8g_pedigreed_qef_no",
+      "label": "Line 8g — If the answer to item 8f is \"Yes,\" is the PFIC a pedigreed qualified electing fund? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_12[1]",
+      "position": {
+        "page": 0,
+        "x": 560.8,
+        "y": 193.97
+      }
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_i_col_a",
+      "label": "Line 9 — Class I assets, aggregate fair market value (actual amount)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassI[0].f2_01[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 695.967
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_i_col_b",
+      "label": "Line 9 — Class I assets, allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassI[0].f2_02[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 695.967
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_ii_col_a",
+      "label": "Line 9 — Class II assets, aggregate fair market value",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassII[0].f2_03[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 671.966
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_ii_col_b",
+      "label": "Line 9 — Class II assets, allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassII[0].f2_04[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 671.966
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_iii_col_a",
+      "label": "Line 9 — Class III assets, aggregate fair market value",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassIII[0].f2_05[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 647.965
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_iii_col_b",
+      "label": "Line 9 — Class III assets, allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassIII[0].f2_06[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 647.965
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_iv_col_a",
+      "label": "Line 9 — Class IV assets, aggregate fair market value",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassIV[0].f2_07[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 623.964
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_iv_col_b",
+      "label": "Line 9 — Class IV assets, allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassIV[0].f2_08[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 623.964
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_v_col_a",
+      "label": "Line 9 — Class V assets, aggregate fair market value",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassV[0].f2_09[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 599.963
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_v_col_b",
+      "label": "Line 9 — Class V assets, allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassV[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 599.963
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_vi_vii_col_a",
+      "label": "Line 9 — Class VI and VII assets, aggregate fair market value",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassVIandVII[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 575.962
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_class_vi_vii_col_b",
+      "label": "Line 9 — Class VI and VII assets, allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].ClassVIandVII[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 575.962
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_total_col_a",
+      "label": "Line 9 — Total, aggregate fair market value",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].Total[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 551.961
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.9_total_col_b",
+      "label": "Line 9 — Total, allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line9[0].Total[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 551.961
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.10_original_filing_year_form",
+      "label": "Line 10 — Enter the tax year and tax return form number with which the original Form 8023 or Form 8883 and any supplemental statements were filed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_i_col_a",
+      "label": "Line 11 — Class I assets, allocation of sales price as previously reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassI[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 467.968
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_i_col_b",
+      "label": "Line 11 — Class I assets, increase or (decrease)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassI[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 316.8,
+        "y": 467.968
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_i_col_c",
+      "label": "Line 11 — Class I assets, redetermined allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassI[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 467.968
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_ii_col_a",
+      "label": "Line 11 — Class II assets, allocation of sales price as previously reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassII[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 443.967
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_ii_col_b",
+      "label": "Line 11 — Class II assets, increase or (decrease)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassII[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 316.8,
+        "y": 443.967
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_ii_col_c",
+      "label": "Line 11 — Class II assets, redetermined allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassII[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 443.967
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_iii_col_a",
+      "label": "Line 11 — Class III assets, allocation of sales price as previously reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassIII[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 419.966
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_iii_col_b",
+      "label": "Line 11 — Class III assets, increase or (decrease)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassIII[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 316.8,
+        "y": 419.966
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_iii_col_c",
+      "label": "Line 11 — Class III assets, redetermined allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassIII[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 419.966
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_iv_col_a",
+      "label": "Line 11 — Class IV assets, allocation of sales price as previously reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassIV[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 395.965
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_iv_col_b",
+      "label": "Line 11 — Class IV assets, increase or (decrease)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassIV[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 316.8,
+        "y": 395.965
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_iv_col_c",
+      "label": "Line 11 — Class IV assets, redetermined allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassIV[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 395.965
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_v_col_a",
+      "label": "Line 11 — Class V assets, allocation of sales price as previously reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassV[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 371.964
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_v_col_b",
+      "label": "Line 11 — Class V assets, increase or (decrease)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassV[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 316.8,
+        "y": 371.964
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_v_col_c",
+      "label": "Line 11 — Class V assets, redetermined allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassV[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 371.964
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_vi_vii_col_a",
+      "label": "Line 11 — Class VI and VII assets, allocation of sales price as previously reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassVIandVII[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 347.963
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_vi_vii_col_b",
+      "label": "Line 11 — Class VI and VII assets, increase or (decrease)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassVIandVII[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 316.8,
+        "y": 347.963
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_class_vi_vii_col_c",
+      "label": "Line 11 — Class VI and VII assets, redetermined allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].ClassVIandVII[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 347.963
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_total_col_a",
+      "label": "Line 11 — Total, allocation of sales price as previously reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].Total[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 129.6,
+        "y": 323.962
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.11_total_col_c",
+      "label": "Line 11 — Total, redetermined allocation of AGUB or ADSP",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line11[0].Total[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 323.962
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-8883.1.line.12_reason_increase_decrease_1",
+      "label": "Line 12 — Reason(s) for increase or decrease (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 275.966
+      }
+    },
+    {
+      "fieldId": "form-8883.1.line.12_reason_increase_decrease_2",
+      "label": "Line 12 — Reason(s) for increase or decrease (continued)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 251.968
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8883/blank.pdf",
+    "ingestedAt": "2026-11-28T22:52:19.074Z",
+    "totalFields": 77,
+    "skipped": 0,
+    "catalogEntries": 77
+  }
+}

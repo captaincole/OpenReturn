@@ -1,0 +1,184 @@
+{
+  "form": {
+    "formId": "form-8925",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Report of Employer-Owned Life Insurance Contracts"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8925.0.header.name_shown_on_return",
+      "label": "Name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8925.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8925.0.header.policyholder_name",
+      "label": "Name of policyholder, if different from above",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8925.0.header.policyholder_identifying_number",
+      "label": "Identifying number, if different from above",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 659.967
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8925.0.header.type_of_business",
+      "label": "Type of business",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 635.966
+      }
+    },
+    {
+      "fieldId": "form-8925.0.line.1_number_of_employees",
+      "label": "Line 1 — Enter the number of employees the policyholder had at the end of the tax year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-8925.0.line.2_employees_insured",
+      "label": "Line 2 — Enter the number of employees included on line 1 who were insured at the end of the tax year under the policyholder's employer-owned life insurance contract(s) issued after August 17, 2006",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8925.0.line.3_total_insurance_in_force",
+      "label": "Line 3 — Enter the total amount of employer-owned life insurance in force at the end of the tax year for employees who were insured under the contract(s) specified on line 2",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-8925.0.line.4a_valid_consent_yes",
+      "label": "Line 4a — Does the policyholder have a valid consent for each employee included on line 2? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 541.968
+      }
+    },
+    {
+      "fieldId": "form-8925.0.line.4a_valid_consent_no",
+      "label": "Line 4a — Does the policyholder have a valid consent for each employee included on line 2? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 541.968
+      }
+    },
+    {
+      "fieldId": "form-8925.0.line.4b_employees_without_consent",
+      "label": "Line 4b — If \"No,\" enter the number of employees included on line 2 for whom the policyholder does not have a valid consent",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 515.97
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8925/blank.pdf",
+    "ingestedAt": "2026-11-28T22:52:49.606Z",
+    "totalFields": 11,
+    "skipped": 0,
+    "catalogEntries": 11
+  }
+}

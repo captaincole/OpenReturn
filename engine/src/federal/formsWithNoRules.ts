@@ -44,8 +44,18 @@ import type { Form8840FilingInfo } from "./8840/filingInfo.js";
 import { resolve8840Info } from "./8840/resolveInfo.js";
 import type { Form8843FilingInfo } from "./8843/filingInfo.js";
 import { resolve8843Info } from "./8843/resolveInfo.js";
+import type { Form8854FilingInfo } from "./8854/filingInfo.js";
+import { resolve8854Info } from "./8854/resolveInfo.js";
+import type { Form8866FilingInfo } from "./8866/filingInfo.js";
+import { resolve8866Info } from "./8866/resolveInfo.js";
 import type { Form8867FilingInfo } from "./8867/filingInfo.js";
 import { resolve8867Info } from "./8867/resolveInfo.js";
+import type { Form8873FilingInfo } from "./8873/filingInfo.js";
+import { resolve8873Info } from "./8873/resolveInfo.js";
+import type { Form8883FilingInfo } from "./8883/filingInfo.js";
+import { resolve8883Info } from "./8883/resolveInfo.js";
+import type { Form8925FilingInfo } from "./8925/filingInfo.js";
+import { resolve8925Info } from "./8925/resolveInfo.js";
 import type { Form8990FilingInfo } from "./8990/filingInfo.js";
 import { resolve8990Info } from "./8990/resolveInfo.js";
 import type { Form8992FilingInfo } from "./8992/filingInfo.js";
@@ -83,7 +93,12 @@ export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8838FilingInfo &
   Form8838PFilingInfo &
   Form8840FilingInfo &
-  Form8843FilingInfo;
+  Form8843FilingInfo &
+  Form8854FilingInfo &
+  Form8866FilingInfo &
+  Form8873FilingInfo &
+  Form8883FilingInfo &
+  Form8925FilingInfo;
 
 export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   (inputs: ResolverInputs) => BaseFilingInfo
@@ -114,4 +129,9 @@ export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve8838PInfo,
   resolve8840Info,
   resolve8843Info,
+  resolve8854Info,
+  resolve8866Info,
+  resolve8873Info,
+  resolve8883Info,
+  resolve8925Info,
 ];
