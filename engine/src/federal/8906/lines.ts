@@ -23,6 +23,9 @@ export const AVERAGE_TAX_FINANCING_COST_PER_CASE = 0.29717;
  * a fraction, the numerator of which is the stated proof of the lot and the
  * denominator of which is 80" (irs-8906-form-2025::sec::specific-instructions::b01).
  * A case is "twelve 80-proof 750-milliliter bottles": 9 liters at 80 proof.
+ * Section 5011(d)(2) counts a lot by "dividing the number of liters in such lot
+ * by 9" only (usc-26-2025::sec::s5011::d); the engine follows the form's own
+ * formula, with the proof fraction (QUESTIONS.md, "Two texts conflict").
  */
 export const LITERS_PER_CASE = 9;
 export const CASE_PROOF = 80;
