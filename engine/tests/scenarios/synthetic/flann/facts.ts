@@ -6,6 +6,7 @@
  */
 
 import {
+  CA_DISABLED_ACCESS_KEYS,
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
   DISABLED_ACCESS_KEYS,
   makeBusinessFactKey,
@@ -128,6 +129,7 @@ export const flannFacts: TaxFactRow[] = [
     24,
     `${VERBAL}: 2024 payroll records, employees with 30 or more hours a week for 20 or more weeks.`,
   ),
+  fact("other", CA_DISABLED_ACCESS_KEYS.carryover, 0, `${VERBAL}: no FTB 3548 in 2024.`),
   fact(
     "self_employment",
     CA_EMPLOYEE_CLASSIFICATION_KEYS.classifiedAsEmployee,

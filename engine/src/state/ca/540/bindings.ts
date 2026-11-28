@@ -20,6 +20,7 @@ import {
   line48TaxAfterCredits,
 } from "./credits.js";
 import {
+  formatDependentId,
   line10DependentExemptionAmount,
   line10DependentExemptionCount,
   line10DependentFirstName,
@@ -259,9 +260,9 @@ export function register(): void {
      */
     formatters: {
       "page2.taxpayer_ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
-      "dependents.dep1_ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
-      "dependents.dep2_ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
-      "dependents.dep3_ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
+      "dependents.dep1_ssn": formatDependentId,
+      "dependents.dep2_ssn": formatDependentId,
+      "dependents.dep3_ssn": formatDependentId,
     },
 
     unsupported: {
