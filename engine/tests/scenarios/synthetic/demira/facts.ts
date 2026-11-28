@@ -119,6 +119,8 @@ export const demiraFacts: TaxFactRow[] = [
   idFact("address.state", DEMIRA.state),
   idFact("address.zip", DEMIRA.zip),
   idFact("occupation", "Librarian"),
+  // The return's phone is Saria's: she files it, and the IRS calls her about it.
+  idFact("phone", "509-555-0131"),
   fact("identity", SPOUSE_KEYS.firstName, OREN.firstName, SARIA),
   fact("identity", SPOUSE_KEYS.lastName, OREN.lastName, SARIA),
   fact("identity", SPOUSE_KEYS.occupation, "Hardware clerk", SARIA),

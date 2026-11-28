@@ -31,6 +31,19 @@ type ClaimRole = Pick<
  * with line B, and nothing is written at the bottom of the form, because a
  * form's own instructions decide how it is filled.
  *
+ * DECISION (2026-11-28, by the author): line C when a court appointed a
+ * personal representative who is not the claimant. The instructions: "Check
+ * the box on line C if you are not a surviving spouse requesting reissuance
+ * ... and if there is not a court-appointed or certified personal
+ * representative" (irs-1310-form-2025::sec::line-c::b01). The form face: "C
+ * Person, other than A or B, claiming refund for the decedent's estate"
+ * (face-part-i::b01), and Part II line 2a asks "Has a court appointed a
+ * personal representative ...?", with "If you answered 'Yes' to 2a or 2b, the
+ * personal representative must file for the refund" (face-part-ii::b01). The
+ * engine follows the face: an other person claims on line C and answers 2a
+ * Yes, because the form's own Part II is built to take that answer and tell
+ * the IRS who must file.
+ *
  * Who files, and on which line; undefined when the claimant files no Form 1310
  * (irs-1310-form-2025::sec::who-must-file::b01).
  * - A surviving spouse on a joint return with the decedent files none ("filing

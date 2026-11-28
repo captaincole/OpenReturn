@@ -63,6 +63,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.header.spouse_deceased_month": "10",
       "form-1040.header.spouse_deceased_day": "03",
       "form-1040.header.spouse_deceased_year": "2025",
+      // Saria's phone: she files the return.
+      "form-1040.signing.taxpayer_phone": "5095550131",
     },
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1
