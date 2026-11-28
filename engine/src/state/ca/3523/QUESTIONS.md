@@ -4,24 +4,24 @@ The engine fills FTB 3523 for a Form 540 individual: a sole proprietor's own Cal
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header | Stated rule |
-| Lines 1 to 4, 18 to 21 (basic research) | Stated rule: corporations only, blank |
-| Lines 5 to 9, 22 to 26 | Stated rule |
-| Line 10 | Stated rule (the federal fixed-base rules, 16% cap, the no-receipts start-up rule) |
-| Lines 11 to 17a | Stated rule |
-| Lines 17b, 31b | Published example with numbers (the 87.7%) |
-| Lines 27 to 31a | Stated rule |
-| Line 32 | Stated rule; the shared limit for a K-1's carryover is own reading (item 2) |
-| Lines 33 to 38 | Stated rule; the own credit with no 41(g) step is decision A154 |
-| Line 36 | Stated rule (FTB 3801-CR's research credit allowed) |
-| Line 39 | Stated rule (Schedule P (540) column (b), or the tax left) |
-| Lines 40, 41 | Stated rule: an individual assigns none; nothing elected under the limit |
-| Line 42 | Stated rule; the 41(g) excess is decision A155 |
-| Part III | Stated rule: combined report filers only, blank |
-| Schedule CA (540) line 3 | Stated rule; the entries are decision A153 |
-| Above $5,000,000 of tax, Form 540NR, a controlled group, a passive own business, a disregarded SMLLC | Unsupported (named gaps) |
+| Field group                                                                                          | Confidence                                                                         |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Header                                                                                               | Stated rule                                                                        |
+| Lines 1 to 4, 18 to 21 (basic research)                                                              | Stated rule: corporations only, blank                                              |
+| Lines 5 to 9, 22 to 26                                                                               | Stated rule                                                                        |
+| Line 10                                                                                              | Stated rule (the federal fixed-base rules, 16% cap, the no-receipts start-up rule) |
+| Lines 11 to 17a                                                                                      | Stated rule                                                                        |
+| Lines 17b, 31b                                                                                       | Published example with numbers (the 87.7%)                                         |
+| Lines 27 to 31a                                                                                      | Stated rule                                                                        |
+| Line 32                                                                                              | Stated rule; the shared limit for a K-1's carryover is own reading (item 2)        |
+| Lines 33 to 38                                                                                       | Stated rule; the own credit with no 41(g) step is decision A154                    |
+| Line 36                                                                                              | Stated rule (FTB 3801-CR's research credit allowed)                                |
+| Line 39                                                                                              | Stated rule (Schedule P (540) column (b), or the tax left)                         |
+| Lines 40, 41                                                                                         | Stated rule: an individual assigns none; nothing elected under the limit           |
+| Line 42                                                                                              | Stated rule; the 41(g) excess is decision A155                                     |
+| Part III                                                                                             | Stated rule: combined report filers only, blank                                    |
+| Schedule CA (540) line 3                                                                             | Stated rule; the entries are decision A153                                         |
+| Above $5,000,000 of tax, Form 540NR, a controlled group, a passive own business, a disregarded SMLLC | Unsupported (named gaps)                                                           |
 
 ## Two texts conflict
 
@@ -90,6 +90,28 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 
 - Found while testing: with a federal research reduction and no California research fact, Schedule CA line 3 is the named gap, and Form 540 line 14 still adds it as 0. This is main's behavior, unchanged; the California research fact now fills the line.
 
+### 11. A product with a fraction of a cent on lines 17b and 31b
+
+- Source: line 31b: "Multiply line 31a by the applicable percentage below: 87.7% (.877) ... Enter the reduced credit amount" (face). The FTB 3523 instructions give no rounding rule; the IRS rule is "drop amounts under 50 cents and increase amounts from 50 to 99 cents" (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`). The published examples (`::line-17b::b02`, `::b03`) have no product with a fraction of a cent.
+- Default: `roundDollars`, the engine's one rounding rule (`money.ts`), takes the product to cents first and then to dollars. $1,248 × 0.877 = $1,094.496 is $1,094.50, so line 31b is $1,095. Rounding the raw product gives $1,094 (the blind fill).
+- Changes dollars: yes, $1 when the product's third decimal place moves the cents to 50. Changing it changes `roundDollars` for every form: a repository pattern, for a person.
+
+### 12. A passive K-1 research credit and the 41(g) limit
+
+- Source: the 41(g) formula names "your interest in the sole proprietorship or pass-through entity" (`::line-32::b03`); a passive credit goes through FTB 3801-CR first (`::line-36::b01`).
+- Default: the stated passive credit enters line 32 and line 34 with no 41(g) step; FTB 3801-CR's limit decides what line 36 allows.
+- Changes dollars: yes, when a 41(g) cut would bring the passive credit below what FTB 3801-CR allows on line 36. The blind fill read it the same way.
+
+### 13. The 41(g) limit counts AMT; line 39 does not
+
+- Source: net income tax in the 41(g) formula is "regular tax (from Form 540, line 35 ...) plus alternative minimum tax (from Form 540, line 61 ...)" (`::line-32::b03`); the credit "cannot reduce ... alternative minimum tax" (`::c-limitations`).
+- Default: the 41(g) limit adds AMT as written; line 39 is at most the regular tax left on Schedule P (540).
+- Changes dollars: yes, with AMT and a binding 41(g) limit. The blind fill read it the same way.
+
+### 14. Lines 36 and 37 with nothing to enter
+
+- Default: the engine prints 0; the face says "enter -0-" only on line 34. Changes dollars: no.
+
 ## Proposals for a discussion
 
 - **A passive own business.** A sole proprietorship the taxpayer does not materially participate in makes its credit passive. FTB 3801-CR reads only stated passive credit facts, so line 33 is a named gap. Moving the figured credit into FTB 3801-CR's Worksheet 4 as a source changes how that form reads its inputs.
@@ -97,5 +119,7 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 
 ## Second opinions
 
-- **PolicyEngine-US.** Its California code has no research credit (see `3801-cr/QUESTIONS.md`). Nothing to compare.
+- **PolicyEngine-US** 2.154.3 (commit ee230218a6). Its California variables and parameters (`gov/states/ca`) have no research credit (R&TC 17052.12) and no FTB 3523 line. Nothing to compare.
+- **IRS Direct File.** Federal only; no California research credit.
+- **Blind fill (2026-11-28).** A second preparer filled 15 cases from the blank form and the instructions. All Section A, B and C lines agree except case 7 line 31b and the lines that add it ($1, item 11). Lines 36 and 37 differ only as blank against 0 (item 14).
 - **Federal Form 6765 in the engine.** The fixed-base and averaging rules are its functions (`federal/6765/lines.ts`), with California's rates.
