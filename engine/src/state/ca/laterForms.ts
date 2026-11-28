@@ -99,7 +99,6 @@ export type LaterCaliforniaFormsFilingInfo = Form540NRFilingInfo &
   Form3548FilingInfo &
   Form3592FilingInfo &
   ScheduleP540NRFilingInfo &
-  ScheduleP540NRFilingInfo &
   Form3504FilingInfo;
 
 export const LATER_CALIFORNIA_FORMS_RESOLVERS: ReadonlyArray<
