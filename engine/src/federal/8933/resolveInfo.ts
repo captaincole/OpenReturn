@@ -6,7 +6,9 @@ import {
   getCarbonOxideStorageOwnerFacts,
   getCarbonOxideUtilizationFacts,
   makeCreditRecaptureLineFactKey,
+  type CreditRecaptureLineFactValue,
 } from "../../facts/index.js";
+import { roundDollars, sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { FormCopy } from "./cells.js";
 import { form8933Copies, LINE_10, passThroughCopy } from "./copies.js";
@@ -66,15 +68,28 @@ export function filedForm8933Copies(inputs: ResolverInputs): FormCopy[] {
   return passThrough === undefined ? [] : [passThrough];
 }
 
-const recaptures = (copy: FormCopy) => {
-  const line10 = copy.cells[`${PAGE_4}${LINE_10}`];
-  return typeof line10 === "number" && line10 > 0;
-};
+/* Line 10 of every copy, added: the credit recaptured. */
+const line10Total = (copies: ReadonlyArray<FormCopy>): number =>
+  sum(...copies.map((copy) => copy.cells[`${PAGE_4}${LINE_10}`]));
+
+/*
+ * Form 4255 takes line 10 from its own line 2a fact (otherRecapture), and its
+ * column (h) is the increase in tax plus the carryover reduction. The answer
+ * carries line 10 only when that column (h) is line 10's amount.
+ */
+function line2aCarriesLine10(inputs: ResolverInputs, line10: number): boolean {
+  const fact = inputs.factByKey.get(FORM_4255_LINE_2A_KEY) as
+    CreditRecaptureLineFactValue | undefined;
+  const other = fact?.otherRecapture;
+  if (other === undefined) return false;
+  return roundDollars(other.increaseInTax + (other.carryoverReduction ?? 0)) === line10;
+}
 
 /*
  * A facility waits while its prevailing wage answer (line 33) is missing: the
  * facility fact is listed again. A recapture on line 10 waits for the Form
- * 4255 line 2a answers (columns (a) to (f) come from the earlier years).
+ * 4255 line 2a answers (columns (a) to (f) come from the earlier years), and
+ * waits again while that answer's column (h) is not line 10's amount.
  */
 export function resolve8933Info(inputs: ResolverInputs): Form8933FilingInfo {
   const mustFile = form8933MustFile(inputs);
@@ -82,7 +97,8 @@ export function resolve8933Info(inputs: ResolverInputs): Form8933FilingInfo {
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8933": [] } };
   const copies = filedForm8933Copies(inputs);
   const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
-  if (copies.some(recaptures) && !inputs.factByKey.has(FORM_4255_LINE_2A_KEY)) {
+  const line10 = line10Total(copies);
+  if (line10 > 0 && !line2aCarriesLine10(inputs, line10)) {
     missing.push(FORM_4255_LINE_2A_KEY);
   }
   return {

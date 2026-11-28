@@ -14,7 +14,9 @@ import type {
   RecaptureSupplier,
 } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
+import { unsupported } from "../../types.js";
 import {
+  gapCells,
   monthYear,
   percentText,
   splitText,
@@ -77,6 +79,19 @@ function partIProject(value: CarbonOxideRecaptureFactValue): Cells {
   });
 }
 
+const OVERFLOW_GAP = unsupported(
+  "More than four owners (line 1) or five owners (line 9) go on an attached schedule (irs-8933-inst-2025::sec::instructions-for-schedules-a::b01), which the engine does not write, so the column (i) totals would add owners the schedule does not show.",
+);
+
+/* Column (i) of rows A to D, the totals over owners, or their gap when an owner does not fit. */
+function totalCells(value: CarbonOxideRecaptureFactValue, figures: RecapturePartII): Cells {
+  const keys = [...YEAR_ROWS.map((row) => `9${row}_total_col_i`), "9d_total_col_i"];
+  if (value.owners.length > OWNER_ROWS.length || value.allocations.length > OWNER_COLUMNS.length)
+    return gapCells(keys, OVERFLOW_GAP);
+  const totals = [...figures.allocatedTotals, figures.line9Di];
+  return Object.fromEntries(keys.map((key, index) => [key, tonsText(totals[index])]));
+}
+
 /* Part II lines 1 to 12. */
 function partIICells(value: CarbonOxideRecaptureFactValue, figures: RecapturePartII): Cells {
   const page3: Cells = {};
@@ -98,7 +113,6 @@ function partIICells(value: CarbonOxideRecaptureFactValue, figures: RecapturePar
     page3[`9${row}_stored_co_subject_to_recapture_col_c`] = tonsText(
       figures.subjectToRecapture[year],
     );
-    page3[`9${row}_total_col_i`] = tonsText(figures.allocatedTotals[year]);
   });
   return {
     ...withPrefix("1.part2.", {
@@ -110,8 +124,8 @@ function partIICells(value: CarbonOxideRecaptureFactValue, figures: RecapturePar
     }),
     ...withPrefix("2.part2.", {
       ...page3,
+      ...totalCells(value, figures),
       "9d_total_subject_to_recapture_col_c": tonsText(figures.line9Dc),
-      "9d_total_col_i": tonsText(figures.line9Di),
       "9e_tons_not_subject_to_recapture": tonsText(figures.line9E),
       "12_allocation_not_pro_rata": value.allocationNotProRata,
     }),

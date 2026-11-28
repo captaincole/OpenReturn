@@ -95,6 +95,21 @@ describe("The claimant copy of Form 8933 (line 7, line-7e::b01)", () => {
       FORM_4255_LINE_2A_KEY,
     ]);
   });
+
+  it("a Form 4255 line 2a answer whose column (h) is not line 10 waits again (line-10::b01)", () => {
+    const key = makeCreditRecaptureLineFactKey("2a");
+    const prior = { creditClaimed: 64080, nonElectiveCreditAppliedToTax: 64080 };
+    const other = (increaseInTax: number) => ({
+      ...prior,
+      otherRecapture: { source: "Form 8933, Schedule D", increaseInTax },
+    });
+    for (const value of [prior, other(30000)]) {
+      const missing = resolve8933Info(inputsOf(factsWith({ [key]: value }))).missingInputs;
+      expect(missing?.["form-8933"]).toEqual([FORM_4255_LINE_2A_KEY]);
+    }
+    const carried = resolve8933Info(inputsOf(factsWith({ [key]: other(38448) }))).missingInputs;
+    expect(carried?.["form-8933"]).toEqual([]);
+  });
 });
 
 describe("Schedules A, C and E of the EOR owner", () => {
@@ -161,6 +176,23 @@ describe("Schedule D (Form 8933)", () => {
     expect(copies).toHaveLength(2);
     expect(copies[1]!.cells["3.part3.4_supplier_name"]).toBe("Second Supplier LLC");
     expect(copies[1]!.cells["1.part2.5_carbon_oxide_subject_to_recapture"]).toBe("1,200");
+  });
+
+  it("column (i) totals print for five owners and are gaps for a sixth (instructions-for-schedules-a::b01)", () => {
+    const total = "2.part2.9d_total_col_i";
+    const one = recapture.allocations[0]!;
+    const owners = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({ ...one, ein: `00-00000${10 + index}` }));
+    const cellsWith = (count: number) =>
+      resolve8933ScheduleDInfo(
+        inputsOf(factsWith({ [RECAPTURE_KEY]: { ...recapture, allocations: owners(count) } })),
+      ).form8933ScheduleDCopies![0]!.cells;
+    expect(
+      resolve8933ScheduleDInfo(inputsOf(base.facts)).form8933ScheduleDCopies![0]!.cells[total],
+    ).toBe("1,200");
+    expect(isGap(cellsWith(5)[total])).toBe(false);
+    expect(isGap(cellsWith(6)[total])).toBe(true);
+    expect(isGap(cellsWith(6)["2.part2.9a_total_col_i"])).toBe(true);
   });
 });
 

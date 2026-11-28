@@ -109,6 +109,13 @@ describe("Form 8933: who files (reporting-based-on-csa-ansi-iso-27916-19::b01, b
     expect(info.missingInputs?.["form-8933"]).toEqual([]);
   });
 
+  it("a DAC facility answers No to line 9 and Yes to line 10, then skips to line 16", () => {
+    const cells = firstCopy(base.facts).cells;
+    expect(cells["0.line.9_electricity_generating_facility_no"]).toBe(true);
+    expect(cells["0.line.10_direct_air_capture_facility_yes"]).toBe(true);
+    expect(cells["0.line.11_nature_of_facility"]).toBeUndefined();
+  });
+
   it("a K-1 credit alone files no Form 8933, and Form 3800 line 1x still takes it (general-instructions::b02)", () => {
     const facts = [...noCarbonOxide(), bighorn, bighornHolding];
     expect(resolve8933Info(inputsOf(facts)).mustFile?.["form-8933"]?.value).toBe(false);
@@ -219,6 +226,44 @@ describe("Form 8933: gaps", () => {
     expect(isGap(copy.cells[`${P4}6_subtract_5d_from_4`])).toBe(true);
   });
 
+  it("a facility that captures fewer tons than its minimum gets no credit: the credit lines are gaps (how-to-figure-the-credit::b13)", () => {
+    const industrial = {
+      electricityGenerating: false,
+      nature: "ethanol production",
+      emissions: { total: 6000, carbonDioxide: 6000, carbonMonoxide: 0 },
+      aggregated: false,
+    };
+    const small = facilityWith({
+      directAirCapture: false,
+      industrial,
+      captured: { total: 5000, carbonDioxide: 5000, carbonMonoxide: 0 },
+    });
+    const copy = firstCopy(factsWith({ [FACILITY_KEY]: small }));
+    expect(copy.cells[`${P3}1f_net_tons_stored`]).toBe("1,100");
+    expect(isGap(copy.cells[`${P3}1h_tons_times_rate`])).toBe(true);
+    expect(isGap(copy.cells[`${P4}9_add_lines_6_7f_8`])).toBe(true);
+    expect(
+      isGap(
+        carbonOxideSourcesOf(inputsOf(factsWith({ [FACILITY_KEY]: small }))).sources[0]?.credit
+          .amount,
+      ),
+    ).toBe(true);
+    const aggregated = facilityWith({ ...small, industrial: { ...industrial, aggregated: true } });
+    expect(firstCopy(factsWith({ [FACILITY_KEY]: aggregated })).cells[`${P3}1g_credit_rate`]).toBe(
+      17,
+    );
+    const annualized = facilityWith({ ...small, annualizedCapture: 13000 });
+    expect(firstCopy(factsWith({ [FACILITY_KEY]: annualized })).cells[`${P3}1g_credit_rate`]).toBe(
+      17,
+    );
+    const dacBelow = facilityWith({
+      captured: { total: 999, carbonDioxide: 999, carbonMonoxide: 0 },
+    });
+    expect(
+      isGap(firstCopy(factsWith({ [FACILITY_KEY]: dacBelow })).cells[`${P3}1g_credit_rate`]),
+    ).toBe(true);
+  });
+
   it("no bonds: line 6 is line 4 and lines 5a to 5d are blank", () => {
     const copy = firstCopy(factsWith({ [FACILITY_KEY]: facilityWith({ financing: undefined }) }));
     expect(copy.cells[`${P4}6_subtract_5d_from_4`]).toBe(235050);
@@ -253,6 +298,22 @@ describe("Form 8933: gaps", () => {
     const sources = resolve3800Info(inputsOf(factsWith({}, [stated]))).form3800Sources!.current;
     const gaps = sources.filter((each) => each.credit.line === "1x" && isGap(each.credit.amount));
     expect(gaps).toHaveLength(1);
+  });
+
+  it("a stated line 1x credit from a pass-through entity goes straight to line 1x (general-instructions::b02)", () => {
+    const stated = row("other", makeGeneralBusinessCreditFactKey("carbon"), {
+      line: "1x",
+      sourceForm: "8933",
+      amount: 4000,
+      passThroughEin: "00-0000001",
+      passive: false,
+    });
+    const sources = resolve3800Info(inputsOf([...noCarbonOxide(), stated])).form3800Sources!
+      .current;
+    const lines = sources
+      .filter((each) => each.credit.line === "1x")
+      .map((each) => each.credit.amount);
+    expect(lines).toEqual([4000]);
   });
 });
 

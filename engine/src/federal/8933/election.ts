@@ -99,7 +99,32 @@ function facilityOf(
   return { facility: electingFacilityOf(own.value, type), f6: own.value.section45QF6Election };
 }
 
-/* Every figure of one Schedule E. */
+/*
+ * Every figure of one Schedule E.
+ *
+ * DECISION (2026-11-28, by the author): Schedule E takes the section 45Q(b)(3)
+ * old-equipment rates only for equipment placed in service from February 9,
+ * 2018, through 2022. Text A, Form 8933 line 28a: "If you answered 'Yes' to
+ * line 28, determine the credit (1) using $28.43 on Part III, line 1g"
+ * (irs-8933-inst-2025::sec::line-28a::b01), with no date limit. Text B,
+ * Schedule E line 16: "If box 15a, 15b, or 15c was checked, check here if you
+ * elect to claim the credit rates for equipment placed in service prior to
+ * February 9, 2018" (irs-8933-sche-face-2025::sec::face-part-i::b04), and boxes
+ * 15a to 15c are equipment "placed in service ... on or after February 9,
+ * 2018, and before 2023" (face-part-i::b02). The engine follows Text B on
+ * Schedule E and Text A on Form 8933: each form is filled by its own text.
+ *
+ * DECISION (2026-11-28, by the author): Schedule E line 6 multiplies the
+ * claimant's tons by the line 17 rate, with no five-times amount. Text A,
+ * the schedule: "Multiply line 4 by line 5", line 5 "Credit rate from Part I,
+ * line 17", whose boxes print the base rates ("$36 for DAC equipment placed in
+ * service after 2022", irs-8933-sche-face-2025::sec::face-part-ii::b02,
+ * face-part-i-2::b03). Text B: "the amount of the credit rates ... are
+ * multiplied by 5 if any one of the following requirements are met"
+ * (irs-8933-inst-2025::sec::increased-credit-amount-for-facilities::b02). The
+ * engine follows Text A: the form's arithmetic wins, and Form 8933 line 7
+ * adds the claimant's line 6 with no multiplier either.
+ */
 export function electionFigures(
   inputs: ResolverInputs,
   fact: CarbonOxideElectionFact,

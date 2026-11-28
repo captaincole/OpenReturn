@@ -10,7 +10,10 @@
  * each entity's EIN and passive answer), so line 1x adds them to these.
  */
 
-import { getCarbonOxideFacilityFacts } from "../../facts/index.js";
+import {
+  getCarbonOxideFacilityFacts,
+  type GeneralBusinessCreditFactValue,
+} from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
@@ -23,6 +26,24 @@ import { filedForm8933Copies } from "./resolveInfo.js";
 
 /* Part III line 1x, Form 8933 (3800/rows.ts). */
 export const FORM_3800_LINE = "1x";
+
+const STATED_OWN_GAP =
+  "Line 1x comes from Form 8933, which the engine figures for the taxpayer's own facility or a credit elected to it: state the facility or the election instead. A credit from a partnership or S corporation names its entity (passThroughEin), and a purchased credit names its transfer.";
+
+/*
+ * Why a stated Part III line 1x credit cannot be placed; undefined when it can
+ * (3800/sources.ts). A pass-through credit goes "directly on line 1x in Part
+ * III of Form 3800" with no Form 8933 (irs-8933-inst-2025::sec::general-instructions::b02),
+ * and a purchased credit was reported on the seller's source form.
+ */
+export const statedOwnCarbonOxideGap = (
+  value: GeneralBusinessCreditFactValue,
+): string | undefined =>
+  value.line === FORM_3800_LINE &&
+  value.passThroughEin === undefined &&
+  value.transfer?.direction !== "purchased"
+    ? STATED_OWN_GAP
+    : undefined;
 
 function facilitySource(copy: FormCopy, inputs: ResolverInputs): CreditSource[] {
   const fact = getCarbonOxideFacilityFacts(inputs.facts).find((each) => each.key === copy.key);

@@ -84,12 +84,21 @@ function sectionOne(facility: CarbonOxideFacilityFactValue): Cells {
   };
 }
 
-/* Section 2, lines 9 to 15; a DAC facility answers line 10 and skips to line 16. */
+/*
+ * Section 2, lines 9 to 15. A DAC facility answers lines 9 and 10 and skips to
+ * line 16 (the skip is on line 10). Line 9 is No: the qualified facility rule
+ * names a DAC facility and an electricity generating facility as separate
+ * kinds (irs-8933-inst-2025::sec::how-to-figure-the-credit::b12, b13).
+ */
 function sectionTwo(facility: CarbonOxideFacilityFactValue): Cells {
   const industrial = facility.industrial;
-  if (facility.directAirCapture || industrial === undefined) {
-    return yesNo("10_direct_air_capture_facility", facility.directAirCapture);
+  if (facility.directAirCapture) {
+    return {
+      ...yesNo("9_electricity_generating_facility", false),
+      ...yesNo("10_direct_air_capture_facility", true),
+    };
   }
+  if (industrial === undefined) return yesNo("10_direct_air_capture_facility", false);
   const deposits = industrial.undergroundDeposits;
   const exception = deposits?.productionWell ? deposits.commerciallyViableException : undefined;
   return {
