@@ -84,12 +84,33 @@ export const files540NR = (inputs: ResolverInputs): boolean =>
   form540NRMustFile(inputs).value === true;
 
 /*
+ * Form 540 2EZ is filed "instead of" Form 540: a return whose decision chooses
+ * it does not file Form 540 (state/ca/540-2ez/mustFile.ts, which cannot be
+ * imported here: it reads files540NR).
+ */
+const FORM_540_2EZ_KEY = "decisions.scope.must_file_540_2ez";
+
+function form540TwoEZInstead(): MustFileResolution {
+  return {
+    decisionKey: FORM_540_KEY,
+    value: false,
+    derivation: {
+      decidedBy: "engine",
+      rule: "Form 540 2EZ files instead: the return chose the short resident return",
+      triggeredByFactKeys: [],
+      triggeredByDecisionKeys: [FORM_540_2EZ_KEY],
+    },
+  };
+}
+
+/*
  * Form 540's own must-file: its explicit decision, except on a return that
- * files Form 540NR, which does not file Form 540 (which-form-to-use::b01).
- * With no Form 540NR, every return resolves as it did before.
+ * files Form 540NR, which does not file Form 540 (which-form-to-use::b01), or
+ * Form 540 2EZ. With neither, every return resolves as it did before.
  */
 export function form540MustFile(inputs: ResolverInputs): MustFileResolution {
   if (!files540NR(inputs)) {
+    if (inputs.decisionByKey.get(FORM_540_2EZ_KEY) === true) return form540TwoEZInstead();
     return resolveMustFile(inputs.decisionByKey, { explicitKey: FORM_540_KEY });
   }
   return {

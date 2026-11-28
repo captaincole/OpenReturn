@@ -12,8 +12,8 @@ Each item keeps its number, because the code names items by number. The items ar
 
 Each is decided by the author, with a `DECISION` comment in the code and a row in `docs/rule-decisions.md`.
 
-- **Item 1. Line 8: who is listed. DECISION A157 in `docs/rule-decisions.md`, comment in `factsAndParties.ts`.** The face lists parties "that are tax-exempt, foreign, or related" (`irs-8886-face-2025::sec::face-page-2::b02`). The instructions say "List all individuals involved in the transaction" (`irs-8886-inst-2025::sec::line-8::b01`). The engine prints every party the taxpayer names. A party with no box checked prints with all three boxes blank. No dollars change.
-- **Item 6. Line 5c EIN without the hyphen. DECISION A158 in `docs/rule-decisions.md`, comment above `einDigits` in `lines.ts`.** The instruction says "On line 5c, enter the entity's EIN (if known). Use hyphens when entering the EIN" (`irs-8886-inst-2025::sec::line-5::b01`). The official fillable form gives each line 5c box at most 9 characters, while the header, line 6 and line 8 identifying number boxes take 11. The engine prints the nine digits: "88-0001234" prints 880001234. The fact keeps only an EIN with nine digits (`facts/kinds/reportableTransaction.ts`), so any other value leaves the box blank. No dollars change.
+- **Item 1. Line 8: who is listed. DECISION A177 in `docs/rule-decisions.md`, comment in `factsAndParties.ts`.** The face lists parties "that are tax-exempt, foreign, or related" (`irs-8886-face-2025::sec::face-page-2::b02`). The instructions say "List all individuals involved in the transaction" (`irs-8886-inst-2025::sec::line-8::b01`). The engine prints every party the taxpayer names. A party with no box checked prints with all three boxes blank. No dollars change.
+- **Item 6. Line 5c EIN without the hyphen. DECISION A178 in `docs/rule-decisions.md`, comment above `einDigits` in `lines.ts`.** The instruction says "On line 5c, enter the entity's EIN (if known). Use hyphens when entering the EIN" (`irs-8886-inst-2025::sec::line-5::b01`). The official fillable form gives each line 5c box at most 9 characters, while the header, line 6 and line 8 identifying number boxes take 11. The engine prints the nine digits: "88-0001234" prints 880001234. The fact keeps only an EIN with nine digits (`facts/kinds/reportableTransaction.ts`), so any other value leaves the box blank. No dollars change.
 
 ### Should we do this now
 
@@ -44,11 +44,11 @@ Each is a default or a reading with no conflicting text. Each is done as written
 | Item A statement numbers     | Stated rule with the instructions' example ("1 of 3")                             |
 | Item B                       | Stated rule with the instructions' example; amended "No" is own reading (item 4)  |
 | Item C, lines 1a to 4        | Stated rule: stated answers                                                       |
-| Line 5 (two entities)        | Stated rule; EIN digits are Decision A158 (item 6); a third entity is unsupported |
+| Line 5 (two entities)        | Stated rule; EIN digits are Decision A178 (item 6); a third entity is unsupported |
 | Line 6 (two fee recipients)  | Stated rule; fees round to whole dollars; a third is unsupported                  |
 | Line 7a to 7d                | Stated rule: stated answers (item 8)                                              |
 | Line 7e rows                 | Stated rule; the row width is own reading; overflow is unsupported                |
-| Line 8 (two parties)         | Decision A157; overflow is unsupported                                            |
+| Line 8 (two parties)         | Decision A177; overflow is unsupported                                            |
 
 ## Second opinions
 

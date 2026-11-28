@@ -11,15 +11,16 @@ import { foreignTaxCreditGap } from "../1116/credit.js";
 import type { Form4563FilingInfo } from "../4563/filingInfo.js";
 import { files4563, form4563Line15Total } from "../4563/results.js";
 import { creditGap as retirementCreditGap } from "../8880/credit.js";
+import type { MagiAnswers, VehicleOutcome } from "../8936-schedule-a/lines.js";
+import {
+  scheduleA,
+  walkScheduleA,
+  type ScheduleAResult,
+  type ScheduleAWalk,
+} from "../8936-schedule-a/steps.js";
 import { line6lGap } from "../8978/receivers.js";
 import type { Form8936FilingInfo } from "./filingInfo.js";
 import { modifiedAgi, taxLimit, totalOf, wholeDollars, type TaxLimitLines } from "./lines.js";
-import {
-  scheduleA,
-  type MagiAnswers,
-  type ScheduleAResult,
-  type VehicleOutcome,
-} from "./scheduleA.js";
 
 export type Accessor = { readonly [fieldId: string]: unknown };
 type Value = number | Unsupported | undefined;
@@ -72,16 +73,40 @@ export function line4Of(info: Form8936FilingInfo) {
   return { ...parts, line4: modifiedAgi(parts) };
 }
 
-/* Every Schedule A, in the order of the facts. Line 2 is not known while Form 2555 files. */
-export function scheduleAsOf(form: Accessor, info: Form8936FilingInfo): ScheduleAResult[] {
-  const magi: MagiAnswers = {
+/* Part I as the Schedules A read it. Line 2 is not known while Form 2555 files. */
+function magiOf(form: Accessor, info: Form8936FilingInfo): MagiAnswers {
+  return {
     status2025: info.filingStatus,
     line2: partIGap(info) === undefined ? line2Of(form, info)?.line2 : undefined,
     line4: line4Of(info)?.line4,
     status2024: info.cleanVehicleAnswers?.status2024,
   };
+}
+
+/* Every Schedule A (federal/8936-schedule-a/steps.ts), in the order of the facts. */
+export function scheduleAsOf(form: Accessor, info: Form8936FilingInfo): ScheduleAResult[] {
+  const magi = magiOf(form, info);
   const dependent = info.cleanVehicleAnswers?.claimableAsDependent;
   return (info.cleanVehicles ?? []).map((vehicle) => scheduleA(vehicle.value, magi, dependent));
+}
+
+/*
+ * One Schedule A copy, with its answers, for the schedule's own lines. A
+ * vehicle that waits on line 2 while Form 2555 files is a gap, as on lines 6–19.
+ */
+export function scheduleAWalkOf(
+  form: Accessor,
+  info: Form8936FilingInfo,
+  index: number,
+): ScheduleAWalk | undefined {
+  const vehicle = info.cleanVehicles?.[index];
+  if (vehicle === undefined) return undefined;
+  const dependent = info.cleanVehicleAnswers?.claimableAsDependent;
+  const walk = walkScheduleA(vehicle.value, magiOf(form, info), dependent);
+  const partI = partIGap(info);
+  const waitsOnLine2 = walk.outcome.kind === "waits" && walk.outcome.on === "line2";
+  if (!waitsOnLine2 || partI === undefined) return walk;
+  return { ...walk, outcome: { kind: "gap", reason: partI } };
 }
 
 /* How far Part I goes: 1 prints lines 1a–2, 2 prints lines 3a–5. */

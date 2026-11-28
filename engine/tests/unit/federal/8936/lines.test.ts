@@ -6,19 +6,19 @@
 import { describe, expect, it } from "vitest";
 import type { CleanVehicleFactValue } from "../../../../src/facts/index.js";
 import {
+  businessUsePercent,
+  commercialLines,
+  newVehicleLines,
+  previouslyOwnedLines,
+  type MagiAnswers,
+} from "../../../../src/federal/8936-schedule-a/lines.js";
+import { scheduleA } from "../../../../src/federal/8936-schedule-a/steps.js";
+import {
   businessTotal,
   modifiedAgi,
   overMagiLimit,
   taxLimit,
 } from "../../../../src/federal/8936/lines.js";
-import {
-  businessUsePercent,
-  commercialLines,
-  newVehicleLines,
-  previouslyOwnedLines,
-  scheduleA,
-  type MagiAnswers,
-} from "../../../../src/federal/8936/scheduleA.js";
 
 const NEW: CleanVehicleFactValue = {
   modelYear: 2025,

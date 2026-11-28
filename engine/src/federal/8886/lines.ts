@@ -152,7 +152,7 @@ export function descriptionRows(text: string, width: number, rowCount: number): 
  * number box on the form (the header, lines 6 and 8) takes 11, room for the
  * hyphens. The engine prints the nine digits with no hyphen, because a
  * 10-character "XX-XXXXXXX" does not fit the box the IRS made for it.
- * QUESTIONS.md, "Two texts conflict"; docs/rule-decisions.md row A158.
+ * QUESTIONS.md, "Two texts conflict"; docs/rule-decisions.md row A178.
  */
 const DIGITS = "0123456789";
 export const einDigits = (ein: string | undefined): string | undefined =>

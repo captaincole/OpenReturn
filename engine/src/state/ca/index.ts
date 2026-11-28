@@ -50,6 +50,7 @@ import { register as registerForm3872 } from "./3872/bindings.js";
 import { register as registerForm3885A } from "./3885a/bindings.js";
 import { register as registerForm3913 } from "./3913/bindings.js";
 import { register as registerForm4197 } from "./4197/bindings.js";
+import { form4197CopyCount } from "./4197/lines.js";
 import { register as registerForm540TwoEZ } from "./540-2ez/bindings.js";
 import { register as registerForm540 } from "./540/bindings.js";
 import { register as registerForm540NR } from "./540nr/bindings.js";
@@ -668,6 +669,11 @@ export const CA_FORMS: FormSpec[] = [
     displayName: "FTB 4197",
     relativeDir: "state/ca/4197",
     register: registerForm4197,
+    // More items than a part's five rows: another FTB 4197 (4197/lines.ts).
+    copies: {
+      count: (info) => form4197CopyCount(info?.taxExpenditurePartI, info?.taxExpenditurePartII),
+      select: (info, index) => info && { ...info, form4197CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-540-2ez",
