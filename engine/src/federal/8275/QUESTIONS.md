@@ -13,6 +13,14 @@ Form 8275 computes no tax. No item below changes a tax amount. Sources: `irs-827
 9. **The identifying numbers.** The header's number is the first SSN of the return, also on a joint return. Part III line 2 and the foreign entity's number are EINs: 9 digits, printed with the dash. A Part III number that is not 9 digits is a missing answer. No dollars.
 10. **Part III line 4.** "If the pass-through entity filed its return electronically using e-file, enter 'e-file' on line 4" (`line-4::b01`). Default: the fact's `efiled` true prints "e-file"; otherwise the stated service center. No dollars.
 11. **Carryovers and recurring items.** "Carryover items must be disclosed for the tax year in which they originated ... if you disclose items of a recurring nature ... you must file Form 8275 for each tax year" (`how-to-file::b01`). The engine does not test it: the taxpayer states each year's statement. No dollars.
+12. **Cents in column (f).** The Form 8275 instructions say nothing about cents; column (f) is only "the amount of the item(s)" (`part-i::b01`). Default: a stated amount rounds by the Form 1040 rule, "drop amounts under 50 cents and increase amounts from 50 to 99 cents to the next dollar" (`irs-1040-inst-2025::sec::rounding-off-to-whole::b01`). That rule also says "You can round off cents", so a preparer may print cents. The blind fill used the same rule ($2,400.40 → $2,400; $999.50 → $1,000). The printed amount only; no tax changes.
+13. **A stated amount next to a named line.** When an item names a line (`amountField`) and also states an amount, the engine prints the line's amount and does not read the stated one. The instructions do not cover a stated figure that differs from the line. The blind fill made the same choice ($1,234 from Form 1040 line 2b, not a stated $50). A named line that is blank is a gap, not 0; the blind fill also left it blank. The printed amount only; no tax changes.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.4 (commit 8769cc7).** It does not model Form 8275: a search of `variables/gov/irs` and `parameters/gov/irs` for "8275", "disclosure statement", "accuracy-related" and "6662" finds nothing. It computes no penalty and fills no forms, so it has no constant or formula to compare. Not compared.
+- **Other reference implementations.** The repo names no other checkout (IRS Direct File tax logic is not in the repo). Not compared.
+- **Blind fill (2026-11-28).** A preparer filled 14 cases from the blank form and the instructions only. Every field matched the engine: no dollar difference and no blank-against-0 difference.
 
 ## Confidence
 
