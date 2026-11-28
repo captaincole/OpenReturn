@@ -196,6 +196,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "(the boxes, lines 1a to 2, 5 and 6) is missing",
   ],
   [
+    /^disclosure_statement\.[^.]+$/,
+    "each fact is one whole Form 8275 (the items it discloses, its pass-through or foreign " +
+      "entity); whether the taxpayer discloses a position is Cade's question. Form 8275 lists " +
+      "the fact again while an answer inside it (an item's columns or explanation) is missing",
+  ],
+  [
     /^retirement\.qualified_disaster\.[^.]+$/,
     "each fact is a whole Form 8915-F (one person, one year in which the disasters began); " +
       "whether the taxpayer had a qualified disaster distribution, income spread from an earlier " +
