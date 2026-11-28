@@ -1646,6 +1646,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule C (Form 1116)",
     relativeDir: "federal/1116-schedule-c",
     register: registerForm1116ScheduleC,
+    // "Use a separate Schedule C (Form 1116) for each applicable category of income" (federal/1116-schedule-c/plan.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form1116ScheduleC?.length ?? 1),
+      select: (info, index) => info && { ...info, form1116ScheduleCCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-1310",
