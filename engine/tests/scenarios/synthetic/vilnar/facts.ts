@@ -6,6 +6,7 @@
 
 import {
   ALTERNATIVE_MEDIA_KEYS,
+  BLINDNESS_KEYS,
   SPOUSE_KEYS,
   makeW2FactKey,
   type W2FactValue,
@@ -92,17 +93,20 @@ export const vilnarFacts: TaxFactRow[] = [
   fact("identity", SPOUSE_KEYS.occupation, "Piano technician", "Stated by Vilnar."),
   fact("identity", SPOUSE_KEYS.ssn, MAELIS.ssn, "Maelis's W-2, box a."),
   fact("identity", SPOUSE_KEYS.dob, "02/03/1984", "Stated by Maelis."),
+  // Totally blind, so Form 1040 line 12d checks "You: Are blind" (irs-1040-inst-2025::sec::line-12d::b02).
+  fact("identity", BLINDNESS_KEYS.taxpayer, true, "Stated by Vilnar: totally blind since birth."),
   fact(
     "identity",
     ALTERNATIVE_MEDIA_KEYS.taxpayer,
     "braille",
     "Stated by Vilnar: blind since birth; wants IRS letters in braille.",
   ),
+  // Low vision but not blind for line 12d: she sees better than 20/200 with glasses (no BLINDNESS_KEYS.spouse fact).
   fact(
     "identity",
     ALTERNATIVE_MEDIA_KEYS.spouse,
     "audio_mp3",
-    "Stated by Maelis: low vision; wants IRS letters as an audio file.",
+    "Stated by Maelis: low vision (20/80 with glasses); wants IRS letters as an audio file.",
   ),
   fact(
     "wages",
