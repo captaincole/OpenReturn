@@ -14,10 +14,19 @@ The 2025 form and its instructions are one document, `irs-8997-form-2025`. Block
 - **Schedule D's question with no Form 8997 fact.** "If you disposed of any investment in a QOF during the tax year, check the box" (`irs-1040sd-inst-2025::sec::disposal-of-qof::b01`). Default: an explicit decision that Form 8997 does not file answers No; with no fact and no decision the line stays unsupported, as before. Changes dollars: no.
 - **The program's dates.** Deferred gain is included at a sale or on December 31, 2026, whichever is earlier (`irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b02`). The 2025 form still has Part II, so a 2025 investment defers gain. The engine checks no 180-day window and no other date of the program. Changes dollars: no.
 - **More than five rows.** Line 1 of each part is the total of the continuation sheet (`part-iv::b02`). Default: rows after the fifth are added on line 1 and line 2; the engine does not print the continuation sheet itself. Changes dollars: no.
+- **An interest received in a noninclusion transfer (code F), in Part II or not.** Part II's rule names the case: "If you acquired the QOF investment during the tax year in a transaction that was ... not an inclusion event ... Enter in column (d) special gain code 'F.'" (`part-ii::b01`). The same block opens "Complete Part II to report your capital gains for the current tax year that were deferred by investing in a QOF". The blind fill left Part II blank for such an interest and put the amount in Part IV only. Default: a Part II row with the gain the interest carries, and no Form 8949 code Z amount (A167 in `docs/rule-decisions.md`). Changes dollars: Part II line 2 only ($6,000 in the blind case), not the tax.
+- **Rounding of the totals.** The Form 8997 and Form 8949 instructions give no rounding rule. Default: the Form 1040 rule, cents kept while adding and the total rounded ($1,234.40 + $2,000.30 = $3,235, not $3,234 from rounded rows). The blind fill did the same. Changes dollars: $1 at most per column.
+- **Code Y for a distribution and for a fund that stops being a QOF.** The Form 8949 instructions name a gain "previously deferred" that is included because the investment was "sold or exchanged" (`irs-8949-inst-2025::sec::how-to-report-gain-previously-deferred-in-a::b01`); Part III line 2 says "See instructions for reporting on Form 8949" (`face-part-iii::b01`). Default: every Part III event with an included gain gives the code Y amount, the distribution and the loss of QOF status among them. The blind fill did the same. Changes dollars: yes, the capital gain, through the Schedule D gap.
 
 ## Statute against the instructions
 
 - Part III line 2 adds the basis adjustment rows (`face-part-iii::b01`, `part-iii::b02`). 26 U.S.C. 1400Z-2(b)(2)(A) and (B)(iii)-(iv) (`usc-26-2025::sec::s1400z-2::b-2-A`, `b-2-B`): the gain included is the deferred gain less the basis, so a basis increase is not included gain. See row A166 of `docs/rule-decisions.md`.
+
+## Second opinions
+
+- **Blind fill (14 cases, 2026-11-28).** One dollar difference: case 9, Part II line 2 column (f), an interest received in a noninclusion transfer (doubt above, A167). The engine keeps its reading. The other 43 differences are a blank against 0 on the Form 8949 code Z and Y totals, where the blind fill wrote 0 for no rows.
+- **PolicyEngine-US 2.154.4 (commit 8769cc7).** It does not model qualified opportunity funds: no variable or parameter in `variables/gov/irs` or `parameters/gov/irs` names a QOF, an opportunity zone deferral or section 1400Z-2. Nothing to compare.
+- **IRS Direct File.** The repository names no checkout of its tax logic. Not compared.
 
 ## Proposals for a discussion
 

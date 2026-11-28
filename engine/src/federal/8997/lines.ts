@@ -203,6 +203,18 @@ function form8949Amounts(made: readonly QofInvestment[], all: readonly QofInvest
   };
 }
 
+/*
+ * DECISION (2026-11-28, by the author): an investment received this year from
+ * another taxpayer in a noninclusion transfer (code F) is a Part II row with its
+ * deferred gain. Text A, Part II's own rule for it: "If you acquired the QOF
+ * investment during the tax year in a transaction that was ... not an inclusion
+ * event ... Enter in column (d) special gain code 'F.'" (irs-8997-form-2025::sec::part-ii::b01).
+ * Text B, the part's purpose: "Complete Part II to report your capital gains for
+ * the current tax year that were deferred by investing in a QOF" (part-ii::b01).
+ * The engine follows Text A, and Form 8949 code Z leaves the row out (form8949Amounts).
+ * Reason: the part's specific rule names the case, and Part IV (part-iv::b01) then
+ * equals Part I plus Part II less Part III.
+ */
 export function form8997Lines(investments: readonly QofInvestment[]): Form8997Lines {
   const before = investments.filter((each) => yearOf(each.value.dateAcquired) < TAX_YEAR);
   const made = investments.filter((each) => yearOf(each.value.dateAcquired) === TAX_YEAR);
