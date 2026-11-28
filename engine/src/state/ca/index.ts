@@ -519,6 +519,11 @@ export const CA_FORMS: FormSpec[] = [
     displayName: "FTB 3504",
     relativeDir: "state/ca/3504",
     register: registerForm3504,
+    /* One form per enrolled member: "Your first name", "SSN" (ca-3504-face-2025). */
+    copies: {
+      count: (info) => info?.form3504Copies?.length || 1,
+      select: (info, index) => info && { ...info, form3504CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-3521",
