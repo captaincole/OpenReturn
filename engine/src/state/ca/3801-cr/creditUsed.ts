@@ -139,7 +139,7 @@ export function passiveCreditsUsed(
   const credits = passiveCreditsAllowed(read, info);
   if (credits === undefined || isGap(credits)) return credits;
   if (credits.length === 0) return [];
-  // FTB 3541's Section B2 credits first, then FTB 3805Z's, FTB 3809's and FTB 3592's (each creditUsed.ts).
+  // FTB 3541's Section B2 credits first, then FTB 3805Z's, FTB 3809's, FTB 3592's and FTB 3503's (each creditUsed.ts).
   const film = filmSectionB2Credits(info);
   if (film === undefined || isGap(film)) return film;
   const enterpriseZone = enterpriseZoneSectionB2Count(read, info);

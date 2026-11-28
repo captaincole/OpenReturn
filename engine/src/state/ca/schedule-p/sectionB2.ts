@@ -2,7 +2,8 @@
  * Schedule P (540) Part III, Section B2 lines 16 to 18: FTB 3541's program
  * 3.0, soundstage filming and program 4.0 credits (codes 239, 245, 248), FTB
  * 3805Z's enterprise zone credit carryovers (code 176), FTB 3809's TTA credit
- * carryovers (code 210), FTB 3592's College Access Tax Credit (code 235), then
+ * carryovers (code 210), FTB 3592's College Access Tax Credit (code 235), FTB
+ * 3503's natural heritage preservation credit (code 213), then
  * the California passive credits that FTB 3801-CR allows, one code a line ("Do not enter the same
  * credit code or name on more than one line within a section",
  * ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01). The low-income
@@ -77,9 +78,10 @@ type SectionB2Credit = Pick<PassiveCreditTaken, "name" | "allowed"> & { code: st
 /*
  * The credits of lines 16 to 18 in order: FTB 3541's motion picture credits
  * first, then FTB 3805Z's enterprise zone credit, then FTB 3809's TTA credit,
- * then FTB 3592's College Access Tax Credit, then FTB 3801-CR's passive
- * credits (3541/creditUsed.ts, decision A75; 3805z/creditUsed.ts;
- * 3809/creditUsed.ts; 3592/creditUsed.ts).
+ * then FTB 3592's College Access Tax Credit, then FTB 3503's natural heritage
+ * preservation credit, then FTB 3801-CR's passive credits (3541/creditUsed.ts,
+ * decision A75; 3805z/creditUsed.ts; 3809/creditUsed.ts; 3592/creditUsed.ts;
+ * 3503/creditUsed.ts).
  */
 function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupported | undefined {
   const read = (fieldId: string) => form[fieldId];
