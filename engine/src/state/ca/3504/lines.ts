@@ -29,6 +29,8 @@ export const INCOME_TYPE_LABEL: Readonly<Record<Exclude<CaTribalIncomeType, "oth
 export interface ExemptRow {
   type: CaTribalIncomeType;
   amount: number;
+  /* A per capita row's whole federal amount, when only part qualifies (the fact's federalAmount). */
+  federalAmount?: number;
 }
 
 /*
@@ -65,6 +67,13 @@ export interface TribalExemptAmounts {
   military: number;
   /* Schedule CA line 8z column B: per capita income. */
   line8z: number;
+  /*
+   * The same per capita sources in federal income (line 8z column A): line8z
+   * plus the part of each payment that does not qualify. "Enter on line 8z,
+   * column B the income included in federal income that is exempt for
+   * California" (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b15).
+   */
+  line8zFederal: number;
   /* Other earned income, whose Schedule CA line the instructions do not settle. */
   other: number;
 }
@@ -77,6 +86,13 @@ export function scheduleCaAmounts(rows: readonly ExemptRow[]): TribalExemptAmoun
     line1a: totalOf(rows, ["wages", "military"]),
     military: totalOf(rows, ["military"]),
     line8z: totalOf(rows, ["per_capita"]),
+    line8zFederal: roundDollars(
+      sum(
+        ...rows
+          .filter((row) => row.type === "per_capita")
+          .map((row) => row.federalAmount ?? row.amount),
+      ),
+    ),
     other: totalOf(rows, ["other"]),
   };
 }

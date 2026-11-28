@@ -159,6 +159,28 @@ describe("FTB 3504 line 4 and Schedule CA", () => {
     expect(run.value("schedule-ca", CA_1A)).toBe(51400);
   });
 
+  it("takes only the qualifying part of a per capita payment, with its federal amount stated", () => {
+    // Moved in during the year: $9,000 of the tribe's $16,000 1099-MISC qualifies (::line-8-other-income::b15).
+    const partly = (federalAmount?: number) =>
+      member({
+        exemptIncome: [
+          ...baseValue.exemptIncome.slice(0, 2),
+          { ...baseValue.exemptIncome[2]!, amount: 9000, federalAmount },
+        ],
+      });
+    const run = evaluate([...otherFacts, partly(16000)]);
+    expect(run.value("form-3504", "0.line.4_row3_exempt_amount_col_d")).toBe(9000);
+    expect(run.value("schedule-ca", CA_8Z)).toBe(9000);
+    expect(run.value("schedule-ca", CA_8Z_TYPE)).toBe("Form 1099-MISC, FTB 3504");
+    expect(run.value("schedule-ca", CA_10)).toBe(51400 + 9000);
+    // With no federal amount the rest of line 8z column A is unknown: a gap.
+    expect(evaluate([...otherFacts, partly()]).field("schedule-ca", CA_8Z)).toMatchObject(
+      UNSUPPORTED,
+    );
+    // A federal amount below the qualifying part is asked again.
+    expect(evaluate([...otherFacts, partly(8000)]).pending.pendingFacts).toContain(KEY);
+  });
+
   it("is a gap on line 1a when the exempt wages are more than the federal wages", () => {
     const exemptIncome = [{ ...baseValue.exemptIncome[0]!, amount: 60000 }];
     const run = evaluate([...otherFacts, member({ exemptIncome })]);

@@ -49,7 +49,7 @@ describe("FTB 3504 resolver on a joint return", () => {
     expect(info.form3504Copies?.map((copy) => copy.person)).toEqual(["taxpayer", "spouse"]);
     expect(info.tribalExemptIncome).toEqual({
       kind: "figured",
-      amounts: { line1a: 31000, military: 30000, line8z: 0, other: 0 },
+      amounts: { line1a: 31000, military: 30000, line8z: 0, line8zFederal: 0, other: 0 },
     });
     expect(info.missingInputs?.["form-3504"]).toEqual([]);
   });
@@ -96,7 +96,7 @@ describe("Schedule CA Part II with exempt military pay", () => {
     mustFile: { "form-3504": { decisionKey: "k", value: true, derivation: undefined } },
     tribalExemptIncome: {
       kind: "figured" as const,
-      amounts: { line1a: military, military, line8z: 0, other: 0 },
+      amounts: { line1a: military, military, line8z: 0, line8zFederal: 0, other: 0 },
     },
   });
   const form = (agi: number) => ({ "form-1040.line.11b": agi }) as never;

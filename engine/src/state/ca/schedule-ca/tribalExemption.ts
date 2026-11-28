@@ -12,8 +12,10 @@
  * - Line 1a column B: the exempt wages and military pay (W-2 wages). Line 1z
  *   column B then adds lines 1a to 1h (a gap row counts 0, as in line 9a).
  * - Line 8z column B: the exempt per capita income, with "FTB 3504" written
- *   on line 8z (::line-8-other-income::b15), when it is all of column A, as a
- *   treaty exemption is (treatyExemption.ts). Column C is then blank.
+ *   on line 8z (::line-8-other-income::b15), when the per capita sources are all
+ *   of column A, as a treaty exemption is (treatyExemption.ts). A source only
+ *   partly exempt states its whole federal amount (the fact's federalAmount).
+ *   Column C is then blank.
  * - Other exempt earned income has no line the instructions name: line 10
  *   column B is a gap.
  * - Military pay: "Native Americans who are domiciled on an Indian reservation
@@ -51,7 +53,7 @@ export const LINE_1Z_SUBTRACTIONS_GAP =
 const MORE_THAN_WAGES_GAP =
   "The exempt wages and military pay on FTB 3504 line 4 are more than the federal wages on line 1a, column A, so not all of them are in federal income.";
 const MIXED_LINE_8Z_GAP =
-  "Schedule 1 line 8z holds per capita income from FTB 3504 and another amount: California takes the per capita income off in column B, and the other item's California rule is not modeled.";
+  "Schedule 1 line 8z holds per capita income from FTB 3504 and another amount (or a per capita payment only partly exempt, with no federal amount stated on its FTB 3504 row): California takes the per capita income off in column B, and the other item's California rule is not modeled.";
 const OTHER_EARNED_GAP =
   "FTB 3504 line 4 lists exempt earned income that is not wages, military pay or per capita income, and the instructions do not name the Schedule CA line that takes it off (lines 1a to 1h, or 8z).";
 const MILITARY_AGI_GAP =
@@ -78,9 +80,13 @@ function exemptOf(info: Info): TribalExemptAmounts | "waits" | undefined {
   return exempt.kind === "waits" ? "waits" : exempt.amounts;
 }
 
-/* The per capita income is all of line 8z column A. */
+/*
+ * The per capita sources are all of line 8z column A: the exempt part, plus the
+ * part of a payment received before the member moved into the tribe's Indian
+ * country, which stays taxed with no adjustment.
+ */
 const perCapitaAlone = (form: Form, amounts: TribalExemptAmounts) =>
-  amounts.line8z > 0 && sum(numberOrBlank(form["1.line.b8z_federal"])) === amounts.line8z;
+  amounts.line8z > 0 && sum(numberOrBlank(form["1.line.b8z_federal"])) === amounts.line8zFederal;
 
 const genericGap = (result: unknown, reason: string) =>
   isUnsupportedResult(result) && result.reason === reason;
@@ -103,7 +109,7 @@ const line1zColumnB: Bind = (form, info) => {
   return sumOrBlank(...LINE_1_SUBTRACTIONS.map((id) => form[id]));
 };
 
-/* Line 8z column B: the earlier rule plus the per capita income, when it is all of column A. */
+/* Line 8z column B: the earlier rule plus the exempt per capita income, when its sources are all of column A. */
 const line8zColumnB =
   (base: Bind | undefined): Bind =>
   (form, info) => {

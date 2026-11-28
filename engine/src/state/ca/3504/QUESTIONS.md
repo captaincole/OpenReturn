@@ -45,12 +45,16 @@ member states it. Schedule CA (540) takes the amounts off federal income
    "Amount qualifying as exempt income"). The engine does not prorate.
 
 7. **Line 8z with another item.** Schedule CA takes the per capita income only
-   when it is all of line 8z column A (the treaty rule's shape). With another
-   line 8z item, column B is a gap. So is a per capita payment that is only
-   partly exempt (the member moved onto the reservation during the year): the
-   fact does not say which part of column A is the rest of the same payment.
-   Changes dollars for such a return. A fix would add the federal amount of
-   each per capita source to its line 4 row.
+   when the per capita sources are all of line 8z column A (the treaty rule's
+   shape). With another line 8z item, column B is a gap. A per capita payment
+   that is only partly exempt (the member moved onto the reservation during the
+   year) states its whole federal amount on its line 4 row (`federalAmount`):
+   "Enter on line 8z, column B the income included in federal income that is
+   exempt for California" (`ca-540-sched-ca-inst-2025::sec::line-8-other-income::b15`),
+   so column B takes the qualifying part and the rest stays taxed with no
+   adjustment. Without the federal amount such a row leaves column B a gap.
+   Found by the blind fill (a $12,000 1099-MISC, $7,000 paid after the move:
+   column B $7,000; the engine had a gap).
 
 8. **Other earned income.** Income that is not wages, military pay or per capita
    income (a business or professional fees on the reservation) has no Schedule
@@ -84,6 +88,41 @@ member states it. Schedule CA (540) takes the amounts off federal income
     tax per capita distributions received by a nonresident"
     (`ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-16::b02`) is a
     column E answer, not a rule here.
+
+13. **Military pay: "lives" or "domiciled".** Schedule CA says "Military
+    compensation is considered income from reservation sources"
+    (`ca-540-sched-ca-inst-2025::sec::line-1a-through-line-1i-and-line-1z::b02`).
+    Pub. 1001 speaks of members "domiciled on an Indian reservation"
+    (`ftb-pub-1001-2025::sec::item-differences-between-federal::b02`). The
+    engine exempts a military row of any member whose certification files; the
+    member states the qualifying amount. A member who lives in Indian country
+    but is domiciled elsewhere could lose the exemption on all of the pay.
+    Changes dollars only for such a member.
+
+14. **A member of a tribe outside California.** The first requirement names a
+    "federally recognized California Indian tribe"
+    (`ca-3504-inst-2025::sec::exemption-requirements::b01`). Default: no form and
+    no exemption. Federal Indian law may exempt a member who lives in their own
+    tribe's Indian country in California; FTB 3504's text does not cover that
+    case, so the engine follows it. Changes dollars for such a member.
+
+15. **Rows rounded against the Schedule CA total.** Column (d) prints each row
+    rounded; Schedule CA lines 1a and 8z add the cents and round once (the 1040
+    rule). Two W-2s of $12,345.40 and $6,000.40 print $12,345 and $6,000 on line
+    4 and $18,346 on line 1a column B, the same as federal line 1a. The rows can
+    differ by $1 from the Schedule CA amount. The blind fill agrees.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.2** (commit c1fea42a, 2026-11-27): it does not model
+  the tribal exemption. Its California subtractions
+  (`parameters/gov/states/ca/tax/income/agi/subtractions.yaml`) list Social
+  Security, unemployment, U.S. government interest, the state tax refund, the
+  military retirement exclusion and `ca_other_subtractions`, a bare input for
+  line 8z column B with no formula. Nothing to compare.
+- **IRS Direct File** is federal only; it has no California rule.
+- **Blind fill** (14 cases, `ca-3504-inst-2025`, Schedule CA instructions, Pub.
+  1001): one difference, the partly exempt per capita payment (doubt 7), fixed.
 
 ## Confidence
 

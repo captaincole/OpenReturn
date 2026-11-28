@@ -48,6 +48,14 @@ export interface CaTribalExemptIncome {
    * country, from a source within it (ca-3504-inst-2025::sec::exemption-requirements::b01).
    */
   amount: number;
+  /*
+   * Per capita income only: the whole amount of this source in federal income
+   * (its Form 1099-MISC box 3), when only part of it qualifies (the member
+   * moved into the tribe's Indian country during the year). Absent: all of it
+   * qualifies. Schedule CA line 8z column B takes `amount`, and the rest of the
+   * same payment stays taxed with no adjustment.
+   */
+  federalAmount?: number;
 }
 
 /* Line 5: a residential property the member owns outside California Indian country. */

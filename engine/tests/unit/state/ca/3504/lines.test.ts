@@ -43,8 +43,20 @@ describe("FTB 3504 scheduleCaAmounts", () => {
       line1a: 35001,
       military: 5000,
       line8z: 8001,
+      line8zFederal: 8001,
       other: 1200,
     });
+  });
+
+  it("counts a partly exempt per capita payment's whole federal amount for line 8z column A", () => {
+    // Moved in June: $7,000 of $12,000 paid after the move qualifies (Schedule CA line 8z column B).
+    const amounts = scheduleCaAmounts([
+      { type: "per_capita", amount: 7000, federalAmount: 12000 },
+      { type: "per_capita", amount: 500.25 },
+    ]);
+    // 7,000 + 500.25 → 7,500; 12,000 + 500.25 → 12,500 (each total rounds once).
+    expect(amounts.line8z).toBe(7500);
+    expect(amounts.line8zFederal).toBe(12500);
   });
 
   it("puts wages and military pay on line 1a, and per capita income on line 8z only", () => {
@@ -59,7 +71,13 @@ describe("FTB 3504 scheduleCaAmounts", () => {
   });
 
   it("is 0 everywhere with no rows", () => {
-    expect(scheduleCaAmounts([])).toEqual({ line1a: 0, military: 0, line8z: 0, other: 0 });
+    expect(scheduleCaAmounts([])).toEqual({
+      line1a: 0,
+      military: 0,
+      line8z: 0,
+      line8zFederal: 0,
+      other: 0,
+    });
   });
 
   it("never counts a row twice: the lines add to the rows' total", () => {

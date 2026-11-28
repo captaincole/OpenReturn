@@ -49,7 +49,20 @@ function rowIsComplete(row: Partial<CaTribalExemptIncome>): boolean {
     (type !== "other" || filled(row.description) !== undefined) &&
     typeof row.amount === "number" &&
     Number.isFinite(row.amount) &&
-    row.amount >= 0
+    row.amount >= 0 &&
+    federalAmountIsWellFormed(row)
+  );
+}
+
+/* A federal amount is a per capita row's, and not below the part that qualifies. */
+function federalAmountIsWellFormed(row: Partial<CaTribalExemptIncome>): boolean {
+  const federal = row.federalAmount;
+  if (federal === undefined) return true;
+  return (
+    row.type === "per_capita" &&
+    typeof federal === "number" &&
+    Number.isFinite(federal) &&
+    federal >= (row.amount ?? 0)
   );
 }
 
@@ -95,6 +108,7 @@ function exemptRowsOf(value: Partial<CaTribalMemberFactValue>): Form3504Row[] {
       type: row.type,
       incomeType: row.type === "other" ? filled(row.description) : INCOME_TYPE_LABEL[row.type],
       amount: row.amount,
+      federalAmount: row.federalAmount,
     }));
 }
 

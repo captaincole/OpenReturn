@@ -17,6 +17,8 @@ export interface Form3504Row {
   incomeType?: string;
   /* The amount as stated, with cents. */
   amount: number;
+  /* A per capita row's whole federal amount, when only part of it qualifies. */
+  federalAmount?: number;
 }
 
 /* One FTB 3504: one member's certification. A part is undefined while it waits. */
