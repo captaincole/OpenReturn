@@ -13,6 +13,7 @@
 import { atLeast, sum } from "../../money.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
+import { paidLeaveFigures } from "./paidFamilyLeave.js";
 import { reducedExpenses, smallEmployerPlanReductions } from "./smallEmployerPlan.js";
 import { workOpportunityCreditByActivity } from "./workOpportunity.js";
 
@@ -290,16 +291,19 @@ export function farmOwnerOf(farm: FarmFactValue): FarmOwner {
 /*
  * Schedule F line 22: "Reduce your deduction by the amounts claimed on the
  * following. • Form 5884, Work Opportunity Credit. • Form 8844, Empowerment
- * Zone Employment Credit." (irs-1040sf-inst-2025::sec::line-22::b01). The
- * credits the engine figures from the farm's own employees, by farm key: Form
- * 5884 line 2 (workOpportunity.ts) and the farm's share of Form 8844 line 2
- * (empowermentZone.ts). A new credit form adds one entry.
+ * Zone Employment Credit. ... Form 8994, Employer Credit for Paid Family and
+ * Medical Leave." (irs-1040sf-inst-2025::sec::line-22::b01). The credits the
+ * engine figures from the farm's own employees, by farm key: Form 5884 line 2
+ * (workOpportunity.ts), the farm's share of Form 8844 line 2
+ * (empowermentZone.ts) and of Form 8994 line 1 (paidFamilyLeave.ts). A new
+ * credit form adds one entry.
  */
 const FARM_LABOR_CREDITS: ReadonlyArray<
   (facts: ReadonlyArray<FactRow>, joint: boolean) => ReadonlyMap<string, number>
 > = [
   (facts) => workOpportunityCreditByActivity(facts),
   (facts, joint) => empowermentZoneFigures(facts, joint).creditByEmployer,
+  (facts, joint) => paidLeaveFigures(facts, joint).creditByEmployer,
 ];
 
 /* Each farm's figured labor credits, added. */
