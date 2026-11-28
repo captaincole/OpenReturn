@@ -1632,6 +1632,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule LEP (Form 1040)",
     relativeDir: "federal/schedule-lep",
     register: registerScheduleLep,
+    // One Schedule LEP for each person who asks (federal/schedule-lep/filingInfo.ts).
+    copies: {
+      count: (info) => info?.scheduleLepRequests?.length ?? 1,
+      select: (info, index) => info && { ...info, scheduleLepCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-1116-schedule-b",
@@ -1765,5 +1770,12 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 9000",
     relativeDir: "federal/9000",
     register: registerForm9000,
+    /* One form for each spouse who elects (irs-9000-form-2025::sec::department-of-the-treasury::b01). */
+    copies: {
+      count: (info) => info?.form9000Filers?.length ?? 1,
+      select: (info, index) => info && { ...info, form9000CopyIndex: index },
+      // Page 1 is the form; pages 2 to 4 are a blank page and the instructions.
+      laterCopyPages: [0],
+    },
   }),
 ];

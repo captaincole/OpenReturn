@@ -38,6 +38,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
   ],
   [/^identity\.address\.apt$/, "not every address has an apartment"],
   [
+    /^language_preference\.(taxpayer|spouse)$/,
+    "each fact is one person's whole request for IRS letters in another language (Schedule " +
+      "LEP); the form is not mandatory, so whether one exists is Cade's question. Schedule LEP " +
+      "lists the fact again while its choice is not on the form's list",
+  ],
+  [
     /^hsa\.distributions_rolled_over$/,
     "Form 8889 line 14b, recorded only when the user rolled a distribution over or took out " +
       "an excess contribution by the due date; blank otherwise",
@@ -798,6 +804,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     /^ca_return\.(voter_information|health_coverage_information|organ_donor\.(taxpayer|spouse)|third_party_designee)$/,
     "a yes/no choice on a California return (voter, Covered California, organ donor, designee); " +
       "the form allows the box to stay blank",
+  ],
+  [
+    /^identity\.(spouse\.)?alternative_media_format$/,
+    "each fact is a person's whole request for IRS letters in an accessible format (one Form " +
+      "9000); whether a person asks is Cade's question. Form 9000 lists the taxpayer's answer " +
+      "when the decision files it with no format stated",
   ],
 ];
 
