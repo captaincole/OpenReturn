@@ -67,6 +67,32 @@ changes a dollar amount on the return.
 11. **"Write the name of the disaster at the top of the return"**
     (`important-information::b01`) is an instruction for Form 540, which has
     no field for it. The engine does not print it. No dollars.
+12. **Box g next to boxes a to f.** Line 1 says "Check all boxes a-g that
+    apply" (`part-ii-supporting-documentation::b01`), and box g applies "if
+    you are entitled to relief under R&TC Section 18572 and the relief is
+    not due to one of the check boxes listed above" (`g-other::b01`).
+    Default (since the blind fill, case 13): a stated "other" checks box g
+    only when no kind of boxes a to f is stated; then Part II line 2 does
+    not wait, and a stated explanation still prints. No dollars.
+13. **An IRS end date not known yet.** The filing test needs both end dates.
+    Default: the form files and asks for the request again, so the open
+    answer stays in sight (the blind fill chose the same). No dollars.
+
+## Blind fill (2026-11-28)
+
+Fourteen cases, filled by hand from the blank form and the instructions.
+The engine and the blind fill agreed on every field but two in case 13:
+box g and whether Part II line 2 is required. The blind fill was right
+(`g-other::b01`, point 12), and the engine now follows it. Each of the
+blind preparer's doubts is a point above (1, 3, 4, 7, 12, 13); none
+changes a dollar amount, because the form has none.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.2 (commit c1fea42a38), California variables and
+  parameters: it does not model FTB 3872 or the postponement of deadlines.
+  Its only disaster rule is the casualty loss deduction. Nothing to compare.
+- IRS Direct File tax logic covers federal returns only. Nothing to compare.
 
 ## Confidence
 

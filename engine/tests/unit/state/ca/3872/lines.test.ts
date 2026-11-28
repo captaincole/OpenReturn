@@ -123,6 +123,15 @@ describe("FTB 3872 lines", () => {
     expect(explanationLine("  Why  ")).toBe("Why");
   });
 
+  it("box g only when the relief is not due to boxes a to f (g-other::b01)", () => {
+    expect(documentationOf(["other"])).toEqual(new Set(["other"]));
+    expect(documentationOf(["insurance_claim", "other"])).toEqual(new Set(["insurance_claim"]));
+    // Every listed kind and "other": box g stays unchecked, and line 2 does not wait.
+    expect(requestWaits({ ...COMPLETE, documentation: ["fema_approval_letter", "other"] })).toBe(
+      false,
+    );
+  });
+
   it("each missing part of the request makes it wait", () => {
     expect(requestWaits({ ...COMPLETE, disasterName: undefined })).toBe(true);
     expect(requestWaits({ ...COMPLETE, dateBegan: undefined })).toBe(true);

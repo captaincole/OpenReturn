@@ -96,7 +96,13 @@ export function locationLine(
   return `${street}, ${city}, ${county}, ${state} ${zip}`;
 }
 
-/* Part II line 1: the stated kinds that the form knows; undefined while none is stated. */
+/*
+ * Part II line 1: the stated kinds that the form knows; undefined while none
+ * is stated. Box g is checked only "if you are entitled to relief under R&TC
+ * Section 18572 and the relief is not due to one of the check boxes listed
+ * above" (ca-3872-inst-2025::sec::g-other::b01), so a stated "other" next to
+ * a kind of boxes a to f leaves box g unchecked.
+ */
 export function documentationOf(
   documentation: unknown,
 ): ReadonlySet<CaDisasterDocumentation> | undefined {
@@ -104,7 +110,9 @@ export function documentationOf(
   const known = documentation.filter((each): each is CaDisasterDocumentation =>
     (CA_DISASTER_DOCUMENTATION as readonly string[]).includes(each as string),
   );
-  return known.length === 0 ? undefined : new Set(known);
+  const listed = known.filter((each) => each !== "other");
+  const boxes = listed.length === 0 ? known : listed;
+  return boxes.length === 0 ? undefined : new Set(boxes);
 }
 
 /*

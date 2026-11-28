@@ -18,7 +18,7 @@ engine's output.
 - They will give the FTB, on request, a FEMA approval letter, an insurance
   claim, a bank's mortgage relief letter, their preparer's statement about
   the records, an SBA disaster loan award letter and a police report of
-  looting. Box g carries their own explanation.
+  looting. They also state "other" and give their own explanation.
 
 ## Documents
 
@@ -55,6 +55,6 @@ the proof goes to the FTB only on request. The W-2s have no PDF.
 | 3872 Part I line 1 | Ridgeview Complex Fire 2026, FEMA-4921-DR | name and FEMA number, both stated |
 | 3872 Part I line 2 | 01/14/2026 | the day the fire began, mm/dd/yyyy |
 | 3872 Part I line 3 | 1290 Ridgeview Ln, Paradise, Butte, CA 95969 | principal residence during the fire |
-| 3872 Part II line 1 | a to g checked | each kind stated |
-| 3872 Part II line 2 | their explanation | required with box g |
+| 3872 Part II line 1 | a to f checked, g not | box g only when the relief is not due to boxes a to f |
+| 3872 Part II line 2 | their explanation | stated; required only with box g |
 | 3872 Part III | blank | attached to Form 540: no signature |

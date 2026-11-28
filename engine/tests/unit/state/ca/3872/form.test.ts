@@ -101,7 +101,7 @@ describe("FTB 3872 who files", () => {
 
   it("an answer missing inside the request: the form asks for the request again", () => {
     const { explanation: _unused, ...rest } = SAERIN_DISASTER_RELIEF;
-    const run = evaluate(withRequest(rest));
+    const run = evaluate(withRequest({ ...rest, documentation: ["other"] }));
     expect(run.files()).toBe(true);
     expect(run.pending.pendingFacts).toContain(CA_DISASTER_RELIEF_KEY);
     expect(run.value("0.part2.1g_other_documentation")).toBe(true);
@@ -110,6 +110,13 @@ describe("FTB 3872 who files", () => {
 });
 
 describe("FTB 3872 lines", () => {
+  it("box g stays unchecked when boxes a to f are stated with it (g-other::b01)", () => {
+    const run = evaluate(withRequest(SAERIN_DISASTER_RELIEF));
+    expect(run.value("0.part2.1f_law_enforcement_report")).toBe(true);
+    expect(run.value("0.part2.1g_other_documentation")).toBe(false);
+    expect(run.pending.pendingFacts).not.toContain(CA_DISASTER_RELIEF_KEY);
+  });
+
   it("a kind not stated leaves its box unchecked", () => {
     const run = evaluate(
       withRequest({ ...SAERIN_DISASTER_RELIEF, documentation: ["records_in_disaster_area"] }),

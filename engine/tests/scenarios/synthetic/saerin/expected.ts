@@ -138,7 +138,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-3872.0.part2.1d_records_in_disaster_area",
       "form-3872.0.part2.1e_sba_loan_award_letter",
       "form-3872.0.part2.1f_law_enforcement_report",
-      "form-3872.0.part2.1g_other_documentation",
     ],
     renderedBlank: [
       "form-3872.0.header.ca_corporation_number",
