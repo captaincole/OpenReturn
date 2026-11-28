@@ -319,6 +319,54 @@ describe("Form 8994 gaps", () => {
   });
 });
 
+/*
+ * California gives the reduction back: section 280C(a) "shall not apply"
+ * (ca-rtc-2025::sec::s17270::b), and FTB Pub. 1001 puts the federal wage credit
+ * "that reduced the federal deduction for wages" on Schedule CA line 3, 5 or 6,
+ * column B (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b07).
+ * dav and eldrin as full-year California residents: line 3 for the business,
+ * line 6 for the farm, and Form 540 line 14 takes each.
+ */
+describe("Form 8994 on a California return", () => {
+  const CA_KEYS = ["decisions.scope.must_file_ca_540", "decisions.scope.ca_residency"];
+  const inCalifornia = (scenario: Scenario, facts: TaxFactRow[]) => ({
+    facts: facts.map((fact) =>
+      fact.key === "identity.address.state" ? { ...fact, value: "CA" } : fact,
+    ),
+    decisions: [
+      ...scenario.decisions.filter((each) => !CA_KEYS.includes(each.decisionKey)),
+      decision("decisions.scope.must_file_ca_540", true),
+      decision("decisions.scope.ca_residency", "full_year"),
+    ],
+  });
+  const caRun = (scenario: Scenario, facts: TaxFactRow[]) => {
+    const california = inCalifornia(scenario, facts);
+    return evaluate(california.facts, california.decisions);
+  };
+  const B3 = "0.line.b3_subtractions";
+  const B6 = "0.line.b6_subtractions";
+  const LINE_14 = "line.14_ca_adjustments_subtractions";
+
+  it("Schedule CA line 3 column B is the Schedule C wages line 1 took off (dav)", () => {
+    const run = caRun(base, base.facts);
+    expect(run.value("schedule-c", WAGES)).toBe(210000 - 4221);
+    expect(run.value("schedule-ca", B3)).toBe(4221);
+    expect(run.value("form-540", LINE_14)).toBe(4221);
+  });
+
+  it("Schedule CA line 6 column B is the farm labor line 1 took off (eldrin)", () => {
+    const run = caRun(farmBase, farmBase.facts);
+    expect(run.value("schedule-f", "0.line.22_labor_hired")).toBe(64000 - 1710);
+    expect(run.value("schedule-ca", B6)).toBe(1710);
+    expect(run.value("form-540", LINE_14)).toBe(1710);
+  });
+
+  it("both are blank without the paid leave facts", () => {
+    expect(caRun(base, withoutLeave(base)).value("schedule-ca", B3)).toBeUndefined();
+    expect(caRun(farmBase, withoutLeave(farmBase)).value("schedule-ca", B6)).toBeUndefined();
+  });
+});
+
 describe("Form 8994 on a farm (eldrin)", () => {
   it("line 1 lowers Schedule F line 22, and Form 3800 line 4j takes it", () => {
     const run = evaluate(farmBase.facts, farmBase.decisions);
