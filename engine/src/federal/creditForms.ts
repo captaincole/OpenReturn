@@ -34,6 +34,8 @@
  * taxpayer's own businesses, which adds a source to Form 3800 Part III line
  * 1n; and Form 8908, the energy efficient home credit of each home the
  * taxpayer built, which adds a source to Form 3800 Part III line 1p; and
+ * Schedule A (Form 8911), one for each item of refueling property, which
+ * Form 8911 totals for Form 3800 Part III line 1s.
  * Schedule A (Form 8936), the credit amount of each clean vehicle, which Form
  * 8936 totals.
  * They are joined here, in this order, and filingInfo.ts takes them as one, so
@@ -97,6 +99,8 @@ import type { Form8906FilingInfo } from "./8906/filingInfo.js";
 import { resolve8906Info } from "./8906/resolveInfo.js";
 import type { Form8908FilingInfo } from "./8908/filingInfo.js";
 import { resolve8908Info } from "./8908/resolveInfo.js";
+import type { Form8911ScheduleAFilingInfo } from "./8911-schedule-a/filingInfo.js";
+import { resolve8911ScheduleAInfo } from "./8911-schedule-a/resolveInfo.js";
 import type { Form8912FilingInfo } from "./8912/filingInfo.js";
 import { resolve8912Info } from "./8912/resolveInfo.js";
 import type { Form8932FilingInfo } from "./8932/filingInfo.js";
@@ -139,6 +143,7 @@ export type CreditFormsFilingInfo = Form3800FilingInfo &
   Form8896FilingInfo &
   Form8906FilingInfo &
   Form8908FilingInfo &
+  Form8911ScheduleAFilingInfo &
   Form8936ScheduleAFilingInfo;
 
 export const CREDIT_FORMS_RESOLVERS: ReadonlyArray<(inputs: ResolverInputs) => BaseFilingInfo> = [
@@ -173,5 +178,6 @@ export const CREDIT_FORMS_RESOLVERS: ReadonlyArray<(inputs: ResolverInputs) => B
   resolve8896Info,
   resolve8906Info,
   resolve8908Info,
+  resolve8911ScheduleAInfo,
   resolve8936ScheduleAInfo,
 ];

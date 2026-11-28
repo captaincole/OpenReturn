@@ -2,7 +2,8 @@
  * Schedule P (540) Part III, Section B2 lines 16 to 18: FTB 3541's program
  * 3.0, soundstage filming and program 4.0 credits (codes 239, 245, 248), FTB
  * 3805Z's enterprise zone credit carryovers (code 176), FTB 3809's TTA credit
- * carryovers (code 210), then
+ * carryovers (code 210), FTB 3592's College Access Tax Credit (code 235), FTB
+ * 3503's natural heritage preservation credit (code 213), then
  * the California passive credits that FTB 3801-CR allows, one code a line ("Do not enter the same
  * credit code or name on more than one line within a section",
  * ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01). The low-income
@@ -23,6 +24,8 @@ import { filmSectionB2Credits } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { PROGRAM_4_0_CODE } from "../3541/lines.js";
 import { program40ElectedRefundable } from "../3541/partIV.js";
+import { collegeAccessSectionB2Credit } from "../3592/creditUsed.js";
+import type { Form3592FilingInfo } from "../3592/filingInfo.js";
 import {
   passiveCreditsAllowed,
   SECTION_B2_LINES,
@@ -43,6 +46,7 @@ type Info = SchedulePFilingInfo &
   Form3541FilingInfo &
   Form3805ZInfo &
   Form3809FilingInfo &
+  Form3592FilingInfo &
   Form3503FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
@@ -74,8 +78,10 @@ type SectionB2Credit = Pick<PassiveCreditTaken, "name" | "allowed"> & { code: st
 /*
  * The credits of lines 16 to 18 in order: FTB 3541's motion picture credits
  * first, then FTB 3805Z's enterprise zone credit, then FTB 3809's TTA credit,
- * then FTB 3801-CR's passive credits (3541/creditUsed.ts, decision A75;
- * 3805z/creditUsed.ts; 3809/creditUsed.ts).
+ * then FTB 3592's College Access Tax Credit, then FTB 3503's natural heritage
+ * preservation credit, then FTB 3801-CR's passive credits (3541/creditUsed.ts,
+ * decision A75; 3805z/creditUsed.ts; 3809/creditUsed.ts; 3592/creditUsed.ts;
+ * 3503/creditUsed.ts).
  */
 function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupported | undefined {
   const read = (fieldId: string) => form[fieldId];
@@ -88,12 +94,20 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
   const tta = ttaSectionB2Credit(read, info);
   if (tta === undefined || isGap(tta)) return tta;
   const ttaRows = tta === null ? [] : [tta];
-  // FTB 3503's natural heritage preservation credit after the TTA credit (3503/creditUsed.ts).
+  const collegeAccess = collegeAccessSectionB2Credit(read, info);
+  if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
+  const collegeAccessRows = collegeAccess === null ? [] : [collegeAccess];
+  // FTB 3503's natural heritage preservation credit after the College Access credit (3503/creditUsed.ts).
   const heritage = naturalHeritageSectionB2Credit(read, info);
   if (heritage === undefined || isGap(heritage)) return heritage;
   const heritageRows = heritage === null ? [] : [heritage];
   const count =
-    film.length + enterpriseZone.length + ttaRows.length + heritageRows.length + passive.length;
+    film.length +
+    enterpriseZone.length +
+    ttaRows.length +
+    collegeAccessRows.length +
+    heritageRows.length +
+    passive.length;
   if (count > SECTION_B2_LINES.length) return TOO_MANY_B2_CREDITS;
   return [
     ...film.map(({ program, available }) => ({
@@ -103,6 +117,7 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
     })),
     ...enterpriseZone.map(({ code, name, allowed }) => ({ code, name, allowed })),
     ...ttaRows,
+    ...collegeAccessRows,
     ...heritageRows,
     ...passive,
   ];

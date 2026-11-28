@@ -11,8 +11,9 @@ none. The tests are limit tests and the made-up taxpayer `kari`.
 1. **Where the credit goes in Schedule P (540) Section B2.** Section B2 lets
    the taxpayer choose the order of the credits
    (`ca-540-sched-p-inst-2025::sec::section-b2-instructions::b01`). Decided:
-   after the motion picture, enterprise zone and TTA credits, before the
-   passive credits. `DECISION` comment in `creditUsed.ts`; row A147 in
+   after the motion picture, enterprise zone, TTA and College Access (FTB
+   3592, a 6-year carryover) credits, before the passive credits. `DECISION`
+   comment in `creditUsed.ts`; row A147 in
    `docs/rule-decisions.md`.
 2. **Pass-through: credit or value (instructions against the statute).** The
    form's line 3 takes the "Pass-through Natural Heritage Preservation

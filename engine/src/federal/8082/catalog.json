@@ -1,0 +1,922 @@
+{
+  "form": {
+    "formId": "form-8082",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Notice of Inconsistent Treatment or Administrative Adjustment Request (AAR)"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8082.0.header.taxpayer_name",
+      "label": "Name(s) shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 672.006
+      }
+    },
+    {
+      "fieldId": "form-8082.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 672.006
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8082.0.line.1a_notice_inconsistent_treatment",
+      "label": "Line 1(a) — Notice of inconsistent treatment",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 79.2,
+        "y": 638.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_bba_aar",
+      "label": "Line 1(b) — BBA AAR—for partnership tax years beginning after December 31, 2017 (or for partnerships that elected into BBA for tax years beginning after November 2, 2015, and before January 1, 2018)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 79.6,
+        "y": 626.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_a_revoke_pr_designate_successor_yes",
+      "label": "Line 1(b) item A — Is the partnership revoking the immediately preceding partnership representative (PR) (and/or designated individual (DI), if applicable) and designating a successor at the same time that the AAR is being filed? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 536.4,
+        "y": 564.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_a_revoke_pr_designate_successor_no",
+      "label": "Line 1(b) item A — Is the partnership revoking the immediately preceding partnership representative (PR) (and/or designated individual (DI), if applicable) and designating a successor at the same time that the AAR is being filed? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 558,
+        "y": 564.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_b_adjustments_result_in_iu_yes",
+      "label": "Line 1(b) item B — Do the adjustments on the AAR result in an imputed underpayment (IU) for the reviewed year? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 536.4,
+        "y": 540.008
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_b_adjustments_result_in_iu_no",
+      "label": "Line 1(b) item B — Do the adjustments on the AAR result in an imputed underpayment (IU) for the reviewed year? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[1]",
+      "position": {
+        "page": 0,
+        "x": 558,
+        "y": 540.008
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_c1_section_6227b2_election_yes",
+      "label": "Line 1(b) item C1 — Is the partnership making an election under section 6227(b)(2) to have the adjustments taken into account by the reviewed year partners? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 536.4,
+        "y": 516.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_c1_section_6227b2_election_no",
+      "label": "Line 1(b) item C1 — Is the partnership making an election under section 6227(b)(2) to have the adjustments taken into account by the reviewed year partners? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+      "position": {
+        "page": 0,
+        "x": 558,
+        "y": 516.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_c2_adjustments_not_resulting_iu_yes",
+      "label": "Line 1(b) item C2 — Are there also adjustments that do not result in an IU? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 536.4,
+        "y": 480.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_c2_adjustments_not_resulting_iu_no",
+      "label": "Line 1(b) item C2 — Are there also adjustments that do not result in an IU? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[1]",
+      "position": {
+        "page": 0,
+        "x": 558,
+        "y": 480.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_e_applying_modifications_to_iu_yes",
+      "label": "Line 1(b) item E — Is the partnership applying modifications to the IU? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 536.4,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.1b_e_applying_modifications_to_iu_no",
+      "label": "Line 1(b) item E — Is the partnership applying modifications to the IU? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+      "position": {
+        "page": 0,
+        "x": 558,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.2a_s_corporation",
+      "label": "Line 2(a) — Identify type of pass-through entity in which you are a partner, shareholder, or member: S Corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 79.2,
+        "y": 356.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.2b_estate",
+      "label": "Line 2(b) — Identify type of pass-through entity in which you are a partner, shareholder, or member: Estate",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+      "position": {
+        "page": 0,
+        "x": 172.8,
+        "y": 356.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.2c_trust",
+      "label": "Line 2(c) — Identify type of pass-through entity in which you are a partner, shareholder, or member: Trust",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[2]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 356.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.2d_remic",
+      "label": "Line 2(d) — Identify type of pass-through entity in which you are a partner, shareholder, or member: REMIC",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[3]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 356.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.2e_bba_partnership",
+      "label": "Line 2(e) — Identify type of pass-through entity in which you are a partner, shareholder, or member: BBA Partnership",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[4]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 356.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.3_pass_through_entity_ein",
+      "label": "Line 3 — Employer identification number of pass-through entity",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines3-4[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 330.006
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8082.0.line.5_irs_center_entity_filed",
+      "label": "Line 5 — Internal Revenue Service Center where pass-through entity filed its return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 330.006
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.6_entity_tax_year_begin_month",
+      "label": "Line 6 — Tax year of pass-through entity: beginning month",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 306.008
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8082.0.line.6_entity_tax_year_begin_day",
+      "label": "Line 6 — Tax year of pass-through entity: beginning day",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 306.008
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8082.0.line.6_entity_tax_year_begin_year",
+      "label": "Line 6 — Tax year of pass-through entity: beginning year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 306.008
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8082.0.line.6_entity_tax_year_end_month",
+      "label": "Line 6 — Tax year of pass-through entity: ending month",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 306.008
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8082.0.line.6_entity_tax_year_end_day",
+      "label": "Line 6 — Tax year of pass-through entity: ending day",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 306.008
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8082.0.line.6_entity_tax_year_end_year",
+      "label": "Line 6 — Tax year of pass-through entity: ending year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 306.008
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8082.0.line.4_pass_through_entity_name_address",
+      "label": "Line 4 — Name, address, and ZIP code of pass-through entity",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines3-4[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 282.01
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8082.0.line.7_your_tax_year_begin_month",
+      "label": "Line 7 — Your tax year: beginning month",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 282.01
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8082.0.line.7_your_tax_year_begin_day",
+      "label": "Line 7 — Your tax year: beginning day",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 282.01
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8082.0.line.7_your_tax_year_begin_year",
+      "label": "Line 7 — Your tax year: beginning year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 282.01
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8082.0.line.7_your_tax_year_end_month",
+      "label": "Line 7 — Your tax year: ending month",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 282.01
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8082.0.line.7_your_tax_year_end_day",
+      "label": "Line 7 — Your tax year: ending day",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 282.01
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8082.0.line.7_your_tax_year_end_year",
+      "label": "Line 7 — Your tax year: ending year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 282.01
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8082.0.line.8_inconsistency_amount_col_b",
+      "label": "Line 8 — (b) Inconsistency is in, or AAR is to correct: Amount of item",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line8[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 231.2,
+        "y": 174.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.8_inconsistency_treatment_col_b",
+      "label": "Line 8 — (b) Inconsistency is in, or AAR is to correct: Treatment of item",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line8[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 267.2,
+        "y": 174.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.8_item_description_col_a",
+      "label": "Line 8 — (a) Description of inconsistent or AAR items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line8[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 168.009
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8082.0.line.8_amount_as_shown_col_c",
+      "label": "Line 8 — (c) Amount as shown on Schedule K-1, Schedule Q, or similar statement; a foreign trust statement; or your return, whichever applies",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line8[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.8_amount_you_report_col_d",
+      "label": "Line 8 — (d) Amount you are reporting",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line8[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.8_amount_of_change_col_e",
+      "label": "Line 8 — (e) Amount of change (column (d) less column (c))",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line8[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.9_inconsistency_amount_col_b",
+      "label": "Line 9 — (b) Inconsistency is in, or AAR is to correct: Amount of item",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line9[0].c1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 231.2,
+        "y": 144.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.9_inconsistency_treatment_col_b",
+      "label": "Line 9 — (b) Inconsistency is in, or AAR is to correct: Treatment of item",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line9[0].c1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 267.2,
+        "y": 144.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.9_item_description_col_a",
+      "label": "Line 9 — (a) Description of inconsistent or AAR items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line9[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 138.01
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8082.0.line.9_amount_as_shown_col_c",
+      "label": "Line 9 — (c) Amount as shown on Schedule K-1, Schedule Q, or similar statement; a foreign trust statement; or your return, whichever applies",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line9[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 138.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.9_amount_you_report_col_d",
+      "label": "Line 9 — (d) Amount you are reporting",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line9[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 138.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.9_amount_of_change_col_e",
+      "label": "Line 9 — (e) Amount of change (column (d) less column (c))",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line9[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 138.01
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.10_inconsistency_amount_col_b",
+      "label": "Line 10 — (b) Inconsistency is in, or AAR is to correct: Amount of item",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line10[0].c1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 231.2,
+        "y": 114.011
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.10_inconsistency_treatment_col_b",
+      "label": "Line 10 — (b) Inconsistency is in, or AAR is to correct: Treatment of item",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line10[0].c1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 267.2,
+        "y": 114.011
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.10_item_description_col_a",
+      "label": "Line 10 — (a) Description of inconsistent or AAR items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line10[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 108.011
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8082.0.line.10_amount_as_shown_col_c",
+      "label": "Line 10 — (c) Amount as shown on Schedule K-1, Schedule Q, or similar statement; a foreign trust statement; or your return, whichever applies",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line10[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 108.011
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.10_amount_you_report_col_d",
+      "label": "Line 10 — (d) Amount you are reporting",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line10[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 108.011
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.10_amount_of_change_col_e",
+      "label": "Line 10 — (e) Amount of change (column (d) less column (c))",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line10[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 108.011
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.11_inconsistency_amount_col_b",
+      "label": "Line 11 — (b) Inconsistency is in, or AAR is to correct: Amount of item",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line11[0].c1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 231.2,
+        "y": 84.012
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.11_inconsistency_treatment_col_b",
+      "label": "Line 11 — (b) Inconsistency is in, or AAR is to correct: Treatment of item",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line11[0].c1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 267.2,
+        "y": 84.012
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.11_item_description_col_a",
+      "label": "Line 11 — (a) Description of inconsistent or AAR items",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line11[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 78.012
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8082.0.line.11_amount_as_shown_col_c",
+      "label": "Line 11 — (c) Amount as shown on Schedule K-1, Schedule Q, or similar statement; a foreign trust statement; or your return, whichever applies",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line11[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 78.012
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.11_amount_you_report_col_d",
+      "label": "Line 11 — (d) Amount you are reporting",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line11[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 78.012
+      }
+    },
+    {
+      "fieldId": "form-8082.0.line.11_amount_of_change_col_e",
+      "label": "Line 11 — (e) Amount of change (column (d) less column (c))",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIITable[0].Line11[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 78.012
+      }
+    },
+    {
+      "fieldId": "form-8082.1.part3.explanations",
+      "label": "Part III — Explanations. Enter the Part II item number before each explanation. Show how the IU was calculated and how modifications were applied.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 36.008
+      },
+      "multiline": true
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8082/blank.pdf",
+    "ingestedAt": "2026-11-28T16:23:13.533Z",
+    "totalFields": 59,
+    "skipped": 0,
+    "catalogEntries": 59
+  }
+}

@@ -9,6 +9,7 @@ import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
+import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
@@ -96,7 +97,9 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
-  // FTB 3503's natural heritage preservation credit: Section B2 after the TTA credit.
+  // FTB 3592's College Access credit, then FTB 3503's credit: Section B2 after the TTA credit.
+  const collegeAccess = collegeAccessCreditOnReturn(read, info);
+  if (typeof collegeAccess !== "number") return collegeAccess;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
   return taxLeftForCredit(tax, [
@@ -104,6 +107,7 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
     film,
     enterpriseZone,
     tta,
+    collegeAccess,
     heritage,
     passive,
     otherState,

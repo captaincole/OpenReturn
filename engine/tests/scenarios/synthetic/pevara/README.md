@@ -6,7 +6,7 @@ Each spouse has one W-2. They have a world index fund that paid $95 of foreign t
 
 The scenario renders a filled Form 8911 with Part II. The garage charger reaches the $1,000 limit for one item. Lines 6a and 6b take the foreign tax credit and the child tax credit off the tax first. Line 8 is the tentative minimum tax from Form 6251, which files because the credit is claimed. The credit reaches Schedule 3 line 6j. Part I is blank: neither charger has business use, so Form 3800, which the engine does not compute, stays off the return. The unit tests cover Part I and the stops (`tests/unit/federal/8911/`).
 
-Forms checked: Form 8911, Form 6251, Schedule 3, Schedule 2, Schedule 8812, Form 1040. Schedule 2 files with Form 6251 and holds only zeros.
+Forms checked: Schedule A (Form 8911), Form 8911, Form 6251, Schedule 3, Schedule 2, Schedule 8812, Form 1040. Schedule A prints one copy for each charger; the golden PDF holds the first, the garage charger, with lines 11 to 16 blank (line 10 is 0). Schedule 2 files with Form 6251 and holds only zeros.
 
 ## Inputs
 
@@ -17,7 +17,8 @@ Forms checked: Form 8911, Form 6251, Schedule 3, Schedule 2, Schedule 8812, Form
 | 1099-DIV, Hill Country World Index Fund | box 1a $1,300, box 1b $1,100, box 7 $95 |
 | Installer's invoice, garage charger (`docs/01-invoice-garage-charger.pdf`) | $4,150, working 2025-04-11 |
 | Installer's invoice, driveway charger (`docs/02-invoice-driveway-charger.pdf`) | $2,080, working 2025-09-26 |
-| Answers, both chargers | eligible census tract 48453002424, main home, 0% business use |
+| Answers, both chargers | the home's address, eligible census tract 48453002424, main home, 0% business use |
+| Permits (on the invoices) | 2025-TEST-0411 EP (garage), 2025-TEST-0926 EP (driveway) |
 
 The two invoices are made by `generate-docs.ts` from the values in `facts.ts` (`documents/refuelingPropertyInvoice.ts`, the first document of its type). The table lines, the sales tax and the payment are made up in `generate-docs.ts`; the generator refuses them unless they add to the fact's cost.
 
@@ -27,7 +28,7 @@ The two invoices are made by `generate-docs.ts` from the values in `facts.ts` (`
 - [BC Hydro, EV charger invoice requirements, single family homes](https://www.bchydro.com/content/dam/BCHydro/customer-portal/documents/power-smart/electric-vehicles/ev-charger-sample-invoice-single-family-homes.pdf). Matched: quantity, description, unit price and line total columns, and a paid mark. Changed: phone and email, a permit line, and a subtotal before tax.
 - [PG&E, Residential EV Charging Rebate sample documents](https://www.pge.com/assets/pge/docs/clean-energy/electric-vehicles/revc-sample-supporting-documents.pdf), page 8, an electrician's invoice. Matched: contractor name, licence number and the customer in "Bill to". Changed: labor, materials and the permit fee as their own lines.
 
-No sample prints a work-start date; ours keeps it because Schedule A (Form 8911) line 4 asks for it. The permit number on each invoice is the one Schedule A line 7 asks for; no fact holds it yet.
+No sample prints a work-start date; ours keeps it because Schedule A (Form 8911) line 4 asks for it. The permit number on each invoice is the one Schedule A line 7 asks for; the property fact holds it.
 
 ## Hand check
 

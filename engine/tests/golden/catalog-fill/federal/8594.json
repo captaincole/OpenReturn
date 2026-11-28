@@ -1,0 +1,627 @@
+{
+  "formId": "form-8594",
+  "fieldCount": 69,
+  "entries": [
+    {
+      "fieldId": "form-8594.0.header.filer_is_purchaser",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.header.filer_is_seller",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.header.identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-1VREC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.header.taxpayer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-8M7IT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.1_other_party_address",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-1XCJN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.1_other_party_city_state_zip",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "T-GME63"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.1_other_party_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-1OLOY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.1_other_party_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "T-1CBDS"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.2_date_of_sale",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.3_total_sales_price",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+          "text": "7,412"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_i_allocation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class1[0].f1_10[0]",
+          "text": "1,638"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_i_fmv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class1[0].f1_9[0]",
+          "text": "3,152"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_ii_allocation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class2[0].f1_12[0]",
+          "text": "6,518"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_ii_fmv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class2[0].f1_11[0]",
+          "text": "8,174"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_iii_allocation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class3[0].f1_14[0]",
+          "text": "3,499"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_iii_fmv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class3[0].f1_13[0]",
+          "text": "3,802"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_iv_allocation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class4[0].f1_16[0]",
+          "text": "7,953"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_iv_fmv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class4[0].f1_15[0]",
+          "text": "2,778"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_v_allocation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class5[0].f1_18[0]",
+          "text": "7,574"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_v_fmv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class5[0].f1_17[0]",
+          "text": "3,824"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_vi_vii_allocation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class6and7[0].f1_20[0]",
+          "text": "8,073"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_class_vi_vii_fmv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Class6and7[0].f1_19[0]",
+          "text": "5,048"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_total_allocation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Total[0].f1_22[0]",
+          "text": "2,844"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.4_total_fmv",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Pg1Table[0].Total[0].f1_21[0]",
+          "text": "4,761"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.5_allocation_in_written_contract_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.5_allocation_in_written_contract_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.5_fmv_agreed_in_contract_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.5_fmv_agreed_in_contract_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.6_license_covenant_or_agreement_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.0.line.6_license_covenant_or_agreement_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.7_original_tax_year_and_form",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+          "text": "T-197J8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_i_increase_decrease",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class1[0].f2_3[0]",
+          "text": "4,262"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_i_previously_reported",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class1[0].f2_2[0]",
+          "text": "6,299"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_i_redetermined",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class1[0].f2_4[0]",
+          "text": "2,175"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_ii_increase_decrease",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class2[0].f2_6[0]",
+          "text": "7,687"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_ii_previously_reported",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class2[0].f2_5[0]",
+          "text": "4,394"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_ii_redetermined",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class2[0].f2_7[0]",
+          "text": "1,224"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_iii_increase_decrease",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class3[0].f2_9[0]",
+          "text": "5,952"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_iii_previously_reported",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class3[0].f2_8[0]",
+          "text": "6,786"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_iii_redetermined",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class3[0].f2_10[0]",
+          "text": "7,067"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_iv_increase_decrease",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class4[0].f2_12[0]",
+          "text": "8,293"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_iv_previously_reported",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class4[0].f2_11[0]",
+          "text": "5,477"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_iv_redetermined",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class4[0].f2_13[0]",
+          "text": "4,685"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_v_increase_decrease",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class5[0].f2_15[0]",
+          "text": "5,033"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_v_previously_reported",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class5[0].f2_14[0]",
+          "text": "6,323"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_v_redetermined",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class5[0].f2_16[0]",
+          "text": "1,214"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_vi_vii_increase_decrease",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class6and7[0].f2_18[0]",
+          "text": "1,583"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_vi_vii_previously_reported",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class6and7[0].f2_17[0]",
+          "text": "6,069"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_class_vi_vii_redetermined",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Class6and7[0].f2_19[0]",
+          "text": "7,106"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_total_previously_reported",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Total[0].f2_20[0]",
+          "text": "6,961"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.8_total_redetermined",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Pg2Table[0].Total[0].f2_22[0]",
+          "text": "4,808"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_23[0]",
+          "text": "T-6Z2SC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_10",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_32[0]",
+          "text": "T-18YK8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_11",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_33[0]",
+          "text": "T-1MSYQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_12",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_34[0]",
+          "text": "T-1V9KT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_13",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_35[0]",
+          "text": "T-909AG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_14",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_36[0]",
+          "text": "T-LT3WB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_15",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_37[0]",
+          "text": "T-RDZOP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_16",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_38[0]",
+          "text": "T-KERAH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_17",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_39[0]",
+          "text": "T-4M4OE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_18",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_40[0]",
+          "text": "T-1T7XK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_24[0]",
+          "text": "T-2PSJ3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_25[0]",
+          "text": "T-O6RRT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_4",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_26[0]",
+          "text": "T-OVJ78"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_5",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_27[0]",
+          "text": "T-1CDSF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_6",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_28[0]",
+          "text": "T-A49IY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_7",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_29[0]",
+          "text": "T-1FZ64"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_8",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_30[0]",
+          "text": "T-BJ3XO"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8594.1.line.9_reason_row_9",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_31[0]",
+          "text": "T-AU1ME"
+        }
+      ]
+    }
+  ]
+}
