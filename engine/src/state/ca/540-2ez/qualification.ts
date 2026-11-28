@@ -13,8 +13,10 @@ import {
   CA_RESIDENCY,
   CA_RESIDENCY_DECISION_KEY,
   isDividendFactKey,
+  isInterestFactKey,
   isW2FactKey,
   type DividendFactValue,
+  type InterestFactValue,
   type W2FactValue,
 } from "../../../facts/index.js";
 import { sum } from "../../../money.js";
@@ -120,6 +122,24 @@ function dividendReason(inputs: ResolverInputs): string | undefined {
 }
 
 /*
+ * Line 10 takes 1099-INT box 1 only (line-10-total-interest-income::b01).
+ * Federally exempt interest (box 8) from non-California bonds is taxed by
+ * California: Form 540 adds it on Schedule CA line 2 column C
+ * (ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b03), and the 2EZ
+ * has no line for it ("income from a source not listed on this form"). The
+ * 1099-INT does not name the issuing state, so any box 8 amount rules the
+ * form out, as an exempt-interest dividend does.
+ */
+function interestReason(inputs: ResolverInputs): string | undefined {
+  const exempt = factsInCategory(inputs, "investment_income")
+    .filter((row) => isInterestFactKey(row.key))
+    .some((row) => sum((row.value as InterestFactValue).box8) > 0);
+  return exempt
+    ? "Tax-exempt interest (1099-INT box 8) from non-California bonds is taxed by California, an addition Form 540 2EZ has no line for (line-10-total-interest-income::b01); file Form 540."
+    : undefined;
+}
+
+/*
  * DECISION (2026-11-28, by the author): Tier 2 railroad retirement benefits
  * rule the form out. Text A, the table: "Types of Income | ... Tier 1 and
  * Tier 2 railroad retirement payments" (check-the-table...::b01). Text B, line
@@ -166,6 +186,7 @@ export function factQualification(
     otherWithholdingReason(inputs, retirementCaWithholding),
     otherStateWagesReason(inputs),
     dividendReason(inputs),
+    interestReason(inputs),
     formsOnly540Reason(inputs),
   ].filter((reason): reason is string => typeof reason === "string" && reason !== "waiting");
   return { reasons, waits: settled.includes("waiting") };

@@ -12,8 +12,10 @@ import {
   CA_RENTERS_CREDIT_KEY,
   makeCaContributionFactKey,
   makeDependentFactKey,
+  makeInterestFactKey,
   makeW2FactKey,
   type DependentFactValue,
+  type InterestFactValue,
   type W2FactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
@@ -186,6 +188,12 @@ describe("a return that does not qualify is a named gap, never a wrong amount", 
   it("a W-2 from another state", () => {
     const w2 = { ...(factOf(W2).value as W2FactValue), box15: "NV" };
     expect(gapOf(factsWith({ [W2]: w2 }))).toMatch(/outside California/);
+  });
+
+  it("tax-exempt interest on a 1099-INT (box 8)", () => {
+    const key = makeInterestFactKey("delta-river-cu");
+    const form = { ...(factOf(key).value as InterestFactValue), box8: 3000 };
+    expect(gapOf(factsWith({ [key]: form }))).toMatch(/box 8/);
   });
 
   it("a fourth dependent", () => {
