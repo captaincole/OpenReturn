@@ -1,6 +1,7 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Money } from "../../money.js";
 import type { Form1116FilingInfo } from "../1116/filingInfo.js";
+import type { Form1310FilingInfo } from "../1310/filingInfo.js";
 import type { Form2106FilingInfo } from "../2106/filingInfo.js";
 import type { Form2210FilingInfo } from "../2210/filingInfo.js";
 import type { Form2555FilingInfo } from "../2555/filingInfo.js";
@@ -38,7 +39,8 @@ import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
  * and 18 read Form 1116's slots to tell a gap in the AMT from "no AMT".
  * Line 26 reads the estimated tax payments; lines 35a, 37 and 38 read Form 2210.
  * Line 31 reads Schedule 3's Part II slots and Form 4136's (schedule-3/partTwo.ts).
- * The main-home box reads Form 2555's qualifying days.
+ * The main-home box reads Form 2555's qualifying days. The "Deceased" box reads
+ * the dates of death (Form 1310's slot).
  */
 export interface Form1040FilingInfo
   extends
@@ -61,6 +63,7 @@ export interface Form1040FilingInfo
     Pick<Form2210FilingInfo, "estimatedTaxPaid" | "form2210" | "form2210Gap">,
     Pick<Form2555FilingInfo, "form2555Filers">,
     Pick<ScheduleJFilingInfo, "scheduleJ">,
+    Pick<Form1310FilingInfo, "datesOfDeath">,
     Form1116FilingInfo {
   /** Social Security with a traditional IRA contribution and a plan: Pub. 590-A figures line 6b (schedule-1/pub590a.ts). */
   pub590aWorksheets?: boolean;
