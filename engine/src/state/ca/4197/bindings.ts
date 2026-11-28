@@ -1,9 +1,110 @@
-/* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
+/*
+ * FTB 4197, Information on Tax Expenditure Items. The rows come from the
+ * resolver (resolveInfo.ts); each field reads one column of one row.
+ */
 
-import { defineForm } from "../../../defineForm.js";
-import type { Form4197FilingInfo } from "./filingInfo.js";
+import { defineForm, type BindingFn } from "../../../defineForm.js";
+import { namesOnReturn } from "../../../federal/returnNames.js";
+import { unsupported, type Unsupported } from "../../../types.js";
+import { SSN } from "../../../values.js";
+import type { Figure4197, Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
+import { isGap4197, OVERFLOW_GAP, ROWS_PER_PART } from "./lines.js";
 import type { Form4197 } from "./types.js";
 
+type Info = Form4197FilingInfo;
+type Bindings = Partial<{ [K in keyof Form4197]: BindingFn<Form4197, Info, K> }>;
+type Value = string | number | Unsupported | undefined;
+
+/* A figure as a field value: the gap's reason, or the amount. */
+const valueOf = (figure: Figure4197): number | Unsupported | undefined =>
+  isGap4197(figure) ? unsupported(figure.gap) : figure;
+
+/*
+ * Line 1 to 5 of a part. With more items than lines, the last line says so:
+ * the engine fills one form.
+ */
+function rowField<R>(
+  rows: (info: Info) => R[] | undefined,
+  line: number,
+  read: (row: R) => Value,
+): (form: unknown, info: Info) => Value {
+  return (_, info) => {
+    const all = rows(info);
+    if (all === undefined) return undefined;
+    if (line === ROWS_PER_PART && all.length > ROWS_PER_PART) return unsupported(OVERFLOW_GAP);
+    const row = all[line - 1];
+    return row === undefined ? undefined : read(row);
+  };
+}
+
+const partI = (info: Info) => info.taxExpenditurePartI;
+const partII = (info: Info) => info.taxExpenditurePartII;
+
+/*
+ * Part I columns (ca-4197-inst-2025::sec::column-a::b01 to ::b05). Column (g)
+ * takes only the deployed military exemption's number of employees, which a
+ * corporation or an LLC reports on its own return: an individual leaves it
+ * blank (::taxpayers-operating-a-commercial-cannabis-activity-2::b01). Column
+ * (f) is shaded on the form.
+ */
+function partIBindings(): Record<string, unknown> {
+  const bindings: Record<string, unknown> = {};
+  for (let line = 1; line <= ROWS_PER_PART; line++) {
+    const prefix = `0.part1.${line}`;
+    const field = (read: (row: PartIRow) => Value) => rowField(partI, line, read);
+    bindings[`${prefix}_expenditure_code_col_a`] = field((row) => row.code);
+    bindings[`${prefix}_deductions_claimed_col_b`] = field((row) => valueOf(row.deductions));
+    bindings[`${prefix}_credits_generated_col_c`] = field((row) => valueOf(row.creditsGenerated));
+    bindings[`${prefix}_credits_claimed_used_col_d`] = field((row) =>
+      valueOf(row.creditsClaimedUsed),
+    );
+    bindings[`${prefix}_exclusions_col_e`] = field((row) => valueOf(row.exclusion));
+    bindings[`${prefix}_other_amount_col_g`] = field(() => undefined);
+  }
+  return bindings;
+}
+
+/*
+ * Part II columns (a) to (e) (ca-4197-inst-2025::sec::column-a-2::b01,
+ * ::worksheet-i::b02); columns (f) and (g) are shaded on the form.
+ */
+function partIIBindings(): Record<string, unknown> {
+  const bindings: Record<string, unknown> = {};
+  for (let line = 1; line <= ROWS_PER_PART; line++) {
+    const prefix = `0.part2.${line}`;
+    const field = (read: (row: PartIIRow) => Value) => rowField(partII, line, read);
+    bindings[`${prefix}_pte_code_col_a`] = field((row) => row.code);
+    bindings[`${prefix}_deductions_from_pte_col_b`] = field((row) => row.deductionsFromPte);
+    bindings[`${prefix}_deductions_claimed_col_c`] = field((row) => valueOf(row.deductionsClaimed));
+    bindings[`${prefix}_credits_from_pte_col_d`] = field((row) => row.creditsFromPte);
+    bindings[`${prefix}_credits_claimed_used_col_e`] = field((row) =>
+      valueOf(row.creditsClaimedUsed),
+    );
+  }
+  return bindings;
+}
+
+/*
+ * The header. An individual's number is the SSN or ITIN; the Secretary of
+ * State file number is an entity's (a corporation or an LLC), so it stays blank.
+ */
+export function form4197Bindings(): Bindings {
+  return {
+    "0.header.id_number_type": (_, info) =>
+      info.taxpayerSSN === undefined ? undefined : "ssn_or_itin",
+    "0.header.id_number": (_, info) => info.taxpayerSSN,
+    "0.header.name_on_return": (_, info) => namesOnReturn(info),
+    "0.header.sos_file_number": () => undefined,
+    ...(partIBindings() as Bindings),
+    ...(partIIBindings() as Bindings),
+  };
+}
+
 export function register(): void {
-  defineForm<Form4197, Form4197FilingInfo>("form-4197", { bindings: {} });
+  defineForm<Form4197, Form4197FilingInfo>("form-4197", {
+    bindings: form4197Bindings(),
+    formatters: {
+      "0.header.id_number": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
+    },
+  });
 }
