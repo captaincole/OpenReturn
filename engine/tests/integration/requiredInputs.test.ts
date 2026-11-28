@@ -245,6 +245,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "is malformed, and asks the prior-year answers once one exists",
   ],
   [
+    /^distilled_spirits\.[^.]+$/,
+    "each fact is one business's whole record of the distilled spirits it bought or stored " +
+      "(Form 8906 line 1); whether a business is an eligible wholesaler, distiller or importer " +
+      "is Cade's question. Form 8906 lists the fact again while it is malformed",
+  ],
+  [
     /^clean_hydrogen\.facility\.[^.]+$/,
     "each fact is one whole Form 7210 facility; whether the taxpayer owns a clean hydrogen " +
       "production facility is Cade's question, and Form 7210 lists the fact again while its " +
