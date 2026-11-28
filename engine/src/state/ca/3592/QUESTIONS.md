@@ -55,6 +55,42 @@ FTB 3540 is for credits whose program ended; it is not needed here.
 8. **Schedule CA (540NR).** It runs the same line 11 rule. The credit itself
    on Form 540NR is unsupported (Form 540NR and Schedule P (540NR) have no
    rules for it).
+9. **Rounding.** FTB 3592 states no rounding rule; the face prints "00"
+   cents. Default: the IRS rule of CLAUDE.md (nearest dollar). Line 2 adds
+   the K-1 credits with cents and rounds the total ("add the amounts and
+   enter the total on line 2",
+   `::line-2-pass-through-college-access-tax-credit::b01`). Changes dollars:
+   two K-1 credits of $0.50 give line 2 of $1, not $2; a certificate of
+   $15,000.50 gives line 1a of $15,001. The blind fill used the same rule.
+10. **Line 6a with no Schedule P (540).** The limit is "your tax liability"
+    (`::line-6a::b01`), and the credit "can reduce regular tax below the
+    tentative minimum tax" (`::d-limitations::b02`). Default: line 6a is the
+    smaller of line 5 and the tax left after the Section B2 credits before
+    it, with no tentative minimum tax floor. A floor would change dollars
+    whenever tentative minimum tax is above 0; the text rules it out.
+11. **Schedule CA line 11 column B, the blind fill's three doubts.** The
+    contribution against the amount deducted, a stated part larger than
+    Schedule A line 11, and a K-1 gift: all three follow decision A136 (the
+    stated part, never more than line 11). The blind fill chose the same in
+    every case (cases 9 to 12).
+
+## Blind fill (2026-11-28)
+
+A preparer filled 13 cases by hand from the form and its instructions only.
+No dollar amount differs from the engine. 28 lines differ only as blank
+against 0: line 2 with no K-1 credit, line 4 with no carryover (doubt 2's
+default extends to it) and line 6c with no FTB 3870 election (doubt 4). The
+blind fill left them blank; the engine prints 0. No text settles it, and no
+dollars change.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.2 (commit c1fea42a38),
+  `variables/gov/states/ca` and `parameters/gov/states/ca`. Compared on
+  2026-11-28. It does not model the College Access Tax Credit (no variable
+  or parameter for it, CEFA or FTB 3592), so nothing was compared.
+- IRS Direct File: federal only, no FTB 3592. Not compared. The repo names no
+  other reference implementation for this form.
 
 ## Gaps (unsupported, with a reason)
 
