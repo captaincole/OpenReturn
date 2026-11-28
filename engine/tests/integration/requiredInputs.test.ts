@@ -405,6 +405,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "FTB 3913 lists the fact again while an answer inside it (time test, line 4) is missing",
   ],
   [
+    /^ca_tribal_member\.(taxpayer|spouse)$/,
+    "each fact is a whole enrolled tribal member's certification (FTB 3504); whether the person " +
+      "is a member who lives in California Indian country is Cade's question. FTB 3504 lists the " +
+      "fact again while an answer inside it (line 1, line 2, the designee, line 4, line 5) is missing",
+  ],
+  [
     /^adjustments\.armed_forces_storage_fees_only$/,
     "an answer Cade records only for storage fees alone from an earlier move (Schedule 1 line 14 box)",
   ],
@@ -595,6 +601,41 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is a whole entity's pass-through natural heritage preservation credit (FTB 3503 " +
       "line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3503 lists the " +
       "fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_ag_transport\.costs$/,
+    "the fact is the whole cost of the taxpayer's own trips with donated agricultural products " +
+      "(FTB 3547 line 1); whether the business hauled any is Cade's question. FTB 3547 lists " +
+      "the fact again while it files (a K-1 credit or a carryover) and the costs are not complete",
+  ],
+  [
+    /^ca_ag_transport_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through donated agricultural products transportation " +
+      "credit (FTB 3547 line 3, one K-1); whether the taxpayer has one is Cade's question. FTB " +
+      "3547 lists the fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_disabled_access_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through disabled access credit (FTB 3548 line 5, one " +
+      "K-1); whether the taxpayer has one is Cade's question. FTB 3548 lists the fact again " +
+      "while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_disabled_access\.own_business_disregarded_smllc$/,
+    "recorded only when the business that paid the expenditures is a disregarded single member " +
+      "LLC (FTB 3548 line 9a's limit); absent, the taxpayer runs the business directly",
+  ],
+  [
+    /^ca_college_access_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through College Access Tax Credit (FTB 3592 line 2, " +
+      "one K-1); whether the taxpayer has one is Cade's question. FTB 3592 lists the fact again " +
+      "while an answer inside it (name, number type, number, credit) is missing",
+  ],
+  [
+    /^ca_college_access\.certificate$/,
+    "the whole CEFA certificate of the taxpayer's own contribution (FTB 3592 lines 1a and 1b); " +
+      "whether one exists is Cade's question, and a credit from a K-1 alone skips both lines. " +
+      "FTB 3592 lists the fact again while its credit or number is missing",
   ],
   [
     /^ca_film_credit\.[^.]+$/,
