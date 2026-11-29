@@ -1,0 +1,222 @@
+/*
+ * FTB 3531 on a whole return: who files, what it asks, line 8a with and
+ * without Schedule P (540), the gaps, the credit owner line, Form 540 lines
+ * 43 to 45 and 63, and "no facts, nothing changes". The synthetic balwer and
+ * elyndria scenarios are the bases.
+ */
+
+import { describe, expect, it } from "vitest";
+import { CA_COMPETES_KEYS } from "../../../../../src/facts/index.js";
+import { balwerScenario as balwer } from "../../../../scenarios/synthetic/balwer/index.js";
+import { elyndriaScenario as elyndria } from "../../../../scenarios/synthetic/elyndria/index.js";
+import {
+  competesRows,
+  evaluate,
+  isGap,
+  reasonOf,
+  replacing,
+  withDecision,
+  withoutCompetes,
+} from "./helpers.js";
+
+const rows = competesRows(elyndria);
+const K1 = {
+  entityName: "Delta Breeze Robotics LP",
+  entityIdType: "fein" as const,
+  entityId: "843531907",
+  agreementNumber: "240918-0001",
+  yearEarned: 2025,
+};
+const AGREEMENT = { agreementNumber: "250101-0001", milestonesFromMoreThanOneYear: false };
+/* elyndria without her PTE and Colorado credits: one credit, no Schedule P. */
+const aloneFacts = elyndria.facts.filter(
+  (fact) => !fact.key.startsWith("ca_pte") && !fact.key.startsWith("other_state"),
+);
+const noCompetes = withoutCompetes(aloneFacts);
+
+describe("FTB 3531 who files", () => {
+  it("files with balwer's and elyndria's credits and asks nothing", () => {
+    for (const scenario of [balwer, elyndria]) {
+      const run = evaluate(scenario, scenario.facts);
+      expect(run.files("form-3531")).toBe(true);
+      expect(run.missing).toEqual([]);
+    }
+  });
+
+  it("files with an agreement, a K-1 credit, a carryover or a recapture alone", () => {
+    const cases = [
+      [rows.agreement("own", { ...AGREEMENT, creditEarned: 3000 }), rows.carryovers([])],
+      [rows.passThrough("k1", { ...K1, credit: 900 }), rows.carryovers([])],
+      [rows.carryovers([{ agreementNumber: "230101-0001", yearEarned: 2023, amount: 800 }])],
+      [rows.recapture({ recaptured: 2000, previouslyUsed: 1500 }), rows.carryovers([])],
+    ];
+    for (const extra of cases) {
+      const run = evaluate(elyndria, [...noCompetes, ...extra]);
+      expect(run.files("form-3531")).toBe(true);
+      expect(run.missing).toEqual([]);
+    }
+  });
+
+  it("does not file with no facts, credits of 0 or a recapture of 0", () => {
+    const zero = [
+      rows.agreement("own", { ...AGREEMENT, creditEarned: 0 }),
+      rows.passThrough("k1", { ...K1, credit: 0 }),
+      rows.carryovers([{ agreementNumber: "230101-0001", yearEarned: 2023, amount: 0 }]),
+      rows.recapture({ recaptured: 0, previouslyUsed: 0 }),
+    ];
+    expect(evaluate(elyndria, noCompetes).files("form-3531")).toBe(false);
+    expect(evaluate(elyndria, [...noCompetes, ...zero]).files("form-3531")).toBe(false);
+  });
+
+  it("follows the explicit decision", () => {
+    const decisions = withDecision(balwer, "decisions.scope.must_file_3531", false);
+    expect(evaluate(balwer, balwer.facts, decisions).files("form-3531")).toBe(false);
+  });
+});
+
+describe("FTB 3531 asks", () => {
+  it("for the carryover list, an incomplete agreement or K-1 row, a recapture over line 10a", () => {
+    const facts = [
+      ...noCompetes,
+      rows.agreement("own", { creditEarned: 3000 }),
+      rows.passThrough("k1", { ...K1, yearEarned: 2031, credit: 900 }),
+      rows.recapture({ recaptured: 1000, previouslyUsed: 1500 }),
+    ];
+    const run = evaluate(elyndria, facts);
+    expect(run.missing).toEqual([
+      "ca_competes_agreement.own",
+      "ca_competes_pass_through.k1",
+      CA_COMPETES_KEYS.carryovers,
+      CA_COMPETES_KEYS.recapture,
+    ]);
+    expect(run.line("7_total_available_credit")).toBeUndefined();
+    expect(run.line("10b_previously_used_recaptured_credit")).toBeUndefined();
+    expect(run.value("form-540.line.64_total_tax")).toBeUndefined();
+  });
+
+  it("for a carryover list whose row is not complete", () => {
+    const facts = replacing(elyndria.facts, rows.carryovers([{ yearEarned: 2023, amount: 50 }]));
+    expect(evaluate(elyndria, facts).missing).toEqual([CA_COMPETES_KEYS.carryovers]);
+  });
+});
+
+describe("line 8a", () => {
+  it("without Schedule P: line 7 up to the tax, on Form 540 line 43", () => {
+    const run = evaluate(elyndria, aloneFacts);
+    expect(run.files("schedule-p")).toBe(false);
+    expect(run.line("8a_credit_claimed")).toBe(5000);
+    expect(run.value("form-540.line.43_credit_code")).toBe("233");
+    expect(run.value("form-540.line.43_credit_name")).toBe("California Competes Tax");
+    expect(run.value("form-540.line.43_credit_amount")).toBe(5000);
+    expect(run.value("form-540.line.45_schedule_p_credits")).toBeUndefined();
+  });
+
+  it("without Schedule P and a short tax: the tax, and line 9 carries the rest", () => {
+    const tax = evaluate(elyndria, aloneFacts).value("form-540.line.35_total_tax_after_credits");
+    const facts = replacing(aloneFacts, rows.passThrough("delta-breeze", { ...K1, credit: 40000 }));
+    const run = evaluate(elyndria, facts);
+    expect(run.line("8a_credit_claimed")).toBe(tax);
+    expect(run.line("9_credit_carryover_future_years")).toBe(40000 - (tax as number));
+    expect(run.line("11_row1_credit_carryover_col_e")).toBe(40000 - (tax as number));
+    expect(run.value("form-540.line.48_tax_after_credits")).toBe(0);
+  });
+
+  it("with Schedule P: its Section B2 column (b), and Form 540 line 45 with three credits", () => {
+    const run = evaluate(elyndria, elyndria.facts);
+    expect(run.value("schedule-p.3.part3.16_credit_code")).toBe("233");
+    expect(run.line("8a_credit_claimed")).toBe(5000);
+    expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
+    expect(run.value("form-540.line.45_schedule_p_credits")).toBe(7880);
+  });
+});
+
+describe("FTB 3531 gaps", () => {
+  const gapOf = (facts: Parameters<typeof replacing>[0], line = "8a_credit_claimed") =>
+    evaluate(elyndria, facts).field(`form-3531.0.line.${line}`);
+
+  it("a third agreement of the taxpayer's own", () => {
+    const facts = [
+      ...elyndria.facts,
+      ...["a", "b", "c"].map((slug) => rows.agreement(slug, { ...AGREEMENT, creditEarned: 100 })),
+    ];
+    expect(reasonOf(gapOf(facts, "1a_credit_earned"))).toContain("more than two credit agreements");
+  });
+
+  it("a carryover earned before 2019, and not one earned in 2019", () => {
+    const old = rows.carryovers([{ agreementNumber: "180101-0001", yearEarned: 2018, amount: 50 }]);
+    expect(reasonOf(gapOf(replacing(elyndria.facts, old)))).toContain("before 2019");
+    const last = rows.carryovers([
+      { agreementNumber: "190101-0001", yearEarned: 2019, amount: 50 },
+    ]);
+    expect(
+      evaluate(elyndria, replacing(elyndria.facts, last)).line("6_credit_carryover_prior_year"),
+    ).toBe(50);
+  });
+
+  it("more than six Part IV rows: the rows only, line 8a stays", () => {
+    const carried = [2019, 2020, 2021, 2022, 2023, 2024].map((year) => ({
+      agreementNumber: "190101-0001",
+      yearEarned: year,
+      amount: 100,
+    }));
+    const run = evaluate(elyndria, replacing(elyndria.facts, rows.carryovers(carried)));
+    expect(isGap(run.field("form-3531.0.line.11_row1_credit_claimed_col_d"))).toBe(true);
+    expect(run.line("8a_credit_claimed")).toBe(5600);
+    expect(run.line("11_total_credit_claimed_col_d")).toBe(5600);
+  });
+
+  it("a credit through a disregarded single member LLC", () => {
+    const facts = replacing(
+      elyndria.facts,
+      rows.passThrough("delta-breeze", { ...K1, credit: 5000, throughDisregardedSmllc: true }),
+    );
+    expect(reasonOf(gapOf(facts))).toContain("disregarded single member LLC");
+  });
+
+  it("line 4b with K-1 credits of two agreements", () => {
+    const facts = [
+      ...elyndria.facts,
+      rows.passThrough("second", { ...K1, agreementNumber: "230202-0002", credit: 100 }),
+    ];
+    expect(isGap(gapOf(facts, "4b_pass_through_agreement_number"))).toBe(true);
+  });
+});
+
+describe("the header", () => {
+  it("names the entity for a K-1 credit alone, else 'same'", () => {
+    const run = evaluate(elyndria, elyndria.facts);
+    expect(run.value("form-3531.0.header.credit_owner_name")).toBe("Delta Breeze Robotics LP");
+    expect(run.value("form-3531.0.header.credit_owner_id_type")).toBe("fein");
+    expect(run.value("form-3531.0.header.credit_owner_id_number")).toBe("843531907");
+    const own = evaluate(balwer, balwer.facts);
+    expect(own.value("form-3531.0.header.credit_owner_name")).toBe("same");
+    expect(own.value("form-3531.0.header.credit_owner_id_type")).toBeUndefined();
+  });
+});
+
+describe("no facts, nothing changes", () => {
+  it("Form 540 lines 43 to 48 and 63 match the return without FTB 3531", () => {
+    const run = evaluate(elyndria, noCompetes);
+    expect(run.files("form-3531")).toBe(false);
+    expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
+    expect(run.value("form-540.line.63_other_taxes_credit_recapture")).toBeUndefined();
+    expect(run.value("form-540.line.48_tax_after_credits")).toBe(
+      run.value("form-540.line.35_total_tax_after_credits"),
+    );
+  });
+
+  it("the recapture alone adds line 10b to Form 540 line 63 and 64", () => {
+    const before = evaluate(elyndria, noCompetes);
+    const facts = [
+      ...noCompetes,
+      rows.carryovers([]),
+      rows.recapture({ recaptured: 2000, previouslyUsed: 1500 }),
+    ];
+    const run = evaluate(elyndria, facts);
+    expect(run.line("10a_credit_recapture")).toBe(2000);
+    expect(run.value("form-540.line.63_other_taxes_credit_recapture")).toBe(1500);
+    const total = before.value("form-540.line.64_total_tax") as number;
+    expect(run.value("form-540.line.64_total_tax")).toBe(total + 1500);
+    expect(run.value("form-540.line.43_credit_amount")).toBeUndefined();
+  });
+});

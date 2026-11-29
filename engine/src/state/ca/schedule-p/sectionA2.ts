@@ -5,7 +5,8 @@
  * Credit (234; the DECISION in 3554/creditUsed.ts), then FTB 3814's new
  * donated fresh fruits or vegetables credit (238; the DECISION in
  * 3814/creditUsed.ts), then FTB 3820's high-road cannabis credit (246; the
- * DECISION in 3820/creditUsed.ts), then FTB 3548's disabled access credit (205) and FTB
+ * DECISION in 3820/creditUsed.ts), then FTB 3808's MEA hiring credit carryover (211; the
+ * DECISION in 3808/creditUsed.ts), then FTB 3548's disabled access credit (205) and FTB
  * 3547's donated agricultural products transportation credit (204; the
  * DECISIONs in 3548/creditUsed.ts and 3547/creditUsed.ts), then FTB 3540's
  * Section A2 credits (the DECISION in 3540/repealedCredits.ts).
@@ -38,6 +39,8 @@ import { NEW_EMPLOYMENT_CREDIT_CODE, NEW_EMPLOYMENT_CREDIT_NAME } from "../3554/
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
+import { meaCreditOffered } from "../3808/figures.js";
+import { MEA_CREDIT_CODE, MEA_CREDIT_NAME } from "../3808/lines.js";
 import { freshFruitCreditOffered } from "../3814/creditUsed.js";
 import type { Form3814FilingInfo } from "../3814/filingInfo.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
@@ -77,7 +80,7 @@ const noCreditReason = (line: number) =>
 
 /* Four Section A2 credits: the engine fills lines 6 to 8 only. */
 const MORE_CREDITS_THAN_LINES =
-  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3548's, FTB 3547's and FTB 3540's); the engine does not fill line 9.";
+  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3820's, FTB 3808's, FTB 3548's, FTB 3547's and FTB 3540's); the engine does not fill line 9.";
 
 const BALANCES_BEFORE_A2: Array<keyof ScheduleP> = [
   "1.part3.5_child_dependent_care_credit_col_c",
@@ -96,7 +99,7 @@ function balanceBeforeA2(form: Form): number | undefined {
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
-/* The film credits of Section A2, then the LAMBRA credit, FTB 3554's, FTB 3814's, FTB 3820's, FTB 3548's and FTB 3547's credits when above 0. */
+/* The film credits of Section A2, then the LAMBRA credit, FTB 3554's, FTB 3814's, FTB 3820's, FTB 3808's, FTB 3548's and FTB 3547's credits when above 0. */
 function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const film = filmCreditsAvailable(info);
   if (film === undefined || isGap(film)) return film;
@@ -109,6 +112,8 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
   // FTB 3820's credit (246) after FTB 3814's (the DECISION in 3820/creditUsed.ts).
   const highRoad = highRoadCreditOffered((fieldId) => form[fieldId], info);
   if (highRoad === undefined || isGap(highRoad)) return highRoad;
+  const mea = meaCreditOffered((fieldId) => form[fieldId], info);
+  if (mea === undefined || isGap(mea)) return mea;
   const disabledAccess = disabledAccessA2Credit(form, info);
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
   const agTransport = agTransportCreditOffered((fieldId) => form[fieldId], info);
@@ -142,6 +147,7 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
     ...(highRoad > 0
       ? [{ code: HIGH_ROAD_CREDIT_CODE, name: HIGH_ROAD_CREDIT_NAME, available: highRoad }]
       : []),
+    ...(mea > 0 ? [{ code: MEA_CREDIT_CODE, name: MEA_CREDIT_NAME, available: mea }] : []),
     ...disabledAccess,
     ...(agTransport > 0
       ? [{ code: AG_TRANSPORT_CREDIT_CODE, name: AG_TRANSPORT_CREDIT_NAME, available: agTransport }]
