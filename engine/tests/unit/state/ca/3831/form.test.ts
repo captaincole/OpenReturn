@@ -270,6 +270,10 @@ describe("FTB 3831 and Schedule S (540) line 2", () => {
     const claimed = run.line("5a_credit_claimed") as number;
     expect(claimed).toBeGreaterThan(0);
     expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(line35 - claimed);
+    // Locked by hand: line 35 $13,700 less line 5a $6,685.
+    expect(line35).toBe(13700);
+    expect(claimed).toBe(6685);
+    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(7015);
   });
 
   it("with the credit not claimed, line 2 is line 35", () => {
