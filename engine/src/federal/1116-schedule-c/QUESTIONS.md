@@ -8,7 +8,7 @@ The items keep their first numbers, so other notes can name them ("doubt 9").
 
 ## Two texts conflict
 
-9. **A refund the foreign country taxes.** Pub. 514: "reduce the amount of the refund by the foreign tax paid on the refund" (`irs-pub-514-2025::sec::notice-to-the-irs-of-redetermination::b08`). Schedule C's own text says only "the amount of the foreign income tax refunded" (`part-ii::b01`). Decided: column 7 is stated net of that tax (`docs/rule-decisions.md` row A186, `DECISION` comment in `facts/kinds/foreignTaxRedetermination.ts`). The regulation agrees: the refund "is considered to be reduced by" the tax on it (`cfr-26-2025::sec::s1.905-3::c`). The blind fill read column 7 as the gross refund: 900 euros taxed 150 at 0.9248 gave column 10 $973 and column 12 $4,027, against the engine's $811 and $4,189.
+9. **A refund the foreign country taxes.** Pub. 514: "reduce the amount of the refund by the foreign tax paid on the refund" (`irs-pub-514-2025::sec::notice-to-the-irs-of-redetermination::b08`). Schedule C's own text says only "the amount of the foreign income tax refunded" (`part-ii::b01`). Decided: column 7 is stated net of that tax (`docs/rule-decisions.md` row facts-1, `DECISION` comment in `facts/kinds/foreignTaxRedetermination.ts`). The regulation agrees: the refund "is considered to be reduced by" the tax on it (`cfr-26-2025::sec::s1.905-3::c`). The blind fill read column 7 as the gross refund: 900 euros taxed 150 at 0.9248 gave column 10 $973 and column 12 $4,027, against the engine's $811 and $4,189.
 
 ## Should we do this now
 
