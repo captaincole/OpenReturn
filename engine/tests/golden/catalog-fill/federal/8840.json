@@ -1,0 +1,564 @@
+{
+  "formId": "form-8840",
+  "fieldCount": 62,
+  "entries": [
+    {
+      "fieldId": "form-8840.0.header.address_country_of_residence",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+          "text": "T-2YSQR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.header.address_united_states",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+          "text": "T-IW4GH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.header.first_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-8419K"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.header.last_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-1E60R"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.header.tax_year_beginning",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-S4MZ3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.header.tax_year_ending",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-1O61L"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.header.tax_year_ending_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "48"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.header.taxpayer_id_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.1_visa_type_and_entry_date",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+          "text": "T-I50RU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.10_tax_home_remainder_of_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line10Field[0].f1_19[0]",
+          "text": "T-1K9HD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.11_closer_connection_each_country_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.11_closer_connection_each_country_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.12_subject_to_resident_tax_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.12_subject_to_resident_tax_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.13_explanation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line13Field[0].f1_20[0]",
+          "text": "T-4EC10"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.13_filed_tax_returns_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.13_filed_tax_returns_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.2_citizenship_countries",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+          "text": "T-37K3Z"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.3_passport_countries",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+          "text": "T-1451U"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.4_passport_numbers",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+          "text": "T-1JN0T"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.5_days_present_2023",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+          "text": "4,598"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.5_days_present_2024",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+          "text": "9,930"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.5_days_present_2025",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+          "text": "1,171"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.6_applied_for_green_card_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.6_applied_for_green_card_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.7_tax_home_2025",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+          "text": "T-1A6D3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.8_closer_connection_country",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+          "text": "T-1EENM"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.0.line.9_tax_home_jan_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+          "text": "T-18MAK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.14_permanent_home_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+          "text": "T-1HWNT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.15_other_permanent_homes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+          "text": "T-1SOW8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.16_family_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+          "text": "T-LLIWY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.17_automobile_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+          "text": "T-1MNY4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.18_automobile_registration",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Line18Field[0].f2_5[0]",
+          "text": "T-D771G"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.19_personal_belongings_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Line19Field[0].f2_6[0]",
+          "text": "T-5390C"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.20a_bank_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Lines20a-d_ReadOrder[0].f2_7[0]",
+          "text": "T-R9JDU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.20b_bank_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Lines20a-d_ReadOrder[0].f2_8[0]",
+          "text": "T-LCTGA"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.20c_bank_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Lines20a-d_ReadOrder[0].f2_9[0]",
+          "text": "T-1GSM7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.20d_bank_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Lines20a-d_ReadOrder[0].f2_10[0]",
+          "text": "T-1V12A"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.21_business_elsewhere_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.21_business_elsewhere_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.21_business_location",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_11[0]",
+          "text": "T-C8E2C"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.22a_drivers_license_issued",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_12[0]",
+          "text": "T-PV60L"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.22b_second_license_issued",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Line22bField[0].f2_13[0]",
+          "text": "T-1W2BD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.23_voter_registration",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_14[0]",
+          "text": "T-XKXNB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.24_country_of_residence_listed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_15[0]",
+          "text": "T-CK8LC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.25a_form_w8_completed_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.25a_form_w8_completed_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.25b_form_w9_completed_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.25b_form_w9_completed_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.25c_other_us_forms_listed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_16[0]",
+          "text": "T-SPIG6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.25c_other_us_forms_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.25c_other_us_forms_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.26_documents_kept_countries",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Line26Field[0].f2_17[0]",
+          "text": "T-11WYX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.27_income_source_countries",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Line27Field[0].f2_18[0]",
+          "text": "T-1XT5G"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.28_us_income_type",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_19[0]",
+          "text": "T-1YSRX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.28_us_source_income_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.28_us_source_income_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.29_investment_countries",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Line29Field[0].f2_20[0]",
+          "text": "T-1Q17C"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.30_foreign_health_plan_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.30_foreign_health_plan_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.30_health_plan_country",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_21[0]",
+          "text": "T-18TRA"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8840.1.line.30_no_health_plan_explanation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_22[0]",
+          "text": "T-1VLJG"
+        }
+      ]
+    }
+  ]
+}

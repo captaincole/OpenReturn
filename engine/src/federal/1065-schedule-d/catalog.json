@@ -1,0 +1,663 @@
+{
+  "form": {
+    "formId": "form-1065-schedule-d",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Capital Gains and Losses"
+  },
+  "fields": [
+    {
+      "fieldId": "form-1065-schedule-d.0.header.partnership_name",
+      "label": "Name of partnership",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 659.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.header.partnership_ein",
+      "label": "Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 659.999
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.header.disposed_qof_investment_yes",
+      "label": "Did the partnership dispose of any investment(s) in a qualified opportunity fund during the tax year? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 650
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.header.disposed_qof_investment_no",
+      "label": "Did the partnership dispose of any investment(s) in a qualified opportunity fund during the tax year? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 650
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1a_short_term_basis_reported_col_d",
+      "label": "Line 1a (d) Proceeds (sales price) — Totals for all short-term transactions reported on Form 1099-B or 1099-DA with basis reported to the IRS and no adjustments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1a_short_term_basis_reported_col_e",
+      "label": "Line 1a (e) Cost (or other basis) — Totals for all short-term transactions reported on Form 1099-B or 1099-DA with basis reported to the IRS and no adjustments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1a_short_term_basis_reported_col_h",
+      "label": "Line 1a (h) Gain or (loss) — Totals for all short-term transactions reported on Form 1099-B or 1099-DA with basis reported to the IRS and no adjustments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1b_short_term_box_a_g_col_d",
+      "label": "Line 1b (d) Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box A or Box G checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 479.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1b_short_term_box_a_g_col_e",
+      "label": "Line 1b (e) Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box A or Box G checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 479.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1b_short_term_box_a_g_col_g",
+      "label": "Line 1b (g) Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box A or Box G checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 479.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1b_short_term_box_a_g_col_h",
+      "label": "Line 1b (h) Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box A or Box G checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 479.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.2_short_term_box_b_h_col_d",
+      "label": "Line 2 (d) Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box B or Box H checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 455.998
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.2_short_term_box_b_h_col_e",
+      "label": "Line 2 (e) Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box B or Box H checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 455.998
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.2_short_term_box_b_h_col_g",
+      "label": "Line 2 (g) Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box B or Box H checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 455.998
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.2_short_term_box_b_h_col_h",
+      "label": "Line 2 (h) Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box B or Box H checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 455.998
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.3_short_term_box_c_i_col_d",
+      "label": "Line 3 (d) Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 431.997
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.3_short_term_box_c_i_col_e",
+      "label": "Line 3 (e) Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 431.997
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.3_short_term_box_c_i_col_g",
+      "label": "Line 3 (g) Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 431.997
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.3_short_term_box_c_i_col_h",
+      "label": "Line 3 (h) Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 431.997
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.4_short_term_installment_sales",
+      "label": "Line 4 — Short-term capital gain from installment sales from Form 6252, line 26 or 37",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.5_short_term_like_kind",
+      "label": "Line 5 — Short-term capital gain or (loss) from like-kind exchanges from Form 8824",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.6_short_term_other_partnerships",
+      "label": "Line 6 — Partnership's share of net short-term capital gain (loss), including specially allocated short-term capital gains (losses), from other partnerships, estates, and trusts",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.7_net_short_term_gain_loss",
+      "label": "Line 7 — Net short-term capital gain or (loss). Combine lines 1a through 6 in column (h)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8a_long_term_basis_reported_col_d",
+      "label": "Line 8a (d) Proceeds (sales price) — Totals for all long-term transactions reported on Form 1099-B or 1099-DA with basis reported to the IRS and no adjustments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line1[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8a_long_term_basis_reported_col_e",
+      "label": "Line 8a (e) Cost (or other basis) — Totals for all long-term transactions reported on Form 1099-B or 1099-DA with basis reported to the IRS and no adjustments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8a_long_term_basis_reported_col_h",
+      "label": "Line 8a (h) Gain or (loss) — Totals for all long-term transactions reported on Form 1099-B or 1099-DA with basis reported to the IRS and no adjustments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8b_long_term_box_d_j_col_d",
+      "label": "Line 8b (d) Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box D or Box J checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line2[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8b_long_term_box_d_j_col_e",
+      "label": "Line 8b (e) Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box D or Box J checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line2[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8b_long_term_box_d_j_col_g",
+      "label": "Line 8b (g) Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box D or Box J checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line2[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8b_long_term_box_d_j_col_h",
+      "label": "Line 8b (h) Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box D or Box J checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line2[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.9_long_term_box_e_k_col_d",
+      "label": "Line 9 (d) Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box E or Box K checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line3[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 180
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.9_long_term_box_e_k_col_e",
+      "label": "Line 9 (e) Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box E or Box K checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line3[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 180
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.9_long_term_box_e_k_col_g",
+      "label": "Line 9 (g) Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box E or Box K checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line3[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 180
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.9_long_term_box_e_k_col_h",
+      "label": "Line 9 (h) Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box E or Box K checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line3[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 180
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.10_long_term_box_f_l_col_d",
+      "label": "Line 10 (d) Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line4[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 155.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.10_long_term_box_f_l_col_e",
+      "label": "Line 10 (e) Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line4[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 155.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.10_long_term_box_f_l_col_g",
+      "label": "Line 10 (g) Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line4[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 155.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.10_long_term_box_f_l_col_h",
+      "label": "Line 10 (h) Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line4[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 155.999
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.11_long_term_installment_sales",
+      "label": "Line 11 — Long-term capital gain from installment sales from Form 6252, line 26 or 37",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.12_long_term_like_kind",
+      "label": "Line 12 — Long-term capital gain or (loss) from like-kind exchanges from Form 8824",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.13_long_term_other_partnerships",
+      "label": "Line 13 — Partnership's share of net long-term capital gain (loss), including specially allocated long-term capital gains (losses), from other partnerships, estates, and trusts",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 108
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.14_capital_gain_distributions",
+      "label": "Line 14 — Capital gain distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 96.001
+      }
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.15_net_long_term_gain_loss",
+      "label": "Line 15 — Net long-term capital gain or (loss). Combine lines 8a through 14 in column (h)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 72
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/1065-schedule-d/blank.pdf",
+    "ingestedAt": "2026-11-28T22:29:29.852Z",
+    "totalFields": 43,
+    "skipped": 0,
+    "catalogEntries": 43
+  }
+}
