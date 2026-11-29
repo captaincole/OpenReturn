@@ -90,6 +90,7 @@ const FORM_SECTIONS: Record<Exclude<Section, "other">, string[]> = {
     "form-8958",
     "form-8833",
     "schedule-r-ca",
+    "schedule-rdp",
     "form-3504",
     "form-7205",
     "form-7217",
