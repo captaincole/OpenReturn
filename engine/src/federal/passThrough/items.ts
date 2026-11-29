@@ -7,20 +7,24 @@
  */
 
 import {
-  k1EntityIdOf,
-  k1sReportedDifferently,
   makeAtRiskFactKey,
   readAtRiskFacts,
   type AtRiskAmounts,
 } from "../../facts/kinds/atRisk.js";
 import { partnershipCarryforwardOf } from "../../facts/kinds/businessInterestLimit.js";
+import { k1sReportedDifferently } from "../../facts/kinds/inconsistentTreatment.js";
 import {
   makeK1HoldingFactKey,
   readK1HoldingFacts,
   type K1CarriedBasisLosses,
   type K1HoldingFactValue,
 } from "../../facts/kinds/k1Holding.js";
-import { readK1Facts, type K1FactValue, type K1Form } from "../../facts/kinds/scheduleK1.js";
+import {
+  k1EntityIdOf,
+  readK1Facts,
+  type K1FactValue,
+  type K1Form,
+} from "../../facts/kinds/scheduleK1.js";
 import { sum } from "../../money.js";
 import { rowFor, type BoxTable, type StatementBox } from "./boxTable.js";
 import { isPortfolio, labelOf, RENTAL_TYPES, roleOf, type ItemType } from "./itemTypes.js";
