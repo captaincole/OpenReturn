@@ -17,6 +17,15 @@ Blocks are in `irs-8854-inst-2025` unless named. Decision 8854-1 (the exclusion 
 11. **One expatriate per return.** The general fact names the taxpayer or the spouse. Two expatriates on one return would need two forms; the facts hold one.
 12. **The calendar-year boxes and the paid preparer.** The fiscal-year boxes stay blank on a calendar-year return. The paid preparer section stays blank: "Someone who prepares Form 8854 but does not charge you a fee should not sign it" (`line-3-4::b02`).
 13. **The return in the year of expatriation.** "The return to which you attach your form or schedule will depend on your status at the end of the year" (`asset-a-1-800-000-801-000-999-000::b03`). An expatriate is a dual-status taxpayer in that year, and an annual filer is usually a nonresident (Form 1040-NR). The engine prepares a resident Form 1040 only. The scenarios say so in their README.
+14. **Column (g) when only some properties defer.** The denominator is every gain property, not only the ones that defer: "allocate the amount of tax eligible for deferral among all gain properties listed on Section C, line 2", by "the ratio of the gain for that property entered in Section C, line 2, column (e), over the total amount of gain of all gain properties" (`asset-a-1-800-000-801-000-999-000::b01`, `::b02`). A row that does not defer is blank, and line 5 adds the rows that defer. Another reading (only the deferring rows in the denominator) would put all of line 4 on those rows. The blind fill read it the same way.
+15. **The column (c) floor.** "The cost or other basis in this column cannot be less than the FMV of the property on the date you first became a U.S. resident" (`line-2-3::b02`). The engine takes the larger of the cost basis and that FMV, so a cost basis above it stays. Another reading (that FMV replaces the cost basis) would turn a $260,000 basis with a $180,000 FMV at residency into $180,000 and change the loss. The blind fill read it the same way.
+16. **A negative net worth.** Section B line 25 is line 20 column (a) less line 24, and the face has no floor, so a $1,480,000 total and $1,520,000 of liabilities print −$40,000. The covered-expatriate test asks only whether net worth is $2 million or more, so no tax changes.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.4** (commit `8769cc75bc`, sparse checkout of `policyengine_us/variables/gov/irs` and `parameters/gov/irs`): it has no variable or parameter for section 877A, a covered expatriate, the mark-to-market gain or Form 8854. Nothing to compare.
+- **IRS Direct File**: the repo names no checkout, and Direct File does not handle expatriation or a dual-status return. Not compared.
+- **Blind fill** (14 cases, 2026-11-28): every line matched the engine, including the Xavier method with a loss, an exclusion above the total gain, the column (c) floor and the (h)(2) election, the tax-liability test at $206,000 and $206,001, the two exceptions, the balance sheet and column (g) with partial deferral.
 
 ## The statute and the instructions
 
@@ -31,18 +40,18 @@ Blocks are in `irs-8854-inst-2025` unless named. Decision 8854-1 (the exclusion 
 
 ## Confidence by field group
 
-| Fields | Confidence |
-| --- | --- |
-| Part I, lines 1–8c and the header | stated rule |
-| Section A line 1, lines 3–7 | stated rule |
-| Section A line 2 | own reading (question 1) |
-| Section B lines 1–25 | stated rule (the face's arithmetic) |
-| Covered-expatriate tests (which sections print) | stated rule |
-| Section C line 1 | stated rule |
-| Section C line 2 columns (a)–(d), (f) | stated rule |
-| Section C line 2 column (e), line 3 | published example with numbers (Xavier) |
+| Fields                                            | Confidence                                                     |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| Part I, lines 1–8c and the header                 | stated rule                                                    |
+| Section A line 1, lines 3–7                       | stated rule                                                    |
+| Section A line 2                                  | own reading (question 1)                                       |
+| Section B lines 1–25                              | stated rule (the face's arithmetic)                            |
+| Covered-expatriate tests (which sections print)   | stated rule                                                    |
+| Section C line 1                                  | stated rule                                                    |
+| Section C line 2 columns (a)–(d), (f)             | stated rule                                                    |
+| Section C line 2 column (e), line 3               | published example with numbers (Xavier)                        |
 | Section C column (g), line 4; Section D lines 2–5 | unsupported when tax is deferred (proposal 2); blank otherwise |
-| Section D line 1 | stated rule |
-| Part III lines 1–3 | stated rule |
-| Paid preparer | stated rule (blank) |
-| Form 1040 line 9 with Section C income | unsupported (proposal 1) |
+| Section D line 1                                  | stated rule                                                    |
+| Part III lines 1–3                                | stated rule                                                    |
+| Paid preparer                                     | stated rule (blank)                                            |
+| Form 1040 line 9 with Section C income            | unsupported (proposal 1)                                       |
