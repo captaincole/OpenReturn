@@ -1,0 +1,80 @@
+# Form 8840: open questions
+
+Form 8840 is how an alien who meets the substantial presence test claims to be a nonresident because of a closer connection to a foreign country. It computes no tax. The engine reads one answer fact per person (`facts/kinds/closerConnection.ts`), tests who can claim the exception from the days and two answers (`lines.ts`), and prints the answers. The instructions are `irs-8840-form-2025` (the form and its instructions in one file). Pub. 519 is `irs-pub-519-2025`.
+
+## Two texts conflict
+
+One decision, `DECISIONS.md` 8840-1: the form and a resident Form 1040 exclude each other. The form prints only when it is sent by itself. Next to a Form 1040 every field is a gap that names Form 1040-NR.
+
+## Doubts with no conflicting text
+
+### 1. What line 5 counts
+
+- Text: line 5 asks "the number of days you were present in the United States" (`face-part-i::b01`). The instructions say "you do not count the following days of presence ... for purposes of the substantial presence test" (`substantial-presence-test::b01`, `b02`).
+- Default: the fact holds the days the test counts, and line 5 prints them. The statute agrees that an exempt individual's days are not days of presence: "An individual shall not be treated as being present in the United States on any day if ... such individual is an exempt individual" (`usc-26-2025::sec::s7701::b-3-D`).
+- The 183-day limit uses the same days.
+- Dollars: no. Only whether the form files.
+- Form 8843 (`federal/8843`) asks for all days present and the excluded days on its own lines. Its fact is separate. Joining the two: the counted days here are Form 8843's days less its excluded days.
+
+### 2. A person who does not meet the substantial presence test
+
+- Text: "If you are an alien individual and you meet the closer connection exception to the substantial presence test, you must file Form 8840" (`who-must-file::b01`); the exception applies "Even though you would otherwise meet the substantial presence test" (`closer-connection-exception::b01`).
+- Default: no form files without the test met. Such a person is a nonresident by the days alone.
+- Dollars: no.
+
+### 3. A green card holder
+
+- Text: "You are not eligible ... if ... You are a lawful permanent resident of the United States" (`general-instructions::b01`).
+- Default: the fact has no answer for it. A green card holder is a resident by the green card test and would not record a claim. Line 6 covers an application.
+- Dollars: no.
+
+### 4. Lines 11 to 13 do not stop the form
+
+- Text: line 11 "If 'No,' attach an explanation"; lines 12 and 13 "If 'No' to either line 12 or line 13, please explain" (`face-part-iii::b01`). The two-country rule needs all five conditions (`closer-connection-to-two-foreign-countries::b01`).
+- Default: a No on lines 11 to 13 still files the form, as the form allows. The IRS decides the claim.
+- Line 11 No is a gap: the explanation is an attachment, and the engine writes no attached statement.
+- Line 12 or 13 Yes: "attach verification" (`face-part-iii::b01`). The verification is a foreign document the person attaches. The engine prints the box.
+- Dollars: no.
+
+### 5. Line 1 with several entries
+
+- Text: "enter your visa type and the date you entered the United States" (`specific-instructions::b01`).
+- Default: the visa or status and one date, as stated. The engine does not choose the entry.
+- Dollars: no.
+
+### 6. Line 20 with a fifth bank
+
+- Text: four boxes, a to d (`face-part-iv::b01`); "attach a statement" for more detail on lines 14 to 30 (`face-part-iv::b02`).
+- Default: banks fill a, b, c, d in order (a and b on the left, c and d on the right). A fifth bank makes the four boxes a gap.
+- Dollars: no.
+
+### 7. A spouse's claim
+
+- Text: "Each alien individual must file a separate Form 8840" (`who-must-file::b01`).
+- Default: one copy per person. A spouse's claim prints when the return is joint or no return is filed. A joint return is a Form 1040, so in practice the spouse's copy prints only when sent by itself.
+- Dollars: no.
+
+### 8. The addresses and the signature
+
+- Text: "Fill in your addresses only if you are filing this form by itself" (`face-header::b01`); sign "only if you are filing this form by itself" (`face-part-iv::b02`).
+- Default: the addresses print only when sent by itself, from the fact. The address in the United States is optional. The catalog has no signature field: the person signs.
+- Dollars: no.
+
+## Proposals for a discussion
+
+- **Form 1040-NR.** Before: a person who claims the exception and must file a return gets a Form 8840 with every field a gap. After: the engine prepares Form 1040-NR and attaches Form 8840. This is a new return, so a person decides it.
+
+## Confidence
+
+| Field group | Confidence |
+| --- | --- |
+| Who files (test, 183 days, line 6, U.S. tax home) | published example with numbers (Pub. 519, 120 days) and stated rule |
+| Next to Form 1040: every field a gap | own reading of the stated rule (8840-1) |
+| Header names and number | stated rule |
+| Header tax year | stated rule (calendar year: blank) |
+| Header addresses | stated rule |
+| Part I lines 1 to 6 | stated rule (line 5: own reading, item 1) |
+| Part II and Part III | stated rule |
+| Line 11 No | unsupported (item 4) |
+| Part IV lines 14 to 30 | stated rule |
+| Line 20 with a fifth bank | unsupported (item 6) |
