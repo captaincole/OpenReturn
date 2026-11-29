@@ -34,6 +34,14 @@ No statute text disagrees with the instructions here; nothing for `docs/law-find
 13. **Line 3(b) against Form 8865.** Form 8865's fact states the interest after the contribution "direct and constructive" for the Category 3 test; line 3 asks the capital interest. The two are stated apart and not compared.
 14. **Bryne.** The bryne scenario is a Category 3 filer with no Schedule O fact. Its Schedule O now files and waits for `foreign_partnership.montebrisa.schedule_o`. No value of bryne changes.
 15. **Form 8838-P.** Its fact (`facts/kinds/section721cContribution.ts`) names the same contribution again: the partnership's name, the date, and for each property whether the gain deferral method applies. Schedule O does not read it; see "Proposals for a discussion".
+16. **Section 721(b) recognizes gain, never loss.** Column (g) says only "Enter the amount of gain, if any, recognized on the transfer" (`part-i-4::b02`). The statute settles it: "Subsection (a) shall not apply to gain realized on a transfer of property to a partnership which would be treated as an investment company" (`usc-26-2025::sec::s721::b`). A loss stays unrecognized under section 721(a), so column (g) is 0 on a property worth less than its basis. Dollars: yes (blind case 4: $0, not -$20,000). The blind fill agrees.
+17. **Totals (d) and (g) with cash alone.** The cash row has boxes for columns (a) and (c) only (the blank PDF has no other widget on Part I row 1). With only cash, the engine leaves Totals (d) and (g) blank, as no row holds an amount; the blind fill wrote 0. Dollars: none.
+
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 14 cases from the blank form and the instructions only. Every dollar amount matches the engine. The only differences are Totals (d) and (g) with cash alone: blank in the engine, 0 in the blind fill (item 17).
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7).** It does not model Schedule O: no variable or parameter for a contribution to a partnership, section 721(b), section 721(c) or the section 904(f) recapture. Nothing to compare.
+- **IRS Direct File.** No checkout is in the repository, and Direct File does not cover Form 8865. Nothing to compare.
 
 ## Proposals for a discussion
 
