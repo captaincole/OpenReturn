@@ -19,6 +19,7 @@ export * from "./kinds/businessInterestLimit.js";
 export * from "./kinds/businessLossLimit.js";
 export * from "./kinds/businessPropertySale.js";
 export * from "./kinds/caAgTransport.js";
+export * from "./kinds/caAmendedReturn.js";
 export * from "./kinds/caAmtCaliforniaAmounts.js";
 export * from "./kinds/caApportioningBusiness.js";
 export * from "./kinds/caCaliforniaAmounts.js";
