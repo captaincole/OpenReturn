@@ -50,6 +50,15 @@ Each item names the text, the default the engine applies, and whether it changes
 
 No published example with numbers exists for this form. The instructions' only example is about which tax years a controlled group of corporations reports (`irs-5713-inst-2025::sec::lines-8-through-13::b04`); it does not apply to an individual.
 
+## Blind fill check
+
+A preparer filled 15 cases by hand from the blank form and the instructions only (2026-11-29). Every amount, row count and line 13b total matched the engine. The only difference: in 12 cases with lines 11 and 12 both No, the preparer checked No in the ten line 13a boxes, and the engine leaves them blank. That is the conflict of item 1 (row 5713-1), and a No box cannot print anyway (item 2). No dollars.
+
+## Second opinions
+
+- **PolicyEngine-US 2.155.1** (commit c44636b2b7). It does not model Form 5713, section 999 or the boycott reduction of section 908: its IRS variables and parameters hold no "boycott", "5713" or "999(". Its `foreign_tax_credit` is the smaller of the potential credit and the limit, with no boycott reduction. So it has no constant or formula to compare, and it agrees that this form sends no amount.
+- **IRS Direct File** was not compared: no checkout is in reach, and it does not take returns with this form.
+
 ## Proposals for a discussion
 
 - **A catalog row for each widget state of a checkbox field** (item 2). A row could name its widget's on state (`/No`), and the renderer could set that state. Then every No on pages 2 to 4 prints, and the gaps of item 2 go away. It changes how the catalog and the renderer work, so it waits for a person. Form 8609-A proposes the same.
