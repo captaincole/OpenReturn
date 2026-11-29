@@ -22,6 +22,9 @@ const FORM_8992_MUST_FILE_KEY = "decisions.scope.must_file_8992";
 const TWO_SHAREHOLDERS =
   "Both spouses own stock of a CFC: each spouse is a U.S. shareholder with an own GILTI inclusion amount (Regulations section 1.951A-1(c)(1)) and an own Form 8992 and Schedule A, and the engine prints one.";
 
+const WITHOUT_FORM_8992 =
+  "Schedule A (Form 8992) files by its own decision while Form 8992 is decided off: the schedule is attached to Form 8992 (irs-8992-inst-2025::sec::part-i::b01), and without Form 8992 the GILTI inclusion does not reach Schedule 1 line 8o.";
+
 /* Column (a): "include the prior name(s) in parentheses after the current name" (schedule-a::b02). */
 function nameText(value: CfcTestedItemValue): string {
   const prior = (value.priorNames ?? []).map((name) => name.trim());
@@ -61,10 +64,11 @@ function figuresOf(facts: CfcTestedItemFact[]): Form8992ScheduleAFigures {
  * shareholder that is not a member of a U.S. consolidated group (::schedule-a::b01);
  * the filer here is an individual. It files by its own decision; else when Form
  * 8992 files by its decision; else when a CFC's tested items are stated
- * (cfc_tested_item.*), unless Form 8992 is decided off; then it waits for Form
- * 8992's decision, since it never files alone. It sends no amount to
- * Form 1040: Form 8992, Part II, line 5 goes to Schedule 1 line 8o
- * (irs-8992-inst-2025::sec::part-ii::b01), and Form 8992 has no rules yet.
+ * (cfc_tested_item.*), unless Form 8992 is decided off. Form 8992 files from
+ * the same facts, so the schedule no longer waits for Form 8992's decision. It
+ * sends no amount to Form 1040 itself: Form 8992 reads its figures, and Form
+ * 8992, Part II, line 5 goes to Schedule 1 line 8o
+ * (irs-8992-inst-2025::sec::part-ii::b01; federal/8992/receivers.ts).
  */
 export function resolve8992ScheduleAInfo(inputs: ResolverInputs): Form8992ScheduleAFilingInfo {
   const facts = getCfcTestedItemFacts(inputs.facts);
@@ -87,20 +91,20 @@ export function resolve8992ScheduleAInfo(inputs: ResolverInputs): Form8992Schedu
   const filed = { mustFile: { [FORM_ID]: mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { [FORM_ID]: [] } };
   const jointReturn = filingStatusOf(inputs) === "married_filing_jointly";
-  const incompleteRows = facts
+  const waiting = facts
     .filter((fact) => !isCfcRowComplete(fact.value, jointReturn))
     .map((fact) => fact.key);
-  /*
-   * Schedule A never files alone: "Include Form 8992 and Schedule A (Form 8992)
-   * with your return" (irs-8992-inst-2025::sec::part-i::b01), and Form 8992,
-   * Part II, line 5 is the inclusion that goes to Schedule 1 line 8o
-   * (::part-ii::b01). Form 8992 files only on its decision, so the schedule
-   * waits for it: without it the return would look complete with no inclusion.
-   */
-  const waitingForForm8992 = form8992Decision === true ? [] : [FORM_8992_MUST_FILE_KEY];
-  const waiting = [...waitingForForm8992, ...incompleteRows];
   const missingInputs = { [FORM_ID]: waiting };
   if (waiting.length > 0) return { ...filed, missingInputs };
+  /*
+   * Schedule A never files alone: "Include Form 8992 and Schedule A (Form 8992)
+   * with your return" (irs-8992-inst-2025::sec::part-i::b01). Form 8992 files
+   * with it from the same CFC facts (federal/8992/resolveInfo.ts); only its
+   * decision of false keeps it off, and then the inclusion has no form.
+   */
+  if (form8992Decision === false) {
+    return { ...filed, missingInputs, form8992ScheduleAGap: WITHOUT_FORM_8992 };
+  }
   const owners = new Set(facts.map((fact) => fact.value.owner ?? "taxpayer"));
   if (owners.size > 1) return { ...filed, missingInputs, form8992ScheduleAGap: TWO_SHAREHOLDERS };
   return { ...filed, missingInputs, form8992ScheduleA: figuresOf(facts) };
