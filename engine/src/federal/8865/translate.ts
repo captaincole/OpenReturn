@@ -30,18 +30,20 @@ const isCalendarYear = (year: { begins: string; ends: string }, taxYear: number)
 /*
  * DECISION (2026-11-29, by the author, 8865-1): every amount on the form is
  * translated at one rate, the IRS yearly average for the tax year, and item G8b
- * prints it. Text A: "the exchange rate must be reported in terms of the amount
- * by which the functional currency amount must be divided in order to reflect
- * an equivalent amount of U.S. dollars" (item-g8b-exchange-rate::b01), one box
- * for the form; and items H12b to H12d use "the average exchange rate for the
- * foreign partnership's tax year. See section 989(b)" (item-h12::b02). Text B:
- * "Schedule L requires balance sheets prepared and translated into U.S. dollars
- * in accordance with U.S. generally accepted accounting principles"
- * (schedule-k-3::b01), which translates a balance sheet at the rate of its
- * date. The engine follows Text A: the form has one exchange-rate box, and one
- * rule for every amount; the IRS yearly average is the engine's average rate
- * (decision 10 of docs/rule-decisions.md). A partnership whose tax year is not
- * the calendar year has no IRS average for its year, so its amounts are a gap.
+ * prints it. Text A: "When translating functional currency to U.S. dollars,
+ * you must use the method specified in sections 985 through 989", with one rate
+ * reported in one box by a "divide-by convention" (item-g8b-exchange-rate::b01);
+ * and items H12b to H12d use "the average exchange rate for the foreign
+ * partnership's tax year. See section 989(b)" (item-h12::b02). G8b names no
+ * rate for the balance sheets. Text B: "Schedule L requires balance sheets
+ * prepared and translated into U.S. dollars in accordance with U.S. generally
+ * accepted accounting principles" (schedule-k-3::b01), which translates a
+ * balance sheet at the rate of its date. The engine follows Text A for now: one
+ * rule for every amount, at the engine's average rate (decision 10 of
+ * docs/rule-decisions.md); Text B needs a December 31, 2024 rate the engine
+ * does not hold and a translation adjustment in the partners' capital, so a
+ * person reviews it (QUESTIONS.md). A partnership whose tax year is not the
+ * calendar year has no IRS average for its year, so its amounts are a gap.
  */
 export function translationFor(
   functionalCurrency: string,

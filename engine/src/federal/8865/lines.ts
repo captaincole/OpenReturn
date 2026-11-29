@@ -156,10 +156,22 @@ export function totalReceipts(
   return sum(grossReceipts, otherScheduleBIncome, scheduleKIncome, scheduleKGains, rentalIncome);
 }
 
-/* Item H11 "Yes": both requirements met. */
+/* Why item H11 has no answer: the second requirement needs a balance sheet the statements do not state. */
+export const SMALL_PARTNERSHIP_UNKNOWN =
+  "Item H11: total receipts are under $250,000, and the statements state no end-of-year " +
+  "balance sheet, so the $1 million total assets test cannot be answered; state the balance sheet.";
+
+/*
+ * Item H11 "Yes": both requirements met (irs-8865-face-2025::sec::face-page-2::b01).
+ * Receipts of $250,000 or more answer "No" on their own. Below that, the
+ * answer needs the total assets at the end of the year; with no end-of-year
+ * balance sheet stated (undefined) the answer is unknown, not "Yes".
+ */
 export function isSmallPartnership(
   receipts: number,
   totalAssetsAtEnd: number | undefined,
-): boolean {
-  return receipts < SMALL_PARTNERSHIP_RECEIPTS && sum(totalAssetsAtEnd) < SMALL_PARTNERSHIP_ASSETS;
+): boolean | undefined {
+  if (receipts >= SMALL_PARTNERSHIP_RECEIPTS) return false;
+  if (totalAssetsAtEnd === undefined) return undefined;
+  return totalAssetsAtEnd < SMALL_PARTNERSHIP_ASSETS;
 }

@@ -171,6 +171,37 @@ describe("Form 8865 statements", () => {
     expect(run.field("4.sched_m1.1_net_income_per_books")?.result.ok).toBe(false);
     expect(run.field("4.sched_m.2b_col_b")?.result).toMatchObject({ ok: true, value: 56433 });
   });
+
+  it("with receipts under $250,000 and no balance sheet, item H11 and Schedules L and M-1 are gaps", () => {
+    // An investment partnership: 180,000 euros of dividends, and no balance sheet stated.
+    const noBalanceSheet: ForeignPartnershipStatementsFactValue = {
+      distributiveShare: { amounts: { "6a": 180000 } },
+      netIncomePerBooks: 180000,
+    };
+    const run = evaluate([...otherFacts, template, statementsOf("montebrisa", noBalanceSheet)]);
+    for (const field of [
+      "1.line.11_small_partnership_yes",
+      "1.line.11_small_partnership_no",
+      SCHEDULE_L_14_END,
+      "4.sched_m1.1_net_income_per_books",
+    ]) {
+      expect(run.field(field)?.result).toMatchObject({ ok: false, unsupported: true });
+    }
+  });
+
+  it("with receipts of $250,000 or more and no balance sheet, item H11 is 'No' and Schedule L is a gap", () => {
+    const noBalanceSheet: ForeignPartnershipStatementsFactValue = {
+      incomeStatement: { "1a": 400000, "9": 40000 },
+      netIncomePerBooks: 360000,
+    };
+    const run = evaluate([...otherFacts, template, statementsOf("montebrisa", noBalanceSheet)]);
+    expect(run.field("1.line.11_small_partnership_no")?.result).toMatchObject({
+      ok: true,
+      value: true,
+    });
+    expect(run.field(SCHEDULE_L_14_END)?.result).toMatchObject({ ok: false, unsupported: true });
+    expect(run.field("4.sched_m1.1_net_income_per_books")?.result.ok).toBe(true);
+  });
 });
 
 describe("Form 8865 copies and gaps", () => {

@@ -19,6 +19,7 @@ import {
 } from "./access.js";
 import type { Form8865Copy } from "./copy.js";
 import type { Form8865FilingInfo } from "./filingInfo.js";
+import { SMALL_PARTNERSHIP_UNKNOWN } from "./lines.js";
 import { US_DOLLAR } from "./translate.js";
 
 /* The engine's returns are for the calendar year 2025 (item B: the filer's tax year). */
@@ -176,7 +177,10 @@ const itemH: Record<string, Binding> = {
 const smallPartnership = (answer: boolean): Binding =>
   fromStatements(
     (completes) => completes.itemsH10H11,
-    (statements) => checked(statements.smallPartnership === answer),
+    (statements) =>
+      statements.smallPartnership === undefined
+        ? unsupported(SMALL_PARTNERSHIP_UNKNOWN)
+        : checked(statements.smallPartnership === answer),
     true,
   );
 

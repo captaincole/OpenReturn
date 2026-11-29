@@ -7,16 +7,33 @@
  * The lines are balanceSheet.ts and reconciliation.ts.
  */
 
+import { unsupported } from "../../types.js";
 import { fromStatements, type Binding, type Value } from "./access.js";
 import type { ScheduleLGrossLine, ScheduleLNetLine } from "./balanceSheet.js";
 import type { SchedulesCompleted } from "./categories.js";
 import type { Form8865Statements } from "./copy.js";
+import { SMALL_PARTNERSHIP_UNKNOWN } from "./lines.js";
 import type { ScheduleM1Lines, ScheduleM2Lines } from "./reconciliation.js";
 
-/* Schedules L, M-1 and M-2: a Category 1 filer whose partnership is not small (item H11 "No"). */
+/*
+ * Schedules L, M-1 and M-2: a Category 1 filer whose partnership is not small
+ * (item H11 "No"). When item H11 has no answer (lines.ts), they are a gap with
+ * the same reason, not blank.
+ */
 const onBooksSchedules = (completes: SchedulesCompleted, statements: Form8865Statements) =>
-  completes.booksSchedules && !statements.smallPartnership;
+  completes.booksSchedules && statements.smallPartnership !== true;
 const onScheduleM = (completes: SchedulesCompleted) => completes.scheduleM;
+
+const NO_BALANCE_SHEET =
+  "Schedule L: a Category 1 filer completes the balance sheets, and the statements state no " +
+  "end-of-year balance sheet.";
+
+/* A field of Schedules L, M-1 or M-2, with item H11 answered. */
+const booksField =
+  (pick: (statements: Form8865Statements) => Value) => (statements: Form8865Statements) =>
+    statements.smallPartnership === undefined
+      ? unsupported(SMALL_PARTNERSHIP_UNKNOWN)
+      : pick(statements);
 
 const GROSS_LINES: ScheduleLGrossLine[] = ["2a", "2b", "9a", "9b", "10a", "10b", "12a", "12b"];
 const NET_LINES: ScheduleLNetLine[] = [
@@ -52,7 +69,13 @@ const scheduleLField = (line: string, column: string): string =>
   `${PAGE_5_LINES.has(line) ? "4" : "3"}.sched_l.${line}_col_${column}`;
 
 const balanceSheetField = (pick: (statements: Form8865Statements) => number | undefined) =>
-  fromStatements(onBooksSchedules, pick, true);
+  fromStatements(
+    onBooksSchedules,
+    booksField((statements) =>
+      statements.balanceSheetStated ? pick(statements) : unsupported(NO_BALANCE_SHEET),
+    ),
+    true,
+  );
 
 const scheduleL: Record<string, Binding> = Object.fromEntries([
   // Columns (a) and (c): the gross amount and the amount taken off it.
@@ -93,7 +116,11 @@ const scheduleM: Record<string, Binding> = Object.fromEntries(
 );
 
 const m1 = (pick: (lines: ScheduleM1Lines) => Value, isAmount = true): Binding =>
-  fromStatements(onBooksSchedules, (statements) => pick(statements.scheduleM1), isAmount);
+  fromStatements(
+    onBooksSchedules,
+    booksField((statements) => pick(statements.scheduleM1)),
+    isAmount,
+  );
 const m1Row = (pick: (lines: ScheduleM1Lines) => string[], row: number): Binding =>
   m1((lines) => pick(lines)[row], false);
 
@@ -124,7 +151,9 @@ const scheduleM1: Record<string, Binding> = {
 const m2 = (pick: (lines: ScheduleM2Lines) => Value, isAmount = true): Binding =>
   fromStatements(
     onBooksSchedules,
-    (statements) => (statements.scheduleM2 === undefined ? undefined : pick(statements.scheduleM2)),
+    booksField((statements) =>
+      statements.scheduleM2 === undefined ? undefined : pick(statements.scheduleM2),
+    ),
     isAmount,
   );
 const m2Row = (pick: (lines: ScheduleM2Lines) => string[], row: number): Binding =>

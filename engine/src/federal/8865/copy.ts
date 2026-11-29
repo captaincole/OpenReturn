@@ -10,7 +10,7 @@ import {
   type ForeignPartnershipFactValue,
   type ForeignPartnershipStatementsFactValue,
 } from "../../facts/index.js";
-import { roundDollars, type UnitsPerDollar } from "../../money.js";
+import { roundDollars, sum, type UnitsPerDollar } from "../../money.js";
 import {
   scheduleLLines,
   scheduleMLines,
@@ -52,8 +52,10 @@ export interface Form8865Statements {
   scheduleM1: ScheduleM1Lines;
   scheduleM2?: ScheduleM2Lines;
   scheduleN: ScheduleNLines;
-  /* Item H11: "Yes" leaves Schedules L, M-1 and M-2 blank. */
-  smallPartnership: boolean;
+  /* Item H11: "Yes" leaves Schedules L, M-1 and M-2 blank; undefined when no balance sheet settles it. */
+  smallPartnership: boolean | undefined;
+  /* The statements state an end-of-year balance sheet (Schedule L). */
+  balanceSheetStated: boolean;
 }
 
 export interface Form8865Copy {
@@ -149,6 +151,7 @@ export function statementsInDollars(
     share.internationalItems,
   );
   const balanceSheet = statements.balanceSheet;
+  const balanceSheetStated = balanceSheet?.end !== undefined;
   const scheduleL = scheduleLLines({
     start: recordInDollars(balanceSheet?.start, rate),
     end: recordInDollars(balanceSheet?.end, rate),
@@ -170,7 +173,11 @@ export function statementsInDollars(
     scheduleM,
     ...reconciliationOf(statements, rate),
     scheduleN: scheduleNLines(statements.relatedTransactions, rate, completes.scheduleNColumnD),
-    smallPartnership: isSmallPartnership(receipts, scheduleL.end.net["14"]),
+    smallPartnership: isSmallPartnership(
+      receipts,
+      balanceSheetStated ? sum(scheduleL.end.net["14"]) : undefined,
+    ),
+    balanceSheetStated,
   };
 }
 

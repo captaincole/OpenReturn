@@ -40,7 +40,8 @@ const malformedGap = (key: string): string =>
  * reaches another form. The filer's share of the partnership's income reaches
  * Form 1040 only through a Schedule K-1 fact and the pass-through layers
  * (federal/passThrough/README.md); the engine never prepares the
- * partnership's own return.
+ * partnership's own return. Nothing links that K-1 fact to this partnership,
+ * so Form 8865 does not wait for it (QUESTIONS.md, "Pattern change").
  */
 export function resolve8865Info(inputs: ResolverInputs): Form8865FilingInfo {
   const { partnerships, malformedKeys } = readForeignPartnershipFacts(inputs.facts);

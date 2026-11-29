@@ -102,8 +102,9 @@ describe("item H11: total receipts and total assets (item-h11::b01)", () => {
     expect(isSmallPartnership(249999, 1000000)).toBe(false);
   });
 
-  it("no balance sheet counts as no assets", () => {
-    expect(isSmallPartnership(1000, undefined)).toBe(true);
+  it("no balance sheet leaves the answer unknown under $250,000 of receipts, and 'No' above", () => {
+    expect(isSmallPartnership(180000, undefined)).toBeUndefined();
+    expect(isSmallPartnership(250000, undefined)).toBe(false);
   });
 });
 
