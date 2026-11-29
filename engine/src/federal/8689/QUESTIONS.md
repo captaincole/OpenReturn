@@ -4,8 +4,8 @@ Each item is a place where the form and its instructions do not settle a rule. T
 
 ## Doubts
 
-1. **Line 33 is not below 0.** The form says "Subtract line 32 from line 31" (`irs-8689-form-2025::sec::face-part-iii::b01`), with no floor. Line 32 adds refundable credits (EIC, ACTC, American opportunity credit), so it can be more than line 31. A negative allocated tax would make line 42 larger than the payments. Default: 0. Dollars: only when line 32 is more than line 31.
-2. **Line 35 with no USVI AGI.** When line 30 is 0 or less, line 35 is .000, and nothing is allocated. The box has no room for a sign. Dollars: none on the U.S. return (line 41 is then 0).
+1. **Line 33 is not below 0.** The form says "Subtract line 32 from line 31" (`irs-8689-form-2025::sec::face-part-iii::b01`), with no floor. Line 32 adds refundable credits (EIC, ACTC, American opportunity credit), so it can be more than line 31. A negative allocated tax would make line 42 larger than the payments. Default: 0. Dollars: only when line 32 is more than line 31. The blind fill (2026-11-28) took the arithmetic literally: line 31 of $2,000 and line 32 of $2,600 give line 33 of -$600, line 35 of .333 gives line 36 of -$200, and with $300 paid to the USVI line 41 is -$200 and line 42 is $500. The engine gives 0, 0, $300. The statute supports the floor: the person "shall pay the applicable percentage of the taxes imposed" to the USVI, and the credit is for the taxes "required to be paid ... which are so paid" (`usc-26-2025::sec::s932::b`; the same in `cfr-26-2025::sec::s1.932-1::b-2-i` and `b-2-ii`). A negative amount is not a tax paid, and line 42 is an "Overpayment", which cannot be more than the payments.
+2. **Line 35 with no USVI AGI.** When line 30 is 0 or less, line 35 is .000, and nothing is allocated. The box has no room for a sign. The blind fill (2026-11-28) entered a negative ratio: line 30 of -$7,000 over line 34 of $70,000 gives -.100, line 36 of -$900, line 41 of -$900 (a negative credit on Schedule 3 line 13z) and a USVI refund of $1,400 on $500 paid. The engine gives .000, 0, 0 and a refund of $500. The statute's "applicable percentage" is a share of a tax to be paid (`usc-26-2025::sec::s932::b`), so a negative share has no meaning. Dollars: the U.S. credit is $0 in the engine, -$900 on the literal reading.
 3. **Line 35 with no worldwide AGI.** When line 34 is 0 or less and line 30 is above 0, the division has no meaning. The line is unsupported with that reason.
 4. **Lines 21 to 23: whose self-employment income.** The instruction divides "your USVI source self-employment income by your total (worldwide) self-employment income" (`lines-21-through-23::b01`). The engine takes the total from Schedule SE line 3 (net profit, before 92.35%); the fact states the USVI part on the same basis. The ratio is the same on either basis. The engine has the taxpayer's Schedule SE only, so a spouse's self-employment is a gap upstream. The ratio keeps every digit and is not more than 1. Dollars: no.
 5. **Line 25: the worldwide compensation.** The engine uses the IRA Deduction Worksheet's line 10 (wages, alimony, and net earnings from self-employment less Schedule 1 lines 15 and 16), as Schedule 1 line 20 figures it. The instruction says "your total (worldwide) compensation or earned income" (`line-25::b01`) and names no worksheet. A joint return with an IRA deduction is already a gap on Schedule 1 line 20. Dollars: small, when a person's compensation has items outside that worksheet.
@@ -36,6 +36,12 @@ Each item is a place where the form and its instructions do not settle a rule. T
 | Part IV, lines 37 to 41, 45, 46 | published example with numbers (the Smiths: 400 paid, 189 owed) |
 | Part IV, lines 42 to 44 | stated rule (doubt 12) |
 | Schedule 3 lines 13z, 14, 15; Form 1040 line 31 | stated rule, decision 8689-1 |
+
+## Second opinions
+
+- **Blind fill (2026-11-28).** Thirteen cases filled by hand from the blank form and its instructions. Every line agrees with the engine except the two cases of doubts 1 and 2 (a negative line 33, a negative line 30), where the blind fill follows the arithmetic with no floor. The engine keeps its floors (see those doubts). One blank-against-0 difference: line 46 with nothing paid.
+- **PolicyEngine-US 2.154.4 (commit 8769cc75bc).** It does not model Form 8689 or section 932: no variable or parameter names the U.S. Virgin Islands. Nothing to compare.
+- **IRS Direct File.** No checkout here, and Direct File does not cover territory income. Not compared.
 
 ## Proposals for a discussion
 
