@@ -1,18 +1,91 @@
+import {
+  FOREIGN_TAX_CREDIT_KEYS,
+  categoryNamesCountry,
+  getContestedForeignTaxFacts,
+  getForeignTaxRedeterminationFacts,
+  makeForeignTaxOriginalReturnKey,
+  type ContestedForeignTaxFact,
+  type ForeignTaxOriginalReturnValue,
+  type ForeignTaxRedeterminationFact,
+} from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form1116ScheduleCFilingInfo } from "./filingInfo.js";
+import { rateOf, yearOf } from "./lines.js";
+import { isGap, reportsContest, scheduleCCopies, type ScheduleCCopy } from "./plan.js";
+
+const FORM_ID = "form-1116-schedule-c";
+const MUST_FILE_KEY = "decisions.scope.must_file_1116_schedule_c";
+export const TAX_YEAR = 2025;
 
 /*
- * Who files: any taxpayer that has a foreign tax redetermination under section 905(c) in the tax year, whether or not it changes the U.S. tax, one schedule for each separate category.
- * The instructions are in the Instructions for Schedule C (Form 1116) (Rev. December 2025), whose sidecar is irs-1116-schc-inst-2025, which is not in the corpus yet.
- * The form has no rules yet, and the engine has no fact for a foreign tax redetermination, so no fact turns it on: only the decision does.
+ * A redetermination fact that cannot fill its row: no rate, no relation back
+ * year, no column 4 date outside the 2-year rule, or box e or f with no country.
+ * Cade records it again.
+ */
+function incomplete({ value }: ForeignTaxRedeterminationFact): boolean {
+  const twoYearRule = value.change === "decrease" && value.twoYearRule === true;
+  return (
+    rateOf(value.originalExchangeRate ?? "") === undefined ||
+    yearOf(value.relationBackYearEnd ?? "") === undefined ||
+    (!twoYearRule && !value.date) ||
+    (categoryNamesCountry(value.category) && !value.categoryCountry)
+  );
+}
+
+/* A resolved contest names the day it was resolved (Part V column 8). */
+const contestIncomplete = ({ value }: ContestedForeignTaxFact) =>
+  value.resolved && !value.dateResolved;
+
+/* The earlier returns of each copy's relation back years (Parts III and IV) that are not on file. */
+function missingOriginalReturns(copies: readonly ScheduleCCopy[]): string[] {
+  return copies.flatMap((copy) => {
+    if (isGap(copy.partIII)) return [];
+    return copy.partIII.flatMap((row) => {
+      const year = yearOf(row.yearEnd);
+      return row.original === undefined && year !== undefined
+        ? [makeForeignTaxOriginalReturnKey(copy.copyId, year)]
+        : [];
+    });
+  });
+}
+
+const originalReturnOf = (inputs: ResolverInputs) => (key: string) =>
+  inputs.factByKey.get(key) as ForeignTaxOriginalReturnValue | undefined;
+
+/*
+ * Who files (irs-1116-schc-inst-2025::sec::who-must-file::b01): "Any taxpayer
+ * that has a foreign tax redetermination under section 905(c) must complete
+ * this schedule", whether or not it changes the U.S. tax; and each year after a
+ * provisional credit election, through the year the contest is resolved, for
+ * Part V (purpose-of-schedule::b03). A redetermination fact or a contested tax
+ * to report files it; the explicit decision still wins.
  */
 export function resolve1116ScheduleCInfo(inputs: ResolverInputs): Form1116ScheduleCFilingInfo {
-  return {
-    mustFile: {
-      "form-1116-schedule-c": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_1116_schedule_c",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
-    },
-  };
+  const redeterminations = getForeignTaxRedeterminationFacts(inputs.facts);
+  const contests = getContestedForeignTaxFacts(inputs.facts).filter((fact) =>
+    reportsContest(fact, TAX_YEAR),
+  );
+  const triggers = [...redeterminations, ...contests].map((fact) => fact.key);
+  const mustFile = resolveMustFile(inputs.decisionByKey, {
+    explicitKey: MUST_FILE_KEY,
+    fallbacks: [
+      {
+        rule: `fallback: ${redeterminations.length} foreign tax redetermination(s), ${contests.length} contested tax(es) to report`,
+        value: triggers.length > 0,
+        triggeredByFactKeys: triggers,
+      },
+    ],
+  });
+  const filed = { mustFile: { [FORM_ID]: mustFile } };
+  if (mustFile.value !== true) return { ...filed, missingInputs: { [FORM_ID]: [] } };
+  const copies = scheduleCCopies(redeterminations, contests, {
+    claimAccrued: inputs.factByKey.get(FOREIGN_TAX_CREDIT_KEYS.claimAccrued) === true,
+    originalReturn: originalReturnOf(inputs),
+  });
+  const missing = [
+    ...redeterminations.filter(incomplete).map((fact) => fact.key),
+    ...contests.filter(contestIncomplete).map((fact) => fact.key),
+    ...missingOriginalReturns(copies),
+  ];
+  return { ...filed, missingInputs: { [FORM_ID]: missing }, form1116ScheduleC: copies };
 }
