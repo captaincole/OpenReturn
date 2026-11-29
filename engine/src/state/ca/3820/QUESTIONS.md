@@ -121,16 +121,31 @@ the default changes a dollar amount. Rules with two conflicting texts are in
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Worksheet I, line 1 | Published example with numbers (both worksheet examples, Examples 1 to 4) |
-| Lines 2 to 6 | Stated rule |
-| Line 7, line 8 | Stated rule |
-| Line 9, lines 10b, 10c, 11 | Stated rule |
-| Line 10a | Stated rule (Schedule P (540) column (b)); the split among forms is own reading (item 3) |
-| Part I items A to E, header | Stated rule |
-| Schedule CA (540) reduction | Stated rule; the amount is own reading (item 2) |
-| Section A2 order | Decision 3820-2 |
+| Field group                 | Confidence                                                                               |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| Worksheet I, line 1         | Published example with numbers (both worksheet examples, Examples 1 to 4)                |
+| Lines 2 to 6                | Stated rule                                                                              |
+| Line 7, line 8              | Stated rule                                                                              |
+| Line 9, lines 10b, 10c, 11  | Stated rule                                                                              |
+| Line 10a                    | Stated rule (Schedule P (540) column (b)); the split among forms is own reading (item 3) |
+| Part I items A to E, header | Stated rule                                                                              |
+| Schedule CA (540) reduction | Stated rule; the amount is own reading (item 2)                                          |
+| Section A2 order            | Decision 3820-2                                                                          |
+
+## Second opinions
+
+- **Blind fill** (13 cases, from the blank form, its instructions and
+  Worksheet I, 2026-11-28): no difference on any line, not even blank against 0. Its dollar doubts are already here: exactly $24.75 and exactly $57.75
+  (item 1), a business with no TCR (item 9), and column (k) at full precision
+  (decision 3820-1). Its rounding of lines 2, 3 and 5 to the nearest dollar is
+  the engine's rounding rule, not an open question.
+- **PolicyEngine-US 2.154.4** (commit `8769cc7`, sparse checkout of
+  `variables/gov/states/ca` and `parameters/gov/states/ca`, 2026-11-28): no
+  variable or parameter for the High-Road Cannabis Tax Credit or R&TC
+  17053.64. Its California nonrefundable credits are the exemptions, the
+  dependent care credit and the renter's credit. Nothing to compare.
+- **IRS Direct File**: federal only; it has no California form. Nothing to
+  compare.
 
 ## Proposals for a discussion
 
