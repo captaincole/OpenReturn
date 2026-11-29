@@ -3,13 +3,14 @@
  * files his own return with one W-2. The return also carries his answers
  * about Tamarind Optics Partners LP, a made-up Singapore partnership that
  * keeps its books in U.S. dollars, to which he contributed section 721(c)
- * property under the gain deferral method, and his Schedule G answers about
- * the four properties. No amount of the partnership reaches his own forms.
+ * property under the gain deferral method, his Schedule G answers about the
+ * four properties, and his Schedule H answers about their events. No amount of the partnership reaches his own forms.
  */
 
 import {
   makeForeignPartnershipFactKey,
   makeForeignPartnershipScheduleGKey,
+  makeForeignPartnershipScheduleHKey,
   makeForeignPartnershipStatementsKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
@@ -18,6 +19,7 @@ import {
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
+import { tamarindEvents } from "./events.js";
 import { tamarindScheduleG } from "./schedule.js";
 
 export const JHERAN_USER_ID = "jheran-integration";
@@ -157,6 +159,12 @@ export const jheranFacts: TaxFactRow[] = [
     "foreign",
     makeForeignPartnershipScheduleGKey("tamarind"),
     tamarindScheduleG,
+    "Stated by Jheran from the partnership's 2025 section 721(c) statement.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipScheduleHKey("tamarind"),
+    tamarindEvents,
     "Stated by Jheran from the partnership's 2025 section 721(c) statement.",
   ),
 ];

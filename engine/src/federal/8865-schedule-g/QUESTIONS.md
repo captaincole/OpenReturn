@@ -5,7 +5,7 @@ Schedule G is an information statement. It sends no amount to another form. A ga
 ## What the engine reads
 
 - `foreign_partnership.<slug>`: Form 8865's fact. It decides who needs the schedule and prints the header (filer, partnership name, EIN, reference ID).
-- `foreign_partnership.<slug>.schedule_g`: this form's answers (`facts/kinds/foreignPartnershipScheduleG.ts`), in U.S. dollars.
+- `foreign_partnership.<slug>.schedule_g`: this form's answers (`facts/kinds/foreignPartnershipScheduleG.ts`), in U.S. dollars. A property's optional `id` is not printed: Schedule H names the property by it (below).
 
 ## Two texts conflict
 
@@ -58,7 +58,7 @@ A preparer filled 15 cases by hand from the blank form and the instructions only
 ## Links to join
 
 - **Form 8838-P**: see "One contribution read by two forms" above.
-- **Schedule H (Form 8865)**, written at the same time, reports the events of Part I column 7 and Part V lines 1 to 6b. Its fact can read this fact's `events`, `accelerationGain`, `section367Gain` and `interestDisposedPercent` for the same partnership.
+- **Schedule H (Form 8865)**: joined for its column (a). Each Schedule H event names a property by its `id` here, and Schedule H prints the line this schedule's order gives it (`lineOfProperty` in `lines.ts`, lines 5 and later counted on the attached statement). Not joined yet: Schedule H does not check its events against this fact's `events`, `accelerationGain`, `section367Gain` and `interestDisposedPercent` for the same partnership.
 - **Schedule O (Form 8865)** gets the contributions of line 6a.
 - **Form 8865 Schedule A-2** lists the related foreign partners whose shares Part III column (c) adds.
 

@@ -78,8 +78,12 @@ const header: Record<string, Binding> = {
   ),
 };
 
-/* One row of a part on the face; a row past the third is written in Part VI (copy.ts). */
-function rowBindings<Row>(
+/*
+ * One row of a part on the face; a row past the third is written in Part VI
+ * (copy.ts). A row whose property no Schedule G property matches is a gap in
+ * every column.
+ */
+function rowBindings<Row extends { gap?: string }>(
   part: string,
   rows: (copy: ScheduleHCopy) => Row[],
   columns: Record<string, (row: Row) => Value>,
@@ -89,7 +93,8 @@ function rowBindings<Row>(
       `0.${part}.row_${index + 1}_col_${column}`,
       fromCopy((copy) => {
         const row = rows(copy)[index];
-        return row === undefined ? undefined : pick(row);
+        if (row === undefined) return undefined;
+        return row.gap === undefined ? pick(row) : unsupported(row.gap);
       }),
     ]),
   );

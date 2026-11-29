@@ -3,11 +3,13 @@
  * files his own return with one W-2. The return also carries his answers about
  * Montebrisa Vineyards S.a.s., a made-up Italian partnership he controls, and
  * the partnership's own statements in euros, so that his Form 8865 prints with
- * nearly every line filled. No amount of the partnership reaches his own forms.
+ * nearly every line filled, and his Schedule G answers about the property he
+ * contributed under the gain deferral method. No amount of the partnership reaches his own forms.
  */
 
 import {
   makeForeignPartnershipFactKey,
+  makeForeignPartnershipScheduleGKey,
   makeForeignPartnershipStatementsKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
@@ -16,6 +18,7 @@ import {
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
+import { montebrisaScheduleG } from "./scheduleG.js";
 import { montebrisaStatements } from "./statements.js";
 
 export const BRYNE_USER_ID = "bryne-integration";
@@ -184,5 +187,11 @@ export const bryneFacts: TaxFactRow[] = [
     makeForeignPartnershipStatementsKey("montebrisa"),
     statements,
     "Stated by Bryne from Montebrisa Vineyards' 2025 financial statements, in euros.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipScheduleGKey("montebrisa"),
+    montebrisaScheduleG,
+    "Stated by Bryne from Montebrisa Vineyards' 2025 section 721(c) records.",
   ),
 ];

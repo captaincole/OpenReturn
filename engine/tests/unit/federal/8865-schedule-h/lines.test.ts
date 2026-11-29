@@ -27,7 +27,7 @@ import {
 } from "../../../../src/federal/8865-schedule-h/lines.js";
 
 const event = (value: Partial<AccelerationEvent>): AccelerationEvent => ({
-  scheduleGLine: "1",
+  property: "p1",
   description: "Event",
   date: "2025-06-30",
   kind: "full",
@@ -41,12 +41,12 @@ const disposition = (value: Partial<PartialInterestDisposition>): PartialInteres
   indirect: false,
   disposedPercent: 10,
   retainedPercent: 50,
-  properties: [{ scheduleGLine: "1", remainingBuiltInGain: 600000 }],
+  properties: [{ property: "p1", remainingBuiltInGain: 600000 }],
   ...value,
 });
 
 const transfer = (value: Partial<Section367Transfer>): Section367Transfer => ({
-  scheduleGLine: "1",
+  property: "p1",
   description: "Transfer",
   date: "2025-06-30",
   indirect: false,
@@ -131,9 +131,9 @@ describe("Part IV, the remaining built-in gain of the interest retained (1.704-3
       disposedPercent: 4,
       retainedPercent: 50,
       properties: [
-        { scheduleGLine: "1", remainingBuiltInGain: 790000 },
-        { scheduleGLine: "3", remainingBuiltInGain: 395500 },
-        { scheduleGLine: "6", remainingBuiltInGain: 101250 },
+        { property: "p1", remainingBuiltInGain: 790000 },
+        { property: "p3", remainingBuiltInGain: 395500 },
+        { property: "p6", remainingBuiltInGain: 101250 },
       ],
     });
     // 1,286,750 × 50 / 54 = 1,191,435.19.
@@ -145,8 +145,8 @@ describe("Part IV, the remaining built-in gain of the interest retained (1.704-3
       disposedPercent: 6,
       retainedPercent: 54,
       properties: [
-        { scheduleGLine: "1", remainingBuiltInGain: 900000 },
-        { scheduleGLine: "3", remainingBuiltInGain: 450000 },
+        { property: "p1", remainingBuiltInGain: 900000 },
+        { property: "p3", remainingBuiltInGain: 450000 },
       ],
     });
     expect(aggregateRetainedBuiltInGain(row)).toBe(810000 + 405000);

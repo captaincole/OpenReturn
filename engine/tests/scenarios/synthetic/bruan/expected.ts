@@ -13,6 +13,86 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  /*
+   * Schedule G from his answers (scheduleG.ts); added after the schedule was
+   * joined to Schedule H. Sixteen properties in descending value: lines 1 to
+   * 4 print, lines 5 to 16 are line 4a. Part VI row 1 is a gap: the engine
+   * writes no attached statement. Column (b): (a) less book over tax
+   * recovery, less (d) and (e) (decision 8865-schedule-g-1); 80% kept on the
+   * lines with 7(d) (12 of his 60 points sold).
+   */
+  "form-8865-schedule-g": {
+    engineFields: {
+      // Line 1, column (6)(a) — Fair market value on the date of contribution
+      "form-8865-schedule-g.0.part1.1_col_6a": 1500000,
+      // Line 1, column (6)(c) — 1,500,000 − 500,000
+      "form-8865-schedule-g.0.part1.1_col_6c": 1000000,
+      // Line 2, column (6)(c) — 1,200,000 − 700,000
+      "form-8865-schedule-g.0.part1.2_col_6c": 500000,
+      // Line 4, column (6)(a) — Fair market value on the date of contribution
+      "form-8865-schedule-g.0.part1.4_col_6a": 900000,
+      // Line 4a, column (6)(a) — lines 5 to 16: 800,000 + 700,000 + … + 250,000
+      "form-8865-schedule-g.0.part1.4a_col_6a": 5890000,
+      // Line 4a, column (6)(b) — Basis on the date of contribution
+      "form-8865-schedule-g.0.part1.4a_col_6b": 3730000,
+      // Line 4a, column (6)(c) — 5,890,000 − 3,730,000
+      "form-8865-schedule-g.0.part1.4a_col_6c": 2160000,
+      // Part II line 1, column (a) — stated start of the year
+      "form-8865-schedule-g.0.part2.1_col_a": 905000,
+      // Part II line 1, column (b) — (905,000 − (100,000 − 25,000)) × 80%
+      "form-8865-schedule-g.0.part2.1_col_b": 664000,
+      // Part II line 1, column (c) — Remedial income allocated to U.S. transferor
+      "form-8865-schedule-g.0.part2.1_col_c": 30000,
+      // Part II line 2, column (b) — the full acceleration event ends the method
+      "form-8865-schedule-g.0.part2.2_col_b": 0,
+      // Part II line 2, column (d) — 412,350.40, as Schedule H Part I row 1
+      "form-8865-schedule-g.0.part2.2_col_d": 412350,
+      // Part II line 3, column (b) — (452,000 − 22,000) × 80%
+      "form-8865-schedule-g.0.part2.3_col_b": 344000,
+      // Part II line 4, column (b) — 290,000 − 20,000 − 83,250
+      "form-8865-schedule-g.0.part2.4_col_b": 186750,
+      // Part II line 4, column (d) — as Schedule H Part I row 2
+      "form-8865-schedule-g.0.part2.4_col_d": 83250,
+      // Total row, column (a) — all sixteen properties
+      "form-8865-schedule-g.0.part2.total_col_a": 4137300,
+      // Total row, column (b) — all sixteen properties
+      "form-8865-schedule-g.0.part2.total_col_b": 2123419,
+      // Total row, column (c) — Remedial income allocated to U.S. transferor
+      "form-8865-schedule-g.0.part2.total_col_c": 120972,
+      // Total row, column (d) — 412,350 + 83,250 + 18,726 (Schedule H Part I)
+      "form-8865-schedule-g.0.part2.total_col_d": 514326,
+      // Total row, column (e) — 120,000 + 30,000 + 20,938 (Schedule H Part V)
+      "form-8865-schedule-g.0.part2.total_col_e": 170938,
+      // Part IV line 1, column 3(a) — 60% of the book recovery of 100,000
+      "form-8865-schedule-g.1.part4.1_col_3a": 60000,
+      // Part IV line 2, column 3(b) — 60% of the tax recovery of 46,665
+      "form-8865-schedule-g.1.part4.2_col_3b": 27999,
+    },
+    renderedText: {
+      "form-8865-schedule-g.0.header.name_of_filer": "Bruan Vessant",
+      "form-8865-schedule-g.0.header.partnership_name": "Halvren Optics KG",
+      "form-8865-schedule-g.0.header.reference_id_number": "HALVREN2023",
+      "form-8865-schedule-g.0.part1.1_col_2": "Optical-design patent portfolio",
+      "form-8865-schedule-g.0.part1.4_col_2": "Thin-film deposition process know-how",
+      "form-8865-schedule-g.0.part1.4a_col_2": "12 properties (lines 5 to 16)",
+      "form-8865-schedule-g.1.part3.1_col_1a": "60",
+      "form-8865-schedule-g.1.part3.1_col_1c": "40",
+    },
+    renderedBlank: ["form-8865-schedule-g.0.part2.1_col_d", "form-8865-schedule-g.0.part2.3_col_e"],
+    renderedChecked: [
+      "form-8865-schedule-g.0.header.successor_partnership",
+      "form-8865-schedule-g.0.header.filing_year_tax_year_of_contribution",
+      "form-8865-schedule-g.0.header.filing_year_annual_reporting",
+      "form-8865-schedule-g.0.part1.1_col_7d",
+      "form-8865-schedule-g.0.part1.2_col_7a",
+      "form-8865-schedule-g.0.part1.4a_col_7b",
+      "form-8865-schedule-g.0.part1.4a_col_7e",
+      "form-8865-schedule-g.0.part1.tiered_partnership_rules_yes",
+      "form-8865-schedule-g.1.part5.2_termination_event_yes",
+      "form-8865-schedule-g.1.part5.3_successor_event_yes",
+      "form-8865-schedule-g.1.part5.6a_additional_721c_property_yes",
+    ],
+  },
   "form-8865-schedule-h": {
     engineFields: {
       // Row 1, column (d) — Gain recognized

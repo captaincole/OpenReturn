@@ -9,7 +9,9 @@ import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm } from "../../../../src/engine.js";
 import {
   makeForeignPartnershipFactKey,
+  makeForeignPartnershipScheduleGKey,
   makeForeignPartnershipScheduleHKey,
+  type ForeignPartnershipScheduleGFactValue,
   type ForeignPartnershipScheduleHFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -22,6 +24,7 @@ import { catalogPath } from "../../../helpers/formPaths.js";
 import { halvrenEvents } from "../../../scenarios/synthetic/bruan/events.js";
 import { HALVREN_SLUG } from "../../../scenarios/synthetic/bruan/facts.js";
 import { bruanScenario as base } from "../../../scenarios/synthetic/bruan/index.js";
+import { halvrenScheduleG } from "../../../scenarios/synthetic/bruan/scheduleG.js";
 
 /* Each case evaluates whole returns synchronously; yield to the event loop so the worker can report. */
 beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
@@ -30,6 +33,7 @@ const FORM = "form-8865-schedule-h";
 const DECISION = "decisions.scope.must_file_8865_schedule_h";
 const SCHEDULE_KEY = makeForeignPartnershipScheduleHKey(HALVREN_SLUG);
 const PARTNERSHIP_KEY = makeForeignPartnershipFactKey(HALVREN_SLUG);
+const SCHEDULE_G_KEY = makeForeignPartnershipScheduleGKey(HALVREN_SLUG);
 const otherFacts = base.facts.filter((fact) => fact.key !== SCHEDULE_KEY);
 const template = base.facts.find((fact) => fact.key === SCHEDULE_KEY)!;
 
@@ -107,7 +111,9 @@ describe("Schedule H who files", () => {
     const run = evaluate([
       ...otherFacts,
       scheduleH({
-        terminationEvents: [{ scheduleGLine: "1", description: "Sale", date: "2025-02-20" }],
+        terminationEvents: [
+          { property: "optical-sensor-patent", description: "Sale", date: "2025-02-20" },
+        ],
       }),
     ]);
     expect(run.files()).toBe(true);
@@ -124,6 +130,90 @@ describe("Schedule H who files", () => {
 
   it("the bruan return lists nothing as missing", () => {
     expect(evaluate(base.facts).pending).toEqual([]);
+  });
+});
+
+/* Bruan's return with his Schedule G fact replaced (undefined: removed). */
+function withScheduleG(value: ForeignPartnershipScheduleGFactValue | undefined) {
+  const others = base.facts.filter((fact) => fact.key !== SCHEDULE_G_KEY);
+  const scheduleG = base.facts.find((fact) => fact.key === SCHEDULE_G_KEY)!;
+  return evaluate(value === undefined ? others : [...others, { ...scheduleG, value }]);
+}
+
+const GAP = { ok: false, unsupported: true };
+
+describe("Column (a) from Schedule G (schedule-h-form-8865-acceleration::b01)", () => {
+  it("each event's property prints its Schedule G line, a line of the attached statement too", () => {
+    const run = evaluate(base.facts);
+    expect(run.value("0.part1.row_1_col_a")).toBe("2");
+    expect(run.value("0.part3.row_3_col_a")).toBe("13");
+    expect(run.value("0.part5.row_3_col_a")).toBe("16");
+    expect(run.value("0.part6.row_1_supplemental_information")).toContain(
+      "Schedule G, Part I, line 6 $108,000",
+    );
+  });
+
+  it("Schedule G's order decides the line: a property that rises in value moves up", () => {
+    const properties = halvrenScheduleG.properties.map((each) =>
+      each.id === "lens-tinting-patent" ? { ...each, fairMarketValue: 2000000 } : each,
+    );
+    const run = withScheduleG({ ...halvrenScheduleG, properties });
+    expect(run.value("0.part5.row_3_col_a")).toBe("1");
+    expect(run.value("0.part1.row_1_col_a")).toBe("3");
+    expect(run.value("0.part6.row_1_supplemental_information")).toContain(
+      "Schedule G, Part I, line 2 $810,000",
+    );
+  });
+
+  it("an event that names no Schedule G property is a gap in every column of its row", () => {
+    const [first, ...rest] = halvrenEvents.terminationEvents ?? [];
+    const run = withEvents({ terminationEvents: [{ ...first!, property: "unknown" }, ...rest] });
+    expect(run.field("0.part2.row_1_col_a")).toMatchObject(GAP);
+    expect(run.field("0.part2.row_1_col_b")).toMatchObject(GAP);
+    expect(run.field("0.part2.row_1_col_c")).toMatchObject(GAP);
+    expect(run.value("0.part2.row_2_col_a")).toBe("9");
+    expect(run.pending).toEqual([]);
+  });
+
+  it("a row past the third with an unknown property is a gap in Part VI", () => {
+    const fourth = {
+      ...halvrenEvents.accelerationEvents![0]!,
+      property: "unknown",
+      date: "2025-12-30",
+    };
+    const run = withEvents({
+      accelerationEvents: [...(halvrenEvents.accelerationEvents ?? []), fourth],
+      partialInterestDispositions: [],
+    });
+    expect(run.value("0.part1.row_3_col_a")).toBe("5");
+    expect(run.field("0.part6.row_1_supplemental_information")).toMatchObject(GAP);
+  });
+
+  it("a Part IV property that Schedule G does not list makes the row and its supporting schedule gaps", () => {
+    const [first, ...rest] = halvrenEvents.partialInterestDispositions ?? [];
+    const unknown = {
+      ...first!,
+      properties: [{ property: "unknown", remainingBuiltInGain: 1000 }],
+    };
+    const run = withEvents({ partialInterestDispositions: [unknown, ...rest] });
+    expect(run.field("0.part4.row_1_col_e")).toMatchObject(GAP);
+    expect(run.field("0.part6.row_1_supplemental_information")).toMatchObject(GAP);
+    expect(run.value("0.part4.row_2_col_e")).toBe(1191435);
+  });
+
+  it("with no Schedule G fact, column (a) and the entries that name a line wait, and the fact is listed", () => {
+    const run = withScheduleG(undefined);
+    expect(run.pending).toContain(SCHEDULE_G_KEY);
+    expect(run.value("0.part1.row_1_col_a")).toBeUndefined();
+    expect(run.value("0.part1.row_1_col_d")).toBe(412350);
+    expect(run.value("0.part6.row_1_supplemental_information")).toBeUndefined();
+  });
+
+  it("a Schedule G fact that lacks an answer waits the same way", () => {
+    const { treatyWaiverFiled: _, ...incomplete } = halvrenScheduleG;
+    const run = withScheduleG(incomplete as ForeignPartnershipScheduleGFactValue);
+    expect(run.pending).toContain(SCHEDULE_G_KEY);
+    expect(run.value("0.part5.row_1_col_a")).toBeUndefined();
   });
 });
 
@@ -159,7 +249,7 @@ describe("Schedule H rows", () => {
 
   it("a fourth acceleration event goes to Part VI with its part, row and columns", () => {
     const fourth = {
-      scheduleGLine: "7",
+      property: "halvren-trademark",
       description: "Deemed acceleration of the trademark",
       date: "2025-12-15",
       kind: "deemed" as const,
@@ -244,7 +334,12 @@ describe("Schedule H copies", () => {
     const second = scheduleH(
       {
         terminationEvents: [
-          { scheduleGLine: "1", description: "Sale", date: "2025-03-01", paragraph: "(b)(6)" },
+          {
+            property: "sale-property",
+            description: "Sale",
+            date: "2025-03-01",
+            paragraph: "(b)(6)",
+          },
         ],
       },
       "other",

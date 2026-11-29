@@ -8,9 +8,11 @@
  * ID, the owner of the interest and the gain deferral answers. This fact never
  * restates them.
  *
- * Each event names its property by its line on Schedule G, Part I (the
- * property's place there, in descending order of value at contribution:
- * general-instructions-2::b01). Every amount is in U.S. dollars ("All amounts
+ * Each event names its property by the property's id on the same
+ * partnership's Schedule G fact (foreign_partnership.<slug>.schedule_g,
+ * foreignPartnershipScheduleG.ts). Column (a) prints the property's line
+ * there, which Schedule G's order decides (descending value at contribution:
+ * general-instructions-2::b01), so the line is never stated. Every amount is in U.S. dollars ("All amounts
  * must be stated in U.S. dollars", specific-instructions::b01): the remaining
  * built-in gain is a tax amount of the U.S. transferor. Dates are YYYY-MM-DD.
  * No official document carries these answers, so they are stated.
@@ -37,8 +39,8 @@ export type AccelerationEventKind =
   "full" | "deemed" | "partial_regulatory_allocation" | "partial_section_734";
 
 export interface AccelerationEvent {
-  /* Column (a): the property's line on Schedule G, Part I, or on its attached statement. */
-  scheduleGLine: string;
+  /* Column (a): the id of the property on the Schedule G fact; the engine prints its line there. */
+  property: string;
   /* Column (b), without the citation: the engine adds it for a partial or deemed event. */
   description: string;
   date: string;
@@ -60,7 +62,7 @@ export interface AccelerationEvent {
 export type TerminationParagraph = "(b)(2)" | "(b)(3)" | "(b)(4)" | "(b)(5)" | "(b)(6)" | "(b)(7)";
 
 export interface TerminationEvent {
-  scheduleGLine: string;
+  property: string;
   description: string;
   date: string;
   paragraph: TerminationParagraph;
@@ -78,7 +80,7 @@ export interface GainDeferralCounterparty {
 }
 
 export interface SuccessorEvent {
-  scheduleGLine: string;
+  property: string;
   description: string;
   date: string;
   paragraph: SuccessorParagraph;
@@ -87,7 +89,8 @@ export interface SuccessorEvent {
 
 /* Part IV: one property's remaining built-in gain allocable to the transferor immediately before the disposition. */
 export interface RetainedProperty {
-  scheduleGLine: string;
+  /* The id of the property on the Schedule G fact. */
+  property: string;
   remainingBuiltInGain: number;
 }
 
@@ -104,7 +107,7 @@ export interface PartialInterestDisposition {
 }
 
 export interface Section367Transfer {
-  scheduleGLine: string;
+  property: string;
   description: string;
   date: string;
   /* The transfer was through one or more partnerships (part-v-2::b03). */
@@ -175,7 +178,7 @@ const SUCCESSOR_PARAGRAPHS: readonly string[] = [
 
 /* The columns every row of Parts I, II, III and V shares. */
 const isPropertyEvent = (row: Record<string, unknown>): boolean =>
-  isText(row.scheduleGLine) && isText(row.description) && isIsoDate(row.date);
+  isText(row.property) && isText(row.description) && isIsoDate(row.date);
 
 const isCounterparty = (value: unknown): boolean =>
   isRecord(value) && isText(value.name) && isText(value.address);
@@ -197,7 +200,7 @@ const isSuccessor = (row: unknown): boolean =>
   isCounterparty(row.successor);
 
 const isRetainedProperty = (row: unknown): boolean =>
-  isRecord(row) && isText(row.scheduleGLine) && isNumber(row.remainingBuiltInGain);
+  isRecord(row) && isText(row.property) && isNumber(row.remainingBuiltInGain);
 
 const isDisposition = (row: unknown): boolean =>
   isRecord(row) &&

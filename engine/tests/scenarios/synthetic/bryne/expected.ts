@@ -385,6 +385,56 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865.5.sched_n.21_col_a": 13544,
     },
   },
+  /*
+   * Schedule G from his answers (scheduleG.ts); added when the 8865 family
+   * was joined. The land (2023) leads by value; the 2025 building is line 2.
+   * Land is not depreciated, so its gain stays; the building's column (b) is
+   * 60,000 less book over tax depreciation (2,500 − 1,500).
+   */
+  "form-8865-schedule-g": {
+    engineFields: {
+      // Line 1, column (6)(c) — 400,000 − 250,000
+      "form-8865-schedule-g.0.part1.1_col_6c": 150000,
+      // Line 2, column (6)(a) — the contribution of his Form 8865
+      "form-8865-schedule-g.0.part1.2_col_6a": 150000,
+      // Line 2, column (6)(c) — 150,000 − 90,000
+      "form-8865-schedule-g.0.part1.2_col_6c": 60000,
+      // Part II line 1, column (b) — land: nothing decreases
+      "form-8865-schedule-g.0.part2.1_col_b": 150000,
+      // Part II line 2, column (a) — contributed this year: column 6(c)
+      "form-8865-schedule-g.0.part2.2_col_a": 60000,
+      // Part II line 2, column (b) — 60,000 − (2,500 − 1,500)
+      "form-8865-schedule-g.0.part2.2_col_b": 59000,
+      // Total row, column (b) — Remaining built-in gain at end of tax year
+      "form-8865-schedule-g.0.part2.total_col_b": 209000,
+      // Total row, column (c) — Remedial income allocated to U.S. transferor
+      "form-8865-schedule-g.0.part2.total_col_c": 200,
+      // Part IV line 2, column 3(a) — 60% of the book depreciation of 2,500
+      "form-8865-schedule-g.1.part4.2_col_3a": 1500,
+    },
+    renderedText: {
+      "form-8865-schedule-g.0.header.name_of_filer": "Bryne Castellane",
+      "form-8865-schedule-g.0.header.partnership_name": "Montebrisa Vineyards S.a.s.",
+      "form-8865-schedule-g.0.part1.1_col_1": "2023",
+      "form-8865-schedule-g.0.part1.2_col_2":
+        "Wine cellar building at Localita Poggio Alto 3, Montalcino",
+      "form-8865-schedule-g.0.part1.2_col_3": "30 years",
+      "form-8865-schedule-g.1.part3.2_col_1c": "20",
+    },
+    renderedBlank: [
+      "form-8865-schedule-g.0.part1.1_col_3",
+      "form-8865-schedule-g.0.part2.total_col_d",
+      "form-8865-schedule-g.0.header.successor_partnership",
+    ],
+    renderedChecked: [
+      "form-8865-schedule-g.0.header.filing_year_tax_year_of_contribution",
+      "form-8865-schedule-g.0.header.filing_year_annual_reporting",
+      "form-8865-schedule-g.0.part1.tiered_partnership_rules_no",
+      "form-8865-schedule-g.1.part5.1_acceleration_event_no",
+      "form-8865-schedule-g.1.part5.6a_additional_721c_property_yes",
+      "form-8865-schedule-g.1.part5.7a_treaty_waiver_filed_no",
+    ],
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1

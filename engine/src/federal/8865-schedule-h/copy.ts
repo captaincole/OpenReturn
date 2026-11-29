@@ -16,6 +16,7 @@ import type {
   TerminationEvent,
 } from "../../facts/index.js";
 import { formatDollars } from "../../money.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import {
   ROWS_PER_PART,
   accelerationDescription,
@@ -34,8 +35,25 @@ import {
   terminationDescription,
 } from "./lines.js";
 
-export interface AccelerationRow {
-  scheduleGLine: string;
+/*
+ * Column (a): the property's line on Schedule G, from the id the event names.
+ * `gap` when no Schedule G property has the id (the whole row is a gap); both
+ * absent while the Schedule G fact waits for an answer (the column is blank).
+ */
+export interface PropertyLine {
+  line?: string;
+  gap?: string;
+}
+
+export type LineOfProperty = (propertyId: string) => PropertyLine;
+
+/* What every row carries: why the row is a gap, when one of its properties is unknown. */
+interface RowGap {
+  gap?: string;
+}
+
+export interface AccelerationRow extends RowGap {
+  scheduleGLine?: string;
   description: string;
   date: string;
   gain: number;
@@ -43,8 +61,8 @@ export interface AccelerationRow {
   partial: boolean;
 }
 
-export interface TerminationRow {
-  scheduleGLine: string;
+export interface TerminationRow extends RowGap {
+  scheduleGLine?: string;
   description: string;
   date: string;
 }
@@ -53,7 +71,7 @@ export interface SuccessorRow extends TerminationRow {
   successor: string;
 }
 
-export interface DispositionRow {
+export interface DispositionRow extends RowGap {
   description: string;
   date: string;
   disposed: string;
@@ -80,8 +98,11 @@ export interface ScheduleHCopy {
   partIV: DispositionRow[];
   partV: Section367Row[];
   /* Part VI: every entry, in order; the face prints three rows. */
-  supplemental: string[];
+  supplemental: SupplementalEntry[];
 }
+
+/* A Part VI entry: its text, a gap (an unknown property), or blank while Schedule G waits. */
+export type SupplementalEntry = string | Unsupported | undefined;
 
 /* A Schedule H fact that lacks an answer: every field of its copy is unsupported. */
 export interface ScheduleHGapCopy {
@@ -95,8 +116,11 @@ export const counterpartyText = (party: GainDeferralCounterparty): string =>
     .filter((part) => part !== undefined)
     .join(", ");
 
-const accelerationRow = (event: AccelerationEvent): AccelerationRow => ({
-  scheduleGLine: event.scheduleGLine,
+const lineColumn = ({ line, gap }: PropertyLine): Pick<AccelerationRow, "scheduleGLine" | "gap"> =>
+  gap === undefined ? { scheduleGLine: line } : { scheduleGLine: line, gap };
+
+const accelerationRow = (event: AccelerationEvent, lineOf: LineOfProperty): AccelerationRow => ({
+  ...lineColumn(lineOf(event.property)),
   description: accelerationDescription(event),
   date: printedDate(event.date),
   gain: accelerationGain(event),
@@ -104,29 +128,37 @@ const accelerationRow = (event: AccelerationEvent): AccelerationRow => ({
   partial: isPartialAcceleration(event),
 });
 
-const terminationRow = (event: TerminationEvent): TerminationRow => ({
-  scheduleGLine: event.scheduleGLine,
+const terminationRow = (event: TerminationEvent, lineOf: LineOfProperty): TerminationRow => ({
+  ...lineColumn(lineOf(event.property)),
   description: terminationDescription(event.description, event.paragraph),
   date: printedDate(event.date),
 });
 
-const successorRow = (event: SuccessorEvent): SuccessorRow => ({
-  scheduleGLine: event.scheduleGLine,
+const successorRow = (event: SuccessorEvent, lineOf: LineOfProperty): SuccessorRow => ({
+  ...lineColumn(lineOf(event.property)),
   description: successorDescription(event.description, event.paragraph),
   date: printedDate(event.date),
   successor: counterpartyText(event.successor),
 });
 
-const dispositionRow = (row: PartialInterestDisposition): DispositionRow => ({
-  description: dispositionDescription(row),
-  date: printedDate(row.date),
-  disposed: printedPercent(row.disposedPercent),
-  retained: printedPercent(row.retainedPercent),
-  retainedGain: aggregateRetainedBuiltInGain(row),
-});
+/* The first unknown property of a disposition makes its row a gap. */
+const dispositionGap = (row: PartialInterestDisposition, lineOf: LineOfProperty) =>
+  row.properties.map((each) => lineOf(each.property).gap).find((gap) => gap !== undefined);
 
-const section367Row = (row: Section367Transfer): Section367Row => ({
-  scheduleGLine: row.scheduleGLine,
+function dispositionRow(row: PartialInterestDisposition, lineOf: LineOfProperty): DispositionRow {
+  const gap = dispositionGap(row, lineOf);
+  return {
+    ...(gap === undefined ? {} : { gap }),
+    description: dispositionDescription(row),
+    date: printedDate(row.date),
+    disposed: printedPercent(row.disposedPercent),
+    retained: printedPercent(row.retainedPercent),
+    retainedGain: aggregateRetainedBuiltInGain(row),
+  };
+}
+
+const section367Row = (row: Section367Transfer, lineOf: LineOfProperty): Section367Row => ({
+  ...lineColumn(lineOf(row.property)),
   description: section367Description(row),
   date: printedDate(row.date),
   gain: section367Gain(row),
@@ -145,16 +177,29 @@ const COLUMN_LETTERS = ["a", "b", "c", "d", "e", "f"];
 const overflowText = (part: string, index: number, columns: string[]): string =>
   `Part ${part}, row ${index + 1}: ${columns.map((text, column) => `(${COLUMN_LETTERS[column]}) ${text}`).join("; ")}`;
 
-function overflowEntries<Row>(
+/* A row's columns; undefined while its column (a) waits for Schedule G. */
+type Columns<Row> = (row: Row) => string[] | undefined;
+
+function overflowEntries<Row extends RowGap>(
   part: string,
   rows: Row[],
-  columns: (row: Row) => string[],
-): string[] {
+  columns: Columns<Row>,
+): SupplementalEntry[] {
   return rows
     .map((row, index) => ({ row, index }))
     .filter(({ index }) => index >= ROWS_PER_PART)
-    .map(({ row, index }) => overflowText(part, index, columns(row)));
+    .map(({ row, index }) => {
+      if (row.gap !== undefined) return unsupported(row.gap);
+      const texts = columns(row);
+      return texts === undefined ? undefined : overflowText(part, index, texts);
+    });
 }
+
+/* The columns of a row whose column (a) is a Schedule G line. */
+const withLine =
+  <Row extends { scheduleGLine?: string }>(rest: (row: Row) => string[]): Columns<Row> =>
+  (row) =>
+    row.scheduleGLine === undefined ? undefined : [row.scheduleGLine, ...rest(row)];
 
 /*
  * Part IV: "Attach a detailed supporting schedule to Schedule H that separately
@@ -163,14 +208,21 @@ function overflowEntries<Row>(
  * (part-iv-2::b02). The engine writes it in Part VI. Each property prints
  * rounded; column (e) rounds the total once.
  */
-const supportingSchedule = (row: PartialInterestDisposition, index: number): string =>
-  `Part IV, row ${index + 1}, column (e) by property: ` +
-  row.properties
-    .map(
-      (each) =>
-        `Schedule G, Part I, line ${each.scheduleGLine} ${dollars(retainedBuiltInGain(row, each.remainingBuiltInGain))}`,
-    )
-    .join("; ");
+function supportingSchedule(
+  row: PartialInterestDisposition,
+  index: number,
+  lineOf: LineOfProperty,
+): SupplementalEntry {
+  const gap = dispositionGap(row, lineOf);
+  if (gap !== undefined) return unsupported(gap);
+  const lines = row.properties.map((each) => lineOf(each.property).line);
+  if (lines.some((line) => line === undefined)) return undefined;
+  const parts = row.properties.map(
+    (each, position) =>
+      `Schedule G, Part I, line ${lines[position]} ${dollars(retainedBuiltInGain(row, each.remainingBuiltInGain))}`,
+  );
+  return `Part IV, row ${index + 1}, column (e) by property: ${parts.join("; ")}`;
+}
 
 interface PartRows {
   partI: AccelerationRow[];
@@ -184,26 +236,29 @@ function supplementalEntries(
   rows: PartRows,
   dispositions: PartialInterestDisposition[],
   stated: string[] | undefined,
-): string[] {
-  const partI = overflowEntries("I", rows.partI, (row) => [
-    row.scheduleGLine,
-    row.description,
-    row.date,
-    dollars(row.gain),
-    dollars(row.basisAdjustment),
-    row.partial ? "partial acceleration event" : "not a partial acceleration event",
-  ]);
-  const partII = overflowEntries("II", rows.partII, (row) => [
-    row.scheduleGLine,
-    row.description,
-    row.date,
-  ]);
-  const partIII = overflowEntries("III", rows.partIII, (row) => [
-    row.scheduleGLine,
-    row.description,
-    row.date,
-    row.successor,
-  ]);
+  lineOf: LineOfProperty,
+): SupplementalEntry[] {
+  const partI = overflowEntries(
+    "I",
+    rows.partI,
+    withLine((row) => [
+      row.description,
+      row.date,
+      dollars(row.gain),
+      dollars(row.basisAdjustment),
+      row.partial ? "partial acceleration event" : "not a partial acceleration event",
+    ]),
+  );
+  const partII = overflowEntries(
+    "II",
+    rows.partII,
+    withLine((row) => [row.description, row.date]),
+  );
+  const partIII = overflowEntries(
+    "III",
+    rows.partIII,
+    withLine((row) => [row.description, row.date, row.successor]),
+  );
   const partIV = overflowEntries("IV", rows.partIV, (row) => [
     row.description,
     row.date,
@@ -211,14 +266,12 @@ function supplementalEntries(
     row.retained,
     dollars(row.retainedGain),
   ]);
-  const schedules = dispositions.map(supportingSchedule);
-  const partV = overflowEntries("V", rows.partV, (row) => [
-    row.scheduleGLine,
-    row.description,
-    row.date,
-    dollars(row.gain),
-    row.transferee,
-  ]);
+  const schedules = dispositions.map((row, index) => supportingSchedule(row, index, lineOf));
+  const partV = overflowEntries(
+    "V",
+    rows.partV,
+    withLine((row) => [row.description, row.date, dollars(row.gain), row.transferee]),
+  );
   return [...partI, ...partII, ...partIII, ...partIV, ...schedules, ...partV, ...(stated ?? [])];
 }
 
@@ -240,15 +293,16 @@ function supplementalEntries(
 export function scheduleHCopyOf(
   fact: ForeignPartnershipScheduleHFact,
   partnership: ForeignPartnershipFactValue | undefined,
+  lineOf: LineOfProperty,
 ): ScheduleHCopy {
   const value = fact.value;
   const dispositions = inDateOrder(value.partialInterestDispositions);
   const rows: PartRows = {
-    partI: inDateOrder(value.accelerationEvents).map(accelerationRow),
-    partII: inDateOrder(value.terminationEvents).map(terminationRow),
-    partIII: inDateOrder(value.successorEvents).map(successorRow),
-    partIV: dispositions.map(dispositionRow),
-    partV: inDateOrder(value.section367Transfers).map(section367Row),
+    partI: inDateOrder(value.accelerationEvents).map((event) => accelerationRow(event, lineOf)),
+    partII: inDateOrder(value.terminationEvents).map((event) => terminationRow(event, lineOf)),
+    partIII: inDateOrder(value.successorEvents).map((event) => successorRow(event, lineOf)),
+    partIV: dispositions.map((row) => dispositionRow(row, lineOf)),
+    partV: inDateOrder(value.section367Transfers).map((row) => section367Row(row, lineOf)),
   };
   return {
     key: fact.key,
@@ -257,6 +311,6 @@ export function scheduleHCopyOf(
     successorPartnership: value.successorPartnership === true,
     treatedAsTransferor: value.treatedAsTransferor,
     ...rows,
-    supplemental: supplementalEntries(rows, dispositions, value.supplementalInformation),
+    supplemental: supplementalEntries(rows, dispositions, value.supplementalInformation, lineOf),
   };
 }

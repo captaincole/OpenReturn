@@ -12,7 +12,14 @@ import { bruanDecisions } from "./decisions.js";
 import { bruanExpected } from "./expected.js";
 import { BRUAN_TAX_YEAR, BRUAN_USER_ID, bruanFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8865-schedule-h", "form-8865", "form-1040", "schedule-2", "form-8959"];
+const FORM_IDS = [
+  "form-8865-schedule-h",
+  "form-8865-schedule-g",
+  "form-8865",
+  "form-1040",
+  "schedule-2",
+  "form-8959",
+];
 
 export const bruanScenario: Scenario = {
   name: "bruan",

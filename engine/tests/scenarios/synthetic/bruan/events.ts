@@ -1,7 +1,8 @@
 /*
  * Bruan's Schedule H answers for Halvren Optics KG (README.md): every event,
- * property and amount is made up. Amounts are in U.S. dollars; each event's
- * property is its line on his Schedule G, Part I.
+ * property and amount is made up. Amounts are in U.S. dollars; each event
+ * names its property by its id on his Schedule G fact (scheduleG.ts), and
+ * column (a) prints the line Schedule G gives it.
  */
 
 import type { ForeignPartnershipScheduleHFactValue } from "../../../../src/facts/index.js";
@@ -20,7 +21,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
   successorPartnership: true,
   accelerationEvents: [
     {
-      scheduleGLine: "2",
+      property: "lens-coating-patent",
       description:
         "Contribution of the lens-coating patent to Brightfold Partners, not a controlled partnership",
       date: "2025-03-14",
@@ -28,7 +29,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       remainingBuiltInGain: 412350.4,
     },
     {
-      scheduleGLine: "4",
+      property: "thin-film-process",
       description: "Cash distribution to Kaelen Vessant; section 754 election in effect",
       date: "2025-06-30",
       kind: "partial_section_734",
@@ -37,7 +38,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       section731Gain: 12250,
     },
     {
-      scheduleGLine: "5",
+      property: "polishing-machine",
       description: "Allocation of the polishing-machine depreciation to Kaelen Vessant",
       date: "2025-09-30",
       kind: "partial_regulatory_allocation",
@@ -47,19 +48,19 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
   ],
   terminationEvents: [
     {
-      scheduleGLine: "8",
+      property: "optical-sensor-patent",
       description: "Sale of the optical-sensor patent for cash",
       date: "2025-02-20",
       paragraph: "(b)(6)",
     },
     {
-      scheduleGLine: "9",
+      property: "grinding-tooling",
       description: "Transfer of the grinding tooling to Halvren Tooling Inc. under section 351",
       date: "2025-05-12",
       paragraph: "(b)(2)",
     },
     {
-      scheduleGLine: "10",
+      property: "know-how-license",
       description: "Distribution of the know-how license to Bruan Vessant",
       date: "2025-11-03",
       paragraph: "(b)(4)",
@@ -67,21 +68,21 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
   ],
   successorEvents: [
     {
-      scheduleGLine: "11",
+      property: "vacuum-process-patent",
       description: "Contribution of the vacuum-process patent to a lower-tier partnership",
       date: "2025-04-01",
       paragraph: "(c)(5)(i)",
       successor: lowerTier,
     },
     {
-      scheduleGLine: "12",
+      property: "anti-glare-trademark",
       description: "Contribution of the anti-glare trademark to a lower-tier partnership",
       date: "2025-04-01",
       paragraph: "(c)(5)(i)",
       successor: lowerTier,
     },
     {
-      scheduleGLine: "13",
+      property: "lens-mold-design",
       description: "Contribution of the lens-mold design to a lower-tier partnership",
       date: "2025-08-18",
       paragraph: "(c)(5)(i)",
@@ -100,9 +101,9 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       disposedPercent: 6,
       retainedPercent: 54,
       properties: [
-        { scheduleGLine: "1", remainingBuiltInGain: 900000 },
-        { scheduleGLine: "3", remainingBuiltInGain: 450000 },
-        { scheduleGLine: "6", remainingBuiltInGain: 120000 },
+        { property: "optical-design-patents", remainingBuiltInGain: 900000 },
+        { property: "anti-reflection-patent", remainingBuiltInGain: 450000 },
+        { property: "lens-grinding-line", remainingBuiltInGain: 120000 },
       ],
     },
     {
@@ -112,9 +113,9 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       disposedPercent: 4,
       retainedPercent: 50,
       properties: [
-        { scheduleGLine: "1", remainingBuiltInGain: 790000 },
-        { scheduleGLine: "3", remainingBuiltInGain: 395500 },
-        { scheduleGLine: "6", remainingBuiltInGain: 101250 },
+        { property: "optical-design-patents", remainingBuiltInGain: 790000 },
+        { property: "anti-reflection-patent", remainingBuiltInGain: 395500 },
+        { property: "lens-grinding-line", remainingBuiltInGain: 101250 },
       ],
     },
     {
@@ -124,15 +125,15 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       disposedPercent: 2,
       retainedPercent: 48,
       properties: [
-        { scheduleGLine: "1", remainingBuiltInGain: 700000 },
-        { scheduleGLine: "3", remainingBuiltInGain: 350000 },
-        { scheduleGLine: "6", remainingBuiltInGain: 88000 },
+        { property: "optical-design-patents", remainingBuiltInGain: 700000 },
+        { property: "anti-reflection-patent", remainingBuiltInGain: 350000 },
+        { property: "lens-grinding-line", remainingBuiltInGain: 88000 },
       ],
     },
   ],
   section367Transfers: [
     {
-      scheduleGLine: "14",
+      property: "coating-formula-patent",
       description: "Transfer of the coating-formula patent to Halvren Asia under section 351",
       date: "2025-05-30",
       indirect: false,
@@ -141,7 +142,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       transferee: halvrenAsia,
     },
     {
-      scheduleGLine: "15",
+      property: "curing-oven-design",
       description:
         "Transfer by Halvren Coatings KG of the curing-oven design to Halvren Asia under section 351",
       date: "2025-09-09",
@@ -151,7 +152,7 @@ export const halvrenEvents: ForeignPartnershipScheduleHFactValue = {
       transferee: halvrenAsia,
     },
     {
-      scheduleGLine: "16",
+      property: "lens-tinting-patent",
       description: "Transfer of the lens-tinting patent to Halvren Asia under section 351",
       date: "2025-12-01",
       indirect: false,

@@ -134,6 +134,45 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     ],
   },
   // Form 8865, from the partnership's statements (facts.ts), checked by hand on 2026-11-29.
+  /*
+   * Schedule H from his answers (events.ts); added after the schedule was
+   * joined to Schedule G. Each row's column (a) is the property's Schedule G
+   * line, and each amount matches Schedule G Part II.
+   */
+  "form-8865-schedule-h": {
+    engineFields: {
+      // Part I row 1, column (d) — 150,000 − 0, not more than 1,170,000 (1.721(c)-5(d)(3)); Schedule G line 2 (d)
+      "form-8865-schedule-h.0.part1.row_1_col_d": 150000,
+      // Part I row 1, column (e) — the section 734 adjustment (decision 8865-schedule-h-1)
+      "form-8865-schedule-h.0.part1.row_1_col_e": 150000,
+      // Part IV row 1, column (e) — (1,920,000 + 990,000 + 428,846) × 63 / 70; Schedule G total (b)
+      "form-8865-schedule-h.0.part4.row_1_col_e": 3004961,
+      // Part V row 1, column (d) — 350,000 × 25%; Schedule G line 4 (e)
+      "form-8865-schedule-h.0.part5.row_1_col_d": 87500,
+    },
+    renderedText: {
+      "form-8865-schedule-h.0.header.name_of_filer": "Jheran Balisande",
+      "form-8865-schedule-h.0.header.partnership_name": "Tamarind Optics Partners LP",
+      "form-8865-schedule-h.0.part1.row_1_col_a": "2",
+      "form-8865-schedule-h.0.part1.row_1_col_c": "06/30/2025",
+      "form-8865-schedule-h.0.part4.row_1_col_c": "7%",
+      "form-8865-schedule-h.0.part4.row_1_col_d": "63%",
+      "form-8865-schedule-h.0.part5.row_1_col_a": "4",
+      "form-8865-schedule-h.0.part6.row_1_supplemental_information":
+        "Part IV, row 1, column (e) by property: Schedule G, Part I, line 1 $1,728,000; Schedule G, Part I, line 2 $891,000; Schedule G, Part I, line 3 $385,961",
+    },
+    renderedBlank: [
+      "form-8865-schedule-h.0.header.successor_partnership",
+      "form-8865-schedule-h.0.part1.row_2_col_a",
+      "form-8865-schedule-h.0.part2.row_1_col_a",
+      "form-8865-schedule-h.0.part3.row_1_col_a",
+    ],
+    renderedChecked: [
+      "form-8865-schedule-h.0.header.filing_year_tax_year_of_contribution",
+      "form-8865-schedule-h.0.header.filing_year_annual_reporting",
+      "form-8865-schedule-h.0.part1.row_1_col_f",
+    ],
+  },
   "form-8865": {
     engineFields: {
       // Schedule B, line 1a — Gross receipts or sales
