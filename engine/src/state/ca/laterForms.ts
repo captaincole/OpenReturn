@@ -18,6 +18,8 @@ import type { Form3510FilingInfo } from "./3510/filingInfo.js";
 import { resolve3510Info } from "./3510/resolveInfo.js";
 import type { Form3521FilingInfo } from "./3521/filingInfo.js";
 import { resolve3521Info } from "./3521/resolveInfo.js";
+import type { Form3523FilingInfo } from "./3523/filingInfo.js";
+import { resolve3523Info } from "./3523/resolveInfo.js";
 import type { Form3541FilingInfo } from "./3541/filingInfo.js";
 import { resolve3541Info } from "./3541/resolveInfo.js";
 import type { Form3547FilingInfo } from "./3547/filingInfo.js";
@@ -111,6 +113,7 @@ export type LaterCaliforniaFormsFilingInfo = Form540NRFilingInfo &
   Form3548FilingInfo &
   Form3592FilingInfo &
   Form3521FilingInfo &
+  Form3523FilingInfo &
   ScheduleP540NRFilingInfo &
   Form3504FilingInfo &
   Form3568FilingInfo &
@@ -152,6 +155,7 @@ export const LATER_CALIFORNIA_FORMS_RESOLVERS: ReadonlyArray<
   resolve3548Info,
   resolve3592Info,
   resolve3521Info,
+  resolve3523Info,
   resolve3568Info,
   resolve3872Info,
   resolveScheduleP540NRInfo,
