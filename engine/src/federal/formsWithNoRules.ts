@@ -12,8 +12,6 @@ import type { Form1116ScheduleBFilingInfo } from "./1116-schedule-b/filingInfo.j
 import { resolve1116ScheduleBInfo } from "./1116-schedule-b/resolveInfo.js";
 import type { Form1116ScheduleCFilingInfo } from "./1116-schedule-c/filingInfo.js";
 import { resolve1116ScheduleCInfo } from "./1116-schedule-c/resolveInfo.js";
-import type { Form2120FilingInfo } from "./2120/filingInfo.js";
-import { resolve2120Info } from "./2120/resolveInfo.js";
 import type { Form3115FilingInfo } from "./3115/filingInfo.js";
 import { resolve3115Info } from "./3115/resolveInfo.js";
 import type { Form4547FilingInfo } from "./4547/filingInfo.js";
@@ -48,8 +46,6 @@ import type { Form8854FilingInfo } from "./8854/filingInfo.js";
 import { resolve8854Info } from "./8854/resolveInfo.js";
 import type { Form8866FilingInfo } from "./8866/filingInfo.js";
 import { resolve8866Info } from "./8866/resolveInfo.js";
-import type { Form8867FilingInfo } from "./8867/filingInfo.js";
-import { resolve8867Info } from "./8867/resolveInfo.js";
 import type { Form8873FilingInfo } from "./8873/filingInfo.js";
 import { resolve8873Info } from "./8873/resolveInfo.js";
 import type { Form8883FilingInfo } from "./8883/filingInfo.js";
@@ -78,13 +74,11 @@ export type FederalFormsWithNoRulesFilingInfo = Form5471FilingInfo &
   Form8992FilingInfo &
   Form1116ScheduleBFilingInfo &
   Form1116ScheduleCFilingInfo &
-  Form2120FilingInfo &
   Form4547FilingInfo &
   Form7205FilingInfo &
   Form7217FilingInfo &
   Form8082FilingInfo &
   Form8594FilingInfo &
-  Form8867FilingInfo &
   Form8990FilingInfo &
   Form8995AScheduleAFilingInfo &
   Form8995AScheduleBFilingInfo &
@@ -116,13 +110,11 @@ export const FEDERAL_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve8992Info,
   resolve1116ScheduleBInfo,
   resolve1116ScheduleCInfo,
-  resolve2120Info,
   resolve4547Info,
   resolve7205Info,
   resolve7217Info,
   resolve8082Info,
   resolve8594Info,
-  resolve8867Info,
   resolve8990Info,
   resolve8995AScheduleAInfo,
   resolve8995AScheduleBInfo,

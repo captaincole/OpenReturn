@@ -79,6 +79,13 @@ export interface DependentFactValue {
    * earned income credit and the dependent care credit. Absent: no release.
    */
   releasedToNoncustodialParent?: boolean;
+  /*
+   * True when the taxpayer did not pay over half of this qualifying relative's
+   * support and claims the person under a multiple support agreement (Form
+   * 2120; the form2120.<slug> fact holds the support). Absent: the usual
+   * support test, the taxpayer paid over half (irs-1040-inst-2025::sec::is-your-qualifying-relative::b02).
+   */
+  multipleSupportAgreement?: boolean;
 }
 
 export interface DependentFact {
