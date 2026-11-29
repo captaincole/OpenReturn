@@ -11,7 +11,29 @@ Form: Form 8992 (Rev. December 2022), for 2025 returns. Instructions: Instructio
 - California does not conform: Schedule CA (540) line 8o copies Schedule 1 line 8o in column A and subtracts it in column B (`ca-540-sched-ca-inst-2025::sec::line-8-other-income::b03`). Schedule CA (540NR) runs the same rule.
 - Form 8960's must-file upper bound on MAGI now adds the CFCs' pro rata shares of tested income. The tax on Form 8960 does not change: GILTI is not in its investment income lines.
 
-## Doubts (no conflicting text)
+## Doubts, sorted (2026-11-29)
+
+The numbers stay the same; other sections refer to them.
+
+### Two texts conflict
+
+None for Form 8992. Its `DECISIONS.md` has no row. Doubt 1 reads two texts, but they give the same result: Part II stays blank. Doubt 9 is a law-library note for `docs/law-findings.md`, not a conflict between two instructions for 2025.
+
+### Should we do this now
+
+- Doubts 1, 2, 3, 4, 5, 10 and 11: done. Each is a default with no conflicting text, and the engine applies it today.
+- Doubt 7 (section 250 deduction): done for the returns the engine handles. It applies only with a section 962 election.
+- Doubt 8 (foreign tax credit): not now. A direct foreign tax on GILTI is rare for an individual, and deemed-paid taxes need a section 962 election.
+- Doubt 6 (section 962 election): not now. It is a new tax computation on Form 1040 line 16 (see "Pattern change").
+- Doubt 9 (law library): not now. The law file is not installed in this worktree.
+- Schedule CA (540NR) line 8o, columns A and B, use the Schedule CA (540) rule (`ca-540nr-sched-ca-inst-2025::sec::line-8-other-income::b03`). Done: no scenario files Schedule CA (540NR) with GILTI, so a unit test in `engine/tests/unit/federal/8992/form.test.ts` locks both columns and California AGI for a nonresident.
+
+### Pattern change
+
+- **One Form 8992 for each spouse.** Before: when both spouses own CFC stock, every line of Form 8992 is unsupported. After: each spouse files one copy of Form 8992 and Schedule A, and Schedule 1 line 8o adds both copies' line 5.
+- **A section 962 election.** Before: line 8o always takes line 5, and Form 1040 line 16 has no section 962 tax. After: a decision key for the election moves the inclusion off line 8o, and the engine computes the corporate-rate tax with the section 250 deduction on line 16.
+
+### The doubts
 
 1. **Part I line 3 below 0.** The face: "Combine lines 1 and 2. If zero or less, stop here" (`irs-8992-face-2025::sec::face-part-i::b01`). The instructions: "If the amount on line 3 is zero or negative" (`part-i::b01`). Default: line 3 prints the negative result; Part II stays blank. No dollars change.
 2. **A blank Schedule A total.** Lines 1, 2, Part II 2, 3a and 3b copy a Schedule A total. Default: blank when the column has no amount on any row (the printed-zero rule). Lines 3c, 4 and 5 say "If zero or less, enter -0-", so they print 0. Line 3 prints 0 with no CFC. No dollars change.

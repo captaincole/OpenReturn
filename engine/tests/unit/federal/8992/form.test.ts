@@ -166,4 +166,20 @@ describe("line 5 reaches the return once (irs-1040-inst-2025::sec::line-8o::b01)
     expect(run.value("schedule-ca.1.line.b8o_subtractions")).toBe(116000);
     expect(run.value("form-540.line.17_ca_agi")).toBe(120000);
   });
+
+  it("a nonresident subtracts it too: Schedule CA (540NR) line 8o, columns A and B (ca-540nr-sched-ca-inst-2025::sec::line-8-other-income::b03)", () => {
+    const residentKeys = ["decisions.scope.ca_residency", "decisions.scope.must_file_ca_540"];
+    const decisions = [
+      ...branletScenario.decisions.filter((each) => !residentKeys.includes(each.decisionKey)),
+      decision("decisions.scope.ca_residency", "non_resident"),
+      decision("decisions.scope.must_file_540nr", true),
+      decision("decisions.scope.must_file_ca_540", false),
+    ];
+    const run = evaluate(branletScenario.facts, decisions, branletScenario);
+    expect(run.files("schedule-ca-540nr")).toBe(true);
+    expect(run.files("schedule-ca")).toBe(false);
+    expect(run.value("schedule-ca-540nr.1.line.b8o_federal")).toBe(116000);
+    expect(run.value("schedule-ca-540nr.1.line.b8o_subtractions")).toBe(116000);
+    expect(run.value("schedule-ca-540nr.2.line.b10_total_ca_law")).toBe(120000);
+  });
 });
