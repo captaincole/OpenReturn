@@ -4,10 +4,12 @@
  */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
+import { CA_CANNABIS_CODE } from "../../../facts/index.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
 import type { Figure4197, Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
+import { claimedWithHighRoad } from "./highRoadCredit.js";
 import { isGap4197, itemOnCopy, ROWS_PER_PART } from "./lines.js";
 import type { Form4197 } from "./types.js";
 
@@ -52,9 +54,16 @@ function partIBindings(): Record<string, unknown> {
     bindings[`${prefix}_expenditure_code_col_a`] = field((row) => row.code);
     bindings[`${prefix}_deductions_claimed_col_b`] = field((row) => valueOf(row.deductions));
     bindings[`${prefix}_credits_generated_col_c`] = field((row) => valueOf(row.creditsGenerated));
-    bindings[`${prefix}_credits_claimed_used_col_d`] = field((row) =>
-      valueOf(row.creditsClaimedUsed),
-    );
+    // The CBIS row adds FTB 3820's line 10a (highRoadCredit.ts).
+    bindings[`${prefix}_credits_claimed_used_col_d`] = (
+      form: Record<string, unknown>,
+      info: Info,
+    ) => {
+      const row = partI(info)?.[itemOnCopy(info.form4197CopyIndex ?? 0, line)];
+      if (row === undefined || row.creditsClaimedUsed === undefined) return undefined;
+      if (row.code !== CA_CANNABIS_CODE) return valueOf(row.creditsClaimedUsed);
+      return claimedWithHighRoad(row.creditsClaimedUsed, (fieldId) => form[fieldId], info);
+    };
     bindings[`${prefix}_exclusions_col_e`] = field((row) => valueOf(row.exclusion));
     bindings[`${prefix}_other_amount_col_g`] = field(() => undefined);
   }

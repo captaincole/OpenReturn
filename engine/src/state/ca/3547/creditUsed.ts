@@ -16,7 +16,9 @@ import type { Form3548FilingInfo } from "../3548/filingInfo.js";
 import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
+import { meaA2Count } from "../3808/figures.js";
 import { freshFruitA2Count } from "../3814/creditUsed.js";
+import { highRoadA2Count } from "../3820/creditUsed.js";
 import type { Form3547FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line2, line3, line4, line5, line6 } from "./lines.js";
 
@@ -159,6 +161,12 @@ export function agTransportScheduleLine(
   // FTB 3814's credit (238) comes before this one too (the DECISION in 3814/creditUsed.ts).
   const freshFruit = freshFruitA2Count(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  // FTB 3820's credit (246) too (the DECISION in 3820/creditUsed.ts).
+  const highRoad = highRoadA2Count(read, info);
+  if (typeof highRoad !== "number") return highRoad;
+  // FTB 3808's MEA credit (211) too (the DECISION in 3808/creditUsed.ts).
+  const mea = meaA2Count(read, info);
+  if (typeof mea !== "number") return mea;
   const disabledAccess = disabledAccessCreditOffered(read, info);
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
@@ -167,6 +175,8 @@ export function agTransportScheduleLine(
     (lambra > 0 ? 1 : 0) +
     (newEmployment > 0 ? 1 : 0) +
     freshFruit +
+    highRoad +
+    mea +
     (disabledAccess > 0 ? 1 : 0);
   const line = SECTION_A2_FILM_LINES[0] + before;
   return line > LAST_SECTION_A2_LINE ? NO_SECTION_A2_LINE : line;

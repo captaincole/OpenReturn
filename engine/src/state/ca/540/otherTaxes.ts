@@ -2,6 +2,7 @@
 
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { competesRecaptureWaits } from "../3531/creditUsed.js";
 import { creditRecaptureWaits } from "../3540/recapture.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
@@ -72,7 +73,9 @@ export const line62BehavioralHealthServicesTax: Form540Line<
  * (ca-3554-booklet-2025::sec::part-iii-credit-recapture::b01; ::b02 lists FTB
  * 3554), FTB 3835 line 7, "If you are required to recapture the SHRTC,
  * enter the total on ... Form 540, California Resident Income Tax Return,
- * line 63" (ca-3835-inst-2025::sec::line-7-credit-recapture::b02), and FTB
+ * line 63" (ca-3835-inst-2025::sec::line-7-credit-recapture::b02), FTB 3531
+ * line 10b, "FTB 3531 ... Enter only the recaptured amount used" (::b02;
+ * ca-3531-inst-2025::sec::line-10b-amount-of-previously-used-recaptured-credit::b01), and FTB
  * 3540 Part II column (c) (::b02;
  * ca-3540-inst-2025::sec::specific-column-instructions-2::b01). The other
  * credit recaptures have no facts. Blank when no form has an amount.
@@ -87,6 +90,7 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
     form["form-3805p.0.part3.line_11_medicare_advantage_msa_tax_due"],
     form["form-3554.0.line.27_credit_recapture"],
     form["form-3835.0.line.7_credit_recapture"],
+    form["form-3531.0.line.10b_previously_used_recaptured_credit"],
     form["form-3540.0.line.2a_fwhc_recapture_amount_col_c"],
     form["form-3540.0.line.2b_environmental_recapture_amount_col_c"],
   );
@@ -117,8 +121,8 @@ export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => 
     info.mustFile?.["form-3554"]?.value === true &&
     (info as Form3554FilingInfo).form3554?.recapture === undefined;
   if (earlyTaxUnknown || amtUnknown || trustTaxUnknown || recaptureUnknown) return undefined;
-  // FTB 3835 files with a recapture event whose answers are not complete: the same.
-  if (historicRehabRecaptureWaits(info)) return undefined;
+  // FTB 3835 or FTB 3531 files with a recapture whose answers are not complete: the same.
+  if (historicRehabRecaptureWaits(info) || competesRecaptureWaits(info)) return undefined;
   // MANUAL EDIT: an FTB 3540 recapture stated with an answer still missing: the same.
   if (creditRecaptureWaits(info)) return undefined;
   if (typeof form["line.48_tax_after_credits"] !== "number") return undefined;

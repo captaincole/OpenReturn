@@ -11,4 +11,9 @@ export const form8838PSpec = makeFormSpec({
   relativeDir: "federal/8838-p",
   register,
   resolveInfo: resolve8838PInfo,
+  // One Form 8838-P for each section 721(c) contribution that files this year (filingInfo.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form8838PCopies?.length ?? 1),
+    select: (info, index) => info && { ...info, form8838PCopyIndex: index },
+  },
 });
