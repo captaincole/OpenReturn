@@ -141,6 +141,25 @@ describe("Form 8993 limits", () => {
     expect(lines.line19).toBe(0);
   });
 
+  it("a gross FDDEI loss leaves FDII at zero and does not raise the GILTI deduction (8993-2)", () => {
+    const partOne = form8993PartI({ grossIncome: 900_000, allocableDeductions: 300_000 });
+    const partTwo = form8993PartII({
+      grossReceipts: { generalProperty: 100_000 },
+      costOfGoodsSold: { generalProperty: 150_000 },
+      allocableDeductions: { services: 20_000 },
+    });
+    expect(partTwo.line19).toBe(0);
+    const result = partIII({
+      line6: partOne.line6,
+      line8: partOne.line8,
+      line19: partTwo.line19,
+      taxableIncome: 20_000,
+    });
+    expect([result.line20, result.line21, result.line23]).toEqual([0, 0, 100_000]);
+    expect([result.line25, result.line26, result.line27]).toEqual([80_000, 0, 80_000]);
+    expect([result.line28, result.line29]).toEqual([0, 10_000]);
+  });
+
   it("each column (D) adds columns (A) to (C), and line 11 (D) equals the sum of its columns", () => {
     const lines = form8993PartII({
       grossReceipts: { generalProperty: 1_000.4, intangibleProperty: 2_000.5, services: 3_000 },

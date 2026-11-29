@@ -146,10 +146,19 @@ function subtractRows(receipts: ColumnRow, costs: ColumnRow): ColumnRow {
 
 /*
  * Part II (the form face; irs-8993-inst-2025::sec::part-ii::b01 to ::line-17::b01).
- * Line 18 adds lines 12 through 17 (column (D) of lines 12 and 13). Line 19 is
- * line 11 less line 18, not below zero: FDDEI is "the excess (if any) of the
+ * Line 18 adds lines 12 through 17 (column (D) of lines 12 and 13).
+ *
+ * DECISION (2026-11-29, by the author, 8993-2): line 19 is line 11 less line 18,
+ * not below zero. The form face says only "FDDEI (subtract line 18 from line 11)"
+ * (irs-8993-face-2025::sec::face-part-ii::b01), and the instructions have no
+ * line 19 entry. The regulation defines FDDEI as "the excess (if any) of the
  * corporation's gross FDDEI for the year, over the deductions properly allocable
- * to gross FDDEI" (cfr-26-2025::sec::s1.250(b)-1::c-12). QUESTIONS.md, question 2.
+ * to gross FDDEI" (cfr-26-2025::sec::s1.250(b)-1::c-12), and "If a domestic
+ * corporation has no FDDEI ... the corporation's foreign-derived ratio is zero"
+ * (::c-13). The engine follows the regulation, because the instructions apply
+ * the same "excess (if any) ... enter zero" rule to DEI and DII on lines 6 and 8
+ * (irs-8993-inst-2025::sec::line-6::b01, ::line-8::b01), and a negative FDII
+ * would raise the GILTI deduction through lines 25 to 27.
  */
 export function form8993PartII(stated: Section250ForeignDerivedIncome): Form8993PartII {
   const line9a = statedRow(stated.grossReceipts);

@@ -7,13 +7,21 @@ Who files: "All domestic corporations (and U.S. individual shareholders of contr
 ## Doubts with no conflicting text
 
 1. **Parts I and II for an individual.** The instructions say the deduction "is allowed only to domestic corporations ... and section 962 electing individuals" (`who-must-file::b01`). They do not say which part an individual takes. The regulation gives the individual only "the portion of the deduction under section 250 ... equal to the percentage applicable to global intangible low-taxed income ... multiplied by the sum of" the GILTI inclusion and its section 78 amount (`cfr-26-2025::sec::s1.962-1::b-1-i-B`). Default: the engine fills each line from what is stated; Cade states no Part I or II amounts for an individual. Dollars: line 28 only; no Form 1040 line reads it.
-2. **Line 19 below zero.** The form says "subtract line 18 from line 11", with no floor. The regulation defines FDDEI as "the excess (if any)" of gross FDDEI over its deductions (`cfr-26-2025::sec::s1.250(b)-1::c-12`). Default: line 19 is never below 0, so the ratio is never negative. Dollars: only when the deductions exceed gross FDDEI; without the floor, line 21 and the deduction would be negative.
+2. **Line 19 below zero.** Now a decision: DECISIONS.md, 8993-2. Line 19 is never below 0. The blind fill kept a negative line 19 (-$70,000), a negative ratio and a negative line 21, and floored only lines 28 and 29; with no GILTI the deductions are the same.
 3. **Line 20 when line 6 is zero.** The instruction says "enter zero on line 6 ... Enter zero on lines 21 and 28" (`::line-6::b01`) and is silent on line 20. Default: line 20 is blank (no denominator). No dollars.
 4. **Line 21 with no Part I.** A filer with GILTI only states no DEI. Default: Parts I and II are blank, and line 21 is 0, as the line 6 rule gives for no DEI. No dollars.
 5. **Line 24 for an individual.** The instruction says "Enter the taxable income of the domestic corporation (determined without regard to section 250)" (`::line-24::b01`). For a 962 individual, taxable income is the sum of the section 951(a) inclusions, the GILTI inclusion and their section 78 amounts (`cfr-26-2025::sec::s1.962-1::b-1-i-A`). Default: a stated answer; the engine does not figure it. No Form 1040 dollars.
 6. **The Line 26 Worksheet ratio (line D).** "Divide line B by line C" (`::line-26-worksheet::b01`), with no rounding. The worksheet is not printed, so the engine keeps every digit and rounds only line E. Line 20 is printed and is rounded (DECISIONS.md, 8993-1). Dollars: at most $1 on line 26.
 7. **The Line 27 instruction names the wrong reduction.** "Use the Line 27 Worksheet to compute the FDII reduction" (`::line-27::b01`); the worksheet computes the GILTI reduction (`::line-27::b02`). The engine follows the worksheet. No dollars.
 8. **Blank cells of Part II.** A column with no stated amount prints blank; a column (D) total prints when any of its columns holds an amount; line 11 prints a column when line 9c or 10c holds one. No dollars.
+
+9. **Line 20 to 4 places (decision 8993-1), against the exact ratio.** The blind fill multiplied line 8 by the exact ratio. With line 8 $1,290,000 and a ratio of 0.460571 (printed 0.4606), line 21 is $594,174 in the engine against $594,137, line 28 $201,709 against $201,704, and line 29 $211,055 against $211,062. The text does not settle it; the engine keeps decision 8993-1.
+
+## Second opinions
+
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7, 2026-11-29):** it does not model section 250, FDII, GILTI or a section 962 election. A search of its IRS variables and parameters for "fdii", "gilti", "section_250", "foreign derived", "8993" and "962" found nothing. No constant or formula to compare.
+- **IRS Direct File:** it covers individual returns with no foreign entities and has no Form 8993; no checkout was made.
+- **Blind fill (13 cases, from the blank form and instructions only):** every line agrees except the two decisions above (8993-1 and 8993-2) and blank against 0 on lines 3, 7c, 18 and 20 (no dollars).
 
 ## The statute in the law library (for docs/law-findings.md)
 
@@ -40,13 +48,13 @@ Before: Form 8993 files and its lines compute; Form 1040 line 16 has no 962 tax.
 
 ## Confidence by field group
 
-| Fields | Confidence |
-| --- | --- |
-| Header (name, SSN) | stated rule |
-| Part I, lines 1 to 8 | published example with numbers (26 CFR 1.250(b)-1(d)(3)(ii)(A), Example 1) |
+| Fields                                      | Confidence                                                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Header (name, SSN)                          | stated rule                                                                                                                     |
+| Part I, lines 1 to 8                        | published example with numbers (26 CFR 1.250(b)-1(d)(3)(ii)(A), Example 1)                                                      |
 | Part II, lines 9a to 19, columns (A) to (D) | published example with numbers (Examples 1 and 2 of 1.250(b)-1(d)(3)); the floor at 0 on line 19 is the regulation's definition |
-| Line 20, the ratio | own reading of the decimal places (DECISIONS.md, 8993-1); the cap of 1 is a stated rule |
-| Lines 21 to 23 | published example with numbers (Example 1; 1.250(a)-1(f)) |
-| Lines 24 to 27, the limitation | published example with numbers (26 CFR 1.250(a)-1(f)) |
-| Lines 28 and 29, the deductions | published example with numbers (1.250(a)-1(f)); the section 78 amount on line 29 is a stated rule |
-| Unsupported | none |
+| Line 20, the ratio                          | own reading of the decimal places (DECISIONS.md, 8993-1); the cap of 1 is a stated rule                                         |
+| Lines 21 to 23                              | published example with numbers (Example 1; 1.250(a)-1(f))                                                                       |
+| Lines 24 to 27, the limitation              | published example with numbers (26 CFR 1.250(a)-1(f))                                                                           |
+| Lines 28 and 29, the deductions             | published example with numbers (1.250(a)-1(f)); the section 78 amount on line 29 is a stated rule                               |
+| Unsupported                                 | none                                                                                                                            |
