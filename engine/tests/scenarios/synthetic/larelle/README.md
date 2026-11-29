@@ -32,7 +32,7 @@ Forms checked: Form 8997, Form 8949, Schedule D, Form 1040. The published exampl
 | 8997 treaty question | Form 1040 filer: No | No checked |
 | 8997 Part III rows 1–5 | by date: ceased 8,000 (e); gift 12,750 (f); 7-year basis row, code H, 2,250 (f); distribution 5,000 (f); distribution 4,500 (e, code F) | as listed |
 | 8997 Part III line 1 | row 6, the second fund that ceased | 1,500; 6,000 |
-| 8997 Part III line 2 | all rows, the basis row too (decision A166) | 14,000; 26,000 |
+| 8997 Part III line 2 | all rows, the basis row too (decision 8997-1) | 14,000; 26,000 |
 | 8997 Part III box | the gift, no Form 1099-B | checked |
 | 8997 Part IV rows 1–5 | held at year end; stated after an event | 45,000 (f); 35,000 (f); 7,500 (e); 20,000 (f, "Formerly 00-0899611"); 10,000 (f) |
 | 8997 Part IV line 1 | rows 6–10 | 6,000 + 5,000 + 3,000 = 14,000; 8,000 + 1,750 + 4,000 = 13,750 |

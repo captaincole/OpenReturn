@@ -6,9 +6,9 @@ The 2025 form and its instructions are one document, `irs-8997-form-2025`. Block
 
 Each is decided, with a `DECISION` comment in `lines.ts` and a row in `docs/rule-decisions.md`.
 
-- **Part III line 2 and the basis adjustment rows (A166).** The instructions put the 5-year or 7-year basis increase in column (e) or (f), and line 2 totals those columns (`part-iii::b02`, `face-part-iii::b01`); the column heading says "gain now included in taxable income". Decided: line 2 adds the rows; the Form 8949 code Y amount leaves them out.
-- **An interest received in a noninclusion transfer (code F), in Part II (A167).** Part II's own rule names the case (`part-ii::b01`); the part's purpose names gains the taxpayer deferred. Decided: a Part II row with the gain the interest carries, and no code Z amount. The blind fill left Part II blank ($6,000 in its case 9); the tax does not change.
-- **A gain of 2024 invested in 2025 (A168).** The face puts it in Part I, "Deferrals Prior to Beginning of Tax Year" (`face-part-i::b01`); the Part I instructions name investments "held at the beginning of the current tax year" (`part-i::b01`). Decided: Part I, from the fact's `gainYear`. The deferral and its code Z row belong to the 2024 return.
+- **Part III line 2 and the basis adjustment rows (8997-1).** The instructions put the 5-year or 7-year basis increase in column (e) or (f), and line 2 totals those columns (`part-iii::b02`, `face-part-iii::b01`); the column heading says "gain now included in taxable income". Decided: line 2 adds the rows; the Form 8949 code Y amount leaves them out.
+- **An interest received in a noninclusion transfer (code F), in Part II (8997-2).** Part II's own rule names the case (`part-ii::b01`); the part's purpose names gains the taxpayer deferred. Decided: a Part II row with the gain the interest carries, and no code Z amount. The blind fill left Part II blank ($6,000 in its case 9); the tax does not change.
+- **A gain of 2024 invested in 2025 (8997-3).** The face puts it in Part I, "Deferrals Prior to Beginning of Tax Year" (`face-part-i::b01`); the Part I instructions name investments "held at the beginning of the current tax year" (`part-i::b01`). Decided: Part I, from the fact's `gainYear`. The deferral and its code Z row belong to the 2024 return.
 
 ## Should we do this now
 
@@ -34,11 +34,11 @@ Each is decided, with a `DECISION` comment in `lines.ts` and a row in `docs/rule
 
 ## Statute against the instructions
 
-- Part III line 2 adds the basis adjustment rows (`face-part-iii::b01`, `part-iii::b02`). 26 U.S.C. 1400Z-2(b)(2)(A) and (B)(iii)-(iv) (`usc-26-2025::sec::s1400z-2::b-2-A`, `b-2-B`): the gain included is the deferred gain less the basis, so a basis increase is not included gain. See row A166 of `docs/rule-decisions.md`.
+- Part III line 2 adds the basis adjustment rows (`face-part-iii::b01`, `part-iii::b02`). 26 U.S.C. 1400Z-2(b)(2)(A) and (B)(iii)-(iv) (`usc-26-2025::sec::s1400z-2::b-2-A`, `b-2-B`): the gain included is the deferred gain less the basis, so a basis increase is not included gain. See row 8997-1 of `docs/rule-decisions.md`.
 
 ## Second opinions
 
-- **Blind fill (14 cases, 2026-11-28).** One dollar difference: case 9, Part II line 2 column (f), an interest received in a noninclusion transfer (A167). The engine keeps its reading. The other 43 differences are a blank against 0 on the Form 8949 code Z and Y totals, where the blind fill wrote 0 for no rows.
+- **Blind fill (14 cases, 2026-11-28).** One dollar difference: case 9, Part II line 2 column (f), an interest received in a noninclusion transfer (8997-2). The engine keeps its reading. The other 43 differences are a blank against 0 on the Form 8949 code Z and Y totals, where the blind fill wrote 0 for no rows.
 - **PolicyEngine-US 2.154.4 (commit 8769cc7).** It does not model qualified opportunity funds: no variable or parameter in `variables/gov/irs` or `parameters/gov/irs` names a QOF, an opportunity zone deferral or section 1400Z-2. Nothing to compare.
 - **IRS Direct File.** The repository names no checkout of its tax logic. Not compared.
 
@@ -52,10 +52,10 @@ Each is decided, with a `DECISION` comment in `lines.ts` and a row in `docs/rule
 | --- | --- |
 | Header: name, TIN | stated rule (`specific-instructions::b01`) |
 | Parts I, II, IV rows: columns (a) to (f) | stated rule (`part-i::b01`, `part-ii::b01`, `part-iv::b01`) |
-| Part I or Part II by the gain's year | decision (A168) |
+| Part I or Part II by the gain's year | decision (8997-3) |
 | Part II: a section 1231 deferral, code B, column (f) | published example with numbers ($75,000, Form 4797 instructions) |
 | Part III rows: events | stated rule (`part-iii::b01`); the $75,000 inclusion example |
-| Part III basis adjustment rows (G, H) | stated rule; line 2 is a decision (A166) |
+| Part III basis adjustment rows (G, H) | stated rule; line 2 is a decision (8997-1) |
 | Part IV after an event | own reading: a stated amount |
 | Lines 1 and 2 of each part | stated rule (`part-iv::b02`) |
 | Treaty questions | stated rule (`part-ii::b03`) |

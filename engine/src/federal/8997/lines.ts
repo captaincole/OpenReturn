@@ -104,7 +104,7 @@ const yearOf = (isoDate: string): number => Number(isoDate.slice(0, 4));
  * is a 2024 deferral. An interest received in a noninclusion transfer (code F)
  * goes in Part II when "acquired ... during the tax year" (part-ii::b01).
  *
- * DECISION (2026-11-28, by the author): an investment made in 2025 for a gain
+ * DECISION (2026-11-28, by the author, 8997-3): an investment made in 2025 for a gain
  * of 2024 is a Part I row. Text A, the face: "Part I Total QOF Investment
  * Holdings Due to Deferrals Prior to Beginning of Tax Year"
  * (irs-8997-form-2025::sec::face-part-i::b01), and Part II is "Current Tax Year
@@ -161,7 +161,7 @@ function holdingRow(investment: QofInvestment, gain: GainColumns, waits = false)
  * Part III (part-iii::b01, b02): a row for each event, then a row for its basis
  * adjustment. An exception leaves columns (d) to (f) blank. Rows in date order.
  *
- * DECISION (2026-11-28, by the author): line 2 adds the basis adjustment rows.
+ * DECISION (2026-11-28, by the author, 8997-1): line 2 adds the basis adjustment rows.
  * Text A, the instructions and the face: "report the amount of the adjustment in
  * the appropriate column (either (e) or (f))" (irs-8997-form-2025::sec::part-iii::b02),
  * and line 2, "Enter the totals from columns (e) and (f)" (face-part-iii::b01).
@@ -249,7 +249,7 @@ const isSection1231 = (investment: QofInvestment) => investment.value.specialGai
 const notSection1231 = (investment: QofInvestment) => !isSection1231(investment);
 
 /*
- * DECISION (2026-11-28, by the author): an investment received this year from
+ * DECISION (2026-11-28, by the author, 8997-2): an investment received this year from
  * another taxpayer in a noninclusion transfer (code F) is a Part II row with its
  * deferred gain. Text A, Part II's own rule for it: "If you acquired the QOF
  * investment during the tax year in a transaction that was ... not an inclusion
