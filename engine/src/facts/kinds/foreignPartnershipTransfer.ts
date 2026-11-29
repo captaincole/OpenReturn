@@ -43,7 +43,7 @@ export const SECTION_704C_METHODS = ["traditional", "traditional_curative", "rem
 export type Section704cMethod = (typeof SECTION_704C_METHODS)[number];
 
 /* One property contributed in the filer's tax year. */
-export interface ScheduleOTransfer {
+export interface PartnershipScheduleOTransfer {
   kind: ScheduleOPropertyKind;
   /* Column (a), YYYY-MM-DD: for a series of transactions, the date the transfer was completed. */
   transferDate: string;
@@ -96,7 +96,7 @@ export interface ScheduleOInterests {
 
 export interface ForeignPartnershipTransferFactValue {
   /* Part I: each property contributed in 2025; absent or empty when the filer reports only Part II. */
-  transfers?: ScheduleOTransfer[];
+  transfers?: PartnershipScheduleOTransfer[];
   /* Line 3(a) and 3(b): immediately before and after the transfer (line-3::b01). */
   interestsBefore?: ScheduleOInterests;
   interestsAfter?: ScheduleOInterests;
@@ -131,7 +131,7 @@ export interface ForeignPartnershipTransferAnswers extends Partial<
     "transfers" | "dispositions" | "interestsBefore" | "interestsAfter"
   >
 > {
-  transfers: Array<Partial<ScheduleOTransfer>>;
+  transfers: Array<Partial<PartnershipScheduleOTransfer>>;
   dispositions: Array<Partial<ScheduleODisposition>>;
   interestsBefore?: Partial<ScheduleOInterests>;
   interestsAfter?: Partial<ScheduleOInterests>;
@@ -167,7 +167,7 @@ function oneOf<T extends string>(choices: readonly T[], value: unknown): T | und
   return choices.find((choice) => choice === value);
 }
 
-function transferOf(row: Record<string, unknown>): Partial<ScheduleOTransfer> {
+function transferOf(row: Record<string, unknown>): Partial<PartnershipScheduleOTransfer> {
   return {
     kind: oneOf(SCHEDULE_O_PROPERTY_KINDS, row.kind),
     transferDate: dateOf(row.transferDate),

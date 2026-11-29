@@ -6,8 +6,8 @@
  */
 
 import type {
+  PartnershipScheduleOTransfer,
   ScheduleOPropertyKind,
-  ScheduleOTransfer,
   Section704cMethod,
 } from "../../facts/index.js";
 import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
@@ -46,7 +46,7 @@ export const METHOD_NAMES: Record<Section704cMethod, string> = {
 };
 
 /* A property with every answer the form needs (answers.ts). */
-export type Transfer = ScheduleOTransfer;
+export type Transfer = PartnershipScheduleOTransfer;
 
 /* What decides whether section 721(a) nonrecognition applies to a property. */
 export interface GainRules {

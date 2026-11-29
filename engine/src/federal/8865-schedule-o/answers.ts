@@ -7,8 +7,8 @@
 import type {
   ForeignPartnershipFactValue,
   ForeignPartnershipTransferAnswers,
+  PartnershipScheduleOTransfer,
   ScheduleODisposition,
-  ScheduleOTransfer,
 } from "../../facts/index.js";
 import { anyIntangible, isAppreciated, isReportedSeparately } from "./lines.js";
 
@@ -52,13 +52,16 @@ const absent = <T extends object>(row: Partial<T>, answers: readonly (keyof T)[]
   answers.filter((answer) => row[answer] === undefined);
 
 /* The answers one property needs, from its kind and its amounts. */
-function transferNeeds(transfer: Partial<ScheduleOTransfer>, partnership: PartnershipAnswers) {
+function transferNeeds(
+  transfer: Partial<PartnershipScheduleOTransfer>,
+  partnership: PartnershipAnswers,
+) {
   const base = absent(transfer, TRANSFER_BASE);
   if (base.length > 0 || transfer.kind === "cash") return base;
   const nonCash = absent(transfer, NON_CASH);
   if (nonCash.length > 0) return nonCash;
-  const complete = transfer as ScheduleOTransfer;
-  const needs: (keyof ScheduleOTransfer)[] = [];
+  const complete = transfer as PartnershipScheduleOTransfer;
+  const needs: (keyof PartnershipScheduleOTransfer)[] = [];
   if (isReportedSeparately(complete)) needs.push("generalDescription");
   if (isAppreciated(complete)) {
     needs.push("section704cMethod", "usedPredominantlyAbroad");
@@ -69,7 +72,7 @@ function transferNeeds(transfer: Partial<ScheduleOTransfer>, partnership: Partne
 
 /* The answers of the whole fact that the properties call for. */
 function factNeeds(
-  transfers: ScheduleOTransfer[],
+  transfers: PartnershipScheduleOTransfer[],
   answers: ForeignPartnershipTransferAnswers,
 ): string[] {
   const appreciated = transfers.filter(isAppreciated);
@@ -117,7 +120,7 @@ export function missingAnswers(
     partnership.disposedOfContributedProperty === true && answers.dispositions.length === 0
       ? ["dispositions"]
       : [];
-  const complete = rows.length === 0 ? (answers.transfers as ScheduleOTransfer[]) : [];
+  const complete = rows.length === 0 ? (answers.transfers as PartnershipScheduleOTransfer[]) : [];
   return [
     ...noTransfers,
     ...rows,

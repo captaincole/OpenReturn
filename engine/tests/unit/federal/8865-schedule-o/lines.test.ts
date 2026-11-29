@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import type {
   ForeignPartnershipFactValue,
   ForeignPartnershipTransferAnswers,
-  ScheduleOTransfer,
+  PartnershipScheduleOTransfer,
 } from "../../../../src/facts/index.js";
 import { missingAnswers } from "../../../../src/federal/8865-schedule-o/answers.js";
 import {
@@ -34,7 +34,7 @@ const NO_OVERRIDE: GainRules = {
   foreignLossBalance: 0,
 };
 
-const property = (value: Partial<ScheduleOTransfer>): ScheduleOTransfer => ({
+const property = (value: Partial<PartnershipScheduleOTransfer>): PartnershipScheduleOTransfer => ({
   kind: "other",
   transferDate: "2025-03-01",
   description: "Item",
