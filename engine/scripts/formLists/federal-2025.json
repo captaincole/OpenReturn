@@ -503,22 +503,26 @@
     {
       "name": "Form 5713",
       "title": "International Boycott Report",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5713"
     },
     {
       "name": "Form 5713 Schedule A",
       "title": "International Boycott Factor (Section 999(c)(1))",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5713-schedule-a"
     },
     {
       "name": "Form 5713 Schedule B",
       "title": "Specifically Attributable Taxes and Income (Section 999(c)(2))",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5713-schedule-b"
     },
     {
       "name": "Form 5713 Schedule C",
       "title": "Tax Effect of the International Boycott Provisions",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5713-schedule-c"
     },
     {
       "name": "Form 5884",
@@ -1305,7 +1309,8 @@
     {
       "name": "Form 926",
       "title": "Return by a U.S. Transferor of Property to a Foreign Corporation",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "926"
     },
     {
       "name": "Form 965A",

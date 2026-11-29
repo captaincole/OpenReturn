@@ -200,6 +200,14 @@ import form5471ScheduleRCatalogJson from "./5471-schedule-r/catalog.json";
 import { form5471ScheduleRSpec } from "./5471-schedule-r/spec.js";
 import { form5471Spec } from "./5471/spec.js";
 import { form5695Spec } from "./5695/spec.js";
+import form5713ScheduleACatalogJson from "./5713-schedule-a/catalog.json";
+import { form5713ScheduleASpec } from "./5713-schedule-a/spec.js";
+import form5713ScheduleBCatalogJson from "./5713-schedule-b/catalog.json";
+import { form5713ScheduleBSpec } from "./5713-schedule-b/spec.js";
+import form5713ScheduleCCatalogJson from "./5713-schedule-c/catalog.json";
+import { form5713ScheduleCSpec } from "./5713-schedule-c/spec.js";
+import form5713CatalogJson from "./5713/catalog.json";
+import { form5713Spec } from "./5713/spec.js";
 import { form5884Spec } from "./5884/spec.js";
 import { form6198Spec } from "./6198/spec.js";
 import { form6251Spec } from "./6251/spec.js";
@@ -356,6 +364,8 @@ import form8997CatalogJson from "./8997/catalog.json";
 import { form8997Spec } from "./8997/spec.js";
 import form9000CatalogJson from "./9000/catalog.json";
 import { form9000Spec } from "./9000/spec.js";
+import form926CatalogJson from "./926/catalog.json";
+import { form926Spec } from "./926/spec.js";
 import { form965ASpec } from "./965-a/spec.js";
 import form970CatalogJson from "./970/catalog.json";
 import { form970Spec } from "./970/spec.js";
@@ -566,6 +576,11 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8865ScheduleHCatalogJson),
   fixtureFileSchema.parse(form8865ScheduleOCatalogJson),
   fixtureFileSchema.parse(form8865SchedulePCatalogJson),
+  fixtureFileSchema.parse(form926CatalogJson),
+  fixtureFileSchema.parse(form5713CatalogJson),
+  fixtureFileSchema.parse(form5713ScheduleACatalogJson),
+  fixtureFileSchema.parse(form5713ScheduleBCatalogJson),
+  fixtureFileSchema.parse(form5713ScheduleCCatalogJson),
 ];
 
 /* A tuple, so that each spec keeps its own type: filingInfo.ts reads FilingInfo from it. */
@@ -755,6 +770,11 @@ export const FEDERAL_SPECS = [
   form8865ScheduleHSpec,
   form8865ScheduleOSpec,
   form8865SchedulePSpec,
+  form926Spec,
+  form5713Spec,
+  form5713ScheduleASpec,
+  form5713ScheduleBSpec,
+  form5713ScheduleCSpec,
 ] as const;
 
 export const FEDERAL_FORMS: FormSpec[] = [...FEDERAL_SPECS];
