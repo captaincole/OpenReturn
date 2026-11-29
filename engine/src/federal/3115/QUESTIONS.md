@@ -17,20 +17,27 @@ Form 3115 (Rev. December 2022) asks the IRS to change an accounting method. The 
 13. **Schedule E line 4b** asks only for residential rental property; it is blank when not stated. No dollars change.
 14. **Schedule D, Part III cells** print "X" for a cost fully included and "N/A" for a cost not incurred; a blank cell is a cost not fully included (`section-b-direct-and-indirect-costs-required-to-be-allocated::b01`). Section C uses the same marks. No dollars change.
 15. **Schedules B and C (LIFO)** have no fill-in fields: they ask for attachments. The engine prints no statements, as for every form. No dollars change.
+16. **The sign of lines 2d, 2e and 2f in a change to accrual.** The form names them "Prepaid expenses previously deducted", "Supplies on hand previously deducted" and "Inventory on hand previously deducted" (`irs-3115-face-2025::sec::face-part-i-2::b01`) and gives no sign. The adjustment exists "to prevent amounts of income or expense from being duplicated or omitted" (`irs-1040sc-inst-2025::sec::line-f::b02`). An amount deducted under the cash method that the accrual method deducts again later is a duplicated deduction, so it is an increase in income (+). The blind fill subtracted line 2d: $40,000 − $12,000 − $3,000 = $25,000, where the engine has $31,000. The engine takes each line with its stated sign (item 1), so Cade must state these three lines as positive in a change to accrual. It changes dollars when a line is stated with the other sign.
+17. **Line 2h of lines with cents.** The engine rounds each of lines 2a to 2g and combines the rounded lines, as for every line the form defines as arithmetic on other lines: $10,000.50 and ($2,000.40) print 10,001 and (2,000), so line 2h is 8,001. The blind fill rounded only the total (8,000), by the 1040 rule for amounts added to figure one line. The Form 3115 instructions say nothing about rounding. It changes $1.
 
 ## Proposals for a discussion
 
 - **A false must-file decision next to a change fact.** The activity layer reads facts only (`facts/kinds/activitiesOnReturn.ts`), so a business, farm or rental still takes the adjustment when `decisions.scope.must_file_3115` is false. Form 7205 solves the same conflict by marking each activity's lines a gap from its resolvers (`federal/7205/declined.ts`), which touches the resolvers of Schedules C, E and F and Form 4562. The proposal: one shared "declined form" marker that those resolvers apply for every form that places an amount on an activity (Forms 7205, 3115, 8864), instead of one hook per form.
 
+## Second opinions
+
+- **PolicyEngine-US 2.154.4** (commit 8769cc75bc): it does not model Form 3115 or a section 481(a) adjustment. Self-employment income is an input there, so no constant or formula of this form can be compared.
+- **Other projects:** the repository names no other reference implementation that models a change in accounting method. Nothing compared.
+
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Schedule A line 2h, line 26 | published example with numbers (line 2h example; line 25 Examples 1 and 2) |
-| The 2025 part (period, elections, examination) | stated rule (`line-25::b01`, `line-28::b01`), equal parts own reading (item 3) |
-| Schedule C line 6 and Part V | stated rule (`irs-1040sc-inst-2025::sec::line-f::b02`) |
-| Schedule F lines 8 and 32, Schedule E line 19 | own reading (decision 3115-1) |
-| A positive adjustment of a rental | unsupported (gap on Schedule E) |
-| Header, Parts I to III, Schedules D and E (stated answers) | stated rule |
-| Line 7b derived boxes, line 5, line 13 | stated rule, own reading for the derived boxes (item 9) |
-| Filer identification number, joint return | unsupported (item 7) |
+| Field group                                                | Confidence                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Schedule A line 2h, line 26                                | published example with numbers (line 2h example; line 25 Examples 1 and 2)     |
+| The 2025 part (period, elections, examination)             | stated rule (`line-25::b01`, `line-28::b01`), equal parts own reading (item 3) |
+| Schedule C line 6 and Part V                               | stated rule (`irs-1040sc-inst-2025::sec::line-f::b02`)                         |
+| Schedule F lines 8 and 32, Schedule E line 19              | own reading (decision 3115-1)                                                  |
+| A positive adjustment of a rental                          | unsupported (gap on Schedule E)                                                |
+| Header, Parts I to III, Schedules D and E (stated answers) | stated rule                                                                    |
+| Line 7b derived boxes, line 5, line 13                     | stated rule, own reading for the derived boxes (item 9)                        |
+| Filer identification number, joint return                  | unsupported (item 7)                                                           |
