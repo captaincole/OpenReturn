@@ -21,6 +21,7 @@ import { meaSectionA2Fallback } from "../3808/resolveInfo.js";
 import { freshFruitSectionA2Fallback } from "../3814/resolveInfo.js";
 import { highRoadSectionA2Fallback } from "../3820/resolveInfo.js";
 import { cannabisEquitySectionA2Fallback } from "../3821/resolveInfo.js";
+import { homelessHiringSectionA2Fallback } from "../3831/resolveInfo.js";
 import { filmSectionA2Fallback, moreThanTwoCreditsFallback } from "./creditCount.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 
@@ -91,6 +92,7 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
       agTransportSectionA2Fallback(inputs, files540),
       newEmploymentSectionA2Fallback(inputs, files540),
       freshFruitSectionA2Fallback(inputs, files540),
+      homelessHiringSectionA2Fallback(inputs, files540),
       cannabisEquitySectionA2Fallback(inputs, files540),
       highRoadSectionA2Fallback(inputs, files540),
       meaSectionA2Fallback(inputs, files540),

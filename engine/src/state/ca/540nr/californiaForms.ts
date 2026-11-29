@@ -32,6 +32,7 @@ import { resolve3805VInfo } from "../3805v/resolveInfo.js";
 import { resolve3814Info } from "../3814/resolveInfo.js";
 import { resolve3820Info } from "../3820/resolveInfo.js";
 import { resolve3821Info } from "../3821/resolveInfo.js";
+import { resolve3831Info } from "../3831/resolveInfo.js";
 import { resolve3853Info } from "../3853/resolveInfo.js";
 import { resolve3885AInfo } from "../3885a/resolveInfo.js";
 import { resolve3913Info } from "../3913/resolveInfo.js";
@@ -62,6 +63,7 @@ export const FORMS_ONLY_WITH_540: ReadonlyArray<FormOnlyWith540> = [
   { formId: "form-3554", name: "FTB 3554", resolve: resolve3554Info },
   { formId: "form-3531", name: "FTB 3531", resolve: resolve3531Info },
   { formId: "form-3814", name: "FTB 3814", resolve: resolve3814Info },
+  { formId: "form-3831", name: "FTB 3831", resolve: resolve3831Info },
   { formId: "form-3821", name: "FTB 3821", resolve: resolve3821Info },
   { formId: "form-3820", name: "FTB 3820", resolve: resolve3820Info },
   // Its credits on lines 58 to 60 and its recapture on line 73.

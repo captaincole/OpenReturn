@@ -16,6 +16,7 @@ import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { freshFruitA2Count } from "../3814/creditUsed.js";
 import { cannabisEquityA2Count } from "../3821/creditUsed.js";
+import { homelessHiringA2Count } from "../3831/creditUsed.js";
 import type { Form3820FilingInfo, HighRoadOwnForm } from "./filingInfo.js";
 import {
   BUSINESS_CREDIT_LIMIT,
@@ -186,7 +187,8 @@ export function highRoadA2Count(read: ReadField, info: BaseFilingInfo) {
  * DECISION (2026-11-28, by the author, 3820-2): in Schedule P (540) Section
  * A2 the high-road cannabis credit (246) takes the line after FTB 3541's
  * original and new motion picture credits, FTB 3807's LAMBRA credit, FTB
- * 3554's New Employment Credit (234), FTB 3814's new donated fresh fruits
+ * 3831's Homeless Hiring Tax Credit (244), FTB 3554's New Employment Credit
+ * (234), FTB 3814's new donated fresh fruits
  * or vegetables credit (238) and FTB 3821's cannabis equity tax credit (247),
  * and before FTB 3808's MEA credit (211), FTB 3548's disabled access credit
  * (205) and FTB 3547's transportation credit (204).
@@ -198,13 +200,14 @@ export function highRoadA2Count(read: ReadField, info: BaseFilingInfo) {
  *   apply credits with limited carryovers before credits with no limitation
  *   on carryover" (::section-b2-instructions::b01). This credit carries over
  *   "for eight taxable years" (ca-3820-inst-2025::sec::g-carryover::b01);
- *   code 234 for five years and code 238 for seven (decisions A171, A172),
+ *   code 244 for three years (3831-1), code 234 for five and code 238 for
+ *   seven (decisions A171, A172),
  *   code 247 for eight (3821-1), code 211 for ten (3808-1); codes 205 and 204
  *   "until exhausted".
  * The engine applies the rule of decisions A171 and A172: the limited
  * carryover goes before the two unlimited ones, and after the film and LAMBRA
  * credits; among the credits placed after those, the shorter carryover goes
- * first, so 8 years follows 5 and 7 and comes before 10. The tie of eight
+ * first, so 8 years follows 3, 5 and 7 and comes before 10. The tie of eight
  * years with code 247 keeps the Credit Table's printed order, 247 before 246
  * (ca-540-sched-p-inst-2025::sec::credit-table::b01). One order for every return. It changes
  * dollars only when the tax over TMT cannot cover every Section A2 credit.
@@ -221,6 +224,9 @@ export function highRoadScheduleLine(
   if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
   const freshFruit = freshFruitA2Count(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  // FTB 3831's credit (244, three years) before it: the shorter carryover first.
+  const homelessHiring = homelessHiringA2Count(read, info);
+  if (typeof homelessHiring !== "number") return homelessHiring;
   // FTB 3821's credit (247, eight years too) before it: the Credit Table prints 247 first.
   const cannabisEquity = cannabisEquityA2Count(read, info);
   if (typeof cannabisEquity !== "number") return cannabisEquity;
@@ -228,6 +234,7 @@ export function highRoadScheduleLine(
   const before = sum(
     filmA2,
     lambra > 0 ? 1 : 0,
+    homelessHiring,
     newEmployment > 0 ? 1 : 0,
     freshFruit,
     cannabisEquity,

@@ -16,6 +16,7 @@ import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { freshFruitA2Count } from "../3814/creditUsed.js";
+import { homelessHiringA2Count } from "../3831/creditUsed.js";
 import type { CannabisEquityForm, Form3821FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, claimedByForm, formLines, type FormLines } from "./lines.js";
 
@@ -48,7 +49,7 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3821-inst-2025::sec::c-limitations::b03), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3554's New Employment Credit and FTB 3814's credit fill Schedule P (540) Section A2 lines 6 to 8, so code 247 goes on line 9, which the engine does not fill.",
+  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit, FTB 3554's New Employment Credit and FTB 3814's credit fill Schedule P (540) Section A2 lines 6 to 8, so code 247 goes on line 9, which the engine does not fill.",
 );
 
 /* Lines 1 to 4 of one form; undefined while its credit, carryover or approval waits. */
@@ -111,7 +112,8 @@ export function cannabisEquityA2Count(read: ReadField, info: BaseFilingInfo) {
  * DECISION (2026-11-28, by the author, 3821-1): in Schedule P (540) Section
  * A2 the cannabis equity tax credit (247) takes the line after FTB 3541's
  * original and new motion picture credits, FTB 3807's LAMBRA credit, FTB
- * 3554's New Employment Credit (234) and FTB 3814's new donated fresh fruits
+ * 3831's Homeless Hiring Tax Credit (244), FTB 3554's New Employment Credit
+ * (234) and FTB 3814's new donated fresh fruits
  * or vegetables credit (238), and before FTB 3820's high-road cannabis credit
  * (246), FTB 3808's MEA credit (211), FTB 3548's disabled access credit
  * (205), FTB 3547's donated agricultural products transportation credit (204)
@@ -124,12 +126,13 @@ export function cannabisEquityA2Count(read: ReadField, info: BaseFilingInfo) {
  *   apply credits with limited carryovers before credits with no limitation on
  *   carryover" (::section-b2-instructions::b01). This credit carries over "for
  *   eight taxable years" (ca-3821-inst-2025::sec::e-carryover::b01), a limited
- *   carryover; code 234 for five years and code 238 for seven (decisions A171,
+ *   carryover; code 244 for three years (3831-1), code 234 for five years and
+ *   code 238 for seven (decisions A171,
  *   A172); codes 205 and 204 "until exhausted".
  * The engine applies that rule in Section A2, as decisions A148, A150, A171
  * and A172 do: the limited carryover goes before the unlimited ones, and among
  * the credits placed after the film and LAMBRA credits the shorter carryover
- * goes first (5, 7, then 8 years, and code 211's 10 after). Code 246 also
+ * goes first (3, 5, 7, then 8 years, and code 211's 10 after). Code 246 also
  * carries over eight years (3820-2); the tie keeps the Credit Table's printed
  * order, 247 before 246 (::credit-table::b01). One order for every return. It changes
  * dollars only when the tax over TMT cannot cover every Section A2 credit.
@@ -146,8 +149,17 @@ export function cannabisEquityScheduleLine(
   if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
   const freshFruit = freshFruitA2Count(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  // FTB 3831's credit (244, three years) before it: the shorter carryover first.
+  const homelessHiring = homelessHiringA2Count(read, info);
+  if (typeof homelessHiring !== "number") return homelessHiring;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
-  const before = filmA2 + (lambra > 0 ? 1 : 0) + (newEmployment > 0 ? 1 : 0) + freshFruit;
+  const before = sum(
+    filmA2,
+    lambra > 0 ? 1 : 0,
+    homelessHiring,
+    newEmployment > 0 ? 1 : 0,
+    freshFruit,
+  );
   const line = SECTION_A2_FILM_LINES[0] + before;
   return line > LAST_SECTION_A2_LINE ? NO_SECTION_A2_LINE : line;
 }
