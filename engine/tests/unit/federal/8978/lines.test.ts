@@ -9,6 +9,7 @@ import type {
   Form8986FactValue,
   PartnerAdjustmentYearFactValue,
 } from "../../../../src/facts/index.js";
+import { attributeRow, columnTotals } from "../../../../src/federal/8978-schedule-a/rows.js";
 import {
   AUDIT_ADDED_RATE,
   columnInterest,
@@ -23,7 +24,6 @@ import {
   reportingYearOf,
   type PlacedStatement,
 } from "../../../../src/federal/8978/plan.js";
-import { placedAttribute, scheduleAColumn } from "../../../../src/federal/8978/scheduleA.js";
 
 const statement = (value: Partial<Form8986FactValue>): Form8986FactValue => ({
   submitter: "audited_partnership",
@@ -127,19 +127,19 @@ describe("Schedule A totals", () => {
         { lineNumber: "9a", lineTitle: "Net long-term capital gain", netAdjustment: -6_000 },
       ],
     });
-    const limit = placedAttribute({
+    const limit = attributeRow({
       source: "bba_audit",
       line: "income",
       description: "Capital loss limit",
       amount: 3_000,
     });
-    const released = placedAttribute({
+    const released = attributeRow({
       source: "bba_audit",
       line: "income",
       description: "Suspended passive loss",
       amount: -5_000,
     });
-    expect(scheduleAColumn([...bill.amounts, limit, released])).toEqual({
+    expect(columnTotals([...bill.rows, limit, released])).toEqual({
       income: 7_000,
       deductions: -10_000,
       credits: 0,
@@ -151,13 +151,13 @@ describe("Schedule A totals", () => {
       reviewYearEnded: "2023-12-31",
       adjustments: [{ lineNumber: "1", lineTitle: "Ordinary business income", netAdjustment: 50 }],
     });
-    const inconsistent = placedAttribute({
+    const inconsistent = attributeRow({
       source: "bba_audit",
       line: "income",
       description: "Inconsistent position previously taken on line 1a item",
       amount: 30,
     });
-    expect(scheduleAColumn([...mary.amounts, inconsistent]).income).toBe(80);
+    expect(columnTotals([...mary.rows, inconsistent]).income).toBe(80);
   });
 
   it("uses column (g), the adjustment net of modifications, never column (h)", () => {
@@ -169,7 +169,7 @@ describe("Schedule A totals", () => {
       netAdjustment: 13_000,
       asCorrected: 53_000,
     };
-    expect(scheduleAColumn(placed({ adjustments: [row] }).amounts).income).toBe(13_000);
+    expect(columnTotals(placed({ adjustments: [row] }).rows).income).toBe(13_000);
   });
 
   it("a part of another line (qualified dividends) and a non-income item add 0", () => {
@@ -179,7 +179,7 @@ describe("Schedule A totals", () => {
       { lineNumber: "19", lineTitle: "Distributions", netAdjustment: 5_000 },
       { lineNumber: "K3", lineTitle: "Foreign taxes", netAdjustment: 300 },
     ];
-    expect(scheduleAColumn(placed({ adjustments: rows }).amounts)).toEqual({
+    expect(columnTotals(placed({ adjustments: rows }).rows)).toEqual({
       income: 1_000,
       deductions: 0,
       credits: 0,
@@ -191,8 +191,8 @@ describe("Schedule A totals", () => {
       { lineNumber: "11", lineTitle: "Section 179 deduction", netAdjustment: -400 },
       { lineNumber: "13", lineTitle: "Credits", netAdjustment: 250 },
     ];
-    const amounts = placed({ returnType: "1120-S", adjustments: rows }).amounts;
-    expect(scheduleAColumn(amounts)).toEqual({ income: 0, deductions: -400, credits: 250 });
+    const amounts = placed({ returnType: "1120-S", adjustments: rows }).rows;
+    expect(columnTotals(amounts)).toEqual({ income: 0, deductions: -400, credits: 250 });
   });
 
   it("a line the box table does not know, or a Form 1041 K-1, is a gap", () => {

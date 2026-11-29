@@ -13,7 +13,7 @@ import { vandeneDecisions } from "./decisions.js";
 import { vandeneExpected } from "./expected.js";
 import { VANDENE_TAX_YEAR, VANDENE_USER_ID, vandeneFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8978", "form-1040"];
+const FORM_IDS = ["form-8978-schedule-a", "form-8978", "form-1040"];
 
 export const vandeneScenario: Scenario = {
   name: "vandene",
