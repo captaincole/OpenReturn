@@ -148,6 +148,7 @@ export * from "./kinds/foreignPartnership.js";
 export * from "./kinds/foreignPartnershipScheduleG.js";
 export * from "./kinds/foreignPartnershipScheduleP.js";
 export * from "./kinds/foreignPartnershipStatements.js";
+export * from "./kinds/foreignPartnershipTransfer.js";
 export * from "./kinds/foreignTax.js";
 export * from "./kinds/foreignTaxCarryover.js";
 export * from "./kinds/foreignTaxRedetermination.js";
