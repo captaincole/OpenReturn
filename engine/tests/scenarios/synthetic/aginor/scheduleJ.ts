@@ -10,7 +10,7 @@
 import type { ForeignCorporationScheduleJValue } from "../../../../src/facts/index.js";
 
 export const FJELLVIK_SCHEDULE_J: ForeignCorporationScheduleJValue = {
-  // The 60% owner, another U.S. person, did not share its section 951A amounts.
+  // The 60% owner, another U.S. person, shared its section 951A inclusion but not all the information behind column (e).
   missingShareholderInformation: true,
   categories: [
     {

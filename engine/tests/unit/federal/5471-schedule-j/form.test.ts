@@ -217,6 +217,45 @@ describe("the copies (::schedule-j::b01, ::schedule-j::b03)", () => {
     expect(copyValues(base.facts, 0).get("0.header.b_sanctioned_country_code")).toBeUndefined();
   });
 
+  it("two corporations: each one's copies print in the order of the Forms 5471, each with its own header", () => {
+    const otherSlug = "nordkapp-optics";
+    const other = { ...corporation, name: "Nordkapp Optics AS", referenceId: "NORDKAPP2021" };
+    const otherAnswers = { categories: [{ ...answers.categories[1]! }] };
+    const extra = (key: string, value: unknown): TaxFactRow => ({
+      ...base.facts.find((fact) => fact.key === CORPORATION)!,
+      id: `f-${key}`,
+      key,
+      value,
+    });
+    const facts = [
+      ...base.facts,
+      extra(makeForeignCorporationFactKey(otherSlug), other),
+      extra(makeForeignCorporationScheduleJFactKey(otherSlug), otherAnswers),
+    ];
+    expect(spec.copies?.count(infoOf(facts))).toBe(4);
+    const headers = [0, 1, 2, 3].map((index) => {
+      const values = copyValues(facts, index);
+      return [
+        values.get("0.header.foreign_corporation_name"),
+        values.get("0.header.a_separate_category_code"),
+        values.get("0.part1.check_missing_shareholder_info"),
+      ];
+    });
+    expect(headers).toEqual([
+      ["Fjellvik Survey Instruments AS", "GEN", true],
+      ["Fjellvik Survey Instruments AS", "PAS", true],
+      ["Fjellvik Survey Instruments AS", "TOTAL", true],
+      ["Nordkapp Optics AS", "PAS", undefined],
+    ]);
+    expect(copyValues(facts, 3).get("1.part1.14_col_f")).toBe(
+      copyValues(base.facts, 1).get("1.part1.14_col_f"),
+    );
+    const waiting = facts.filter(
+      (fact) => fact.key !== makeForeignCorporationScheduleJFactKey(otherSlug),
+    );
+    expect(evaluate(waiting).missing).toEqual([makeForeignCorporationScheduleJFactKey(otherSlug)]);
+  });
+
   it("a code with no Schedule J (section 951A) is a gap on line a (::schedule-j::b02)", () => {
     const wrong = { ...answers.categories[0]!, code: "951A" as never };
     const facts = factsWith({ answers: { ...answers, categories: [wrong] } });
