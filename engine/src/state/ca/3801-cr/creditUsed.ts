@@ -28,6 +28,7 @@ import { files3521, lowIncomeHousingAvailable } from "../3521/available.js";
 import type { Form3521FilingInfo } from "../3521/filingInfo.js";
 import { LOW_INCOME_HOUSING_CREDIT_NAME } from "../3521/lines.js";
 import { researchCreditTotal } from "../3523/creditUsed.js";
+import { repealedCreditsUsedTotal, repealedSectionB2RowCount } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal, filmSectionB2Credits } from "../3541/creditUsed.js";
 import { collegeAccessCreditUsed, collegeAccessSectionB2RowCount } from "../3592/creditUsed.js";
 import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
@@ -244,7 +245,11 @@ export function passiveCreditsUsed(
   if (historicRehab === undefined || isGap(historicRehab)) return historicRehab;
   const heritage = naturalHeritageSectionB2RowCount(read, info);
   if (heritage === undefined || isGap(heritage)) return heritage;
-  const before = film.length + enterpriseZone + tta + collegeAccess + historicRehab + heritage;
+  // FTB 3540's Section B2 credits after FTB 3503's (3540/repealedCredits.ts).
+  const repealed = repealedSectionB2RowCount(read, info);
+  if (repealed === undefined || isGap(repealed)) return repealed;
+  const before =
+    film.length + enterpriseZone + tta + collegeAccess + historicRehab + heritage + repealed;
   if (before + credits.length > SECTION_B2_LINES.length) return TOO_MANY_B2_CREDITS;
   if (filesScheduleP(info)) {
     const used = credits.map((_, index) =>
@@ -274,11 +279,21 @@ function usedUpToTaxLeft(
   if (typeof historicRehabUsed !== "number") return historicRehabUsed;
   const heritageUsed = naturalHeritageCreditUsed(read, info);
   if (typeof heritageUsed !== "number") return heritageUsed;
+  const repealedUsed = repealedCreditsUsedTotal(read, info);
+  if (typeof repealedUsed !== "number") return repealedUsed;
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
   let balance =
     before -
-    sum(filmUsed, enterpriseZoneUsed, ttaUsed, collegeAccessUsed, historicRehabUsed, heritageUsed);
+    sum(
+      filmUsed,
+      enterpriseZoneUsed,
+      ttaUsed,
+      collegeAccessUsed,
+      historicRehabUsed,
+      heritageUsed,
+      repealedUsed,
+    );
   return credits.map((credit) => {
     const used = Math.min(credit.allowed, balance as number);
     balance = (balance as number) - used;

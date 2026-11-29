@@ -20,6 +20,7 @@ import type { ResolverInputs } from "../../../resolverInputs.js";
 import { naturalHeritageCreditFactKeys } from "../3503/resolveInfo.js";
 import { RESEARCH_CREDIT_CODE } from "../3523/lines.js";
 import { nonPassiveResearchFactKeys } from "../3523/resolveInfo.js";
+import { repealedCreditFactKeys } from "../3540/resolveInfo.js";
 import { FILM_PROGRAMS } from "../3541/lines.js";
 import { caFilmCreditCodesClaimed } from "../3541/resolveInfo.js";
 import { collegeAccessCreditFactKeys } from "../3592/resolveInfo.js";
@@ -49,9 +50,12 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
   const researchOnlyHere = research.length > 0 && !passive.codes.includes(RESEARCH_CREDIT_CODE);
   // FTB 3835's allocation and carryover share code 243: one credit.
   const historicRehab = historicRehabCreditFactKeys(inputs);
+  // FTB 3540: each repealed credit code is one credit.
+  const repealed = repealedCreditFactKeys(inputs);
   const count =
     (researchOnlyHere ? 1 : 0) +
     (historicRehab.length > 0 ? 1 : 0) +
+    repealed.length +
     (heritage.length > 0 ? 1 : 0) +
     passive.codes.length +
     (otherState.length > 0 ? 1 : 0) +
@@ -61,7 +65,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
     (tta.length > 0 ? 1 : 0) +
     (collegeAccess.length > 0 ? 1 : 0);
   return {
-    rule: `fallback: Form 540 files (${files540}) with ${count} credit(s) from FTB 3801-CR, Schedule S, FTB 3804-CR, FTB 3541, FTB 3805Z, FTB 3809, FTB 3592, FTB 3835, FTB 3503 and FTB 3523, more than two`,
+    rule: `fallback: Form 540 files (${files540}) with ${count} credit(s) from FTB 3801-CR, Schedule S, FTB 3804-CR, FTB 3541, FTB 3805Z, FTB 3809, FTB 3592, FTB 3835, FTB 3503, FTB 3523 and FTB 3540, more than two`,
     value: files540 && count > 2,
     triggeredByFactKeys: [
       ...passive.factKeys,
@@ -74,6 +78,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
       ...collegeAccess,
       ...research,
       ...historicRehab,
+      ...repealed,
     ],
     triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
   };

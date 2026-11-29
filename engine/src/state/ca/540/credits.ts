@@ -10,7 +10,9 @@
  * donated agricultural products transportation credit (FTB 3547), the College
  * Access Tax Credit (FTB 3592), the State Historic Rehabilitation Tax Credit
  * (FTB 3835), the natural heritage preservation credit
- * (FTB 3503), the research credit (FTB 3523, in FTB 3801-CR's list), the other
+ * (FTB 3503), the research credit (FTB 3523, in FTB 3801-CR's list), the
+ * repealed credit carryovers (FTB 3540, after FTB 3547's credit in Section A2
+ * and after FTB 3503's in Section B2), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
  * form files. Line 46 stays unsupported in bindings.ts and reads as blank.
@@ -29,6 +31,7 @@ import { PRISON_LABOR_CREDIT_CODE, PRISON_LABOR_CREDIT_NAME } from "../3507/line
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { files3521 } from "../3521/available.js";
 import { files3523 } from "../3523/creditUsed.js";
+import { files3540, repealedCreditsOnReturn } from "../3540/creditUsed.js";
 import { files3541, filmCreditsUsed } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
 import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
@@ -129,12 +132,15 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * fresh fruits or vegetables credit, code 238; the DECISION in
  * 3814/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
  * 205), the line after it (FTB 3547's credit, code 204; the DECISIONs in
- * 3548/creditUsed.ts and 3547/creditUsed.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
+ * 3548/creditUsed.ts and 3547/creditUsed.ts), then FTB 3540's Section A2
+ * credits (the DECISION in 3540/repealedCredits.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
  * other film credits, FTB 3805Z's enterprise zone credit, FTB 3809's TTA
  * credit, FTB 3592's College Access Tax Credit, code 235, FTB 3835's State
  * Historic Rehabilitation Tax Credit, code 243, then FTB 3503's
  * natural heritage preservation credit, code 213, the DECISIONs in
- * 3592/creditUsed.ts, 3835/creditUsed.ts and 3503/creditUsed.ts, then FTB 3801-CR's passive credits), line 20 (other state tax), line
+ * 3592/creditUsed.ts, 3835/creditUsed.ts and 3503/creditUsed.ts, then FTB
+ * 3540's Section B2 credits, then FTB 3801-CR's passive credits with FTB
+ * 3523's research and FTB 3521's low-income housing credits), line 20 (other state tax), line
  * 21 (PTE elective tax). The LAMBRA credit (198) offsets tax in Section A2 and
  * the enterprise zone credit (176) and the TTA credit (210) in Section B2
  * (ca-540-sched-p-inst-2025::sec::credit-table::b06, ::b08), and "If your credits are
@@ -186,6 +192,12 @@ function otherCredits(
   if (typeof historicRehab !== "number") return historicRehab;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
+  const repealed = repealedCreditsOnReturn(read, info);
+  if (repealed === undefined || isGap(repealed)) return repealed;
+  const repealedIn = (section: string) =>
+    repealed
+      .filter((credit) => credit.section === section)
+      .map(({ name, code, used }) => ({ name, code, amount: used }));
   const filmIn = (section: string) =>
     film
       .filter((credit) => credit.program.section === section)
@@ -203,6 +215,7 @@ function otherCredits(
       amount: disabledAccess,
     },
     { name: AG_TRANSPORT_CREDIT_NAME, code: AG_TRANSPORT_CREDIT_CODE, amount: agTransport },
+    ...repealedIn("A2"),
     { name: PRIOR_YEAR_AMT_CREDIT_NAME, code: PRIOR_YEAR_AMT_CREDIT_CODE, amount: priorYearAmt },
     ...filmIn("B2"),
     {
@@ -227,6 +240,7 @@ function otherCredits(
       code: NATURAL_HERITAGE_CREDIT_CODE,
       amount: heritage,
     },
+    ...repealedIn("B2"),
     ...passive.map((credit) => ({ name: credit.name, code: credit.code, amount: credit.used })),
     { name: OTHER_STATE_CREDIT_NAME, code: OTHER_STATE_CREDIT_CODE, amount: otherState },
     { name: PTE_CREDIT_NAME, code: PTE_CREDIT_CODE, amount: pte },
@@ -251,7 +265,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3592(info) ||
   files3523(info) ||
   files3814(info) ||
-  files3835(info);
+  files3835(info) ||
+  files3540(info);
 
 /*
  * "To claim only one or two credits, enter the credit name, code, and amount of

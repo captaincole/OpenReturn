@@ -8,6 +8,7 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
+import { repealedCreditsUsedTotal } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
@@ -105,6 +106,9 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
   if (typeof historicRehab !== "number") return historicRehab;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
+  // FTB 3540's Section B2 credits: after FTB 3503's (3540/repealedCredits.ts).
+  const repealed = repealedCreditsUsedTotal(read, info);
+  if (typeof repealed !== "number") return repealed;
   return taxLeftForCredit(tax, [
     ...before,
     film,
@@ -113,6 +117,7 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
     collegeAccess,
     historicRehab,
     heritage,
+    repealed,
     passive,
     otherState,
   ]);

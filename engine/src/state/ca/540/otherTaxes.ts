@@ -2,6 +2,7 @@
 
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { creditRecaptureWaits } from "../3540/recapture.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
@@ -69,9 +70,11 @@ export const line62BehavioralHealthServicesTax: Form540Line<
  * 4, 8, 10b and 11). NQDC income and IRC 453A interest (::b02) have no
  * facts. Credit recapture: FTB 3554 line 27, "Form 540, line 63"
  * (ca-3554-booklet-2025::sec::part-iii-credit-recapture::b01; ::b02 lists FTB
- * 3554), and FTB 3835 line 7, "If you are required to recapture the SHRTC,
+ * 3554), FTB 3835 line 7, "If you are required to recapture the SHRTC,
  * enter the total on ... Form 540, California Resident Income Tax Return,
- * line 63" (ca-3835-inst-2025::sec::line-7-credit-recapture::b02). The other
+ * line 63" (ca-3835-inst-2025::sec::line-7-credit-recapture::b02), and FTB
+ * 3540 Part II column (c) (::b02;
+ * ca-3540-inst-2025::sec::specific-column-instructions-2::b01). The other
  * credit recaptures have no facts. Blank when no form has an amount.
  */
 export const line63OtherTaxesCreditRecapture: Form540Line<
@@ -84,6 +87,8 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
     form["form-3805p.0.part3.line_11_medicare_advantage_msa_tax_due"],
     form["form-3554.0.line.27_credit_recapture"],
     form["form-3835.0.line.7_credit_recapture"],
+    form["form-3540.0.line.2a_fwhc_recapture_amount_col_c"],
+    form["form-3540.0.line.2b_environmental_recapture_amount_col_c"],
   );
 
 /* FTB 3835 files with a recapture event whose answers are not complete: line 63 waits for it. */
@@ -114,6 +119,8 @@ export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => 
   if (earlyTaxUnknown || amtUnknown || trustTaxUnknown || recaptureUnknown) return undefined;
   // FTB 3835 files with a recapture event whose answers are not complete: the same.
   if (historicRehabRecaptureWaits(info)) return undefined;
+  // MANUAL EDIT: an FTB 3540 recapture stated with an answer still missing: the same.
+  if (creditRecaptureWaits(info)) return undefined;
   if (typeof form["line.48_tax_after_credits"] !== "number") return undefined;
   return sum(
     form["line.48_tax_after_credits"],

@@ -6,7 +6,8 @@
  * donated fresh fruits or vegetables credit (238; the DECISION in
  * 3814/creditUsed.ts), then FTB 3548's disabled access credit (205) and FTB
  * 3547's donated agricultural products transportation credit (204; the
- * DECISIONs in 3548/creditUsed.ts and 3547/creditUsed.ts).
+ * DECISIONs in 3548/creditUsed.ts and 3547/creditUsed.ts), then FTB 3540's
+ * Section A2 credits (the DECISION in 3540/repealedCredits.ts).
  * Each "cannot reduce regular tax
  * below TMT" (ca-3541-inst-2025::sec::c-limitations::b01) and offsets tax in
  * Section A2 (ca-540-sched-p-inst-2025::sec::credit-table::b01, ::b02, ::b06).
@@ -20,6 +21,8 @@
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { repealedCreditsOffered } from "../3540/creditUsed.js";
+import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { filmCreditsAvailable } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { agTransportCreditOffered } from "../3547/creditUsed.js";
@@ -46,7 +49,8 @@ type Info = SchedulePFilingInfo &
   Form3548FilingInfo &
   Form3547FilingInfo &
   Form3554FilingInfo &
-  Form3814FilingInfo;
+  Form3814FilingInfo &
+  Form3540FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
@@ -67,7 +71,7 @@ const noCreditReason = (line: number) =>
 
 /* Four Section A2 credits: the engine fills lines 6 to 8 only. */
 const MORE_CREDITS_THAN_LINES =
-  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3548's and FTB 3547's); the engine does not fill line 9.";
+  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3548's, FTB 3547's and FTB 3540's); the engine does not fill line 9.";
 
 const BALANCES_BEFORE_A2: Array<keyof ScheduleP> = [
   "1.part3.5_child_dependent_care_credit_col_c",
@@ -100,6 +104,9 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
   const agTransport = agTransportCreditOffered((fieldId) => form[fieldId], info);
   if (agTransport === undefined || isGap(agTransport)) return agTransport;
+  // FTB 3540's Section A2 credits after them (3540/repealedCredits.ts, the DECISION).
+  const repealed = repealedCreditsOffered((fieldId) => form[fieldId], info, "A2");
+  if (repealed === undefined || isGap(repealed)) return repealed;
   return [
     ...film
       .filter((credit) => credit.program.section === "A2")
@@ -127,6 +134,7 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
     ...(agTransport > 0
       ? [{ code: AG_TRANSPORT_CREDIT_CODE, name: AG_TRANSPORT_CREDIT_NAME, available: agTransport }]
       : []),
+    ...repealed.map(({ code, name, available }) => ({ code, name, available })),
   ];
 }
 
