@@ -23,6 +23,8 @@ The instructions publish no example with numbers, and Pub. 570 (not in the corpu
 - Default: the self-employment total is Schedule SE line 3. The compensation total is the IRA Deduction Worksheet's line 10: wages, alimony, and the net earnings from self-employment above 0 (Schedule SE line 6 less Schedule 1 lines 15 and 16). The territory's compensation is Part I lines 1 and 5 plus the territory's part of those net earnings, by the self-employment fraction.
 - The territory's self-employment income is stated (`selfEmploymentIncome`): line 11 can hold partnership income that is self-employment income, so lines 6 and 12 alone do not give it. It is required when line 6 or 12 has an amount.
 - Changes dollars: yes, on lines 21 to 23 and 25, when a reader takes another total.
+- The blind fill took wages plus the unreduced net profit as the compensation, and left out alimony. On its case 1 that gives line 25 of $1,016 (Guam) and $660 (CNMI); the engine gives $1,365 and $503. The engine's total is the one Schedule 1 line 20 uses: "Alimony and separate maintenance payments reported on Schedule 1, line 2a" is on the worksheet's line 8 (irs-1040-inst-2025::sec::ira-deduction-worksheet-continued::b01), and its line 9 is "net earnings from self-employment ... minus any deductions on Schedule 1, lines 15 and 16" (::b02). So the engine keeps its total.
+- The blind fill also took Schedule SE line 3 for the self-employment total of lines 21 to 23, the same as the engine.
 
 ## 4. Line 25 on a joint return
 
@@ -56,20 +58,33 @@ The instructions publish no example with numbers, and Pub. 570 (not in the corpu
 - Default: the person states `bonaFideResidentAllYear` for that spouse. The engine has no AGI per spouse.
 - Changes dollars: no.
 
+## 9. The gross income of a business or a sale for the $5,000 test
+
+- Text: "At least $5,000 of the gross income on your return is from either Guam or CNMI sources" (future-developments::b01). The text does not say what the gross income of a business, a farm or a sale is.
+- Default: a business, farm, sale or rental amount counts its stated `grossIncome`, else its net amount above 0. The blind fill took gross receipts the same way (its cases 6 and 13).
+- Changes dollars: yes, whether the form files, when the stated gross income is missing and the net amount is under $5,000.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.4** (commit 8769cc75bc). It does not model Form 5074. It has only section 931 income of a bona fide resident (`specified_possession_income`), which this form does not use. Its IRA compensation (`ira_compensation`) is a second reading of line 25's total: wages, taxable alimony, and self-employment earnings less the deductible part of self-employment tax and the self-employed plan deduction. That agrees with the engine on alimony and on the two reductions.
+- **A lead for Schedule 1 line 20, not this form.** PolicyEngine starts the self-employment earnings from the net profit; the engine starts from Schedule SE line 6 (92.35% of the net profit). The IRA Deduction Worksheet says "net earnings from self-employment ... minus any deductions on Schedule 1, lines 15 and 16" (irs-1040-inst-2025::sec::ira-deduction-worksheet-continued::b02), and 26 U.S.C. 401(c)(2)(A) defines earned income as net earnings from self-employment under section 1402(a), "with regard to the deduction allowed ... by section 164(f)" (usc-26-2025::sec::s401::c-2-A-vi). Neither text names a line. Form 5074 takes its total from the same worksheet as Schedule 1 line 20, so the two stay consistent; a change belongs to Schedule 1 and its scenarios. Not changed here.
+- **The $5,000 test.** 26 CFR 301.7654-1(a)(2)(ii) (cfr-26-2025::sec::s301.7654-1::a-2), "Gross income of $5,000 or more from sources within the jurisdiction", supports DECISION 5074-1 (each territory on its own). The blind fill read the two together (its case 4).
+- **No other project compared.** The repository names no other reference implementation that models Form 5074; IRS Direct File did not take income from the territories.
+
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN) | stated rule |
-| Part I lines 1 to 15 (stated by income kind) | stated rule |
-| Line 16 total | stated rule (the form's arithmetic) |
-| Lines 17 to 20, 24, 26 (stated) | stated rule |
-| Lines 21 to 23 (self-employment share) | stated rule; the totals are own reading (item 3) |
-| Line 25 (IRA share) | stated rule; the compensation total is own reading (item 3); a gap on a joint return |
-| Line 29 (with the Archer MSA part and other deductions) | stated rule |
-| Line 30 | stated rule (the form's arithmetic) |
-| Part III lines 31 to 35 | stated rule; no Form 1040 route (item 1) |
-| Who files | stated rule; the $5,000 test per territory is DECISION 5074-1 |
+| Field group                                             | Confidence                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Header (name, SSN)                                      | stated rule                                                                          |
+| Part I lines 1 to 15 (stated by income kind)            | stated rule                                                                          |
+| Line 16 total                                           | stated rule (the form's arithmetic)                                                  |
+| Lines 17 to 20, 24, 26 (stated)                         | stated rule                                                                          |
+| Lines 21 to 23 (self-employment share)                  | stated rule; the totals are own reading (item 3)                                     |
+| Line 25 (IRA share)                                     | stated rule; the compensation total is own reading (item 3); a gap on a joint return |
+| Line 29 (with the Archer MSA part and other deductions) | stated rule                                                                          |
+| Line 30                                                 | stated rule (the form's arithmetic)                                                  |
+| Part III lines 31 to 35                                 | stated rule; no Form 1040 route (item 1)                                             |
+| Who files                                               | stated rule; the $5,000 test per territory is DECISION 5074-1                        |
 
 No field has a published example with numbers.
 
