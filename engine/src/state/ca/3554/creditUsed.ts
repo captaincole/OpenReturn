@@ -114,9 +114,10 @@ export function newEmploymentCreditOffered(
 /*
  * DECISION (2026-11-28, by the author): in Schedule P (540) Section A2 the New
  * Employment Credit takes the line after FTB 3541's original and new motion
- * picture credits and FTB 3807's LAMBRA credit, and before FTB 3548's disabled
- * access credit and FTB 3547's donated agricultural products transportation
- * credit (decision A171).
+ * picture credits and FTB 3807's LAMBRA credit, and before FTB 3814's new
+ * donated fresh fruits or vegetables credit (238), FTB 3548's disabled access
+ * credit and FTB 3547's donated agricultural products transportation credit
+ * (decision A171).
  * - Schedule P (540) Section A2: "Follow the Credit Table Instructions to find
  *   out in which section to claim your credit. Then complete column (a)
  *   through column (d) for each credit in each section before going to the
@@ -128,9 +129,11 @@ export function newEmploymentCreditOffered(
  *   five years" (ca-3554-booklet-2025::sec::j-carryover::b01); the disabled
  *   access and agricultural transportation credits carry over "until
  *   exhausted" (decisions A148, A150), the film (9 years) and LAMBRA (10 years)
- *   credits for a limited time.
+ *   credits for a limited time, FTB 3814's credit for seven (decision A172).
  * The engine puts the limited carryovers first and the new one after those
- * already placed, as decision A151 placed FTB 3592: one order for every
+ * already placed, as decision A151 placed FTB 3592; among the credits placed
+ * after those, the shorter carryover goes first (5 years before FTB 3814's
+ * 7), as decisions A147 and A151 put 6 years before 15: one order for every
  * return. It changes dollars only when the tax over TMT cannot cover every
  * Section A2 credit.
  */

@@ -231,7 +231,7 @@ export const partIIICreditRows: Unsupported = Object.fromEntries([
   /*
    * Line 4 holds FTB 3507's credit (prisonLaborRow.ts). Lines 6 to 8 hold
    * FTB 3541's original and new credits, then FTB 3807's, FTB 3554's, FTB
-   * 3548's and FTB 3547's (sectionA2.ts).
+   * 3814's, FTB 3548's and FTB 3547's (sectionA2.ts).
    */
   ...codedCreditRow(2, 9, "Section A2"),
   ...row(

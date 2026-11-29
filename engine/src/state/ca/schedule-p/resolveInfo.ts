@@ -16,6 +16,7 @@ import { agTransportSectionA2Fallback } from "../3547/resolveInfo.js";
 import { disabledAccessSectionA2Fallback } from "../3548/resolveInfo.js";
 import { newEmploymentSectionA2Fallback } from "../3554/resolveInfo.js";
 import { lambraSectionA2Fallback } from "../3807/resolveInfo.js";
+import { freshFruitSectionA2Fallback } from "../3814/resolveInfo.js";
 import { filmSectionA2Fallback, moreThanTwoCreditsFallback } from "./creditCount.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 
@@ -85,6 +86,7 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
       disabledAccessSectionA2Fallback(inputs, files540),
       agTransportSectionA2Fallback(inputs, files540),
       newEmploymentSectionA2Fallback(inputs, files540),
+      freshFruitSectionA2Fallback(inputs, files540),
     ],
   });
   const files = resolution.value === true;
