@@ -22,6 +22,7 @@ Each keeps its number.
 8. **The Line 1 Reconciliation Worksheet** is only for an amended 2009 credit (`irs-1118-schk-inst-2025::sec::line-1-reconciliation::b01`). Not used for 2025.
 9. **Line 8, column (i)** has no field: it is always 0 (decision 1118-schedule-k-3).
 10. **The identifying number.** The face has the two boxes of an employer identification number. A section 962 elector has a social security number. Default: a number that is not two digits and seven is a gap on both boxes.
+11. **Blind fill: line 11 or line 13 (from the blind preparer).** A preparer who reads only the Schedule K instructions takes the limitation from Part II line 11, "foreign tax credit limitation (Schedule B, Part II, line 11)" (`irs-1118-schk-inst-2025::sec::who-must-file::b01`), and leaves out the section 960(c) increase on line 12. The engine takes line 13 (decision 1118-schedule-k-1). Dollars: a $2,500 line 12 uses $2,500 more carryover. Blind case 11: line 4 column (xiv) −4,000 in the engine, −1,500 by line 11; line 8 column (xiv) $4,000 against $6,500. The statute supports line 13: the increase is an "increase of limitation under subsection (a)" (`usc-26-2025::sec::s904::k`), and the excess limitation is "the limitation for that separate category" over the creditable taxes (`cfr-26-2025::sec::s1.904-2::c-3-i`). For docs/law-findings.md: the Schedule K instructions (Rev. December 2018) name line 11; the statute's limitation includes the increase.
 
 ## Links to join
 
@@ -39,7 +40,9 @@ None. No larger change is needed.
 
 ## Second opinions
 
-- **PolicyEngine-US**: not modeled; it has no Form 1118 (see `federal/1118/QUESTIONS.md`).
+- **PolicyEngine-US** 2.155.1 (commit c44636b2b7): not modeled. Its foreign tax credit (`variables/gov/irs/credits/foreign_tax/`) is the individual's Form 1116 credit, the smaller of the foreign taxes and the tax before credits, with no carryover, no carryback and no Form 1118. Nothing to compare.
+- **IRS Direct File**: not compared; it has no foreign tax credit carryover and no corporate return.
+- **Blind fill** (14 cases): one dollar difference, case 11, the limitation line (item 11 above). Nine blank-against-0 cells: the blind fill writes 0 on line 4 in a column with a carryover and none used, and on line 5 when column (i) is used up; the engine leaves them blank by the printed-zero rule. No dollars change.
 - **Schedule B (Form 1116)**: the individual's form of the same shape. The order of use, the line 5 sign and the no-room check agree. It prints 0 in empty columns of lines 1 and 4; this schedule leaves them blank, by the printed-zero rule. No dollars change.
 
 ## Confidence

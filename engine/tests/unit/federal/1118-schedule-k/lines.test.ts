@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { partIIReading } from "../../../../src/federal/1118-schedule-k/figures.js";
 import {
   PRIOR_YEAR_COLUMNS,
   reconcile,
@@ -11,6 +12,8 @@ import {
   type CarryoverInputs,
   type ColumnAmounts,
 } from "../../../../src/federal/1118-schedule-k/lines.js";
+import { PART_II_IDS } from "../../../../src/federal/1118/cells.js";
+import type { CopyFigures } from "../../../../src/federal/1118/copy.js";
 
 const years = (entries: Array<[number, number]>) => new Map(entries);
 
@@ -206,5 +209,47 @@ describe("limits", () => {
   it("amounts round to whole dollars", () => {
     const { lines } = reconcile(inputs({ priorCarryovers: years([[2, 100.5]]) }));
     expect(lines["1"].xi).toBe(101);
+  });
+});
+
+describe("what Form 1118, Schedule B, Part II gives (decisions 1118-schedule-k-1 and -2)", () => {
+  // Part II: 1a 20,000, 1b 1,000, 2 30,000, 3 4,000, 4 −500, 11 48,000, 12 2,500, 13 50,500.
+  const part2: Record<string, number> = {
+    "1a": 20_000,
+    "1b": 1_000,
+    "2": 30_000,
+    "3": 4_000,
+    "4": -500,
+    "11": 48_000,
+    "12": 2_500,
+    "13": 50_500,
+  };
+  const copy: CopyFigures = {
+    key: "corporate_ftc.category.general",
+    code: "GEN",
+    line14: undefined,
+    cells: Object.fromEntries(
+      Object.entries(part2).map(([line, amount]) => [PART_II_IDS[line], amount]),
+    ),
+  };
+
+  it("the taxes take line 3 off, and the limitation is line 13, with the section 960(c) increase", () => {
+    expect(partIIReading(copy)).toEqual({ currentYearTaxes: 46_500, creditLimitation: 50_500 });
+  });
+
+  it("an excess limitation of 4,000, not line 11's 1,500: 2016's 3,000, then 1,000 of 2020", () => {
+    const reading = partIIReading(copy);
+    if (reading === undefined || "gap" in reading) throw new Error("no reading");
+    const { lines } = reconcile(
+      inputs({
+        priorCarryovers: years([
+          [9, 3_000],
+          [5, 5_000],
+        ]),
+        ...reading,
+      }),
+    );
+    expect(lines["4"]).toMatchObject({ ii: -3_000, vi: -1_000, vii: -4_000, xiv: -4_000 });
+    expect(lines["8"]).toMatchObject({ vi: 4_000, vii: 4_000, xiv: 4_000 });
   });
 });
