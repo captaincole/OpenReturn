@@ -13,7 +13,7 @@ import { sum } from "../../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import { cannabisActivityDeductions } from "./cannabisActivities.js";
 import type { Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
-import { highRoadGenerated, withHighRoad } from "./highRoadCredit.js";
+import { deductionsLessHighRoad, highRoadGenerated, withHighRoad } from "./highRoadCredit.js";
 import {
   cannabisDeductionsTotal,
   creditsClaimedUsed,
@@ -54,7 +54,7 @@ function cannabisRow(
   const used = statedDollars(sum(...activities.map((each) => each.value.creditsClaimedUsed)));
   // FTB 3820's own credit is this activity's too (highRoadCredit.ts); the binding adds its line 10a.
   const row: Omit<PartIRow, "code"> = {
-    deductions: cannabisDeductionsTotal(figures.deductions),
+    deductions: deductionsLessHighRoad(cannabisDeductionsTotal(figures.deductions), inputs),
     creditsGenerated: withHighRoad(generated, highRoadGenerated(inputs)),
     creditsClaimedUsed: creditsClaimedUsed(generated, used),
   };

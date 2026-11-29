@@ -372,7 +372,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "form-4197": {
     engineFields: {
       // Line 1. (b) Deductions claimed this year.
-      "form-4197.0.part1.1_deductions_claimed_col_b": 662622,
+      "form-4197.0.part1.1_deductions_claimed_col_b": 588501,
       // Line 1. (c) Credits generated this year.
       "form-4197.0.part1.1_credits_generated_col_c": 74121,
       // Line 1. (d) Credits claimed/used this year.

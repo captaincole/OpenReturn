@@ -2,10 +2,18 @@
  * The deduction for the same expenditures. "Any deduction or credit otherwise
  * allowed for any qualified expenditure must be reduced by the amount of
  * HRCTC credit allowed" (ca-3820-inst-2025::sec::e-limitations::b01; R&TC
- * 17053.64(h), ca-rtc-2025::sec::s17053.64::h). Federal law has no such
- * credit, so the federal deduction stays whole and California's is smaller:
- * the difference is a Schedule CA (540) column C addition on the line that
- * holds the deduction, as for FTB 3547 and FTB 3814 (each deductionReduction.ts).
+ * 17053.64(h), ca-rtc-2025::sec::s17053.64::h). The engine's Schedule C
+ * deducts the business's expenses, so the reduction is a Schedule CA (540)
+ * column C addition on the line that holds the deduction, as for FTB 3547 and
+ * FTB 3814 (each deductionReduction.ts).
+ * Known gap: federal law disallows the expenses of a commercial cannabis
+ * business (IRC 280E; ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b04),
+ * and every own FTB 3820 is a Type-10 or Type-12 licensee that sells cannabis.
+ * The engine's Schedule C applies no 280E disallowance (FTB 4197 QUESTIONS.md
+ * item 8). With it, line 3 would take the expenses less this reduction in
+ * column B instead: line 3's California amount is the same, but Schedule C,
+ * the self-employment tax and every federal line after them change
+ * (QUESTIONS.md, "Proposals for a discussion").
  * - Line 6, the credit on the business's own expenditures: the wages,
  *   benefits, safety and training costs are business expenses on Schedule C
  *   (Schedule CA line 3) or, for a farm, Schedule F (line 6)

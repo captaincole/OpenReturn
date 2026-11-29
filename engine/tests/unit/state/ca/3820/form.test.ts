@@ -190,6 +190,8 @@ describe("FTB 3820 lines on the return", () => {
 
   it("FTB 4197's CBIS row reads line 6 and line 10a", () => {
     const result = evaluate(base.facts);
+    // Column (b), California amounts: Schedule C lines 28 + 30 (662,622) less line 6.
+    expect(result.value("form-4197", "0.part1.1_deductions_claimed_col_b")).toBe(662622 - 74121);
     expect(result.value("form-4197", "0.part1.1_credits_generated_col_c")).toBe(74121);
     expect(result.value("form-4197", "0.part1.1_credits_claimed_used_col_d")).toBe(
       result.line("0.line.10a_credit_claimed"),
@@ -256,6 +258,7 @@ describe("FTB 3820: no facts, nothing changes", () => {
     expect(none.files("form-3820")).toBe(false);
     expect(none.value("schedule-ca", "0.line.b3_additions")).toBeUndefined();
     expect(none.value("schedule-ca", "0.line.b5_additions")).toBeUndefined();
+    expect(none.value("form-4197", "0.part1.1_deductions_claimed_col_b")).toBe(662622);
     expect(none.value("form-4197", "0.part1.1_credits_generated_col_c")).toBe(0);
     expect(none.value("form-4197", "0.part1.1_credits_claimed_used_col_d")).toBe(0);
     expect(none.value("form-540", "line.43_credit_code")).toBe("187");

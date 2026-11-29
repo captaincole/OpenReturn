@@ -6,12 +6,13 @@
  * cannabis credit is earned only by a licensed commercial cannabis business
  * (ca-3820-inst-2025::sec::b-qualified-taxpayer::b01), so the business's own
  * FTB 3820 is a credit of this activity: column (c) adds its line 6 and
- * column (d) its line 10a. The stated credits of the activity fact are the
+ * column (d) its line 10a, and column (b) takes line 6 off the deductions. The stated credits of the activity fact are the
  * other credits (caTaxExpenditure.ts). A K-1's FTB 3820 is Part II's, whose
  * columns (d) and (e) stay as stated from the entity's schedule.
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import { atLeast } from "../../../money.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { highRoadClaimedByForm, highRoadFormLines } from "../3820/creditUsed.js";
@@ -30,6 +31,22 @@ export function highRoadGenerated(inputs: ResolverInputs): Figure4197 {
   if (forms === undefined) return undefined;
   if (isGap(forms)) return gapOf(forms.reason);
   return forms.find((form) => form.kind === "own")?.line6 ?? 0;
+}
+
+/*
+ * Column (b): Schedule C line 28 plus line 30 "using California amounts"
+ * (ca-4197-inst-2025::sec::column-a::b02). "Any deduction ... for any
+ * qualified expenditure must be reduced by the amount of HRCTC credit
+ * allowed" (ca-3820-inst-2025::sec::e-limitations::b01), and Schedule CA
+ * (540) takes the own form's line 6 off the same business's deductions
+ * (3820/deductionReduction.ts), so the California amount is the schedules'
+ * deductions less line 6. With no own FTB 3820 the deductions stay as they are.
+ */
+export function deductionsLessHighRoad(deductions: Figure4197, inputs: ResolverInputs): Figure4197 {
+  if (deductions === undefined || isGap4197(deductions)) return deductions;
+  const credit = highRoadGenerated(inputs);
+  if (credit === undefined || isGap4197(credit)) return credit;
+  return atLeast(0, deductions - credit);
 }
 
 /* The stated credits plus FTB 3820's; a gap or a wait holds the total. */

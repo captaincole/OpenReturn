@@ -4,8 +4,8 @@
  * High-Road Cannabis Tax Credit on her full-time staff's wages and benefits,
  * the store's safety costs and its training costs, with a 2024 carryover; a
  * second FTB 3820 takes a partnership's K-1 credit. Schedule P (540) Section
- * A2 line 6 limits the credit to the tax over TMT, and Schedule S takes an
- * Oregon credit. Schedule CA (540) lines 3 and 5 column C take the credit off
+ * A2 line 6 limits the credit to the tax over TMT, and Schedule S takes a
+ * Utah credit. Schedule CA (540) lines 3 and 5 column C take the credit off
  * the deductions; FTB 4197 reports it. No answer key: the expected values are
  * hand-checked, locked engine output.
  */
