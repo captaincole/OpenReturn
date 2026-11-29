@@ -1,0 +1,431 @@
+{
+  "form": {
+    "formId": "form-8838-p",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Consent To Extend the Time To Assess Tax Pursuant to the Gain Deferral Method (Section 721(c))"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8838-p.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8838-p.0.header.consenting_taxpayer_names",
+      "label": "Name(s) of consenting taxpayer(s)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 647.968
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8838-p.0.header.spouse_ssn",
+      "label": "Social security number of spouse (only if a joint income tax return was filed)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 647.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8838-p.0.header.street_address",
+      "label": "Number, street, and room or suite no. If a P.O. box, see instructions",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 623.967
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.header.city_state_zip",
+      "label": "City or town, state or province, country, and ZIP or foreign postal code",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 599.966
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_tax_year_end_month",
+      "label": "Line 1a — Gain deferral contributions: tax year ended (month)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 551.968
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_tax_year_end_day",
+      "label": "Line 1a — Gain deferral contributions: tax year ended (day)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 551.968
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_tax_year_end_year",
+      "label": "Line 1a — Gain deferral contributions: tax year ended (year)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 551.968
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_assess_by_month",
+      "label": "Line 1a — Gain deferral contributions: may be assessed at any time on or before (month)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 230.4,
+        "y": 527.967
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_assess_by_day",
+      "label": "Line 1a — Gain deferral contributions: may be assessed at any time on or before (day)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 527.967
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_deferral_assess_by_year",
+      "label": "Line 1a — Gain deferral contributions: may be assessed at any time on or before (year)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 528.495
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_year_end_month",
+      "label": "Line 1a — Book and tax allocation tax: tax year ended (month)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 479.968
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_year_end_day",
+      "label": "Line 1a — Book and tax allocation tax: tax year ended (day)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 479.968
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_year_end_year",
+      "label": "Line 1a — Book and tax allocation tax: tax year ended (year)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 479.968
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_assess_by_month",
+      "label": "Line 1a — Book and tax allocation tax: may be assessed at any time on or before (month)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 455.967
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_assess_by_day",
+      "label": "Line 1a — Book and tax allocation tax: may be assessed at any time on or before (day)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 455.967
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1a_allocation_assess_by_year",
+      "label": "Line 1a — Book and tax allocation tax: may be assessed at any time on or before (year)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 455.967
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_year_end_month",
+      "label": "Line 1b — Contributions not subject to the gain deferral method: tax year ended (month)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 407.968
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_year_end_day",
+      "label": "Line 1b — Contributions not subject to the gain deferral method: tax year ended (day)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 407.968
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_year_end_year",
+      "label": "Line 1b — Contributions not subject to the gain deferral method: tax year ended (year)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 407.968
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_assess_by_month",
+      "label": "Line 1b — Contributions not subject to the gain deferral method: may be assessed at any time on or before (month)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 93.6,
+        "y": 383.967
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_assess_by_day",
+      "label": "Line 1b — Contributions not subject to the gain deferral method: may be assessed at any time on or before (day)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 158.4,
+        "y": 383.967
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.1b_assess_by_year",
+      "label": "Line 1b — Contributions not subject to the gain deferral method: may be assessed at any time on or before (year)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 383.967
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8838-p.0.line.5a_date_of_contribution",
+      "label": "Line 5a — Date of contribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 151.2,
+        "y": 215.968
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.5b_property_description_line_1",
+      "label": "Line 5b — Description of the section 721(c) property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 240.004,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.5b_property_description_line_2",
+      "label": "Line 5b — Description of the section 721(c) property (continued)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-8838-p.0.line.5c_partnership_name_and_id",
+      "label": "Line 5c — Name of section 721(c) partnership (as defined in Regulations section 1.721(c)-1(b)(14)) and identifying number, if any",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 167.969
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8838-p/blank.pdf",
+    "ingestedAt": "2026-11-28T23:23:06.963Z",
+    "totalFields": 27,
+    "skipped": 0,
+    "catalogEntries": 27
+  }
+}
