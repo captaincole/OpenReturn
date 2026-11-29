@@ -30,7 +30,7 @@ const balance = (beginning: number, end: number) => ({ beginning, end });
 
 // Schedule F, in U.S. dollars.
 export const HARROWGATE_BALANCE_SHEET: ForeignCorporationBalanceSheet = {
-  cash: balance(260000, 241300),
+  cash: balance(260000, 240300),
   tradeReceivables: balance(150000, 171000),
   inventories: balance(205000, 223400),
   // The loan to Breane in 2025: the section 956 amount that reclassifies PTEP (Schedule P line 9).

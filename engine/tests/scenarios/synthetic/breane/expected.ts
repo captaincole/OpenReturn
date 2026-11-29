@@ -280,7 +280,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule F, Line 1 — Cash — (a) Beginning of annual accounting period
       "form-5471.3.schedule_f.1_cash_col_a": 260000,
       // Schedule F, Line 1 — Cash — (b) End of annual accounting period
-      "form-5471.3.schedule_f.1_cash_col_b": 241300,
+      "form-5471.3.schedule_f.1_cash_col_b": 240300,
       // Schedule F, Line 2a — Trade notes and accounts receivable — (a) Beginning of annual accoun
       "form-5471.3.schedule_f.2a_trade_notes_accounts_receivable_col_a": 150000,
       // Schedule F, Line 2a — Trade notes and accounts receivable — (b) End of annual accounting p
@@ -306,7 +306,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule F, Line 14 — Total assets — (a) Beginning of annual accounting period
       "form-5471.3.schedule_f.14_total_assets_col_a": 845000,
       // Schedule F, Line 14 — Total assets — (b) End of annual accounting period
-      "form-5471.3.schedule_f.14_total_assets_col_b": 891878,
+      "form-5471.3.schedule_f.14_total_assets_col_b": 890878,
       // Schedule F, Line 15 — Accounts payable — (a) Beginning of annual accounting period
       "form-5471.3.schedule_f.15_accounts_payable_col_a": 95000,
       // Schedule F, Line 15 — Accounts payable — (b) End of annual accounting period
