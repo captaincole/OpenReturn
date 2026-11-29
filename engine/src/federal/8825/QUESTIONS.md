@@ -6,20 +6,29 @@
 - The form files only by the decision `decisions.scope.must_file_8825`. No fact files it. The individual's own rental properties (`rental.property.*`, Schedule E) are never read here.
 - The entity's answers are their own facts (`facts/kinds/entityRental.ts`): one entity fact (`entity_rental.entity`: name, EIN, line 21, the line 22 sources) and one fact per property (`entity_rental.property.<slug>`).
 - Line 23 goes to the entity's Schedule K line 2. Nothing goes to the individual's Schedule E or Form 1040. An owner's share reaches the return only through a Schedule K-1 (`federal/passThrough/`).
-- Only one entity: there is one entity fact key, so a person who prepares two entities' forms cannot state the second. No proposal: a second entity is outside the product's scope.
+- Rows: four properties on page 1 and four on each page 2 copy (`spec.ts`, `copies`), as many copies as the properties need. Past 702 properties (letter ZZ) every line is unsupported; past three line 22b sources line 22b is unsupported.
 
-## Doubts with no conflicting text
+## Two texts conflict
 
-1. **Line 20b and line 23.** The face prints "20b ( )" and line 23 says "Combine lines 20a through 22a" (`face-page-1::b02`, `::b03`). Default: line 20b prints the expense total as a positive number inside the parentheses, and line 23 subtracts it. Changes dollars: no; it is the only reading the parentheses allow.
-2. **Blank or 0.** A line with no stated amount prints blank. Line 18 is blank when a property states no expense; line 23 is blank when no line feeds it. Line 2a is a required answer, so a vacant property states 0 rents, and lines 2a, 2c and 20a print 0 (the blind fill left them blank). Changes dollars: no.
-3. **Rounding.** Each stated amount rounds to the nearest dollar, and the totals add the rounded lines. Line 22a keeps the K-1 cents while adding and rounds the total (CLAUDE.md, "Whole-dollar rounding convention"). Changes dollars: at most $1 per line.
-4. **Column (c).** "Column (c) is only required for partnerships and S corporations that have a Schedule M-3 filing requirement" (`line-1::b02`). The engine prints what the entity states and does not ask. It does not check the M-3 requirement (the Form 1065 and 1120-S instructions are not in the corpus). Codes A, B and F say "(specify)"; the engine prints a description when stated and does not require one. Changes dollars: no.
-5. **Line 17 and Schedule A (Form 8825).** An entity with a Schedule M-3 requirement must attach Schedule A (Form 8825) and enter its total on line 17 (`::schedule-a-form-8825-rental-real::b01`). The engine has no Schedule A (Form 8825): the entity states the line 17 total. Changes dollars: no.
-6. **Line 8 interest and line 14 depreciation.** Interest "may be limited" by the entity's Form 8990 (`::line-8-interest::b01`); depreciation comes from the entity's Form 4562 (`::line-14-depreciation::b01`). The engine's Forms 8990 and 4562 are the individual's, so the entity states each amount after its own limit. Changes dollars: no.
-7. **Days.** Columns (d) and (e) print as stated. "For details, see section 280A" (`::allowable-codes-for-other-information::b01`): the form has no line that limits an expense by the days, so the engine applies no limit. Changes dollars: no.
-8. **Property letters past Z.** The instructions allow as many page 2 copies as needed (`general-instructions::b01`) and give no letters past H. The engine continues E, F, ... Z, then AA to ZZ (the letter box holds two characters). Past ZZ (702 properties) the whole form is unsupported. Changes dollars: no.
-9. **More than three line 22b sources.** "Attach a statement if more space is needed" (`face-page-1::b02`). The engine writes no statements, so line 22b is unsupported with four or more sources; line 22a still adds them all. Changes dollars: no.
-10. **Activities for the passive rules.** With more than one rental activity, the entity attaches a statement to Schedule K by activity (`general-instructions::b02`). The engine writes no statement. Changes dollars: no.
+- **8825-1, descriptions of the line 1 codes.** The face lets the description of code 8 and of codes A–I go "on Form 8825 or on a separate statement" (`face-page-2::b02`; `irs-8825-inst-2025::sec::line-1::b02`). Decided: on the form, after its code; the engine writes no statements. No dollars change. `DECISIONS.md` and `lines.ts`.
+
+## Should we do this now
+
+1. **Line 20b and line 23.** Done. The face prints "20b ( )" and line 23 says "Combine lines 20a through 22a" (`face-page-1::b02`, `::b03`). Line 20b prints the expense total as a positive number inside the parentheses, and line 23 subtracts it. It is the only reading the parentheses allow. A trailing space keeps the last digit clear of the printed ")".
+2. **Blank or 0.** Done. A line with no stated amount prints blank. Line 18 is blank when a property states no expense; line 23 is blank when no line feeds it. Line 2a is a required answer, so a vacant property states 0 rents, and lines 2a, 2c and 20a print 0 (the blind fill left them blank). No dollars change.
+3. **Rounding.** Done. Each stated amount rounds to the nearest dollar, and the totals add the rounded lines. Line 22a keeps the K-1 cents while adding and rounds the total (CLAUDE.md, "Whole-dollar rounding convention"). At most $1 per line.
+4. **Column (c) and Schedule M-3.** Not now: "Column (c) is only required for partnerships and S corporations that have a Schedule M-3 filing requirement" (`line-1::b02`), and that requirement is a rule of Form 1065 and 1120-S, which the engine does not prepare. The engine prints what the entity states and does not ask. Codes A, B and F say "(specify)"; the engine prints a description when stated and does not require one.
+5. **Line 17 and Schedule A (Form 8825).** Not now: Schedule A (Form 8825) is another entity form, needed only with Schedule M-3 (`::schedule-a-form-8825-rental-real::b01`). The entity states the line 17 total.
+6. **Line 8 interest, line 14 depreciation, section 179.** Not now: interest "may be limited" by the entity's Form 8990 (`::line-8-interest::b01`) and depreciation comes from the entity's Form 4562 (`::line-14-depreciation::b01`). The engine's Forms 8990 and 4562 are the individual's, so the entity states each amount after its own limit. A section 179 deduction is not reported on Form 8825 (`general-instructions::b02`), so line 14 is depreciation without it.
+7. **Days.** Nothing to do: columns (d) and (e) print as stated. "For details, see section 280A" (`::allowable-codes-for-other-information::b01`): the form has no line that limits an expense by the days.
+8. **Property letters past H.** Done. The instructions allow as many page 2 copies as needed (`general-instructions::b01`) and give no letters past H. The engine continues E, F, ... Z, then AA to ZZ (the letter box holds two characters). Past ZZ (702 properties) the whole form is unsupported.
+9. **More than three line 22b sources.** Not now: "Attach a statement if more space is needed" (`face-page-1::b02`), and the engine writes no statements. Line 22b is unsupported with four or more sources; line 22a still adds them all.
+10. **Activities for the passive rules.** Not now: with more than one rental activity, the entity attaches a statement to Schedule K by activity (`general-instructions::b02`). That statement belongs to the entity's Schedule K, which the engine does not prepare.
+11. **Only one entity.** Not now: there is one entity fact key, so a person who prepares two entities' forms cannot state the second. A second entity is outside the product's scope.
+
+## Pattern change
+
+- **Facts of an entity, not of the taxpayer.** Before: every fact on a return described the taxpayer, the spouse or a dependent. After: `entity_rental.*` holds a partnership's or S corporation's own answers, read only by Form 8825 and by no form of the individual's return.
 
 ## Confidence
 
@@ -39,7 +48,7 @@ No field has a published example with numbers: the instructions have none.
 
 ## Blind fill
 
-A blind preparer filled 13 cases from the blank form and the instructions only (2026-11-29). Every dollar amount matched the engine. The one difference was blank against 0: a vacant property (no rents) prints 0 on lines 2a, 2c and 20a in the engine, blank in the blind fill (doubt 2). The blind preparer's doubts on rounding (doubt 3), blank totals (doubt 2) and the line 8 interest limit (doubt 6) are above.
+A blind preparer filled 13 cases from the blank form and the instructions only (2026-11-29). Every dollar amount matched the engine. The one difference was blank against 0: a vacant property (no rents) prints 0 on lines 2a, 2c and 20a in the engine, blank in the blind fill (item 2). The blind preparer's doubts on rounding (item 3), blank totals (item 2) and the line 8 interest limit (item 6) are above.
 
 ## Second opinions
 

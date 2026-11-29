@@ -2,6 +2,7 @@
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
 import { nineDigitsOf } from "../../facts/index.js";
+import { formatDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { EIN } from "../../values.js";
 import type { Form8825Figures, Form8825FilingInfo, Form8825Property } from "./filingInfo.js";
@@ -170,12 +171,16 @@ function allFields(): Record<string, Fn> {
 
 const formatEin = (value: unknown): string => EIN.format(value as Parameters<typeof EIN.format>[0]);
 
+/* Line 20b's box ends in the form's printed ")": a trailing space keeps the last digit clear of it. */
+const beforeClosingParenthesis = (value: unknown): string => `${formatDollars(value as number)} `;
+
 export function register(): void {
   defineForm<Form8825, Form8825FilingInfo>("form-8825", {
     // The fields are built in loops, so the record's keys are strings.
     bindings: allFields() as Bindings,
     formatters: {
       "0.header.employer_identification_number": formatEin,
+      "0.line.20b_total_rental_expenses": beforeClosingParenthesis,
       "0.line.22b_entity_1_ein": formatEin,
       "0.line.22b_entity_2_ein": formatEin,
       "0.line.22b_entity_3_ein": formatEin,
