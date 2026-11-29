@@ -11,4 +11,9 @@ export const form5471ScheduleRSpec = makeFormSpec({
   relativeDir: "federal/5471-schedule-r",
   register,
   resolveInfo: resolve5471ScheduleRInfo,
+  // One page per 24 rows of each corporation whose Form 5471 completes Schedule R (distributions.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form5471ScheduleR?.pages.length ?? 0),
+    select: (info, index) => info && { ...info, form5471ScheduleRPageIndex: index },
+  },
 });

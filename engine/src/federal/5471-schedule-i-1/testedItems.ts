@@ -1,0 +1,100 @@
+/*
+ * What Schedule A (Form 8992) reads from each corporation's Schedule I-1, in
+ * U.S. dollars: column (c) or (d) from line 6, (g) from line 8, (h) from
+ * line 9c, (i) from line 10c and (j) from line 9d
+ * (irs-8992-inst-2025::sec::schedule-a::b03 to b05). Schedule A applies the
+ * filer's pro rata share; these are the corporation's own amounts.
+ *
+ * A filer who does not file Schedule I-1 for a corporation "will still need
+ * to provide amounts with respect to each CFC as if the U.S. shareholder
+ * filed Schedule I-1" (::schedule-a::b02), so a corporation with no Form 5471
+ * copy (another person files for the filer) is here too when its part fact
+ * is stated. Not joined to Schedule A yet: QUESTIONS.md, "Links to join".
+ */
+
+import { foreignCorporationSlugOf, type ForeignCorporationFactValue } from "../../facts/index.js";
+import type { ResolverInputs } from "../../resolverInputs.js";
+import { form5471Totals } from "../5471/corporations.js";
+import { requiresScheduleI1, testedIncomeFigures, type TestedIncomeFigures } from "./copies.js";
+
+export interface CfcTestedItemsInDollars {
+  /* The Schedule I-1 part fact: foreign_corporation.<slug>.schedule_i_1. */
+  key: string;
+  slug: string;
+  /* Schedule A columns (a) and (b): the EIN, or else the reference ID number. */
+  name: string;
+  ein?: string;
+  referenceId?: string;
+  /* Line 6 in U.S. dollars: above 0 is tested income (column (c)), 0 or less a tested loss (column (d)). */
+  testedIncomeOrLoss: number;
+  /* Line 7. */
+  testedForeignIncomeTaxes: number;
+  /* Line 8: 0 for a tested loss CFC. */
+  qualifiedBusinessAssetInvestment: number;
+  /* Line 9c, converted at the line 6 rate: the form prints it in functional currency only. */
+  testedLossQbaiAmount: number;
+  /* Line 9d. */
+  testedInterestExpense: number;
+  /* Line 10c. */
+  testedInterestIncome: number;
+}
+
+export type CfcTestedItemsResult =
+  ({ ok: true } & CfcTestedItemsInDollars) | { ok: false; key: string; slug: string; gap: string };
+
+const NO_ANSWERS = "The corporation's Schedule I-1 answers are not stated yet.";
+
+interface Corporation {
+  slug: string;
+  fact: ForeignCorporationFactValue;
+  /* A Form 5471 copy of this return requires its Schedule I-1. */
+  required: boolean;
+}
+
+function itemsOf(corporation: Corporation, figures: TestedIncomeFigures): CfcTestedItemsResult {
+  const { slug, fact } = corporation;
+  if (!figures.conversion.ok)
+    return { ok: false, key: figures.key, slug, gap: figures.conversion.gap };
+  const dollars = figures.dollars;
+  if (dollars === undefined) return { ok: false, key: figures.key, slug, gap: NO_ANSWERS };
+  return {
+    ok: true,
+    key: figures.key,
+    slug,
+    name: fact.name,
+    ein: fact.ein,
+    referenceId: fact.referenceId,
+    testedIncomeOrLoss: dollars.line6,
+    testedForeignIncomeTaxes: dollars.line7,
+    qualifiedBusinessAssetInvestment: dollars.line8,
+    testedLossQbaiAmount: dollars.line9c,
+    testedInterestExpense: dollars.line9d,
+    testedInterestIncome: dollars.line10c,
+  };
+}
+
+/*
+ * Every corporation on this return whose Schedule I-1 counts, in the order
+ * recorded: each one a Form 5471 copy requires (a gap while its answers are
+ * missing), and each one with no copy whose answers are stated.
+ */
+export function cfcTestedItemsInDollars(inputs: ResolverInputs): CfcTestedItemsResult[] {
+  const totals = form5471Totals(inputs);
+  if (totals === undefined) return [];
+  const withCopy: Corporation[] = totals.copies
+    .filter((copy) => requiresScheduleI1(copy.fact))
+    .map((copy) => ({ slug: copy.slug, fact: copy.fact, required: true }));
+  const withoutCopy: Corporation[] = totals.withoutCopy.map((other) => ({
+    slug: foreignCorporationSlugOf(other.key) ?? other.key,
+    fact: other.fact,
+    required: false,
+  }));
+  const figured = [...withCopy, ...withoutCopy].map((corporation) => ({
+    corporation,
+    figures: testedIncomeFigures(inputs, corporation.slug, corporation.fact),
+  }));
+  const counted = figured.filter(
+    ({ corporation, figures }) => corporation.required || figures.answers !== undefined,
+  );
+  return counted.map(({ corporation, figures }) => itemsOf(corporation, figures));
+}
