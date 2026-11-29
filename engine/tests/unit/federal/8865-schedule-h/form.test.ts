@@ -1,0 +1,258 @@
+/*
+ * Schedule H (Form 8865) on a whole return: who files, the header, the rows
+ * that move to Part VI, the copies, and that a return with no Schedule H fact
+ * is unchanged. The synthetic bruan scenario is the base.
+ */
+
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
+import { evaluateForm } from "../../../../src/engine.js";
+import {
+  makeForeignPartnershipFactKey,
+  makeForeignPartnershipScheduleHKey,
+  type ForeignPartnershipScheduleHFactValue,
+} from "../../../../src/facts/index.js";
+import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { resolveFilingInfo } from "../../../../src/filingInfo.js";
+import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
+import { getFormSpec } from "../../../../src/registry.js";
+import { makeDecisionsView, makeFactsView } from "../../../../src/types.js";
+import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { catalogPath } from "../../../helpers/formPaths.js";
+import { halvrenEvents } from "../../../scenarios/synthetic/bruan/events.js";
+import { HALVREN_SLUG } from "../../../scenarios/synthetic/bruan/facts.js";
+import { bruanScenario as base } from "../../../scenarios/synthetic/bruan/index.js";
+
+/* Each case evaluates whole returns synchronously; yield to the event loop so the worker can report. */
+beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
+
+const FORM = "form-8865-schedule-h";
+const DECISION = "decisions.scope.must_file_8865_schedule_h";
+const SCHEDULE_KEY = makeForeignPartnershipScheduleHKey(HALVREN_SLUG);
+const PARTNERSHIP_KEY = makeForeignPartnershipFactKey(HALVREN_SLUG);
+const otherFacts = base.facts.filter((fact) => fact.key !== SCHEDULE_KEY);
+const template = base.facts.find((fact) => fact.key === SCHEDULE_KEY)!;
+
+const scheduleH = (value: unknown, slug = HALVREN_SLUG): TaxFactRow => ({
+  ...template,
+  id: `f-${slug}-h`,
+  key: makeForeignPartnershipScheduleHKey(slug),
+  value,
+});
+
+const withDecision = (value: unknown): AIDecisionRow[] => [
+  ...base.decisions,
+  decisionRow({
+    userId: base.userId,
+    taxYear: base.taxYear,
+    key: DECISION,
+    decision: value,
+    rationale: "test",
+  }),
+];
+
+function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
+  const result = evaluateScenario({
+    filing: { id: "schedule-h-test", taxYear: base.taxYear },
+    facts,
+    decisions,
+    authEmail: null,
+  });
+  const files = (formId = FORM) => {
+    const form = result.forms.get(formId);
+    return form?.mustFile.ok ? form.mustFile.value : undefined;
+  };
+  const field = (id: string) =>
+    result.forms.get(FORM)?.fields.find((each) => each.fieldId === `${FORM}.${id}`)?.result;
+  const value = (id: string) => {
+    const found = field(id);
+    return found?.ok ? found.value : undefined;
+  };
+  const valuesOf = (formId: string) =>
+    new Map(
+      (result.forms.get(formId)?.fields ?? []).map((each) => [
+        each.fieldId,
+        each.result.ok ? each.result.value : "gap",
+      ]),
+    );
+  return { result, files, field, value, valuesOf, pending: pendingInputs(result).pendingFacts };
+}
+
+const withEvents = (value: Partial<ForeignPartnershipScheduleHFactValue>) =>
+  evaluate([...otherFacts, scheduleH({ ...halvrenEvents, ...value })]);
+
+describe("Schedule H who files", () => {
+  it("a Schedule H fact with an event files the form", () => {
+    expect(evaluate(base.facts).files()).toBe(true);
+  });
+
+  it("no Schedule H fact: the form does not file", () => {
+    expect(evaluate(otherFacts).files()).toBe(false);
+  });
+
+  it("a fact that states no event files no form", () => {
+    expect(
+      evaluate([...otherFacts, scheduleH({ supplementalInformation: ["Note"] })]).files(),
+    ).toBe(false);
+  });
+
+  it("the decision wins both ways; with no event to print, every field is a gap", () => {
+    expect(evaluate(base.facts, withDecision(false)).files()).toBe(false);
+    const on = evaluate(otherFacts, withDecision(true));
+    expect(on.files()).toBe(true);
+    expect(on.field("0.header.name_of_filer")).toMatchObject({ ok: false, unsupported: true });
+  });
+
+  it("a fact with a malformed event files, and every field is a gap", () => {
+    const run = evaluate([
+      ...otherFacts,
+      scheduleH({
+        terminationEvents: [{ scheduleGLine: "1", description: "Sale", date: "2025-02-20" }],
+      }),
+    ]);
+    expect(run.files()).toBe(true);
+    expect(run.field("0.part2.row_1_col_b")).toMatchObject({ ok: false, unsupported: true });
+  });
+
+  it("with no partnership fact, the header waits and the partnership is listed", () => {
+    const run = evaluate(base.facts.filter((fact) => fact.key !== PARTNERSHIP_KEY));
+    expect(run.files()).toBe(true);
+    expect(run.pending).toContain(PARTNERSHIP_KEY);
+    expect(run.value("0.header.partnership_name")).toBeUndefined();
+    expect(run.value("0.part1.row_1_col_d")).toBe(412350);
+  });
+
+  it("the bruan return lists nothing as missing", () => {
+    expect(evaluate(base.facts).pending).toEqual([]);
+  });
+});
+
+describe("Schedule H header", () => {
+  it("the filer, the partnership's fact, and both filing-year boxes", () => {
+    const run = evaluate(base.facts);
+    expect(run.value("0.header.name_of_filer")).toBe("Bruan Vessant");
+    expect(run.value("0.header.filer_identifying_number")).toBe("400008873");
+    expect(run.value("0.header.partnership_name")).toBe("Halvren Optics KG");
+    expect(run.value("0.header.partnership_ein")).toBe("00-0008875");
+    expect(run.value("0.header.reference_id_number")).toBe("HALVREN2023");
+    expect(run.value("0.header.successor_partnership")).toBe(true);
+    expect(run.value("0.header.successor_us_transferor")).toBeUndefined();
+    expect(run.value("0.header.filing_year_tax_year_of_contribution")).toBe(true);
+    expect(run.value("0.header.filing_year_annual_reporting")).toBe(true);
+    expect(run.value("0.header.us_transferor_name")).toBe("Bruan Vessant");
+  });
+
+  it("a partnership treated as the U.S. transferor names it", () => {
+    const run = withEvents({ treatedAsTransferor: "Vessant Holdings LP" });
+    expect(run.value("0.header.us_transferor_name")).toBe("Vessant Holdings LP");
+  });
+});
+
+describe("Schedule H rows", () => {
+  it("rows print in date order", () => {
+    const run = withEvents({
+      terminationEvents: [...(halvrenEvents.terminationEvents ?? [])].reverse(),
+    });
+    expect(run.value("0.part2.row_1_col_c")).toBe("02/20/2025");
+    expect(run.value("0.part2.row_3_col_c")).toBe("11/03/2025");
+  });
+
+  it("a fourth acceleration event goes to Part VI with its part, row and columns", () => {
+    const fourth = {
+      scheduleGLine: "7",
+      description: "Deemed acceleration of the trademark",
+      date: "2025-12-15",
+      kind: "deemed" as const,
+      remainingBuiltInGain: 64000,
+    };
+    const run = withEvents({
+      accelerationEvents: [...(halvrenEvents.accelerationEvents ?? []), fourth],
+      partialInterestDispositions: [],
+    });
+    expect(run.value("0.part1.row_3_col_a")).toBe("5");
+    expect(run.value("0.part6.row_1_supplemental_information")).toBe(
+      "Part I, row 4: (a) 7; (b) Deemed acceleration of the trademark (Regs. sec. 1.721(c)-4(b)(4)); " +
+        "(c) 12/15/2025; (d) $64,000; (e) $64,000; (f) not a partial acceleration event",
+    );
+  });
+
+  it("more Part VI entries than its three rows: the last row is a gap", () => {
+    const run = withEvents({ supplementalInformation: ["One more note."] });
+    expect(run.value("0.part6.row_1_supplemental_information")).toContain("Part IV, row 1");
+    expect(run.field("0.part6.row_3_supplemental_information")).toMatchObject({
+      ok: false,
+      unsupported: true,
+    });
+  });
+
+  it("stated information fills Part VI after the engine's entries", () => {
+    const run = withEvents({
+      partialInterestDispositions: [],
+      supplementalInformation: ["Waiver attached."],
+    });
+    expect(run.value("0.part6.row_1_supplemental_information")).toBe("Waiver attached.");
+    expect(run.value("0.part4.row_1_col_e")).toBeUndefined();
+  });
+});
+
+describe("Schedule H with no facts changes nothing else", () => {
+  it("every other form keeps every value", () => {
+    const withSchedule = evaluate(base.facts);
+    const without = evaluate(otherFacts);
+    for (const formId of ["form-1040", "form-8865", "schedule-2", "form-8959"]) {
+      expect(withSchedule.valuesOf(formId)).toEqual(without.valuesOf(formId));
+    }
+  });
+});
+
+describe("Schedule H copies", () => {
+  const spec = getFormSpec(FORM);
+  let catalog: Catalog;
+
+  beforeAll(async () => {
+    spec.register?.();
+    catalog = await loadFromFixtures([catalogPath(spec)]);
+  });
+
+  function copies(facts: TaxFactRow[]) {
+    const filingInfo = resolveFilingInfo({
+      facts: facts.map(({ key, value, category }) => ({ key, value, category })),
+      decisions: base.decisions.map(({ decisionKey, decision }) => ({ decisionKey, decision })),
+    });
+    const count = spec.copies?.count(filingInfo) ?? 1;
+    return Array.from({ length: count }, (_, index) => {
+      const form = evaluateForm(
+        spec.formId,
+        {
+          taxYear: base.taxYear,
+          facts: makeFactsView(facts),
+          decisions: makeDecisionsView(base.decisions),
+          filingInfo: spec.copies?.select(filingInfo, index),
+        },
+        catalog,
+      );
+      return new Map(
+        form.fields.map((each) => [
+          each.fieldId.slice(FORM.length + 1),
+          each.result.ok ? each.result.value : undefined,
+        ]),
+      );
+    });
+  }
+
+  it("one copy for each partnership with an event, in the order recorded", () => {
+    const second = scheduleH(
+      {
+        terminationEvents: [
+          { scheduleGLine: "1", description: "Sale", date: "2025-03-01", paragraph: "(b)(6)" },
+        ],
+      },
+      "other",
+    );
+    const forms = copies([...base.facts, second]);
+    expect(forms).toHaveLength(2);
+    expect(forms[0]?.get("0.part1.row_1_col_d")).toBe(412350);
+    expect(forms[1]?.get("0.part2.row_1_col_b")).toBe("Sale (Regs. sec. 1.721(c)-5(b)(6))");
+    expect(forms[1]?.get("0.part1.row_1_col_d")).toBeUndefined();
+  });
+});

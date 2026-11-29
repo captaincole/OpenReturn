@@ -1,0 +1,75 @@
+# Questions: Schedule H (Form 8865)
+
+Schedule H (Rev. November 2018) reports the events of the year for property under the gain deferral method of section 721(c). It is an information schedule: no amount on it reaches another form.
+
+## What the engine reads
+
+- `foreign_partnership.<slug>.schedule_h`: the events (`facts/kinds/foreignPartnershipGainDeferralEvents.ts`). One fact per partnership; one copy per fact that states an event.
+- `foreign_partnership.<slug>`: the partnership's own fact (`facts/kinds/foreignPartnership.ts`), for the name, EIN, reference ID, the owner of the interest and the filing-year answers. A copy whose partnership fact is missing, or has no `gainDeferral`, waits on that key.
+
+## Links to other forms
+
+- **Form 8865** (`federal/8865`): Schedule H attaches to it. Its Category 1 includes "a U.S. transferor who must report certain information for a section 721(c) partnership ... by filing Schedule G and, in certain circumstances, Schedule H" (`irs-8865-inst-2025::sec::who-must-file::b03`). Schedule H does not check that Form 8865 files.
+- **Schedule G (Form 8865)** (`federal/8865-schedule-g`, written at the same time on another branch): each event's property is a property on Schedule G, Part I, and its column 7 boxes and Part V lines 1 to 6b send the filer here (`lines-1-through-6b::b01`). Column (a) is the stated Schedule G line; nothing checks it against Schedule G yet. See the proposal below.
+- **Form 8838-P** (`federal/8838-p`): it extends the time to assess tax for the same contributions. It reads its own fact (`section721cContribution.ts`); Schedule H reads none of it.
+- **The gain.** The gain an acceleration event (Part I column (d)) or a section 367 transfer (Part V column (d)) makes the filer recognize is the filer's income. It is reported where a sale of that property is reported (Form 4797, Form 8949), from that sale's own facts. Schedule H only reports it and adds no second source. The bruan scenario states no such sale, so his Form 1040 does not carry those gains.
+
+## Two texts conflict
+
+Each is decided by the author, with a `DECISION` comment and a row in `DECISIONS.md`.
+
+1. **8865-schedule-h-1, Part I column (e) for a section 734 distribution.** The section 734 increase, not 0 (`lines.ts`).
+2. **8865-schedule-h-2, "separately in Part IV".** Successor events stay in Part III and section 367 transfers in Part V (`copy.ts`).
+3. **8865-schedule-h-3, the base of Part IV's percentages.** Both are shares of the partnership (`lines.ts`).
+
+The statute leaves all three to regulations (`usc-26-2025::sec::s721::c`). No statute text disagrees with the instructions; nothing for `docs/law-findings.md`.
+
+## Should we do this now
+
+No text conflicts in these. "Done" means the engine applies the default.
+
+1. **Filing-year boxes.** Done: "Tax year of gain deferral contribution" is the partnership fact's `gainDeferral.contributionThisYear`; "Annual reporting" is `gainDeferral.methodAppliedThisYear`, which the Schedule A-2 rule defines as a prior-year contribution whose property the method still covers (`schedule-a-2-foreign-partners-of::b01`). The rule is Schedule G's (`filing-year::b01`), the same box on the same header. No dollars.
+2. **Name of U.S. transferor.** Done: the filer, or the partnership the filer reports for as the U.S. transferor under Regulations section 1.721(c)-6(c)(2) (`treatedAsTransferor`; `who-must-file::b02`). The instructions give no rule for the box. No dollars.
+3. **Successor U.S. transferor box.** Done: blank. A successor U.S. transferor is a domestic corporation (`part-iii-2::b02`; `cfr-26-2025::sec::s1.721(c)-5::c-2`, `::c-3`), so an individual filer never is one.
+4. **Successor partnership box.** Done: a stated answer (`successorPartnership`).
+5. **Amounts in dollars.** Done: "All amounts must be stated in U.S. dollars" (`specific-instructions::b01`). The remaining built-in gain is stated in dollars as a tax amount of the transferor; nothing is translated.
+6. **The remaining built-in gain is stated.** Done: the engine does not compute the remedial allocations that reduce it (Schedule G Part II). Each event states the gain "that would have been allocated to the U.S. transferor" on a sale right before the event (`cfr-26-2025::sec::s1.721(c)-4::c-1`).
+7. **Row order.** Done: Parts III, IV and V are in date order, as the instructions say; Parts I and II are in date order too, so one rule holds for every part. Events of one day keep the order recorded. No dollars.
+8. **Citations in column (b).** Done: the engine adds "(Regs. sec. 1.721(c)-5(b)(6))" and the like from the stated paragraph, and "direct" or "indirect" for Parts IV and V, as the instructions ask (`part-i-3::b02`, `part-ii-2::b01`, `part-iii-2::b02`, `part-iv-2::b02`, `part-v-2::b03`). No dollars.
+9. **Rows past the third.** Done: "If additional lines are needed ... attach a statement in the same format ... in Part VI" (`schedule-h-form-8865-acceleration::b01`). Each extra row is a Part VI entry that names its part, row and columns (`part-vi-2::b01`).
+10. **Part IV's supporting schedule.** Done: "Attach a detailed supporting schedule to Schedule H that separately states each remaining section 721(c) property and its respective remaining built-in gain" (`part-iv-2::b02`). The engine writes it as one Part VI entry per Part IV row; each property prints rounded, and column (e) rounds the total once, so the printed parts can differ from the total by $1.
+11. **Part VI past three rows.** Done as a named gap: the third row is unsupported and says how many entries there are. The engine writes no attached statement for any form.
+12. **Long text.** Not now: a description wider than its box prints in a smaller font; the engine does not move it to Part VI ("Use Part VI if additional space is needed", `part-i-3::b02`). No dollars.
+13. **Event dates.** Not now: a date outside the partnership's year is not checked; the taxpayer states the events of the year.
+14. **The partial regulatory allocation.** Done: the gain is the allocation, up to the remaining built-in gain (`cfr-26-2025::sec::s1.721(c)-5::d-2`), and the basis rises by the gain (`::d-1`).
+15. **The SSN prints without dashes.** Not now: the renderer prints digits only in every federal box typed `ssn`, as on Form 8838-P.
+
+## Proposals for a discussion
+
+- **Column (a) from Schedule G.** Before: each event states its Schedule G line. After: once Schedule G has a property fact, an event names the property and the engine takes the line from the property's place on Schedule G (descending value at contribution, `general-instructions-2::b01`). It changes the structure of another form's fact, so it waits for Schedule G to merge.
+- **Attached statements.** Before: Part VI past three rows is a gap. After: a statement page prints the rest, a mechanism every form could use (the same proposal as Form 8865 and Form 8838-P).
+- **The gain on the filer's return.** Before: the gain of Part I and Part V reaches Form 1040 only through a separately stated sale. After: Schedule H could list its gains as a pending check against the sale facts. It would be a new link between facts, so a person decides.
+
+## Second opinions
+
+- **PolicyEngine-US.** Not compared: it does not model section 721(c) or Form 8865.
+- **IRS Direct File.** Not compared: it supports no foreign partnership.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header: filer, partnership name, EIN, reference ID | Stated rule (the partnership's fact) |
+| Header: filing-year boxes | Stated rule (`filing-year::b01`), own reading of the partnership fact (item 1) |
+| Header: name of U.S. transferor, successor boxes | Own reading (items 2 to 4) |
+| Part I (d), full and deemed | Stated rule (1.721(c)-4(c)(1), 4(b)(4)) |
+| Part I (d), partial | Stated rule (1.721(c)-5(d)(2), (d)(3)) |
+| Part I (e) | Stated rule; decision 8865-schedule-h-1 for a section 734 distribution |
+| Part I (f), Parts II and III | Stated answers with the stated citation rule |
+| Part IV (c), (d) | Stated answers |
+| Part IV (e) | Own reading (decision 8865-schedule-h-3) of 1.704-3(a)(7) |
+| Part V (d) | Stated rule (1.721(c)-5(e)); the shape of 1.721(c)-7(b)(5), Example 5, which gives no dollar result |
+| Part V (e) | Stated answer |
+| Part VI | Stated rule for the entries; unsupported past three rows |
+
+No published example with numbers exists for Schedule H, in its instructions, the regulations' examples or on irs.gov.
