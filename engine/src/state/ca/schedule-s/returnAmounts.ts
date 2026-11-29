@@ -14,11 +14,14 @@ import { repealedCreditsUsedTotal } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn } from "../3547/creditUsed.js";
 import { disabledAccessCreditOnReturn } from "../3548/creditUsed.js";
+import { newEmploymentCreditOnReturn } from "../3554/creditUsed.js";
 import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { lambraCreditOnReturn } from "../3807/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
+import { freshFruitCreditOnReturn } from "../3814/creditUsed.js";
+import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import type { OtherStateCreditInput, ScheduleSFilingInfo } from "./filingInfo.js";
 import { scheduleSLines, type ScheduleSLines } from "./lines.js";
 
@@ -76,12 +79,19 @@ export function californiaTaxLiability(
   if (typeof film !== "number") return film;
   /*
    * On lines 43 to 45 too, in Schedule P (540) order: FTB 3807's LAMBRA credit,
-   * FTB 3548's disabled access credit and FTB 3547's credit (Section A2), then
-   * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3592's College Access and
-   * FTB 3503's natural heritage preservation credits (Section B2).
+   * FTB 3554's New Employment Credit, FTB 3814's new donated fresh fruits or
+   * vegetables credit, FTB 3548's disabled access credit and FTB 3547's
+   * credit (Section A2), then
+   * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3592's College Access,
+   * FTB 3835's State Historic Rehabilitation and FTB 3503's natural heritage
+   * preservation credits (Section B2).
    */
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
+  const newEmployment = newEmploymentCreditOnReturn(read, info);
+  if (typeof newEmployment !== "number") return newEmployment;
+  const freshFruit = freshFruitCreditOnReturn(read, info);
+  if (typeof freshFruit !== "number") return freshFruit;
   const disabledAccess = disabledAccessCreditOnReturn(read, info);
   if (typeof disabledAccess !== "number") return disabledAccess;
   const agTransport = agTransportCreditOnReturn(read, info);
@@ -92,6 +102,8 @@ export function californiaTaxLiability(
   if (typeof tta !== "number") return tta;
   const collegeAccess = collegeAccessCreditOnReturn(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
+  const historicRehab = historicRehabCreditOnReturn(read, info);
+  if (typeof historicRehab !== "number") return historicRehab;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
   // FTB 3540's repealed credits (Sections A2 and B2) are on lines 43 to 45 too.
@@ -103,11 +115,14 @@ export function californiaTaxLiability(
     prisonLabor,
     film,
     lambra,
+    newEmployment,
+    freshFruit,
     disabledAccess,
     agTransport,
     enterpriseZone,
     tta,
     collegeAccess,
+    historicRehab,
     heritage,
     repealed,
   );

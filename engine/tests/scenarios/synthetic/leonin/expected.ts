@@ -145,6 +145,27 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-3801-cr.1.line.17_passive_activity_credits_allowed": 3600,
     },
   },
+  // Added by hand on 2026-11-28, when FTB 3523 got rules: the stated passive research credit.
+  "form-3523": {
+    engineFields: {
+      "form-3523.1.line.32_pass_through_research_credits": 1200,
+      "form-3523.1.line.33_current_year_research_credit": 1200,
+      "form-3523.1.line.34_passive_activity_credit": 1200,
+      "form-3523.1.line.35_non_passive_credit": 0,
+      // Line 36: FTB 3801-CR's research credit allowed, all of it (Worksheet 9).
+      "form-3523.1.line.36_allowable_passive_credit": 1200,
+      "form-3523.1.line.37_non_passive_carryover_prior_year": 0,
+      "form-3523.1.line.38_total_research_credit": 1200,
+      // Line 39: Form 540 line 43.
+      "form-3523.1.line.39_credit_claimed": 1200,
+      "form-3523.1.line.40_total_credit_assigned": 0,
+      "form-3523.1.line.41_credit_elected_refundable": 0,
+      "form-3523.1.line.42_credit_carryover_future_years": 0,
+    },
+    renderedText: {
+      "form-3523.0.header.name_on_return": "Leonin Castellane",
+    },
+  },
   "form-540": {
     engineFields: {
       // Exemptions. For line 7, line 8, line 9, and line 10: Multiply the number you enter in the

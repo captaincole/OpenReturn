@@ -74,8 +74,10 @@ const NO_LIMIT = Number.POSITIVE_INFINITY;
 /*
  * DECISION (2026-11-28, by the author): the FTB 3540 credits take their
  * Schedule P (540) lines after every credit the engine already places in the
- * same section (Section A2: FTB 3541, 3807, 3548, 3547; Section B2: FTB 3541,
- * 3805Z, 3809, 3592, 3503, and before FTB 3801-CR's passive credits). Among
+ * same section (Section A2: FTB 3541, 3807, 3554, 3814, 3548, 3547; Section
+ * B2: FTB 3541, 3805Z, 3809, 3592, 3835, 3503, and before FTB 3801-CR's
+ * passive credits, with FTB 3523's research and FTB 3521's low-income housing
+ * credits among them). Among
  * themselves, a credit with a limited carryover goes first, the shorter limit
  * before the longer, then the credits with no limit; a tie keeps the Credit
  * Table's printed order.

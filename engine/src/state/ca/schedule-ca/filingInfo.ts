@@ -62,6 +62,8 @@ export interface ScheduleCaFilingInfo
   caBusinessCreditAddBack?: number;
   /** Line 3 columns B and C: the federal research credit (Form 6765 line 28) that reduced the Schedule C research expenses; undefined with none. */
   caFederalResearchReduction?: number;
+  /** Line 3 column C: FTB 3523 line 17a or 31a, the California credit that lowers the research deduction (0 with the reduced credit election); undefined with no California research fact. */
+  caResearchCreditReduction?: number | { gap: string } | { waits: true };
   /** Line 3 column C: FTB 3548 line 4, the California credit that lowers the deduction for the same expenditures; undefined with none. */
   caDisabledAccessCredit?: number | { gap: string } | { waits: true };
   /** Line 6 column B: the farms' Forms 5884 and 8844 credits and the labor hired they took off Schedule F line 22; undefined with none. */

@@ -18,7 +18,10 @@ why not), and changes to a pattern of the repository.
    first), then the unlimited ones; a tie keeps the Credit Table's printed
    order. The DECISION comment is in `repealedCredits.ts`. The same order
    sets the Part I lines (line 1a is the first credit used); no text says
-   which credit goes on line 1a.
+   which credit goes on line 1a. After the joins with FTB 3554, FTB 3814 and
+   FTB 3835, the other forms' credits include codes 234 and 238 in Section A2
+   and code 243 in Section B2, and the passive credits of Section B2 take FTB
+   3523's research credit (183) and FTB 3521's low-income housing credit (172).
 2. **A tie between two unlimited Section B2 credits (row A175).** No text
    breaks it. The engine keeps the Credit Table's printed order, so code 196
    comes before code 185. The blind fill used the order the taxpayer stated

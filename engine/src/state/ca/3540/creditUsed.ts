@@ -16,6 +16,7 @@ import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
+import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
 import type { Form3540FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, columnC, PART_I_LINES, usedUpToTax } from "./lines.js";
@@ -155,8 +156,8 @@ function usedOnScheduleP(
 /*
  * Without Schedule P (540), Section B2 only: Form 540 line 35 less the credits
  * before Section B2 and the Section B2 credits the engine places before these
- * (the film, enterprise zone, TTA, College Access and natural heritage
- * credits), then each credit in turn: the column (b) rule
+ * (the film, enterprise zone, TTA, College Access, State Historic
+ * Rehabilitation and natural heritage credits), then each credit in turn: the column (b) rule
  * (ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01).
  */
 function taxLeftForSectionB2(read: ReadField, info: BaseFilingInfo) {
@@ -167,6 +168,7 @@ function taxLeftForSectionB2(read: ReadField, info: BaseFilingInfo) {
     enterpriseZoneCreditUsed(read, info),
     ttaCreditUsed(read, info),
     collegeAccessCreditOnReturn(read, info),
+    historicRehabCreditOnReturn(read, info),
     naturalHeritageCreditUsed(read, info),
   ];
   if (credits.some((credit) => credit === undefined)) return undefined;

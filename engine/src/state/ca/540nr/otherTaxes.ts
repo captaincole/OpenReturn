@@ -1,6 +1,8 @@
 /* Form 540NR other taxes: lines 71 to 74. */
 
-import { numberOrBlank, sum } from "../../../money.js";
+import { numberOrBlank, sum, sumOrBlank } from "../../../money.js";
+import type { Form3835FilingInfo } from "../3835/filingInfo.js";
+import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { gapFor, type Form540NRLine } from "./form540NRBinding.js";
 import { behavioralHealthServicesTax } from "./lines.js";
 
@@ -45,20 +47,31 @@ export const line72BehavioralHealthServicesTax: Form540NRLine<
  * Line 73: the additional tax on an early distribution from FTB 3805P, and
  * the other taxes the line lists (::line-73-other-taxes-and-credit-recapture::b01).
  * FTB 3805P and FTB 3540 (its Part II recapture) are figured for Form 540
- * only: a named gap when needed. NQDC tax, IRC 453A interest and the other
- * credit recaptures have no facts, as on Form 540 line 63.
+ * only: a named gap when needed. NQDC tax and IRC 453A interest have no
+ * facts, as on Form 540 line 63. Credit recapture: FTB 3835 line 7, "Include
+ * the additional tax for credit recapture, if any, on line 73" (::b02;
+ * ca-3835-inst-2025::sec::line-7-credit-recapture::b02 names "Form 540NR ...
+ * line 73"). Blank when no form has an amount.
  */
 export const line73OtherTaxes: Form540NRLine<"2.line.73_other_taxes_credit_recapture"> = (
-  _,
+  form,
   info,
-) => gapFor(info, "form-3805p", "form-3540");
+) =>
+  gapFor(info, "form-3805p", "form-3540") ??
+  sumOrBlank(form["form-3835.0.line.7_credit_recapture"]);
 
 const OTHER_TAX_FORMS = ["form-5870a", "form-3805p", "form-3540"];
+
+/* FTB 3835 files with a recapture event whose answers are not complete: the total waits for it. */
+const historicRehabRecaptureWaits = (info: Form540NRFilingInfo) =>
+  info.mustFile?.["form-3835"]?.value === true &&
+  (info as Form3835FilingInfo).historicRehab?.recaptureWaits === true;
 
 // Line 74: "Add line 63, line 71, line 72, and line 73. This is your total tax" (the form).
 export const line74TotalTax: Form540NRLine<"2.line.74_total_tax"> = (form, info) => {
   const gap = gapFor(info, ...OTHER_TAX_FORMS);
   if (gap) return gap;
+  if (historicRehabRecaptureWaits(info)) return undefined;
   const tax = form["2.line.63_tax_after_credits"];
   if (typeof tax !== "number") return undefined;
   // With Schedule P (540NR) filed, line 71 always holds an amount: no total without it.
