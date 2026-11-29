@@ -35,6 +35,7 @@ export * from "./kinds/caFarmerEstimatedTax.js";
 export * from "./kinds/caFilmCredit.js";
 export * from "./kinds/caFreshFruitDonation.js";
 export * from "./kinds/caHealthCoverage.js";
+export * from "./kinds/caHistoricRehabilitation.js";
 export * from "./kinds/caLambra.js";
 export * from "./kinds/caLikeKindExchange.js";
 export * from "./kinds/caLowIncomeHousing.js";
