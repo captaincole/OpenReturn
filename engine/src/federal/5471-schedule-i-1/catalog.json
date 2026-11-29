@@ -1,0 +1,544 @@
+{
+  "form": {
+    "formId": "form-5471-schedule-i-1",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule I-1 (Form 5471), Information for Global Intangible Low-Taxed Income"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 671.998
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 648
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 302.4,
+        "y": 648
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.reference_id_number",
+      "label": "Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 648
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.separate_category_code",
+      "label": "Separate Category (enter code)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 636.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.1_gross_income_col_functional_currency",
+      "label": "Line 1, Functional currency column — Gross income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 588.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2a_effectively_connected_income",
+      "label": "Line 2a — Exclusions: Effectively connected income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 564.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2b_subpart_f_income",
+      "label": "Line 2b — Exclusions: Subpart F income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 552.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2c_high_tax_exception_income",
+      "label": "Line 2c — Exclusions: High-tax exception income per section 954(b)(4)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 528.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2d_related_party_dividends",
+      "label": "Line 2d — Exclusions: Related party dividends",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 516.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2e_foreign_oil_gas_income",
+      "label": "Line 2e — Exclusions: Foreign oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.3_total_exclusions_col_functional_currency",
+      "label": "Line 3, Functional currency column — Total exclusions (combine lines 2a through 2e)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.4_gross_income_less_exclusions_col_functional_currency",
+      "label": "Line 4, Functional currency column — Gross income less total exclusions (line 1 minus line 3)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.5_allocable_deductions_col_functional_currency",
+      "label": "Line 5, Functional currency column — Deductions properly allocable to amount on line 4",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 456.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_functional_currency",
+      "label": "Line 6, Functional currency column — Tested income (loss) (line 4 minus line 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_conversion_rate",
+      "label": "Line 6, Conversion rate column — Tested income (loss) (line 4 minus line 5)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars",
+      "label": "Line 6, U.S. dollars column — Tested income (loss) (line 4 minus line 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_functional_currency",
+      "label": "Line 7, Functional currency column — Tested foreign income taxes",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_conversion_rate",
+      "label": "Line 7, Conversion rate column — Tested foreign income taxes",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars",
+      "label": "Line 7, U.S. dollars column — Tested foreign income taxes",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.8_qbai_col_functional_currency",
+      "label": "Line 8, Functional currency column — Qualified business asset investment (QBAI)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.8_qbai_col_conversion_rate",
+      "label": "Line 8, Conversion rate column — Qualified business asset investment (QBAI)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.8_qbai_col_us_dollars",
+      "label": "Line 8, U.S. dollars column — Qualified business asset investment (QBAI)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9a_interest_expense_on_line_5",
+      "label": "Line 9a — Interest expense included on line 5",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9b_qualified_interest_expense",
+      "label": "Line 9b — Qualified interest expense",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9c_tested_loss_qbai_amount",
+      "label": "Line 9c — Tested loss QBAI amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_functional_currency",
+      "label": "Line 9d, Functional currency column — Tested interest expense (line 9a minus the sum of line 9b and line 9c). If zero or less, enter -0-",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_conversion_rate",
+      "label": "Line 9d, Conversion rate column — Tested interest expense (line 9a minus the sum of line 9b and line 9c). If zero or less, enter -0-",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_us_dollars",
+      "label": "Line 9d, U.S. dollars column — Tested interest expense (line 9a minus the sum of line 9b and line 9c). If zero or less, enter -0-",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10a_interest_income_on_line_4",
+      "label": "Line 10a — Interest income included in line 4",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10b_qualified_interest_income",
+      "label": "Line 10b — Qualified interest income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_functional_currency",
+      "label": "Line 10c, Functional currency column — Tested interest income (line 10a minus line 10b). If zero or less, enter -0-",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_conversion_rate",
+      "label": "Line 10c, Conversion rate column — Tested interest income (line 10a minus line 10b). If zero or less, enter -0-",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_us_dollars",
+      "label": "Line 10c, U.S. dollars column — Tested interest income (line 10a minus line 10b). If zero or less, enter -0-",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "form1[0].Page1[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 312.001
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5471-schedule-i-1/blank.pdf",
+    "ingestedAt": "2026-11-29T11:31:09.883Z",
+    "totalFields": 35,
+    "skipped": 0,
+    "catalogEntries": 35
+  }
+}

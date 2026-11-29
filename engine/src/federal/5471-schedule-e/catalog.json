@@ -1,0 +1,4983 @@
+{
+  "form": {
+    "formId": "form-5471-schedule-e",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule E (Form 5471), Income, War Profits, and Excess Profits Taxes Paid or Accrued"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5471-schedule-e.0.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 620.2,
+        "y": 504
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 479.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 483.4,
+        "y": 479.999
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.header.reference_id_number",
+      "label": "Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 620.2,
+        "y": 479.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.header.a_separate_category_code",
+      "label": "Line a — Separate Category (enter code)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.header.b_sanctioned_country_code",
+      "label": "Line b — If code 901j is entered on line a, the country code for the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 456.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.header.c_treaty_country_code",
+      "label": "Line c — If one of the RBT codes is entered on line a, the country code for the treaty country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7c[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_a",
+      "label": "Line 1, column (a) — Name of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 65.8,
+        "y": 372.002
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_b",
+      "label": "Line 1, column (b) — EIN or Reference ID Number of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_c",
+      "label": "Line 1, column (c) — Unsuspended Taxes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 402.3,
+        "y": 373.502
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_d",
+      "label": "Line 1, column (d) — Country or U.S. Possession to Which Tax Is Paid (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_e",
+      "label": "Line 1, column (e) — Foreign Tax Year of Payor Entity to Which Tax Relates (Year/Month/Day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_f",
+      "label": "Line 1, column (f) — U.S. Tax Year of Payor Entity to Which Tax Relates (Year/Month/Day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_a",
+      "label": "Line 2, column (a) — Name of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow2[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 65.8,
+        "y": 360.003
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_b",
+      "label": "Line 2, column (b) — EIN or Reference ID Number of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow2[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_c",
+      "label": "Line 2, column (c) — Unsuspended Taxes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow2[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 402.3,
+        "y": 361.503
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_d",
+      "label": "Line 2, column (d) — Country or U.S. Possession to Which Tax Is Paid (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow2[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_e",
+      "label": "Line 2, column (e) — Foreign Tax Year of Payor Entity to Which Tax Relates (Year/Month/Day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow2[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_f",
+      "label": "Line 2, column (f) — U.S. Tax Year of Payor Entity to Which Tax Relates (Year/Month/Day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow2[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_a",
+      "label": "Line 3, column (a) — Name of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow3[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 65.8,
+        "y": 348.004
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_b",
+      "label": "Line 3, column (b) — EIN or Reference ID Number of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow3[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_c",
+      "label": "Line 3, column (c) — Unsuspended Taxes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow3[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 402.3,
+        "y": 349.504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_d",
+      "label": "Line 3, column (d) — Country or U.S. Possession to Which Tax Is Paid (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_e",
+      "label": "Line 3, column (e) — Foreign Tax Year of Payor Entity to Which Tax Relates (Year/Month/Day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow3[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_f",
+      "label": "Line 3, column (f) — U.S. Tax Year of Payor Entity to Which Tax Relates (Year/Month/Day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow3[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_a",
+      "label": "Line 4, column (a) — Name of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow4[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 65.8,
+        "y": 336.005
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_b",
+      "label": "Line 4, column (b) — EIN or Reference ID Number of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow4[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_c",
+      "label": "Line 4, column (c) — Unsuspended Taxes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow4[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 402.3,
+        "y": 337.505
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_d",
+      "label": "Line 4, column (d) — Country or U.S. Possession to Which Tax Is Paid (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow4[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_e",
+      "label": "Line 4, column (e) — Foreign Tax Year of Payor Entity to Which Tax Relates (Year/Month/Day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow4[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_f",
+      "label": "Line 4, column (f) — U.S. Tax Year of Payor Entity to Which Tax Relates (Year/Month/Day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_a-f[0].BodyRow4[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_g",
+      "label": "Line 1, column (g) — Income Subject to Tax in the Foreign Jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow1[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_h",
+      "label": "Line 1, column (h) — If taxes are paid on U.S. source income, check box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 204.3,
+        "y": 289.5
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_i",
+      "label": "Line 1, column (i) — Local Currency in Which Tax Is Payable (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow1[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 252,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_j",
+      "label": "Line 1, column (j) — Tax Paid or Accrued (in local currency in which the tax is payable)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow1[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_k",
+      "label": "Line 1, column (k) — Conversion Rate to U.S. Dollars",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow1[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_l",
+      "label": "Line 1, column (l) — Tax Paid or Accrued in U.S. Dollars (divide column (j) by column (k))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow1[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.1_col_m",
+      "label": "Line 1, column (m) — Tax Paid or Accrued in Functional Currency of Foreign Corporation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow1[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_g",
+      "label": "Line 2, column (g) — Income Subject to Tax in the Foreign Jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow2[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_h",
+      "label": "Line 2, column (h) — If taxes are paid on U.S. source income, check box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow2[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 204.3,
+        "y": 277.501
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_i",
+      "label": "Line 2, column (i) — Local Currency in Which Tax Is Payable (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow2[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 252,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_j",
+      "label": "Line 2, column (j) — Tax Paid or Accrued (in local currency in which the tax is payable)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow2[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_k",
+      "label": "Line 2, column (k) — Conversion Rate to U.S. Dollars",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow2[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_l",
+      "label": "Line 2, column (l) — Tax Paid or Accrued in U.S. Dollars (divide column (j) by column (k))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow2[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.2_col_m",
+      "label": "Line 2, column (m) — Tax Paid or Accrued in Functional Currency of Foreign Corporation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow2[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_g",
+      "label": "Line 3, column (g) — Income Subject to Tax in the Foreign Jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow3[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_h",
+      "label": "Line 3, column (h) — If taxes are paid on U.S. source income, check box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow3[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 204.3,
+        "y": 265.502
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_i",
+      "label": "Line 3, column (i) — Local Currency in Which Tax Is Payable (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow3[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 252,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_j",
+      "label": "Line 3, column (j) — Tax Paid or Accrued (in local currency in which the tax is payable)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow3[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_k",
+      "label": "Line 3, column (k) — Conversion Rate to U.S. Dollars",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow3[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_l",
+      "label": "Line 3, column (l) — Tax Paid or Accrued in U.S. Dollars (divide column (j) by column (k))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow3[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.3_col_m",
+      "label": "Line 3, column (m) — Tax Paid or Accrued in Functional Currency of Foreign Corporation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow3[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_g",
+      "label": "Line 4, column (g) — Income Subject to Tax in the Foreign Jurisdiction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow4[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_h",
+      "label": "Line 4, column (h) — If taxes are paid on U.S. source income, check box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow4[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 204.3,
+        "y": 253.503
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_i",
+      "label": "Line 4, column (i) — Local Currency in Which Tax Is Payable (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow4[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 252,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_j",
+      "label": "Line 4, column (j) — Tax Paid or Accrued (in local currency in which the tax is payable)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow4[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_k",
+      "label": "Line 4, column (k) — Conversion Rate to U.S. Dollars",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow4[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_l",
+      "label": "Line 4, column (l) — Tax Paid or Accrued in U.S. Dollars (divide column (j) by column (k))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow4[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.4_col_m",
+      "label": "Line 4, column (m) — Tax Paid or Accrued in Functional Currency of Foreign Corporation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec1_g-m[0].BodyRow4[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.5_col_l",
+      "label": "Line 5 — Total (combine lines 1 through 4 of column (l)). Also report amount on Schedule E-1, line 4",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section1.6_col_m",
+      "label": "Line 6 — Total (combine lines 1 through 4 of column (m))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_a",
+      "label": "Line 1, column (a) — Name of Lower-Tier Distributing Foreign Corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow1[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 65.8,
+        "y": 168.001
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_b",
+      "label": "Line 1, column (b) — EIN or Reference ID Number of Lower-Tier Distributing Foreign Corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow1[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_c",
+      "label": "Line 1, column (c) — Country or U.S. Possession to Which Tax Is Paid (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow1[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 385.804,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_d",
+      "label": "Line 1, column (d) — PTEP Group (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow1[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 587.404,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_e",
+      "label": "Line 1, column (e) — Annual PTEP Account (enter year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow1[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 673.804,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_a",
+      "label": "Line 2, column (a) — Name of Lower-Tier Distributing Foreign Corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow2[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 65.8,
+        "y": 156.002
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_b",
+      "label": "Line 2, column (b) — EIN or Reference ID Number of Lower-Tier Distributing Foreign Corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow2[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 156.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_c",
+      "label": "Line 2, column (c) — Country or U.S. Possession to Which Tax Is Paid (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow2[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 385.804,
+        "y": 156.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_d",
+      "label": "Line 2, column (d) — PTEP Group (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow2[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 587.404,
+        "y": 156.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_e",
+      "label": "Line 2, column (e) — Annual PTEP Account (enter year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow2[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 673.804,
+        "y": 156.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_a",
+      "label": "Line 3, column (a) — Name of Lower-Tier Distributing Foreign Corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow3[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 65.8,
+        "y": 144.003
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_b",
+      "label": "Line 3, column (b) — EIN or Reference ID Number of Lower-Tier Distributing Foreign Corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow3[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 144.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_c",
+      "label": "Line 3, column (c) — Country or U.S. Possession to Which Tax Is Paid (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow3[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 385.804,
+        "y": 144.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_d",
+      "label": "Line 3, column (d) — PTEP Group (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow3[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 587.404,
+        "y": 144.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_e",
+      "label": "Line 3, column (e) — Annual PTEP Account (enter year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow3[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 673.804,
+        "y": 144.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_a",
+      "label": "Line 4, column (a) — Name of Lower-Tier Distributing Foreign Corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow4[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 65.8,
+        "y": 132.004
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_b",
+      "label": "Line 4, column (b) — EIN or Reference ID Number of Lower-Tier Distributing Foreign Corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow4[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 132.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_c",
+      "label": "Line 4, column (c) — Country or U.S. Possession to Which Tax Is Paid (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow4[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 385.804,
+        "y": 132.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_d",
+      "label": "Line 4, column (d) — PTEP Group (enter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow4[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 587.404,
+        "y": 132.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_e",
+      "label": "Line 4, column (e) — Annual PTEP Account (enter year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_a-e[0].BodyRow4[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 673.804,
+        "y": 132.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_f",
+      "label": "Line 1, column (f) — PTEP Distributed (enter amount in functional currency)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow1[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 84.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_g",
+      "label": "Line 1, column (g) — Total Amount of PTEP in the PTEP Group (in functional currency)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow1[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 84.002
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_h",
+      "label": "Line 1, column (h) — Total Amount of the PTEP Group Taxes With Respect to PTEP Group (USD)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow1[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 84.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.1_col_i",
+      "label": "Line 1, column (i) — Foreign Income Taxes Properly Attributable to PTEP and not Previously Deemed Paid ((column (f)/column (g)) x column (h)) (USD)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow1[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 84.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_f",
+      "label": "Line 2, column (f) — PTEP Distributed (enter amount in functional currency)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow2[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 72.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_g",
+      "label": "Line 2, column (g) — Total Amount of PTEP in the PTEP Group (in functional currency)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow2[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 72.003
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_h",
+      "label": "Line 2, column (h) — Total Amount of the PTEP Group Taxes With Respect to PTEP Group (USD)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow2[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 72.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.2_col_i",
+      "label": "Line 2, column (i) — Foreign Income Taxes Properly Attributable to PTEP and not Previously Deemed Paid ((column (f)/column (g)) x column (h)) (USD)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow2[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 72.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_f",
+      "label": "Line 3, column (f) — PTEP Distributed (enter amount in functional currency)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow3[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 60.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_g",
+      "label": "Line 3, column (g) — Total Amount of PTEP in the PTEP Group (in functional currency)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow3[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 60.004
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_h",
+      "label": "Line 3, column (h) — Total Amount of the PTEP Group Taxes With Respect to PTEP Group (USD)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow3[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 60.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.3_col_i",
+      "label": "Line 3, column (i) — Foreign Income Taxes Properly Attributable to PTEP and not Previously Deemed Paid ((column (f)/column (g)) x column (h)) (USD)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow3[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 60.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_f",
+      "label": "Line 4, column (f) — PTEP Distributed (enter amount in functional currency)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow4[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 48.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_g",
+      "label": "Line 4, column (g) — Total Amount of PTEP in the PTEP Group (in functional currency)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow4[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 48.005
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_h",
+      "label": "Line 4, column (h) — Total Amount of the PTEP Group Taxes With Respect to PTEP Group (USD)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow4[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 48.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.4_col_i",
+      "label": "Line 4, column (i) — Foreign Income Taxes Properly Attributable to PTEP and not Previously Deemed Paid ((column (f)/column (g)) x column (h)) (USD)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_Sec2_f-i[0].BodyRow4[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 48.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.0.part1_section2.5_col_i",
+      "label": "Line 5 — Total (combine lines 1 through 4 of column (i)). Also report amount on Schedule E-1, line 6",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 36
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f1_3[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 540
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f1_4[0]",
+      "position": {
+        "page": 1,
+        "x": 483.4,
+        "y": 540
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.header.reference_id_number",
+      "label": "Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f1_5[0]",
+      "position": {
+        "page": 1,
+        "x": 620.2,
+        "y": 540
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.header.a_separate_category_code",
+      "label": "Line a — Separate Category (enter code)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f1_6[0]",
+      "position": {
+        "page": 1,
+        "x": 655.2,
+        "y": 528.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.header.b_sanctioned_country_code",
+      "label": "Line b — If code 901j is entered on line a, the country code for the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f1_7[0]",
+      "position": {
+        "page": 1,
+        "x": 655.2,
+        "y": 516.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.header.c_treaty_country_code",
+      "label": "Line c — If one of the RBT codes is entered on line a, the country code for the treaty country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f1_7c[0]",
+      "position": {
+        "page": 1,
+        "x": 655.2,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part2.election_986a1d_yes",
+      "label": "Part II — Election under section 986(a)(1)(D) to translate taxes using the exchange rate on the date of payment: Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 67.6,
+        "y": 470.25
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part2.election_986a1d_no",
+      "label": "Part II — Election under section 986(a)(1)(D) to translate taxes using the exchange rate on the date of payment: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+      "position": {
+        "page": 1,
+        "x": 118,
+        "y": 470.25
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part2.election_date",
+      "label": "Part II — If \"Yes,\" state date of election",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 297.6,
+        "y": 470
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_a",
+      "label": "Line 1, column (a) — Name of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 65.8,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_b",
+      "label": "Line 1, column (b) — EIN or Reference ID Number of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 230.4,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_c",
+      "label": "Line 1, column (c) — Section 901(j)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_d",
+      "label": "Line 1, column (d) — Section 901(k) and (l)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_e",
+      "label": "Line 1, column (e) — Section 901(m)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_f",
+      "label": "Line 1, column (f) — U.S. Taxes",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_g",
+      "label": "Line 1, column (g) — Suspended Taxes",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_h",
+      "label": "Line 1, column (h) — Other",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.1_col_i",
+      "label": "Line 1, column (i) — Total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow1[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 684,
+        "y": 402.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_a",
+      "label": "Line 2, column (a) — Name of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 65.8,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_b",
+      "label": "Line 2, column (b) — EIN or Reference ID Number of Payor Entity",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 230.4,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_c",
+      "label": "Line 2, column (c) — Section 901(j)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_d",
+      "label": "Line 2, column (d) — Section 901(k) and (l)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_e",
+      "label": "Line 2, column (e) — Section 901(m)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_f",
+      "label": "Line 2, column (f) — U.S. Taxes",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_g",
+      "label": "Line 2, column (g) — Suspended Taxes",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_h",
+      "label": "Line 2, column (h) — Other",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.2_col_i",
+      "label": "Line 2, column (i) — Total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].BodyRow2[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 684,
+        "y": 390.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.3_col_i",
+      "label": "Line 3 — In functional currency (combine lines 1 and 2), column (i) Total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 684,
+        "y": 378
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.part3.4_col_i",
+      "label": "Line 4 — In U.S. dollars (translated at the average exchange rate, as defined in section 989(b)(3) and related regulations), column (i) Total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 684,
+        "y": 366.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.1a_col_d",
+      "label": "Schedule E-1, line 1a, column (d) — Balance at beginning of year (as reported in prior year Schedule E-1) (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow1a[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 306
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.1b_col_d",
+      "label": "Schedule E-1, line 1b, column (d) — Beginning balance adjustments (attach statement) (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow1b[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 294.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.1c_col_d",
+      "label": "Schedule E-1, line 1c, column (d) — Adjusted beginning balance (combine lines 1a and 1b) (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow1c[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 282.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.2_col_d",
+      "label": "Schedule E-1, line 2, column (d) — Adjustment for foreign tax redetermination (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow2[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 270.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.3a_col_a",
+      "label": "Schedule E-1, line 3a, column (a) — Taxes unsuspended under anti-splitter rules (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow3a[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 258.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.3a_col_b",
+      "label": "Schedule E-1, line 3a, column (b) — Taxes unsuspended under anti-splitter rules (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow3a[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 258.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.3a_col_c",
+      "label": "Schedule E-1, line 3a, column (c) — Taxes unsuspended under anti-splitter rules (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow3a[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 258.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.3a_col_d",
+      "label": "Schedule E-1, line 3a, column (d) — Taxes unsuspended under anti-splitter rules (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow3a[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 258.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.3b_col_a",
+      "label": "Schedule E-1, line 3b, column (a) — Taxes suspended under anti-splitter rules (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow3b[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 246.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.3b_col_b",
+      "label": "Schedule E-1, line 3b, column (b) — Taxes suspended under anti-splitter rules (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow3b[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 246.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.3b_col_c",
+      "label": "Schedule E-1, line 3b, column (c) — Taxes suspended under anti-splitter rules (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow3b[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 246.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.3b_col_d",
+      "label": "Schedule E-1, line 3b, column (d) — Taxes suspended under anti-splitter rules (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow3b[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 246.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.4_col_a",
+      "label": "Schedule E-1, line 4, column (a) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow4[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 234.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.4_col_b",
+      "label": "Schedule E-1, line 4, column (b) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow4[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 234.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.4_col_c",
+      "label": "Schedule E-1, line 4, column (c) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow4[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 234.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.4_col_d",
+      "label": "Schedule E-1, line 4, column (d) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow4[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 234.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.5_col_a",
+      "label": "Schedule E-1, line 5, column (a) — Taxes carried over in nonrecognition transactions (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow5[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 222.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.5_col_b",
+      "label": "Schedule E-1, line 5, column (b) — Taxes carried over in nonrecognition transactions (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow5[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 222.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.5_col_c",
+      "label": "Schedule E-1, line 5, column (c) — Taxes carried over in nonrecognition transactions (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow5[0].f2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 222.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.5_col_d",
+      "label": "Schedule E-1, line 5, column (d) — Taxes carried over in nonrecognition transactions (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow5[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 222.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.7_col_a",
+      "label": "Schedule E-1, line 7, column (a) — Other adjustments (attach statement) (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow7[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 198.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.7_col_b",
+      "label": "Schedule E-1, line 7, column (b) — Other adjustments (attach statement) (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow7[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 198.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.7_col_c",
+      "label": "Schedule E-1, line 7, column (c) — Other adjustments (attach statement) (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow7[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 198.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.7_col_d",
+      "label": "Schedule E-1, line 7, column (d) — Other adjustments (attach statement) (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow7[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 198.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.8_col_a",
+      "label": "Schedule E-1, line 8, column (a) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow8[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 174.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.8_col_b",
+      "label": "Schedule E-1, line 8, column (b) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow8[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 174.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.8_col_c",
+      "label": "Schedule E-1, line 8, column (c) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow8[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 174.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.8_col_d",
+      "label": "Schedule E-1, line 8, column (d) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow8[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 174.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.9_col_a",
+      "label": "Schedule E-1, line 9, column (a) — Taxes deemed paid with respect to inclusions (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow9[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 162.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.9_col_b",
+      "label": "Schedule E-1, line 9, column (b) — Taxes deemed paid with respect to inclusions (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow9[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 162.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.10_col_d",
+      "label": "Schedule E-1, line 10, column (d) — Taxes deemed paid with respect to actual distributions (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow10[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 150.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.11_col_a",
+      "label": "Schedule E-1, line 11, column (a) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow11[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 138.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.11_col_b",
+      "label": "Schedule E-1, line 11, column (b) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow11[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 138.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.11_col_c",
+      "label": "Schedule E-1, line 11, column (c) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow11[0].f2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 138.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.11_col_d",
+      "label": "Schedule E-1, line 11, column (d) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow11[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 138.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.12_col_a",
+      "label": "Schedule E-1, line 12, column (a) — Other (attach statement) (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow12[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 125.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.12_col_b",
+      "label": "Schedule E-1, line 12, column (b) — Other (attach statement) (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow12[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 125.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.12_col_c",
+      "label": "Schedule E-1, line 12, column (c) — Other (attach statement) (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow12[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 125.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.12_col_d",
+      "label": "Schedule E-1, line 12, column (d) — Other (attach statement) (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow12[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 125.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.13_col_a",
+      "label": "Schedule E-1, line 13, column (a) — Balance of taxes paid or accrued (combine lines 8 through 12 in columns (a), (b), and (c)) (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow13[0].f2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 113.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.13_col_b",
+      "label": "Schedule E-1, line 13, column (b) — Balance of taxes paid or accrued (combine lines 8 through 12 in columns (a), (b), and (c)) (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow13[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 113.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.13_col_c",
+      "label": "Schedule E-1, line 13, column (c) — Balance of taxes paid or accrued (combine lines 8 through 12 in columns (a), (b), and (c)) (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow13[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 113.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.15_col_a",
+      "label": "Schedule E-1, line 15, column (a) — Reduction for other taxes not deemed paid (Subpart F Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow15[0].f2_90[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 89.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.15_col_b",
+      "label": "Schedule E-1, line 15, column (b) — Reduction for other taxes not deemed paid (Tested Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow15[0].f2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 89.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.15_col_c",
+      "label": "Schedule E-1, line 15, column (c) — Reduction for other taxes not deemed paid (Residual Income)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow15[0].f2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 89.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.1.sched_e1.16_col_d",
+      "label": "Schedule E-1, line 16, column (d) — Balance of taxes paid or accrued at the beginning of the next year (Suspended Taxes)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchE-1_a-d[0].BodyRow16[0].f2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 41.976
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f1_3[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 540
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f1_4[0]",
+      "position": {
+        "page": 2,
+        "x": 483.4,
+        "y": 540
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.header.reference_id_number",
+      "label": "Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f1_5[0]",
+      "position": {
+        "page": 2,
+        "x": 620.2,
+        "y": 540
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.header.a_separate_category_code",
+      "label": "Line a — Separate Category (enter code)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f1_6[0]",
+      "position": {
+        "page": 2,
+        "x": 655.2,
+        "y": 528.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.header.b_sanctioned_country_code",
+      "label": "Line b — If code 901j is entered on line a, the country code for the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f1_7[0]",
+      "position": {
+        "page": 2,
+        "x": 655.2,
+        "y": 516.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.header.c_treaty_country_code",
+      "label": "Line c — If one of the RBT codes is entered on line a, the country code for the treaty country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f1_7c[0]",
+      "position": {
+        "page": 2,
+        "x": 655.2,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_i",
+      "label": "Schedule E-1, line 1a, column (e)(i) — Balance at beginning of year (as reported in prior year Schedule E-1) (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_ii",
+      "label": "Schedule E-1, line 1a, column (e)(ii) — Balance at beginning of year (as reported in prior year Schedule E-1) (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_iii",
+      "label": "Schedule E-1, line 1a, column (e)(iii) — Balance at beginning of year (as reported in prior year Schedule E-1) (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_iv",
+      "label": "Schedule E-1, line 1a, column (e)(iv) — Balance at beginning of year (as reported in prior year Schedule E-1) (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_v",
+      "label": "Schedule E-1, line 1a, column (e)(v) — Balance at beginning of year (as reported in prior year Schedule E-1) (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_5[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_vi",
+      "label": "Schedule E-1, line 1a, column (e)(vi) — Balance at beginning of year (as reported in prior year Schedule E-1) (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_6[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_vii",
+      "label": "Schedule E-1, line 1a, column (e)(vii) — Balance at beginning of year (as reported in prior year Schedule E-1) (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_7[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_viii",
+      "label": "Schedule E-1, line 1a, column (e)(viii) — Balance at beginning of year (as reported in prior year Schedule E-1) (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_8[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_ix",
+      "label": "Schedule E-1, line 1a, column (e)(ix) — Balance at beginning of year (as reported in prior year Schedule E-1) (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_9[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1a_col_e_x",
+      "label": "Schedule E-1, line 1a, column (e)(x) — Balance at beginning of year (as reported in prior year Schedule E-1) (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1a[0].f3_10[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_i",
+      "label": "Schedule E-1, line 1b, column (e)(i) — Beginning balance adjustments (attach statement) (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_11[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_ii",
+      "label": "Schedule E-1, line 1b, column (e)(ii) — Beginning balance adjustments (attach statement) (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_12[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_iii",
+      "label": "Schedule E-1, line 1b, column (e)(iii) — Beginning balance adjustments (attach statement) (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_13[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_iv",
+      "label": "Schedule E-1, line 1b, column (e)(iv) — Beginning balance adjustments (attach statement) (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_14[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_v",
+      "label": "Schedule E-1, line 1b, column (e)(v) — Beginning balance adjustments (attach statement) (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_15[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_vi",
+      "label": "Schedule E-1, line 1b, column (e)(vi) — Beginning balance adjustments (attach statement) (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_16[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_vii",
+      "label": "Schedule E-1, line 1b, column (e)(vii) — Beginning balance adjustments (attach statement) (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_17[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_viii",
+      "label": "Schedule E-1, line 1b, column (e)(viii) — Beginning balance adjustments (attach statement) (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_18[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_ix",
+      "label": "Schedule E-1, line 1b, column (e)(ix) — Beginning balance adjustments (attach statement) (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_19[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1b_col_e_x",
+      "label": "Schedule E-1, line 1b, column (e)(x) — Beginning balance adjustments (attach statement) (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1b[0].f3_20[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_i",
+      "label": "Schedule E-1, line 1c, column (e)(i) — Adjusted beginning balance (combine lines 1a and 1b) (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_21[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_ii",
+      "label": "Schedule E-1, line 1c, column (e)(ii) — Adjusted beginning balance (combine lines 1a and 1b) (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_22[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_iii",
+      "label": "Schedule E-1, line 1c, column (e)(iii) — Adjusted beginning balance (combine lines 1a and 1b) (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_23[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_iv",
+      "label": "Schedule E-1, line 1c, column (e)(iv) — Adjusted beginning balance (combine lines 1a and 1b) (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_24[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_v",
+      "label": "Schedule E-1, line 1c, column (e)(v) — Adjusted beginning balance (combine lines 1a and 1b) (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_25[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_vi",
+      "label": "Schedule E-1, line 1c, column (e)(vi) — Adjusted beginning balance (combine lines 1a and 1b) (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_26[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_vii",
+      "label": "Schedule E-1, line 1c, column (e)(vii) — Adjusted beginning balance (combine lines 1a and 1b) (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_27[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_viii",
+      "label": "Schedule E-1, line 1c, column (e)(viii) — Adjusted beginning balance (combine lines 1a and 1b) (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_28[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_ix",
+      "label": "Schedule E-1, line 1c, column (e)(ix) — Adjusted beginning balance (combine lines 1a and 1b) (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_29[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.1c_col_e_x",
+      "label": "Schedule E-1, line 1c, column (e)(x) — Adjusted beginning balance (combine lines 1a and 1b) (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow1c[0].f3_30[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_i",
+      "label": "Schedule E-1, line 2, column (e)(i) — Adjustment for foreign tax redetermination (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_31[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_ii",
+      "label": "Schedule E-1, line 2, column (e)(ii) — Adjustment for foreign tax redetermination (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_32[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_iii",
+      "label": "Schedule E-1, line 2, column (e)(iii) — Adjustment for foreign tax redetermination (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_33[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_iv",
+      "label": "Schedule E-1, line 2, column (e)(iv) — Adjustment for foreign tax redetermination (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_34[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_v",
+      "label": "Schedule E-1, line 2, column (e)(v) — Adjustment for foreign tax redetermination (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_35[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_vi",
+      "label": "Schedule E-1, line 2, column (e)(vi) — Adjustment for foreign tax redetermination (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_36[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_vii",
+      "label": "Schedule E-1, line 2, column (e)(vii) — Adjustment for foreign tax redetermination (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_37[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_viii",
+      "label": "Schedule E-1, line 2, column (e)(viii) — Adjustment for foreign tax redetermination (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_38[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_ix",
+      "label": "Schedule E-1, line 2, column (e)(ix) — Adjustment for foreign tax redetermination (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_39[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.2_col_e_x",
+      "label": "Schedule E-1, line 2, column (e)(x) — Adjustment for foreign tax redetermination (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow2[0].f3_40[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_i",
+      "label": "Schedule E-1, line 3a, column (e)(i) — Taxes unsuspended under anti-splitter rules (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_41[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_ii",
+      "label": "Schedule E-1, line 3a, column (e)(ii) — Taxes unsuspended under anti-splitter rules (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_42[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_iii",
+      "label": "Schedule E-1, line 3a, column (e)(iii) — Taxes unsuspended under anti-splitter rules (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_43[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_iv",
+      "label": "Schedule E-1, line 3a, column (e)(iv) — Taxes unsuspended under anti-splitter rules (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_44[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_v",
+      "label": "Schedule E-1, line 3a, column (e)(v) — Taxes unsuspended under anti-splitter rules (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_45[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_vi",
+      "label": "Schedule E-1, line 3a, column (e)(vi) — Taxes unsuspended under anti-splitter rules (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_46[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_vii",
+      "label": "Schedule E-1, line 3a, column (e)(vii) — Taxes unsuspended under anti-splitter rules (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_47[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_viii",
+      "label": "Schedule E-1, line 3a, column (e)(viii) — Taxes unsuspended under anti-splitter rules (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_48[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_ix",
+      "label": "Schedule E-1, line 3a, column (e)(ix) — Taxes unsuspended under anti-splitter rules (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_49[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3a_col_e_x",
+      "label": "Schedule E-1, line 3a, column (e)(x) — Taxes unsuspended under anti-splitter rules (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3a[0].f3_50[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_i",
+      "label": "Schedule E-1, line 3b, column (e)(i) — Taxes suspended under anti-splitter rules (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_51[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_ii",
+      "label": "Schedule E-1, line 3b, column (e)(ii) — Taxes suspended under anti-splitter rules (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_52[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_iii",
+      "label": "Schedule E-1, line 3b, column (e)(iii) — Taxes suspended under anti-splitter rules (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_53[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_iv",
+      "label": "Schedule E-1, line 3b, column (e)(iv) — Taxes suspended under anti-splitter rules (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_54[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_v",
+      "label": "Schedule E-1, line 3b, column (e)(v) — Taxes suspended under anti-splitter rules (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_55[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_vi",
+      "label": "Schedule E-1, line 3b, column (e)(vi) — Taxes suspended under anti-splitter rules (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_56[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_vii",
+      "label": "Schedule E-1, line 3b, column (e)(vii) — Taxes suspended under anti-splitter rules (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_57[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_viii",
+      "label": "Schedule E-1, line 3b, column (e)(viii) — Taxes suspended under anti-splitter rules (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_58[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_ix",
+      "label": "Schedule E-1, line 3b, column (e)(ix) — Taxes suspended under anti-splitter rules (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_59[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.3b_col_e_x",
+      "label": "Schedule E-1, line 3b, column (e)(x) — Taxes suspended under anti-splitter rules (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow3b[0].f3_60[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_i",
+      "label": "Schedule E-1, line 4, column (e)(i) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_61[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_ii",
+      "label": "Schedule E-1, line 4, column (e)(ii) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_62[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_iii",
+      "label": "Schedule E-1, line 4, column (e)(iii) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_63[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_iv",
+      "label": "Schedule E-1, line 4, column (e)(iv) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_64[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_v",
+      "label": "Schedule E-1, line 4, column (e)(v) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_65[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_vi",
+      "label": "Schedule E-1, line 4, column (e)(vi) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_66[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_vii",
+      "label": "Schedule E-1, line 4, column (e)(vii) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_67[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_viii",
+      "label": "Schedule E-1, line 4, column (e)(viii) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_68[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_ix",
+      "label": "Schedule E-1, line 4, column (e)(ix) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_69[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.4_col_e_x",
+      "label": "Schedule E-1, line 4, column (e)(x) — Taxes reported on Schedule E, Part I, Section 1, line 5, column (l) (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow4[0].f3_70[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_i",
+      "label": "Schedule E-1, line 5, column (e)(i) — Taxes carried over in nonrecognition transactions (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_71[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_ii",
+      "label": "Schedule E-1, line 5, column (e)(ii) — Taxes carried over in nonrecognition transactions (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_72[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_iii",
+      "label": "Schedule E-1, line 5, column (e)(iii) — Taxes carried over in nonrecognition transactions (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_73[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_iv",
+      "label": "Schedule E-1, line 5, column (e)(iv) — Taxes carried over in nonrecognition transactions (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_74[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_v",
+      "label": "Schedule E-1, line 5, column (e)(v) — Taxes carried over in nonrecognition transactions (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_75[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_vi",
+      "label": "Schedule E-1, line 5, column (e)(vi) — Taxes carried over in nonrecognition transactions (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_76[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_vii",
+      "label": "Schedule E-1, line 5, column (e)(vii) — Taxes carried over in nonrecognition transactions (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_77[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_viii",
+      "label": "Schedule E-1, line 5, column (e)(viii) — Taxes carried over in nonrecognition transactions (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_78[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_ix",
+      "label": "Schedule E-1, line 5, column (e)(ix) — Taxes carried over in nonrecognition transactions (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_79[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.5_col_e_x",
+      "label": "Schedule E-1, line 5, column (e)(x) — Taxes carried over in nonrecognition transactions (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow5[0].f3_80[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 348.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_i",
+      "label": "Schedule E-1, line 6, column (e)(i) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_81[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_ii",
+      "label": "Schedule E-1, line 6, column (e)(ii) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_82[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_iii",
+      "label": "Schedule E-1, line 6, column (e)(iii) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_83[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_iv",
+      "label": "Schedule E-1, line 6, column (e)(iv) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_84[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_v",
+      "label": "Schedule E-1, line 6, column (e)(v) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_85[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_vi",
+      "label": "Schedule E-1, line 6, column (e)(vi) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_86[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_vii",
+      "label": "Schedule E-1, line 6, column (e)(vii) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_87[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_viii",
+      "label": "Schedule E-1, line 6, column (e)(viii) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_88[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_ix",
+      "label": "Schedule E-1, line 6, column (e)(ix) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_89[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.6_col_e_x",
+      "label": "Schedule E-1, line 6, column (e)(x) — Taxes reported on Schedule E, Part I, Section 2, line 5, column (i) (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow6[0].f3_90[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 336.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_i",
+      "label": "Schedule E-1, line 7, column (e)(i) — Other adjustments (attach statement) (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_91[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_ii",
+      "label": "Schedule E-1, line 7, column (e)(ii) — Other adjustments (attach statement) (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_92[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_iii",
+      "label": "Schedule E-1, line 7, column (e)(iii) — Other adjustments (attach statement) (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_93[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_iv",
+      "label": "Schedule E-1, line 7, column (e)(iv) — Other adjustments (attach statement) (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_94[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_v",
+      "label": "Schedule E-1, line 7, column (e)(v) — Other adjustments (attach statement) (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_95[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_vi",
+      "label": "Schedule E-1, line 7, column (e)(vi) — Other adjustments (attach statement) (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_96[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_vii",
+      "label": "Schedule E-1, line 7, column (e)(vii) — Other adjustments (attach statement) (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_97[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_viii",
+      "label": "Schedule E-1, line 7, column (e)(viii) — Other adjustments (attach statement) (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_98[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_ix",
+      "label": "Schedule E-1, line 7, column (e)(ix) — Other adjustments (attach statement) (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_99[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.7_col_e_x",
+      "label": "Schedule E-1, line 7, column (e)(x) — Other adjustments (attach statement) (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow7[0].f3_100[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 324.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_i",
+      "label": "Schedule E-1, line 8, column (e)(i) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_101[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_ii",
+      "label": "Schedule E-1, line 8, column (e)(ii) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_102[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_iii",
+      "label": "Schedule E-1, line 8, column (e)(iii) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_103[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_iv",
+      "label": "Schedule E-1, line 8, column (e)(iv) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_104[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_v",
+      "label": "Schedule E-1, line 8, column (e)(v) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_105[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_vi",
+      "label": "Schedule E-1, line 8, column (e)(vi) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_106[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_vii",
+      "label": "Schedule E-1, line 8, column (e)(vii) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_107[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_viii",
+      "label": "Schedule E-1, line 8, column (e)(viii) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_108[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_ix",
+      "label": "Schedule E-1, line 8, column (e)(ix) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_109[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.8_col_e_x",
+      "label": "Schedule E-1, line 8, column (e)(x) — Taxes paid or accrued on current income/E&P or accumulated E&P (combine lines 1c through 7) (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow8[0].f3_110[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_i",
+      "label": "Schedule E-1, line 10, column (e)(i) — Taxes deemed paid with respect to actual distributions (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_121[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_ii",
+      "label": "Schedule E-1, line 10, column (e)(ii) — Taxes deemed paid with respect to actual distributions (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_122[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_iii",
+      "label": "Schedule E-1, line 10, column (e)(iii) — Taxes deemed paid with respect to actual distributions (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_123[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_iv",
+      "label": "Schedule E-1, line 10, column (e)(iv) — Taxes deemed paid with respect to actual distributions (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_124[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_v",
+      "label": "Schedule E-1, line 10, column (e)(v) — Taxes deemed paid with respect to actual distributions (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_125[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_vi",
+      "label": "Schedule E-1, line 10, column (e)(vi) — Taxes deemed paid with respect to actual distributions (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_126[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_vii",
+      "label": "Schedule E-1, line 10, column (e)(vii) — Taxes deemed paid with respect to actual distributions (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_127[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_viii",
+      "label": "Schedule E-1, line 10, column (e)(viii) — Taxes deemed paid with respect to actual distributions (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_128[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_ix",
+      "label": "Schedule E-1, line 10, column (e)(ix) — Taxes deemed paid with respect to actual distributions (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_129[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.10_col_e_x",
+      "label": "Schedule E-1, line 10, column (e)(x) — Taxes deemed paid with respect to actual distributions (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow10[0].f3_130[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_i",
+      "label": "Schedule E-1, line 11, column (e)(i) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_131[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_ii",
+      "label": "Schedule E-1, line 11, column (e)(ii) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_132[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_iii",
+      "label": "Schedule E-1, line 11, column (e)(iii) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_133[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_iv",
+      "label": "Schedule E-1, line 11, column (e)(iv) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_134[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_v",
+      "label": "Schedule E-1, line 11, column (e)(v) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_135[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_vi",
+      "label": "Schedule E-1, line 11, column (e)(vi) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_136[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_vii",
+      "label": "Schedule E-1, line 11, column (e)(vii) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_137[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_viii",
+      "label": "Schedule E-1, line 11, column (e)(viii) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_138[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_ix",
+      "label": "Schedule E-1, line 11, column (e)(ix) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_139[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.11_col_e_x",
+      "label": "Schedule E-1, line 11, column (e)(x) — Taxes on amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow11[0].f3_140[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_i",
+      "label": "Schedule E-1, line 12, column (e)(i) — Other (attach statement) (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_141[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_ii",
+      "label": "Schedule E-1, line 12, column (e)(ii) — Other (attach statement) (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_142[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_iii",
+      "label": "Schedule E-1, line 12, column (e)(iii) — Other (attach statement) (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_143[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_iv",
+      "label": "Schedule E-1, line 12, column (e)(iv) — Other (attach statement) (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_144[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_v",
+      "label": "Schedule E-1, line 12, column (e)(v) — Other (attach statement) (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_145[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_vi",
+      "label": "Schedule E-1, line 12, column (e)(vi) — Other (attach statement) (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_146[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_vii",
+      "label": "Schedule E-1, line 12, column (e)(vii) — Other (attach statement) (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_147[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_viii",
+      "label": "Schedule E-1, line 12, column (e)(viii) — Other (attach statement) (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_148[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_ix",
+      "label": "Schedule E-1, line 12, column (e)(ix) — Other (attach statement) (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_149[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.12_col_e_x",
+      "label": "Schedule E-1, line 12, column (e)(x) — Other (attach statement) (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow12[0].f3_150[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_i",
+      "label": "Schedule E-1, line 16, column (e)(i) — Balance of taxes paid or accrued at the beginning of the next year (Reclassified section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_181[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_ii",
+      "label": "Schedule E-1, line 16, column (e)(ii) — Balance of taxes paid or accrued at the beginning of the next year (Reclassified section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_182[0]",
+      "position": {
+        "page": 2,
+        "x": 133.92,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_iii",
+      "label": "Schedule E-1, line 16, column (e)(iii) — Balance of taxes paid or accrued at the beginning of the next year (General section 959(c)(1) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_183[0]",
+      "position": {
+        "page": 2,
+        "x": 203.04,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_iv",
+      "label": "Schedule E-1, line 16, column (e)(iv) — Balance of taxes paid or accrued at the beginning of the next year (Reclassified section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_184[0]",
+      "position": {
+        "page": 2,
+        "x": 272.16,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_v",
+      "label": "Schedule E-1, line 16, column (e)(v) — Balance of taxes paid or accrued at the beginning of the next year (Reclassified section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_185[0]",
+      "position": {
+        "page": 2,
+        "x": 341.28,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_vi",
+      "label": "Schedule E-1, line 16, column (e)(vi) — Balance of taxes paid or accrued at the beginning of the next year (Section 965(a) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_186[0]",
+      "position": {
+        "page": 2,
+        "x": 410.4,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_vii",
+      "label": "Schedule E-1, line 16, column (e)(vii) — Balance of taxes paid or accrued at the beginning of the next year (Section 965(b) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_187[0]",
+      "position": {
+        "page": 2,
+        "x": 479.52,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_viii",
+      "label": "Schedule E-1, line 16, column (e)(viii) — Balance of taxes paid or accrued at the beginning of the next year (Section 951A PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_188[0]",
+      "position": {
+        "page": 2,
+        "x": 548.64,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_ix",
+      "label": "Schedule E-1, line 16, column (e)(ix) — Balance of taxes paid or accrued at the beginning of the next year (Section 245A(d) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_189[0]",
+      "position": {
+        "page": 2,
+        "x": 617.76,
+        "y": 216.018
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-e.2.sched_e1.16_col_e_x",
+      "label": "Schedule E-1, line 16, column (e)(x) — Balance of taxes paid or accrued at the beginning of the next year (Section 951(a)(1)(A) PTEP)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_SchE-1_e[0].BodyRow16[0].f3_190[0]",
+      "position": {
+        "page": 2,
+        "x": 686.88,
+        "y": 216.018
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5471-schedule-e/blank.pdf",
+    "ingestedAt": "2026-11-29T11:27:37.771Z",
+    "totalFields": 330,
+    "skipped": 0,
+    "catalogEntries": 330
+  }
+}

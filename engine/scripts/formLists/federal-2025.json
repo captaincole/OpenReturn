@@ -431,52 +431,62 @@
     {
       "name": "Form 5471 Schedule E",
       "title": "Income, War Profits, and Excess Profits Taxes Paid or Accrued",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-e"
     },
     {
       "name": "Form 5471 Schedule G1",
       "title": "Cost Sharing Arrangement",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-g-1"
     },
     {
       "name": "Form 5471 Schedule H",
       "title": "Current Earnings and Profits",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-h"
     },
     {
       "name": "Form 5471 Schedule I1",
       "title": "Information for Global Net Controlled Foreign Corporation (CFC) Tested Income",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-i-1"
     },
     {
       "name": "Form 5471 Schedule J",
       "title": "Accumulated Earnings and Profits (E&P) of Controlled Foreign Corporation",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-j"
     },
     {
       "name": "Form 5471 Schedule M",
       "title": "Transactions Between Controlled Foreign Corporation and Shareholders or Other Related Persons",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-m"
     },
     {
       "name": "Form 5471 Schedule O",
       "title": "Organization or Reorganization of Foreign Corporation, and Acquisitions and Dispositions of its Stock",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-o"
     },
     {
       "name": "Form 5471 Schedule P",
       "title": "Previously Taxed Earnings and Profits of U.S. Shareholder of Certain Foreign Corporations",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-p"
     },
     {
       "name": "Form 5471 Schedule Q",
       "title": "CFC Income by CFC Income Groups",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-q"
     },
     {
       "name": "Form 5471 Schedule R",
       "title": "Distributions From a Foreign Corporation",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-r"
     },
     {
       "name": "Form 56",
@@ -1214,12 +1224,14 @@
     {
       "name": "Form 8992 Schedule A",
       "title": "Schedule of Controlled Foreign Corporation (CFC)/Foreign Controlled Foreign Corporation (FCFC)) Information to Compute Net CFC Tested Income (NCTI)",
-      "maxPerReturn": "2"
+      "maxPerReturn": "2",
+      "short": "8992-schedule-a"
     },
     {
       "name": "Form 8993",
       "title": "Section 250 Deduction for Foreign Derived Intangible Income (FDII) and Global Intangible Low-Taxed Income (GILTI)",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "8993"
     },
     {
       "name": "Form 8994",
