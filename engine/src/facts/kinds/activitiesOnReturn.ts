@@ -7,6 +7,10 @@
  * Form 4562 reports the test as a gap (federal/4562/lines.ts).
  */
 
+import {
+  withMethodChangeAdjustments,
+  withRentalMethodChanges,
+} from "../../federal/3115/placement.js";
 import { deductionReductionOf } from "../../federal/6765/figures.js";
 import { paidByCategory } from "../../federal/6765/qualifiedExpenses.js";
 import { placeReduction, REDUCTION_ORDER } from "../../federal/6765/reduction.js";
@@ -465,7 +469,11 @@ export function researchCreditDeductionReduction(
 export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedBusinessesOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
-  const recaptured = withRecapture(marked(result.businesses, shared), facts, joint);
+  // Form 3115: the 2025 part of a section 481(a) adjustment, on line 6 or in Part V (federal/3115/placement.ts).
+  const recaptured = withMethodChangeAdjustments(
+    withRecapture(marked(result.businesses, shared), facts, joint),
+    facts,
+  );
   // Form 8594: a purchase's Classes VI and VII amortization, or its gap (federal/8594/figures.ts).
   const businesses = withAssetAcquisitions(recaptured, facts);
   const credited = withCredits(businesses, facts, joint).businesses;
@@ -556,6 +564,8 @@ function withHomeCredits<T extends { key: string; value: RentalFactValue }>(
 export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
-  const credited = withHomeCredits(marked(result.properties, shared), facts);
+  // Form 3115: a negative adjustment on line 19, a positive one a gap (federal/3115/placement.ts).
+  const changed = withRentalMethodChanges(marked(result.properties, shared), facts);
+  const credited = withHomeCredits(changed, facts);
   return { ...result, properties: withBuildingDeductions(credited, facts, joint, onLine19) };
 }
