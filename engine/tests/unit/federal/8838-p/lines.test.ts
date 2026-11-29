@@ -112,6 +112,17 @@ describe("Form 8838-P which extensions a year's form holds (how-to-file::b01)", 
     expect(lineOne(contribution({ contributionDate: "2022-05-01" }), 2025)).toBeUndefined();
   });
 
+  it("cfr b-3, b-5-ii: a 2022 contribution to a June 30 partnership files in 2025, its third partnership year", () => {
+    // The partnership years end June 30 of 2023, 2024 and 2025: counted by partnership year, not by the transferor's.
+    const line = lineOne(
+      contribution({ contributionDate: "2022-09-15", partnershipYearEnd: "06-30" }),
+      2025,
+    );
+    expect(line?.gainDeferral).toEqual({ taxYearEnded: DEC_31(2022), assessBy: DEC_31(2030) });
+    expect(line?.allocation).toEqual({ taxYearEnded: DEC_31(2025), assessBy: DEC_31(2031) });
+    expect(line?.recognizedGain).toBeUndefined();
+  });
+
   it("a contribution with its gain recognized in 2024 files no 2025 form", () => {
     const value = contribution({
       contributionDate: "2024-05-01",

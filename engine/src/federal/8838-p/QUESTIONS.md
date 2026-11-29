@@ -14,6 +14,20 @@ Form 8838-P (Rev. October 2021) computes no amount. It names dates and the contr
 8. **The identifying number is the first SSN on the return.** "The identifying number of an individual is the social security number" (specific-instructions::b01). On a joint return the taxpayer's SSN goes in this box and the spouse's in the next one (face-page-1::b01). Dollars: none.
 9. **The signature block has no fields.** The blank PDF has no widget for a signature or a date. The joint-return rule ("both husband and wife must sign", line-5c::b01) is on paper only. Dollars: none.
 
+## Blind fill (2026-11-28)
+
+A blind preparer filled 14 cases from the form and its instructions, without the regulation. Every difference is a date; the form has no dollar amount.
+
+- **The allocation part in the contribution year** (cases 1, 2, 10, 11, 12). The blind fill left it blank and read "for the subsequent two years" (line-1a::b01) as the two years after the contribution. The regulation counts "the partnership's taxable year that includes the date of the gain deferral contribution and the subsequent two years" (cfr-26-2025::sec::s1.721(c)-6::b-5-ii). The engine keeps the contribution year.
+- **The 72 months run from which close** (cases 5, 6: 2030 and 2029 against 2031). This is row 8838-p-1. The engine keeps the regulation's reading, which the annual reporting rule supports (cfr-26-2025::sec::s1.721(c)-6::b-3, b-3-ii).
+- **Which years file** (case 8: a September 2022 contribution to a June 30 partnership). The blind fill counted the transferor's years (2022 to 2024). The regulation counts partnership years, which end June 30 of 2023, 2024 and 2025, so the 2025 form files (b-3, b-5-ii).
+- **The gain deferral part on a later year's form** (cases 5, 6, 8). The blind fill left it blank; the engine repeats it (item 2 above). No text settles it.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.4 (commit 8769cc75bc), 2026-11-28.** It does not model Form 8838-P, section 721(c) or the period of limitations: no variable or parameter names them. Nothing to compare.
+- **IRS Direct File.** No checkout here, and its scope has no partnership items or Form 8838-P. Not compared.
+
 ## Forms that come later
 
 The regulation also asks a gain deferral contribution for information on Form 8865: Schedule A-1, Schedule A-2, Schedule G (Statement of Application of the Gain Deferral Method Under Section 721(c)), Schedule H (Acceleration Events and Exceptions Reporting), and Schedule O (cfr-26-2025::sec::s1.721(c)-6::b-2-i, b-2-v). These are foreign entity forms. The engine has none of them yet, and Form 8838-P reads none.

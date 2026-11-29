@@ -129,7 +129,13 @@ export const gainDeferralExtension = (contribution: Section721cDate): Extension 
  * (how-to-file::b01): each year's form names the transferor's tax year in
  * which one of the three partnership years ends, and 72 months after its
  * close. The instructions do not settle the date, and the form's single
- * blank holds one year.
+ * blank holds one year. The regulation's annual reporting rule agrees: it is
+ * "with respect to the partnership taxable year that ends with, or within,
+ * the taxable year of the U.S. transferor, beginning with the partnership's
+ * taxable year that includes the date of the gain deferral contribution",
+ * and it includes "On Form 8838-P, an extension of the period of limitations
+ * ... as described in paragraph (b)(5)(ii)"
+ * (cfr-26-2025::sec::s1.721(c)-6::b-3, b-3-ii).
  */
 export function allocationExtension(
   contribution: Section721cDate,
