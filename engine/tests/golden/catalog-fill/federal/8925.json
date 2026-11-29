@@ -1,0 +1,105 @@
+{
+  "formId": "form-8925",
+  "fieldCount": 11,
+  "entries": [
+    {
+      "fieldId": "form-8925.0.header.identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.header.name_shown_on_return",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-TOOG6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.header.policyholder_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-1T0T0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.header.policyholder_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "T-1E0UO"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.header.type_of_business",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-138XH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.line.1_number_of_employees",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "6,862"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.line.2_employees_insured",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+          "text": "5,894"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.line.3_total_insurance_in_force",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+          "text": "1,623"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.line.4a_valid_consent_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.line.4a_valid_consent_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8925.0.line.4b_employees_without_consent",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+          "text": "3,714"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "formId": "form-8838",
+  "fieldCount": 20,
+  "entries": [
+    {
+      "fieldId": "form-8838.0.header.city_state_zip",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t5[0]",
+          "text": "T-NQWDE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.header.consenting_taxpayer_names",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t1[0]",
+          "text": "T-VAOSG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.header.identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t2[0]",
+          "text": "T-ZTXDN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.header.spouse_ssn",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t3[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.header.street_address",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t4[0]",
+          "text": "T-TUFQZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.1_assess_by_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t101[0]",
+          "text": "T-7VDC9"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.1_assess_by_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t100[0]",
+          "text": "T-1W7HC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.1_assess_by_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t102[0]",
+          "text": "2639"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.1_tax_year_ended_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t9[0]",
+          "text": "T-PJC8G"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.1_tax_year_ended_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t8[0]",
+          "text": "T-MC3C1"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.1_tax_year_ended_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t10[0]",
+          "text": "9729"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5a_date_of_transfer",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t14[0]",
+          "text": "T-JWXMI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5b_property_description_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t15[0]",
+          "text": "T-1F3FW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5b_property_description_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t16[0]",
+          "text": "T-SOKQQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5b_property_description_3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t17[0]",
+          "text": "T-1W5TW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5b_property_description_4",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t18[0]",
+          "text": "T-V3CN1"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5b_property_description_5",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t19[0]",
+          "text": "T-1JT7E"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5c_transferee_name_id_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t20[0]",
+          "text": "T-SGVIS"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5c_transferee_name_id_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t21[0]",
+          "text": "T-14LWI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8838.0.line.5c_transferee_name_id_3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].p1-t22[0]",
+          "text": "T-6IXLR"
+        }
+      ]
+    }
+  ]
+}
