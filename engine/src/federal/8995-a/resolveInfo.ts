@@ -1,5 +1,8 @@
 import { missingInputs, type ResolverInputs } from "../../resolverInputs.js";
-import { farmsWithoutQualifiedPaymentsAnswer } from "../qbi/farms.js";
+import {
+  farmsWithoutQualifiedPaymentsAnswer,
+  farmsWithoutSection199AgAnswer,
+} from "../qbi/farms.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import {
   k1sWithoutCarriedQbiAnswer,
@@ -27,6 +30,7 @@ export function resolve8995AInfo(inputs: ResolverInputs): Form8995AFilingInfo {
         ...rentalsWithUnmodeledQbi(inputs),
         ...k1sWithoutCarriedQbiAnswer(inputs),
         ...farmsWithoutQualifiedPaymentsAnswer(inputs),
+        ...farmsWithoutSection199AgAnswer(inputs),
       ],
     },
   };

@@ -1,0 +1,1851 @@
+{
+  "formId": "form-8825",
+  "fieldCount": 205,
+  "entries": [
+    {
+      "fieldId": "form-8825.0.header.employer_identification_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-8NURM"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.header.name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-1MKDV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_address_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_a[0].f1_3[0]",
+          "text": "T-H3BUO"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_fair_rental_days_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_d[0].f1_6[0]",
+          "text": "8,549"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_other_info_code_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_c[0].f1_5[0]",
+          "text": "T-ASQMN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_personal_use_days_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_e[0].f1_7[0]",
+          "text": "4,816"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_type_code_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_b[0].f1_4[0]",
+          "text": "T-P862Z"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_address_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_a[0].f1_8[0]",
+          "text": "T-1J6ZT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_fair_rental_days_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_d[0].f1_11[0]",
+          "text": "6,948"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_other_info_code_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_c[0].f1_10[0]",
+          "text": "T-LXGHE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_personal_use_days_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_e[0].f1_12[0]",
+          "text": "2,017"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_type_code_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_b[0].f1_9[0]",
+          "text": "T-1T7U3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_address_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_a[0].f1_13[0]",
+          "text": "T-1DQ1Q"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_fair_rental_days_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_d[0].f1_16[0]",
+          "text": "7,941"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_other_info_code_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_c[0].f1_15[0]",
+          "text": "T-XNSQP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_personal_use_days_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_e[0].f1_17[0]",
+          "text": "7,896"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_type_code_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_b[0].f1_14[0]",
+          "text": "T-1KI2R"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_address_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_a[0].f1_18[0]",
+          "text": "T-VKSMF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_fair_rental_days_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_d[0].f1_21[0]",
+          "text": "2,614"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_other_info_code_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_c[0].f1_20[0]",
+          "text": "T-Q2MCH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_personal_use_days_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_e[0].f1_22[0]",
+          "text": "2,193"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_type_code_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_b[0].f1_19[0]",
+          "text": "T-YR464"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.10_real_estate_taxes_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line10[0].f1_63[0]",
+          "text": "7,465"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.10_real_estate_taxes_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line10[0].f1_64[0]",
+          "text": "9,404"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.10_real_estate_taxes_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line10[0].f1_65[0]",
+          "text": "9,882"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.10_real_estate_taxes_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line10[0].f1_66[0]",
+          "text": "5,736"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.11_repairs_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line11[0].f1_67[0]",
+          "text": "3,212"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.11_repairs_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line11[0].f1_68[0]",
+          "text": "5,944"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.11_repairs_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line11[0].f1_69[0]",
+          "text": "3,686"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.11_repairs_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line11[0].f1_70[0]",
+          "text": "5,186"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.12_utilities_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line12[0].f1_71[0]",
+          "text": "2,437"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.12_utilities_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line12[0].f1_72[0]",
+          "text": "9,338"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.12_utilities_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line12[0].f1_73[0]",
+          "text": "9,760"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.12_utilities_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line12[0].f1_74[0]",
+          "text": "7,138"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.13_wages_and_salaries_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line13[0].f1_75[0]",
+          "text": "2,265"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.13_wages_and_salaries_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line13[0].f1_76[0]",
+          "text": "2,835"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.13_wages_and_salaries_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line13[0].f1_77[0]",
+          "text": "4,015"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.13_wages_and_salaries_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line13[0].f1_78[0]",
+          "text": "2,819"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.14_depreciation_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line14[0].f1_99[0]",
+          "text": "5,898"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.14_depreciation_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line14[0].f1_80[0]",
+          "text": "3,840"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.14_depreciation_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line14[0].f1_81[0]",
+          "text": "8,131"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.14_depreciation_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line14[0].f1_82[0]",
+          "text": "5,465"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.17_other_deductions_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line17[0].f1_91[0]",
+          "text": "3,331"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.17_other_deductions_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line17[0].f1_92[0]",
+          "text": "1,650"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.17_other_deductions_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line17[0].f1_93[0]",
+          "text": "4,546"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.17_other_deductions_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line17[0].f1_94[0]",
+          "text": "9,906"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.18_total_rental_expenses_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line18[0].f1_95[0]",
+          "text": "1,847"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.18_total_rental_expenses_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line18[0].f1_96[0]",
+          "text": "6,588"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.18_total_rental_expenses_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line18[0].f1_97[0]",
+          "text": "3,550"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.18_total_rental_expenses_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line18[0].f1_98[0]",
+          "text": "4,234"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.19_income_loss_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line19[0].f1_99[0]",
+          "text": "9,716"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.19_income_loss_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line19[0].f1_100[0]",
+          "text": "9,952"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.19_income_loss_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line19[0].f1_101[0]",
+          "text": "8,377"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.19_income_loss_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line19[0].f1_102[0]",
+          "text": "4,412"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.20a_total_rental_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_103[0]",
+          "text": "5,606"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.20b_total_rental_expenses",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_104[0]",
+          "text": "7,532"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.21_net_gain_loss_form_4797",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_105[0]",
+          "text": "2,286"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.22a_net_income_from_partnerships_estates_trusts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_106[0]",
+          "text": "2,285"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_1_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item1[0].f1_108[0]",
+          "text": "T-2MJYL"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_1_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item1[0].f1_107[0]",
+          "text": "T-1WHR7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_2_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item2[0].f1_110[0]",
+          "text": "T-H990Z"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_2_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item2[0].f1_109[0]",
+          "text": "T-13VG4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_3_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item3[0].f1_112[0]",
+          "text": "T-HJBVI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_3_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item3[0].f1_111[0]",
+          "text": "T-1RC6B"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.23_net_rental_income_loss",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_113[0]",
+          "text": "9,411"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2a_gross_rents_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2a[0].f1_23[0]",
+          "text": "5,079"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2a_gross_rents_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2a[0].f1_24[0]",
+          "text": "1,308"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2a_gross_rents_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2a[0].f1_25[0]",
+          "text": "3,380"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2a_gross_rents_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2a[0].f1_26[0]",
+          "text": "2,019"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2b_other_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2b[0].f1_27[0]",
+          "text": "9,132"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2b_other_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2b[0].f1_28[0]",
+          "text": "6,549"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2b_other_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2b[0].f1_29[0]",
+          "text": "2,735"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2b_other_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2b[0].f1_30[0]",
+          "text": "6,137"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2c_total_rental_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2c[0].f1_31[0]",
+          "text": "8,778"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2c_total_rental_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2c[0].f1_32[0]",
+          "text": "3,028"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2c_total_rental_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2c[0].f1_33[0]",
+          "text": "7,770"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.2c_total_rental_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2c[0].f1_34[0]",
+          "text": "3,802"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.3_advertising_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line3[0].f1_35[0]",
+          "text": "4,428"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.3_advertising_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line3[0].f1_36[0]",
+          "text": "2,849"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.3_advertising_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line3[0].f1_37[0]",
+          "text": "3,504"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.3_advertising_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line3[0].f1_38[0]",
+          "text": "1,646"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.4_auto_and_travel_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line4[0].f1_39[0]",
+          "text": "9,126"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.4_auto_and_travel_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line4[0].f1_40[0]",
+          "text": "1,126"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.4_auto_and_travel_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line4[0].f1_41[0]",
+          "text": "9,597"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.4_auto_and_travel_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line4[0].f1_42[0]",
+          "text": "4,269"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.5_cleaning_maintenance_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line5[0].f1_43[0]",
+          "text": "8,981"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.5_cleaning_maintenance_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line5[0].f1_44[0]",
+          "text": "3,915"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.5_cleaning_maintenance_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line5[0].f1_45[0]",
+          "text": "8,473"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.5_cleaning_maintenance_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line5[0].f1_46[0]",
+          "text": "6,022"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.6_commissions_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line6[0].f1_47[0]",
+          "text": "6,734"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.6_commissions_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line6[0].f1_48[0]",
+          "text": "9,710"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.6_commissions_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line6[0].f1_49[0]",
+          "text": "1,885"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.6_commissions_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line6[0].f1_50[0]",
+          "text": "1,592"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.7_insurance_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line7[0].f1_51[0]",
+          "text": "6,845"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.7_insurance_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line7[0].f1_52[0]",
+          "text": "5,810"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.7_insurance_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line7[0].f1_53[0]",
+          "text": "6,233"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.7_insurance_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line7[0].f1_54[0]",
+          "text": "8,200"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.8_interest_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line8[0].f1_55[0]",
+          "text": "6,931"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.8_interest_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line8[0].f1_56[0]",
+          "text": "8,094"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.8_interest_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line8[0].f1_57[0]",
+          "text": "7,791"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.8_interest_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line8[0].f1_58[0]",
+          "text": "2,594"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.9_legal_professional_fees_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line9[0].f1_59[0]",
+          "text": "7,979"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.9_legal_professional_fees_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line9[0].f1_60[0]",
+          "text": "2,665"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.9_legal_professional_fees_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line9[0].f1_61[0]",
+          "text": "5,749"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.0.line.9_legal_professional_fees_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line9[0].f1_62[0]",
+          "text": "5,805"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_address_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_a[0].f2_2[0]",
+          "text": "T-13BLD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_fair_rental_days_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_d[0].f2_5[0]",
+          "text": "3,660"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_letter",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].f2_1[0]",
+          "text": "89"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_other_info_code_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_c[0].f2_4[0]",
+          "text": "T-NNTYB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_personal_use_days_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_e[0].f2_6[0]",
+          "text": "7,467"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_type_code_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_b[0].f2_3[0]",
+          "text": "T-1F67R"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_address_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_a[0].f2_8[0]",
+          "text": "T-1JYFY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_fair_rental_days_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_d[0].f2_11[0]",
+          "text": "2,326"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_letter",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].f2_7[0]",
+          "text": "40"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_other_info_code_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_c[0].f2_10[0]",
+          "text": "T-GU70N"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_personal_use_days_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_e[0].f2_12[0]",
+          "text": "3,227"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_type_code_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_b[0].f2_9[0]",
+          "text": "T-3QQ5Y"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_address_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_a[0].f2_14[0]",
+          "text": "T-12NQL"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_fair_rental_days_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_d[0].f2_17[0]",
+          "text": "2,679"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_letter",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].f2_13[0]",
+          "text": "22"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_other_info_code_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_c[0].f2_16[0]",
+          "text": "T-1Q08F"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_personal_use_days_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_e[0].f2_18[0]",
+          "text": "9,336"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_type_code_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_b[0].f2_15[0]",
+          "text": "T-1O1T3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_address_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_a[0].f2_20[0]",
+          "text": "T-19DB5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_fair_rental_days_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_d[0].f2_23[0]",
+          "text": "9,521"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_letter",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].f2_19[0]",
+          "text": "12"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_other_info_code_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_c[0].f2_22[0]",
+          "text": "T-18MKT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_personal_use_days_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_e[0].f2_24[0]",
+          "text": "9,732"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_type_code_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_b[0].f2_21[0]",
+          "text": "T-J0APS"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.10_real_estate_taxes_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line10[0].f2_69[0]",
+          "text": "5,371"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.10_real_estate_taxes_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line10[0].f2_70[0]",
+          "text": "7,321"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.10_real_estate_taxes_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line10[0].f2_71[0]",
+          "text": "3,444"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.10_real_estate_taxes_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line10[0].f2_72[0]",
+          "text": "6,512"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.11_repairs_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line11[0].f2_73[0]",
+          "text": "8,425"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.11_repairs_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line11[0].f2_74[0]",
+          "text": "4,188"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.11_repairs_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line11[0].f2_75[0]",
+          "text": "5,286"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.11_repairs_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line11[0].f2_76[0]",
+          "text": "3,687"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.12_utilities_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line12[0].f2_77[0]",
+          "text": "3,983"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.12_utilities_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line12[0].f2_78[0]",
+          "text": "6,315"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.12_utilities_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line12[0].f2_79[0]",
+          "text": "8,181"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.12_utilities_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line12[0].f2_80[0]",
+          "text": "6,944"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.13_wages_salaries_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line13[0].f2_81[0]",
+          "text": "1,111"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.13_wages_salaries_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line13[0].f2_82[0]",
+          "text": "7,594"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.13_wages_salaries_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line13[0].f2_83[0]",
+          "text": "8,057"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.13_wages_salaries_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line13[0].f2_84[0]",
+          "text": "5,531"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.14_depreciation_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line14[0].f2_85[0]",
+          "text": "2,256"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.14_depreciation_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line14[0].f2_86[0]",
+          "text": "8,701"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.14_depreciation_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line14[0].f2_87[0]",
+          "text": "2,109"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.14_depreciation_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line14[0].f2_88[0]",
+          "text": "6,873"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.17_other_deductions_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line17[0].f2_97[0]",
+          "text": "7,816"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.17_other_deductions_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line17[0].f2_98[0]",
+          "text": "6,558"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.17_other_deductions_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line17[0].f2_99[0]",
+          "text": "6,915"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.17_other_deductions_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line17[0].f2_100[0]",
+          "text": "7,464"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.18_total_expenses_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line18[0].f2_101[0]",
+          "text": "1,505"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.18_total_expenses_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line18[0].f2_102[0]",
+          "text": "7,827"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.18_total_expenses_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line18[0].f2_103[0]",
+          "text": "5,250"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.18_total_expenses_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line18[0].f2_104[0]",
+          "text": "4,473"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.19_income_loss_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line19[0].f2_105[0]",
+          "text": "9,769"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.19_income_loss_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line19[0].f2_106[0]",
+          "text": "8,033"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.19_income_loss_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line19[0].f2_107[0]",
+          "text": "1,236"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.19_income_loss_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line19[0].f2_108[0]",
+          "text": "9,203"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2a_gross_rents_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2a[0].f2_29[0]",
+          "text": "7,710"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2a_gross_rents_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2a[0].f2_30[0]",
+          "text": "7,535"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2a_gross_rents_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2a[0].f2_31[0]",
+          "text": "4,423"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2a_gross_rents_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2a[0].f2_32[0]",
+          "text": "3,079"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2b_other_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2b[0].f2_33[0]",
+          "text": "8,111"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2b_other_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2b[0].f2_34[0]",
+          "text": "6,499"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2b_other_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2b[0].f2_35[0]",
+          "text": "7,334"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2b_other_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2b[0].f2_36[0]",
+          "text": "9,041"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2c_total_rental_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2c[0].f2_37[0]",
+          "text": "1,479"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2c_total_rental_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2c[0].f2_38[0]",
+          "text": "6,301"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2c_total_rental_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2c[0].f2_39[0]",
+          "text": "6,875"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.2c_total_rental_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2c[0].f2_40[0]",
+          "text": "1,567"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.3_advertising_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line3[0].f2_41[0]",
+          "text": "9,371"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.3_advertising_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line3[0].f2_42[0]",
+          "text": "1,655"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.3_advertising_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line3[0].f2_43[0]",
+          "text": "3,545"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.3_advertising_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line3[0].f2_44[0]",
+          "text": "6,203"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.4_auto_travel_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line4[0].f2_45[0]",
+          "text": "1,241"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.4_auto_travel_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line4[0].f2_46[0]",
+          "text": "2,849"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.4_auto_travel_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line4[0].f2_47[0]",
+          "text": "3,291"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.4_auto_travel_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line4[0].f2_48[0]",
+          "text": "9,364"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.5_cleaning_maintenance_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line5[0].f2_49[0]",
+          "text": "5,980"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.5_cleaning_maintenance_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line5[0].f2_50[0]",
+          "text": "2,542"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.5_cleaning_maintenance_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line5[0].f2_51[0]",
+          "text": "9,597"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.5_cleaning_maintenance_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line5[0].f2_52[0]",
+          "text": "2,352"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.6_commissions_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line6[0].f2_53[0]",
+          "text": "8,271"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.6_commissions_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line6[0].f2_54[0]",
+          "text": "6,944"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.6_commissions_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line6[0].f2_55[0]",
+          "text": "7,759"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.6_commissions_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line6[0].f2_56[0]",
+          "text": "8,505"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.7_insurance_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line7[0].f2_57[0]",
+          "text": "7,680"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.7_insurance_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line7[0].f2_58[0]",
+          "text": "3,476"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.7_insurance_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line7[0].f2_59[0]",
+          "text": "6,382"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.7_insurance_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line7[0].f2_60[0]",
+          "text": "1,111"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.8_interest_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line8[0].f2_61[0]",
+          "text": "6,842"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.8_interest_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line8[0].f2_62[0]",
+          "text": "3,814"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.8_interest_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line8[0].f2_63[0]",
+          "text": "9,357"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.8_interest_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line8[0].f2_64[0]",
+          "text": "8,639"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.9_legal_professional_fees_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line9[0].f2_65[0]",
+          "text": "9,486"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.9_legal_professional_fees_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line9[0].f2_66[0]",
+          "text": "7,552"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.9_legal_professional_fees_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line9[0].f2_67[0]",
+          "text": "8,599"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.9_legal_professional_fees_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line9[0].f2_68[0]",
+          "text": "2,117"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.properties_header_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].HeaderRow[0].f2_25[0]",
+          "text": "53"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.properties_header_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].HeaderRow[0].f2_26[0]",
+          "text": "60"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.properties_header_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].HeaderRow[0].f2_27[0]",
+          "text": "18"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8825.1.line.properties_header_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].HeaderRow[0].f2_28[0]",
+          "text": "92"
+        }
+      ]
+    }
+  ]
+}

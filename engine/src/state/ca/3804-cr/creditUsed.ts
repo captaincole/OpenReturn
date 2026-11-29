@@ -8,12 +8,14 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
+import { repealedCreditsUsedTotal } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
+import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import { creditsBeforeSectionB2 } from "../540/creditBalance.js";
 import type { ScheduleSFilingInfo } from "../schedule-s/filingInfo.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
@@ -97,18 +99,25 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
-  // FTB 3592's College Access credit, then FTB 3503's credit: Section B2 after the TTA credit.
+  // FTB 3592's College Access credit, FTB 3835's credit, then FTB 3503's credit: Section B2 after the TTA credit.
   const collegeAccess = collegeAccessCreditOnReturn(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
+  const historicRehab = historicRehabCreditOnReturn(read, info);
+  if (typeof historicRehab !== "number") return historicRehab;
   const heritage = naturalHeritageCreditUsed(read, info);
   if (typeof heritage !== "number") return heritage;
+  // FTB 3540's Section B2 credits: after FTB 3503's (3540/repealedCredits.ts).
+  const repealed = repealedCreditsUsedTotal(read, info);
+  if (typeof repealed !== "number") return repealed;
   return taxLeftForCredit(tax, [
     ...before,
     film,
     enterpriseZone,
     tta,
     collegeAccess,
+    historicRehab,
     heritage,
+    repealed,
     passive,
     otherState,
   ]);

@@ -1,0 +1,2652 @@
+{
+  "formId": "form-3115",
+  "fieldCount": 294,
+  "entries": [
+    {
+      "fieldId": "form-3115.0.header.applicant_name_and_ids",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+          "text": "T-42MGP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_controlled_foreign_corp",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_cooperative",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[6]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_corporation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_exempt_organization",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[5]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_individual",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_insurance_816a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[9]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_insurance_831",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[10]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_other",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[11]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_other_specify",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].f1_12[0]",
+          "text": "T-G33K8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_other_specify_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].f1_13[0]",
+          "text": "T-12XC6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_other_specify_3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].f1_14[0]",
+          "text": "T-12AW5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_partnership",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[7]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_qualified_personal_service_corp",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[4]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_s_corporation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[8]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_ten_fifty_corp",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[3]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.consolidated_group_member",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.contact_person_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+          "text": "T-ASPXP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.contact_person_phone",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+          "text": "5551234567"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.exempt_org_code_section",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].f1_11[0]",
+          "text": "T-NKTT2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.filer_city_state_zip",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "T-1UOHS"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.filer_identification_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-1775K"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.filer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-2VICL"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.filer_street_address",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-QWGBI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.form_2848_attached",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_other_specify",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+          "text": "T-72XKP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_other_specify_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+          "text": "T-52J68"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_other_specify_3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+          "text": "T-1B145"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_type_depreciation_amortization",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_type_financial_products",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_type_other",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_5[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.principal_business_activity_code",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-CWR4K"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.receive_ruling_by_fax_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.receive_ruling_by_fax_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.tax_year_change_begins",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.header.tax_year_change_ends",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+          "text": "T-6LQDC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_10",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+          "text": "T-14UBT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_11",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_28[0]",
+          "text": "T-LC2PC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_12",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_29[0]",
+          "text": "T-XYKJ6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+          "text": "T-8LAPC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+          "text": "T-39S8L"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_4",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+          "text": "T-1SL5X"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_5",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+          "text": "T-IYVTN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_6",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+          "text": "T-1K7AL"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_7",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+          "text": "T-RJV9R"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_8",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+          "text": "T-JV9J5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_9",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+          "text": "T-1UMEN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1b_other_checkbox",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.1b_other_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_30[0]",
+          "text": "T-2A04I"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.2_eligibility_rules_restrict_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.2_eligibility_rules_restrict_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.3_information_provided_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.3_information_provided_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.4_cease_trade_or_terminate_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_9[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.4_cease_trade_or_terminate_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.5_principal_method_change_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_10[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.line.5_principal_method_change_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.signing.name_and_title",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_31[0]",
+          "text": "T-123XQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.signing.preparer_firm_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_33[0]",
+          "text": "T-1LU7R"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.0.signing.preparer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_32[0]",
+          "text": "T-PPRSW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.10_pass_through_issue_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_11[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.10_pass_through_issue_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_11[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.11a_prior_change_requested_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_12[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.11a_prior_change_requested_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_12[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.12_pending_request_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_13[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.12_pending_request_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_13[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.13_overall_method_change_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_14[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.13_overall_method_change_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_14[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6a_under_examination_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6a_under_examination_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6b_issue_under_consideration_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6b_issue_under_consideration_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6c_examining_agent_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+          "text": "T-1PTAX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6c_examining_agent_phone",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+          "text": "5551234567"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6c_tax_years_under_exam",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+          "text": "T-1FOBB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6d_copy_to_agent_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.6d_copy_to_agent_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7a_audit_protection_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7a_audit_protection_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_120_day",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[6]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_120_day_exam_ended_date",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_3_month_window",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[3]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_audit_protection_end_of_exam",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_cap",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[7]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_cap_member_joined_date",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_5[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_method_not_before_director",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_negative_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[4]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_not_under_exam",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_other",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[5]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8a_before_appeals_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8a_before_appeals_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8b_issue_before_appeals_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_10[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8b_issue_before_appeals_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_10[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_appeals_officer",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_contact_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_6[0]",
+          "text": "T-1N78X"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_contact_phone",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_7[0]",
+          "text": "5551234567"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_counsel_for_government",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_tax_years_before_appeals",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_8[0]",
+          "text": "T-1B0N6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8d_copy_to_appeals_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_9[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.1.line.8d_copy_to_appeals_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_9[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.17_books_records_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].c3_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.17_books_records_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].c3_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.18_national_office_conference_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].c3_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.18_national_office_conference_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].c3_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_1st_preceding_gross_receipts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_7[0]",
+          "text": "5,455"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_1st_preceding_year_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_1[0]",
+          "text": "7,831"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_1st_preceding_year_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_2[0]",
+          "text": "6,707"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_2nd_preceding_gross_receipts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_8[0]",
+          "text": "3,309"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_2nd_preceding_year_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_3[0]",
+          "text": "5,190"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_2nd_preceding_year_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_4[0]",
+          "text": "8,458"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_3rd_preceding_gross_receipts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_9[0]",
+          "text": "1,643"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_3rd_preceding_year_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_5[0]",
+          "text": "1,547"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_3rd_preceding_year_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_6[0]",
+          "text": "2,653"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19b_4th_preceding_gross_receipts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_12[0]",
+          "text": "4,679"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19b_4th_preceding_year_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_10[0]",
+          "text": "7,772"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.19b_4th_preceding_year_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_11[0]",
+          "text": "4,518"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.20_automatic_change_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].c3_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.20_automatic_change_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].c3_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.23_consolidated_group_same_method_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].c3_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.23_consolidated_group_same_method_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].c3_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.2.line.24a_user_fee",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page3[0].f3_13[0]",
+          "text": "8,408"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.25_cut_off_basis_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_0[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.25_cut_off_basis_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_0[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.26_section_481a_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_1[0]",
+          "text": "9,785"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.27_remaining_prior_adjustment_amount",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_2[0]",
+          "text": "4,649"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.27_remaining_prior_adjustment_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.27_remaining_prior_adjustment_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.28_de_minimis_election",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.28_eligible_acquisition_election",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.28_entire_adjustment_election_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.28_entire_adjustment_election_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.29_affiliated_transactions_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.line.29_affiliated_transactions_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_present_method_accrual",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_present_method_cash",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_present_method_hybrid",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_5[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_proposed_method_accrual",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_proposed_method_cash",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_proposed_method_hybrid",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_6[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2a_income_accrued_not_received",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_3[0]",
+          "text": "4,931"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2b_income_received_before_earned",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_4[0]",
+          "text": "8,254"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2c_expenses_accrued_not_paid",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_5[0]",
+          "text": "9,072"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2d_prepaid_expenses_deducted",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_6[0]",
+          "text": "8,868"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2e_supplies_on_hand",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_7[0]",
+          "text": "5,749"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2f_inventory_on_hand",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_8[0]",
+          "text": "3,898"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2g_other_amounts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_10[0]",
+          "text": "4,434"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2g_other_amounts_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_9[0]",
+          "text": "T-1NYH3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2h_net_section_481a_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].f4_11[0]",
+          "text": "3,112"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.3_recurring_item_exception_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.3_recurring_item_exception_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.5_cash_method_change_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_8[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.5_cash_method_change_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page4[0].c4_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2a_long_term_contracts_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2a_long_term_contracts_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2b_all_qualify_460e_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2b_all_qualify_460e_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2c_percentage_completion_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2c_percentage_completion_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2d_simplified_cost_to_cost_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2d_simplified_cost_to_cost_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2e_exempt_contract_method_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2e_exempt_contract_method_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.3a_manufacturing_contracts_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.3a_manufacturing_contracts_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.4a_cost_plus_contracts_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.4a_cost_plus_contracts_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.4b_federal_contracts_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_8[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.4b_federal_contracts_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.3a_subject_to_263a_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_9[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.3a_subject_to_263a_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_9[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.3b_present_method_263a_compliant_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_10[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.3b_present_method_263a_compliant_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_10[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row5[0].c6_25[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_or_market_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row6[0].c6_28[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_or_market_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row6[0].c6_26[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_or_market_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row6[0].c6_27[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row5[0].c6_23[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row5[0].c6_24[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_fifo_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row2[0].c6_16[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_fifo_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row2[0].c6_14[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_fifo_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row2[0].c6_15[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_lifo_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row3[0].c6_19[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_lifo_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row3[0].c6_17[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_lifo_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row3[0].c6_18[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_id_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row4[0].c6_22[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_id_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row4[0].c6_20[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_id_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row4[0].c6_21[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_valuation_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row9[0].c6_37[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_valuation_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row9[0].c6_35[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_valuation_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row9[0].c6_36[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_cost_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row7[0].c6_31[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_cost_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row7[0].c6_29[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_cost_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row7[0].c6_30[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_lcm_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row8[0].c6_34[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_lcm_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row8[0].c6_32[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_lcm_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row8[0].c6_33[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_specific_id_not_changed_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row1[0].c6_13[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_specific_id_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row1[0].c6_11[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_specific_id_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row1[0].c6_12[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4b_ending_value_present_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].f6_1[0]",
+          "text": "1,933"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4b_ending_value_proposed_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].f6_2[0]",
+          "text": "9,146"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.6_afs_cost_offset_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_11[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.6_afs_cost_offset_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page6[0].c6_11[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.1_direct_material_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow1[0].f7_1[0]",
+          "text": "T-VWTD5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.1_direct_material_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow1[0].f7_2[0]",
+          "text": "T-7X30T"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.10_offsite_storage_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow10[0].f7_19[0]",
+          "text": "T-1XOLE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.10_offsite_storage_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow10[0].f7_20[0]",
+          "text": "T-1LIWI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.11_depreciation_amortization_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow11[0].f7_21[0]",
+          "text": "T-A3OT3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.11_depreciation_amortization_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow11[0].f7_22[0]",
+          "text": "T-CZT7O"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.12_depletion_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow12[0].f7_23[0]",
+          "text": "T-1IEZY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.12_depletion_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow12[0].f7_24[0]",
+          "text": "T-OB8XK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.13_rent_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow13[0].f7_25[0]",
+          "text": "T-1MCPJ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.13_rent_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow13[0].f7_26[0]",
+          "text": "T-H1BP3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.14_other_taxes_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow14[0].f7_27[0]",
+          "text": "T-V0FSI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.14_other_taxes_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow14[0].f7_28[0]",
+          "text": "T-EJTY6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.15_insurance_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow15[0].f7_29[0]",
+          "text": "T-1XW1Q"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.15_insurance_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow15[0].f7_30[0]",
+          "text": "T-1TSLY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.16_utilities_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow16[0].f7_31[0]",
+          "text": "T-1NL24"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.16_utilities_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow16[0].f7_32[0]",
+          "text": "T-1QS5A"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.17_maintenance_repairs_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow17[0].f7_33[0]",
+          "text": "T-RATC3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.17_maintenance_repairs_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow17[0].f7_34[0]",
+          "text": "T-1HWVK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.18_engineering_design_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow18[0].f7_35[0]",
+          "text": "T-K2MTS"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.18_engineering_design_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow18[0].f7_36[0]",
+          "text": "T-14D2J"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.19_rework_scrap_spoilage_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow19[0].f7_37[0]",
+          "text": "T-1OO9E"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.19_rework_scrap_spoilage_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow19[0].f7_38[0]",
+          "text": "T-1DJP7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.2_direct_labor_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow2[0].f7_3[0]",
+          "text": "T-9U74D"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.2_direct_labor_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow2[0].f7_4[0]",
+          "text": "T-1MKK4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.20_tools_equipment_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow20[0].f7_39[0]",
+          "text": "T-10QKR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.20_tools_equipment_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow20[0].f7_40[0]",
+          "text": "T-RU53T"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.21_quality_control_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow21[0].f7_41[0]",
+          "text": "T-CO0BS"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.21_quality_control_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow21[0].f7_42[0]",
+          "text": "T-EDQ4T"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.22_bidding_expenses_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow22[0].f7_43[0]",
+          "text": "T-U124M"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.22_bidding_expenses_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow22[0].f7_44[0]",
+          "text": "T-16M6A"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.23_licensing_franchise_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow23[0].f7_45[0]",
+          "text": "T-13QSK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.23_licensing_franchise_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow23[0].f7_46[0]",
+          "text": "T-1NWFF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.24_service_costs_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow24[0].f7_47[0]",
+          "text": "T-LU8D2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.24_service_costs_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow24[0].f7_48[0]",
+          "text": "T-5CCFJ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.25_administrative_costs_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow25[0].f7_49[0]",
+          "text": "T-Q6S9X"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.25_administrative_costs_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow25[0].f7_50[0]",
+          "text": "T-1CU5N"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.26_research_experimental_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow26[0].f7_51[0]",
+          "text": "T-14SRR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.26_research_experimental_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow26[0].f7_52[0]",
+          "text": "T-1V1DF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.27_interest_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow27[0].f7_53[0]",
+          "text": "T-DRT5N"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.27_interest_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow27[0].f7_54[0]",
+          "text": "T-MYRSB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.28_other_costs_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow28[0].f7_55[0]",
+          "text": "T-4KQX6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.28_other_costs_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow28[0].f7_56[0]",
+          "text": "T-1MFYY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.3_indirect_labor_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow3[0].f7_5[0]",
+          "text": "T-VH2S8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.3_indirect_labor_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow3[0].f7_6[0]",
+          "text": "T-1UNUY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.4_officers_compensation_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow4[0].f7_7[0]",
+          "text": "T-2J8MV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.4_officers_compensation_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow4[0].f7_8[0]",
+          "text": "T-CTM2C"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.5_pension_related_costs_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow5[0].f7_9[0]",
+          "text": "T-13KGC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.5_pension_related_costs_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow5[0].f7_10[0]",
+          "text": "T-1CD12"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.6_employee_benefits_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow6[0].f7_11[0]",
+          "text": "T-ZCLE8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.6_employee_benefits_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow6[0].f7_12[0]",
+          "text": "T-L0NJ5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.7_indirect_materials_supplies_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow7[0].f7_13[0]",
+          "text": "T-NRCR0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.7_indirect_materials_supplies_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow7[0].f7_14[0]",
+          "text": "T-161Q0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.8_purchasing_costs_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow8[0].f7_15[0]",
+          "text": "T-II0NE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.8_purchasing_costs_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow8[0].f7_16[0]",
+          "text": "T-1HSCW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.9_handling_processing_assembly_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow9[0].f7_17[0]",
+          "text": "T-1UJ57"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.9_handling_processing_assembly_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow9[0].f7_18[0]",
+          "text": "T-1DKW9"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.1_marketing_selling_advertising_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow1[0].f8_1[0]",
+          "text": "T-1UEWG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.1_marketing_selling_advertising_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow1[0].f8_2[0]",
+          "text": "T-1K1IN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.10_depreciation_amortization_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow10[0].f8_19[0]",
+          "text": "T-7BC8Q"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.10_depreciation_amortization_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow10[0].f8_20[0]",
+          "text": "T-13MFH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.11_other_costs_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow11[0].f8_21[0]",
+          "text": "T-Z35MW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.11_other_costs_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow11[0].f8_22[0]",
+          "text": "T-1CXH8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.2_research_experimental_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow2[0].f8_3[0]",
+          "text": "T-YREKV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.2_research_experimental_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow2[0].f8_4[0]",
+          "text": "T-1TA7L"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.3_bidding_expenses_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow3[0].f8_5[0]",
+          "text": "T-1UX91"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.3_bidding_expenses_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow3[0].f8_6[0]",
+          "text": "T-1E31I"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.4_general_administrative_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow4[0].f8_7[0]",
+          "text": "T-1T0MG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.4_general_administrative_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow4[0].f8_8[0]",
+          "text": "T-Z7FG0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.5_income_taxes_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow5[0].f8_9[0]",
+          "text": "T-14Y7M"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.5_income_taxes_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow5[0].f8_10[0]",
+          "text": "T-6RD82"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.6_cost_of_strikes_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow6[0].f8_11[0]",
+          "text": "T-1FYNV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.6_cost_of_strikes_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow6[0].f8_12[0]",
+          "text": "T-1CAFK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.7_warranty_product_liability_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow7[0].f8_13[0]",
+          "text": "T-8HRPP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.7_warranty_product_liability_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow7[0].f8_14[0]",
+          "text": "T-IHYQE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.8_section_179_costs_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow8[0].f8_15[0]",
+          "text": "T-1Y7QU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.8_section_179_costs_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow8[0].f8_16[0]",
+          "text": "T-1WJXY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.9_on_site_storage_present",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow9[0].f8_17[0]",
+          "text": "T-9G0PN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.9_on_site_storage_proposed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow9[0].f8_18[0]",
+          "text": "T-6I3OB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.1_cladr_depreciation_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.1_cladr_depreciation_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.2_capitalized_263a_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.2_capitalized_263a_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.2_capitalized_section",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].f8_23[0]",
+          "text": "T-18IQH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.3_election_made_description",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].f8_24[0]",
+          "text": "T-OPPMQ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.3_election_made_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.3_election_made_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.4b_lived_before_renting_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.4b_lived_before_renting_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.4c_public_utility_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-3115.7.schede.4c_public_utility_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page8[0].c8_5[0]",
+          "checked": true
+        }
+      ]
+    }
+  ]
+}

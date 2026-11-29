@@ -78,17 +78,17 @@ src/
 ├── defineForm.ts     typed binding authoring API (defineForm, stubZero)
 ├── money.ts          the one module for money math (sum, sumOrBlank, numberOrBlank, atLeast, roundDollars, stepsOf, formatDollars)
 ├── types.ts          FormField model, DerivationContext
-├── filingInfo.ts     facts + decisions → typed FilingInfo projection
-├── filingInfoResolvers.ts  per-form resolve<Form>Info slot resolvers
+├── filingInfo.ts     facts + decisions → FilingInfo; its type and resolvers come from the registries
+├── filingInfoResolvers.ts  the resolvers of the base slots and of six central forms (540, Schedule CA, 8949, Schedule D, 8960, Schedule 2)
 ├── catalog.ts        widget catalogs (fieldId → PDF widget inventories)
-├── formSpec.ts       FormSpec shape shared by jurisdiction registries
+├── formSpec.ts       the shape of a form's spec.ts (makeFormSpec)
 ├── registry.ts       composes federal + state into the global FORMS list
 ├── facts/            fact vocabulary: row shapes + per-kind key conventions
 ├── data/             federal tables (rate schedules, tax table, std deduction, EIC table) and California tables (rate schedule, tax table, EITC table)
 ├── worksheets/       IRS/FTB worksheets as pure functions (QDCG, 5695 line 31, …)
 ├── deductions/       the itemized-deductions catalog, item states and the itemize-or-standard comparison (#92); the totals are Schedule A line 17 and Schedule CA line 29 from a pass as if the return itemizes, and the federal standard side adds a net qualified disaster loss (Form 4684)
 ├── render/           PDF fill (fillFromCatalog + hand-verified widget overrides)
-├── federal/          one folder per federal form (catalog.json, bindings.ts, …) + registry (index.ts);
+├── federal/          one folder per federal form (spec.ts, catalog.json, bindings.ts, …) + registry (index.ts);
 │                     three folders are not forms: federal/qbi/ holds the code Forms 8995 and 8995-A
 │                     share, federal/rentals/ the passive-activity tests Schedule E and Form 8582 share,
 │                     and federal/passThrough/ the K-1 items, box tables, loss limits and routes (its README)
@@ -112,17 +112,24 @@ documents (`blank.pdf`, instructions) use the same subpath in
    FormFields — every field must declare `category` and `valueType`; TS
    won't compile otherwise), `filingInfo.ts`, and `bindings.ts`. Draft
    the bindings with the `write-binding-rules` skill in Claude Code.
-3. Add a `resolve<Form>Info` function (in `filingInfoResolvers.ts` or the
-   form's `resolveInfo.ts`) and list it in `resolveFilingInfo`
-   (`filingInfo.ts`). Every form needs one: it writes the form's
+3. Add a `resolve<Form>Info` function in the form's `resolveInfo.ts`.
+   Every form needs one: it writes the form's
    must-file entry, `mustFile: { "<formId>": resolveMustFile(…) }`, plus
    any slots the form's `filingInfo.ts` declares. If the form reads an
    answer (a decision, or a fact that is not a document), list it in
    `missingInputs: { "<formId>": missingInputs({ "<key>": value }) }`.
    Otherwise a missing answer leaves a line blank or wrong and nothing
    tells Cade to ask. `tests/integration/requiredInputs.test.ts` fails when you forget.
-4. Add a `makeFormSpec` entry (+ catalog import) to the jurisdiction's
-   `index.ts`.
+   An answer that may stay unstated goes in the form's file of
+   `tests/integration/optionalInputs/` (`federal-<short>.ts`, `ca-<short>.ts`),
+   with the reason.
+4. Add `spec.ts` to the form's folder: `export const form<Short>Spec =
+   makeFormSpec({ formId, shortId, displayName, relativeDir, register,
+   resolveInfo })`, and `copies` when the form prints one copy per item.
+   The resolver's return type is the form's part of `FilingInfo`;
+   `filingInfo.ts` joins them, so no list names the form's type or
+   resolver. In the jurisdiction's `index.ts`, import the spec and the
+   `catalog.json` once, and add each to its list.
 5. Add golden coverage under `tests/scenarios/`, and a catalog-fill golden
    (`tests/README.md`).
 
@@ -132,16 +139,49 @@ lines, and `verify-form` runs every gate. For a form the engine already has,
 `update-form` finds the lines a scenario needs that are blank, unsupported
 or wrong, and fixes them.
 
-If a new form makes you touch files outside its folder and its jurisdiction
-registry, the registry isn't doing its job — surface the missing abstraction
-instead of papering over it.
+Once a form is registered, a pull request that solves it edits only its own
+folders: `spec.ts`, `filingInfo.ts`, `resolveInfo.ts`, `bindings.ts`,
+`DECISIONS.md` (a rule decision, with the id `<folder>-<n>`; `npm run
+decisions` copies the rows to `docs/rule-decisions.md`), its file of
+`tests/integration/optionalInputs/` and its tests. A new fact kind adds one
+line to `facts/index.ts`, which git merges with its union driver. If a form
+makes you touch another shared file, the registry isn't doing its job —
+surface the missing abstraction instead of papering over it.
+
+### Form groups
+
+The resolvers used to be listed in group files. The groups say which forms
+work together:
+
+- **Business credits** (Form 3800): Form 8582-CR limits a passive credit
+  before Form 3800 takes it; each credit form (4136, 5884, 6478, 6765, 7207,
+  7210, 7211, 7213, 7218, 8586 with 8609-A, 8820, 8826, 8834, 8835, 8844,
+  8846, 8864, 8874, 8881, 8882, 8896, 8900, 8906, 8908, 8912, 8932, 8933 with
+  its Schedules A to F, 8941, 8994, Schedule A (Form 8911), Schedule A (Form
+  8936)) adds a source to a line of Form 3800 (`federal/3800/sources.ts`).
+  Form 3468 is an investment credit; Form 3800 reads it from the facts.
+- **Recapture** of an earlier credit or subsidy: 8828, 8611, 4255.
+- **Farm**: 4835, Schedule F, Schedule J, 2210-F.
+- **Sales of business property**: 6252 and 8824, which feed 4797.
+- **Self-employed**: Schedule SE, 7206.
+- **Who claims a dependent**: 8332, 2120. **Credits the IRS checks most**:
+  8862, 8867.
+- **Refund**: 8379, 1310 (8888 splits the refund).
+- **Disclosure**: 8275, 8275-R, 8886. **Treaty**: 8833. **Territory**: 4563.
+  **Preference** (how the IRS writes to a person): Schedule LEP, 9000.
+- **Debt and loss**: 982 (Schedule 1 and Schedule CA read it), 172, 8990 (the
+  limit on business interest; Schedule C reads it).
+- **Others**: 8958 (community property), 8697 (long-term contracts), 965-A
+  (foreign corporations), 8859 (D.C. homebuyer credit).
 
 ## Adding a state
 
-1. Create `state/<st>/` containing the state's forms (step 2 above per
-   form), its `index.ts` exporting `<ST>_FORMS` + `<ST>_CATALOGS`, and its
+1. Create `state/<st>/` containing the state's forms (steps 2 to 4 above per
+   form), its `index.ts` exporting `<ST>_SPECS` (a tuple, `as const`),
+   `<ST>_FORMS` + `<ST>_CATALOGS`, and its
    data tables under `state/<st>/data/`.
-2. Add one import + two spreads in `state/index.ts`.
+2. Add one import + two spreads in `state/index.ts`, and the state's
+   `<ST>_SPECS` to the `FilingInfo` type in `filingInfo.ts`.
 
 That's the whole diff outside your state's folder. States may read core and
 federal results (CA 540 reads federal AGI cross-form) but never each other.

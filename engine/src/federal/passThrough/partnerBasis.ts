@@ -13,6 +13,7 @@
 
 import type { PartnerLiabilities } from "../../facts/index.js";
 import { atLeast, prorateDollars, roundDollars, sum } from "../../money.js";
+import { form7217Chain, type Form7217Figures } from "../7217/lines.js";
 import { withAmount } from "./basis.js";
 import {
   describeItem,
@@ -116,6 +117,8 @@ export interface PartnerBasisLines {
   line4o: number;
   line7: number;
   line8a: number;
+  /* The basis the distributed property takes: Form 7217 Part II column (e) of each date (::line-8c::b01). */
+  line8c: number;
   line9a: number;
   line10: number;
   line11a: number;
@@ -141,25 +144,35 @@ export type PartnerBasisOutcome =
 
 const positive = (item: PassThroughItem) => Math.abs(item.amount ?? 0);
 
-/* Cash and marketable securities (box 19 code A) are line 8a; every other distribution is not modeled. */
+/*
+ * Cash and marketable securities (box 19 code A) are line 8a. Other property
+ * (code C) is line 8c, from the Form 7217 of each date (federal/7217): with
+ * no distribution fact for the K-1 it is not modeled, nor is any other code.
+ */
 const CASH_DISTRIBUTION = "cash_and_marketable_securities";
+const PROPERTY_DISTRIBUTION = "other_property";
+
+const distributionsOf = (entity: PassThroughEntity) => entity.propertyDistributions ?? [];
 
 /*
  * Items whose effect on basis the worksheet here does not figure: business
  * interest expense (line 4n and line 15q, a loss class of its own,
  * ::line-14::b02), excess business interest expense (line 15n), a distribution
- * of property or a deemed one, and a box the table does not know.
+ * of property with no Form 7217 fact or a deemed one, and a box the table does not know.
  */
-function unknownEffect(item: PassThroughItem): boolean {
+function unknownEffect(entity: PassThroughEntity, item: PassThroughItem): boolean {
+  if (item.type === "distribution" && item.detail === PROPERTY_DISTRIBUTION) {
+    return distributionsOf(entity).length === 0;
+  }
   if (item.type === "distribution") return item.detail !== CASH_DISTRIBUTION;
   if (item.type === "other_information") return item.detail === "business_interest_expense";
-  if (item.type === "other_deduction") return item.detail === "excess_business_interest_expense";
+  if (item.type === "excess_business_interest_expense") return true;
   return roleOf(item.type) === "unknown";
 }
 
 /* Why the worksheet here cannot figure this K-1's basis, or undefined. */
 function basisGap(entity: PassThroughEntity): string | undefined {
-  const unknown = entity.items.filter(unknownEffect);
+  const unknown = entity.items.filter((item) => unknownEffect(entity, item));
   if (unknown.length === 0) return undefined;
   return `${entityTitle(entity)}: ${unknown.map(describeItem).join(", ")}: its effect on the partner's basis (the Partner's Basis Worksheet) is not modeled.`;
 }
@@ -213,11 +226,12 @@ function increaseLines(items: PassThroughItem[]): Partial<Record<PartnerIncrease
 const totalOf = (items: PassThroughItem[], type: ItemType) =>
   roundDollars(sum(...items.filter((item) => item.type === type).map(positive)));
 
-/* Part I, lines 1 to 11b. */
+/* Part I, lines 1 to 11b; line 8c is the basis the distributed property takes. */
 function partI(
   entity: PassThroughEntity,
   start: number,
   liabilities: { start: number; end: number },
+  line8c: number,
 ) {
   const items = entity.items;
   const line2 = roundDollars(entity.holding?.capitalContributions ?? 0);
@@ -226,9 +240,10 @@ function partI(
   const line4o = sum(...Object.values(increases));
   const line3e = atLeast(0, line3c);
   const line7 = start + line2 + line3e + line4o;
-  const line8a = totalOf(items, "distribution");
+  const cash = items.filter((item) => item.detail === CASH_DISTRIBUTION);
+  const line8a = totalOf(cash, "distribution");
   const line9a = atLeast(0, -line3c);
-  const line10 = line8a + line9a;
+  const line10 = line8a + line8c + line9a;
   return {
     line1: start,
     line2,
@@ -239,6 +254,7 @@ function partI(
     line4o,
     line7,
     line8a,
+    line8c,
     line9a,
     line10,
     line11a: atLeast(0, line7 - line10),
@@ -270,15 +286,86 @@ function allocate(basis: number, amounts: number[]): number[] {
   return basis >= sum(...amounts) ? amounts : prorateDollars(basis, amounts);
 }
 
-/* The worksheet for one partnership K-1: every line, or why it waits or cannot be figured. */
-export function figurePartnerBasis(entity: PassThroughEntity): PartnerBasisOutcome {
+/*
+ * The K-1's Forms 7217, in date order, from the worksheet's line 7: the basis
+ * before any distribution, all of the year's increases included.
+ *
+ * DECISION (2026-11-28, by the author, passThrough-1): Form 7217 line 4 of the first date is
+ * the worksheet's line 7, with all of the year's income, for every
+ * distribution. Form 7217: "Enter the adjusted basis of your interest in the
+ * partnership (outside basis) immediately before the distribution"
+ * (irs-7217-inst-2025::sec::line-4::b01), which for a distribution in March
+ * would count only the income up to that day. The worksheet the form points
+ * to adds the year's income (line 7, irs-1065k1-inst-2025::sec::line-7::b01)
+ * before it takes off distributions (::line-8a::b01, ::line-8c::b01), and
+ * "Advances or drawings of money or property against your share are treated
+ * as current distributions made on the last day of the partnership's tax
+ * year" (::basis-in-partnership-interest-and-property::b01). The engine uses
+ * the worksheet, the one place the partner's basis is figured, so that Form
+ * 7217 and the loss limit read one number; the K-1 gives no income by date.
+ * Cash on box 19 code A that no Form 7217 names is taken as a draw at year
+ * end, after every Form 7217 (Form 7217 QUESTIONS.md).
+ */
+export type PartnerDistributionsOutcome =
+  | { kind: "figured"; line7: number; forms: Form7217Figures[] }
+  | { kind: "waiting"; factKeys: string[] }
+  | { kind: "unsupported"; reason: string };
+
+type WorksheetInputs =
+  | { kind: "inputs"; start: number; liabilities: { start: number; end: number } }
+  | { kind: "waiting"; factKeys: string[] }
+  | { kind: "unsupported"; reason: string };
+
+function worksheetInputs(entity: PassThroughEntity): WorksheetInputs {
   const gap = basisGap(entity);
   if (gap) return { kind: "unsupported", reason: gap };
   const start = entity.holding?.partnershipBasisAtStart;
   if (start === undefined) return { kind: "waiting", factKeys: [entity.holdingKey] };
   const liabilities = liabilitiesOf(entity);
   if (liabilities === "waiting") return { kind: "waiting", factKeys: [entity.key] };
-  const lines = partI(entity, roundDollars(start), liabilities);
+  return { kind: "inputs", start: roundDollars(start), liabilities };
+}
+
+export function partnerDistributions(entity: PassThroughEntity): PartnerDistributionsOutcome {
+  const inputs = worksheetInputs(entity);
+  if (inputs.kind !== "inputs") return inputs;
+  const line7 = partI(entity, inputs.start, inputs.liabilities, 0).line7;
+  const facts = distributionsOf(entity).map((fact) => fact.value);
+  return { kind: "figured", line7, forms: form7217Chain(line7, facts) };
+}
+
+const SECURITIES =
+  "marketable securities treated as money were distributed with the property: the worksheet takes their basis on line 8a (irs-1065k1-inst-2025::sec::line-8a::b01), and box 19 code A gives their value, so the basis is not modeled.";
+
+/* Line 8c: column (e) of every Form 7217 of the K-1, or why one cannot be figured. */
+function propertyBasisTaken(entity: PassThroughEntity, forms: Form7217Figures[]): number | string {
+  const title = entityTitle(entity);
+  const facts = distributionsOf(entity);
+  const securities = facts.some((fact) =>
+    fact.value.properties.some((property) => property.kind === "marketable_security"),
+  );
+  if (securities) return `${title}: ${SECURITIES}`;
+  const bases: number[] = [];
+  for (const [index, form] of forms.entries()) {
+    const date = facts[index].value.date;
+    if (form.section751bGap) return `${title}, Form 7217 of ${date}: ${form.section751bGap}`;
+    if (form.allocation.kind === "unsupported") {
+      return `${title}, Form 7217 of ${date}: ${form.allocation.reason}`;
+    }
+    bases.push(...form.allocation.bases);
+  }
+  return sum(...bases);
+}
+
+/* The worksheet for one partnership K-1: every line, or why it waits or cannot be figured. */
+export function figurePartnerBasis(entity: PassThroughEntity): PartnerBasisOutcome {
+  const inputs = worksheetInputs(entity);
+  if (inputs.kind !== "inputs") return inputs;
+  const distributions = partnerDistributions(entity);
+  if (distributions.kind !== "figured") return distributions;
+  const line8c = propertyBasisTaken(entity, distributions.forms);
+  if (typeof line8c === "string") return { kind: "unsupported", reason: line8c };
+  const lines = partI(entity, inputs.start, inputs.liabilities, line8c);
   const line12 = totalOf(entity.items, "nondeductible_expenses");
   const line14 = atLeast(0, lines.line11a - line12);
   const rows = lossRows(entity, entity.items);
@@ -331,12 +418,23 @@ export function partnerBasisGaps(
     );
   }
   const heldBack = rows.some((row) => row.carriedOut > 0);
-  if (heldBack && entity.holding?.disposedOfEntirely === true) {
+  const liquidated = endsInLiquidation(entity);
+  if (heldBack && (entity.holding?.disposedOfEntirely === true || liquidated)) {
     gaps.push(
       `${title}: a loss above the partner's basis in the year the interest is disposed of is not modeled.`,
     );
   }
+  if (liquidated && lines.line11a > 0) {
+    gaps.push(
+      `${title}: $${lines.line11a} of basis is left after the liquidating distribution on Form 7217 (the Partner's Basis Worksheet line 11a): money or a decrease in liabilities that is not on Form 7217 line 5a, which is not modeled.`,
+    );
+  }
   return gaps;
+}
+
+/* A Form 7217 of the K-1 is in complete liquidation of the interest (its line 1). */
+export function endsInLiquidation(entity: PassThroughEntity): boolean {
+  return distributionsOf(entity).some((fact) => fact.value.completeLiquidation);
 }
 
 /* The basis stage's items: every item outside line 15 passes; each row is allowed by column D and carries column E. */

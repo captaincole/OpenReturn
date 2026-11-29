@@ -4,7 +4,7 @@
  */
 
 import type { BindingFn, FormAccessor } from "../../defineForm.js";
-import type { RentalExpenses, RentalFactValue } from "../../facts/index.js";
+import type { RentalExpenses, RentalFactValue, ScopedDepreciation } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { activityDepreciation, line44 } from "../4562/lines.js";
@@ -112,6 +112,10 @@ export function rentalDepreciationGap(property: RentalFactValue): string | undef
   return (line44(property.depreciation) ?? 0) > 0 ? RENTAL_AMORTIZATION_GAP : undefined;
 }
 
+/* MANUAL EDIT: a Form 7205 deduction the engine cannot place on line 19 (federal/7205/figures.ts). */
+const buildingDeductionGap = (property: RentalFactValue) =>
+  (property.depreciation as ScopedDepreciation | undefined)?.section179dGap;
+
 // Line 20 adds the rounded lines 5–19; it waits while line 18 waits for Form 4562.
 function totalExpenses(property: RentalFactValue) {
   if (!expensesAsStated(property) || knownLine18(property) === undefined) return undefined;
@@ -211,8 +215,13 @@ export function partIColumnBindings(column: PropertyColumn): PartIBindings {
   };
   for (const [line, key] of EXPENSE_LINES) {
     const read = (property: RentalFactValue) => expense(property, key);
+    // MANUAL EDIT: line 19 holds the Form 7205 deduction; a gap placing it stops the line too.
     out[`0.line.${line}_${column}`] =
-      key === "depreciationOrDepletion" ? afterDepreciation(read) : amount(read);
+      key === "depreciationOrDepletion"
+        ? afterDepreciation(read)
+        : key === "other"
+          ? withGap(buildingDeductionGap)(read)
+          : amount(read);
   }
   return out as PartIBindings;
 }

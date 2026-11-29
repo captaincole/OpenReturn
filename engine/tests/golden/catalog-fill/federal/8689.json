@@ -1,0 +1,438 @@
+{
+  "formId": "form-8689",
+  "fieldCount": 48,
+  "entries": [
+    {
+      "fieldId": "form-8689.0.header.name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+          "text": "T-RGVKU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.header.ssn",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.1_wages_salaries_tips",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+          "text": "3,192"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.10_pensions_annuities",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+          "text": "1,429"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.11_rental_royalties_pass_through",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+          "text": "3,413"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.12_farm_income_loss",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+          "text": "8,715"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.13_unemployment_compensation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+          "text": "4,850"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.14_social_security_benefits",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+          "text": "8,503"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.15_other_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+          "text": "2,166"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.15_other_income_type",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+          "text": "T-11A2F"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.16_total_usvi_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+          "text": "8,489"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.17_educator_expenses",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+          "text": "2,590"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.18_reservist_artist_official_expenses",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+          "text": "4,243"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.19_hsa_deduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+          "text": "8,208"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.2_taxable_interest",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+          "text": "3,841"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.20_moving_expenses_armed_forces",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+          "text": "5,045"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.21_deductible_se_tax",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+          "text": "9,611"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.22_self_employed_retirement_plans",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+          "text": "3,238"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.23_self_employed_health_insurance",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+          "text": "4,346"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.24_early_withdrawal_penalty",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+          "text": "9,389"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.25_ira_deduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_28[0]",
+          "text": "8,228"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.26_student_loan_interest_deduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_29[0]",
+          "text": "5,889"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.29_total_adjustments",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_32[0]",
+          "text": "4,276"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.3_ordinary_dividends",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+          "text": "8,467"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.30_usvi_agi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_33[0]",
+          "text": "8,296"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.31_total_tax",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_34[0]",
+          "text": "1,322"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.32_certain_amounts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_35[0]",
+          "text": "7,373"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.33_tax_after_certain_amounts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_36[0]",
+          "text": "1,418"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.34_total_agi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_37[0]",
+          "text": "3,392"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.35_usvi_ratio_decimal",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_39[0]",
+          "text": "013"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.35_usvi_ratio_whole",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_38[0]",
+          "text": "3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.36_tax_allocated_to_usvi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_40[0]",
+          "text": "7,367"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.37_usvi_income_tax_withheld",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_41[0]",
+          "text": "6,393"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.38_estimated_tax_payments",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_42[0]",
+          "text": "5,648"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.39_form_4868_payment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_43[0]",
+          "text": "9,949"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.4_taxable_refunds_local_taxes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+          "text": "4,146"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.40_total_payments_to_usvi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_44[0]",
+          "text": "9,632"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.41_smaller_of_36_or_40",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_45[0]",
+          "text": "3,822"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.42_overpayment_to_usvi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_46[0]",
+          "text": "3,898"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.43_refunded_to_you",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_47[0]",
+          "text": "8,005"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.44_applied_to_2026_estimated_tax",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_48[0]",
+          "text": "7,375"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.45_amount_you_owe_usvi",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_49[0]",
+          "text": "6,349"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.46_amount_to_pay_with_return",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_50[0]",
+          "text": "8,159"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.5_alimony_received",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+          "text": "9,649"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.6_business_income_loss",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+          "text": "1,875"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.7_capital_gain_loss",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+          "text": "2,755"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.8_other_gains_losses",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+          "text": "2,115"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8689.0.line.9_ira_distributions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+          "text": "7,493"
+        }
+      ]
+    }
+  ]
+}

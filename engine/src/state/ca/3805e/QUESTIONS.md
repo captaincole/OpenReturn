@@ -128,7 +128,7 @@ only what California adds.
   resolved alone and FTB 3805E was a form with no rules. After, FTB 3805E gives
   Schedule D (540) its line 1 rows (`form3805ETotalsOf`), and Schedule D (540)
   filing (`schedule-d-ca/mustFile.ts`) makes a capital asset sale file FTB
-  3805E. FTB 3805E's resolver sits at the end of `state/ca/laterForms.ts`;
+  3805E. FTB 3805E's resolver is named in its `spec.ts`;
   resolvers read only the facts, so the order does not matter.
 
 ## Proposals for a discussion

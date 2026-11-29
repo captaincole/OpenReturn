@@ -54,7 +54,7 @@ export interface ForeignTaxRedeterminationValue {
    * Column 7: the additional tax, or the tax refunded or deemed refunded, in
    * the local currency it is payable in.
    *
-   * DECISION (2026-11-28, by the author): a refund that the foreign country
+   * DECISION (2026-11-28, by the author, kinds-1): a refund that the foreign country
    * taxes is stated less that tax. Schedule C's instructions: "Enter the
    * amount of the foreign income tax refunded or deemed refunded in the local
    * currency" (irs-1116-schc-inst-2025::sec::part-ii::b01), with no word on a

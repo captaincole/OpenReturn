@@ -64,12 +64,13 @@ layers, and each layer reads only the one before it.
 | 1120-S | box 16 code F foreign taxes | `schedule_3_line_1` | unsupported there: the credit comes from Schedule K-3, which the engine does not read; Form 7203 line 46 still takes it |
 | 1120-S | box 17 code V statement | `qbi` | one more business on Form 8995 or 8995-A (`qbi/`), its QBI scaled to the allowed loss |
 | 1120-S, 1065 | box 17 code AC, box 20 code AG: gross receipts for section 448(c) | `no_line` | none: it informs Form 8990 only |
+| 1065, 1120-S | box 13 code K excess business interest expense; box 20 codes AE and AF, box 17 codes AA and AB: excess taxable income and excess business interest income | `form_8990` | Form 8990 Schedule A or B (`section163j.ts`), with the carried amount in column (d) from the Form 8990 answers (`businessInterestLimit.ts`, `partnershipCarryforwards`, set on the entity by `items.ts`); none is deducted this year, and an amount treated as paid (column (h)) makes the K-1's Schedule E row a gap |
 | 1065 | box 1, boxes 2 and 3 | `schedule_e_part_ii` | Schedule E line 28: (h) passive income, (g) the passive loss Form 8582 allows, (k) or (i) for a business the partner materially participated in; an entire disposition with an overall loss in (g), its carried passive loss on a "PYA" row |
 | 1065 | boxes 4a, 4b, 4c guaranteed payments | `schedule_e_part_ii` | column (k); box 4c only for the part above 4a and 4b. Rentals and guaranteed payments next to box 1 go on separate line 28 rows that follow it, described in column (a) (irs-1040se-inst-2025::sec::line-28::b01) |
 | 1065 | box 5, box 6a, box 6b | `interest_list`, `dividend_list`, `qualified_dividends` | Schedule B payer rows; Form 1040 lines 2b, 3b, 3a |
 | 1065 | box 8, box 9a; boxes 9b, 9c | `schedule_d_line_5`, `schedule_d_line_12`; `schedule_d_line_18`, `schedule_d_line_19` | Schedule D lines 5 and 12; lines 18 and 19 are unsupported there |
 | 1065 | box 13 codes A to G | `schedule_a_line_11` | code A on line 11; the others are unsupported there |
-| 1065 | box 18 code A; codes B, C; box 19 | `form_1040_line_2a`; `partner_basis` | Form 1040 line 2a; the Partner's Basis Worksheet only (box 19 codes other than A are unsupported there) |
+| 1065 | box 18 code A; codes B, C; box 19 | `form_1040_line_2a`; `partner_basis` | Form 1040 line 2a; the Partner's Basis Worksheet only (box 19 code C is line 8c, Form 7217 column (e) of each distribution fact, `federal/7217`; codes other than A and C are unsupported there) |
 | 1065 | box 20 code Z statement | `qbi` | one more business on Form 8995 or 8995-A, its QBI scaled to the allowed loss |
 | 1065 | box 21 foreign taxes | `schedule_3_line_1` | unsupported there: the credit comes from Schedule K-3 |
 | 1065, 1120-S | box 15 (box 13) general business credits (`business_credit`) | `form_3800` | Form 3800 Part III, the line by the item's detail (`3800/k1Credits.ts`); codes P to U also print on Form 3468's cooperative lines (`3468/copies.ts`); code E reaches line 4k through a Form 3468 property fact that names the K-1 (`k1Key`); code AC (biodiesel) goes through Form 8864's sources to lines 1l and 1ff, with the owner's answer (`8864/form3800.ts`); a credit that needs Form 3468 with no such fact, or the entity's statement, is unsupported on its line, and a passive one needs Form 8582-CR. Codes H, AP to AU and ZZ stay `credit`, with no route |
@@ -97,6 +98,13 @@ type. AGI then stays blank, so the return cannot look finished. The items
 that do have a route still reach their lines. A test runs every row of the
 three tables through the limits and routes, and fails when a row is neither
 routed nor reported (`tests/unit/federal/passThrough/boxTables.test.ts`).
+
+**A K-1 reported differently stops.** A Form 8082 notice
+(`facts/kinds/inconsistentTreatment.ts`) that reports items of a received
+K-1 differently makes the K-1 unsupported with no item allowed: the engine
+has no override of a K-1 item, and the return must not use the printed
+amounts (`federal/8082/QUESTIONS.md`). With no K-1 by the due date, the K-1
+fact holds the owner's estimates and nothing stops.
 
 ## What this first step handles
 

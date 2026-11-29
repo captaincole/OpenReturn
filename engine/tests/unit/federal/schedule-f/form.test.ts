@@ -239,11 +239,27 @@ describe("a cooperative patron (Schedule F line 3a)", () => {
     expect(run.value("form-8995-a.0.line.2_a")).toBeUndefined();
   });
 
-  it("qualified payments above 0 make the farm's QBI a gap (the patron reduction)", () => {
+  it("qualified payments above 0 ask for the allocations, and line 15 waits for Schedule D", () => {
     const run = evaluate(withRanch({ cooperativeQualifiedPayments: 3000 }));
-    expect(run.reason("form-8995-a.0.line.2_a")).toContain("patron reduction");
-    // Form 1040 line 13a is blocked by the gap, never $22,079.
+    expect(pendingInputs(run.result).pendingFacts).toContain(FARM_KEY);
+    expect(run.value("form-8995-a.0.line.2_a")).toBe(110395);
+    expect(run.value("form-8995-a.0.line.15_a")).toBeUndefined();
+    // Form 1040 line 13a waits for the patron reduction, never $22,079.
     expect(run.value("form-1040.line.13a")).toBeUndefined();
+  });
+
+  it("the allocations give Schedule D (Form 8995-A) line 6 and Form 8995-A line 14", () => {
+    const run = evaluate(
+      withRanch({
+        cooperativeQualifiedPayments: 3000,
+        qbiAllocableToQualifiedPayments: 2000,
+        w2WagesAllocableToQualifiedPayments: 1000,
+      }),
+    );
+    // 9% of 2,000 = 180; 50% of 1,000 = 500; the smaller is 180.
+    expect(run.value("form-8995-a-schedule-d.0.line.6_patron_reduction_a")).toBe(180);
+    expect(run.value("form-8995-a.0.line.14_a")).toBe(180);
+    expect(run.value("form-8995-a.0.line.15_a")).toBe(22079 - 180);
   });
 
   const smallPatron = (cooperativeDistributions: number) =>
