@@ -144,8 +144,9 @@ const FORM_3540_CODES = [
 
 /*
  * Every credit form in the engine with that line, by form, FTB 3507 first.
- * FTB 3531, 3808, 3820, 3821 and 3831 are listed by their ids only: FTB 3870
- * reads their line like the others when their rules are in.
+ * FTB 3531, 3808, 3820, 3821 and 3831 have their rules now, and FTB 3870
+ * reads their line like the others'. The list is by form, not in the order
+ * Schedule P (540) uses the credits: line 1 lists its rows by code (rows.ts).
  */
 export const CREDIT_FORM_SOURCES: readonly CreditFormSource[] = [
   one("3507", "162", "0.line.6c_credit_elected_refundable"),

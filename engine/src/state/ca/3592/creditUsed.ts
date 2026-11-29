@@ -6,7 +6,8 @@
  * 3804-CR read it here. `read` takes a full field id.
  *
  * In Section B2 the credit comes after FTB 3541's motion picture credits, FTB
- * 3805Z's enterprise zone credit and FTB 3809's TTA credit, and before FTB
+ * 3805Z's enterprise zone credit, FTB 3809's TTA credit and FTB 3531's
+ * California Competes Tax Credit (3531/creditUsed.ts), and before FTB
  * 3503's natural heritage preservation credit and FTB 3801-CR's passive
  * credits (the DECISION below).
  */
@@ -15,6 +16,7 @@ import { isGap } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { competesCreditOnReturn, competesSectionB2RowCount } from "../3531/creditUsed.js";
 import {
   filmCreditsUsedTotal,
   filmSectionB2Credits,
@@ -61,7 +63,7 @@ export const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3592-form-2025::sec::credit-limitation::b01, ::line-6c::b01) can apply to the College Access Tax Credit; the engine does not figure them.",
 );
 const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture, enterprise zone and TTA credits fill Schedule P (540) lines 16 to 18, so the College Access Tax Credit needs line 19, which the engine does not fill.",
+  "The motion picture, enterprise zone, TTA and California Competes credits fill Schedule P (540) lines 16 to 18, so the College Access Tax Credit needs line 19, which the engine does not fill.",
 );
 
 /* A case of the whole return the credit lines do not handle, or undefined. */
@@ -146,7 +148,10 @@ export function collegeAccessScheduleLine(
   if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
   const tta = ttaSectionB2RowCount(read, info);
   if (tta === undefined || isGap(tta)) return tta;
-  const line = SECTION_B2_FIRST_LINE + film.length + enterpriseZone + tta;
+  // FTB 3531's credit (code 233) comes before it (the DECISION 3531-2 in 3531/creditUsed.ts).
+  const competes = competesSectionB2RowCount(read, info);
+  if (competes === undefined || isGap(competes)) return competes;
+  const line = SECTION_B2_FIRST_LINE + film.length + enterpriseZone + tta + competes;
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;
 }
 
@@ -201,7 +206,9 @@ export function collegeAccessCreditUsed(
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
-  return creditUsedUpToTax(available, before - film - enterpriseZone - tta);
+  const competes = competesCreditOnReturn(read, info);
+  if (typeof competes !== "number") return competes;
+  return creditUsedUpToTax(available, before - film - enterpriseZone - tta - competes);
 }
 
 /* The same for a reader typed with only the base filing info (Form 540, Schedule S, FTB 3804-CR). */

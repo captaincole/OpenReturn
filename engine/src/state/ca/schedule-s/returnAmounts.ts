@@ -10,6 +10,7 @@ import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRIOR_YEAR_AMT_CREDIT_USED, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
+import { competesCreditOnReturn } from "../3531/creditUsed.js";
 import { repealedCreditsUsedTotal } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn } from "../3547/creditUsed.js";
@@ -19,8 +20,12 @@ import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
 import { passiveCreditsUsedTotal } from "../3801-cr/creditUsed.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { lambraCreditOnReturn } from "../3807/creditUsed.js";
+import { meaCreditOnReturn } from "../3808/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
 import { freshFruitCreditOnReturn } from "../3814/creditUsed.js";
+import { highRoadCreditOnReturn } from "../3820/creditUsed.js";
+import { cannabisEquityCreditOnReturn } from "../3821/creditUsed.js";
+import { homelessHiringCreditOnReturn } from "../3831/creditUsed.js";
 import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import type { OtherStateCreditInput, ScheduleSFilingInfo } from "./filingInfo.js";
 import { scheduleSLines, type ScheduleSLines } from "./lines.js";
@@ -79,19 +84,29 @@ export function californiaTaxLiability(
   if (typeof film !== "number") return film;
   /*
    * On lines 43 to 45 too, in Schedule P (540) order: FTB 3807's LAMBRA credit,
-   * FTB 3554's New Employment Credit, FTB 3814's new donated fresh fruits or
-   * vegetables credit, FTB 3548's disabled access credit and FTB 3547's
+   * FTB 3831's Homeless Hiring Tax Credit, FTB 3554's New Employment Credit, FTB 3814's new donated fresh fruits or
+   * vegetables credit, FTB 3821's cannabis equity tax credit, FTB 3820's high-road cannabis credit, FTB 3808's MEA hiring credit, FTB 3548's disabled access credit and FTB 3547's
    * credit (Section A2), then
-   * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3592's College Access,
+   * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3531's California
+   * Competes, FTB 3592's College Access,
    * FTB 3835's State Historic Rehabilitation and FTB 3503's natural heritage
    * preservation credits (Section B2).
    */
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
+  const homelessHiring = homelessHiringCreditOnReturn(read, info);
+  if (typeof homelessHiring !== "number") return homelessHiring;
   const newEmployment = newEmploymentCreditOnReturn(read, info);
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  // FTB 3821's cannabis equity tax credit, after code 238 in Section A2.
+  const cannabisEquity = cannabisEquityCreditOnReturn(read, info);
+  if (typeof cannabisEquity !== "number") return cannabisEquity;
+  const highRoad = highRoadCreditOnReturn(read, info);
+  if (typeof highRoad !== "number") return highRoad;
+  const mea = meaCreditOnReturn(read, info);
+  if (typeof mea !== "number") return mea;
   const disabledAccess = disabledAccessCreditOnReturn(read, info);
   if (typeof disabledAccess !== "number") return disabledAccess;
   const agTransport = agTransportCreditOnReturn(read, info);
@@ -100,6 +115,8 @@ export function californiaTaxLiability(
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  const competes = competesCreditOnReturn(read, info);
+  if (typeof competes !== "number") return competes;
   const collegeAccess = collegeAccessCreditOnReturn(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
   const historicRehab = historicRehabCreditOnReturn(read, info);
@@ -115,12 +132,17 @@ export function californiaTaxLiability(
     prisonLabor,
     film,
     lambra,
+    homelessHiring,
     newEmployment,
     freshFruit,
+    cannabisEquity,
+    highRoad,
+    mea,
     disabledAccess,
     agTransport,
     enterpriseZone,
     tta,
+    competes,
     collegeAccess,
     historicRehab,
     heritage,
