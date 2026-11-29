@@ -48,6 +48,12 @@ These lines take amounts from other forms. Each is a stated answer now; join it 
 | Schedule D, column 8 | Schedule Q (Form 5471), line 3, column (xii) | `testedForeignIncomeTaxes` |
 | Schedule C, column 6 | Schedule Q (Form 5471), column (xvi) | `netIncome` |
 
+## Second opinions
+
+- **PolicyEngine-US 2.155.1** (commit c44636b2b7): not modeled. Its foreign tax credit (`credits/foreign_tax/`) is the Form 1116 credit, with the foreign tax as a bare input capped at the tax before credits. It has no variable or parameter for Form 1118, section 960 deemed paid taxes, the section 78 gross-up or a section 962 election. Nothing to compare.
+- **IRS Direct File**: not compared. The repository names it (issue #140) but has no checkout, and its scope does not reach the foreign tax credit forms.
+- **Blind fill** (15 cases, 66 values, from the blank form and the instructions only): every value matches the engine. The preparer's doubts are items 1, 2, 3, 4 and 6 above and decisions 1118-1 and 1118-4.
+
 ## Proposals for a discussion
 
 1. **A section 962 computation.** Today the form sends nothing to Form 1040. To compute an elector's tax the engine would need: the section 951(a) inclusions and the GILTI inclusion as the individual's facts (Form 5471 Schedule I and Form 8992 carry them), the section 250 deduction (Form 8993), the tax at the section 11 rate on those amounts, the Form 1118 credit against that tax, and a new Form 1040 line 16 part ("962", box 3) with its statement. It would also move those inclusions out of the Form 1116 limitation (`irs-pub-514-2025::sec::limit-on-the-credit::b02`). That is a new layer between Forms 5471, 8992 and 1040, so it waits for a person.
