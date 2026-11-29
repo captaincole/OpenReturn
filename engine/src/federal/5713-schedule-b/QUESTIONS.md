@@ -1,0 +1,50 @@
+# Schedule B (Form 5713) — open doubts
+
+Each item names the text, the block id, the default the engine applies, and whether it changes dollars. The schedule lists each boycott operation with the foreign taxes and the income that belong to it, and totals them on line o. Schedule C (Form 5713) takes the totals. The schedule sends no amount to Form 1040 itself.
+
+## Two texts conflict
+
+1. **The activity code of columns (2) and (3).** Decided by the author: row 5713-schedule-b-1 in `DECISIONS.md`. The schedule asks for the code "of the boycott operation" (`irs-5713-schb-form-2025::sec::columns-1-through-7::b01`). Form 5713 prints the code "of the person that has the boycott operation" (`irs-5713-inst-2025::sec::line-8::b02`). An entry may state the operation's code; without one the row takes the report's. No dollars.
+
+## Defaults with no conflicting text
+
+2. **Who files while the method is not stated.** The schedule files when "You participated in or cooperated with an international boycott, and You figure the loss of tax benefits by specifically attributing taxes and income" (`irs-5713-schb-form-2025::sec::who-must-file::b01`). Participation is an agreement on the report (Form 5713 line 12). The method is a stated fact, `international_boycott.loss_method`. While it is not stated, the schedule files, every line is blank and the method is a missing input. So a return with an agreement is not ready until the filer picks Schedule A or B. With `boycott_factor`, the schedule does not file. No dollars on this form; the credit waits on Form 1116 anyway.
+3. **A boycott operation.** "All of your operations in a boycotting country are considered to be boycott operations, unless you rebut the presumption ... your operations that are not in a boycotting country are boycott operations if they are connected to your participation" (`irs-5713-schb-form-2025::sec::boycott-operations::b01`). The engine does not judge either. Each report operation needs an entry that says `boycottOperation` true or false. A false entry holds no amount, and its row does not print. An operation with no entry is a missing input. Changes dollars only through the stated answers.
+4. **One schedule for each boycott.** "If you are involved in more than one international boycott, use a separate Schedule B" (`face-page-1::b01`). The operations of Form 5713 lines 8 and 9 are in the boycott of Israel. An operation of line 10 names its boycotted country on its entry; until it does, the entry is a missing input. The Israel schedule comes first, then the others in the order recorded. Country names match without case or outer spaces. No dollars.
+5. **The agreement does not say which boycott it serves.** Form 5713's request items have no boycott field. The engine files a schedule for each boycott that has a boycott operation, and the filer rebuts the presumption operation by operation (item 3). No dollars on this form.
+6. **Column (6) below 0.** The steps subtract the Schedule J, Part I, line 7 part from the IC-DISC's taxable income (`columns-1-through-7::b03`). They do not say what a negative remainder means. Default: 0, because nothing is deferred. The 16/17 of a C corporation never applies to an individual. Changes dollars only in that rare case.
+7. **Column (6) inputs.** The engine figures column (6) from three stated answers: the IC-DISC's taxable income attributable to the operation, the line 7 part, and the pro rata share as a decimal. The IC-DISC's return is not an input document the product reads; Form 1120-IC-DISC Schedule J is not in the corpus. The amounts stay stated answers. Dollars: as stated.
+8. **Column (7) is blank for an individual.** Column (7) is "the taxable income attributable to foreign trade income of an FSC" (`columns-1-through-7::b03`). Schedule C line 5b takes it only after "Yes" to Form 5713 line 7i (an FSC) and sends it "on line 2, Schedule F, Form 1120-FSC" (`irs-5713-schc-form-2025::sec::face-page-1::b04`), the FSC's own return. An individual is not an FSC (Form 5713 line 7i), so column (7) and its total stay blank. A shareholder's share of an FSC's nonexempt income goes in column (5) (`columns-1-through-7::b02`). No dollars for an individual.
+9. **Column (3) for an IC-DISC.** "For IC-DISCs, enter the major product code and description in parentheses" (`columns-1-through-7::b01`). That is the IC-DISC's own schedule. An individual prints the activity only. No dollars.
+10. **Line o rounding.** Each row prints rounded to the dollar. Line o adds the rows with their cents and rounds once, the engine's rule for a total of computed rows (`CLAUDE.md`, whole-dollar rounding). Two rows of $100.40 print 100 and 100, and line o prints 201. The schedule gives no rule. Changes at most a dollar per column.
+11. **Amounts are in U.S. dollars.** The entries hold dollars, as the foreign taxes are on Form 1116. No exchange rate is stated on a fact. A taxpayer who knows only a foreign amount records the dollar figure from the Form 1116 work. Dollars: as stated.
+12. **No consistency check against Form 5713 line 7.** Schedule C completes line 2b only after "Yes" on line 7d, line 3b after 7b, and line 4b after 7c (`irs-5713-schc-form-2025::sec::face-page-1::b02`, `b03`). This schedule prints what is stated whatever those answers are. Schedule C applies the conditions. No dollars here.
+13. **A joint return.** As on Form 5713 (its `QUESTIONS.md`, item 15): one schedule set for the return, both names, the taxpayer's SSN. Form 5713's gap (a spouse on a return that is not joint, no report, a malformed report) is this schedule's gap too. No dollars.
+14. **Every operation rebutted.** The schedule still files (the agreement and the method stand) with the name and number only. No dollars.
+15. **More than 14 boycott operations in one boycott.** The schedule has 14 rows and no continuation rule. Rows a to n print; line o is a named gap, and so is the export for Schedule C. Not now: it needs attached sheets, as on Form 5713 (its item 24).
+16. **The boycott operations of other members of a controlled group** are left out: "Report only your own taxes and income" (`irs-5713-schb-form-2025::sec::specific-instructions::b01`). Cade applies this when he records an entry. No dollars.
+
+## Links to join
+
+- **Schedule C (Form 5713)**, written at the same time by another agent, reads `specificallyAttributableTotals(info)` from `federal/5713-schedule-b/totals.ts`. It returns `{ foreignTaxes, subpartFIncome, icDiscIncome, fscIncome }`, the line o totals of every Schedule B added: lines 2b, 3b, 4b and 5b. It returns undefined while the schedule does not file or waits, and a gap (unsupported) when the schedule cannot be filled. The info type is `Form5713ScheduleBFilingInfo & Form5713FilingInfo`.
+- **The method fact** is `INTERNATIONAL_BOYCOTT_METHOD_KEY` (`international_boycott.loss_method`, `"boycott_factor" | "specifically_attributable"`) in `facts/kinds/internationalBoycottAttribution.ts`, read with `readBoycottLossMethod`. Schedule A (Form 5713) and Schedule C line 1 should read the same key. If the Schedule A branch adds its own key, keep one.
+- **Form 1116 line 34** stays a named gap with an agreement (`federal/1116/resolveInfo.ts`, `boycottAgreementGap`). Schedule C line 2b fills it from column (4) when the method is specifically attributable.
+- **The Form 5713 test** `files for a report fact with an operation or a request` now expects the method key pending for laras, who has agreements and states no method. Schedule A's branch may change the same line.
+
+## Proposals for a discussion
+
+- **Attached sheets for a schedule that overflows** (item 15), the same proposal as Form 5713's item 24.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header: name, identifying number | Stated rule (as Form 5713) |
+| Header: Israel or Other and its country | Stated rule (one schedule for each boycott); own reading (lines 8 and 9 are Israel) |
+| Rows a to n, columns (1) to (3) | Stated rule; decision 5713-schedule-b-1 for (2) and (3) |
+| Rows, columns (4) and (5) | Stated rule, stated amounts |
+| Rows, column (6) | Stated rule (the steps); own reading below 0 |
+| Rows and line o, column (7) | Own reading: blank for an individual |
+| Line o, columns (4) to (6) | Stated rule (the total); own reading (rounding once); unsupported past 14 rows |
+
+No published example with numbers exists for this schedule. The only example in its instructions is the column (1) case of an operation in Country Z related to boycotting Country X (`columns-1-through-7::b01`); the report's country of the operation is that boycotting country, so it holds no numbers to test.
