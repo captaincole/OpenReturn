@@ -110,6 +110,7 @@ export * from "./kinds/employerOwnedLifeInsurance.js";
 export * from "./kinds/empowermentZone.js";
 export * from "./kinds/energyEfficientBuilding.js";
 export * from "./kinds/energyEfficientHome.js";
+export * from "./kinds/entityRental.js";
 export * from "./kinds/estimatedTax.js";
 export * from "./kinds/exemptIndividual.js";
 export * from "./kinds/expatriation.js";
