@@ -43,7 +43,8 @@ function evaluate(facts: TaxFactRow[]) {
     return found?.ok ? found.value : undefined;
   };
   const missing = (result.filingInfo.missingInputs ?? {})["form-8990"] ?? [];
-  return { files, field, value, missing };
+  const scheduleCMissing = (result.filingInfo.missingInputs ?? {})["schedule-c"] ?? [];
+  return { files, field, value, missing, scheduleCMissing };
 }
 
 const others = base.facts.filter((fact) => fact.key !== BUSINESS_INTEREST_LIMIT_KEY);
@@ -74,15 +75,43 @@ describe("who files (irs-8990-inst-2025::sec::who-must-file::b01, ::b02)", () =>
     expect(files("form-8990")).toBe(true);
     expect(missing).toContain(BUSINESS_INTEREST_LIMIT_KEY);
     expect(value("schedule-c", "0.line.16a")).toBeUndefined();
+    // Every line that adds the interest waits too, so no tax prints with the full deduction.
+    expect(value("schedule-c", "0.line.28")).toBeUndefined();
+    expect(value("schedule-c", "0.line.31")).toBeUndefined();
+    expect(value("schedule-1", "0.line.3")).toBeUndefined();
+    expect(value("form-1040", "line.11a")).toBeUndefined();
   });
 
   it("a small business taxpayer with business interest and no partnership files nothing", () => {
     const { files, value } = evaluate([
       ...noK1s(others),
-      withAnswers({ averageAnnualGrossReceipts: 31000000 }),
+      withAnswers({ averageAnnualGrossReceipts: 31000000, priorYearCarryforward: undefined }),
     ]);
     expect(files("form-8990")).toBe(false);
     expect(value("schedule-c", "0.line.16b")).toBe(4800000);
+  });
+
+  // revenue-procedure-2021-9-revenue-procedure::b27: a small business taxpayer this year no longer limits the carryforward.
+  it("a small business taxpayer this year deducts all of last year's carryforward", () => {
+    const { files, value } = evaluate([
+      ...noK1s(others),
+      withAnswers({ averageAnnualGrossReceipts: 30500000 }),
+    ]);
+    expect(files("form-8990")).toBe(false);
+    expect(value("schedule-c", "0.line.16a")).toBe(1200000);
+    expect(value("schedule-c", "0.line.16b")).toBe(4800000 + 400000);
+    expect(value("schedule-c", "0.line.31")).toBe(3450000 - 400000);
+  });
+
+  it("a small business taxpayer's carryforward waits for the business that deducts it", () => {
+    const { files, value, scheduleCMissing } = evaluate([
+      ...noK1s(others),
+      withAnswers({ averageAnnualGrossReceipts: 30500000, carryforwardBusinessKey: undefined }),
+    ]);
+    expect(files("form-8990")).toBe(false);
+    expect(scheduleCMissing).toContain(BUSINESS_INTEREST_LIMIT_KEY);
+    expect(value("schedule-c", "0.line.16b")).toBeUndefined();
+    expect(value("schedule-c", "0.line.31")).toBeUndefined();
   });
 
   it("a small business taxpayer files for a partnership's excess business interest expense", () => {
@@ -178,6 +207,46 @@ describe("gaps", () => {
     expect(line16a?.ok).toBe(false);
     expect((line16a as { reason?: string }).reason).toContain("rental or farm");
     expect(field("form-8990", LINE_30)?.ok).toBe(false);
+  });
+
+  it("a gap stops lines 28 to 31 and the return, not only lines 16a and 16b", () => {
+    const { field, value } = evaluate([
+      ...others,
+      withAnswers({ passThroughsSubjectToLimit: false }),
+    ]);
+    for (const line of ["0.line.16b", "0.line.28", "0.line.29", "0.line.31"]) {
+      const result = field("schedule-c", line);
+      expect(result?.ok, line).toBe(false);
+      expect((result as { reason?: string }).reason).toContain("not subject to section 163(j)");
+    }
+    expect(value("schedule-1", "0.line.3")).toBeUndefined();
+    expect(value("form-1040", "line.11a")).toBeUndefined();
+    expect(value("form-1040", "line.24")).toBeUndefined();
+  });
+
+  // who-must-file::b17: a gain on property the business used is allocable to it, so it stays in ATI.
+  it("a sale of property the business used is a gap in line 22", () => {
+    const sale: TaxFactRow = {
+      ...answersRow,
+      id: "f-sale",
+      key: "business_property_sale.truck",
+      value: {
+        description: "Tractor-trailer",
+        kind: "section_1245",
+        dateAcquired: "2023-03-01",
+        dateSold: "2025-06-30",
+        grossSalesPrice: 1000000,
+        costOrOtherBasis: 1500000,
+        depreciationAllowed: 1000000,
+        businessId: "ashgrove-fleet-leasing",
+      },
+    };
+    const { field } = evaluate([...base.facts, sale]);
+    const line22 = field("form-8990", "0.line.22_adjusted_taxable_income");
+    expect(line22?.ok).toBe(false);
+    const line16b = field("schedule-c", "0.line.16b");
+    expect(line16b?.ok).toBe(false);
+    expect((line16b as { reason?: string }).reason).toContain("sold or exchanged");
   });
 
   it("asks whether the rentals are outside the limit", () => {

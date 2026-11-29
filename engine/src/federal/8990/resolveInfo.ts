@@ -14,9 +14,13 @@ import { roleOf } from "../passThrough/itemTypes.js";
 import { routedOnReturn } from "../passThrough/receipts.js";
 import type { RoutedEntity } from "../passThrough/routing.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
-import { businessInterestFigures, type BusinessInterestFigures } from "./figures.js";
+import {
+  businessInterestFigures,
+  largeBusinessKeys,
+  partnershipExcessKeys,
+  type BusinessInterestFigures,
+} from "./figures.js";
 import type { Form8990FilingInfo, PassThroughOnReturn } from "./filingInfo.js";
-import { GROSS_RECEIPTS_TEST_2025 } from "./lines.js";
 
 /*
  * Who files (irs-8990-inst-2025::sec::who-must-file::b01, ::b02): "A taxpayer
@@ -35,17 +39,13 @@ import { GROSS_RECEIPTS_TEST_2025 } from "./lines.js";
  * real property or farming business) is not business interest: Schedule E and
  * Schedule F interest files the form only through the answers.
  */
-function fallbacks(inputs: ResolverInputs, figures: BusinessInterestFigures): MustFileFallback[] {
-  const partnershipKeys = figures.scheduleA
-    .filter(({ row }) => row.currentExcessExpense > 0 || row.priorCarryforward > 0)
-    .map(({ key }) => key);
+function fallbacks(
+  figures: BusinessInterestFigures,
+  businesses: Parameters<typeof largeBusinessKeys>[1],
+): MustFileFallback[] {
+  const partnershipKeys = partnershipExcessKeys(figures);
   const interest = sum(figures.line1, figures.line4) > 0 || figures.line2 > 0;
-  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
-  const large = businessesBeforeInterestLimit(inputs.facts, joint).businesses.filter(
-    ({ key, value }) =>
-      figures.businessesWithInterest.includes(key) &&
-      value.grossReceipts > GROSS_RECEIPTS_TEST_2025,
-  );
+  const large = largeBusinessKeys(figures, businesses);
   return [
     {
       rule: "fallback: excess business interest expense from a partnership, this year's or carried",
@@ -60,7 +60,7 @@ function fallbacks(inputs: ResolverInputs, figures: BusinessInterestFigures): Mu
     {
       rule: "fallback: a business with interest expense and 2025 gross receipts above $31 million, no small business answer yet",
       value: figures.small === undefined && large.length > 0,
-      triggeredByFactKeys: large.map(({ key }) => key),
+      triggeredByFactKeys: large,
     },
   ];
 }
@@ -105,7 +105,7 @@ export function resolve8990Info(inputs: ResolverInputs): Form8990FilingInfo {
   const figures = businessInterestFigures(inputs.facts, joint, businesses);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8990",
-    fallbacks: fallbacks(inputs, figures),
+    fallbacks: fallbacks(figures, businesses),
   });
   const files = resolution.value === true;
   const carryover = [CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm];

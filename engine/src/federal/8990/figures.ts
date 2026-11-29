@@ -5,12 +5,17 @@
  * imports no facts index and reads no form.
  */
 
-import type { BusinessFactValue } from "../../facts/kinds/business.js";
+import { makeBusinessFactKey, type BusinessFactValue } from "../../facts/kinds/business.js";
 import {
   readBusinessInterestLimitFact,
   type BusinessInterestLimitFactValue,
 } from "../../facts/kinds/businessInterestLimit.js";
+import {
+  NO_BUSINESS,
+  readBusinessPropertySaleFacts,
+} from "../../facts/kinds/businessPropertySale.js";
 import { statedFarmsOnReturn } from "../../facts/kinds/farm.js";
+import { readLikeKindExchangeFacts } from "../../facts/kinds/likeKindExchange.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
 import { roundDollars, sum } from "../../money.js";
 import { passThroughEntitiesOnReturn, type PassThroughEntity } from "../passThrough/items.js";
@@ -30,6 +35,7 @@ import {
 } from "./ati.js";
 import {
   disallowedBySource,
+  GROSS_RECEIPTS_TEST_2025,
   isSmallBusinessTaxpayer,
   limitLines,
   type DisallowedSplit,
@@ -144,6 +150,37 @@ function answersGap(
   return undefined;
 }
 
+/*
+ * A Form 4797 sale or a Form 8824 exchange of property a Schedule C business
+ * used: its gain or loss is allocable to the business, so it stays in line 22
+ * ("ATI means tentative taxable income ... computed without regard to: • Any
+ * item of income, gain, deduction, or loss, which is not properly allocable to
+ * a trade or business", irs-8990-inst-2025::sec::who-must-file::b17). The sum
+ * in ati.ts does not take it: a gap. A sale that names no activity yet waits
+ * (Form 4797 asks for it).
+ */
+function propertySaleGap(
+  facts: ReadonlyArray<FactRow>,
+  businesses: Business[],
+): string | "waits" | undefined {
+  const keys = new Set(businesses.map((business) => business.key));
+  const sales = readBusinessPropertySaleFacts(facts).sales.map(({ value }) => value);
+  const exchanges = readLikeKindExchangeFacts(facts).facts.map(({ value }) => value.givenUp);
+  const named = [...sales, ...exchanges].find(
+    ({ businessId, rentalId }) =>
+      rentalId === undefined &&
+      businessId !== undefined &&
+      businessId !== NO_BUSINESS &&
+      keys.has(makeBusinessFactKey(businessId)),
+  );
+  if (named)
+    return `A property the business used was sold or exchanged (${named.description}): its gain or loss on Form 4797 is business income in line 22, which the engine does not add to it.`;
+  const unanswered = sales.some(
+    ({ businessId, rentalId }) => businessId === undefined && rentalId === undefined,
+  );
+  return unanswered ? "waits" : undefined;
+}
+
 /* Part I for a taxpayer subject to the limit. */
 function partIOf(
   businesses: Business[],
@@ -163,6 +200,9 @@ function partIOf(
     };
   const returnGap = returnLevelGap(facts);
   if (returnGap) return { kind: "gap", reason: returnGap };
+  const sold = propertySaleGap(facts, businesses);
+  if (sold === "waits") return waits(false);
+  if (sold !== undefined) return { kind: "gap", reason: sold };
   const onReturn = businesses.map((business) => business.value);
   const figured = businesses.map(({ key, value }) => businessPartOf(key, value, onReturn, answers));
   const stopped = figured.find((part) => part.kind === "gap");
@@ -208,6 +248,22 @@ function partIOf(
     split,
   };
 }
+
+/* The partnerships with excess business interest expense, this year's or carried: the form files for them. */
+export const partnershipExcessKeys = (figures: BusinessInterestFigures): string[] =>
+  figures.scheduleA
+    .filter(({ row }) => row.currentExcessExpense > 0 || row.priorCarryforward > 0)
+    .map(({ key }) => key);
+
+/* The businesses with interest whose 2025 gross receipts alone are above the $31 million test. */
+export const largeBusinessKeys = (figures: BusinessInterestFigures, businesses: Business[]) =>
+  businesses
+    .filter(
+      ({ key, value }) =>
+        figures.businessesWithInterest.includes(key) &&
+        value.grossReceipts > GROSS_RECEIPTS_TEST_2025,
+    )
+    .map(({ key }) => key);
 
 /* Every figure of Form 8990 from the facts; businesses are the return's Schedule C businesses before the limit. */
 export function businessInterestFigures(
