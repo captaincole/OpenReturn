@@ -11,4 +11,9 @@ export const form5471ScheduleJSpec = makeFormSpec({
   relativeDir: "federal/5471-schedule-j",
   register,
   resolveInfo: resolve5471ScheduleJInfo,
+  // One Schedule J per separate category of each corporation, then its TOTAL one (copies.ts), all three pages each.
+  copies: {
+    count: (info) => Math.max(1, info?.form5471ScheduleJ?.copies.length ?? 1),
+    select: (info, index) => info && { ...info, form5471ScheduleJCopyIndex: index },
+  },
 });

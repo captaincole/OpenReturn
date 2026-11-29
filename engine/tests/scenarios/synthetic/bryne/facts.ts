@@ -8,9 +8,11 @@
 
 import {
   makeForeignPartnershipFactKey,
+  makeForeignPartnershipSchedulePKey,
   makeForeignPartnershipStatementsKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
+  type ForeignPartnershipSchedulePFactValue,
   type ForeignPartnershipStatementsFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
@@ -161,6 +163,27 @@ const idFact = (suffix: string, value: string) =>
 
 const statements: ForeignPartnershipStatementsFactValue = montebrisaStatements;
 
+/*
+ * His Schedule P (made up): the purchase of 15% from a partner who left, his
+ * section 6046A event (irs-8865-inst-2025::sec::acquisitions-dispositions-and::b01).
+ * He paid 255,000 euros; his basis is that price in dollars on the day. The
+ * contribution of the building is reported under Category 3, so it is not a
+ * Schedule P row (irs-8865-inst-2025::sec::exceptions-to-filing::b06).
+ */
+const scheduleP: ForeignPartnershipSchedulePFactValue = {
+  acquisitions: [
+    {
+      from: { name: "Corrado Belvento", address: "Via del Castello 9, Montalcino, Siena, Italy" },
+      date: "09/12/2025",
+      fairMarketValue: 255000,
+      currency: "EUR",
+      basis: 298707,
+      percentBefore: 45,
+      percentAfter: 60,
+    },
+  ],
+};
+
 export const bryneFacts: TaxFactRow[] = [
   idFact("name.first", BRYNE.firstName),
   idFact("name.last", BRYNE.lastName),
@@ -184,5 +207,11 @@ export const bryneFacts: TaxFactRow[] = [
     makeForeignPartnershipStatementsKey("montebrisa"),
     statements,
     "Stated by Bryne from Montebrisa Vineyards' 2025 financial statements, in euros.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipSchedulePKey("montebrisa"),
+    scheduleP,
+    "Stated by Bryne from his 2025 purchase agreement for the 15% interest.",
   ),
 ];
