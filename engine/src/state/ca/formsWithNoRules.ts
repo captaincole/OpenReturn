@@ -18,8 +18,6 @@ import type { Form3821FilingInfo } from "./3821/filingInfo.js";
 import { resolve3821Info } from "./3821/resolveInfo.js";
 import type { Form3831FilingInfo } from "./3831/filingInfo.js";
 import { resolve3831Info } from "./3831/resolveInfo.js";
-import type { Form3835FilingInfo } from "./3835/filingInfo.js";
-import { resolve3835Info } from "./3835/resolveInfo.js";
 import type { Form3870FilingInfo } from "./3870/filingInfo.js";
 import { resolve3870Info } from "./3870/resolveInfo.js";
 import type { ScheduleRCaFilingInfo } from "./schedule-r-ca/filingInfo.js";
@@ -34,7 +32,6 @@ export type CaliforniaFormsWithNoRulesFilingInfo = ScheduleXFilingInfo &
   Form3820FilingInfo &
   Form3821FilingInfo &
   Form3831FilingInfo &
-  Form3835FilingInfo &
   Form3870FilingInfo &
   ScheduleRCaFilingInfo;
 
@@ -48,7 +45,6 @@ export const CALIFORNIA_FORMS_WITH_NO_RULES_RESOLVERS: ReadonlyArray<
   resolve3820Info,
   resolve3821Info,
   resolve3831Info,
-  resolve3835Info,
   resolve3870Info,
   resolveScheduleRCaInfo,
 ];
