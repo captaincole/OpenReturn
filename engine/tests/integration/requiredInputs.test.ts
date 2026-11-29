@@ -687,6 +687,23 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "fact again while an answer inside it (code, column, amount, the activity's answers) is missing",
   ],
   [
+    /^ca_low_income_housing_building\.[^.]+$/,
+    "each fact is one whole low-income housing building the taxpayer owns in California (FTB " +
+      "3521 line 2 and a Part III column); whether one exists is Cade's question. FTB 3521 lists " +
+      "the fact again while an answer inside it (BIN, month, amounts, Part III inputs) is missing",
+  ],
+  [
+    /^ca_low_income_housing_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through California low-income housing credit (FTB 3521 " +
+      "line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3521 lists the fact " +
+      "again while an answer inside it (kind, name, number, BIN, credit, passive) is missing",
+  ],
+  [
+    /^prior_year\.ca_low_income_housing_credit_carryover$/,
+    "an answer Cade records only when the user carries a low-income housing credit from the " +
+      "2024 FTB 3521; above 0 it files FTB 3521, which asks for it whenever it files",
+  ],
+  [
     /^decisions\.scope\.must_file_schedule_p$/,
     "override: Schedule P (540) is attached with more than two credits " +
       "(ca-540-sched-p-inst-2025::sec::b-who-must-file::b01), a count the resolver cannot see " +

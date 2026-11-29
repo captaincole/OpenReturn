@@ -1,4 +1,8 @@
-import { getCaPassiveCreditFacts, SPOUSE_KEYS } from "../../../facts/index.js";
+import {
+  CA_LOW_INCOME_HOUSING_CODE,
+  getCaPassiveCreditFacts,
+  SPOUSE_KEYS,
+} from "../../../facts/index.js";
 import { worksheetOf } from "../../../federal/8582-cr/worksheets.js";
 import {
   filingStatusOf,
@@ -6,8 +10,16 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { lowIncomeHousingPassiveFacts } from "../3521/passive.js";
+import { lowIncomeHousingCreditFactKeys, resolve3521Info } from "../3521/resolveInfo.js";
 import type { Form3801CRFilingInfo } from "./filingInfo.js";
 import { caPassiveSourceOf, hasCredit, type CaPassiveSource } from "./sources.js";
+
+/* The stated passive credit facts, then FTB 3521's line 5 credits (3521/passive.ts). */
+const passiveCreditFactsOf = (inputs: ResolverInputs) => [
+  ...getCaPassiveCreditFacts(inputs.facts),
+  ...lowIncomeHousingPassiveFacts(inputs),
+];
 
 const MUST_FILE_KEY = "decisions.scope.must_file_3801_cr";
 const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
@@ -23,15 +35,25 @@ const worksheetOpen = (source: CaPassiveSource) =>
  * The California passive credits on the facts, one for each credit code with
  * an amount above 0 (a code is one credit on Schedule P (540)), with the fact
  * keys behind them. Schedule P (540) counts them to see whether it attaches.
+ * FTB 3521's credit counts as code 172 too when it has no passive part (a
+ * carryover, a nonpassive K-1): its Section B2 line is the passive credits'
+ * (creditUsed.ts).
  */
 export function caPassiveCreditsClaimed(inputs: ResolverInputs): {
   codes: string[];
   factKeys: string[];
 } {
-  const claimed = getCaPassiveCreditFacts(inputs.facts).flatMap((fact) => {
+  const stated = getCaPassiveCreditFacts(inputs.facts).flatMap((fact) => {
     const source = caPassiveSourceOf(fact);
     return source !== undefined && hasCredit(source) ? [{ key: fact.key, code: source.code }] : [];
   });
+  const housing = resolve3521Info(inputs).form3521
+    ? lowIncomeHousingCreditFactKeys(inputs).map((key) => ({
+        key,
+        code: CA_LOW_INCOME_HOUSING_CODE,
+      }))
+    : [];
+  const claimed = [...stated, ...housing];
   return {
     codes: [...new Set(claimed.map((each) => each.code))],
     factKeys: claimed.map((each) => each.key),
@@ -49,7 +71,7 @@ export function resolve3801CRInfo(inputs: ResolverInputs): Form3801CRFilingInfo 
   const california =
     inputs.decisionByKey.get(MUST_FILE_540_KEY) === true ||
     inputs.decisionByKey.get(MUST_FILE_540NR_KEY) === true;
-  const rows = getCaPassiveCreditFacts(inputs.facts).map((fact) => ({
+  const rows = passiveCreditFactsOf(inputs).map((fact) => ({
     key: fact.key,
     source: caPassiveSourceOf(fact),
   }));

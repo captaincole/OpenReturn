@@ -1,7 +1,8 @@
 /*
  * Form 540 lines 40, 43 to 45, 47 and 48: the special credits. Line 40 is FTB
  * 3506. Lines 43 to 45 hold the other credits the engine figures: the prison
- * inmate labor credit (FTB 3507), the credit for prior year AMT (FTB 3510), the passive credits (FTB 3801-CR),
+ * inmate labor credit (FTB 3507), the credit for prior year AMT (FTB 3510), the passive credits (FTB 3801-CR,
+ * with FTB 3521's low-income housing credit),
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
  * TTA credit carryovers (FTB 3809), the disabled access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
@@ -23,6 +24,7 @@ import {
 import { files3507, prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRISON_LABOR_CREDIT_CODE, PRISON_LABOR_CREDIT_NAME } from "../3507/lines.js";
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
+import { files3521 } from "../3521/available.js";
 import { files3541, filmCreditsUsed } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
 import { AG_TRANSPORT_CREDIT_CODE, AG_TRANSPORT_CREDIT_NAME } from "../3547/lines.js";
@@ -206,6 +208,7 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   filesScheduleS(info) ||
   files3804Cr(info) ||
   files3801Cr(info) ||
+  files3521(info) ||
   files3541(info) ||
   files3805Z(info) ||
   files3807(info) ||
