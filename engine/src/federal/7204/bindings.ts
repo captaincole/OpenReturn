@@ -78,10 +78,16 @@ const line6e = (pick: (currency: string, contest: Form7204Contest) => string | U
     ["foreignTaxKeys", "currency"],
   );
 
+const DATES_OVERFLOW = (count: number) =>
+  `Line 6e lists ${count} remittance dates, more than its one continuation row holds; the engine writes no continuation statement.`;
+
 const line6eDatesOf = (currency: string, contest: Form7204Contest): string | Unsupported => {
   const undated = contest.remittances.find((each) => !isRemittanceDate(each.date));
   if (undated !== undefined) return unsupported(NOT_A_DATE(undated.factKey, undated.date));
-  return line6eDates(currency, contest.remittances);
+  return (
+    line6eDates(currency, contest.remittances) ??
+    unsupported(DATES_OVERFLOW(contest.remittances.length))
+  );
 };
 
 function headerBindings(): Record<string, Answer<unknown>> {

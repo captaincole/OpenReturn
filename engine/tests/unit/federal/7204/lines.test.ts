@@ -105,6 +105,25 @@ describe("Form 7204 line 6e", () => {
       "Remitted 11/20/2025",
     );
   });
+
+  /* Monthly remittances on the 15th, 1,000.00 each. */
+  const monthly = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      amount: 1000,
+      date: `${String(index + 1).padStart(2, "0")}/15/2025`,
+    }));
+
+  it("dates that do not fit with their amounts print alone in the one row", () => {
+    expect(line6eDates("EUR", monthly(4))).toBe(
+      "Remitted 01/15/2025, 02/15/2025, 03/15/2025, 04/15/2025",
+    );
+  });
+
+  it("dates that do not fit alone are no text (the binding makes it a gap)", () => {
+    // Seven dates take 91 characters, eight take 103; the row holds 100.
+    expect(line6eDates("EUR", monthly(7))).toBeDefined();
+    expect(line6eDates("EUR", monthly(8))).toBeUndefined();
+  });
 });
 
 describe("Form 7204 header", () => {

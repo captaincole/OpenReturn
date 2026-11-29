@@ -102,6 +102,21 @@ describe("Form 7204 who files (irs-7204-inst-2025::sec::who-must-file::b01)", ()
     expect(evaluate(facts).files("form-7204")).toBe(false);
   });
 
+  it("an election false keeps the contested tax off the credit: Form 1116 and Schedule 3 line 1 are gaps", () => {
+    // irs-1116-inst-2025::sec::foreign-tax-redeterminations::b05: no credit until the contest is resolved.
+    const run = evaluate(replaced(electionKey(JAPAN_KEY), false));
+    expect(run.files("form-7204")).toBe(true);
+    expect(run.field("1.line.35_foreign_tax_credit", "form-1116")).toMatchObject(UNSUPPORTED);
+    expect(run.field("0.line.1", "schedule-3")).toMatchObject(UNSUPPORTED);
+    expect(run.pending).toEqual([]);
+  });
+
+  it("an election true or not answered leaves Form 1116 computed", () => {
+    expect(evaluate(base.facts).value("1.line.35_foreign_tax_credit", "form-1116")).toBe(17276);
+    const unanswered = evaluate(replaced(electionKey(JAPAN_KEY), undefined));
+    expect(unanswered.value("1.line.35_foreign_tax_credit", "form-1116")).toBe(17276);
+  });
+
   it("an election not answered yet files the form and lists the election", () => {
     const run = evaluate(replaced(electionKey(GERMAN_KEY), undefined));
     expect(run.files("form-7204")).toBe(true);

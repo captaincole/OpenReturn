@@ -128,12 +128,24 @@ export function line6eTotal(currency: string, remittances: readonly Remittance[]
   return `${currency} ${localAmountText(sum(...remittances.map((each) => each.amount)))}`;
 }
 
-export function line6eDates(currency: string, remittances: readonly Remittance[]): string {
+/*
+ * The continuation row holds one row of text, as wide as a line 6a row. Each
+ * date with its amount when they fit; else the dates alone (the first box has
+ * the total); undefined when the dates alone do not fit, and the engine writes
+ * no continuation statement.
+ */
+export function line6eDates(
+  currency: string,
+  remittances: readonly Remittance[],
+): string | undefined {
   if (remittances.length === 1) return `Remitted ${remittances[0].date}`;
   const each = remittances.map(
     (remittance) => `${remittance.date} (${currency} ${localAmountText(remittance.amount)})`,
   );
-  return `Remitted ${each.join("; ")}`;
+  const withAmounts = `Remitted ${each.join("; ")}`;
+  if (withAmounts.length <= DESCRIPTION_ROW_CHARACTERS) return withAmounts;
+  const datesOnly = `Remitted ${remittances.map((remittance) => remittance.date).join(", ")}`;
+  return datesOnly.length <= DESCRIPTION_ROW_CHARACTERS ? datesOnly : undefined;
 }
 
 /*
