@@ -20,6 +20,18 @@ const NO_AGREEMENT =
  * agreement. A spouse's agreement belongs on a joint return only. An
  * agreement that is missing an answer files the form and is listed again. The
  * decision still wins, both ways.
+ *
+ * DECISION (2026-11-28, by the author, 8838-2): a stated agreement files
+ * Form 8838 on this return whatever year its transfer is in. The
+ * instructions: "Attach Form 8838 to the U.S. transferor’s income tax return
+ * for the tax year the transfer is made" (irs-8838-form-2025::sec::how-to-file::b01).
+ * The regulation: "A new gain recognition agreement ... must be included with
+ * the timely-filed return of the U.S. transferor ... for the taxable year
+ * during which the disposition or event that requires the new gain
+ * recognition agreement occurs" (cfr-26-2025::sec::s1.367(a)-8::d-2-i), and
+ * item 5 of such a form names the earlier initial transfer (line-5::b01). The
+ * engine keeps the stated form in sight, with line 1 a gap (lines.ts), because
+ * dropping it would lose a consent the taxpayer says is due this year.
  */
 export function resolve8838Info(inputs: ResolverInputs): Form8838FilingInfo {
   const joint = filingStatusOf(inputs) === "married_filing_jointly";

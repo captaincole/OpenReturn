@@ -116,7 +116,7 @@ function line1Bindings(): Record<string, Answer<unknown>> {
 /*
  * Row `row` (1 based) of an item laid out over its rows. Text that needs more
  * rows than the item has makes every row a gap: the engine writes no attached
- * statement (QUESTIONS.md item 4).
+ * statement (QUESTIONS.md, "Long text has no attached statement").
  */
 function itemRow(
   item: string,
