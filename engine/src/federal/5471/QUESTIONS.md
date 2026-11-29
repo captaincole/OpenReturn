@@ -17,6 +17,8 @@ Form 5471 reports one foreign corporation of which the filer is an officer, dire
 11. **Share counts print as whole numbers.** Fractional shares round. No dollars.
 12. **A required schedule with no amounts prints its totals as 0** ("When a schedule is required but all amounts are zero, the schedule should still be filed with one or more zero amounts", `::who-must-file::b01`). Schedule 1 line 8n stays blank when its total is 0.
 13. **A table longer than the form** (more than 4 stock classes, 5 shareholders, 4 classes per shareholder, 4 item H persons) needs an attached sheet (`::specific-instructions::b01`). The engine names the gap on the last printed row.
+14. **Only Categories 4, 5a and 5b send Schedule I to the return.** "A separate Schedule I must be filed by or for each Category 4, 5a, or 5b U.S. shareholder" (`::schedule-i::b01`). A copy for a Category 3 filer alone, or a Category 5c filer alone (a related constructive owner), adds nothing to Schedule 1 line 8n or line 8z, even when the filer states Schedule I amounts. The blind fill read it the same way (its cases 11 and 13). Dollars: a 5c-only copy with $6,000 on line 1e adds $0, not $6,000.
+15. **Schedule I line 5e dividends reach neither line 8n nor line 8z.** The line 8n text lists lines 1 through 4 only (`::reporting-amounts-on-lines-1-through-4-on-your::b01`), and the line 5e text names only Form 1120 (`::line-5e::b01`). The engine makes Form 1040 line 3b a gap instead (proposal 1). The blind fill also left the dividend off both lines (its case 10). Dollars: an $8,000 dividend is not on Schedule 1.
 
 ## Links to join
 
@@ -45,6 +47,12 @@ Each line below is a stated answer in `foreign_corporation.<slug>` today. When t
 1. **Dividends from a foreign corporation.** Schedule I lines 5a to 5e make Form 1040 line 3b a gap today, because the same dividend can also be on a Form 1099-DIV fact. A design could send Schedule I line 5e to Schedule B line 5 as a payer row and to line 3b, with a stated answer for the qualified part (a qualified foreign corporation), and a rule that the dividend is never also stated as a 1099-DIV fact.
 2. **A section 962 election.** An individual can elect to be taxed at corporate rates on the section 951(a) inclusion. The fact has no answer for it, and the engine assumes no election. A design would add the answer and a separate tax computation.
 3. **Net investment income of previously taxed E&P.** Without the election of Regulations section 1.1411-10(g), a distribution of previously taxed E&P can be net investment income. The amount is on separate Schedule P, not on this form.
+
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 15 cases from the blank form and the instructions only: Schedule C totals (5 cases, both columns), Schedule F totals (2 cases), and Schedule 1 lines 8n and 8z (8 cases). Every line matched the engine, with no blank-against-zero differences. Its doubts are doubts 12, 14 and 15 and decision 5471-2.
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7).** It does not model Form 5471, subpart F income, the section 956 amount or Schedule 1 line 8n, so it checks no line of this form. Its `niit_magi` says "The CFC and PFIC adjustments of Treas. Reg. 1.1411-10(e) are not modeled", which agrees with the Form 8960 line 7 link above and proposal 3. No disagreement on a constant or a formula.
+- **IRS Direct File.** Not compared: Direct File's scope is simple returns, and it has no Form 5471 or line 8n logic.
 
 ## Confidence by field group
 
