@@ -1,15 +1,16 @@
 /* Form 1040 Tax and Credits: lines 16 to 24. */
 
 import type { FormAccessor } from "../../defineForm.js";
+import { type LineAmount, sumWhenAllKnown } from "../../lineAmount.js";
 import { atLeast, formatDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { otherTaxesGap } from "../4563/receivers.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
-import { form8621Amount, withForm8621 } from "../8621/totals.js";
-import { line16BoxEntry, line16WithForm8978 } from "../8978/receivers.js";
+import { form8621Amount } from "../8621/totals.js";
+import { form8978Tax, line16BoxEntry } from "../8978/receivers.js";
 import { filesScheduleJ, scheduleJTax } from "../schedule-j/form.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
-import { line16WithForm8814 } from "./form8814Lines.js";
+import { form8814Tax } from "./form8814Lines.js";
 import { taxWithoutScheduleJ } from "./taxOnIncome.js";
 import type { Form1040 } from "./types.js";
 
@@ -28,11 +29,16 @@ export function line16(form: Form, info: Form1040FilingInfo) {
   if (!info.filingStatus) return undefined;
   const taxable = form["line.15"];
   if (typeof taxable !== "number") return undefined;
-  const tax = filesScheduleJ(info)
+
+  const taxOnIncome = filesScheduleJ(info)
     ? scheduleJTax(form, info)
     : taxWithoutScheduleJ(form, info, taxable);
-  // Box 1 (Form 8814), then box 2 (Form 4972) and box 3 (Form 8621), each once.
-  return typeof tax === "number" ? otherLine16Taxes(info, line16WithForm8814(info, tax)) : tax;
+  const childsTax = form8814Tax(info); // box 1
+  const lumpSumTax = form4972Tax(info); // box 2
+  const fundTax = section1291Tax(info); // box 3, Form 8621
+  const partnerTax = form8978Tax(info); // box 3, Form 8978
+
+  return sumWhenAllKnown(taxOnIncome, childsTax, lumpSumTax, fundTax, partnerTax);
 }
 
 const form4972Files = (info: Form1040FilingInfo) => info.mustFile?.["form-4972"]?.value === true;
@@ -41,16 +47,13 @@ const form4972Files = (info: Form1040FilingInfo) => info.mustFile?.["form-4972"]
  * MANUAL EDIT: line 16 adds the tax from Form 4972 and checks box 2
  * (irs-1040-inst-2025::sec::line-16::b01). Each spouse's form adds: "combine the
  * tax, and include the combined tax in the total on Form 1040 ... line 16"
- * (irs-4972-form-2025::sec::specific-instructions::b01). With no Form 4972 the
- * line is what it was.
+ * (irs-4972-form-2025::sec::specific-instructions::b01). Blank while the
+ * form's tax waits for an answer.
  */
-function withForm4972(
-  info: Form1040FilingInfo,
-  tax: number | Unsupported | undefined,
-): number | Unsupported | undefined {
-  if (!form4972Files(info) || typeof tax !== "number") return tax;
+function form4972Tax(info: Form1040FilingInfo): LineAmount {
+  if (!form4972Files(info)) return 0;
   if (info.form4972TaxGap) return unsupported(info.form4972TaxGap);
-  return info.form4972Tax === undefined ? undefined : sum(tax, info.form4972Tax);
+  return info.form4972Tax;
 }
 
 // MANUAL EDIT: line 16 box 2, "Tax from Form 4972 ... Check the appropriate box" (::line-16::b01).
@@ -60,21 +63,13 @@ export const line16FromForm4972 = (_: unknown, info: Form1040FilingInfo) =>
 /*
  * MANUAL EDIT: line 16 also takes "Any tax from Form 8621, line 16e, relating
  * to a section 1291 fund" (irs-1040-inst-2025::sec::line-16::b01), every
- * fund's, and "Tax from Form 8978, line 14" when it is above 0 (::line-16::b02;
- * federal/8978/receivers.ts). With neither form the line is what it was.
+ * fund's. The Form 8978 part is in federal/8978/receivers.ts.
  */
-function otherLine16Taxes(
-  info: Form1040FilingInfo,
-  tax: number | Unsupported | undefined,
-): number | Unsupported | undefined {
-  const withLumpSum = withForm4972(info, tax);
-  if (typeof withLumpSum !== "number") return withLumpSum;
-  const withFund = withForm8621(
-    info.form8621Totals,
-    withLumpSum,
-    (amounts) => amounts.section1291Tax,
-  );
-  return typeof withFund === "number" ? line16WithForm8978(info, withFund) : withFund;
+function section1291Tax(info: Form1040FilingInfo): LineAmount {
+  const totals = info.form8621Totals;
+  if (totals === undefined) return 0;
+  if (totals.gap !== undefined) return unsupported(totals.gap);
+  return totals.amounts.section1291Tax;
 }
 
 const OTHER_FORM_BOX =

@@ -4,7 +4,7 @@ Sources: `irs-8978-inst-2025` (Rev. December 2024) and Form 8986 (Rev. December 
 
 ## Two texts conflict
 
-- **A23. The Form 8986 column that holds the change (Schedule A).** The Form 8978 instructions: "enter amounts from Form 8986, Part V, column (h), which reflect the adjustments net of any approved modifications (column (g) of Form 8986)" (`specific-instructions-for-schedule-a::b02`). On Form 8986 (Rev. December 2024), column (g) is the adjustment net of modifications and column (h) the corrected amount. Decided: column (g), the amount the sentence describes (`scheduleA.ts`). Changes dollars: column (h) would add back the amount already reported, $42,000 more 2021 income for vandene.
+- **A23. The Form 8986 column that holds the change (Schedule A).** The Form 8978 instructions: "enter amounts from Form 8986, Part V, column (h), which reflect the adjustments net of any approved modifications (column (g) of Form 8986)" (`specific-instructions-for-schedule-a::b02`). On Form 8986 (Rev. December 2024), column (g) is the adjustment net of modifications and column (h) the corrected amount. Decided: column (g), the amount the sentence describes (`federal/8978-schedule-a/rows.ts`). Changes dollars: column (h) would add back the amount already reported, $42,000 more 2021 income for vandene.
 
 ## Should we do this now
 
@@ -36,7 +36,7 @@ Sources: `irs-8978-inst-2025` (Rev. December 2024) and Form 8986 (Rev. December 
 
 ## Proposals for a discussion
 
-- **Print Schedule A (Form 8978).** The engine figures Schedule A lines 2, 4 and 6 (`scheduleA.ts`) but has no catalog for it, so the return lacks the schedule the instructions require. Proposal: add `federal/8978-schedule-a` with its blank PDF and catalog, one row per Form 8986 item.
+- **Print Schedule A (Form 8978).** Done (2026-11-29): `federal/8978-schedule-a` lists every row and prints one schedule for each Form 8978, more past seven lines in a part. Form 8978 lines 1b, 3b and 9b read its totals (`rows.ts`, `columnTotals`).
 - **Figure the earlier years' tax.** Lines 6 and 7 come from the partner's statement because the engine has only 2025 tables. Proposal: year-keyed tax tables and rules for 2021–2024, a new layer.
 - **Figure the section 6662 penalty.** Example 2 tests the substantial understatement threshold by hand. Proposal: a rule for the threshold and the 20% rate, with the line 13 increase as the understatement.
 - **A payment date for interest.** Proposal: an answer for the day the tax is paid, and rate quarters past June 2026.
