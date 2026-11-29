@@ -64,6 +64,7 @@ export * from "./kinds/carbonOxideCertifications.js";
 export * from "./kinds/carbonOxideElection.js";
 export * from "./kinds/carbonOxideFacility.js";
 export * from "./kinds/carbonOxideRecapture.js";
+export * from "./kinds/caRefundableCreditElection.js";
 export * from "./kinds/caRefundDeposit.js";
 export * from "./kinds/caRentersCredit.js";
 export * from "./kinds/caRepealedCredit.js";
