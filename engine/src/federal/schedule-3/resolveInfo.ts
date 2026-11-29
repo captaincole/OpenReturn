@@ -6,6 +6,7 @@ import { resolve3800Info } from "../3800/resolveInfo.js";
 import { resolve4136Info } from "../4136/resolveInfo.js";
 import { resolve5695Info } from "../5695/resolveInfo.js";
 import { resolve8396Info } from "../8396/resolveInfo.js";
+import { usviPaymentsReachSchedule3 } from "../8689/resolveInfo.js";
 import { resolve8801Info } from "../8801/resolveInfo.js";
 import { resolve8834Info } from "../8834/resolveInfo.js";
 import { resolve8839Info } from "../8839/resolveInfo.js";
@@ -120,6 +121,15 @@ export function resolveSchedule3Info(inputs: ResolverInputs): Schedule3FilingInf
         rule: "fallback: a payment with an extension (line 10)",
         value: partTwo.schedule3ExtensionPayment !== undefined,
         triggeredByFactKeys: [ESTIMATED_TAX_KEYS.extensionPayment],
+      },
+      /*
+       * Form 8689 with payments to the USVI or a payment with the return (line
+       * 13z). The resolver cannot see line 36, so Schedule 3 may file with line
+       * 13z blank (KNOWN GAP, as for line 6k).
+       */
+      {
+        rule: "fallback: Form 8689 has a payment to the USVI (line 13z)",
+        value: usviPaymentsReachSchedule3(inputs),
       },
       /* A gap files the schedule too, so line 15 and Form 1040 line 31 show it. */
       {
