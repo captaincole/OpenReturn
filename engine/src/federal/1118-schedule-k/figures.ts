@@ -99,9 +99,21 @@ function headerCells(filer: Form1118FilerValue, category: Form1118CategoryFact):
 const yearMap = (amounts: readonly Form1118ScheduleKYearAmount[] | undefined): ByPrecedingYear =>
   new Map((amounts ?? []).map((each) => [each.precedingYear, each.amount]));
 
-/* What Form 1118 gives lines 4 to 8, or why it cannot. */
+/* What Form 1118 gives lines 4 to 8, or why it cannot: the gap is the whole reason. */
 export type PartIIReading =
-  { currentYearTaxes: number; creditLimitation: number } | { gap: string } | undefined;
+  | {
+      currentYearTaxes: number;
+      creditLimitation: number;
+      /* Part II line 5, the carryover Form 1118 states (QUESTIONS.md, "Links to join"). */
+      statedCarryover: number;
+    }
+  | { gap: string }
+  | undefined;
+
+const FORM_1118_GAP = (gap: string) =>
+  `Lines 4 to 8 need Form 1118, Schedule B, Part II of this category, which is unsupported: ${gap}`;
+const LINE_5_SHORT = (line5: number, line3: number) =>
+  `Form 1118, Schedule B, Part II, line 5 states ${line5}, less than this schedule's line 3, column (xiv), of ${line3}, which it includes (irs-1118-schk-inst-2025::sec::line-3::b01): the credit on line 14 then uses a different carryover than lines 4 and 8 here.`;
 
 /*
  * DECISION (2026-11-29, by the author, 1118-schedule-k-2): the current year
@@ -124,10 +136,29 @@ export type PartIIReading =
  */
 export function partIIReading(copy: CopyFigures | undefined): PartIIReading {
   if (copy === undefined) return undefined;
-  if (copy.gap !== undefined) return { gap: copy.gap };
+  if (copy.gap !== undefined) return { gap: FORM_1118_GAP(copy.gap) };
   const line = (number: string) => copy.cells[PART_II_IDS[number]];
   const taxes = sum(line("1a"), line("1b"), line("2"), line("4")) - sum(line("3"));
-  return { currentYearTaxes: taxes, creditLimitation: sum(line("13")) };
+  return {
+    currentYearTaxes: taxes,
+    creditLimitation: sum(line("13")),
+    statedCarryover: sum(line("5")),
+  };
+}
+
+/*
+ * "The total amount in line 3, column (xiv) is the adjusted carryover amount
+ * from the prior tax year. It is included on Schedule B, Part II, line 5"
+ * (irs-1118-schk-inst-2025::sec::line-3::b01). Form 1118 states line 5 today
+ * (QUESTIONS.md, "Links to join"), so a line 5 below line 3, column (xiv),
+ * makes lines 4 to 8 a gap. A larger line 5 can hold Schedule I's carryover
+ * (irs-1118-inst-2025::sec::line-5::b01), which this schedule does not see.
+ */
+function checkedReading(reading: PartIIReading, line3Total: number | undefined): PartIIReading {
+  if (reading === undefined || "gap" in reading) return reading;
+  const line3 = line3Total ?? 0;
+  if (line3 <= reading.statedCarryover) return reading;
+  return { gap: LINE_5_SHORT(reading.statedCarryover, line3) };
 }
 
 const NEGATIVE = (column: string) =>
@@ -143,8 +174,6 @@ const TOO_MANY = `More than ${OTHER_ADJUSTMENT_LINES.length} other adjustments: 
  */
 const NO_ROOM =
   "An unused excess limitation of the first preceding tax year is stated, but line 1 carries an amount from last year's line 8, which that year could not absorb, so it had no excess limitation left (irs-1118-schk-inst-2025::sec::line-7::b01).";
-const FORM_1118_GAP = (gap: string) =>
-  `Lines 4 to 8 need Form 1118, Schedule B, Part II of this category, which is unsupported: ${gap}`;
 
 /* The reconciliation of one category's answers; with no Part II reading, lines 1 to 3 are right and lines 4 to 8 are not used. */
 export function reconcileStated(stated: Form1118ScheduleKValue, reading: PartIIReading) {
@@ -180,6 +209,7 @@ export function lineCells(
   if (negativeColumn !== undefined) {
     return { cells: {}, adjustedCarryover: undefined, gap: NEGATIVE(negativeColumn) };
   }
+  const checked = checkedReading(reading, lines["3"].xiv);
   const cells: Cells = {};
   OTHER_ADJUSTMENT_LINES.forEach((line, index) => {
     const description = others[index]?.description.trim();
@@ -187,17 +217,17 @@ export function lineCells(
   });
   for (const [line, row] of Object.entries(lines)) {
     for (const [column, amount] of Object.entries(row as ColumnAmounts)) {
-      cells[cellId(line, column)] = lineValue(line, amount, reading);
+      cells[cellId(line, column)] = lineValue(line, amount, checked);
     }
   }
   return { cells, adjustedCarryover: lines["3"].xiv };
 }
 
-/* One amount: lines 4 to 8 wait for Form 1118 (blank) or carry its gap. */
+/* One amount: lines 4 to 8 wait for Form 1118 (blank) or carry the reading's gap. */
 function lineValue(line: string, amount: number | undefined, reading: PartIIReading): Cell {
   if (!LINES_FROM_FORM_1118.has(line)) return amount;
   if (reading === undefined) return undefined;
-  if ("gap" in reading) return unsupported(FORM_1118_GAP(reading.gap));
+  if ("gap" in reading) return unsupported(reading.gap);
   return amount;
 }
 

@@ -94,8 +94,24 @@ describe("who files (irs-1118-schk-inst-2025::sec::who-must-file::b01)", () => {
     expect(run.count).toBe(3);
   });
 
-  it("no Schedule K answers: it does not file (moridin has Form 1118 only)", () => {
-    expect(evaluate(without(...ownFactKeys)).files).toBe(false);
+  it("no Schedule K answers: a category with excess foreign taxes this year files and asks for its answers", () => {
+    // Foreign branch: taxes 112,000 over a limit of 105,000; passive: 50,000 over 42,000. General has an excess limitation.
+    const run = evaluate(without(...ownFactKeys));
+    expect(run.files).toBe(true);
+    expect(run.missing).toEqual([BRANCH_K, PASSIVE_K]);
+    expect(run.value(0, "1.line.3_col_xiv")).toBeUndefined();
+    const onlyBranch = evaluate(without(BRANCH_K));
+    expect(onlyBranch.missing).toEqual([BRANCH_K]);
+  });
+
+  it("no Schedule K answers and no excess foreign taxes: it does not file (moridin has Form 1118 only)", () => {
+    const general = base.facts.filter(
+      (fact) =>
+        !ownFactKeys.includes(fact.key) &&
+        fact.key !== makeForm1118CategoryFactKey("branch") &&
+        fact.key !== makeForm1118CategoryFactKey("passive"),
+    );
+    expect(evaluate(general).files).toBe(false);
     const moridin = evaluateScenario({
       filing: { id: "moridin", taxYear: moridinScenario.taxYear },
       facts: moridinScenario.facts,
@@ -134,8 +150,14 @@ describe("who files (irs-1118-schk-inst-2025::sec::who-must-file::b01)", () => {
     const gilti = {
       ...base.facts.find((fact) => fact.key === makeForm1118CategoryFactKey("general"))!,
     };
+    // Only the 951A category with its answers: the other two (excess foreign taxes) would file Schedule K.
     const facts = [
-      ...without(...ownFactKeys, makeForm1118CategoryFactKey("general")),
+      ...without(
+        ...ownFactKeys,
+        makeForm1118CategoryFactKey("general"),
+        makeForm1118CategoryFactKey("branch"),
+        makeForm1118CategoryFactKey("passive"),
+      ),
       { ...gilti, value: { ...GENERAL, code: "951A" } },
       { ...base.facts.find((fact) => fact.key === GENERAL_K)! },
     ];
@@ -257,6 +279,24 @@ describe("what the engine cannot print", () => {
     expect(evaluate(replacing(PASSIVE_K, passive)).copy(2)("1.line.7_col_xiii")).toMatchObject({
       unsupported: true,
     });
+  });
+
+  it("Form 1118 line 5 below line 3, column (xiv): lines 4 to 8 are a gap (irs-1118-schk-inst-2025::sec::line-3::b01)", () => {
+    // General states a carryover of 10,000 while its history adds to 33,050.
+    const run = evaluate(
+      replacing(makeForm1118CategoryFactKey("general"), { ...GENERAL, carryover: 10_000 }),
+    );
+    expect(run.value(0, "0.header.a_separate_category")).toBe("GEN");
+    expect(run.value(0, "1.line.3_col_xiv")).toBe(33_050);
+    for (const short of ["1.line.4_col_xiv", "1.line.8_col_xiv"]) {
+      expect(run.copy(0)(short)).toMatchObject({ unsupported: true });
+    }
+    // A larger line 5 can hold Schedule I's carryover: no gap.
+    const larger = evaluate(
+      replacing(makeForm1118CategoryFactKey("general"), { ...GENERAL, carryover: 35_000 }),
+    );
+    expect(larger.value(0, "1.line.3_col_xiv")).toBe(33_050);
+    expect(larger.copy(0)("1.line.4_col_xiv")).toMatchObject({ ok: true });
   });
 
   it("a Form 1118 copy that is unsupported: lines 4 to 8 carry its reason, lines 1 to 3 print", () => {

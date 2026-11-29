@@ -234,7 +234,11 @@ describe("what Form 1118, Schedule B, Part II gives (decisions 1118-schedule-k-1
   };
 
   it("the taxes take line 3 off, and the limitation is line 13, with the section 960(c) increase", () => {
-    expect(partIIReading(copy)).toEqual({ currentYearTaxes: 46_500, creditLimitation: 50_500 });
+    expect(partIIReading(copy)).toEqual({
+      currentYearTaxes: 46_500,
+      creditLimitation: 50_500,
+      statedCarryover: 0,
+    });
   });
 
   it("an excess limitation of 4,000, not line 11's 1,500: 2016's 3,000, then 1,000 of 2020", () => {

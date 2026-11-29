@@ -79,6 +79,11 @@ export function isForm1118ScheduleKFactKey(key: string): boolean {
   );
 }
 
+/* corporate_ftc.category.<slug> → corporate_ftc.category.<slug>.schedule_k. */
+export function scheduleKFactKeyOfCategory(categoryKey: string): string {
+  return `${categoryKey}.${SCHEDULE_K_PART}`;
+}
+
 /* corporate_ftc.category.<slug>.schedule_k → corporate_ftc.category.<slug>. */
 export function categoryKeyOfScheduleK(key: string): string {
   return key.slice(0, key.length - SCHEDULE_K_PART.length - 1);

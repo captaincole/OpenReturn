@@ -3,26 +3,38 @@
 ## What the engine does
 
 - Schedule K reconciles one category's foreign tax carryover: last year's line 8 (line 1), the adjustments since (line 2), what this year uses (line 4), what expires (line 5), what this year adds (line 6) and carries back (line 7), and what carries on (line 8).
-- It files with Form 1118 (`decisions.scope.must_file_1118`) when a category that can carry over has its answers, the fact `corporate_ftc.category.<slug>.schedule_k` (`facts/kinds/corporateForeignTaxCarryover.ts`). Its own decision `decisions.scope.must_file_1118_schedule_k` turns it off, or on for every such category, with or without answers.
+- It files with Form 1118 (`decisions.scope.must_file_1118`) when a category that can carry over has its answers, the fact `corporate_ftc.category.<slug>.schedule_k` (`facts/kinds/corporateForeignTaxCarryover.ts`). A category with excess foreign taxes this year and no answers also files it, and the engine asks for those answers. Its own decision `decisions.scope.must_file_1118_schedule_k` turns it off, or on for every such category, with or without answers.
 - One copy for each category, in the order of Form 1118's copies. A section 951A category gets none.
 - Lines 1 to 3 are the filer's stated history. Lines 4 to 8 also read the category's Form 1118, Schedule B, Part II from Form 1118's own figures (decisions 1118-schedule-k-1 and -2). Nothing goes to Form 1040.
 - Lines 4 to 7 print only an amount above 0, as a negative number where the face says so. Line 3 and line 8 print in each column that has an amount on line 1 or 2, so a carryover used up shows 0 on line 8.
 
-## Doubts with no conflicting text
+Each item keeps its number.
 
-Each keeps its number.
+## Two texts conflict
 
-1. **Who files with no answers.** The instructions: "any corporation filing Form 1118 that has a foreign tax carryover in the prior tax year, the current tax year, or both must file Schedule K" (`irs-1118-schk-inst-2025::sec::who-must-file::b01`). A category with excess foreign taxes this year and no stated history files no Schedule K unless the decision turns it on. Default: the answers or the decision file it. Changes no dollar: Form 1118 line 14 does not read Schedule K.
-2. **"RBT 951A".** "Do not complete Schedule K for section 951A category income" (`irs-1118-schk-inst-2025::sec::specific-instructions::b01`). The note names the 951A category; the code RBT 951A is section 951A category income resourced by a treaty. Default: no Schedule K for either code. Changes whether a copy prints.
-3. **Line 7, the carryback.** "Actual or estimated amount of line 6 to be carried back" (`::line-7::b01`). Default: the engine figures the actual amount, the smaller of line 6 and the first preceding year's unused excess limitation, which the filer states (`priorYearExcessLimitation`). An estimate is not taken. Next year's line 2a corrects any difference.
-4. **No room for a carryback.** Line 1 is last year's line 8. An amount there is a carryover the first preceding year could not absorb, so that year had no excess limitation left. With such an amount, or a line 2a amount, a stated excess limitation of that year is a gap. The same check as Schedule B (Form 1116). A line 2a of 0 hides a carryback that matched its estimate; the engine cannot see it.
-5. **A negative line 3.** Adjustments larger than a year's carryover leave no rule. Default: the copy is unsupported.
-6. **Form 1118 line 5 includes more.** Line 5 adds Schedule I, Part III, line 3 and carrybacks to this year (`irs-1118-face-2025::sec::face-part-ii::b01`). Schedule K uses its own line 3 only: the excess limitation is line 13 less lines 1a to 4, and line 4 uses Schedule K's years in order. When Schedule I also has a carryover, the instructions do not say which is used first. Default: Schedule K's years take the whole excess limitation.
-7. **Special carryover rules.** Oil and gas taxes (section 907(f)), an excess limitation account (section 960(c)(2)) and pre-2018 carryforwards (Regulations section 1.904-2(j)) have their own rules (`irs-1118-inst-2025::sec::carryback-and-carryforward-of-excess-foreign::b02`). The engine does not see them: the stated amounts must already follow them.
+Each is decided, with a row in `DECISIONS.md` and a `DECISION` comment.
+
+9. **Line 8, column (i)** has no field: it is always 0, because line 5 is a negative number (decision 1118-schedule-k-3, `lines.ts`).
+11. **Line 11 or line 13 (from the blind preparer).** A preparer who reads only the Schedule K instructions takes the limitation from Part II line 11, "foreign tax credit limitation (Schedule B, Part II, line 11)" (`irs-1118-schk-inst-2025::sec::who-must-file::b01`), and leaves out the section 960(c) increase on line 12. The engine takes line 13 (decision 1118-schedule-k-1, `figures.ts`). Dollars: a $2,500 line 12 uses $2,500 more carryover. Blind case 11: line 4 column (xiv) −4,000 in the engine, −1,500 by line 11; line 8 column (xiv) $4,000 against $6,500. The statute supports line 13: the increase is an "increase of limitation under subsection (a)" (`usc-26-2025::sec::s904::k`), and the excess limitation is "the limitation for that separate category" over the creditable taxes (`cfr-26-2025::sec::s1.904-2::c-3-i`). For docs/law-findings.md: the Schedule K instructions (Rev. December 2018) name line 11; the statute's limitation includes the increase.
+13. **The current year's taxes: line 3 added or taken off.** The instructions say "the sum of Schedule B, Part II, lines 1 through 4"; the face makes line 3 a reduction. The engine takes line 3 off (decision 1118-schedule-k-2, `figures.ts`).
+
+## Should we do this now
+
+1. **Who files with no answers.** The instructions: "any corporation filing Form 1118 that has a foreign tax carryover in the prior tax year, the current tax year, or both must file Schedule K" (`irs-1118-schk-inst-2025::sec::who-must-file::b01`). Done for the current year: a category with excess foreign taxes this year files Schedule K and waits for its answers (`resolveInfo.ts`). Not done for the prior year: a carryover stated on Form 1118 line 5 with no Schedule K answers files nothing. Doing it would make the existing `moridin` scenario wait (its general category states a carryover of $4,000 and has no Schedule K), so a person decides whether moridin gets a Schedule K. It changes no dollar this year: Form 1118 line 14 does not read Schedule K.
+2. **"RBT 951A".** "Do not complete Schedule K for section 951A category income" (`irs-1118-schk-inst-2025::sec::specific-instructions::b01`). The note names the 951A category; the code RBT 951A is section 951A category income resourced by a treaty. Default: no Schedule K for either code. Done; it changes whether a copy prints.
+3. **Line 7, the carryback.** "Actual or estimated amount of line 6 to be carried back" (`::line-7::b01`). Done: the engine figures the actual amount, the smaller of line 6 and the first preceding year's unused excess limitation, which the filer states (`priorYearExcessLimitation`). An estimate is not taken. Next year's line 2a corrects any difference.
+4. **No room for a carryback.** Line 1 is last year's line 8. An amount there is a carryover the first preceding year could not absorb, so that year had no excess limitation left. With such an amount, or a line 2a amount, a stated excess limitation of that year is a gap. Done, the same check as Schedule B (Form 1116). A line 2a of 0 hides a carryback that matched its estimate; the engine cannot see it.
+5. **A negative line 3.** Adjustments larger than a year's carryover leave no rule. Done: the copy is unsupported.
+6. **Form 1118 line 5 includes more.** Line 5 adds Schedule I, Part III, line 3 and carrybacks to this year (`irs-1118-face-2025::sec::face-part-ii::b01`). Schedule K uses its own line 3 only: the excess limitation is line 13 less lines 1a to 4, and line 4 uses Schedule K's years in order. When Schedule I also has a carryover, the instructions do not say which is used first. Default: Schedule K's years take the whole excess limitation. Not now: Schedule I is written at the same time by another lane.
+7. **Special carryover rules.** Oil and gas taxes (section 907(f)), an excess limitation account (section 960(c)(2)) and pre-2018 carryforwards (Regulations section 1.904-2(j)) have their own rules (`irs-1118-inst-2025::sec::carryback-and-carryforward-of-excess-foreign::b02`). Not now: the engine does not see them, so the stated amounts must already follow them.
 8. **The Line 1 Reconciliation Worksheet** is only for an amended 2009 credit (`irs-1118-schk-inst-2025::sec::line-1-reconciliation::b01`). Not used for 2025.
-9. **Line 8, column (i)** has no field: it is always 0 (decision 1118-schedule-k-3).
-10. **The identifying number.** The face has the two boxes of an employer identification number. A section 962 elector has a social security number. Default: a number that is not two digits and seven is a gap on both boxes.
-11. **Blind fill: line 11 or line 13 (from the blind preparer).** A preparer who reads only the Schedule K instructions takes the limitation from Part II line 11, "foreign tax credit limitation (Schedule B, Part II, line 11)" (`irs-1118-schk-inst-2025::sec::who-must-file::b01`), and leaves out the section 960(c) increase on line 12. The engine takes line 13 (decision 1118-schedule-k-1). Dollars: a $2,500 line 12 uses $2,500 more carryover. Blind case 11: line 4 column (xiv) −4,000 in the engine, −1,500 by line 11; line 8 column (xiv) $4,000 against $6,500. The statute supports line 13: the increase is an "increase of limitation under subsection (a)" (`usc-26-2025::sec::s904::k`), and the excess limitation is "the limitation for that separate category" over the creditable taxes (`cfr-26-2025::sec::s1.904-2::c-3-i`). For docs/law-findings.md: the Schedule K instructions (Rev. December 2018) name line 11; the statute's limitation includes the increase.
+10. **The identifying number.** The face has the two boxes of an employer identification number. A section 962 elector has a social security number. Done: a number that is not two digits and seven is a gap on both boxes.
+12. **Form 1118 line 5 and line 3, column (xiv), disagree.** "The total amount in line 3, column (xiv) is the adjusted carryover amount from the prior tax year. It is included on Schedule B, Part II, line 5" (`irs-1118-schk-inst-2025::sec::line-3::b01`). Until the link is joined, Form 1118 states line 5 itself. Done: a line 5 below line 3, column (xiv), makes lines 4 to 8 a gap, since the credit on line 14 would use a different carryover. A larger line 5 passes: it can hold Schedule I's carryover. Joining the link removes the check's need.
+14. **More than ten prior years or five other adjustments.** The ten prior-year columns are the law's ten-year carryforward, so no year falls outside them. More than five other adjustments (lines 2c to 2g) make the copy unsupported: the rest go on an attached page, which the engine does not write.
+
+## Pattern change
+
+None.
 
 ## Links to join
 
@@ -32,7 +44,7 @@ Form 1118 reads these from this schedule. It states them today; join each when F
 | --- | --- | --- | --- |
 | Schedule B, Part II, line 5 | Line 3, column (xiv), plus Schedule I (Form 1118), Part III, line 3 | `form1118Line5FromScheduleK(facts, categoryKey)` in `links.ts` (and `scheduleKLine3ColumnXiv`) | `carryover` on `corporate_ftc.category.<slug>` |
 
-Schedule K reads from Form 1118, with no change to it: Part II lines 1a, 1b, 2, 3, 4 and 13 of the category's copy (`partIIReading` in `figures.ts`, from `resolve1118Info`).
+Schedule K reads from Form 1118, with no change to it: Part II lines 1a, 1b, 2, 3, 4, 5 and 13 of the category's copy (`partIIReading` in `figures.ts`, from `resolve1118Info`). Line 5 is read only to check it against line 3, column (xiv) (item 12).
 
 ## Proposals for a discussion
 
