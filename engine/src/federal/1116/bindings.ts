@@ -78,6 +78,16 @@ function partIV(pick: (lines: PartIVLines) => number | undefined): Fn {
   };
 }
 
+/* Lines 34 and 35: a boycott agreement reduces the credit, and Schedule C (Form 5713) has no rules yet. */
+function afterBoycott(pick: (lines: PartIVLines) => number | undefined): Fn {
+  const read = partIV(pick);
+  return (form, info) => {
+    const gap = info.foreignTax?.boycottGap;
+    const summary = (info.form1116CopyIndex ?? 0) === 0;
+    return (gap !== undefined && summary ? unsupported(gap) : read(form, info)) as never;
+  };
+}
+
 const ratioText = (ratio: Value) => (typeof ratio === "number" ? String(ratio) : ratio);
 
 const COLUMN_LETTERS = ["a", "b", "c"] as const;
@@ -208,9 +218,9 @@ export function register(): void {
       "1.line.31_credit_lump_sum_distributions": partIV(() => undefined),
       "1.line.32_add_lines_25_through_31": partIV((lines) => lines.line32),
       "1.line.33_smaller_of_line_20_or_32": partIV((lines) => lines.line33),
-      // MANUAL EDIT: line 34, the boycott reduction (line-12-2::b04, b05): no fact holds Form 5713.
-      "1.line.34_reduction_international_boycott": partIV(() => undefined),
-      "1.line.35_foreign_tax_credit": partIV((lines) => lines.line35),
+      // MANUAL EDIT: line 34, the boycott reduction (line-12-2::b04, b05): a gap with a boycott agreement (resolveInfo.ts).
+      "1.line.34_reduction_international_boycott": afterBoycott(() => undefined),
+      "1.line.35_foreign_tax_credit": afterBoycott((lines) => lines.line35),
     },
 
     // The SSN widget keeps the dashes.

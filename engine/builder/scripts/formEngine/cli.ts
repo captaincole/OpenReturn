@@ -1,6 +1,7 @@
 /* form-engine CLI: blank PDFs and tax tables → the engine's checked-in assets. */
 
 import { runCli } from "../lib/cli";
+import { cutBlankCommand } from "./cutBlank";
 import { extractWidgetsCommand } from "./extractWidgets";
 import { formStatusCommand } from "./formStatus";
 import { generateTypesCommand } from "./generateTypes";
@@ -23,6 +24,7 @@ void runCli({
     seedLabelsCommand,
     writeCatalogCommand,
     formStatusCommand,
+    cutBlankCommand,
     generateTypesCommand,
     ingestFederalTaxTableCommand,
     ingestCaTaxTableCommand,
