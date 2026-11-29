@@ -4,11 +4,13 @@
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
+import { CA_CANNABIS_CODE } from "../../../facts/index.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
 import { cannabisEquityClaimedOwn } from "../3821/creditUsed.js";
 import type { Figure4197, Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
+import { claimedWithHighRoad } from "./highRoadCredit.js";
 import { isGap4197, itemOnCopy, ROWS_PER_PART } from "./lines.js";
 import type { Form4197 } from "./types.js";
 
@@ -35,11 +37,22 @@ function rowField<R>(
   };
 }
 
-/* Column (d) of a Part I row: FTB 3821's own line 5a when the row says so, else the row's figure. */
-const claimedUsed = (row: PartIRow, form: FormAccessor<Form4197>, info: Info): Value =>
-  row.claimedIsCannabisEquity === true
-    ? cannabisEquityClaimedOwn((fieldId) => form[fieldId], info)
-    : valueOf(row.creditsClaimedUsed);
+/*
+ * Column (d) of a Part I row: the row's figure. The CBIS row adds FTB 3821's
+ * own line 5a when the row says so (3821/creditUsed.ts), then FTB 3820's own
+ * line 10a (highRoadCredit.ts).
+ */
+function claimedUsed(row: PartIRow, form: FormAccessor<Form4197>, info: Info): Value {
+  if (row.creditsClaimedUsed === undefined) return undefined;
+  if (row.code !== CA_CANNABIS_CODE) return valueOf(row.creditsClaimedUsed);
+  const read = (fieldId: string) => form[fieldId];
+  if (row.claimedIsCannabisEquity !== true || isGap4197(row.creditsClaimedUsed)) {
+    return claimedWithHighRoad(row.creditsClaimedUsed, read, info);
+  }
+  const equity = cannabisEquityClaimedOwn(read, info);
+  if (typeof equity !== "number") return equity;
+  return claimedWithHighRoad(row.creditsClaimedUsed + equity, read, info);
+}
 
 const partI = (info: Info) => info.taxExpenditurePartI;
 const partII = (info: Info) => info.taxExpenditurePartII;
@@ -60,6 +73,7 @@ function partIBindings(): Record<string, unknown> {
     bindings[`${prefix}_expenditure_code_col_a`] = field((row) => row.code);
     bindings[`${prefix}_deductions_claimed_col_b`] = field((row) => valueOf(row.deductions));
     bindings[`${prefix}_credits_generated_col_c`] = field((row) => valueOf(row.creditsGenerated));
+    // The CBIS row adds FTB 3821's line 5a and FTB 3820's line 10a (claimedUsed).
     bindings[`${prefix}_credits_claimed_used_col_d`] = field(claimedUsed);
     bindings[`${prefix}_exclusions_col_e`] = field((row) => valueOf(row.exclusion));
     bindings[`${prefix}_other_amount_col_g`] = field(() => undefined);

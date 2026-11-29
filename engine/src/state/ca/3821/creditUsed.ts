@@ -2,8 +2,8 @@
  * FTB 3821's lines 1 to 4 of each form, and the credit the return takes: code
  * 247, one line in Schedule P (540) Section A2 ("Offset Tax in Section: A2",
  * ca-540-sched-p-inst-2025::sec::credit-table::b01) for the sum of every form.
- * The form's bindings, Schedule P (540), FTB 3548's, FTB 3547's and FTB 3540's
- * Section A2 lines, Form 540 lines 43 to 45, Schedule S line 2 and FTB 4197
+ * The form's bindings, Schedule P (540), FTB 3820's, FTB 3808's, FTB 3548's,
+ * FTB 3547's and FTB 3540's Section A2 lines, Form 540 lines 43 to 45, Schedule S line 2 and FTB 4197
  * read it here. `read` takes a full field id.
  */
 
@@ -112,7 +112,8 @@ export function cannabisEquityA2Count(read: ReadField, info: BaseFilingInfo) {
  * A2 the cannabis equity tax credit (247) takes the line after FTB 3541's
  * original and new motion picture credits, FTB 3807's LAMBRA credit, FTB
  * 3554's New Employment Credit (234) and FTB 3814's new donated fresh fruits
- * or vegetables credit (238), and before FTB 3548's disabled access credit
+ * or vegetables credit (238), and before FTB 3820's high-road cannabis credit
+ * (246), FTB 3808's MEA credit (211), FTB 3548's disabled access credit
  * (205), FTB 3547's donated agricultural products transportation credit (204)
  * and FTB 3540's credits.
  * - Schedule P (540) Section A2: "complete column (a) through column (d) for
@@ -128,7 +129,9 @@ export function cannabisEquityA2Count(read: ReadField, info: BaseFilingInfo) {
  * The engine applies that rule in Section A2, as decisions A148, A150, A171
  * and A172 do: the limited carryover goes before the unlimited ones, and among
  * the credits placed after the film and LAMBRA credits the shorter carryover
- * goes first (5, 7, then 8 years). One order for every return. It changes
+ * goes first (5, 7, then 8 years, and code 211's 10 after). Code 246 also
+ * carries over eight years (3820-2); the tie keeps the Credit Table's printed
+ * order, 247 before 246 (::credit-table::b01). One order for every return. It changes
  * dollars only when the tax over TMT cannot cover every Section A2 credit.
  */
 export function cannabisEquityScheduleLine(

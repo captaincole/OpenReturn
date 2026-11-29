@@ -18,7 +18,7 @@ export interface PartIRow {
   creditsGenerated?: Figure4197;
   /* Column (d), CBIS only. */
   creditsClaimedUsed?: Figure4197;
-  /* Column (d) is FTB 3821's own line 5a, which the binding reads (3821/creditUsed.ts). */
+  /* Column (d) adds FTB 3821's own line 5a, which the binding reads (3821/creditUsed.ts). */
   claimedIsCannabisEquity?: boolean;
   /* Column (e), an exclusion code only. */
   exclusion?: Figure4197;
