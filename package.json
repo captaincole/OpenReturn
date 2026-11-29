@@ -43,6 +43,7 @@
     "test:integration": "npm -w @openreturn/engine run test:integration && npm -w cade run test:integration",
     "coverage": "npm -w @openreturn/engine run coverage",
     "form-graph": "npm -w @openreturn/engine run form-graph",
+    "decisions": "npm -w @openreturn/engine run decisions --",
     "e2e": "npm --prefix web run e2e",
     "e2e:madison": "npm --prefix web run e2e:madison",
     "e2e:access": "npm --prefix web run e2e:access",

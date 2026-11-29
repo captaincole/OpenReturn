@@ -9,7 +9,7 @@ Who decides (see `CLAUDE.md`, "When two official texts conflict, the code record
 - The author of the rule decides when two official texts point different ways, or when a line can be read two ways. The author follows the principles below and adds the row. No pull request waits for it.
 - A person decides when the choice changes a pattern in the repository: a source of data that every form then uses, what an input document with no official form looks like, or how facts, forms or the corpus work.
 
-Each decision below also sits in the code, in a comment that starts with `DECISION (<date>):` above the rule that applies it. `grep -rn "DECISION (" engine/src` lists them. When you add a decision, add the comment and one row here in the same pull request.
+Each decision below also sits in the code, in a comment that starts with `DECISION (<date>):` above the rule that applies it. `grep -rn "DECISION (" engine/src` lists them. The rows with a number (1, A1 and later) were written in this file and keep their numbers. A new decision goes in the `DECISIONS.md` of its form's folder, with the id `<folder>-<n>` (`8990-1`), and the comment names the id: `DECISION (<date>, by the author, 8990-1):`. `npm run decisions` copies those rows to the last section of this file.
 
 ## Principles that came out of the decisions
 
@@ -242,3 +242,11 @@ These looked like conflicts and change no dollars, or at most $1. Each is in its
 
 - Form 6198: who files with a profit; how an allowed loss is split among items (the engine matches the example in the instructions); cents on five lines.
 - FTB 3801: what the form does after line 3 shows income; who files with a federal loss and a California gain.
+
+## Decided by the author, in each form's DECISIONS.md
+
+These rows come from the `DECISIONS.md` file of each form's folder (`engine/src/federal/<short>/`, `engine/src/state/ca/<short>/`, or a shared folder such as `engine/src/facts/`). `npm run decisions` writes them here; do not edit them in this file.
+
+<!-- form-decisions:start -->
+No form has a decision in its DECISIONS.md yet.
+<!-- form-decisions:end -->
