@@ -168,29 +168,29 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule B, Part II, shareholder 1, stock class 1 — (d) Number of shares held at end of an
       "form-5471.1.sch_b_part2.row1_shareholder_class1_col_d": 200000,
       // Schedule C, line 1a — Gross receipts or sales (Functional Currency)
-      "form-5471.2.schedule_c.1a_gross_receipts_sales_functional_currency": 2400000,
+      "form-5471.2.schedule_c.1a_gross_receipts_sales_functional_currency": 3924000,
       // Schedule C, line 1a — Gross receipts or sales (U.S. Dollars)
-      "form-5471.2.schedule_c.1a_gross_receipts_sales_us_dollars": 2708800,
+      "form-5471.2.schedule_c.1a_gross_receipts_sales_us_dollars": 4428890,
       // Schedule C, line 1c — Subtract line 1b from line 1a (Functional Currency)
-      "form-5471.2.schedule_c.1c_net_receipts_functional_currency": 2400000,
+      "form-5471.2.schedule_c.1c_net_receipts_functional_currency": 3924000,
       // Schedule C, line 1c — Subtract line 1b from line 1a (U.S. Dollars)
-      "form-5471.2.schedule_c.1c_net_receipts_us_dollars": 2708800,
+      "form-5471.2.schedule_c.1c_net_receipts_us_dollars": 4428890,
       // Schedule C, line 2 — Cost of goods sold (Functional Currency)
       "form-5471.2.schedule_c.2_cost_of_goods_sold_functional_currency": 1500000,
       // Schedule C, line 2 — Cost of goods sold (U.S. Dollars)
       "form-5471.2.schedule_c.2_cost_of_goods_sold_us_dollars": 1693000,
       // Schedule C, line 3 — Gross profit (subtract line 2 from line 1c) (Functional Currency)
-      "form-5471.2.schedule_c.3_gross_profit_functional_currency": 900000,
+      "form-5471.2.schedule_c.3_gross_profit_functional_currency": 2424000,
       // Schedule C, line 3 — Gross profit (subtract line 2 from line 1c) (U.S. Dollars)
-      "form-5471.2.schedule_c.3_gross_profit_us_dollars": 1015800,
+      "form-5471.2.schedule_c.3_gross_profit_us_dollars": 2735890,
       // Schedule C, line 5 — Interest (Functional Currency)
       "form-5471.2.schedule_c.5_interest_income_functional_currency": 96000,
       // Schedule C, line 5 — Interest (U.S. Dollars)
       "form-5471.2.schedule_c.5_interest_income_us_dollars": 108350,
       // Schedule C, line 10 — Total income (add lines 3 through 9) (Functional Currency)
-      "form-5471.2.schedule_c.10_total_income_functional_currency": 996000,
+      "form-5471.2.schedule_c.10_total_income_functional_currency": 2520000,
       // Schedule C, line 10 — Total income (add lines 3 through 9) (U.S. Dollars)
-      "form-5471.2.schedule_c.10_total_income_us_dollars": 1124150,
+      "form-5471.2.schedule_c.10_total_income_us_dollars": 2844240,
       // Schedule C, line 11 — Compensation not deducted elsewhere (Functional Currency)
       "form-5471.2.schedule_c.11_compensation_not_deducted_elsewhere_functional_currency": 410000,
       // Schedule C, line 11 — Compensation not deducted elsewhere (U.S. Dollars)
@@ -212,21 +212,21 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule C, line 18 — Total deductions (add lines 11 through 17) (U.S. Dollars)
       "form-5471.2.schedule_c.18_total_deductions_us_dollars": 659140,
       // Schedule C, line 19 — Net income or (loss) before unusual or infrequently occurring items,
-      "form-5471.2.schedule_c.19_net_income_before_unusual_items_functional_currency": 412000,
+      "form-5471.2.schedule_c.19_net_income_before_unusual_items_functional_currency": 1936000,
       // Schedule C, line 19 — Net income or (loss) before unusual or infrequently occurring items,
-      "form-5471.2.schedule_c.19_net_income_before_unusual_items_us_dollars": 465010,
+      "form-5471.2.schedule_c.19_net_income_before_unusual_items_us_dollars": 2185100,
       // Schedule C, line 21a — Income tax expense (benefit)—current (Functional Currency)
       "form-5471.2.schedule_c.21a_income_tax_expense_current_functional_currency": 452000,
       // Schedule C, line 21a — Income tax expense (benefit)—current (U.S. Dollars)
       "form-5471.2.schedule_c.21a_income_tax_expense_current_us_dollars": 510160,
       // Schedule C, line 22 — Current year net income or (loss) per books (combine lines 19 throug
-      "form-5471.2.schedule_c.22_net_income_per_books_functional_currency": -40000,
+      "form-5471.2.schedule_c.22_net_income_per_books_functional_currency": 1484000,
       // Schedule C, line 22 — Current year net income or (loss) per books (combine lines 19 throug
-      "form-5471.2.schedule_c.22_net_income_per_books_us_dollars": -45150,
+      "form-5471.2.schedule_c.22_net_income_per_books_us_dollars": 1674940,
       // Schedule F, Line 1 — Cash — (a) Beginning of annual accounting period
       "form-5471.3.schedule_f.1_cash_col_a": 640000,
       // Schedule F, Line 1 — Cash — (b) End of annual accounting period
-      "form-5471.3.schedule_f.1_cash_col_b": 702300,
+      "form-5471.3.schedule_f.1_cash_col_b": 1962430,
       // Schedule F, Line 2a — Trade notes and accounts receivable — (a) Beginning of annual accoun
       "form-5471.3.schedule_f.2a_trade_notes_accounts_receivable_col_a": 410000,
       // Schedule F, Line 2a — Trade notes and accounts receivable — (b) End of annual accounting p
@@ -250,7 +250,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule F, Line 14 — Total assets — (a) Beginning of annual accounting period
       "form-5471.3.schedule_f.14_total_assets_col_a": 2370000,
       // Schedule F, Line 14 — Total assets — (b) End of annual accounting period
-      "form-5471.3.schedule_f.14_total_assets_col_b": 2474310,
+      "form-5471.3.schedule_f.14_total_assets_col_b": 3734440,
       // Schedule F, Line 15 — Accounts payable — (a) Beginning of annual accounting period
       "form-5471.3.schedule_f.15_accounts_payable_col_a": 330000,
       // Schedule F, Line 15 — Accounts payable — (b) End of annual accounting period
@@ -266,11 +266,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule F, Line 22 — Retained earnings — (a) Beginning of annual accounting period
       "form-5471.3.schedule_f.22_retained_earnings_col_a": 1744000,
       // Schedule F, Line 22 — Retained earnings — (b) End of annual accounting period
-      "form-5471.3.schedule_f.22_retained_earnings_col_b": 1818810,
+      "form-5471.3.schedule_f.22_retained_earnings_col_b": 3078940,
       // Schedule F, Line 24 — Total liabilities and shareholders' equity — (a) Beginning of annual
       "form-5471.3.schedule_f.24_total_liabilities_shareholders_equity_col_a": 2370000,
       // Schedule F, Line 24 — Total liabilities and shareholders' equity — (b) End of annual accou
-      "form-5471.3.schedule_f.24_total_liabilities_shareholders_equity_col_b": 2474310,
+      "form-5471.3.schedule_f.24_total_liabilities_shareholders_equity_col_b": 3734440,
       // Line 1e — Section 954(c) Subpart F Foreign Personal Holding Company Income (enter result f
       "form-5471.5.schedule_i.1e_foreign_personal_holding_income": 68500,
       // Line 1f — Section 954(d) Subpart F Foreign Base Company Sales Income (enter result from Wo

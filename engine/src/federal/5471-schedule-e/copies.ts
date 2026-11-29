@@ -28,7 +28,7 @@ import type { CorporationTerms } from "./lines.js";
  * them "only if the filer claims deemed paid foreign income taxes ... under
  * section 960"; an individual claims none without a section 962 election,
  * which the engine does not take (federal/5471 QUESTIONS.md, proposal 2), so
- * 1b and 5b are left out (QUESTIONS.md, question 1).
+ * 1b and 5b are left out (QUESTIONS.md, "Should we do this now", item 1).
  */
 export const SCHEDULE_E_CATEGORIES: readonly ForeignCorporationFilerCategory[] = [
   "1a",

@@ -16,7 +16,7 @@ Forms that file: Form 1040, Schedule 1, Form 5471, Schedule E (Form 5471) (three
 | --- | --- |
 | W-2, Bolivar Roads Shipwrights Inc | box 1 $142,000, box 2 $24,800 |
 | Kestrel: categories, stock | 4 and 5a; 100% of 200,000 ordinary shares |
-| Kestrel: Schedules C, F, G, I | `corporation.ts`; Schedule I 1e $68,500, 1f $112,400 |
+| Kestrel: Schedules C, F, G, I | `corporation.ts`; Schedule C line 19 EUR 1,936,000 (about the Dutch tax base of Schedule E) and line 21a EUR 452,000; Schedule I 1e $68,500, 1f $112,400 |
 | Schedule E, GEN, Section 1 | NL EUR 382,400 (tested); SZ CHF 21,000, EUR 22,350 (951(a)(1)(A) PTEP); PM USD 7,500, EUR 6,800, unsuspended (subpart F) |
 | Schedule E, GEN, Section 2 | Kestrel Nordic AB: 951a1A 450,000 of 1,200,000, $36,000; 951A 150,000 of 600,000, $22,000 |
 | Schedule E, GEN, Part III | Kestrel: (d) 1,200, (f) 3,400, (g) 2,600, (h) 900; Kestrel Offshore C.V.: (e) 1,500 |
