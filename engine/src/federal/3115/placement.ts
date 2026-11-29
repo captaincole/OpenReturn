@@ -14,7 +14,8 @@
  * business tax returns as 'other expenses'", a positive one "as 'other
  * income'" (irs-pub-946-2025::sec::changing-your-accounting-method::b05).
  * The engine applies Text B to every schedule: Schedule F line 8 (other
- * income) and line 32 (other expenses), Schedule E line 19 (other expenses).
+ * income; line 43 for the accrual method) and line 32 (other expenses),
+ * Schedule E line 19 (other expenses).
  * Schedule E has no other income line, so a positive adjustment of a rental
  * is a gap on the rental's lines, never dropped.
  */

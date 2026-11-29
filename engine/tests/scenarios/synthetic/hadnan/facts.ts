@@ -47,12 +47,19 @@ export const HADNAN = {
 export const FARM_KEY = makeFarmFactKey("pellow-ridge-cattle");
 export const RENTAL_KEY = makeRentalFactKey("orange-street-house");
 
-/* The cattle farm, cash method. The stated amounts leave out every section 481(a) adjustment: Form 3115 adds them (lines 8 and 32). */
+/*
+ * The cattle farm keeps an inventory of its raised cattle, so it uses an
+ * accrual method ("if you keep an inventory, you must use an accrual method",
+ * irs-pub-225-2025::sec::accrual-method::b02). The herd at the end of 2025 is
+ * valued the same as at its start. The stated amounts leave out every section
+ * 481(a) adjustment: Form 3115 adds them (lines 43 and 32).
+ */
 const cattleFarm: FarmFactValue = {
   owner: "taxpayer",
   activity: "Cow-calf cattle ranch",
   code: "112111",
-  accountingMethod: "cash",
+  accountingMethod: "accrual",
+  inventory: { beginning: 120000, ending: 120000, method: "farm_price" },
   materiallyParticipated: true,
   paymentsRequire1099: true,
   filedRequired1099: true,
@@ -97,16 +104,15 @@ const rentalHouse: RentalFactValue = {
 
 /* Every change answers these the same way unless it says otherwise. */
 const common = {
-  automatic: true,
-  eligibilityRulesRestrict: false,
-  allInformationProvided: true,
   correspondenceByFaxOrEmail: false,
   ceasesTradeOrBusiness: false,
   underExamination: false,
   auditProtection: "yes",
   beforeAppealsOrCourt: false,
-  priorChangeWithinFiveYears: false,
-  pendingRequest: false,
+  // She made a change for the farm in 2023 (line 11a asks about the applicant, not one activity).
+  priorChangeWithinFiveYears: true,
+  // The three Forms 3115 are filed together: each is pending with the others (line 12).
+  pendingRequest: true,
   proposedMethodInBooks: true,
   requestsConference: false,
   cutOffBasis: false,
@@ -115,25 +121,37 @@ const common = {
   relatedPartyTransactions: false,
 } satisfies Partial<AccountingMethodChangeFactValue>;
 
+/* Lines 2 and 3 of Part I, for the two automatic changes. */
+const automatic = {
+  automatic: true,
+  eligibilityRulesRestrict: false,
+  allInformationProvided: true,
+} satisfies Partial<AccountingMethodChangeFactValue>;
+
 /*
- * Change 1: raised cattle valued at a unit price per head instead of cost
- * (Schedule D, Part II), an automatic change with no DCN (line 1b). The
- * adjustment, $120,000 − $84,000, is under $50,000, and she elects to take
- * it all in 2025 (line 28).
+ * Change 1, non-automatic: raised cattle valued by the farm-price method
+ * instead of the unit-livestock-price method (Schedule D, Part II). A change
+ * of unit-livestock-price classifications or prices needs IRS approval
+ * (irs-pub-225-2025::sec::farm-inventory::b04), and no DCN lists it. Both
+ * methods are "Other" on line 4a. The adjustment, $120,000 − $84,000, is
+ * under $50,000, and she elects to take it all in 2025 (line 28).
  */
 export const cattleInventory: AccountingMethodChangeFactValue = {
   ...common,
   activityKey: FARM_KEY,
-  otherAutomaticChange:
-    "Raised cattle valued by the unit-livestock-price method (statement attached)",
+  automatic: false,
+  changeType: "other",
+  otherChangeDescription:
+    "Raised cattle valued by the farm-price method instead of the unit-livestock-price method",
   correspondenceByFaxOrEmail: true,
   grossReceipts: [212000, 198400, 187600],
+  describedAsAutomatic: false,
+  userFee: 6750,
   fullAdjustmentElection: "de_minimis",
   inventories: {
     subjectToSection263A: false,
-    present: { identification: "specific_identification", valuation: "cost" },
+    present: { identification: "specific_identification", valuation: "other" },
     proposed: { identification: "specific_identification", valuation: "other" },
-    notChanged: { identification: "fifo", valuation: "lower_of_cost_or_market" },
     endingValuePresent: 84000,
     endingValueProposed: 120000,
     costOffsetMethod: false,
@@ -149,6 +167,7 @@ export const cattleInventory: AccountingMethodChangeFactValue = {
 export const hayEquipment: AccountingMethodChangeFactValue = {
   ...common,
   activityKey: FARM_KEY,
+  ...automatic,
   dcns: ["7"],
   changeType: "depreciation",
   underExamination: true,
@@ -176,10 +195,10 @@ export const hayEquipment: AccountingMethodChangeFactValue = {
       amount: -6500,
     },
   ],
+  // The farm is not subject to section 263A (change 1, Schedule D line 3a), so nothing is capitalized (line 2: No).
   depreciation: {
     cladr: false,
-    capitalizedUnderSection: "263A",
-    electionMade: "Section 179 expense election for 2021 additions",
+    electionMade: "Election out of the special depreciation allowance, section 168(k)(7), for 2021",
     publicUtilityProperty: false,
   },
 };
@@ -188,6 +207,7 @@ export const hayEquipment: AccountingMethodChangeFactValue = {
 export const houseDepreciation: AccountingMethodChangeFactValue = {
   ...common,
   activityKey: RENTAL_KEY,
+  ...automatic,
   dcns: ["7"],
   changeType: "depreciation",
   auditProtection: "no",

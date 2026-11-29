@@ -43,10 +43,22 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   },
   "schedule-f": {
     engineFields: {
-      // Line 2 — Sales of livestock, produce, grains, and other products you raised
-      "schedule-f.0.line.2_sales_products_raised": 186000,
-      // Line 8 — Other income, including federal and state gasoline or fuel tax credit or refund
-      "schedule-f.0.line.8_other_income": 38000,
+      // Line 37 — Sales of livestock, produce, grains, and other products (accrual)
+      "schedule-f.1.line.37_sales_livestock_produce_accrual": 186000,
+      // Line 43 — Other income (accrual): the Form 3115 parts, 36,000 + 2,000
+      "schedule-f.1.line.43_other_income_accrual": 38000,
+      // Line 44 — Add lines 37 through 43
+      "schedule-f.1.line.44_total_income_accrual": 224000,
+      // Line 45 — Inventory at beginning of the year (farm-price method)
+      "schedule-f.1.line.45_inventory_beginning_of_year": 120000,
+      // Line 47 — Add lines 45 and 46
+      "schedule-f.1.line.47_add_lines_45_46": 120000,
+      // Line 48 — Inventory at end of year
+      "schedule-f.1.line.48_inventory_end_of_year": 120000,
+      // Line 49 — Subtract line 48 from line 47
+      "schedule-f.1.line.49_cost_products_sold": 0,
+      // Line 50 — Gross income (accrual): line 44 less line 49
+      "schedule-f.1.line.50_gross_income_accrual": 224000,
       // Line 9 — Gross income. Add amounts in the right column (lines 1c, 2, 3b, 4b, 5a, 5c, 6b, 6
       "schedule-f.0.line.9_gross_income": 224000,
       // Line 25 — Repairs and maintenance

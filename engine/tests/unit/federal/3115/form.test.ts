@@ -171,8 +171,23 @@ describe("Form 3115 on Schedule C", () => {
 describe("Form 3115 on Schedules F and E", () => {
   const run = evaluate(hadnan, hadnan.facts);
 
-  it("puts the farm's positive parts and line 27 on Schedule F line 8", () => {
-    expect(run.value("schedule-f", "0.line.8_other_income")).toBe(36000 + 2000);
+  it("puts the accrual farm's positive parts and line 27 on Schedule F line 43", () => {
+    expect(run.value("schedule-f", "1.line.43_other_income_accrual")).toBe(36000 + 2000);
+    expect(run.value("schedule-f", "0.line.8_other_income")).toBeUndefined();
+  });
+
+  it("puts a cash farm's positive parts on Schedule F line 8", () => {
+    const facts = hadnan.facts.map((fact) =>
+      fact.category === "self_employment"
+        ? {
+            ...fact,
+            value: { ...(fact.value as object), accountingMethod: "cash", inventory: undefined },
+          }
+        : fact,
+    );
+    const cash = evaluate(hadnan, facts);
+    expect(cash.value("schedule-f", "0.line.8_other_income")).toBe(36000 + 2000);
+    expect(cash.value("schedule-f", "0.line.9_gross_income")).toBe(224000);
   });
 
   it("puts the farm's negative adjustment on line 32", () => {
@@ -210,6 +225,32 @@ describe("Form 3115 printed lines", () => {
     );
     const run = evaluate(gaebril, gaebril.facts, decisions);
     expect(isGap(run.field("form-3115", "0.header.filer_identification_number"))).toBe(true);
+  });
+
+  it("an automatic change with no DCN checks line 1b Other and prints its description", () => {
+    const facts = withChanges(gaebril, (value, key) =>
+      key.endsWith("cash-to-accrual")
+        ? { ...value, dcns: undefined, otherAutomaticChange: "A change under Notice 20XX-1" }
+        : value,
+    );
+    const run = evaluate(gaebril, facts);
+    expect(run.missing).toEqual([]);
+    expect(run.value("form-3115", "0.line.1b_other_checkbox")).toBe(true);
+    expect(run.value("form-3115", "0.line.1b_other_description")).toBe(
+      "A change under Notice 20XX-1",
+    );
+    expect(run.value("form-3115", "0.line.1a_dcn_1")).toBeUndefined();
+  });
+
+  it("Schedule E line 2 prints Yes with the Code section that capitalizes the depreciation", () => {
+    const facts = withChanges(gaebril, (value) =>
+      value.depreciation
+        ? { ...value, depreciation: { ...value.depreciation, capitalizedUnderSection: "263A" } }
+        : undefined,
+    );
+    const run = evaluate(gaebril, facts);
+    expect(run.value("form-3115", "7.schede.2_capitalized_263a_yes")).toBe(true);
+    expect(run.value("form-3115", "7.schede.2_capitalized_section")).toBe("263A");
   });
 
   it("prints line 7b's derived boxes: not under exam on gaebril's first change", () => {
