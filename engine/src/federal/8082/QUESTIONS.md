@@ -4,9 +4,11 @@ Form 8082 computes no tax. Its one piece of arithmetic is column (e), column (d)
 
 ## Two texts conflict
 
-None. No two official texts point different ways on a line of this form, so there is no `DECISION` comment and no row in `docs/rule-decisions.md`.
+None. No two official texts point different ways on a line of this form, so there is no `DECISION` comment and no row in `docs/rule-decisions.md`. The two texts on the K-1 (below, "The return and the K-1") do not conflict: one says not to change the K-1 document, the other says the return uses the owner's amounts. No instruction here disagrees with the statute, so nothing goes to `docs/law-findings.md`.
 
-## Own readings and defaults
+## Should we do this now
+
+Items 1 to 15 are own readings and defaults with no conflicting text. Each is done; none changes dollars. Items 16 to 18 came from the second pass (2026-11-28).
 
 1. **The AAR lines are blank.** Box 1(b) and items A to E are for "the PR or DI requesting an administrative adjustment on behalf of the BBA partnership" (`who-must-file::b03`). An individual's notice checks box (a) and goes "to line 2" (`face-part-i::b01`). Done: those 11 boxes are blank, not gaps. No dollars.
 2. **One notice for each entity, four items a copy.** "You must complete and file a separate form for each pass-through entity ... use additional Forms 8082 because Part II only provides four lines" (`how-many-forms-to-complete::b01`). Done: each fact is one entity; items 5 to 8 go on a second copy, at lines 8 to 11 again. Each copy repeats Part I. No dollars.
@@ -23,16 +25,21 @@ None. No two official texts point different ways on a line of this form, so ther
 13. **Who may not file.** Done: a partnership with an election out of BBA in effect (`who-may-not-file::b01`) makes every content line a gap. Not done: a notice of administrative proceeding received by the partnership (`::b02`), a REMIC with one residual holder (`::b03`), and an amount "limited by law" such as a passive loss (`::b01`). The fact holds none of these answers; the taxpayer states a notice only when one may be filed. No dollars on Form 8082.
 14. **The decision false with a notice recorded.** The return-side stop (below) reads the notice fact, not the must-file decision. With the decision false and a notice that reports a received K-1 differently, the K-1 still stops on the return. That is the safe side: the taxpayer said the K-1 is wrong. No dollars until the case is decided.
 15. **Text that does not fit.** Column (a) holds three rows of 37 characters; the rest continues in Part III ("Line 8, column (a), continued: ..."). Part III holds 54 rows of 120 characters (the rules printed on page 2). More is a gap: the engine writes no continuation sheet. No dollars.
+16. **The scenario's status.** `urien`'s S corporation extended its return, so it had filed no return by his due date. Done: its notice says "return_not_filed", so Part III reads "S corporation return not filed." (`part-iii-explanations::b01`) and line 5, "where pass-through entity filed its return", is blank. It was "not_received" with a service center before; column (b), (c), (d) and (e) do not change. No dollars.
+17. **Part III prints over the rules.** Part III is one text box over 54 printed rules. The renderer writes its rows at about 9 points apart, and the rules are about 12.7 points apart, so later rows sit on a rule. It stays readable and nothing is cut off. Not now: the line spacing is the renderer's (`render/fillFromCatalog.ts`), shared by every form, and one widget cannot put text on each rule. No dollars.
+18. **An estimated K-1 with a section 199A statement.** `urien`'s estimates hold no box 17 code V statement, so his return claims no QBI deduction; the engine reads QBI only from the statement ("The S corporation will provide the information you need to figure your deduction", `irs-1120sk1-inst-2025::sec::box-17-other-information::b11`). Not now: a Part II item for an estimated statement amount would name box 17 code V, which the K-1 prints as a statement only, so columns (c) and (d) are a gap (item 5). Reading a statement field is part of the K-1 override below. No dollars on Form 8082; the QBI deduction is the return's.
 
-## The return and the K-1 (decided, and a proposal)
+### The return and the K-1 (done now: a named gap; the override is a pattern change)
 
 The engine holds a K-1 as printed (`facts/kinds/scheduleK1.ts`), and the K-1 instructions say the same: "Don't change any items on your copy of Schedule K-1" (`irs-1120sk1-inst-2025::sec::general-instructions::b03`). A notice of inconsistent treatment means the return uses the owner's amounts instead: "prepare your return using the treatment or amounts you determine are correct" (`irs-8082-inst-2025::sec::part-ii-inconsistent-or-administrative::b01`). The engine has no override of a K-1 item. So:
 
-- **No schedule arrived (`k1Status` not "received").** The K-1 fact holds the owner's estimates, the return reports them, and column (d) reads the same boxes. The return and the form agree (scenario `urien`).
+- **No schedule arrived (`k1Status` "not_received" or "return_not_filed").** The K-1 fact holds the owner's estimates, the return reports them, and column (d) reads the same boxes. The return and the form agree (scenario `urien`).
 - **The schedule arrived, and the notice has a Part II line.** The return would use the K-1 as printed, not column (d). Done: the K-1 stops in the pass-through layer (`passThrough/routing.ts`, `reportedDifferentlyReason`). Every line it would reach is a gap that names Form 8082, and AGI holds no amount, so the form never claims a treatment the return does not show. Form 8082 itself still prints the stated answers. Not covered: a K-1 credit read before the loss limits (Form 3800 and the credit forms read the K-1 directly), which still takes the printed amount.
 - **No K-1 fact at all (a REMIC's Schedule Q).** The return holds nothing for the entity. Done: columns (d) and (e) are gaps.
 
-## Proposals for a discussion
+## Pattern change
+
+### Proposals for a discussion
 
 - **An override of a K-1 item.** Before: a received K-1 that the owner reports differently stops on the return. After: a new layer between the document and the box tables takes the notice's items (box, amount reported, treatment) and replaces the printed amounts, so the return reports the owner's position and the K-1 fact stays as printed. This changes how K-1 facts are evaluated, so it waits for a person.
 - **The K-1 fact as estimates.** With no K-1 by the due date, the engine stores the owner's estimates in the K-1 fact, and the notice's `k1Status` says so. The K-1 fact's own comment says "the boxes as printed". A flag on the K-1 fact (`estimated: true`) would say it there, for every reader. It changes a fact kind other forms read, so it waits for a person.

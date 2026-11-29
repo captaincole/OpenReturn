@@ -97,9 +97,9 @@ const estateHolding: K1HoldingFactValue = { owner: "taxpayer" };
 
 const joineryNotice: InconsistentTreatmentFactValue = {
   k1Key: makeSCorporationK1FactKey(JOINERY_ID),
-  k1Status: "not_received",
+  // The corporation extended its return and has not filed it: no service center on line 5.
+  k1Status: "return_not_filed",
   entityNameAndAddress: "Stedding Joinery, Inc.\n1420 Cedar Bend Drive\nAustin, TX 78758",
-  irsCenter: "Ogden, UT 84201",
   entityTaxYearBegin: "2025-01-01",
   entityTaxYearEnd: "2025-12-31",
   items: [
@@ -173,7 +173,7 @@ export const urienFacts: TaxFactRow[] = [
     "k1",
     makeInconsistentTreatmentFactKey(JOINERY_ID),
     joineryNotice,
-    "Verbal, 2026-11-28: the K-1 had not arrived when he filed.",
+    "Verbal, 2026-11-28: the corporation extended its return; no K-1 when he filed.",
   ),
   fact(
     "k1",

@@ -53,7 +53,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   },
   /*
    * Form 8082 has no tax. The first copy is the S corporation's notice: no
-   * K-1 by the due date, so both boxes of column (b) and 0 in column (c) on
+   * return filed and no K-1 by the due date, so both boxes of column (b) and 0 in column (c) on
    * each line, and column (d) is the estimate the return reports
    * (irs-8082-inst-2025::sec::lines-8-through-11-inconsistent-treatment::b02,
    * ::b03). Checked by hand against the rendered PDF (README.md). The golden
@@ -67,7 +67,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8082.0.line.3_pass_through_entity_ein": "00-0008082",
       "form-8082.0.line.4_pass_through_entity_name_address":
         "Stedding Joinery, Inc.\n1420 Cedar Bend Drive\nAustin, TX 78758",
-      "form-8082.0.line.5_irs_center_entity_filed": "Ogden, UT 84201",
       "form-8082.0.line.6_entity_tax_year_begin_month": "01",
       "form-8082.0.line.6_entity_tax_year_begin_day": "01",
       "form-8082.0.line.6_entity_tax_year_begin_year": "2025",
@@ -92,7 +91,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8082.0.line.8_amount_you_report_col_d": "18,400",
       "form-8082.0.line.8_amount_of_change_col_e": "18,400",
       "form-8082.1.part3.explanations":
-        "Lines 8 through 11: Schedule K-1 not received.\nLine 8: Estimated from the corporation's 2025 profit and loss statement and its 40% allocation; the corporation extended\nits return.",
+        "Lines 8 through 11: S corporation return not filed.\nLine 8: Estimated from the corporation's 2025 profit and loss statement and its 40% allocation; the corporation extended\nits return.",
     },
     renderedChecked: [
       "form-8082.0.line.1a_notice_inconsistent_treatment",
@@ -104,6 +103,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     ],
     renderedBlank: [
       "form-8082.0.line.1b_bba_aar",
+      // The corporation has not filed its return, so it has no service center yet.
+      "form-8082.0.line.5_irs_center_entity_filed",
       "form-8082.0.line.1b_b_adjustments_result_in_iu_yes",
       "form-8082.0.line.1b_e_applying_modifications_to_iu_no",
       "form-8082.0.line.2b_estate",

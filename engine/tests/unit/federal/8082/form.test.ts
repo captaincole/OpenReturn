@@ -107,6 +107,14 @@ describe("Form 8082 who files (who-must-file::b01, ::b02)", () => {
     expect(evaluate(base.facts).pending).toEqual([]);
   });
 
+  it("an entity that filed no return has no service center: line 5 is blank", () => {
+    const run = evaluate(base.facts);
+    expect(run.value("0.line.5_irs_center_entity_filed")).toBeUndefined();
+    expect(run.value("1.part3.explanations")).toMatch(
+      /^Lines 8 through 11: S corporation return not filed\./,
+    );
+  });
+
   it("a notice missing an answer is listed until it is answered", () => {
     const facts = withNotice(JOINERY, { ...joineryValue, entityTaxYearEnd: "12/31/2025" });
     const run = evaluate(facts);
@@ -157,7 +165,7 @@ describe("Form 8082 copies", () => {
     expect(second("0.line.2a_s_corporation")).toBe(true);
     expect(second(COL(8, "item_description_col_a"))).toContain("Box 16 code D");
     expect(second(COL(9, "item_description_col_a"))).toBeUndefined();
-    expect(second("1.part3.explanations")).toBe("Line 8: Schedule K-1 not received.");
+    expect(second("1.part3.explanations")).toBe("Line 8: S corporation return not filed.");
   });
 });
 
@@ -165,6 +173,7 @@ describe("Form 8082 on a schedule that arrived: the K-1 stops on the return", ()
   const received: InconsistentTreatmentFactValue = {
     ...joineryValue,
     k1Status: "received",
+    irsCenter: "Ogden, UT 84201",
     items: [
       {
         description: "Box 1, ordinary business income",
@@ -189,6 +198,11 @@ describe("Form 8082 on a schedule that arrived: the K-1 stops on the return", ()
     expect(run.value(COL(8, "amount_of_change_col_e"))).toBe(1600);
     expect(run.value(COL(8, "inconsistency_amount_col_b"))).toBe(true);
     expect(run.value(COL(8, "inconsistency_treatment_col_b"))).toBe(false);
+    expect(run.pending).toEqual([]);
+  });
+
+  it("line 5 prints the service center where the entity filed", () => {
+    expect(run.value("0.line.5_irs_center_entity_filed")).toBe("Ogden, UT 84201");
   });
 
   it("a treatment-only line leaves columns (d) and (e) blank (::b03)", () => {

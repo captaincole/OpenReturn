@@ -19,7 +19,7 @@ const FORM_IDS = ["schedule-b", "schedule-e", "schedule-1", "form-8082", "form-1
 export const urienScenario: Scenario = {
   name: "urien",
   description:
-    "Single Texas filer: a W-2, an S corporation K-1 not received by the due date (estimated boxes 1, 4, 5a and 5b on Schedules E and B and Form 1040) and an estate K-1 with a wrong final-year box: two Forms 8082, notices of inconsistent treatment.",
+    "Single Texas filer: a W-2, an S corporation that filed no return and sent no K-1 by the due date (estimated boxes 1, 4, 5a and 5b on Schedules E and B and Form 1040) and an estate K-1 with a wrong final-year box: two Forms 8082, notices of inconsistent treatment.",
   taxYear: URIEN_TAX_YEAR,
   userId: URIEN_USER_ID,
   verification: "unverified",
