@@ -94,14 +94,21 @@ describe("who files (irs-8992-inst-2025::sec::general-instructions::b01, ::sched
     expect(evaluate(base.facts, [...no8992, decision(FORM_8992, false)]).files).toBe(false);
   });
 
-  it("CFCs with no Form 8992 decision: it waits for Form 8992 (part-i::b01, part-ii::b01)", () => {
+  it("CFCs with no Form 8992 decision: Form 8992 files from the same facts, nothing waits", () => {
     const run = evaluate(base.facts, no8992);
     expect(run.files).toBe(true);
-    expect(run.missing).toEqual([FORM_8992]);
-    expect(pendingInputs(run.result).pendingDecisions).toContain(FORM_8992);
-    expect(run.value(TOTAL_E)).toBeUndefined();
+    expect(run.missing).toEqual([]);
+    expect(pendingInputs(run.result).pendingDecisions).not.toContain(FORM_8992);
+    expect(run.value(TOTAL_E)).toBe(1743425);
     const form8992 = run.result.forms.get("form-8992")?.mustFile;
-    expect(form8992?.ok === true && form8992.value === true).toBe(false);
+    expect(form8992?.ok === true && form8992.value === true).toBe(true);
+  });
+
+  it("its own decision with Form 8992 decided off: every line is unsupported (part-i::b01)", () => {
+    const decisions = [...no8992, decision(FORM_8992, false), decision(MUST_FILE, true)];
+    const run = evaluate(base.facts, decisions);
+    expect(run.files).toBe(true);
+    expect(run.field(TOTAL_E)).toMatchObject({ unsupported: true });
   });
 
   it("selucia: Form 8992 is on the return with Schedule A", () => {
@@ -202,11 +209,20 @@ describe("continuation sheets: ten CFCs on each (schedule-a::b02)", () => {
   });
 });
 
-describe("it sends nothing to Form 1040 (Form 8992 carries the inclusion)", () => {
-  it("every other form is the same with and without the CFCs", () => {
-    const withCfcs = evaluate();
-    const without = evaluate(ownFacts);
-    expect(without.value(TOTAL_E)).toBeUndefined();
+describe("it sends nothing to Form 1040 itself (Form 8992 carries the inclusion)", () => {
+  it("Form 8992 decided off: every other form is the same with and without the CFCs", () => {
+    const off = [...no8992, decision(FORM_8992, false)];
+    const withCfcs = evaluate(base.facts, off);
+    const without = evaluate(ownFacts, off);
+    expect(withCfcs.files).toBe(false);
     expect(otherForms(withCfcs)).toEqual(otherForms(without));
+  });
+
+  it("Schedule 1 line 8o is Form 8992 line 5, which equals column (l)'s total", () => {
+    const run = evaluate();
+    const line8o = run.result.forms
+      .get("schedule-1")
+      ?.fields.find((each) => each.fieldId === "schedule-1.0.line.8o")?.result;
+    expect(line8o).toMatchObject({ ok: true, value: run.value(TOTAL_L) });
   });
 });

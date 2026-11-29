@@ -10,6 +10,7 @@ import type {
   Form8992ScheduleAFigures,
   Form8992ScheduleAFilingInfo,
 } from "./filingInfo.js";
+import { shareholderIdentifyingNumber, shareholderName } from "./header.js";
 import { ratioText, ROWS_PER_PAGE, STATED_COLUMNS, type PrintedTotals } from "./lines.js";
 import type { Form8992ScheduleA } from "./types.js";
 
@@ -53,20 +54,10 @@ const pageInUse = (
   page: number,
 ) => page === 0 || figures.rows.length > pageStart(page, info);
 
-/* Item B and the shareholder's name (item-b-identifying-number::b01). */
-function shareholderName(info: Form8992ScheduleAFilingInfo, figures: Form8992ScheduleAFigures) {
-  const [first, last] =
-    figures.shareholder === "spouse"
-      ? [info.spouseFirstName, info.spouseLastName]
-      : [info.taxpayerFirstName, info.taxpayerLastName];
-  return first && last ? `${first} ${last}` : undefined;
-}
-
 /*
  * Item A: "The identifying number of an individual is the individual's social
  * security number" (item-a-identifying-number::b01), the first SSN of the return.
- * Item B: "If the name of the U.S. shareholder ... is different from the name of
- * the person filing this return, enter the U.S. shareholder's identifying number".
+ * The shareholder's name and item B are shared with Form 8992 (header.ts).
  */
 function headerFields(page: number): Record<string, Fn> {
   const header = (
@@ -77,13 +68,11 @@ function headerFields(page: number): Record<string, Fn> {
     [`${page}.header.name_person_filing`]: header((_, info) => namesOnReturn(info)),
     [`${page}.header.a_identifying_number`]: header((_, info) => info.taxpayerSSN),
     [`${page}.header.name_us_shareholder`]: header((figures, info) =>
-      shareholderName(info, figures),
+      shareholderName(info, figures.shareholder),
     ),
-    [`${page}.header.b_identifying_number`]: header((figures, info) => {
-      const name = shareholderName(info, figures);
-      if (name === undefined || name === namesOnReturn(info)) return undefined;
-      return figures.shareholder === "spouse" ? info.spouseSSN : info.taxpayerSSN;
-    }),
+    [`${page}.header.b_identifying_number`]: header((figures, info) =>
+      shareholderIdentifyingNumber(info, figures.shareholder),
+    ),
   };
 }
 
