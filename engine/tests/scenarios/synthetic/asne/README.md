@@ -14,11 +14,11 @@ Forms that file: Form 1040, Schedules 1, 2, B, C and SE, Forms 8995 and 8858.
 
 | Input | Amounts |
 | --- | --- |
-| Nordlys Kartverk AS, Schedule C in kroner | receipts 1,558,800; cost of sales 311,760; license fees 207,840; training 103,920; currency loss −10,392; other income 5,196; deductions 831,360; income tax 160,000; prior period adjustment 10,392 |
+| Nordlys Kartverk AS, Schedule C in kroner | receipts 1,558,800; cost of sales 311,760; license fees 207,840; training 103,920; currency loss −10,392; other income 5,196; deductions 831,360; income tax 167,794 (Norway 160,000, and Brazil's 4,195 reais withheld on license fees, booked at 7,794); prior period adjustment 10,392 |
 | Schedule C-1 | remittances 415,680 kroner = $40,594; section 987 gain $320; method unchanged |
 | Schedule F (dollars) | beginning: current 30,000, other 12,000, liabilities 9,000; end: current 41,500, other 10,500, liabilities 11,200 |
 | Schedule G | all No, except line 6 (a QBU) Yes; no Top-up Tax |
-| Schedule H adjustments | add the income tax 160,000; subtract the 2024 invoice 10,392 |
+| Schedule H adjustments | add the income tax 167,794 (a foreign income tax is credited, not deducted; `line-13::b01`); subtract the 2024 invoice 10,392 |
 | Schedule J | Norway 160,000 kroner; Brazil 4,195 reais (withheld on license fees); both foreign branch category |
 | Schedule C (Form 1040), in dollars | receipts $180,000; other income $500; contract labor $30,000; wages $40,000; rent $20,000; advertising, supplies $5,000 each; legal $4,000; travel $3,000; insurance $2,000; utilities $1,000; currency loss $1,000 |
 | Estimated tax payments | 4 × $3,500 |
@@ -35,15 +35,15 @@ Forms that file: Form 1040, Schedules 1, 2, B, C and SE, Forms 8995 and 8858.
 | 8858 Sch. C line 3 | line 1 − line 2 | 1,247,040; 120,000 |
 | 8858 Sch. C line 8 | the currency loss | −10,392; −1,000 |
 | 8858 Sch. C line 10 | lines 3 to 9 | 1,553,604; 149,500 |
-| 8858 Sch. C line 12 | 160,000 / 10.392 = 15,396.46 | 160,000; 15,396 |
-| 8858 Sch. C line 14 | 10 − 11 − 12 + 13 | 572,636; 55,104 |
+| 8858 Sch. C line 12 | 167,794 / 10.392 = 16,146.46 | 167,794; 16,146 |
+| 8858 Sch. C line 14 | 10 − 11 − 12 + 13 | 564,842; 54,354 |
 | 8858 Sch. C-1 lines 1, 2 | stated | 415,680; 40,594; 320 |
 | 8858 Sch. C-1 lines 4, 5 | stated | Yes; No |
 | 8858 Sch. F line 3 = line 6 | 1 + 2 | 42,000; 52,000 |
 | 8858 Sch. F line 5 | 3 − 4 | 33,000; 40,800 |
 | 8858 Sch. G | lines 1, 2, 4, 5 No; 6 Yes; 3, 7 to 13 blank; 14a No | — |
-| 8858 Sch. H line 1 | Sch. C line 14, kroner (books in U.S. GAAP) | 572,636 |
-| 8858 Sch. H lines 2, 3 | the adjustments | 160,000; 10,392 |
+| 8858 Sch. H line 1 | Sch. C line 14, kroner (books in U.S. GAAP) | 564,842 |
+| 8858 Sch. H lines 2, 3 | the adjustments | 167,794; 10,392 |
 | 8858 Sch. H line 4 = line 6 | 1 + 2 − 3 | 722,244 |
 | 8858 Sch. H line 7 | 722,244 / 10.392 | 69,500 |
 | 8858 Sch. H line 8 | divide-by, four places | 10.3920 |

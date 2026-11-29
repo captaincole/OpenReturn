@@ -52,17 +52,17 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule C, line 11, U.S. dollars — Total deductions (exclude income tax expense)
       "form-8858.1.sched_c.11_col_us_dollars": 80000,
       // Schedule C, line 12, Functional currency — Income tax expense
-      "form-8858.1.sched_c.12_col_functional_currency": 160000,
+      "form-8858.1.sched_c.12_col_functional_currency": 167794,
       // Schedule C, line 12, U.S. dollars — Income tax expense
-      "form-8858.1.sched_c.12_col_us_dollars": 15396,
+      "form-8858.1.sched_c.12_col_us_dollars": 16146,
       // Schedule C, line 13, Functional currency — Other adjustments
       "form-8858.1.sched_c.13_col_functional_currency": 10392,
       // Schedule C, line 13, U.S. dollars — Other adjustments
       "form-8858.1.sched_c.13_col_us_dollars": 1000,
       // Schedule C, line 14, Functional currency — Net income (loss) per books
-      "form-8858.1.sched_c.14_col_functional_currency": 572636,
+      "form-8858.1.sched_c.14_col_functional_currency": 564842,
       // Schedule C, line 14, U.S. dollars — Net income (loss) per books
-      "form-8858.1.sched_c.14_col_us_dollars": 55104,
+      "form-8858.1.sched_c.14_col_us_dollars": 54354,
       // Schedule C-1, line 1, column (a) — Remittances from the FDE or FB, amount stated in functi
       "form-8858.1.sched_c1.1_col_a": 415680,
       // Schedule C-1, line 1, column (b) — Remittances from the FDE or FB, amount stated in functi
@@ -94,9 +94,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Schedule F, line 6, column (b) — Total liabilities and owner's equity, end of annual accou
       "form-8858.1.sched_f.6_col_b": 52000,
       // Line 1 — Current year net income (loss) per foreign books of account
-      "form-8858.3.sched_h.1_net_income_loss_foreign_books": 572636,
+      "form-8858.3.sched_h.1_net_income_loss_foreign_books": 564842,
       // Line 2 — Total net additions
-      "form-8858.3.sched_h.2_total_net_additions": 160000,
+      "form-8858.3.sched_h.2_total_net_additions": 167794,
       // Line 3 — Total net subtractions
       "form-8858.3.sched_h.3_total_net_subtractions": 10392,
       // Line 4 — Current earnings and profits (or taxable income) (line 1 plus line 2 minus line 3

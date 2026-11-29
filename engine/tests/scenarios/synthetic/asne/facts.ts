@@ -64,7 +64,8 @@ const kroner: IncomeStatementAmounts = {
   currencyGainLoss: -10392, // a euro receivable, -$1,000
   otherIncome: 5196, // an insurance recovery, $500
   deductions: 831360, // $80,000
-  incomeTaxExpense: 160000, // Norwegian corporate income tax
+  /* Norwegian corporate income tax 160,000, and Brazil's 4,195 reais withheld on the license fees, booked at 7,794 kroner. */
+  incomeTaxExpense: 167794,
   otherAdjustments: 10392, // a 2024 invoice booked in 2025, $1,000
 };
 
@@ -106,7 +107,11 @@ export const nordlys: ForeignDisregardedEntityFactValue = {
   earnings: {
     booksInUsGaap: true,
     adjustments: [
-      { description: "Norwegian income tax expense", amount: 160000, kind: "net_addition" },
+      {
+        description: "Norwegian and Brazilian income tax expense",
+        amount: 167794,
+        kind: "net_addition",
+      },
       { description: "2024 invoice booked in 2025", amount: 10392, kind: "net_subtraction" },
     ],
   },
