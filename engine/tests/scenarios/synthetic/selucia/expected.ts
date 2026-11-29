@@ -200,42 +200,29 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8992-schedule-a.1.line.row_3_col_a",
     ],
   },
+  /*
+   * Form 1040: only the lines the GILTI inclusion does not change. Form 8992,
+   * Part II, line 5 ($1,000,124 by this schedule's own computation) goes to
+   * Schedule 1 line 8o (irs-8992-inst-2025::sec::part-ii::b01), and Form 8992
+   * has no rules yet, so total income, taxable income, tax and the refund are
+   * not locked here: they change when Form 8992 gets its rules.
+   */
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1
       "form-1040.line.1a": 240000,
       // Line 1z — Add lines 1a through 1h
       "form-1040.line.1z": 240000,
-      // Line 9 — Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income
-      "form-1040.line.9": 240000,
-      // Line 11a — Subtract line 10 from line 9. This is your adjusted gross income
-      "form-1040.line.11a": 240000,
-      // Line 11b — Amount from line 11a (adjusted gross income)
-      "form-1040.line.11b": 240000,
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 31500,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 31500,
-      // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 208500,
-      // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 35734,
-      // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 35734,
-      // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 35734,
-      // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 35734,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 38500,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 38500,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 38500,
-      // Line 34 — Amount you overpaid
-      "form-1040.line.34": 2766,
-      // Line 35a — Amount refunded to you
-      "form-1040.line.35a": 2766,
     },
   },
 };

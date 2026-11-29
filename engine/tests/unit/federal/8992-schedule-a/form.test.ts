@@ -26,6 +26,8 @@ const TOTAL_L = `${FORM}.0.line.total_col_l`;
 const isCfc = (fact: TaxFactRow) => isCfcTestedItemFactKey(fact.key);
 const ownFacts = base.facts.filter((fact) => !isCfc(fact));
 const template = base.facts.find(isCfc)!;
+/* selucia's answers without Form 8992's decision. */
+const no8992 = base.decisions.filter((row) => row.decisionKey !== FORM_8992);
 
 const cfcFact = (slug: string, value: Partial<CfcTestedItemValue> = {}): TaxFactRow => ({
   ...template,
@@ -81,7 +83,7 @@ describe("who files (irs-8992-inst-2025::sec::general-instructions::b01, ::sched
   });
 
   it("no CFC and no decision: it does not file", () => {
-    expect(evaluate(ownFacts).files).toBe(false);
+    expect(evaluate(ownFacts, no8992).files).toBe(false);
   });
 
   it("its own decision of false keeps it off the return", () => {
@@ -89,11 +91,26 @@ describe("who files (irs-8992-inst-2025::sec::general-instructions::b01, ::sched
   });
 
   it("Form 8992 decided off: the CFC facts alone do not file it", () => {
-    expect(evaluate(base.facts, [...base.decisions, decision(FORM_8992, false)]).files).toBe(false);
+    expect(evaluate(base.facts, [...no8992, decision(FORM_8992, false)]).files).toBe(false);
+  });
+
+  it("CFCs with no Form 8992 decision: it waits for Form 8992 (part-i::b01, part-ii::b01)", () => {
+    const run = evaluate(base.facts, no8992);
+    expect(run.files).toBe(true);
+    expect(run.missing).toEqual([FORM_8992]);
+    expect(pendingInputs(run.result).pendingDecisions).toContain(FORM_8992);
+    expect(run.value(TOTAL_E)).toBeUndefined();
+    const form8992 = run.result.forms.get("form-8992")?.mustFile;
+    expect(form8992?.ok === true && form8992.value === true).toBe(false);
+  });
+
+  it("selucia: Form 8992 is on the return with Schedule A", () => {
+    const form8992 = evaluate().result.forms.get("form-8992")?.mustFile;
+    expect(form8992?.ok === true && form8992.value === true).toBe(true);
   });
 
   it("Form 8992's decision files it: the header prints, no rows", () => {
-    const run = evaluate(ownFacts, [...base.decisions, decision(FORM_8992, true)]);
+    const run = evaluate(ownFacts);
     expect(run.files).toBe(true);
     expect(run.value(`${FORM}.0.header.name_us_shareholder`)).toBe("Selucia Marrowind");
     expect(run.value(`${FORM}.0.line.row_1_col_a`)).toBeUndefined();
@@ -189,7 +206,7 @@ describe("it sends nothing to Form 1040 (Form 8992 carries the inclusion)", () =
   it("every other form is the same with and without the CFCs", () => {
     const withCfcs = evaluate();
     const without = evaluate(ownFacts);
-    expect(without.files).toBe(false);
+    expect(without.value(TOTAL_E)).toBeUndefined();
     expect(otherForms(withCfcs)).toEqual(otherForms(without));
   });
 });

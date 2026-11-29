@@ -4,9 +4,9 @@ Selucia and Davram Marrowind are married and file jointly. They live in Houston,
 
 Each has a W-2. Selucia also owns stock in twelve controlled foreign corporations (CFCs). She is their U.S. shareholder, so she files Schedule A (Form 8992). Each CFC is one stated answer, `cfc_tested_item.<slug>`, with the amounts of its Schedule I-1 (Form 5471) in U.S. dollars and her pro rata share of each. The return is federal only: Texas has no income tax.
 
-Form 8992 has no rules yet, so the inclusion does not reach Schedule 1 or Form 1040. Schedule A sends nothing to Form 1040 itself.
+Schedule A never files alone, so the couple answer `decisions.scope.must_file_8992` = true and Form 8992 files with it. Form 8992 has no rules yet: its lines are blank, and the inclusion ($1,000,124, Part II line 5 by Schedule A's own computation) does not reach Schedule 1 line 8o or Form 1040. Schedule A sends nothing to Form 1040 itself. `expected.ts` locks only the Form 1040 lines the inclusion does not change; total income, tax and the refund below are what the engine prints today, and they change when Form 8992 gets its rules.
 
-Forms that file: Form 1040, Schedule A (Form 8992) (page 1 and one continuation sheet).
+Forms that file: Form 1040, Form 8992 (no rules yet), Schedule A (Form 8992) (page 1 and one continuation sheet).
 
 ## What it covers
 

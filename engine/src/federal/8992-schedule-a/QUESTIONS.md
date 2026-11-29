@@ -6,6 +6,8 @@ Form: Schedule A (Form 8992) (Rev. December 2022), for 2025 returns. Instruction
 
 - A U.S. shareholder that is not in a U.S. consolidated group attaches Schedule A to Form 8992 (`general-instructions::b01`; `schedule-a::b01`). The filer here is an individual. Schedule B (consolidated groups) is out of scope.
 - It files by its own decision `decisions.scope.must_file_8992_schedule_a`; else when Form 8992's decision `decisions.scope.must_file_8992` is true; else when a CFC is stated (`cfc_tested_item.<slug>`) and Form 8992 is not decided off.
+- It never files alone: "Include Form 8992 and Schedule A (Form 8992) with your return" (`part-i::b01`). Form 8992 files only on its decision, so while that decision is not true the schedule lists `decisions.scope.must_file_8992` in its missing inputs and its lines stay blank. Without this, a return with CFCs looked complete with no inclusion on it (tax review, 2026-11-29).
+- Until Form 8992 has rules, the return shows Form 8992 with every line blank ("No binding registered"), and Schedule 1 line 8o stays off the return. The selucia scenario locks only the Form 1040 lines that the inclusion does not change.
 - One fact per CFC (`facts/kinds/cfcTestedItem.ts`), in U.S. dollars: Schedule I-1 lines 6 to 10c "must be converted to U.S. dollars" (`irs-5471-inst-2025::sec::schedule-i-1::b01`). The pro rata shares are stated, not computed: they follow Regulations section 1.951A-1(d), which needs the CFC's stock, its distributions and the shareholder's holding period.
 - It sends no amount to Form 1040. Form 8992, Part II, line 5 goes to Schedule 1 line 8o (`part-ii::b01`), and Form 8992 has no rules yet.
 
@@ -27,7 +29,11 @@ Form: Schedule A (Form 8992) (Rev. December 2022), for 2025 returns. Instruction
 
 - **8992-schedule-a-1, column (l) and the rounded ratio.** The instructions multiply by the four-place column (k) ratio; the statute states the exact proportion (`usc-26-2025::sec::s951a::d-2`). Decided: the printed ratio. A few dollars per row. `DECISIONS.md` and `lines.ts`.
 
-## Doubts (no conflicting text)
+## Should we do this now
+
+Each doubt below has no conflicting text, and each default is done in the code. Item 10 is for `docs/law-findings.md`. One more item is not done now:
+
+- **Form 8992's rules and Schedule 1 line 8o.** Not now: Form 8992 gets its rules in the next wave, by another agent, after this schedule merges. Until then the schedule waits for Form 8992's decision, Form 8992 prints blank, and the inclusion does not reach Form 1040.
 
 1. **The heading of column (k).** It reads "Divide Col. (e) by Col. (e), Line 1 Total". It is not a typo once read with the instructions: this row's column (e) divided by line 1's column (e) total, "for each CFC with an amount in column (e) ... divide that amount by the total on line 1, column (e)" (`schedule-a::b05`). No dollars change.
 2. **Rounding of column (k).** "Enter the result to four decimal places" (`schedule-a::b05`) gives no rule for the fifth digit. Default: half up (`roundToPlaces`). It changes column (l) by at most 0.00005 × line 5.
@@ -50,9 +56,11 @@ A preparer filled 13 cases from the blank form and the instructions only. One do
 - **PolicyEngine-US 2.155.1** (commit c44636b2, 2026-11-29): no GILTI, tested income, QBAI or Form 8992 variable or parameter under `variables/gov/irs` or `parameters/gov/irs`. Nothing to compare.
 - **IRS Direct File** (issue #140): no checkout in this worktree. Not compared.
 
-## Proposals for a discussion
+## Pattern change
 
-- **One Schedule A for each spouse.** A joint return where both spouses own CFC stock needs one Form 8992 and one Schedule A for each U.S. shareholder. That needs copies of Form 8992 by shareholder, which changes Form 8992's structure. Until then the engine reports the case unsupported.
+### Proposals for a discussion
+
+- **One Schedule A for each spouse.** Before: the engine prints one Form 8992 and one Schedule A for a joint return, so a return where both spouses own CFC stock is unsupported. After: Form 8992 and Schedule A print one copy for each U.S. shareholder, which changes Form 8992's structure.
 
 ## Confidence
 

@@ -14,6 +14,11 @@ export const seluciaDecisions: AIDecisionRow[] = [
     "married_filing_jointly",
     "Married all year, filing together.",
   ),
+  dec(
+    "decisions.scope.must_file_8992",
+    true,
+    "She is a U.S. shareholder of CFCs with tested income: Form 8992 computes her GILTI inclusion.",
+  ),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
   dec("decisions.scope.has_reportable_sales", false, "No sales of stock or other property."),
   dec("decisions.itemize_vs_standard", "standard", "No itemized deductions."),
