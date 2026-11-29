@@ -24,6 +24,7 @@ import { meaCreditOnReturn } from "../3808/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
 import { freshFruitCreditOnReturn } from "../3814/creditUsed.js";
 import { highRoadCreditOnReturn } from "../3820/creditUsed.js";
+import { cannabisEquityCreditOnReturn } from "../3821/creditUsed.js";
 import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import type { OtherStateCreditInput, ScheduleSFilingInfo } from "./filingInfo.js";
 import { scheduleSLines, type ScheduleSLines } from "./lines.js";
@@ -83,7 +84,7 @@ export function californiaTaxLiability(
   /*
    * On lines 43 to 45 too, in Schedule P (540) order: FTB 3807's LAMBRA credit,
    * FTB 3554's New Employment Credit, FTB 3814's new donated fresh fruits or
-   * vegetables credit, FTB 3820's high-road cannabis credit, FTB 3808's MEA hiring credit, FTB 3548's disabled access credit and FTB 3547's
+   * vegetables credit, FTB 3821's cannabis equity tax credit, FTB 3820's high-road cannabis credit, FTB 3808's MEA hiring credit, FTB 3548's disabled access credit and FTB 3547's
    * credit (Section A2), then
    * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3531's California
    * Competes, FTB 3592's College Access,
@@ -96,6 +97,9 @@ export function californiaTaxLiability(
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  // FTB 3821's cannabis equity tax credit, after code 238 in Section A2.
+  const cannabisEquity = cannabisEquityCreditOnReturn(read, info);
+  if (typeof cannabisEquity !== "number") return cannabisEquity;
   const highRoad = highRoadCreditOnReturn(read, info);
   if (typeof highRoad !== "number") return highRoad;
   const mea = meaCreditOnReturn(read, info);
@@ -127,6 +131,7 @@ export function californiaTaxLiability(
     lambra,
     newEmployment,
     freshFruit,
+    cannabisEquity,
     highRoad,
     mea,
     disabledAccess,

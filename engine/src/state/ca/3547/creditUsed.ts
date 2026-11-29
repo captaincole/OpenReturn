@@ -19,6 +19,7 @@ import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.
 import { meaA2Count } from "../3808/figures.js";
 import { freshFruitA2Count } from "../3814/creditUsed.js";
 import { highRoadA2Count } from "../3820/creditUsed.js";
+import { cannabisEquityA2Count } from "../3821/creditUsed.js";
 import type { Form3547FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line2, line3, line4, line5, line6 } from "./lines.js";
 
@@ -52,7 +53,7 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3547-form-2025::sec::d-definitions::b04), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3554's New Employment Credit, FTB 3814's credit and FTB 3548's disabled access credit fill Schedule P (540) Section A2 lines 6 to 8, so code 204 goes on line 9, which the engine does not fill.",
+  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3554's New Employment Credit, FTB 3814's, FTB 3821's, FTB 3820's and FTB 3808's credits and FTB 3548's disabled access credit fill Schedule P (540) Section A2 lines 6 to 8, so code 204 goes on line 9, which the engine does not fill.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
@@ -161,6 +162,9 @@ export function agTransportScheduleLine(
   // FTB 3814's credit (238) comes before this one too (the DECISION in 3814/creditUsed.ts).
   const freshFruit = freshFruitA2Count(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  // FTB 3821's credit (247) comes before this one too (the DECISION in 3821/creditUsed.ts).
+  const cannabisEquity = cannabisEquityA2Count(read, info);
+  if (typeof cannabisEquity !== "number") return cannabisEquity;
   // FTB 3820's credit (246) too (the DECISION in 3820/creditUsed.ts).
   const highRoad = highRoadA2Count(read, info);
   if (typeof highRoad !== "number") return highRoad;
@@ -175,6 +179,7 @@ export function agTransportScheduleLine(
     (lambra > 0 ? 1 : 0) +
     (newEmployment > 0 ? 1 : 0) +
     freshFruit +
+    cannabisEquity +
     highRoad +
     mea +
     (disabledAccess > 0 ? 1 : 0);
