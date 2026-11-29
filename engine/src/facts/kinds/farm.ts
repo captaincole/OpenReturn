@@ -10,6 +10,7 @@
  * prints them in Part I (cash) or Part III (accrual).
  */
 
+import { withMethodChangeAdjustments } from "../../federal/3115/placement.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
 import { atLeast, sum } from "../../money.js";
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
@@ -434,7 +435,8 @@ export function farmsOnReturn(
   const stated = statedFarmsOnReturn(facts, joint);
   const withHealth = withHealthCredit(stated.farms, facts, joint);
   const onReturn = withLaborCredits(withHealth, facts, joint);
-  return { ...stated, farms: withPlanCredits(onReturn, facts) };
+  // Form 3115: the 2025 part of a section 481(a) adjustment, on line 8 or line 32 (federal/3115/placement.ts).
+  return { ...stated, farms: withMethodChangeAdjustments(withPlanCredits(onReturn, facts), facts) };
 }
 
 /*

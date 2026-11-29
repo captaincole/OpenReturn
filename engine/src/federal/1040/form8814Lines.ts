@@ -4,7 +4,10 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
+import type { LineAmount } from "../../lineAmount.js";
 import { numberOrBlank, roundDollars } from "../../money.js";
+import { unsupported } from "../../types.js";
+import { form5471DividendGap } from "../5471/receivers.js";
 import { withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
 import { roundedWithReceived, withReceived } from "../passThrough/receipts.js";
@@ -33,8 +36,12 @@ export function line3a(info: Form1040FilingInfo) {
  * plus line 9 (irs-1040-inst-2025::sec::line-3b::b01). Without Schedule B it
  * adds each PFIC's nonexcess distributions, a dividend "on Form 1040, line 3b"
  * (irs-8621-inst-2025::sec::line-15c::b01), cents kept until the total.
+ * MANUAL EDIT: a Form 5471 Schedule I with dividends on lines 5a to 5e makes
+ * the line a gap (federal/5471/receivers.ts); with none it is what it was.
  */
 export function line3b(form: Form, info: Form1040FilingInfo) {
+  const foreignCorporationDividends = form5471DividendGap(info.form5471);
+  if (foreignCorporationDividends) return foreignCorporationDividends;
   const scheduleB = numberOrBlank(form["schedule-b.0.line.6_total_ordinary_dividends"]);
   if (scheduleB !== undefined) return withForm8814(info.form8814Totals, scheduleB, () => 0);
   const own = withReceived(info.ordinaryDividends, info.passThroughOrdinaryDividends);
@@ -88,14 +95,17 @@ export const line7bBindings = {
 };
 
 /*
- * Line 16 adds each Form 8814 line 15 once, after the tax on taxable income
- * (irs-1040-inst-2025::sec::line-16::b01, irs-8814-inst-2025::sec::line-15::b01),
- * and checks box 1.
+ * Line 16's part from Form 8814: each form's line 15 once, added to the tax
+ * on taxable income (irs-1040-inst-2025::sec::line-16::b01,
+ * irs-8814-inst-2025::sec::line-15::b01), with box 1 checked. Blank while a
+ * child's answer is missing.
  */
-export function line16WithForm8814(info: Form1040FilingInfo, tax: number | undefined) {
-  return tax === undefined
-    ? undefined
-    : withForm8814(info.form8814Totals, tax, (figured) => figured.line15);
+export function form8814Tax(info: Form1040FilingInfo): LineAmount {
+  const totals = info.form8814Totals;
+  if (totals === undefined) return 0;
+  if (totals.kind === "unsupported") return unsupported(totals.reason);
+  if (totals.kind === "waits") return undefined;
+  return totals.line15;
 }
 
 export const line16FromForm8814 = (_: unknown, info: Form1040FilingInfo) =>

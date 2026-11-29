@@ -139,7 +139,7 @@ const isTotal = (line: PartIILine): line is TotalLine => line in TOTALS || line 
  */
 function statedLine(form: Form, info: Info, line: CaStatedAmountLine): ColumnE {
   const stated = info.californiaAmounts?.[line];
-  if (stated !== undefined) return { kind: "amount", value: roundDollars(stated) };
+  if (stated !== undefined) return checkedAgainstScheduleR(info, line, roundDollars(stated));
   const total = columnDOf(form, line);
   if (total === undefined || total === 0) return { kind: "blank" };
   if (info.californiaAmountLinesAsked?.includes(line)) return { kind: "waits" };
@@ -147,6 +147,25 @@ function statedLine(form: Form, info: Info, line: CaStatedAmountLine): ColumnE {
     kind: "gap",
     gap: unsupported(
       `Column E of line ${line} is the taxpayer's California amount (fact ${caCaliforniaAmountKey(line)}); the engine does not ask for it on this line yet.`,
+    ),
+  };
+}
+
+/*
+ * A stated amount that Schedule R also figures: "Nonresidents or part-year
+ * residents should enter the amount from line 18b on Schedule CA (540NR),
+ * Part II, Section B, line 3 or line 5, column E"
+ * (ca-100-sched-r-inst-2025::sec::b-individuals::b01). When the two differ,
+ * the line is a gap that names both (decision schedule-r-ca-3, in
+ * schedule-r-ca/resolveInfo.ts, says when the check runs).
+ */
+function checkedAgainstScheduleR(info: Info, line: CaStatedAmountLine, stated: number): ColumnE {
+  const apportioned = info.scheduleRCaColumnE?.[line];
+  if (apportioned === undefined || apportioned === stated) return { kind: "amount", value: stated };
+  return {
+    kind: "gap",
+    gap: unsupported(
+      `Column E of line ${line} is stated as ${stated} (fact ${caCaliforniaAmountKey(line)}), but Schedule R (California) line 18b apportions ${apportioned} of the business income to California; the two must agree.`,
     ),
   };
 }
