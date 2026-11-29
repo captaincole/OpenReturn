@@ -11,4 +11,9 @@ export const form3115Spec = makeFormSpec({
   relativeDir: "federal/3115",
   register,
   resolveInfo: resolve3115Info,
+  // "Ordinarily, you are required to file a separate Form 3115 for each accounting method change" (irs-3115-inst-2025::sec::method-change-procedures::b02).
+  copies: {
+    count: (info) => info?.form3115Copies?.length ?? 1,
+    select: (info, index) => info && { ...info, form3115CopyIndex: index },
+  },
 });
