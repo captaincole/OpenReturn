@@ -11,4 +11,9 @@ export const form8873Spec = makeFormSpec({
   relativeDir: "federal/8873",
   register,
   resolveInfo: resolve8873Info,
+  // One Form 8873 for each product line and method (irs-8873-inst-2025::sec::line-5c::b01): one copy per fact.
+  copies: {
+    count: (info) => Math.max(1, info?.form8873Copies?.length ?? 0),
+    select: (info, index) => info && { ...info, form8873CopyIndex: index },
+  },
 });

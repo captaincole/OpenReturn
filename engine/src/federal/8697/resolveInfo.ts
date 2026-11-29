@@ -30,3 +30,18 @@ export function resolve8697Info(inputs: ResolverInputs): Form8697FilingInfo {
   if (fact === undefined) return { ...filed, missingInputs: { "form-8697": [LOOK_BACK_FACT_KEY] } };
   return { ...filed, form8697: planForm8697(fact.value) };
 }
+
+/*
+ * Whether Schedule 2 files for line 17n: "For individuals, include any
+ * interest due on the appropriate line of Schedule 2 (Form 1040), Part II"
+ * (irs-8697-inst-2025::sec::filing-instructions::b01). Net interest owed above
+ * 0 or a gap puts a line there; undefined while the form waits for its fact;
+ * false when the form does not file or owes none. Form 8866 does the same.
+ */
+export function form8697ReachesSchedule2(info: Form8697FilingInfo): boolean | undefined {
+  if (info.mustFile?.["form-8697"]?.value !== true) return false;
+  const plan = info.form8697;
+  if (plan === undefined) return undefined;
+  if (plan.gap !== undefined || plan.interestGap !== undefined) return true;
+  return (plan.totals?.net.owed ?? 0) > 0;
+}

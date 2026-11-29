@@ -5,9 +5,9 @@
  * with FTB 3521's low-income housing credit),
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
  * TTA credit carryovers (FTB 3809), the California Competes Tax Credit (FTB
- * 3531), the New Employment Credit (FTB 3554), the
- * new donated fresh fruits or vegetables credit (FTB 3814), the high-road
- * cannabis credit (FTB 3820), the MEA hiring credit carryover (FTB 3808), the disabled
+ * 3531), the Homeless Hiring Tax Credit (FTB 3831), the New Employment Credit (FTB 3554), the
+ * new donated fresh fruits or vegetables credit (FTB 3814), the cannabis
+ * equity tax credit (FTB 3821), the high-road cannabis credit (FTB 3820), the MEA hiring credit carryover (FTB 3808), the disabled
  * access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
  * Access Tax Credit (FTB 3592), the State Historic Rehabilitation Tax Credit
@@ -67,6 +67,10 @@ import { files3814, freshFruitCreditOnReturn } from "../3814/creditUsed.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
 import { files3820, highRoadCreditOnReturn } from "../3820/creditUsed.js";
 import { HIGH_ROAD_CREDIT_CODE, HIGH_ROAD_CREDIT_NAME } from "../3820/lines.js";
+import { cannabisEquityCreditOnReturn, files3821 } from "../3821/creditUsed.js";
+import { CANNABIS_EQUITY_CREDIT_CODE, CANNABIS_EQUITY_CREDIT_NAME } from "../3821/lines.js";
+import { files3831, homelessHiringCreditOnReturn } from "../3831/creditUsed.js";
+import { HOMELESS_HIRING_CREDIT_CODE, HOMELESS_HIRING_CREDIT_NAME } from "../3831/lines.js";
 import {
   files3835,
   HISTORIC_REHAB_CREDIT_CODE,
@@ -139,10 +143,12 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * completed (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01),
  * in Part III order: line 4 (prison inmate labor, FTB 3507), lines 6 and 7
  * (FTB 3541's original and new credits), the next Section A2 line (the LAMBRA
- * credit, FTB 3807), the next line (FTB 3554's New Employment Credit, code 234,
+ * credit, FTB 3807), the next line (FTB 3831's Homeless Hiring Tax Credit,
+ * code 244, the DECISION in 3831/creditUsed.ts), the next line (FTB 3554's New Employment Credit, code 234,
  * the DECISION in 3554/creditUsed.ts), the next line (FTB 3814's new donated
  * fresh fruits or vegetables credit, code 238; the DECISION in
- * 3814/creditUsed.ts), the next line (FTB 3820's high-road cannabis credit,
+ * 3814/creditUsed.ts), the next line (FTB 3821's cannabis equity tax credit,
+ * code 247; the DECISION in 3821/creditUsed.ts), the next line (FTB 3820's high-road cannabis credit,
  * code 246; the DECISION in 3820/creditUsed.ts), the next line (FTB 3808's MEA hiring credit, code 211;
  * the DECISION in 3808/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
  * 205), the line after it (FTB 3547's credit, code 204; the DECISIONs in
@@ -189,10 +195,14 @@ function otherCredits(
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
+  const homelessHiring = homelessHiringCreditOnReturn(read, info);
+  if (typeof homelessHiring !== "number") return homelessHiring;
   const newEmployment = newEmploymentCreditOnReturn(read, info);
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  const cannabisEquity = cannabisEquityCreditOnReturn(read, info);
+  if (typeof cannabisEquity !== "number") return cannabisEquity;
   const highRoad = highRoadCreditOnReturn(read, info);
   if (typeof highRoad !== "number") return highRoad;
   const mea = meaCreditOnReturn(read, info);
@@ -228,9 +238,20 @@ function otherCredits(
     { name: PRISON_LABOR_CREDIT_NAME, code: PRISON_LABOR_CREDIT_CODE, amount: prisonLabor },
     ...filmIn("A2"),
     { name: LAMBRA_CREDIT_NAME, code: LAMBRA_CREDIT_CODE, amount: lambra },
+    {
+      name: HOMELESS_HIRING_CREDIT_NAME,
+      code: HOMELESS_HIRING_CREDIT_CODE,
+      amount: homelessHiring,
+    },
     { name: NEW_EMPLOYMENT_CREDIT_NAME, code: NEW_EMPLOYMENT_CREDIT_CODE, amount: newEmployment },
     { name: FRESH_FRUIT_CREDIT_NAME, code: FRESH_FRUIT_CREDIT_CODE, amount: freshFruit },
-    // FTB 3820 (code 246) after FTB 3814 in Section A2 (the DECISION in 3820/creditUsed.ts).
+    // FTB 3821 (code 247) after code 238 (the DECISION in 3821/creditUsed.ts).
+    {
+      name: CANNABIS_EQUITY_CREDIT_NAME,
+      code: CANNABIS_EQUITY_CREDIT_CODE,
+      amount: cannabisEquity,
+    },
+    // FTB 3820 (code 246) after FTB 3821 in Section A2, then FTB 3808 (the DECISIONs in 3820/creditUsed.ts, 3808/creditUsed.ts).
     { name: HIGH_ROAD_CREDIT_NAME, code: HIGH_ROAD_CREDIT_CODE, amount: highRoad },
     { name: MEA_CREDIT_NAME, code: MEA_CREDIT_CODE, amount: mea },
     {
@@ -292,6 +313,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3531(info) ||
   files3523(info) ||
   files3814(info) ||
+  files3831(info) ||
+  files3821(info) ||
   files3820(info) ||
   files3835(info) ||
   files3540(info);

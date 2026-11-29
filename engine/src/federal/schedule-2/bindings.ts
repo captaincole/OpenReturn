@@ -16,9 +16,9 @@ import { earlyDistributionTax } from "../5329/lines.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
 import { recaptureTaxForSchedule2 as lowIncomeHousingRecaptureTax } from "../8611/results.js";
 import { form8621Amount } from "../8621/totals.js";
-import { lookBackInterestForSchedule2 } from "../8697/results.js";
 import { recaptureTaxForSchedule2 } from "../8828/results.js";
 import { files8853, form8853Total } from "../8853/results.js";
+import { line17nFromLookBackForms } from "../8866/results.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { totalOver } from "../8936/credit.js";
 import { FORM_8978_ADJUSTMENT_TYPE, line17zAdjustment } from "../8978/receivers.js";
@@ -293,11 +293,11 @@ export function register(): void {
         info.form4970TaxGap !== undefined ? unsupported(info.form4970TaxGap) : info.form4970Tax,
       /*
        * MANUAL EDIT: line 17n is Form 8697 Part I line 10 or Part II line 11
-       * (irs-8697-inst-2025::sec::filing-instructions::b01; irs-1040-inst-2025::sec::line-17n::b01).
-       * Without Form 8697 it stays unsupported: Form 8866 is not modeled.
+       * (irs-8697-inst-2025::sec::filing-instructions::b01), plus Form 8866 line 10
+       * (irs-8866-inst-2025::sec::change-of-taxpayer::b02; irs-1040-inst-2025::sec::line-17n::b01).
+       * With neither form it keeps its reason (federal/8866/results.ts).
        */
-      "1.line.17n_lookback_interest_section_167g_460b": (_, info) =>
-        lookBackInterestForSchedule2(info),
+      "1.line.17n_lookback_interest_section_167g_460b": (_, info) => line17nFromLookBackForms(info),
       "1.line.17p_interest_form8621_line16f_section_1291_fund": (_, info) =>
         form8621Line(info, (amounts) => amounts.section1291Interest, NO_PFIC),
       "1.line.17q_interest_form8621_line24": (_, info) =>
