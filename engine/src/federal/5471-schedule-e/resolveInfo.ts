@@ -1,18 +1,35 @@
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { scheduleETotals } from "./copies.js";
 import type { Form5471ScheduleEFilingInfo } from "./filingInfo.js";
 
 /*
- * Who files: a Form 5471 filer, to report the income, war profits and excess profits taxes that the foreign corporation paid, accrued or is deemed to have paid (irs-5471-inst-2025::sec::instructions-for-separate-schedules::b01).
- * The instructions are in the Instructions for Form 5471 (Rev. December 2025), whose sidecar is irs-5471-inst-2025.
- * The form has no rules yet, and Form 5471 has no rules yet, so no fact turns it on: only the decision does.
+ * Who files: a Form 5471 filer whose category completes separate Schedule E,
+ * "to report taxes paid, accrued, or deemed paid" by the foreign corporation
+ * (irs-5471-inst-2025::sec::instructions-for-separate-schedules::b01), even a
+ * noncorporate U.S. shareholder ("Schedule E must be completed even for
+ * noncorporate U.S. shareholders", the same block). The categories are the
+ * chart's (copies.ts). The explicit decision still wins. The form lists the
+ * Schedule E fact of each corporation whose answers are still missing.
  */
 export function resolve5471ScheduleEInfo(inputs: ResolverInputs): Form5471ScheduleEFilingInfo {
+  const totals = scheduleETotals(inputs);
+  const copies = totals?.copies ?? [];
+  const corporationKeys = [...new Set(copies.map((copy) => copy.corporation.key))];
+  const resolution = resolveMustFile(inputs.decisionByKey, {
+    explicitKey: "decisions.scope.must_file_5471_schedule_e",
+    fallbacks: [
+      {
+        rule: `fallback: ${corporationKeys.length} foreign corporation(s) whose Form 5471 completes separate Schedule E`,
+        value: copies.length > 0,
+        triggeredByFactKeys: corporationKeys,
+      },
+    ],
+  });
   return {
-    mustFile: {
-      "form-5471-schedule-e": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_5471_schedule_e",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
+    mustFile: { "form-5471-schedule-e": resolution },
+    missingInputs: {
+      "form-5471-schedule-e": resolution.value === true ? (totals?.waiting ?? []) : [],
     },
+    form5471ScheduleE: totals,
   };
 }

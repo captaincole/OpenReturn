@@ -11,4 +11,9 @@ export const form5471ScheduleHSpec = makeFormSpec({
   relativeDir: "federal/5471-schedule-h",
   register,
   resolveInfo: resolve5471ScheduleHInfo,
+  // One separate Schedule H for each Form 5471 that completes it (corporations.ts).
+  copies: {
+    count: (info) => info?.form5471ScheduleH?.length ?? 1,
+    select: (info, index) => info && { ...info, form5471ScheduleHCopyIndex: index },
+  },
 });
