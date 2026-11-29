@@ -13,7 +13,16 @@ import { sylvaseDecisions } from "./decisions.js";
 import { sylvaseExpected } from "./expected.js";
 import { SYLVASE_TAX_YEAR, SYLVASE_USER_ID, sylvaseFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5713-schedule-a", "form-5713", "schedule-3", "form-1040"];
+const FORM_IDS = [
+  "form-5713-schedule-a",
+  "form-5713",
+  "schedule-b",
+  "schedule-2",
+  "schedule-3",
+  "form-8959",
+  "form-8960",
+  "form-1040",
+];
 
 export const sylvaseScenario: Scenario = {
   name: "sylvase",

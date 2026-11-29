@@ -159,10 +159,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.16": 40993,
       // Line 18 — Add lines 16 and 17
       "form-1040.line.18": 40993,
+      // Line 23 — Other taxes, from Schedule 2, line 21: 108 + 237
+      "form-1040.line.23": 345,
       /*
        * Lines 20 to 22, 24 and 34 to 37 wait for the boycott reduction of the
-       * $187 credit (Schedule 3 below), so none is locked. Line 23 comes from
-       * Schedule 2, which this scenario does not list.
+       * $187 credit (Schedule 3 below), so none is locked.
        * Line 25a — Federal income tax withheld from Form(s) W-2
        */
       "form-1040.line.25a": 41800,
@@ -182,6 +183,56 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "schedule-3": {
     engineFields: {},
     renderedBlank: ["schedule-3.0.line.1", "schedule-3.0.line.8"],
+  },
+  // Ordinary dividends over $1,500; Part III answered No (decisions.ts).
+  "schedule-b": {
+    engineFields: {
+      // Line 5 — Dividend amount, payer 1
+      "schedule-b.0.line.5_amount_1": 6240,
+      // Line 6 — Add the amounts on line 5
+      "schedule-b.0.line.6_total_ordinary_dividends": 6240,
+    },
+    renderedChecked: [
+      "schedule-b.0.line.7a_foreign_account_no",
+      "schedule-b.0.line.8_foreign_trust_no",
+    ],
+  },
+  "schedule-2": {
+    engineFields: {
+      // Line 11 — Additional Medicare Tax (Form 8959)
+      "schedule-2.0.line.11_additional_medicare_tax": 108,
+      // Line 12 — Net investment income tax (Form 8960)
+      "schedule-2.0.line.12_net_investment_income_tax": 237,
+      // Line 21 — Total other taxes
+      "schedule-2.1.line.21_total_other_taxes": 345,
+    },
+  },
+  // Medicare wages 212,000 over the single threshold of 200,000: 0.9% of 12,000.
+  "form-8959": {
+    engineFields: {
+      "form-8959.0.line.1_medicare_wages_tips": 212000,
+      "form-8959.0.line.4_total_medicare_wages": 212000,
+      "form-8959.0.line.5_filing_status_threshold_wages": 200000,
+      "form-8959.0.line.6_excess_medicare_wages": 12000,
+      "form-8959.0.line.7_additional_medicare_tax_wages": 108,
+      "form-8959.0.line.18_total_additional_medicare_tax": 108,
+      "form-8959.0.line.19_medicare_tax_withheld": 3074,
+      "form-8959.0.line.20_medicare_wages_from_line1": 212000,
+      "form-8959.0.line.21_regular_medicare_tax_on_wages": 3074,
+    },
+  },
+  // Net investment income 6,240 (the dividends); MAGI 218,240 over 200,000 by 18,240: 3.8% of 6,240.
+  "form-8960": {
+    engineFields: {
+      "form-8960.0.line.2": 6240,
+      "form-8960.0.line.8": 6240,
+      "form-8960.0.line.12": 6240,
+      "form-8960.0.line.13": 218240,
+      "form-8960.0.line.14": 200000,
+      "form-8960.0.line.15": 18240,
+      "form-8960.0.line.16": 6240,
+      "form-8960.0.line.17": 237,
+    },
   },
 };
 
