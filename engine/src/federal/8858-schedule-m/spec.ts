@@ -11,4 +11,9 @@ export const form8858ScheduleMSpec = makeFormSpec({
   relativeDir: "federal/8858-schedule-m",
   register,
   resolveInfo: resolve8858ScheduleMInfo,
+  // "Complete a separate Schedule M for each FDE or FB" (irs-8858-schm-face-2025::sec::face-page-1::b02): one copy per entity (copies.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form8858ScheduleMCopies?.length ?? 1),
+    select: (info, index) => info && { ...info, form8858ScheduleMCopyIndex: index },
+  },
 });
