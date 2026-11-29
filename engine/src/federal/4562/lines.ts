@@ -108,6 +108,7 @@ function conventionGap(depreciation: ScopedDepreciation): string | undefined {
 
 /* Why the activity's line 22 is a case the engine does not handle. */
 function activityGap(depreciation: ScopedDepreciation): string | undefined {
+  if (depreciation.acquisitionGap) return depreciation.acquisitionGap;
   const assets = depreciation.assets ?? [];
   const assetReason = assets.map(assetGap).find((reason) => reason !== undefined);
   if (assetReason) return assetReason;
@@ -211,6 +212,9 @@ export function activityDepreciation(
   depreciation: ActivityDepreciation | undefined,
 ): ActivityDepreciationResult {
   if (!depreciation) return { kind: "amount", amount: roundDollars(stated) };
+  // A Form 8594 purchase the engine cannot carry (federal/8594/figures.ts) is the line's gap first.
+  const acquisitionGap = (depreciation as ScopedDepreciation).acquisitionGap;
+  if (acquisitionGap) return { kind: "gap", reason: acquisitionGap };
   if (stated !== undefined) return { kind: "gap", reason: BOTH_DEPRECIATION_ANSWERS };
   if (!mustFile4562(depreciation))
     return { kind: "amount", amount: roundDollars(depreciation.priorYearMacrs) };

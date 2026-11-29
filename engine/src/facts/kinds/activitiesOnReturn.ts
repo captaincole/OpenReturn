@@ -10,6 +10,7 @@
 import { deductionReductionOf } from "../../federal/6765/figures.js";
 import { paidByCategory } from "../../federal/6765/qualifiedExpenses.js";
 import { placeReduction, REDUCTION_ORDER } from "../../federal/6765/reduction.js";
+import { withAssetAcquisitions } from "../../federal/8594/figures.js";
 import { clinicalAndResearchOverlapGap } from "../../federal/8820/coordination.js";
 import { orphanDrugFigures, orphanDrugReductions } from "../../federal/8820/figures.js";
 import { disabledAccessReductions } from "../../federal/8826/figures.js";
@@ -456,12 +457,15 @@ export function researchCreditDeductionReduction(
 
 /*
  * statedBusinessesOnReturn, with the return's depreciation scope, its Form 4797
- * Part IV recapture and its expenses less the credits that lower them.
+ * Part IV recapture, its Form 8594 purchases and its expenses less the credits
+ * that lower them.
  */
 export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedBusinessesOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
-  const businesses = withRecapture(marked(result.businesses, shared), facts, joint);
+  const recaptured = withRecapture(marked(result.businesses, shared), facts, joint);
+  // Form 8594: a purchase's Classes VI and VII amortization, or its gap (federal/8594/figures.ts).
+  const businesses = withAssetAcquisitions(recaptured, facts);
   return { ...result, businesses: withCredits(businesses, facts, joint).businesses };
 }
 

@@ -266,6 +266,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "lists the fact again while it is malformed or its other credit wages wait",
   ],
   [
+    /^asset_acquisition\.[^.]+$/,
+    "each fact is a whole sale or purchase of a business's assets (Form 8594); whether one " +
+      "happened is Cade's question. Form 8594 lists the fact again while a line 5 or 6 answer " +
+      "or the purchaser's business is missing",
+  ],
+  [
     /^armed_forces_move\.[^.]+$/,
     "each fact is a whole Armed Forces move (Form 3903); whether one happened is Cade's question",
   ],

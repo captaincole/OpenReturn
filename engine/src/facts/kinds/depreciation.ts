@@ -92,6 +92,8 @@ export interface ActivityDepreciation {
 export interface ScopedDepreciation extends ActivityDepreciation {
   /* Another activity on the return also places personal property in service in 2025: the mid-quarter test spans them. */
   personalPropertyInOtherActivities?: boolean;
+  /* A Form 8594 purchase whose allocation the engine cannot carry to this activity's assets (federal/8594/figures.ts). */
+  acquisitionGap?: string;
 }
 
 /* Personal property (not mid-month real property) placed in service in 2025: what the mid-quarter test counts. */
