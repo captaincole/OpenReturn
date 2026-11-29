@@ -42,6 +42,7 @@ export * from "./kinds/caMiscellaneousDeductions.js";
 export * from "./kinds/caNaturalHeritage.js";
 export * from "./kinds/canceledDebt.js";
 export * from "./kinds/caNetOperatingLoss.js";
+export * from "./kinds/caNewEmployment.js";
 export * from "./kinds/caNoIdDependent.js";
 export * from "./kinds/caPassiveCarryover.js";
 export * from "./kinds/caPassiveCredit.js";
