@@ -21,6 +21,7 @@ import {
   scheduleRDate,
   scheduleRPages,
   scheduleRRows,
+  unsettledRow,
   ZERO_ROW,
 } from "../../../../src/federal/5471-schedule-r/lines.js";
 
@@ -112,6 +113,18 @@ describe("column (c): money plus FMV, less liabilities, not below zero (::b02, :
   it("flags parts that do not add up to the distribution", () => {
     const rows = distributionRows(cash(100, [part("ptep_section_959a", 60)]));
     expect(rows[0]?.partsDifference).toEqual({ parts: 60, distribution: 100 });
+  });
+
+  it("keeps a distribution stated with no parts as one flagged row, never a zero row", () => {
+    const rows = scheduleRRows({ distributions: [cash(50000, [])] });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ date: "06-30-2025", amount: 50000, description: undefined });
+    expect(rows[0]?.partsDifference).toEqual({ parts: 0, distribution: 50000 });
+    expect(unsettledRow(rows)).toBe(rows[0]);
+  });
+
+  it("drops a distribution of 0 with no parts", () => {
+    expect(scheduleRRows({ distributions: [cash(0, [])] })).toEqual([ZERO_ROW]);
   });
 });
 

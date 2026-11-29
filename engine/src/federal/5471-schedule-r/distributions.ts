@@ -11,12 +11,15 @@ import {
   type ForeignCorporationDistributionsFactValue,
 } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { form5471Totals, type Form5471Copy } from "../5471/corporations.js";
 import {
   completesScheduleR,
   earningsAndProfitsDistributed,
+  partsGapReason,
   scheduleRPages,
   scheduleRRows,
+  unsettledRow,
   type ScheduleRRow,
 } from "./lines.js";
 
@@ -75,10 +78,15 @@ export function form5471ScheduleRTotals(
  * For separate Schedule J: the total of column (d) of a corporation's
  * Schedule R, in its functional currency, which Schedule J line 9 column (f)
  * reports as a negative number (irs-5471-inst-2025::sec::line-9-3::b01).
- * Undefined when the corporation has no Schedule R fact.
+ * Undefined when the corporation has no Schedule R fact; a gap when the parts
+ * of a distribution do not settle its amount, so column (d) is not known.
  */
 export function scheduleREarningsAndProfitsDistributed(
   value: ForeignCorporationDistributionsFactValue | undefined,
-): number | undefined {
-  return value === undefined ? undefined : earningsAndProfitsDistributed(scheduleRRows(value));
+): number | Unsupported | undefined {
+  if (value === undefined) return undefined;
+  const rows = scheduleRRows(value);
+  const unsettled = unsettledRow(rows)?.partsDifference;
+  if (unsettled) return unsupported(partsGapReason(unsettled));
+  return earningsAndProfitsDistributed(rows);
 }

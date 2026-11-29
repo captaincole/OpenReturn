@@ -194,6 +194,17 @@ describe("the gaps", () => {
       "Nontaxable cash distribution of PTEP under section 959(a)",
     );
   });
+
+  it("a distribution with no parts prints its date, and columns (a), (c) and (d) are gaps", () => {
+    const unsplit: ForeignCorporationDistribution = { date: "2025-06-30", money: 50000, parts: [] };
+    const run = evaluate(factsWith({}, { distributions: [unsplit] }));
+    expect(run.value("0.line.1_col_b")).toBe("06-30-2025");
+    expect(run.isGap("0.line.1_col_a")).toBe(true);
+    expect(run.isGap("0.line.1_col_c")).toBe(true);
+    expect(run.isGap("0.line.1_col_d")).toBe(true);
+    const link = scheduleREarningsAndProfitsDistributed({ distributions: [unsplit] });
+    expect((link as { unsupported?: boolean }).unsupported).toBe(true);
+  });
 });
 
 describe("pages and copies", () => {
@@ -261,7 +272,7 @@ describe("the link to Schedule J (irs-5471-inst-2025::sec::line-9-3::b01)", () =
       scheduleREarningsAndProfitsDistributed(
         fact.value as ForeignCorporationDistributionsFactValue,
       ),
-    ).toBe(195000);
+    ).toBe(255000);
     expect(scheduleREarningsAndProfitsDistributed(undefined)).toBeUndefined();
   });
 });

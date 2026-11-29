@@ -84,9 +84,10 @@ export const ZEEWIND_SHAREHOLDER_INCOME: ForeignCorporationShareholderIncome = {
 /*
  * Schedule R: the four cash distributions of 2025, to both shareholders, split
  * by code section from the company's E&P and PTEP accounts. Pelivar's 60% share
- * is out of her PTEP (and, in December, a return of her basis); Harbor Gauge's
- * 40% share is a section 245A dividend, a hybrid dividend under section
- * 301(c)(1) in June, and a return of basis and gain in December.
+ * is out of her PTEP; Harbor Gauge's 40% share is a section 245A dividend, and
+ * in June partly a hybrid dividend under section 301(c)(1). The year's earnings
+ * (Schedule C line 22: €245,000) and the earlier years' (retained earnings)
+ * cover every distribution (section 316(a)), so no part is a return of basis.
  */
 export const ZEEWIND_DISTRIBUTIONS: ForeignCorporationDistributionsFactValue = {
   distributions: [
@@ -119,9 +120,8 @@ export const ZEEWIND_DISTRIBUTIONS: ForeignCorporationDistributionsFactValue = {
       date: "2025-12-15",
       money: 80000,
       parts: [
-        { treatment: "ptep_section_959a", amount: 20000 },
-        { treatment: "basis_section_301c2", amount: 48000 },
-        { treatment: "gain_section_301c3", amount: 12000 },
+        { treatment: "ptep_section_959a", amount: 48000 },
+        { treatment: "dividend_section_245a", amount: 32000 },
       ],
     },
   ],

@@ -44,17 +44,31 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 7, column (d) — Amount of E&P distribution in foreign corporation’s functional curren
       "form-5471-schedule-r.0.line.7_col_d": 10000,
       // Line 8, column (c) — Amount of distribution in foreign corporation’s functional currency
-      "form-5471-schedule-r.0.line.8_col_c": 20000,
+      "form-5471-schedule-r.0.line.8_col_c": 48000,
       // Line 8, column (d) — Amount of E&P distribution in foreign corporation’s functional curren
-      "form-5471-schedule-r.0.line.8_col_d": 20000,
+      "form-5471-schedule-r.0.line.8_col_d": 48000,
       // Line 9, column (c) — Amount of distribution in foreign corporation’s functional currency
-      "form-5471-schedule-r.0.line.9_col_c": 48000,
-      // MANUAL EDIT: a return of basis under section 301(c)(2) is not out of E&P (hand-checked zero).
-      "form-5471-schedule-r.0.line.9_col_d": 0,
-      // Line 10, column (c) — Amount of distribution in foreign corporation’s functional currency
-      "form-5471-schedule-r.0.line.10_col_c": 12000,
-      // MANUAL EDIT: gain under section 301(c)(3) is not out of E&P (hand-checked zero).
-      "form-5471-schedule-r.0.line.10_col_d": 0,
+      "form-5471-schedule-r.0.line.9_col_c": 32000,
+      // Line 9, column (d) — Amount of E&P distribution in foreign corporation’s functional curren
+      "form-5471-schedule-r.0.line.9_col_d": 32000,
+    },
+  },
+  // Form 5471 files with Schedule R; its own rules are checked by the aeldra scenario.
+  "form-5471": {
+    engineFields: {
+      // Schedule C line 10: gross profit 658,000 + interest 4,000
+      "form-5471.2.schedule_c.10_total_income_functional_currency": 662000,
+      "form-5471.2.schedule_c.10_total_income_us_dollars": 748060,
+      // Schedule C line 18: lines 11 through 17
+      "form-5471.2.schedule_c.18_total_deductions_functional_currency": 354000,
+      // Schedule C line 22: line 19 308,000 − current income tax 63,000
+      "form-5471.2.schedule_c.22_net_income_per_books_functional_currency": 245000,
+      "form-5471.2.schedule_c.22_net_income_per_books_us_dollars": 276850,
+      // Schedule F lines 14 and 24, end of year
+      "form-5471.3.schedule_f.14_total_assets_col_b": 1635960,
+      "form-5471.3.schedule_f.24_total_liabilities_shareholders_equity_col_b": 1635960,
+      // Schedule I line 6: the stated section 986(c) gain on her PTEP
+      "form-5471.5.schedule_i.6_exchange_gain_loss_ptep": 1850,
     },
   },
   "schedule-1": {

@@ -9,7 +9,7 @@ import { unsupported } from "../../types.js";
 import { filerName, filerSsn } from "../5471/printed.js";
 import type { ScheduleRPage } from "./distributions.js";
 import type { Form5471ScheduleRFilingInfo } from "./filingInfo.js";
-import { ROWS_PER_PAGE, type ScheduleRRow } from "./lines.js";
+import { partsGapReason, ROWS_PER_PAGE, type ScheduleRRow } from "./lines.js";
 import type { Form5471ScheduleR } from "./types.js";
 
 type Fn = BindingFn<Form5471ScheduleR, Form5471ScheduleRFilingInfo, keyof Form5471ScheduleR>;
@@ -45,9 +45,14 @@ const NONCASH_GAP =
   "A noncash distribution needs an attached statement of the property's tax bases and FMVs (irs-5471-inst-2025::sec::name-of-person-filing-form-5471::b02); the engine does not write it.";
 
 const partsGap = (difference: NonNullable<ScheduleRRow["partsDifference"]>) =>
-  unsupported(
-    `The parts of this distribution add to ${difference.parts}, not its amount of ${difference.distribution} (money plus property, less liabilities); the stated parts need correcting.`,
-  );
+  unsupported(partsGapReason(difference));
+
+/* Column (a): a gap for a noncash row, and for a distribution stated with no parts. */
+function describeRow(row: ScheduleRRow) {
+  if (row.noncash) return unsupported(NONCASH_GAP);
+  if (row.description === undefined && row.partsDifference) return partsGap(row.partsDifference);
+  return row.description;
+}
 
 /* A row's column: blank when the page has no row there. */
 const fromRow =
@@ -75,9 +80,7 @@ function lineBindings(): Record<string, Fn> {
   const out: Record<string, Fn> = {};
   for (let line = 1; line <= ROWS_PER_PAGE; line++) {
     // Column (a): cash or noncash, taxable or nontaxable, and the code section (::b01).
-    out[`0.line.${line}_col_a`] = fromRow(line, (row) =>
-      row.noncash ? unsupported(NONCASH_GAP) : row.description,
-    );
+    out[`0.line.${line}_col_a`] = fromRow(line, describeRow);
     // Column (b): MM-DD-YYYY (::b02).
     out[`0.line.${line}_col_b`] = fromRow(line, (row) => row.date);
     // Column (c): money plus FMV, less liabilities, split by part (::b02, ::b03).

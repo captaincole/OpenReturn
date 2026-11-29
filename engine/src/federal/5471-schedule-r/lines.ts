@@ -121,6 +121,27 @@ function partRule(part: ForeignCorporationDistributionPart, form: DistributionFo
   return { description: rule.describe(form), fromEarningsAndProfits: rule.fromEarningsAndProfits };
 }
 
+/*
+ * A distribution with an amount but no parts by code section: one row with its
+ * date and amount, flagged, so the payment is never dropped and never reads as
+ * a zero row (column (c), ::b02: "the amount of any money paid ... plus the FMV").
+ */
+function unsplitRow(
+  distribution: ForeignCorporationDistribution,
+  total: number,
+  form: DistributionForm,
+): ScheduleRRow {
+  return {
+    treatment: undefined,
+    description: undefined,
+    date: scheduleRDate(distribution.date),
+    amount: total,
+    earningsAndProfits: 0,
+    noncash: form !== "cash",
+    partsDifference: { parts: 0, distribution: total },
+  };
+}
+
 /* The rows of one distribution, one per part, in the order stated. */
 export function distributionRows(distribution: ForeignCorporationDistribution): ScheduleRRow[] {
   const form = distributionFormOf(distribution);
@@ -128,6 +149,9 @@ export function distributionRows(distribution: ForeignCorporationDistribution): 
   const total = roundDollars(distributionAmount(distribution));
   const partsDifference =
     partsTotal === total ? undefined : { parts: partsTotal, distribution: total };
+  if (distribution.parts.length === 0 && partsDifference !== undefined) {
+    return [unsplitRow(distribution, total, form)];
+  }
   return distribution.parts.map((part) => {
     const rule = partRule(part, form);
     const amount = roundDollars(part.amount);
@@ -187,6 +211,19 @@ export function scheduleRPages(rows: readonly ScheduleRRow[]): ScheduleRRow[][] 
  */
 export function earningsAndProfitsDistributed(rows: readonly ScheduleRRow[]): number {
   return sum(...rows.map((row) => row.earningsAndProfits));
+}
+
+/* The gap's reason for a distribution whose parts do not settle its amount. */
+export function partsGapReason(difference: NonNullable<ScheduleRRow["partsDifference"]>): string {
+  if (difference.parts === 0) {
+    return `This distribution of ${difference.distribution} has no parts by code section; columns (a), (c) and (d) wait for its split (irs-5471-inst-2025::sec::name-of-person-filing-form-5471::b01).`;
+  }
+  return `The parts of this distribution add to ${difference.parts}, not its amount of ${difference.distribution} (money plus property, less liabilities); the stated parts need correcting.`;
+}
+
+/* The first row whose distribution's parts do not settle its amount, if any. */
+export function unsettledRow(rows: readonly ScheduleRRow[]): ScheduleRRow | undefined {
+  return rows.find((row) => row.partsDifference !== undefined);
 }
 
 /* The column (d) amounts of the PTEP rows: the distributions of PTEP (separate Schedule P, Part I, line 8; ::b04). */
