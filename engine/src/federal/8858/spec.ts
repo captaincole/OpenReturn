@@ -11,4 +11,9 @@ export const form8858Spec = makeFormSpec({
   relativeDir: "federal/8858",
   register,
   resolveInfo: resolve8858Info,
+  // One Form 8858 for each FDE or FB, and one for each event of the year (federal/8858/copies.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form8858Copies?.length ?? 1),
+    select: (info, index) => info && { ...info, form8858CopyIndex: index },
+  },
 });

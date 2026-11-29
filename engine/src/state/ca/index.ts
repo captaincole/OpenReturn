@@ -124,6 +124,8 @@ import schedulePCatalogJson from "./schedule-p/catalog.json";
 import { schedulePSpec } from "./schedule-p/spec.js";
 import scheduleRCaCatalogJson from "./schedule-r-ca/catalog.json";
 import { scheduleRCaSpec } from "./schedule-r-ca/spec.js";
+import scheduleRdpCatalogJson from "./schedule-rdp/catalog.json";
+import { scheduleRdpSpec } from "./schedule-rdp/spec.js";
 import scheduleSCatalogJson from "./schedule-s/catalog.json";
 import { scheduleSSpec } from "./schedule-s/spec.js";
 import scheduleXCatalogJson from "./schedule-x/catalog.json";
@@ -191,6 +193,7 @@ export const CA_CATALOGS = [
   fixtureFileSchema.parse(form4197CatalogJson),
   fixtureFileSchema.parse(form540TwoEZCatalogJson),
   fixtureFileSchema.parse(scheduleRCaCatalogJson),
+  fixtureFileSchema.parse(scheduleRdpCatalogJson),
 ];
 
 /* A tuple, so that each spec keeps its own type: filingInfo.ts reads FilingInfo from it. */
@@ -256,6 +259,7 @@ export const CA_SPECS = [
   form4197Spec,
   form540TwoEZSpec,
   scheduleRCaSpec,
+  scheduleRdpSpec,
 ] as const;
 
 export const CA_FORMS: FormSpec[] = [...CA_SPECS];

@@ -1,0 +1,4144 @@
+{
+  "form": {
+    "formId": "schedule-rdp",
+    "taxYear": 2025,
+    "jurisdiction": "state-ca",
+    "title": "California RDP Adjustments Worksheet — Recalculated Federal Adjusted Gross Income"
+  },
+  "fields": [
+    {
+      "fieldId": "schedule-rdp.0.header.name",
+      "label": "Name(s) as shown on return.",
+      "labelSource": "tu",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Name(s) as shown on return",
+      "position": {
+        "page": 0,
+        "x": 36.4277,
+        "y": 695.4
+      }
+    },
+    {
+      "fieldId": "schedule-rdp.0.header.ssn",
+      "label": "Social Security Number (S S N) or Individual Taxpayer Identification Numbers (I T I N) (9 digits).",
+      "labelSource": "tu",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Social Security Number (S S N) or Individual Taxpayer Identification Numbers (I T I N) (9 digits)",
+      "position": {
+        "page": 0,
+        "x": 466.94,
+        "y": 695.345
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1a_w2_box_1_wages_col_a",
+      "label": "Part I, Section A, Line 1a. Total amount from federal Form(s) W-2, box 1, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Part I, Section A, Line 1a. Total amount from federal Form(s) W-2, box 1, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 659.112
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1a_w2_box_1_wages_col_b",
+      "label": "Line 1a. Total amount from federal Form(s) W-2, box 1, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1a. Total amount from federal Form(s) W-2, box 1, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 659.108
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1a_w2_box_1_wages_col_d",
+      "label": "Line 1a. Total amount from federal Form(s) W-2, box 1, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1a. Total amount from federal Form(s) W-2, box 1, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 659.106
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1b_household_employee_wages_col_a",
+      "label": "Line 1b. Household employee wages not reported on federal Form(s) W-2, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1b. Household employee wages not reported on federal Form(s) W-2, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 639.101
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1b_household_employee_wages_col_b",
+      "label": "Line 1b. Household employee wages not reported on federal Form(s) W-2, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1b. Household employee wages not reported on federal Form(s) W-2, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 639.101
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1b_household_employee_wages_col_d",
+      "label": "Line 1b. Household employee wages not reported on federal Form(s) W-2, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1b. Household employee wages not reported on federal Form(s) W-2, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 639.101
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1c_tip_income_col_a",
+      "label": "Line 1c. Tip income not reported on line 1a, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1c. Tip income not reported on line 1a, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 627.097
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1c_tip_income_col_b",
+      "label": "Line 1c. Tip income not reported on line 1a, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1c. Tip income not reported on line 1a, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 627.097
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1c_tip_income_col_d",
+      "label": "Line 1c. Tip income not reported on line 1a, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1c. Tip income not reported on line 1a, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 627.097
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1d_medicaid_waiver_payments_col_a",
+      "label": "Line 1d. Medicaid waiver payments not reported on federal Form(s) W-2, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1d. Medicaid waiver payments not reported on federal Form(s) W-2, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 607.092
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1d_medicaid_waiver_payments_col_b",
+      "label": "Line 1d. Medicaid waiver payments not reported on federal Form(s) W-2, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1d. Medicaid waiver payments not reported on federal Form(s) W-2, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 607.092
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1d_medicaid_waiver_payments_col_d",
+      "label": "Line 1d. Medicaid waiver payments not reported on federal Form(s) W-2, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1d. Medicaid waiver payments not reported on federal Form(s) W-2, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 607.092
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1e_dependent_care_benefits_col_a",
+      "label": "Line 1e. Taxable dependent care benefits from federal Form 2441, line 26, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1e. Taxable dependent care benefits from federal Form 2441, line 26, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 587.113
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1e_dependent_care_benefits_col_b",
+      "label": "Line 1e. Taxable dependent care benefits from federal Form 2441, line 26, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1e. Taxable dependent care benefits from federal Form 2441, line 26, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 587.113
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1e_dependent_care_benefits_col_c",
+      "label": "Line 1e. Taxable dependent care benefits from federal Form 2441, line 26, C. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1e. Taxable dependent care benefits from federal Form 2441, line 26, C. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 587.113
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1e_dependent_care_benefits_col_d",
+      "label": "Line 1e. Taxable dependent care benefits from federal Form 2441, line 26, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1e. Taxable dependent care benefits from federal Form 2441, line 26, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 587.113
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1f_adoption_benefits_col_a",
+      "label": "Line 1f. Employer-provided adoption benefits from federal Form 8839, line 31, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1f. Employer-provided adoption benefits from federal Form 8839, line 31, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 567.081
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1f_adoption_benefits_col_b",
+      "label": "Line 1f. Employer-provided adoption benefits from federal Form 8839, line 31, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1f. Employer-provided adoption benefits from federal Form 8839, line 31, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 567.081
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1f_adoption_benefits_col_d",
+      "label": "Line 1f. Employer-provided adoption benefits from federal Form 8839, line 31, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1f. Employer-provided adoption benefits from federal Form 8839, line 31, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 567.081
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1g_form_8919_wages_col_a",
+      "label": "Line 1g. Wages from federal Form 8919, line 6, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1g. Wages from federal Form 8919, line 6, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 555.076
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1g_form_8919_wages_col_b",
+      "label": "Line 1g. Wages from federal Form 8919, line 6, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1g. Wages from federal Form 8919, line 6, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 555.076
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1g_form_8919_wages_col_d",
+      "label": "Line 1g. Wages from federal Form 8919, line 6, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1g. Wages from federal Form 8919, line 6, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 555.076
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1h_other_earned_income_col_a",
+      "label": "Line 1h. Other earned income, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1h. Other earned income, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 543.103
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1h_other_earned_income_col_b",
+      "label": "Line 1h. Other earned income, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1h. Other earned income, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 543.103
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1h_other_earned_income_col_c",
+      "label": "Line 1h. Other earned income, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1h. Other earned income, C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 543.103
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1h_other_earned_income_col_d",
+      "label": "Line 1h. Other earned income, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1h. Other earned income, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 543.103
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1z_total_wages_col_a",
+      "label": "Line 1z. Add line 1a through line 1h, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1z. Add line 1a through line 1h, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 519.084
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1z_total_wages_col_b",
+      "label": "Line 1z. Add line 1a through line 1h, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1z. Add line 1a through line 1h, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 519.084
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1z_total_wages_col_c",
+      "label": "Line 1z. Add line 1a through line 1h, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1z. Add line 1a through line 1h, C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 519.084
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.1z_total_wages_col_d",
+      "label": "Line 1z. Add line 1a through line 1h, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1z. Add line 1a through line 1h, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 519.084
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.2a_taxable_interest_tp1",
+      "label": "Line 2a. Taxable interest, TP1.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 2a. Taxable interest, TP1",
+      "position": {
+        "page": 0,
+        "x": 149.842,
+        "y": 509.855
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.2a_taxable_interest_tp2",
+      "label": "Line 2a. Taxable interest, TP2.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 2a. Taxable interest, TP2",
+      "position": {
+        "page": 0,
+        "x": 150.906,
+        "y": 500.881
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.2b_taxable_interest_col_a",
+      "label": "Line 2b. Taxable interest, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 2b. Taxable interest, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 498.112
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.2b_taxable_interest_col_b",
+      "label": "Line 2b. Taxable interest, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 2b. Taxable interest, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 498.112
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.2b_taxable_interest_col_d",
+      "label": "Line 2b. Taxable interest, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 2b. Taxable interest, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 498.112
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.3a_ordinary_dividends_tp1",
+      "label": "Line 3a. Ordinary dividends, TP1.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3a. Ordinary dividends, TP1",
+      "position": {
+        "page": 0,
+        "x": 149.826,
+        "y": 488.865
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.3a_ordinary_dividends_tp2",
+      "label": "Line 3a. Ordinary dividends, TP2.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3a. Ordinary dividends, TP2",
+      "position": {
+        "page": 0,
+        "x": 150.906,
+        "y": 479.866
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.3b_ordinary_dividends_col_a",
+      "label": "Line 3b. Ordinary dividends, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3b. Ordinary dividends, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 477.088
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.3b_ordinary_dividends_col_b",
+      "label": "Line 3b. Ordinary dividends, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3b. Ordinary dividends, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 477.088
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.3b_ordinary_dividends_col_d",
+      "label": "Line 3b. Ordinary dividends, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3b. Ordinary dividends, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 477.088
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.4a_ira_distributions_tp1",
+      "label": "Line 4a. I R A distributions, TP1.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4a. I R A distributions, TP1",
+      "position": {
+        "page": 0,
+        "x": 149.823,
+        "y": 467.881
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.4a_ira_distributions_tp2",
+      "label": "Line 4a. I R A distributions, TP2.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4a. I R A distributions, TP2",
+      "position": {
+        "page": 0,
+        "x": 150.91,
+        "y": 458.869
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.4b_ira_distributions_col_a",
+      "label": "Line 4b. I R A distributions, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4b. I R A distributions, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 456.111
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.4b_ira_distributions_col_b",
+      "label": "Line 4b. I R A distributions, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4b. I R A distributions, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 456.111
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.4b_ira_distributions_col_c",
+      "label": "Line 4b. I R A distributions, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4b. I R A distributions, C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 456.111
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.4b_ira_distributions_col_d",
+      "label": "Line 4b. I R A distributions, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4b. I R A distributions, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 456.111
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.5a_pensions_and_annuities_tp1",
+      "label": "Line 5a. Pensions and annuities, TP1.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5a. Pensions and annuities, TP1",
+      "position": {
+        "page": 0,
+        "x": 149.833,
+        "y": 446.856
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.5a_pensions_and_annuities_tp2",
+      "label": "Line 5a. Pensions and annuities, TP2.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5a. Pensions and annuities, TP2",
+      "position": {
+        "page": 0,
+        "x": 150.898,
+        "y": 437.883
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.5b_pensions_and_annuities_col_a",
+      "label": "Line 5b. Pensions and annuities, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5b. Pensions and annuities, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 435.089
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.5b_pensions_and_annuities_col_b",
+      "label": "Line 5b. Pensions and annuities, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5b. Pensions and annuities, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 435.089
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.5b_pensions_and_annuities_col_c",
+      "label": "Line 5b. Pensions and annuities, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5b. Pensions and annuities, C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 434.434
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.5b_pensions_and_annuities_col_d",
+      "label": "Line 5b. Pensions and annuities, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5b. Pensions and annuities, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 435.089
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.6a_social_security_benefits_tp1",
+      "label": "Line 6a. Social security benefits, TP1.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6a. Social security benefits, TP1",
+      "position": {
+        "page": 0,
+        "x": 149.821,
+        "y": 425.859
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.6a_social_security_benefits_tp2",
+      "label": "Line 6a. Social security benefits, TP2.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6a. Social security benefits, TP2",
+      "position": {
+        "page": 0,
+        "x": 150.906,
+        "y": 416.87
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.6b_social_security_benefits_col_a",
+      "label": "Line 6b. Social security benefits, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6b. Social security benefits, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 414.089
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.6b_social_security_benefits_col_b",
+      "label": "Line 6b. Social security benefits, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6b. Social security benefits, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 414.744
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.6b_social_security_benefits_col_c",
+      "label": "Line 6b. Social security benefits, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6b. Social security benefits, C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 414.089
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.6b_social_security_benefits_col_d",
+      "label": "Line 6b. Social security benefits, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6b. Social security benefits, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 414.089
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.7a_capital_gain_or_loss_col_a",
+      "label": "Line 7a. Capital gain or (loss), A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 7. Capital gain or (loss), A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 400.554
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.7a_capital_gain_or_loss_col_b",
+      "label": "Line 7a. Capital gain or (loss), B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 7. Capital gain or (loss), B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 400.554
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.7a_capital_gain_or_loss_col_c",
+      "label": "Line 7a. Capital gain or (loss), C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 7. Capital gain or (loss), C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.839,
+        "y": 400.974
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_a.7a_capital_gain_or_loss_col_d",
+      "label": "Line 7a. Capital gain or (loss), D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 7. Capital gain or (loss), D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 400.554
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.1_taxable_state_tax_refunds_col_a",
+      "label": "Section B, Line 1. Taxable refunds, credits, or offsets of state and local income taxes, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Section B, Line 1. Taxable refunds, credits, or offsets of state and local income taxes, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 366.189
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.1_taxable_state_tax_refunds_col_b",
+      "label": "Line 1. Taxable refunds, credits, or offsets of state and local income taxes, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1. Taxable refunds, credits, or offsets of state and local income taxes, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 366.189
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.1_taxable_state_tax_refunds_col_d",
+      "label": "Line 1. Taxable refunds, credits, or offsets of state and local income taxes, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 1. Taxable refunds, credits, or offsets of state and local income taxes, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 366.844
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.2a_alimony_received_col_a",
+      "label": "Line 2a. Alimony received, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 2a. Alimony received, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 354.188
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.2a_alimony_received_col_b",
+      "label": "Line 2a. Alimony received, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 2a. Alimony received, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 354.188
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.2a_alimony_received_col_d",
+      "label": "Line 2a. Alimony received, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 2a. Alimony received, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 354.188
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.3_business_income_or_loss_col_a",
+      "label": "Line 3. Business income or (loss), A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3. Business income or (loss), A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 342.166
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.3_business_income_or_loss_col_b",
+      "label": "Line 3. Business income or (loss), B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3. Business income or (loss), B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 342.166
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.3_business_income_or_loss_col_c",
+      "label": "Line 3. Business income or (loss), C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3. Business income or (loss), C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 342.166
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.3_business_income_or_loss_col_d",
+      "label": "Line 3. Business income or (loss), D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 3. Business income or (loss), D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 342.166
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.4_other_gains_or_losses_col_a",
+      "label": "Line 4. Other gains or (losses), A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4. Other gains or (losses), A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 330.183
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.4_other_gains_or_losses_col_b",
+      "label": "Line 4. Other gains or (losses), B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4. Other gains or (losses), B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 330.183
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.4_other_gains_or_losses_col_c",
+      "label": "Line 4. Other gains or (losses), C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4. Other gains or (losses), C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 330.183
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.4_other_gains_or_losses_col_d",
+      "label": "Line 4. Other gains or (losses), D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 4. Other gains or (losses), D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 330.183
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.5_rental_royalty_pship_scorp_trust_col_a",
+      "label": "Line 5. Rental real estate, royalties, partnerships, S corporations, trusts, et cetera, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5. Rental real estate, royalties, partnerships, S corporations, trusts, et cetera, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 309.165
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.5_rental_royalty_pship_scorp_trust_col_b",
+      "label": "Line 5. Rental real estate, royalties, partnerships, S corporations, trusts, et cetera, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5. Rental real estate, royalties, partnerships, S corporations, trusts, et cetera, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 309.165
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.5_rental_royalty_pship_scorp_trust_col_c",
+      "label": "Line 5. Rental real estate, royalties, partnerships, S corporations, trusts, et cetera, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5. Rental real estate, royalties, partnerships, S corporations, trusts, et cetera, C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 309.165
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.5_rental_royalty_pship_scorp_trust_col_d",
+      "label": "Line 5. Rental real estate, royalties, partnerships, S corporations, trusts, et cetera, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 5. Rental real estate, royalties, partnerships, S corporations, trusts, et cetera, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 309.165
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.6_farm_income_or_loss_col_a",
+      "label": "Line 6. Farm income or (loss), A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6. Farm income or (loss), A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 297.179
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.6_farm_income_or_loss_col_b",
+      "label": "Line 6. Farm income or (loss), B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6. Farm income or (loss), B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 297.179
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.6_farm_income_or_loss_col_c",
+      "label": "Line 6. Farm income or (loss), C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6. Farm income or (loss), C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 297.179
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.6_farm_income_or_loss_col_d",
+      "label": "Line 6. Farm income or (loss), D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 6. Farm income or (loss), D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 297.179
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.7_unemployment_compensation_col_a",
+      "label": "Line 7. Unemployment compensation, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 7. Unemployment compensation, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 285.184
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.7_unemployment_compensation_col_b",
+      "label": "Line 7. Unemployment compensation, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 7. Unemployment compensation, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 285.184
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.7_unemployment_compensation_col_d",
+      "label": "Line 7. Unemployment compensation, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 7. Unemployment compensation, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 285.184
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8a_federal_nol_col_a",
+      "label": "Line 8. Other income: Line 8a. Federal net operating loss, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8a. Federal net operating loss, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 287.125,
+        "y": 261.168
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8a_federal_nol_col_b",
+      "label": "Line 8a. Federal net operating loss, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8a. Federal net operating loss, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 359.926,
+        "y": 261.168
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8a_federal_nol_col_d",
+      "label": "Line 8a. Federal net operating loss, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8a. Federal net operating loss, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 506.691,
+        "y": 261.168
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8b_gambling_col_a",
+      "label": "Line 8b. Gambling, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8b. Gambling, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 249.174
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8b_gambling_col_b",
+      "label": "Line 8b. Gambling, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8b. Gambling, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 249.174
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8b_gambling_col_d",
+      "label": "Line 8b. Gambling, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8b. Gambling, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 249.174
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8c_cancellation_of_debt_col_a",
+      "label": "Line 8c. Cancellation of debt, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8c. Cancellation of debt, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 237.173
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8c_cancellation_of_debt_col_b",
+      "label": "Line 8c. Cancellation of debt, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8c. Cancellation of debt, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 237.173
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8c_cancellation_of_debt_col_c",
+      "label": "Line 8c. Cancellation of debt, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8c. Cancellation of debt, C. Adjustments",
+      "position": {
+        "page": 0,
+        "x": 429.419,
+        "y": 237.173
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8c_cancellation_of_debt_col_d",
+      "label": "Line 8c. Cancellation of debt, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8c. Cancellation of debt, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 237.173
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8d_foreign_earned_income_exclusion_col_a",
+      "label": "Line 8d. Foreign earned income exclusion from federal Form 2555, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other Income, Line 8d. Foreign earned income exclusion from federal Form 2555, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 287.18,
+        "y": 225.177
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8d_foreign_earned_income_exclusion_col_b",
+      "label": "Line 8d. Foreign earned income exclusion from federal Form 2555, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8d. Foreign earned income exclusion from federal Form 2555, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 360.28,
+        "y": 225.177
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8d_foreign_earned_income_exclusion_col_d",
+      "label": "Line 8d. Foreign earned income exclusion from federal Form 2555, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8d. Foreign earned income exclusion from federal Form 2555, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 505.954,
+        "y": 225.177
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8e_form_8853_income_col_a",
+      "label": "Line 8e. Income from federal Form 8853, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8e. Income from federal Form 8853, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 213.173
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8e_form_8853_income_col_b",
+      "label": "Line 8e. Income from federal Form 8853, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8e. Income from federal Form 8853, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 213.173
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8e_form_8853_income_col_d",
+      "label": "Line 8e. Income from federal Form 8853, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8e. Income from federal Form 8853, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 213.173
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8f_form_8889_income_col_a",
+      "label": "Line 8f. Income from federal Form 8889, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8f. Income from federal Form 8889, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 201.166
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8f_form_8889_income_col_b",
+      "label": "Line 8f. Income from federal Form 8889, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8f. Income from federal Form 8889, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 201.166
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8f_form_8889_income_col_d",
+      "label": "Line 8f. Income from federal Form 8889, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8f. Income from federal Form 8889, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 201.166
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8g_alaska_permanent_fund_dividends_col_a",
+      "label": "Line 8g. Alaska Permanent Fund dividends, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8g. Alaska Permanent Fund dividends, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 189.18
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8g_alaska_permanent_fund_dividends_col_b",
+      "label": "Line 8g. Alaska Permanent Fund dividends, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8g. Alaska Permanent Fund dividends, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 189.18
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8g_alaska_permanent_fund_dividends_col_d",
+      "label": "Line 8g. Alaska Permanent Fund dividends, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8g. Alaska Permanent Fund dividends, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 189.18
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8h_jury_duty_pay_col_a",
+      "label": "Line 8h. Jury duty pay, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8h. Jury duty pay, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 177.19
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8h_jury_duty_pay_col_b",
+      "label": "Line 8h. Jury duty pay, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8h. Jury duty pay, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 177.19
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8h_jury_duty_pay_col_d",
+      "label": "Line 8h. Jury duty pay, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8h. Jury duty pay, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 177.19
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8i_prizes_and_awards_col_a",
+      "label": "Line 8i. Prizes and awards, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8i. Prizes and awards, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 165.182
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8i_prizes_and_awards_col_b",
+      "label": "Line 8i. Prizes and awards, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8i. Prizes and awards, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 165.182
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8i_prizes_and_awards_col_d",
+      "label": "Line 8i. Prizes and awards, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8i. Prizes and awards, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 165.182
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8j_not_for_profit_activity_income_col_a",
+      "label": "Line 8j. Activity not engaged in for profit income, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8j. Activity not engaged in for profit income, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 153.153
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8j_not_for_profit_activity_income_col_b",
+      "label": "Line 8j. Activity not engaged in for profit income, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8j. Activity not engaged in for profit income, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 153.153
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8j_not_for_profit_activity_income_col_d",
+      "label": "Line 8j. Activity not engaged in for profit income, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8j. Activity not engaged in for profit income, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 153.153
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8k_stock_options_col_a",
+      "label": "Line 8k. Stock options, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8k. Stock options, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 141.183
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8k_stock_options_col_b",
+      "label": "Line 8k. Stock options, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8k. Stock options, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 141.183
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8k_stock_options_col_d",
+      "label": "Line 8k. Stock options, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8k. Stock options, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.504,
+        "y": 141.183
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8l_personal_property_rental_income_col_a",
+      "label": "Line 8l. Income from the rental of personal property if you engaged in the rental for profit but were not in the business of renting such property, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8l. Income from the rental of personal property if you engaged in the rental for profit but were not in the business of renting such property, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.942,
+        "y": 112.185
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8l_personal_property_rental_income_col_b",
+      "label": "Line 8l. Income from the rental of personal property if you engaged in the rental for profit but were not in the business of renting such property, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8l. Income from the rental of personal property if you engaged in the rental for profit but were not in the business of renting such property, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 112.185
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8l_personal_property_rental_income_col_d",
+      "label": "Line 8l. Income from the rental of personal property if you engaged in the rental for profit but were not in the business of renting such property, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8l. Income from the rental of personal property if you engaged in the rental for profit but were not in the business of renting such property, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 112.185
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8m_olympic_medals_prize_money_col_a",
+      "label": "Line 8m. Olympic and Paralympic medals and U S O C prize money, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8m. Olympic and Paralympic medals and U S O C prize money, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.942,
+        "y": 100.178
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8m_olympic_medals_prize_money_col_b",
+      "label": "Line 8m. Olympic and Paralympic medals and U S O C prize money, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8m. Olympic and Paralympic medals and U S O C prize money, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 100.178
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8m_olympic_medals_prize_money_col_d",
+      "label": "Line 8m. Olympic and Paralympic medals and U S O C prize money, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8m. Olympic and Paralympic medals and U S O C prize money, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 100.178
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8n_irc_951_inclusion_col_a",
+      "label": "Line 8n. I R C Section 951(a) inclusion, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8n. I R C Section 951(a) inclusion, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 88.167
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8n_irc_951_inclusion_col_b",
+      "label": "Line 8n. I R C Section 951(a) inclusion, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8n. I R C Section 951(a) inclusion, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 88.167
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8n_irc_951_inclusion_col_d",
+      "label": "Line 8n. I R C Section 951(a) inclusion, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8n. I R C Section 951(a) inclusion, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 88.167
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8o_irc_951a_inclusion_col_a",
+      "label": "Line 8o. I R C Section 951A(a) inclusion, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8o. I R C Section 951A(a) inclusion, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 76.1752
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8o_irc_951a_inclusion_col_b",
+      "label": "Line 8o. I R C Section 951A(a) inclusion, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8o. I R C Section 951A(a) inclusion, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 76.1752
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8o_irc_951a_inclusion_col_d",
+      "label": "Line 8o. I R C Section 951A(a) inclusion, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8o. I R C Section 951A(a) inclusion, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 76.1752
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8p_irc_461l_excess_business_loss_col_a",
+      "label": "Line 8p. I R C Section 461(l) excess business loss adjustment, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8p. I R C Section 461(l) excess business loss adjustment, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 283.416,
+        "y": 64.1788
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8p_irc_461l_excess_business_loss_col_b",
+      "label": "Line 8p. I R C Section 461(l) excess business loss adjustment, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8p. I R C Section 461(l) excess business loss adjustment, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 0,
+        "x": 356.435,
+        "y": 64.1788
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.0.part1_section_b.8p_irc_461l_excess_business_loss_col_d",
+      "label": "Line 8p. I R C Section 461(l) excess business loss adjustment, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8p. I R C Section 461(l) excess business loss adjustment, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 0,
+        "x": 502.436,
+        "y": 64.1788
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8q_able_account_distributions_col_a",
+      "label": "Line 8q. Taxable distributions from an A B L E account, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8q. Taxable distributions from an A B L E account, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 283.382,
+        "y": 695.046
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8q_able_account_distributions_col_b",
+      "label": "Line 8q. Taxable distributions from an A B L E account, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8q. Taxable distributions from an A B L E account, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 356.443,
+        "y": 695.046
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8q_able_account_distributions_col_d",
+      "label": "Line 8q. Taxable distributions from an A B L E account, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8q. Taxable distributions from an A B L E account, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 502.443,
+        "y": 695.046
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8r_scholarship_fellowship_grants_col_a",
+      "label": "Line 8r. Scholarship and fellowship grants not reported on federal Form(s) W-2, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8r. Scholarship and fellowship grants not reported on federal Form(s) W-2, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 283.382,
+        "y": 675.044
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8r_scholarship_fellowship_grants_col_b",
+      "label": "Line 8r. Scholarship and fellowship grants not reported on federal Form(s) W-2, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8r. Scholarship and fellowship grants not reported on federal Form(s) W-2, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 356.443,
+        "y": 675.044
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8r_scholarship_fellowship_grants_col_d",
+      "label": "Line 8r. Scholarship and fellowship grants not reported on federal Form(s) W-2, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8r. Scholarship and fellowship grants not reported on federal Form(s) W-2, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 502.443,
+        "y": 675.044
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8s_medicaid_waiver_payments_col_a",
+      "label": "Line 8s. Nontaxable amount of Medicaid waiver payments included on federal Form 1040, line 1a or line 1d, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8s. Nontaxable amount of Medicaid waiver payments included on federal Form 1040, line 1a or line 1d, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 287.309,
+        "y": 655.011
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8s_medicaid_waiver_payments_col_b",
+      "label": "Line 8s. Nontaxable amount of Medicaid waiver payments included on federal Form 1040, line 1a or line 1d, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8s. Nontaxable amount of Medicaid waiver payments included on federal Form 1040, line 1a or line 1d, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 359.879,
+        "y": 655.011
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8s_medicaid_waiver_payments_col_d",
+      "label": "Line 8s. Nontaxable amount of Medicaid waiver payments included on federal Form 1040, line 1a or line 1d, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8s. Nontaxable amount of Medicaid waiver payments included on federal Form 1040, line 1a or line 1d, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 505.934,
+        "y": 655.011
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8t_nonqualified_deferred_comp_pension_col_a",
+      "label": "Line 8t. Pension or annuity from a nonqualified deferred compensation plan or a nongovernmental I R C Section 457 plan, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8t. Pension or annuity from a nonqualified deferred compensation plan or a nongovernmental I R C Section 457 plan, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 283.382,
+        "y": 635.039
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8t_nonqualified_deferred_comp_pension_col_b",
+      "label": "Line 8t. Pension or annuity from a nonqualified deferred compensation plan or a nongovernmental I R C Section 457 plan, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8t. Pension or annuity from a nonqualified deferred compensation plan or a nongovernmental I R C Section 457 plan, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 356.443,
+        "y": 635.039
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8t_nonqualified_deferred_comp_pension_col_c",
+      "label": "Line 8t. Pension or annuity from a nonqualified deferred compensation plan or a nongovernmental I R C Section 457 plan, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8t. Pension or annuity from a nonqualified deferred compensation plan or a nongovernmental I R C Section 457 plan, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 429.447,
+        "y": 635.039
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8t_nonqualified_deferred_comp_pension_col_d",
+      "label": "Line 8t. Pension or annuity from a nonqualified deferred compensation plan or a nongovernmental I R C Section 457 plan, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8t. Pension or annuity from a nonqualified deferred compensation plan or a nongovernmental I R C Section 457 plan, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 502.443,
+        "y": 635.039
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8u_wages_while_incarcerated_col_a",
+      "label": "Line 8u. Wages earned while incarcerated, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8u. Wages earned while incarcerated, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 283.382,
+        "y": 623.014
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8u_wages_while_incarcerated_col_b",
+      "label": "Line 8u. Wages earned while incarcerated, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8u. Wages earned while incarcerated, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 356.443,
+        "y": 623.014
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8u_wages_while_incarcerated_col_d",
+      "label": "Line 8u. Wages earned while incarcerated, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8u. Wages earned while incarcerated, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 502.443,
+        "y": 623.014
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8v_digital_assets_ordinary_income_col_a",
+      "label": "Line 8v. Digital assets received as ordinary income not reported elsewhere, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8v. Digital assets received as ordinary income not reported elsewhere, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 602.878
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8v_digital_assets_ordinary_income_col_b",
+      "label": "Line 8v. Digital assets received as ordinary income not reported elsewhere, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8v. Digital assets received as ordinary income not reported elsewhere, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 602.878
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8v_digital_assets_ordinary_income_col_c",
+      "label": "Line 8v. Digital assets received as ordinary income not reported elsewhere, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8v. Digital assets received as ordinary income not reported elsewhere, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 602.878
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8v_digital_assets_ordinary_income_col_d",
+      "label": "Line 8v. Digital assets received as ordinary income not reported elsewhere, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8v. Digital assets received as ordinary income not reported elsewhere, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 602.878
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8z_other_income_col_a",
+      "label": "Line 8z. Other income, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other income, Line 8z. Other income, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 590.428
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8z_other_income_col_b",
+      "label": "Line 8z. Other income, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8z. Other income, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 590.952
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8z_other_income_col_c",
+      "label": "Line 8z. Other income, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8z. Other income, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 590.952
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.8z_other_income_col_d",
+      "label": "Line 8z. Other income, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 8z. Other income, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 590.952
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.9a_total_other_income_col_a",
+      "label": "Line 9a. Total other income. Add lines 8a through line 8z, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 9a. Total other income. Add lines 8a through line 8z, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 578.964
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.9a_total_other_income_col_b",
+      "label": "Line 9a. Total other income. Add lines 8a through line 8z, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 9a. Total other income. Add lines 8a through line 8z, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 578.964
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.9a_total_other_income_col_c",
+      "label": "Line 9a. Total other income. Add lines 8a through line 8z, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 9a. Total other income. Add lines 8a through line 8z, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 578.964
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.9a_total_other_income_col_d",
+      "label": "Line 9a. Total other income. Add lines 8a through line 8z, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 9a. Total other income. Add lines 8a through line 8z, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 578.964
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.10_total_income_col_a",
+      "label": "Line 10. Total. Combine Section A, line 1z through line 7a, and Section B, line 1 through line 7, and line 9a in column D, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 10. Total. Combine Section A, line 1z through line 7, and Section B, line 1 through line 7, and line 9a in column D, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 559.87
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.10_total_income_col_b",
+      "label": "Line 10. Total. Combine Section A, line 1z through line 7a, and Section B, line 1 through line 7, and line 9a in column D, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 10. Total. Combine Section A, line 1z through line 7, and Section B, line 1 through line 7, and line 9a in column D, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 559.87
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_b.10_total_income_col_d",
+      "label": "Line 10. Total. Combine Section A, line 1z through line 7a, and Section B, line 1 through line 7, and line 9a in column D, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 10. Total. Combine Section A, line 1z through line 7, and Section B, line 1 through line 7, and line 9a in column D, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 558.87
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.11_educator_expenses_col_a",
+      "label": "Section C, Line 11. Educator expenses, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Section C, Line 11. Educator expenses, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 531.905
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.11_educator_expenses_col_b",
+      "label": "Line 11. Educator expenses, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 11. Educator expenses, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 531.905
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.11_educator_expenses_col_d",
+      "label": "Line 11. Educator expenses, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 11. Educator expenses, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 531.905
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.12_reservist_artist_business_expenses_col_a",
+      "label": "Line 12. Certain business expenses of reservists, performing artists, and fee-basis government officials, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 12. Certain business expenses of reservists, performing artists, and fee-basis government officials, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 511.569
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.12_reservist_artist_business_expenses_col_b",
+      "label": "Line 12. Certain business expenses of reservists, performing artists, and fee-basis government officials, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 12. Certain business expenses of reservists, performing artists, and fee-basis government officials, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 511.569
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.12_reservist_artist_business_expenses_col_c",
+      "label": "Line 12. Certain business expenses of reservists, performing artists, and fee-basis government officials, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 12. Certain business expenses of reservists, performing artists, and fee-basis government officials, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 511.569
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.12_reservist_artist_business_expenses_col_d",
+      "label": "Line 12. Certain business expenses of reservists, performing artists, and fee-basis government officials, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 12. Certain business expenses of reservists, performing artists, and fee-basis government officials, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 511.569
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.13_hsa_deduction_col_a",
+      "label": "Line 13. Health savings account deduction, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 13. Health savings account deduction, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 499.92
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.13_hsa_deduction_col_b",
+      "label": "Line 13. Health savings account deduction, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 13. Health savings account deduction, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 499.92
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.13_hsa_deduction_col_d",
+      "label": "Line 13. Health savings account deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 13. Health savings account deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 499.92
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.14_moving_expenses_col_a",
+      "label": "Line 14. Moving expenses, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 14. Moving expenses, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 487.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.14_moving_expenses_col_b",
+      "label": "Line 14. Moving expenses, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 14. Moving expenses, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 487.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.14_moving_expenses_col_d",
+      "label": "Line 14. Moving expenses, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 14. Moving expenses, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 487.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.15_deductible_self_employment_tax_col_a",
+      "label": "Line 15. Deductible part of self-employment tax, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 15. Deductible part of self-employment tax, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 475.899
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.15_deductible_self_employment_tax_col_b",
+      "label": "Line 15. Deductible part of self-employment tax, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 15. Deductible part of self-employment tax, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 475.899
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.15_deductible_self_employment_tax_col_d",
+      "label": "Line 15. Deductible part of self-employment tax, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 15. Deductible part of self-employment tax, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 475.899
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.16_self_employed_sep_simple_plans_col_a",
+      "label": "Line 16. Self-employed SEP, SIMPLE, and qualified plans, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 16. Self-employed SEP, SIMPLE, and qualified plans, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 463.896
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.16_self_employed_sep_simple_plans_col_b",
+      "label": "Line 16. Self-employed SEP, SIMPLE, and qualified plans, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 16. Self-employed SEP, SIMPLE, and qualified plans, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 463.896
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.16_self_employed_sep_simple_plans_col_d",
+      "label": "Line 16. Self-employed SEP, SIMPLE, and qualified plans, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 16. Self-employed SEP, SIMPLE, and qualified plans, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 463.896
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.17_self_employed_health_insurance_col_a",
+      "label": "Line 17. Self-employed health insurance deduction, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 17. Self-employed health insurance deduction, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 451.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.17_self_employed_health_insurance_col_b",
+      "label": "Line 17. Self-employed health insurance deduction, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 17. Self-employed health insurance deduction, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 451.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.17_self_employed_health_insurance_col_c",
+      "label": "Line 17. Self-employed health insurance deduction, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 17. Self-employed health insurance deduction, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 451.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.17_self_employed_health_insurance_col_d",
+      "label": "Line 17. Self-employed health insurance deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 17. Self-employed health insurance deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 451.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.18_early_withdrawal_penalty_col_a",
+      "label": "Line 18. Penalty on early withdrawal of savings, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 18. Penalty on early withdrawal of savings, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 439.891
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.18_early_withdrawal_penalty_col_b",
+      "label": "Line 18. Penalty on early withdrawal of savings, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 18. Penalty on early withdrawal of savings, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 439.891
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.18_early_withdrawal_penalty_col_d",
+      "label": "Line 18. Penalty on early withdrawal of savings, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 18. Penalty on early withdrawal of savings, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 439.891
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.19a_alimony_paid_col_a",
+      "label": "Line 19a. Alimony paid, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 19a. Alimony paid, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 427.909
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.19a_alimony_paid_col_b",
+      "label": "Line 19a. Alimony paid, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 19a. Alimony paid, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 427.909
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.19a_alimony_paid_col_d",
+      "label": "Line 19a. Alimony paid, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 19a. Alimony paid, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 427.909
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.20_ira_deduction_col_a",
+      "label": "Line 20. I R A deduction, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 20. I R A deduction, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 415.901
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.20_ira_deduction_col_b",
+      "label": "Line 20. I R A deduction, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 20. I R A deduction, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 415.901
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.20_ira_deduction_col_c",
+      "label": "Line 20. I R A deduction, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 20. I R A deduction, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 415.901
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.20_ira_deduction_col_d",
+      "label": "Line 20. I R A deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 20. I R A deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 415.901
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.21_student_loan_interest_col_a",
+      "label": "Line 21. Student loan interest deduction, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 21. Student loan interest deduction, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 403.908
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.21_student_loan_interest_col_b",
+      "label": "Line 21. Student loan interest deduction, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 21. Student loan interest deduction, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 403.908
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.21_student_loan_interest_col_c",
+      "label": "Line 21. Student loan interest deduction, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 21. Student loan interest deduction, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 403.908
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.21_student_loan_interest_col_d",
+      "label": "Line 21. Student loan interest deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 21. Student loan interest deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 403.908
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.23_archer_msa_deduction_col_a",
+      "label": "Line 23. Archer M S A deduction, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 23. Archer M S A deduction, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 379.918
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.23_archer_msa_deduction_col_b",
+      "label": "Line 23. Archer M S A deduction, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 23. Archer M S A deduction, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 379.918
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.23_archer_msa_deduction_col_d",
+      "label": "Line 23. Archer M S A deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 23. Archer M S A deduction, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 379.918
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24a_jury_duty_pay_col_a",
+      "label": "Line 24. Other adjustments: Line 24a. Jury duty pay, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24a. Jury duty pay, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 355.914
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24a_jury_duty_pay_col_b",
+      "label": "Line 24a. Jury duty pay, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24a. Jury duty pay, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 355.914
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24a_jury_duty_pay_col_d",
+      "label": "Line 24a. Jury duty pay, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24a. Jury duty pay, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 355.914
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24b_rental_expenses_line_8l_col_a",
+      "label": "Line 24b. Deductible expenses related to income reported on line 8l from the rental of personal property engaged in for profit, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24b. Deductible expenses related to income reported on line 8l from the rental of personal property engaged in for profit, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 335.917
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24b_rental_expenses_line_8l_col_b",
+      "label": "Line 24b. Deductible expenses related to income reported on line 8l from the rental of personal property engaged in for profit, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24b. Deductible expenses related to income reported on line 8l from the rental of personal property engaged in for profit, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 335.917
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24b_rental_expenses_line_8l_col_d",
+      "label": "Line 24b. Deductible expenses related to income reported on line 8l from the rental of personal property engaged in for profit, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24b. Deductible expenses related to income reported on line 8l from the rental of personal property engaged in for profit, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 335.917
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24c_olympic_medals_nontaxable_col_a",
+      "label": "Line 24c. Nontaxable amount of the value of Olympic and Paralympic medals and U S O C prize money reported on line 8m, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24c. Nontaxable amount of the value of Olympic and Paralympic medals and U S O C prize money reported on line 8m, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 315.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24c_olympic_medals_nontaxable_col_b",
+      "label": "Line 24c. Nontaxable amount of the value of Olympic and Paralympic medals and U S O C prize money reported on line 8m, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24c. Nontaxable amount of the value of Olympic and Paralympic medals and U S O C prize money reported on line 8m, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 315.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24c_olympic_medals_nontaxable_col_d",
+      "label": "Line 24c. Nontaxable amount of the value of Olympic and Paralympic medals and U S O C prize money reported on line 8m, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24c. Nontaxable amount of the value of Olympic and Paralympic medals and U S O C prize money reported on line 8m, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 315.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24d_reforestation_amortization_col_a",
+      "label": "Line 24d. Reforestation amortization and expenses, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24d. Reforestation amortization and expenses, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 303.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24d_reforestation_amortization_col_b",
+      "label": "Line 24d. Reforestation amortization and expenses, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24d. Reforestation amortization and expenses, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 303.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24d_reforestation_amortization_col_c",
+      "label": "Line 24d. Reforestation amortization and expenses, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24d. Reforestation amortization and expenses, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 303.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24d_reforestation_amortization_col_d",
+      "label": "Line 24d. Reforestation amortization and expenses, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24d. Reforestation amortization and expenses, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 303.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24e_supplemental_unemployment_repayment_col_a",
+      "label": "Line 24e. Repayment of supplemental unemployment benefits under the federal Trade Act of 1974, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24e. Repayment of supplemental unemployment benefits under the Trade Act of 1974, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 283.899
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24e_supplemental_unemployment_repayment_col_b",
+      "label": "Line 24e. Repayment of supplemental unemployment benefits under the federal Trade Act of 1974, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24e. Repayment of supplemental unemployment benefits under the Trade Act of 1974, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 283.899
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24e_supplemental_unemployment_repayment_col_d",
+      "label": "Line 24e. Repayment of supplemental unemployment benefits under the federal Trade Act of 1974, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24e. Repayment of supplemental unemployment benefits under the Trade Act of 1974, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 283.899
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24f_501c18d_pension_contributions_col_a",
+      "label": "Line 24f. Contributions to I R C Section 501(c)(18)(D) pension plans, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24f. Contributions to I R C Section 501(c)(18)(D) pension plans, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 271.909
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24f_501c18d_pension_contributions_col_b",
+      "label": "Line 24f. Contributions to I R C Section 501(c)(18)(D) pension plans, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24f. Contributions to I R C Section 501(c)(18)(D) pension plans, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 271.909
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24f_501c18d_pension_contributions_col_d",
+      "label": "Line 24f. Contributions to I R C Section 501(c)(18)(D) pension plans, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24f. Contributions to I R C Section 501(c)(18)(D) pension plans, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 271.909
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24g_chaplain_403b_contributions_col_a",
+      "label": "Line 24g. Contributions by certain chaplains to I R C Section 403(b) plans, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24g. Contributions by certain chaplains to I R C Section 403(b) plans, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 259.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24g_chaplain_403b_contributions_col_b",
+      "label": "Line 24g. Contributions by certain chaplains to I R C Section 403(b) plans, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24g. Contributions by certain chaplains to I R C Section 403(b) plans, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 259.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24g_chaplain_403b_contributions_col_d",
+      "label": "Line 24g. Contributions by certain chaplains to I R C Section 403(b) plans, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24g. Contributions by certain chaplains to I R C Section 403(b) plans, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 259.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24h_unlawful_discrimination_legal_fees_col_a",
+      "label": "Line 24h. Attorney fees and court costs for actions involving certain unlawful discrimination claims, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24h. Attorney fees and court costs for actions involving certain unlawful discrimination claims, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 239.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24h_unlawful_discrimination_legal_fees_col_b",
+      "label": "Line 24h. Attorney fees and court costs for actions involving certain unlawful discrimination claims, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24h. Attorney fees and court costs for actions involving certain unlawful discrimination claims, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 239.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24h_unlawful_discrimination_legal_fees_col_d",
+      "label": "Line 24h. Attorney fees and court costs for actions involving certain unlawful discrimination claims, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24h. Attorney fees and court costs for actions involving certain unlawful discrimination claims, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 239.919
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24i_whistleblower_award_legal_fees_col_a",
+      "label": "Line 24i. Attorney fees and court costs you paid in connection with an award from the I R S for information you provided that helped the I R S detect tax law violations, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24i. Attorney fees and court costs you paid in connection with an award from the I R S for information you provided that helped the I R S detect tax law violations, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 210.906
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24i_whistleblower_award_legal_fees_col_b",
+      "label": "Line 24i. Attorney fees and court costs you paid in connection with an award from the I R S for information you provided that helped the I R S detect tax law violations, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24i. Attorney fees and court costs you paid in connection with an award from the I R S for information you provided that helped the I R S detect tax law violations, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 210.906
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24i_whistleblower_award_legal_fees_col_d",
+      "label": "Line 24i. Attorney fees and court costs you paid in connection with an award from the I R S for information you provided that helped the I R S detect tax law violations, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24i. Attorney fees and court costs you paid in connection with an award from the I R S for information you provided that helped the I R S detect tax law violations, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 210.906
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24j_form_2555_housing_deduction_col_a",
+      "label": "Line 24j. Housing deduction from federal Form 2555, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24j. Housing deduction from federal Form 2555, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 198.908
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24j_form_2555_housing_deduction_col_b",
+      "label": "Line 24j. Housing deduction from federal Form 2555, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24j. Housing deduction from federal Form 2555, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 198.908
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24j_form_2555_housing_deduction_col_d",
+      "label": "Line 24j. Housing deduction from federal Form 2555, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24j. Housing deduction from federal Form 2555, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 198.908
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24k_section_67e_excess_deductions_col_a",
+      "label": "Line 24k. Excess deductions of I R C Section 67(e) expenses from federal Schedule K-1 (Form 1041), A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24k. Excess deductions of I R C Section 67(e) expenses from Schedule K-1 (Form 1041), A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 178.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24k_section_67e_excess_deductions_col_b",
+      "label": "Line 24k. Excess deductions of I R C Section 67(e) expenses from federal Schedule K-1 (Form 1041), B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24k. Excess deductions of I R C Section 67(e) expenses from Schedule K-1 (Form 1041), B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 178.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24k_section_67e_excess_deductions_col_d",
+      "label": "Line 24k. Excess deductions of I R C Section 67(e) expenses from federal Schedule K-1 (Form 1041), D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24k. Excess deductions of I R C Section 67(e) expenses from Schedule K-1 (Form 1041), D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 178.915
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24z_other_adjustments_col_a",
+      "label": "Line 24z. Other adjustments, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Other adjustments, Line 24z. Other adjustments, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 166.913
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24z_other_adjustments_col_b",
+      "label": "Line 24z. Other adjustments, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24z. Other adjustments, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 166.913
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24z_other_adjustments_col_c",
+      "label": "Line 24z. Other adjustments, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24z. Other adjustments, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 166.913
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.24z_other_adjustments_col_d",
+      "label": "Line 24z. Other adjustments, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 24z. Other adjustments, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 166.913
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.25_total_other_adjustments_col_a",
+      "label": "Line 25. Total other adjustments. Add lines 24a through 24z, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 25. Total other adjustments. Add lines 24a through 24z, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 154.923
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.25_total_other_adjustments_col_b",
+      "label": "Line 25. Total other adjustments. Add lines 24a through 24z, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 25. Total other adjustments. Add lines 24a through 24z, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 154.923
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.25_total_other_adjustments_col_c",
+      "label": "Line 25. Total other adjustments. Add lines 24a through 24z, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 25. Total other adjustments. Add lines 24a through 24z, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 154.923
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.25_total_other_adjustments_col_d",
+      "label": "Line 25. Total other adjustments. Add lines 24a through 24z, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 25. Total other adjustments. Add lines 24a through 24z, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 154.923
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.26_total_adjustments_col_a",
+      "label": "Line 26. Add line 11 through line 23 and line 25 in column D. See instructions, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 26. Add line 11 through line 23 and line 25 in column D. See instructions, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 143.849
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.26_total_adjustments_col_b",
+      "label": "Line 26. Add line 11 through line 23 and line 25 in column D. See instructions, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 26. Add line 11 through line 23 and line 25 in column D. See instructions, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 143.849
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.26_total_adjustments_col_c",
+      "label": "Line 26. Add line 11 through line 23 and line 25 in column D. See instructions, C. Adjustments.",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 26. Add line 11 through line 23 and line 25 in column D. See instructions, C. Adjustments",
+      "position": {
+        "page": 1,
+        "x": 428.999,
+        "y": 143.849
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.26_total_adjustments_col_d",
+      "label": "Line 26. Add line 11 through line 23 and line 25 in column D. See instructions, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 26. Add line 11 through line 23 and line 25 in column D. See instructions, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 143.849
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.27_federal_agi_col_a",
+      "label": "Line 27. Total. Subtract line 26 from line 10 in column D. Enter the amount here and on Form 540 or 540NR, line 13, A. Taxpayer One (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 27. Total. Subtract line 26 from line 10 in column D. Enter the amount here and on Form 540 or 540NR, line 13, A. Taxpayer One (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 282.934,
+        "y": 124.201
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.27_federal_agi_col_b",
+      "label": "Line 27. Total. Subtract line 26 from line 10 in column D. Enter the amount here and on Form 540 or 540NR, line 13, B. Taxpayer Two (taxable amounts from your original federal return).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 27. Total. Subtract line 26 from line 10 in column D. Enter the amount here and on Form 540 or 540NR, line 13, B. Taxpayer Two (taxable amounts from your original federal return)",
+      "position": {
+        "page": 1,
+        "x": 355.995,
+        "y": 124.201
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "schedule-rdp.1.part1_section_c.27_federal_agi_col_d",
+      "label": "Line 27. Total. Subtract line 26 from line 10 in column D. Enter the amount here and on Form 540 or 540NR, line 13, D. Adjusted Federal Amounts (using the same rules applicable to spouses).",
+      "labelSource": "tu",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "Line 27. Total. Subtract line 26 from line 10 in column D. Enter the amount here and on Form 540 or 540NR, line 13, D. Adjusted Federal Amounts (using the same rules applicable to spouses)",
+      "position": {
+        "page": 1,
+        "x": 501.995,
+        "y": 124.201
+      },
+      "maxLength": 12
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/state/ca/schedule-rdp/blank.pdf",
+    "ingestedAt": "2026-11-29T15:26:12.504Z",
+    "totalFields": 258,
+    "skipped": 0,
+    "catalogEntries": 258
+  }
+}
