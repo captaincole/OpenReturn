@@ -46,9 +46,13 @@ const COVERED_BY_1040 = new Set([
 /* Schedule C (Form 8995-A) has no instructions of its own: the Form 8995-A instructions cover it. */
 const COVERED_BY_8995A = new Set(["federal/8995-a-schedule-c"]);
 
+/* The California RDP Adjustments Worksheet and its instructions are printed in FTB Publication 737. */
+const COVERED_BY_PUB_737 = new Set(["state/ca/schedule-rdp"]);
+
 function instructionsDocId(target: FormTarget): string | null {
   if (COVERED_BY_1040.has(target.subpath)) return `irs-1040-inst-${target.taxYear}`;
   if (COVERED_BY_8995A.has(target.subpath)) return `irs-8995a-inst-${target.taxYear}`;
+  if (COVERED_BY_PUB_737.has(target.subpath)) return `ftb-pub-737-${target.taxYear}`;
   const sidecar = resolve(dirname(target.pdfPath), "instructions.meta.json");
   if (!existsSync(sidecar)) return null;
   return (JSON.parse(readFileSync(sidecar, "utf8")) as { docId: string }).docId;

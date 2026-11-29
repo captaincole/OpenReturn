@@ -11,4 +11,9 @@ export const form5471ScheduleG1Spec = makeFormSpec({
   relativeDir: "federal/5471-schedule-g-1",
   register,
   resolveInfo: resolve5471ScheduleG1Info,
+  // One Schedule G-1 for each cost sharing arrangement of each foreign corporation (arrangements.ts).
+  copies: {
+    count: (info) => info?.form5471ScheduleG1?.copies.length ?? 1,
+    select: (info, index) => info && { ...info, form5471ScheduleG1CopyIndex: index },
+  },
 });
