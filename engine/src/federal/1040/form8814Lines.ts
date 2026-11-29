@@ -4,7 +4,9 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
+import type { LineAmount } from "../../lineAmount.js";
 import { numberOrBlank, roundDollars } from "../../money.js";
+import { unsupported } from "../../types.js";
 import { withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
 import { roundedWithReceived, withReceived } from "../passThrough/receipts.js";
@@ -88,14 +90,17 @@ export const line7bBindings = {
 };
 
 /*
- * Line 16 adds each Form 8814 line 15 once, after the tax on taxable income
- * (irs-1040-inst-2025::sec::line-16::b01, irs-8814-inst-2025::sec::line-15::b01),
- * and checks box 1.
+ * Line 16's part from Form 8814: each form's line 15 once, added to the tax
+ * on taxable income (irs-1040-inst-2025::sec::line-16::b01,
+ * irs-8814-inst-2025::sec::line-15::b01), with box 1 checked. Blank while a
+ * child's answer is missing.
  */
-export function line16WithForm8814(info: Form1040FilingInfo, tax: number | undefined) {
-  return tax === undefined
-    ? undefined
-    : withForm8814(info.form8814Totals, tax, (figured) => figured.line15);
+export function form8814Tax(info: Form1040FilingInfo): LineAmount {
+  const totals = info.form8814Totals;
+  if (totals === undefined) return 0;
+  if (totals.kind === "unsupported") return unsupported(totals.reason);
+  if (totals.kind === "waits") return undefined;
+  return totals.line15;
 }
 
 export const line16FromForm8814 = (_: unknown, info: Form1040FilingInfo) =>
