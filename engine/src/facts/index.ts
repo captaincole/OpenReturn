@@ -1,5 +1,6 @@
 /* Fact catalog. Add a new fact kind as a module under ./kinds/ and re-export it here. */
 
+export * from "./kinds/accountingMethodChange.js";
 export * from "./kinds/activitiesOnReturn.js";
 export * from "./kinds/adjustments.js";
 export * from "./kinds/adoption.js";
@@ -19,6 +20,7 @@ export * from "./kinds/businessLossLimit.js";
 export * from "./kinds/businessPropertySale.js";
 export * from "./kinds/caAgTransport.js";
 export * from "./kinds/caAmtCaliforniaAmounts.js";
+export * from "./kinds/caApportioningBusiness.js";
 export * from "./kinds/caCaliforniaAmounts.js";
 export * from "./kinds/caCannabisEquity.js";
 export * from "./kinds/caChildUnearnedIncome.js";

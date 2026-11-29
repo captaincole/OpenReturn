@@ -96,6 +96,8 @@ export interface ScopedDepreciation extends ActivityDepreciation {
   section179dGap?: string;
   /* A Form 8594 purchase whose allocation the engine cannot carry to this activity's assets (federal/8594/figures.ts). */
   acquisitionGap?: string;
+  /* A Form 3115 adjustment the engine cannot place on this activity's schedule (federal/3115/placement.ts). */
+  methodChangeGap?: string;
 }
 
 /* Personal property (not mid-month real property) placed in service in 2025: what the mid-quarter test counts. */

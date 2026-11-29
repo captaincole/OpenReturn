@@ -13,6 +13,13 @@ import {
 import { roundDollars } from "../../money.js";
 import { utcDate } from "../8621/interest.js";
 import {
+  attributeRow,
+  columnTotals,
+  rowPlace,
+  statementRow,
+  type ScheduleARow,
+} from "../8978-schedule-a/rows.js";
+import {
   columnInterest,
   columnLines,
   COLUMNS_PER_FORM,
@@ -23,17 +30,17 @@ import {
   type FormTotals,
   type PreviousAmounts,
 } from "./lines.js";
-import {
-  placedAttribute,
-  placedRow,
-  rowPlace,
-  scheduleAColumn,
-  type PlacedAmount,
-} from "./scheduleA.js";
 
-/* One column of a copy: its year, and its lines once every answer is in. */
+/*
+ * One column of a copy: its year, its Schedule A rows, and its lines once
+ * every answer is in. The rows are the Form 8986 rows of the year, then the
+ * partner-level amounts of its year fact; rowsComplete is false while the
+ * year fact is missing, so the partner-level amounts are not known yet.
+ */
 export interface PlannedColumn {
   taxYear: number;
+  rows: ScheduleARow[];
+  rowsComplete: boolean;
   lines?: FiguredColumn;
 }
 
@@ -52,12 +59,12 @@ export interface Form8978Plan {
   waitingKeys: string[];
 }
 
-/* A statement placed on the return: its source, its first affected year, and its Schedule A amounts. */
+/* A statement placed on the return: its source, its first affected year, and its Schedule A rows. */
 export interface PlacedStatement {
   key: string;
   source: PartnerAdjustmentSource;
   firstAffectedYear: number;
-  amounts: PlacedAmount[];
+  rows: ScheduleARow[];
   listsPenalties: boolean;
 }
 
@@ -97,20 +104,20 @@ export function placeStatement(fact: Form8986Fact): PlacedStatement | string {
   if (year >= REPORTING_YEAR) {
     return `The Form 8986 from ${name} relates to ${year}, not to a year before the reporting year ${REPORTING_YEAR}.`;
   }
-  const amounts: PlacedAmount[] = [];
+  const rows: ScheduleARow[] = [];
   for (const row of fact.value.adjustments) {
     const place = rowPlace(fact.value.returnType, row);
     if (place === undefined) {
       return `The Form 8986 from ${name} has Part V line "${row.lineNumber}" on a Schedule K-1 the engine does not sort into Schedule A (Form ${fact.value.returnType}).`;
     }
-    amounts.push(placedRow(place, row));
+    rows.push(statementRow(fact.value, row, place));
   }
   const listsPenalties = (fact.value.penalties ?? []).length > 0;
   return {
     key: fact.key,
     source: sourceOf(fact),
     firstAffectedYear: year,
-    amounts,
+    rows,
     listsPenalties,
   };
 }
@@ -163,28 +170,48 @@ function previousOf(
   };
 }
 
-/* One column's lines, undefined while an answer waits; a string is a gap. */
-function figureColumn(context: ColumnContext, taxYear: number): FiguredColumn | undefined | string {
+/* The statements of the column: the source's Forms 8986 whose first affected year it is. */
+const statementsOf = (context: ColumnContext, taxYear: number) =>
+  context.statements.filter(
+    (each) => each.source === context.source && each.firstAffectedYear === taxYear,
+  );
+
+/* The column's Schedule A rows: its Forms 8986 rows, then the partner-level amounts of its year fact. */
+function rowsOf(context: ColumnContext, taxYear: number): ScheduleARow[] {
+  const attributes = (context.years.get(taxYear)?.attributeAdjustments ?? []).filter(
+    (each) => each.source === context.source,
+  );
+  return [
+    ...statementsOf(context, taxYear).flatMap((each) => each.rows),
+    ...attributes.map(attributeRow),
+  ];
+}
+
+/*
+ * One column's lines, undefined while an answer waits; a string is a gap.
+ * Lines 1b, 3b and 9b are the column's Schedule A totals (columnTotals).
+ */
+function figureColumn(
+  context: ColumnContext,
+  taxYear: number,
+  rows: ReadonlyArray<ScheduleARow>,
+): FiguredColumn | undefined | string {
   const value = context.years.get(taxYear);
   const statement = value === undefined ? undefined : statementFor(value, context.source);
   if (value === undefined || statement === undefined) return undefined;
-  const mine = context.statements.filter(
-    (each) => each.source === context.source && each.firstAffectedYear === taxYear,
-  );
   // Line 15 waits for the penalty statement when a Form 8986 for the year lists a penalty.
-  if (statement.penalties === undefined && mine.some((each) => each.listsPenalties))
+  if (
+    statement.penalties === undefined &&
+    statementsOf(context, taxYear).some((each) => each.listsPenalties)
+  )
     return undefined;
   const previous = previousOf(context, taxYear, value);
   if (previous === "waits") return undefined;
-  const attributes = (value.attributeAdjustments ?? []).filter(
-    (each) => each.source === context.source,
-  );
-  const amounts = [...mine.flatMap((each) => each.amounts), ...attributes.map(placedAttribute)];
   const lines = columnLines({
     taxYear,
     source: context.source,
     previous,
-    adjustments: scheduleAColumn(amounts),
+    adjustments: columnTotals(rows),
     statement,
   });
   if (lines.line15 > 0 && value.returnExtended === undefined) return undefined;
@@ -203,10 +230,11 @@ function columnsOf(
     if (taxYear >= REPORTING_YEAR) {
       return `A Form 8978 column for ${taxYear} must be a year before the reporting year ${REPORTING_YEAR}.`;
     }
-    const figured = figureColumn(context, taxYear);
+    const rows = rowsOf(context, taxYear);
+    const figured = figureColumn(context, taxYear, rows);
     if (typeof figured === "string") return figured;
     if (figured === undefined) waiting.push(makePartnerAdjustmentYearFactKey(taxYear));
-    columns.push({ taxYear, lines: figured });
+    columns.push({ taxYear, rows, rowsComplete: context.years.has(taxYear), lines: figured });
   }
   return { columns, waiting };
 }
