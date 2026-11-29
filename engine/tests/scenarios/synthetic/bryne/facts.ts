@@ -1,0 +1,188 @@
+/*
+ * A made-up taxpayer (README.md): every name and amount is invented. Bryne
+ * files his own return with one W-2. The return also carries his answers about
+ * Montebrisa Vineyards S.a.s., a made-up Italian partnership he controls, and
+ * the partnership's own statements in euros, so that his Form 8865 prints with
+ * nearly every line filled. No amount of the partnership reaches his own forms.
+ */
+
+import {
+  makeForeignPartnershipFactKey,
+  makeForeignPartnershipStatementsKey,
+  makeW2FactKey,
+  type ForeignPartnershipFactValue,
+  type ForeignPartnershipStatementsFactValue,
+  type W2FactValue,
+} from "../../../../src/facts/index.js";
+import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { identityFact } from "../../../helpers/fixtureBuilders.js";
+import { montebrisaStatements } from "./statements.js";
+
+export const BRYNE_USER_ID = "bryne-integration";
+export const BRYNE_TAX_YEAR = 2025;
+
+const CREATED_AT = "2026-11-29T00:00:00Z";
+
+const fact = (category: string, key: string, value: unknown, sourceNote: string): TaxFactRow => ({
+  id: `f-${key}`,
+  userId: BRYNE_USER_ID,
+  taxYear: BRYNE_TAX_YEAR,
+  category,
+  key,
+  value,
+  sourceNote,
+  createdAt: CREATED_AT,
+});
+
+export const BRYNE = {
+  firstName: "Bryne",
+  lastName: "Castellane",
+  ssn: "400-00-8865",
+  street: "4180 Desert Willow Lane",
+  city: "Las Vegas",
+  state: "NV",
+  zip: "89120",
+};
+
+const address = { line1: BRYNE.street, city: BRYNE.city, state: BRYNE.state, zip: BRYNE.zip };
+
+// Bryne's W-2 from his own import company (made up).
+const bryneW2: W2FactValue = {
+  owner: "taxpayer",
+  employerName: "Castellane Imports Inc.",
+  employerEin: "00-0008864",
+  employerAddress: { line1: "900 Industrial Road", city: "Las Vegas", state: "NV", zip: "89102" },
+  employee: { firstName: BRYNE.firstName, lastName: BRYNE.lastName, ssn: BRYNE.ssn, address },
+  box1: 185000,
+  box2: 32400,
+  box3: 176100,
+  box4: 10918.2,
+  box5: 185000,
+  box6: 2682.5,
+};
+
+/*
+ * His answers about the partnership (made up). He owns 60% directly; his
+ * brother, a nonresident alien who owns 20%, adds 20% by family attribution
+ * (irs-8865-inst-2025::sec::when-and-where-to-file::b05), so 80%. Two U.S.
+ * partners own 10% each. In 2025 he contributed a building with a built-in
+ * gain under the gain deferral method, and he bought 15% from a partner who left.
+ */
+const montebrisa: ForeignPartnershipFactValue = {
+  name: "Montebrisa Vineyards S.a.s.",
+  address: "Localita Poggio Alto 3, Montalcino, Siena, Italy",
+  ein: "00-0008865",
+  referenceId: "MONTEBRISA2019",
+  country: "Italy",
+  dateOrganized: "04/22/2019",
+  principalPlaceOfBusiness: "Montalcino, Italy",
+  businessActivityCode: "312130",
+  businessActivity: "Winery",
+  functionalCurrency: "EUR",
+  interest: {
+    ownsDirectInterest: true,
+    largestPercent: 80,
+    controlledByTenPercentUsPersons: true,
+    anotherCategory1Filer: false,
+    section721cTransferor: true,
+  },
+  contribution: { percentAfter: 80, valueInDollars: 150000, cashOnly: false },
+  section6046AEvent: { byContribution: false },
+  liabilities: { nonrecourse: 84000, qualifiedNonrecourse: 351000, other: 178200 },
+  usAgent: "Lowell Fairbanks, 1200 Fremont Street, Las Vegas, NV 89101, SSN 400-00-8866",
+  partnershipFiles: {
+    form1042: false,
+    form8804: true,
+    form1065: true,
+    form1065ServiceCenter: "Ogden, UT",
+  },
+  foreignAgent: "Studio Commerciale Ventisette, Via Roma 27, Siena, Italy",
+  booksCustodian:
+    "Studio Commerciale Ventisette, Via Roma 27, Siena, Italy; books kept at the winery in Montalcino",
+  section267ADisallowed: 3500,
+  section721cPartnership: true,
+  gainDeferral: { contributionThisYear: true, methodAppliedThisYear: true },
+  specialAllocations: true,
+  forms8858: 0,
+  classification: "Societa in accomandita semplice (a partnership)",
+  foreignPartners864c8: 0,
+  disclosedTransfers: false,
+  constructiveOwnership: [
+    {
+      name: "Tavian Castellane",
+      address: "Via dei Colli 14, Montalcino, Siena, Italy",
+      foreignPerson: true,
+      directPartner: true,
+    },
+  ],
+  tenPercentPartners: [
+    {
+      name: "Ilse Marrowby",
+      address: "77 Harbor View Drive, Sausalito, CA 94965",
+      identificationNumber: "400-00-8867",
+      foreignPerson: false,
+    },
+    {
+      name: "Harrow Point Holdings LLC",
+      address: "2400 Market Street, Wilmington, DE 19801",
+      identificationNumber: "00-0008868",
+      foreignPerson: false,
+    },
+  ],
+  foreignPartnersOf721c: [
+    {
+      name: "Tavian Castellane",
+      address: "Via dei Colli 14, Montalcino, Siena, Italy",
+      relatedToTransferor: true,
+      capitalPercent: 20,
+      profitsPercent: 20,
+    },
+  ],
+  otherForeignDirectPartner: false,
+  affiliatedPartnerships: [
+    {
+      name: "Consorzio Vigneti Alti",
+      address: "Via San Donato 8, Montepulciano, Siena, Italy",
+      ordinaryIncome: 42000,
+      foreignPartnership: true,
+    },
+    {
+      name: "Napa Barrel Partners LLC",
+      address: "1450 Silverado Trail, Napa, CA 94558",
+      ein: "00-0008869",
+      ordinaryIncome: -8000,
+      foreignPartnership: false,
+    },
+  ],
+};
+
+const idFact = (suffix: string, value: string) =>
+  identityFact({ userId: BRYNE_USER_ID, taxYear: BRYNE_TAX_YEAR, suffix, value });
+
+const statements: ForeignPartnershipStatementsFactValue = montebrisaStatements;
+
+export const bryneFacts: TaxFactRow[] = [
+  idFact("name.first", BRYNE.firstName),
+  idFact("name.last", BRYNE.lastName),
+  idFact("ssn", BRYNE.ssn),
+  idFact("dob", "09/03/1976"),
+  idFact("address.street", BRYNE.street),
+  idFact("address.city", BRYNE.city),
+  idFact("address.state", BRYNE.state),
+  idFact("address.zip", BRYNE.zip),
+  idFact("occupation", "Wine importer"),
+  idFact("phone", "702-555-0186"),
+  fact("wages", makeW2FactKey("castellane-imports"), bryneW2, "W-2 from Castellane Imports Inc."),
+  fact(
+    "foreign",
+    makeForeignPartnershipFactKey("montebrisa"),
+    montebrisa,
+    "Stated by Bryne for Montebrisa Vineyards S.a.s., 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipStatementsKey("montebrisa"),
+    statements,
+    "Stated by Bryne from Montebrisa Vineyards' 2025 financial statements, in euros.",
+  ),
+];

@@ -11,4 +11,9 @@ export const form5471Spec = makeFormSpec({
   relativeDir: "federal/5471",
   register,
   resolveInfo: resolve5471Info,
+  // One Form 5471 for each foreign corporation (federal/5471/corporations.ts), all six pages each.
+  copies: {
+    count: (info) => info?.form5471?.copies.length ?? 1,
+    select: (info, index) => info && { ...info, form5471CopyIndex: index },
+  },
 });

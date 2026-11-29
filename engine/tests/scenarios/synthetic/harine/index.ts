@@ -14,7 +14,7 @@ import { harineDecisions } from "./decisions.js";
 import { harineExpected } from "./expected.js";
 import { HARINE_TAX_YEAR, HARINE_USER_ID, harineFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8978", "schedule-2", "schedule-3", "form-1040"];
+const FORM_IDS = ["form-8978-schedule-a", "form-8978", "schedule-2", "schedule-3", "form-1040"];
 
 export const harineScenario: Scenario = {
   name: "harine",

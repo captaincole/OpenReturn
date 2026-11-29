@@ -13,6 +13,40 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  /* Added 2026-11-29 with Schedule A (Form 8978); checked by hand against README.md (Form 8978 lines 1b and 3b). */
+  "form-8978-schedule-a": {
+    engineFields: {
+      // Line 1a — Income adjustment, column (a): K-1 line 1
+      "form-8978-schedule-a.0.line.1a_income_col_a": -40000,
+      // Line 2 — Total adjustments to income (add lines 1a through 1g)
+      "form-8978-schedule-a.0.line.2_total_income_adjustments_col_a": -40000,
+      // Line 3a — Deduction adjustment, column (a): the QBI deduction no longer allowed
+      "form-8978-schedule-a.0.line.3a_deduction_col_a": -6200,
+      // Line 3b — Deduction adjustment, column (b): the QBI loss carryforward
+      "form-8978-schedule-a.0.line.3b_deduction_col_b": -1800,
+      // Line 4 — Total adjustments to deductions (add lines 3a through 3g)
+      "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_a": -6200,
+      "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_b": -1800,
+      // Verified zeros: a used column with no line in the part.
+      "form-8978-schedule-a.0.line.2_total_income_adjustments_col_b": 0,
+      "form-8978-schedule-a.0.line.6_total_credit_adjustments_col_a": 0,
+    },
+    // The Adjustments and Tracking Number columns (irs-8978-inst-2025::sec::specific-instructions-for-schedule-a::b01, b02).
+    renderedText: {
+      "form-8978-schedule-a.0.line.1a_income_adjustment":
+        "Schedule K-1, line 1, Ordinary business income (loss)",
+      "form-8978-schedule-a.0.line.1a_income_tracking_number": "FO-AAR-2022-0093",
+      "form-8978-schedule-a.0.line.3b_deduction_adjustment":
+        "Qualified business loss carryforward from 2022 (Form 8995)",
+      "form-8978-schedule-a.0.header.tax_year_ended_year_col_b": "23",
+    },
+    renderedChecked: ["form-8978-schedule-a.0.header.source_aar_filing"],
+    renderedBlank: [
+      "form-8978-schedule-a.0.header.source_bba_audit",
+      "form-8978-schedule-a.0.line.3a_deduction_tracking_number",
+      "form-8978-schedule-a.0.header.tax_year_ended_year_col_c",
+    ],
+  },
   "form-8978": {
     engineFields: {
       // Line 1a, column (a) — Total income per original return or as previously adjusted

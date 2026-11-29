@@ -104,17 +104,38 @@ function appearanceFontSize(field: PDFTextField): number | undefined {
   return Number.isFinite(size) && size > 0 ? size : undefined;
 }
 
+/* pdf-lib spaces the lines of a multiline text at the font's height plus 20%. */
+const LINE_SPACING = 1.2;
+
+/*
+ * A multiline widget too low for a second line at the form's font size
+ * prints only the first line of a wrapped text (the Adjustments column of
+ * Schedule A (Form 8978) is 12 points high), so it is shrunk like a one-line
+ * widget.
+ */
+function holdsOneLine(ctx: WriterCtx, height: number, size: number): boolean {
+  const lineHeight = ctx.pdfForm.getDefaultFont().heightAtSize(size) * LINE_SPACING;
+  return height - WIDGET_INSET < 2 * lineHeight;
+}
+
+/* Points kept free past a shrunk multiline text, so pdf-lib does not wrap its last word. */
+const WRAP_MARGIN = 1;
+
 /*
  * A one-line text that is wider than its widget at the form's font size is
  * cut off when the page is printed (Form 1040 line 16 box 3 holds "1291TAX"
  * and an amount in 36 points). Such a text gets the font size that fits.
  */
 function shrinkToFit(ctx: WriterCtx, field: PDFTextField, text: string): void {
-  if (field.isMultiline() || field.isCombed()) return;
+  if (field.isCombed()) return;
   const size = appearanceFontSize(field);
   const widget = field.acroField.getWidgets()[0];
   if (size === undefined || widget === undefined) return;
-  const room = widget.getRectangle().width - WIDGET_INSET;
+  const box = widget.getRectangle();
+  const multiline = field.isMultiline();
+  // A text with its own line breaks is laid out by pdf-lib as written.
+  if (multiline && (text.includes("\n") || !holdsOneLine(ctx, box.height, size))) return;
+  const room = box.width - WIDGET_INSET - (multiline ? WRAP_MARGIN : 0);
   const width = ctx.pdfForm.getDefaultFont().widthOfTextAtSize(text, size);
   if (width > room && room > 0) field.setFontSize((size * room) / width);
 }
