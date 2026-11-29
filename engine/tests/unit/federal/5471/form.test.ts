@@ -93,6 +93,19 @@ describe("who files", () => {
     expect(evaluate(factsWith({ categories: [] })).files("form-5471")).toBe(false);
   });
 
+  it("no category but Schedule I amounts (another person files for her): line 8n is a gap, never a silent blank", () => {
+    const { files, field } = evaluate(factsWith({ categories: [] }));
+    expect(files("form-5471")).toBe(false);
+    expect(files("schedule-1")).toBe(true);
+    expect(isGap(field("schedule-1", "0.line.8n"))).toBe(true);
+  });
+
+  it("no category and no Schedule I amounts: Schedule 1 has no line 8n", () => {
+    const { files, value } = evaluate(factsWith({ categories: [], shareholderIncome: undefined }));
+    expect(files("schedule-1")).toBe(false);
+    expect(value("schedule-1", "0.line.8n")).toBeUndefined();
+  });
+
   it("the spouse's corporation is not on a return that is not joint", () => {
     expect(evaluate(factsWith({ owner: "spouse" })).files("form-5471")).toBe(false);
   });
@@ -132,6 +145,42 @@ describe("one copy per corporation", () => {
     const { value } = evaluate(facts);
     expect(value("schedule-1", "0.line.8n")).toBe(6250 + 84600 + 15000 + 1000 + 4000);
     expect(value("schedule-1", "0.line.8z")).toBe(640 - 200);
+  });
+});
+
+describe("line 6 on Schedule 1 line 8z", () => {
+  it("adds each copy's line 6 in whole dollars, as the copy prints it (irs-1040-inst-2025::sec::rounding-off-to-whole::b01)", () => {
+    const income = { ...corrib.shareholderIncome!, ptepExchangeGainOrLoss: 640.6 };
+    const { line, value } = evaluate(factsWith({ shareholderIncome: income }));
+    expect(line("5.schedule_i.6_exchange_gain_loss_ptep")).toBe(641);
+    expect(value("schedule-1", "0.line.8z")).toBe(641);
+    expect(value("schedule-1", "0.line.9")).toBe(6250 + 84600 + 15000 + 641);
+  });
+});
+
+describe("California's Schedule CA takes line 8n back out", () => {
+  const resident = [
+    ...base.decisions.filter(
+      (each) =>
+        each.decisionKey !== "decisions.scope.must_file_ca_540" &&
+        each.decisionKey !== "decisions.scope.ca_residency",
+    ),
+    decision("decisions.scope.must_file_ca_540", true),
+    decision("decisions.scope.ca_residency", "full_year"),
+  ];
+
+  it("line 8n column A copies Schedule 1 line 8n and column B subtracts it (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b03)", () => {
+    const { value } = evaluate(base.facts, resident);
+    const inclusion = 6250 + 84600 + 15000;
+    expect(value("schedule-ca", "1.line.b8n_federal")).toBe(inclusion);
+    expect(value("schedule-ca", "1.line.b8n_subtractions")).toBe(inclusion);
+    expect(value("schedule-ca", "2.line.b9a_subtractions")).toBe(inclusion);
+  });
+
+  it("with no Form 5471 both columns are blank", () => {
+    const { value } = evaluate(factsWith(undefined), resident);
+    expect(value("schedule-ca", "1.line.b8n_federal")).toBeUndefined();
+    expect(value("schedule-ca", "1.line.b8n_subtractions")).toBeUndefined();
   });
 });
 

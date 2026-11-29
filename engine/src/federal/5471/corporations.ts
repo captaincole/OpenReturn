@@ -42,6 +42,12 @@ export interface Form5471Copy {
 export interface Form5471Totals {
   /* The corporations whose Form 5471 files, in the order recorded: one printed copy each. */
   copies: Form5471Copy[];
+  /*
+   * The filer's corporations on this return with no category, so no copy: every
+   * exception applies, or another person files the form for the filer (item H
+   * of that person's form). Their Schedule I answers still matter to this return.
+   */
+  withoutCopy: Array<{ key: string; fact: ForeignCorporationFactValue }>;
 }
 
 export const usesUsDollar = (fact: ForeignCorporationFactValue) =>
@@ -84,33 +90,37 @@ function needsOf(fact: ForeignCorporationFactValue, required: RequiredSchedules)
 }
 
 /*
- * A corporation files a Form 5471 when the filer is in a category for it. The
- * spouse's corporation is on this return only when the return is joint.
+ * The spouse's corporation is on this return only when the return is joint.
+ * A corporation on the return files a Form 5471 when the filer is in a
+ * category for it.
  */
-function files(fact: ForeignCorporationFact, joint: boolean): boolean {
-  if (fact.value.owner === "spouse" && !joint) return false;
-  return (fact.value.categories ?? []).length > 0;
+function onThisReturn(fact: ForeignCorporationFact, joint: boolean): boolean {
+  return fact.value.owner !== "spouse" || joint;
 }
+
+const hasCategory = (fact: ForeignCorporationFact) => (fact.value.categories ?? []).length > 0;
 
 /* Every copy from the facts, or undefined with no foreign corporation fact. */
 export function form5471Totals(inputs: ResolverInputs): Form5471Totals | undefined {
   const facts = getForeignCorporationFacts(inputs.facts);
   if (facts.length === 0) return undefined;
   const joint = filingStatusOf(inputs) === "married_filing_jointly";
-  const copies = facts
-    .filter((fact) => files(fact, joint))
-    .map((fact) => {
-      const required = requiredSchedules(
-        fact.value.categories,
-        fact.value.dormantSummaryFiling === true,
-      );
-      return {
-        key: fact.key,
-        slug: fact.slug,
-        fact: fact.value,
-        required,
-        needs: needsOf(fact.value, required),
-      };
-    });
-  return { copies };
+  const onReturn = facts.filter((fact) => onThisReturn(fact, joint));
+  const withoutCopy = onReturn
+    .filter((fact) => !hasCategory(fact))
+    .map((fact) => ({ key: fact.key, fact: fact.value }));
+  const copies = onReturn.filter(hasCategory).map((fact) => {
+    const required = requiredSchedules(
+      fact.value.categories,
+      fact.value.dormantSummaryFiling === true,
+    );
+    return {
+      key: fact.key,
+      slug: fact.slug,
+      fact: fact.value,
+      required,
+      needs: needsOf(fact.value, required),
+    };
+  });
+  return { copies, withoutCopy };
 }

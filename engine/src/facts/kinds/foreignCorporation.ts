@@ -68,6 +68,9 @@ export interface ForeignCorporationFactValue {
   /*
    * Item B, after the exceptions of each category: a category whose exception
    * applies is left out, and a corporation with no category files no Form 5471.
+   * Schedule I amounts on a fact with no category make Schedule 1 line 8n a
+   * gap: another person may file for the filer, and the inclusion is still the
+   * filer's (federal/5471/receivers.ts).
    * Both 4 and 5a: the form checks 4 only (::item-b-category-of-filer::b01).
    */
   categories: ForeignCorporationFilerCategory[];
