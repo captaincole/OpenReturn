@@ -140,8 +140,10 @@ lines, and `verify-form` runs every gate. For a form the engine already has,
 or wrong, and fixes them.
 
 Once a form is registered, a pull request that solves it edits only its own
-folders: `spec.ts`, `filingInfo.ts`, `resolveInfo.ts`, `bindings.ts`, its file
-of `tests/integration/optionalInputs/` and its tests. A new fact kind adds one
+folders: `spec.ts`, `filingInfo.ts`, `resolveInfo.ts`, `bindings.ts`,
+`DECISIONS.md` (a rule decision, with the id `<folder>-<n>`; `npm run
+decisions` copies the rows to `docs/rule-decisions.md`), its file of
+`tests/integration/optionalInputs/` and its tests. A new fact kind adds one
 line to `facts/index.ts`, which git merges with its union driver. If a form
 makes you touch another shared file, the registry isn't doing its job —
 surface the missing abstraction instead of papering over it.

@@ -243,7 +243,7 @@ These looked like conflicts and change no dollars, or at most $1. Each is in its
 - Form 6198: who files with a profit; how an allowed loss is split among items (the engine matches the example in the instructions); cents on five lines.
 - FTB 3801: what the form does after line 3 shows income; who files with a federal loss and a California gain.
 
-## Decided by the author, in each form's DECISIONS.md
+## Decided in each form's DECISIONS.md
 
 These rows come from the `DECISIONS.md` file of each form's folder (`engine/src/federal/<short>/`, `engine/src/state/ca/<short>/`, or a shared folder such as `engine/src/facts/`). `npm run decisions` writes them here; do not edit them in this file.
 
