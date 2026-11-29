@@ -6,6 +6,7 @@
 import type { BindingFn, FormAccessor } from "../../defineForm.js";
 import type { DependentCredit, DependentFactValue } from "../../facts/kinds/dependents.js";
 import { ssn } from "../../values.js";
+import { dayOf, monthOf, yearOf } from "../1310/lines.js";
 import { files4563 } from "../4563/results.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import type { Form1040 } from "./types.js";
@@ -56,6 +57,40 @@ export const headerCity = (_: unknown, info: Form1040FilingInfo) => info.homeAdd
 export const headerState = (_: unknown, info: Form1040FilingInfo) => info.homeAddressState;
 
 export const headerZip = (_: unknown, info: Form1040FilingInfo) => info.homeAddressZip;
+
+/*
+ * MANUAL EDIT: "The person who files the return must check the 'Deceased' box
+ * ... They must also enter the date of death in the entry spaces", for both
+ * spouses when both died (irs-1040-inst-2025::sec::death-of-a-taxpayer::b01); a
+ * surviving spouse enters "the date your spouse died in the entry spaces after
+ * 'Spouse'" (::b02). The spouse is on the return only when it is a joint return.
+ * Blank when no one on the return died (the date of death facts, federal/1310).
+ */
+const spouseDeathOnReturn = (info: Form1040FilingInfo) =>
+  info.filingStatus === "married_filing_jointly" ? info.datesOfDeath?.spouse : undefined;
+
+export const headerDeceased = (_: unknown, info: Form1040FilingInfo) =>
+  info.datesOfDeath?.taxpayer !== undefined || spouseDeathOnReturn(info) !== undefined
+    ? true
+    : undefined;
+
+export const headerTaxpayerDeceasedMonth = (_: unknown, info: Form1040FilingInfo) =>
+  monthOf(info.datesOfDeath?.taxpayer);
+
+export const headerTaxpayerDeceasedDay = (_: unknown, info: Form1040FilingInfo) =>
+  dayOf(info.datesOfDeath?.taxpayer);
+
+export const headerTaxpayerDeceasedYear = (_: unknown, info: Form1040FilingInfo) =>
+  yearOf(info.datesOfDeath?.taxpayer);
+
+export const headerSpouseDeceasedMonth = (_: unknown, info: Form1040FilingInfo) =>
+  monthOf(spouseDeathOnReturn(info));
+
+export const headerSpouseDeceasedDay = (_: unknown, info: Form1040FilingInfo) =>
+  dayOf(spouseDeathOnReturn(info));
+
+export const headerSpouseDeceasedYear = (_: unknown, info: Form1040FilingInfo) =>
+  yearOf(spouseDeathOnReturn(info));
 
 export const filingStatusSingle = (_: unknown, info: Form1040FilingInfo) =>
   info.filingStatus === "single";

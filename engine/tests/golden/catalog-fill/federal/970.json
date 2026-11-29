@@ -1,0 +1,438 @@
+{
+  "formId": "form-970",
+  "fieldCount": 48,
+  "entries": [
+    {
+      "fieldId": "form-970.0.header.applicant_name_and_id",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "T-1TYA8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.header.filer_identification_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-XYT8D"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.header.filer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-11612"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.1_lifo_goods",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "T-TBNWZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.1_tax_year_ending_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-IVV7K"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.1_tax_year_ending_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-1S7YB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.3a_already_using_lifo_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.3a_already_using_lifo_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.4a_ever_used_lifo_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.4a_ever_used_lifo_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.5_excluded_goods_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+          "text": "T-1KABJ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part1.5_excluded_goods_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+          "text": "T-MXM2Z"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.10a_agree_to_adjustments_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_9[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.10a_agree_to_adjustments_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.6a_closing_inventories_at_cost_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.6a_closing_inventories_at_cost_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.6b_beginning_inventories_at_cost_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.6b_beginning_inventories_at_cost_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.6c_adjustment_over_3_years_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.6c_adjustment_over_3_years_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.7a_goods_unit_cost_average_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.7a_goods_unit_cost_average_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.8a_credit_statements_issued_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.8a_credit_statements_issued_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.9a_inventories_at_cost_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.0.part2.9a_inventories_at_cost_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.12_closing_cost_average",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.12_closing_cost_most_recent",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.12_closing_cost_order_acquired",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.12_closing_cost_other",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_1[3]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.14a_below_market_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.14a_below_market_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.16_lifo_value_method_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+          "text": "T-10UIV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.16_lifo_value_method_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+          "text": "T-FLYHL"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.17_current_year_cost_average",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.17_current_year_cost_most_recent",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.17_current_year_cost_order_acquired",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.17_current_year_cost_other",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_3[3]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.18_ipic_double_extension",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.18_ipic_link_chain",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.19_bls_table_cpi_3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.19_bls_table_ppi_6",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.19_bls_table_ppi_other",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_5[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.20_ten_percent_method_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.20_ten_percent_method_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.21_representative_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+          "text": "T-IPGWY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.23_irs_consent_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-970.1.line.23_irs_consent_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].c2_7[0]",
+          "checked": true
+        }
+      ]
+    }
+  ]
+}

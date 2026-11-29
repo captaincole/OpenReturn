@@ -1,8 +1,14 @@
-// Own module so jurisdiction registries avoid a circular import of registry.ts.
+/*
+ * A form's registry entry. Each form declares it once, in its own folder
+ * (`<relativeDir>/spec.ts`), and the jurisdiction's index.ts lists the specs.
+ * Own module so jurisdiction registries avoid a circular import of registry.ts.
+ */
 
+import type { BaseFilingInfo } from "./baseFilingInfo.js";
 import type { FilingInfo } from "./filingInfo.js";
+import type { ResolverInputs } from "./resolverInputs.js";
 
-export interface FormSpec {
+interface FormSpecFields {
   formId: string;
   shortId: string;
   displayName: string;
@@ -12,12 +18,29 @@ export interface FormSpec {
    * the bindings. Without it the form's fields stay undefined (blank PDF).
    */
   register?: () => void;
-  copies?: FormCopies;
 }
 
-export interface FormCopies {
-  count: (info: FilingInfo | undefined) => number;
-  select: (info: FilingInfo | undefined, index: number) => FilingInfo | undefined;
+/* What a form's spec.ts declares: its resolver's return type is the form's own slots. */
+export interface DeclaredFormSpec<TInfo extends BaseFilingInfo> extends FormSpecFields {
+  /* Who files, and the form's slots. filingInfo.ts joins the return types of every spec. */
+  resolveInfo: (inputs: ResolverInputs) => TInfo;
+  copies?: FormCopies<TInfo>;
+}
+
+/* A spec in the registry's lists, where every form gets the merged FilingInfo. */
+export interface FormSpec extends FormSpecFields {
+  resolveInfo: (inputs: ResolverInputs) => BaseFilingInfo;
+  copies?: {
+    count(info: FilingInfo | undefined): number;
+    select(info: FilingInfo | undefined, index: number): FilingInfo | undefined;
+    laterCopyPages?: readonly number[];
+  };
+}
+
+/* The evaluator passes the merged FilingInfo, which holds the form's own slots. */
+export interface FormCopies<TInfo extends BaseFilingInfo> {
+  count(info: TInfo | undefined): number;
+  select<T extends TInfo>(info: T | undefined, index: number): T | undefined;
   /*
    * The pages (0-based) each later copy appends; absent means every page. Form
    * 8863 says "Use additional copies of page 2 as needed for each student".
@@ -25,13 +48,8 @@ export interface FormCopies {
   laterCopyPages?: readonly number[];
 }
 
-export function makeFormSpec(args: {
-  formId: string;
-  shortId: string;
-  displayName: string;
-  relativeDir: string;
-  register?: () => void;
-  copies?: FormCopies;
-}): FormSpec {
+export function makeFormSpec<TInfo extends BaseFilingInfo>(
+  args: DeclaredFormSpec<TInfo>,
+): DeclaredFormSpec<TInfo> {
   return args;
 }

@@ -11,6 +11,7 @@ import {
   figuredLaborCreditReduction,
   researchCreditDeductionReduction,
 } from "../../../facts/index.js";
+import { buildingDeductionKinds } from "../../../federal/7205/figures.js";
 import { spousePropertiesOnReturn } from "../../../federal/rentals/passive.js";
 import { sum } from "../../../money.js";
 import {
@@ -19,6 +20,7 @@ import {
   num,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { caResearchDeductionReduction } from "../3523/figures.js";
 import { californiaDisabledAccessCredit } from "../3548/resolveInfo.js";
 import { form3801Scope } from "../3801/formScope.js";
 import type { Form3885AActivity } from "../3885a/filingInfo.js";
@@ -126,10 +128,13 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
   const addBack = businessCreditAddBack(inputs.facts, joint);
   const farmCredit = figuredLaborCreditReduction(inputs.facts, joint);
   const researchReduction = researchCreditDeductionReduction(inputs.facts, joint);
+  const section179d = buildingDeductionKinds(inputs.facts);
   return {
+    caSection179d: section179d.business || section179d.rental ? section179d : undefined,
     caEmployeeAmounts: amounts,
     caBusinessCreditAddBack: addBack > 0 ? addBack : undefined,
     caFederalResearchReduction: researchReduction > 0 ? researchReduction : undefined,
+    caResearchCreditReduction: files540 ? caResearchDeductionReduction(inputs) : undefined,
     caDisabledAccessCredit: californiaDisabledAccessCredit(inputs),
     caFarmLaborCredits: farmCredit.credit > 0 ? farmCredit : undefined,
     businessDepreciationAdjustment: adjustmentFor(inputs, "business"),

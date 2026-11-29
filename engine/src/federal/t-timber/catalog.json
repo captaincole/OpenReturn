@@ -1,0 +1,5001 @@
+{
+  "form": {
+    "formId": "form-t-timber",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Forest Activities Schedule"
+  },
+  "fields": [
+    {
+      "fieldId": "form-t-timber.0.header.tax_year_ending_month_day",
+      "label": "For tax year ending (month and day)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PageOneHeader[0].p1-t1[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 712.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.header.tax_year_ending_year",
+      "label": "For tax year ending, 20__ (year)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PageOneHeader[0].p1-t2[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 712.009
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-t-timber.0.header.name",
+      "label": "Name(s) as shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 672.009
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t4[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 672.009
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.1_block_and_account",
+      "label": "Line 1 — Name of block and title of account",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t6[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 636.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.2_property_location",
+      "label": "Line 2 — Location of property (by legal subdivisions or map surveys)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t7[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 612.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.3a_seller_name_address",
+      "label": "Line 3a — Name and address of seller or person from whom property was acquired",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t8[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 576.008
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.3b_date_acquired",
+      "label": "Line 3b — Date acquired",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t9[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.4a_amount_paid_cash",
+      "label": "Line 4a — Amount paid: In cash",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t10[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 564.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.4b_amount_paid_interest_notes",
+      "label": "Line 4b — Amount paid: In interest-bearing notes",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t11[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 552.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.4c_amount_paid_non_interest_notes",
+      "label": "Line 4c — Amount paid: In non-interest-bearing notes",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t12[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 540.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.5a_other_consideration",
+      "label": "Line 5a — Amount of other consideration",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t13[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 528.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.5b_other_consideration_explanation_1",
+      "label": "Line 5b — Explain the nature of other consideration and how you determined the amount shown on line 5a (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t14[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 504.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.5b_other_consideration_explanation_2",
+      "label": "Line 5b — Explain the nature of other consideration and how you determined the amount shown on line 5a (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t15[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 492.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.6_legal_expenses",
+      "label": "Line 6 — Legal expenses",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t16[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 456.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.7_cruising_surveying_expenses",
+      "label": "Line 7 — Cruising, surveying, and other acquisition expenses",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t17[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 420.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.8_total_cost_or_basis",
+      "label": "Line 8 — Total cost or other basis of property. Add lines 4a through 7",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t18[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9a_forested_land_units",
+      "label": "Line 9a — Forested land: Number of units (acres)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9a[0].p1-t19[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9a_forested_land_cost_per_unit",
+      "label": "Line 9a — Forested land: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9a[0].p1-t20[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9a_forested_land_total_basis",
+      "label": "Line 9a — Forested land: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9a[0].p1-t21[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9b_other_unimproved_land_units",
+      "label": "Line 9b — Other unimproved land: Number of units (acres)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9b[0].p1-t22[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9b_other_unimproved_land_cost_per_unit",
+      "label": "Line 9b — Other unimproved land: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9b[0].p1-t23[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9b_other_unimproved_land_total_basis",
+      "label": "Line 9b — Other unimproved land: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9b[0].p1-t24[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9c_improved_land_description_1",
+      "label": "Line 9c — Improved land (describe) (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9c[0].LineC[0].p1-t25[0]",
+      "position": {
+        "page": 0,
+        "x": 180,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9c_improved_land_description_2",
+      "label": "Line 9c — Improved land (describe) (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9c[0].LineC[0].p1-t26[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 312.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9c_improved_land_units",
+      "label": "Line 9c — Improved land: Number of units (acres)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9c[0].p1-t27[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9c_improved_land_cost_per_unit",
+      "label": "Line 9c — Improved land: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9c[0].p1-t28[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9c_improved_land_total_basis",
+      "label": "Line 9c — Improved land: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9c[0].p1-t29[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_1_unit",
+      "label": "Line 9d — Merchantable timber, row 1: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_1[0].p1-t30[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_1_units",
+      "label": "Line 9d — Merchantable timber, row 1: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_1[0].p1-t31[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_1_cost_per_unit",
+      "label": "Line 9d — Merchantable timber, row 1: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_1[0].p1-t32[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_1_total_basis",
+      "label": "Line 9d — Merchantable timber, row 1: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_1[0].p1-t33[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_2_unit",
+      "label": "Line 9d — Merchantable timber, row 2: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_2[0].p1-t34[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_2_units",
+      "label": "Line 9d — Merchantable timber, row 2: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_2[0].p1-t35[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_2_cost_per_unit",
+      "label": "Line 9d — Merchantable timber, row 2: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_2[0].p1-t36[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_2_total_basis",
+      "label": "Line 9d — Merchantable timber, row 2: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_2[0].p1-t37[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_3_unit",
+      "label": "Line 9d — Merchantable timber, row 3: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_3[0].p1-t38[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_3_units",
+      "label": "Line 9d — Merchantable timber, row 3: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_3[0].p1-t39[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_3_cost_per_unit",
+      "label": "Line 9d — Merchantable timber, row 3: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_3[0].p1-t40[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_3_total_basis",
+      "label": "Line 9d — Merchantable timber, row 3: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_3[0].p1-t41[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_4_unit",
+      "label": "Line 9d — Merchantable timber, row 4: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_4[0].p1-t42[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 264.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_4_units",
+      "label": "Line 9d — Merchantable timber, row 4: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_4[0].p1-t43[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 264.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_4_cost_per_unit",
+      "label": "Line 9d — Merchantable timber, row 4: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_4[0].p1-t44[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 264.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_4_total_basis",
+      "label": "Line 9d — Merchantable timber, row 4: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_4[0].p1-t45[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 264.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_5_unit",
+      "label": "Line 9d — Merchantable timber, row 5: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_5[0].p1-t46[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_5_units",
+      "label": "Line 9d — Merchantable timber, row 5: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_5[0].p1-t47[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_5_cost_per_unit",
+      "label": "Line 9d — Merchantable timber, row 5: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_5[0].p1-t48[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_5_total_basis",
+      "label": "Line 9d — Merchantable timber, row 5: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_5[0].p1-t49[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_6_unit",
+      "label": "Line 9d — Merchantable timber, row 6: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_6[0].p1-t50[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_6_units",
+      "label": "Line 9d — Merchantable timber, row 6: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_6[0].p1-t51[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_6_cost_per_unit",
+      "label": "Line 9d — Merchantable timber, row 6: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_6[0].p1-t52[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9d_merchantable_timber_6_total_basis",
+      "label": "Line 9d — Merchantable timber, row 6: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9d_6[0].p1-t53[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_1_unit",
+      "label": "Line 9e — Premerchantable timber, row 1: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_1[0].p1-t54[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_1_units",
+      "label": "Line 9e — Premerchantable timber, row 1: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_1[0].p1-t55[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_1_cost_per_unit",
+      "label": "Line 9e — Premerchantable timber, row 1: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_1[0].p1-t56[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_1_total_basis",
+      "label": "Line 9e — Premerchantable timber, row 1: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_1[0].p1-t57[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_2_unit",
+      "label": "Line 9e — Premerchantable timber, row 2: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_2[0].p1-t58[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_2_units",
+      "label": "Line 9e — Premerchantable timber, row 2: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_2[0].p1-t59[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_2_cost_per_unit",
+      "label": "Line 9e — Premerchantable timber, row 2: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_2[0].p1-t60[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_2_total_basis",
+      "label": "Line 9e — Premerchantable timber, row 2: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_2[0].p1-t61[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_3_unit",
+      "label": "Line 9e — Premerchantable timber, row 3: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_3[0].p1-t62[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 204.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_3_units",
+      "label": "Line 9e — Premerchantable timber, row 3: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_3[0].p1-t63[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 204.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_3_cost_per_unit",
+      "label": "Line 9e — Premerchantable timber, row 3: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_3[0].p1-t64[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 204.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_3_total_basis",
+      "label": "Line 9e — Premerchantable timber, row 3: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_3[0].p1-t65[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 204.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_4_unit",
+      "label": "Line 9e — Premerchantable timber, row 4: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_4[0].p1-t66[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 192.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_4_units",
+      "label": "Line 9e — Premerchantable timber, row 4: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_4[0].p1-t67[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 192.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_4_cost_per_unit",
+      "label": "Line 9e — Premerchantable timber, row 4: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_4[0].p1-t68[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 192.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9e_premerchantable_timber_4_total_basis",
+      "label": "Line 9e — Premerchantable timber, row 4: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9e_4[0].p1-t69[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 192.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_1_description",
+      "label": "Line 9f — Improvements (list separately), row 1: Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_1[0].p1-t70[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_1_unit",
+      "label": "Line 9f — Improvements, row 1: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_1[0].p1-t71[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_1_units",
+      "label": "Line 9f — Improvements, row 1: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_1[0].p1-t72[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_1_cost_per_unit",
+      "label": "Line 9f — Improvements, row 1: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_1[0].p1-t73[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_1_total_basis",
+      "label": "Line 9f — Improvements, row 1: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_1[0].p1-t74[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_2_description",
+      "label": "Line 9f — Improvements (list separately), row 2: Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_2[0].p1-t75[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_2_unit",
+      "label": "Line 9f — Improvements, row 2: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_2[0].p1-t76[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_2_units",
+      "label": "Line 9f — Improvements, row 2: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_2[0].p1-t77[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_2_cost_per_unit",
+      "label": "Line 9f — Improvements, row 2: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_2[0].p1-t78[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_2_total_basis",
+      "label": "Line 9f — Improvements, row 2: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_2[0].p1-t79[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_3_description",
+      "label": "Line 9f — Improvements (list separately), row 3: Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_3[0].p1-t80[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_3_unit",
+      "label": "Line 9f — Improvements, row 3: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_3[0].p1-t81[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_3_units",
+      "label": "Line 9f — Improvements, row 3: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_3[0].p1-t82[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_3_cost_per_unit",
+      "label": "Line 9f — Improvements, row 3: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_3[0].p1-t83[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_3_total_basis",
+      "label": "Line 9f — Improvements, row 3: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_3[0].p1-t84[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_4_description",
+      "label": "Line 9f — Improvements (list separately), row 4: Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_4[0].p1-t85[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_4_unit",
+      "label": "Line 9f — Improvements, row 4: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_4[0].p1-t86[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_4_units",
+      "label": "Line 9f — Improvements, row 4: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_4[0].p1-t87[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_4_cost_per_unit",
+      "label": "Line 9f — Improvements, row 4: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_4[0].p1-t88[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_4_total_basis",
+      "label": "Line 9f — Improvements, row 4: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_4[0].p1-t89[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_5_description",
+      "label": "Line 9f — Improvements (list separately), row 5: Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_5[0].p1-t90[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 120.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_5_unit",
+      "label": "Line 9f — Improvements, row 5: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_5[0].p1-t91[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 120.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_5_units",
+      "label": "Line 9f — Improvements, row 5: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_5[0].p1-t92[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 120.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_5_cost_per_unit",
+      "label": "Line 9f — Improvements, row 5: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_5[0].p1-t93[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 120.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_5_total_basis",
+      "label": "Line 9f — Improvements, row 5: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_5[0].p1-t94[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 120.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_6_description",
+      "label": "Line 9f — Improvements (list separately), row 6: Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_6[0].p1-t95[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_6_unit",
+      "label": "Line 9f — Improvements, row 6: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_6[0].p1-t96[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_6_units",
+      "label": "Line 9f — Improvements, row 6: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_6[0].p1-t97[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_6_cost_per_unit",
+      "label": "Line 9f — Improvements, row 6: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_6[0].p1-t98[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9f_improvement_6_total_basis",
+      "label": "Line 9f — Improvements, row 6: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9f_6[0].p1-t99[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9g_mineral_rights_unit",
+      "label": "Line 9g — Mineral rights: Unit",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9g[0].p1-t100[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 96.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9g_mineral_rights_units",
+      "label": "Line 9g — Mineral rights: Number of units",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9g[0].p1-t101[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 96.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9g_mineral_rights_cost_per_unit",
+      "label": "Line 9g — Mineral rights: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9g[0].p1-t102[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 96.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9g_mineral_rights_total_basis",
+      "label": "Line 9g — Mineral rights: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line9[0].Line9g[0].p1-t103[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 96.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.0.part1.9h_total_cost_or_basis",
+      "label": "Line 9h — Total cost or other basis (same amount as line 8). Add lines 9a through 9g",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t104[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 84.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.1_block_and_account_name",
+      "label": "Line 1 — Name of block and title of account",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t1[0]",
+      "position": {
+        "page": 1,
+        "x": 218.551,
+        "y": 720.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.1_block_and_account_name_2",
+      "label": "Line 1 — Name of block and title of account (continued, second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t2[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 708.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.1_block_and_account_name_3",
+      "label": "Line 1 — Name of block and title of account (continued, third line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t3[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 696.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.1_unit_of_measure_details",
+      "label": "Log rule used for MBF, or details of another unit of measure",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t4[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 660.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.1_unit_of_measure_details_2",
+      "label": "Log rule or other unit of measure details (continued, second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t5[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 648.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.1_unit_of_measure_details_3",
+      "label": "Log rule or other unit of measure details (continued, third line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t6[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 636.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.1_unit_of_measure_details_4",
+      "label": "Log rule or other unit of measure details (continued, fourth line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t7[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 624.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.2_estimated_timber_prior_year_col_a",
+      "label": "Line 2, column (a) — Estimated quantity of timber returnable through depletion at end of the preceding tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t8[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.2_estimated_timber_prior_year_col_b",
+      "label": "Line 2, column (b) — Cost or other basis of timber returnable through depletion at end of the preceding tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t9[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.3_quantity_correction_col_a",
+      "label": "Line 3, column (a) — Increase or decrease of quantity of timber required by way of correction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t10[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.4a_growth_years_covered",
+      "label": "Line 4a — Addition for growth (number of years covered)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t11[0]",
+      "position": {
+        "page": 1,
+        "x": 259.2,
+        "y": 552.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.4a_addition_for_growth_col_a",
+      "label": "Line 4a, column (a) — Addition for growth",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t12[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 552.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.4b_premerchantable_transfers_col_a",
+      "label": "Line 4b, column (a) — Transfers from premerchantable timber account",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t13[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 528.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.4b_premerchantable_transfers_col_b",
+      "label": "Line 4b, column (b) — Transfers from premerchantable timber account",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t14[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 528.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.4c_deferred_reforestation_transfers_col_a",
+      "label": "Line 4c, column (a) — Transfers from deferred reforestation account",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t15[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 504.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.4c_deferred_reforestation_transfers_col_b",
+      "label": "Line 4c, column (b) — Transfers from deferred reforestation account",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t16[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 504.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.5_timber_acquired_col_a",
+      "label": "Line 5, column (a) — Timber acquired during tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t17[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.5_timber_acquired_col_b",
+      "label": "Line 5, column (b) — Timber acquired during tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t18[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.6_addition_to_capital_col_b",
+      "label": "Line 6, column (b) — Addition to capital during tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t19[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.7_total_before_depletion_col_a",
+      "label": "Line 7, column (a) — Total at end of tax year, before depletion. Add lines 2 through 6",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t20[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.7_total_before_depletion_col_b",
+      "label": "Line 7, column (b) — Total at end of tax year, before depletion. Add lines 2 through 6",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t21[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.8_unit_rate_col_b",
+      "label": "Line 8, column (b) — Unit rate returnable through depletion, or basis of sales or losses. Divide line 7, column (b), by line 7, column (a)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t22[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 408.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.9_timber_cut_col_a",
+      "label": "Line 9, column (a) — Quantity of timber cut during tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t23[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 384.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.10_depletion_current_year_col_b",
+      "label": "Line 10, column (b) — Depletion for the current tax year. Multiply line 8 by line 9",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t24[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.11_timber_sold_col_a",
+      "label": "Line 11, column (a) — Quantity of standing timber sold or otherwise disposed of during tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t25[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 336.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.12_basis_of_sale_col_b",
+      "label": "Line 12, column (b) — Allowable as basis of sale. Multiply line 8 by line 11",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t26[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.13_timber_lost_col_a",
+      "label": "Line 13, column (a) — Quantity of standing timber lost by fire or other cause during tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t27[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.14_basis_of_loss_col_b",
+      "label": "Line 14, column (b) — Allowable basis of loss plus any excess amount where decrease in FMV (before and after the casualty) exceeds the standard depletion amount, but not the block basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t28[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.15a_total_reductions_col_a",
+      "label": "Line 15a — Total reductions during tax year: in column (a), add lines 9, 11, and 13",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t29[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.15b_total_reductions_col_b",
+      "label": "Line 15b — Total reductions during tax year: in column (b), add lines 10, 12, and 14",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t30[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.16_net_quantity_and_value_col_a",
+      "label": "Line 16, column (a) — Net quantity at end of tax year. Subtract line 15a from line 7",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t31[0]",
+      "position": {
+        "page": 1,
+        "x": 403.2,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.16_net_quantity_and_value_col_b",
+      "label": "Line 16, column (b) — Net value at end of tax year. Subtract line 15b from line 7",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t32[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.17_cut_timber_sold_as_logs",
+      "label": "Line 17 — Quantity of cut timber that was sold as logs or other rough products",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t33[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.18a_631a_election_yes",
+      "label": "Line 18a — Are you electing, or have you made an election in a prior tax year that is in effect, to report gains or losses from the cutting of timber under section 631(a)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-rb1[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 110.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.18a_631a_election_no",
+      "label": "Line 18a — Are you electing, or have you made an election in a prior tax year that is in effect, to report gains or losses from the cutting of timber under section 631(a)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-rb1[1]",
+      "position": {
+        "page": 1,
+        "x": 540,
+        "y": 110.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.18b_631a_revoke_yes",
+      "label": "Line 18b — Are you revoking your section 631(a) election? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-rb2[0]",
+      "position": {
+        "page": 1,
+        "x": 489.6,
+        "y": 98.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.18b_631a_revoke_no",
+      "label": "Line 18b — Are you revoking your section 631(a) election? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-rb2[1]",
+      "position": {
+        "page": 1,
+        "x": 540,
+        "y": 98.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.1.part2.18b_revocation_effective_date",
+      "label": "Line 18b — Effective date of revocation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t34[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 84.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.1_block_title_of_account",
+      "label": "Line 1 — Name of block and title of account",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t1[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 696.007
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.2_property_location",
+      "label": "Line 2 — Location of property (by legal subdivisions or map surveys)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t2[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 648.008
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.3a_purchaser_name_address",
+      "label": "Line 3a — Purchaser's name and address",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t3[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 600.009
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.3b_date_of_sale",
+      "label": "Line 3b — Date of sale",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t4[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 600.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.4a_amount_received_cash",
+      "label": "Line 4a — Amount received: In cash",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t5[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 588.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.4b_amount_received_interest_notes",
+      "label": "Line 4b — Amount received: In interest-bearing notes",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t6[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.4c_amount_received_noninterest_notes",
+      "label": "Line 4c — Amount received: In non-interest-bearing notes",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t7[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 564.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.5a_other_consideration",
+      "label": "Line 5a — Amount of other consideration",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t8[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 552.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.5b_other_consideration_explanation_1",
+      "label": "Line 5b — Explain the nature of other consideration and how you determined the amount shown on line 5a (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t9[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 528.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.5b_other_consideration_explanation_2",
+      "label": "Line 5b — Explain the nature of other consideration and how you determined the amount shown on line 5a (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t10[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 516.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.6_total_amount_received",
+      "label": "Line 6 — Total amount received for property. Add lines 4a, 4b, 4c, and 5a",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t128[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 504.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7a_forested_land_units",
+      "label": "Line 7a — Forested land: Number of units (acres)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7a[0].p3-t11[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 468.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7a_forested_land_basis_per_unit",
+      "label": "Line 7a — Forested land: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7a[0].p3-t12[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 468.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7a_forested_land_total_basis",
+      "label": "Line 7a — Forested land: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7a[0].p3-t13[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 468.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7b_nonforested_land_units",
+      "label": "Line 7b — Nonforested land: Number of units (acres)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7b[0].p3-t14[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 456.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7b_nonforested_land_basis_per_unit",
+      "label": "Line 7b — Nonforested land: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7b[0].p3-t15[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 456.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7b_nonforested_land_total_basis",
+      "label": "Line 7b — Nonforested land: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7b[0].p3-t16[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 456.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7c_improved_land_description_1",
+      "label": "Line 7c — Improved land (describe) (first line)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7c[0].ImprovedLand[0].p3-t17[0]",
+      "position": {
+        "page": 2,
+        "x": 179.41,
+        "y": 444.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7c_improved_land_description_2",
+      "label": "Line 7c — Improved land (describe) (second line)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7c[0].ImprovedLand[0].p3-t18[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7c_improved_land_units",
+      "label": "Line 7c — Improved land: Number of units (acres)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7c[0].p3-t19[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7c_improved_land_basis_per_unit",
+      "label": "Line 7c — Improved land: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7c[0].p3-t20[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7c_improved_land_total_basis",
+      "label": "Line 7c — Improved land: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7c[0].p3-t21[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row1_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 1: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_1[0].p3-t22[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 408.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row1_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 1: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_1[0].p3-t23[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 408.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row1_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 1: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_1[0].p3-t24[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 408.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row1_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 1: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_1[0].p3-t25[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 408.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row2_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 2: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_2[0].p3-t26[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row2_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 2: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_2[0].p3-t27[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row2_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 2: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_2[0].p3-t28[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row2_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 2: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_2[0].p3-t29[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row3_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 3: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_3[0].p3-t30[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row3_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 3: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_3[0].p3-t31[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row3_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 3: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_3[0].p3-t32[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row3_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 3: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_3[0].p3-t33[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row4_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 4: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_4[0].p3-t34[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row4_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 4: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_4[0].p3-t35[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row4_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 4: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_4[0].p3-t36[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row4_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 4: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_4[0].p3-t37[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row5_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 5: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_5[0].p3-t38[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row5_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 5: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_5[0].p3-t39[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row5_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 5: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_5[0].p3-t40[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row5_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 5: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_5[0].p3-t41[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row6_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 6: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_6[0].p3-t42[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row6_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 6: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_6[0].p3-t43[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row6_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 6: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_6[0].p3-t44[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row6_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 6: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_6[0].p3-t45[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row7_merchantable_timber_other_unit_details",
+      "label": "Line 7d — Merchantable timber, row 7: Details of other unit of measure used",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_7[0].p3-t46[0]",
+      "position": {
+        "page": 2,
+        "x": 108,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row7_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 7: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_7[0].p3-t47[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row7_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 7: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_7[0].p3-t48[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row7_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 7: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_7[0].p3-t49[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row7_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 7: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_7[0].p3-t50[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row8_merchantable_timber_other_unit_details",
+      "label": "Line 7d — Merchantable timber, row 8: Details of other unit of measure used",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Liine7d_8[0].p3-t51[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row8_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 8: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Liine7d_8[0].p3-t52[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row8_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 8: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Liine7d_8[0].p3-t53[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row8_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 8: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Liine7d_8[0].p3-t54[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row8_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 8: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Liine7d_8[0].p3-t55[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row9_merchantable_timber_other_unit_details",
+      "label": "Line 7d — Merchantable timber, row 9: Details of other unit of measure used",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_9[0].p3-t56[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 312.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row9_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 9: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_9[0].p3-t57[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 312.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row9_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 9: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_9[0].p3-t58[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 312.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row9_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 9: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_9[0].p3-t59[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 312.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row9_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 9: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_9[0].p3-t60[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 312.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row10_merchantable_timber_other_unit_details",
+      "label": "Line 7d — Merchantable timber, row 10: Details of other unit of measure used",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_10[0].p3-t61[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row10_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 10: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_10[0].p3-t62[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row10_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 10: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_10[0].p3-t63[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row10_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 10: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_10[0].p3-t64[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row10_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 10: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_10[0].p3-t65[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row11_merchantable_timber_other_unit_details",
+      "label": "Line 7d — Merchantable timber, row 11: Details of other unit of measure used",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_11[0].p3-t66[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row11_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 11: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_11[0].p3-t67[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row11_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 11: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_11[0].p3-t68[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row11_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 11: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_11[0].p3-t69[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row11_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 11: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_11[0].p3-t70[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row12_merchantable_timber_other_unit_details",
+      "label": "Line 7d — Merchantable timber, row 12: Details of other unit of measure used",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_12[0].p3-t71[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row12_merchantable_timber_unit",
+      "label": "Line 7d — Merchantable timber, row 12: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_12[0].p3-t72[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row12_merchantable_timber_units",
+      "label": "Line 7d — Merchantable timber, row 12: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_12[0].p3-t73[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row12_merchantable_timber_basis_per_unit",
+      "label": "Line 7d — Merchantable timber, row 12: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_12[0].p3-t74[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7d_row12_merchantable_timber_total_basis",
+      "label": "Line 7d — Merchantable timber, row 12: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7d_12[0].p3-t75[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row1_premerchantable_timber_unit",
+      "label": "Line 7e — Premerchantable timber, row 1: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_1[0].p3-t76[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 264.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row1_premerchantable_timber_units",
+      "label": "Line 7e — Premerchantable timber, row 1: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_1[0].p3-t77[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 264.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row1_premerchantable_timber_basis_per_unit",
+      "label": "Line 7e — Premerchantable timber, row 1: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_1[0].p3-t78[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 264.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row1_premerchantable_timber_total_basis",
+      "label": "Line 7e — Premerchantable timber, row 1: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_1[0].p3-t79[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 264.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row2_premerchantable_timber_unit",
+      "label": "Line 7e — Premerchantable timber, row 2: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_2[0].p3-t80[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row2_premerchantable_timber_units",
+      "label": "Line 7e — Premerchantable timber, row 2: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_2[0].p3-t81[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row2_premerchantable_timber_basis_per_unit",
+      "label": "Line 7e — Premerchantable timber, row 2: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_2[0].p3-t82[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row2_premerchantable_timber_total_basis",
+      "label": "Line 7e — Premerchantable timber, row 2: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_2[0].p3-t83[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row3_premerchantable_timber_unit",
+      "label": "Line 7e — Premerchantable timber, row 3: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_3[0].p3-t84[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row3_premerchantable_timber_units",
+      "label": "Line 7e — Premerchantable timber, row 3: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_3[0].p3-t85[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row3_premerchantable_timber_basis_per_unit",
+      "label": "Line 7e — Premerchantable timber, row 3: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_3[0].p3-t86[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row3_premerchantable_timber_total_basis",
+      "label": "Line 7e — Premerchantable timber, row 3: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_3[0].p3-t87[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row4_premerchantable_timber_unit",
+      "label": "Line 7e — Premerchantable timber, row 4: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_4[0].p3-t88[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row4_premerchantable_timber_units",
+      "label": "Line 7e — Premerchantable timber, row 4: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_4[0].p3-t89[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row4_premerchantable_timber_basis_per_unit",
+      "label": "Line 7e — Premerchantable timber, row 4: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_4[0].p3-t90[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row4_premerchantable_timber_total_basis",
+      "label": "Line 7e — Premerchantable timber, row 4: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_4[0].p3-t91[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row5_premerchantable_timber_unit",
+      "label": "Line 7e — Premerchantable timber, row 5: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_5[0].p3-t92[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row5_premerchantable_timber_units",
+      "label": "Line 7e — Premerchantable timber, row 5: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_5[0].p3-t93[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row5_premerchantable_timber_basis_per_unit",
+      "label": "Line 7e — Premerchantable timber, row 5: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_5[0].p3-t94[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7e_row5_premerchantable_timber_total_basis",
+      "label": "Line 7e — Premerchantable timber, row 5: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7e_5[0].p3-t95[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row1_improvement_description",
+      "label": "Line 7f — Improvements (list separately), row 1: Description",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_1[0].p3-t96[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 192.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row1_improvement_unit",
+      "label": "Line 7f — Improvements, row 1: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_1[0].p3-t97[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row1_improvement_units",
+      "label": "Line 7f — Improvements, row 1: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_1[0].p3-t98[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row1_improvement_basis_per_unit",
+      "label": "Line 7f — Improvements, row 1: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_1[0].p3-t99[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row1_improvement_total_basis",
+      "label": "Line 7f — Improvements, row 1: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_1[0].p3-t100[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row2_improvement_description",
+      "label": "Line 7f — Improvements (list separately), row 2: Description",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_2[0].p3-t101[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row2_improvement_unit",
+      "label": "Line 7f — Improvements, row 2: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_2[0].p3-t102[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row2_improvement_units",
+      "label": "Line 7f — Improvements, row 2: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_2[0].p3-t103[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row2_improvement_basis_per_unit",
+      "label": "Line 7f — Improvements, row 2: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_2[0].p3-t104[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row2_improvement_total_basis",
+      "label": "Line 7f — Improvements, row 2: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_2[0].p3-t105[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row3_improvement_description",
+      "label": "Line 7f — Improvements (list separately), row 3: Description",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_3[0].p3-t106[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row3_improvement_unit",
+      "label": "Line 7f — Improvements, row 3: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_3[0].p3-t107[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row3_improvement_units",
+      "label": "Line 7f — Improvements, row 3: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_3[0].p3-t108[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row3_improvement_basis_per_unit",
+      "label": "Line 7f — Improvements, row 3: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_3[0].p3-t109[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row3_improvement_total_basis",
+      "label": "Line 7f — Improvements, row 3: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_3[0].p3-t110[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 168.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row4_improvement_description",
+      "label": "Line 7f — Improvements (list separately), row 4: Description",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_4[0].p3-t111[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row4_improvement_unit",
+      "label": "Line 7f — Improvements, row 4: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_4[0].p3-t112[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row4_improvement_units",
+      "label": "Line 7f — Improvements, row 4: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_4[0].p3-t113[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row4_improvement_basis_per_unit",
+      "label": "Line 7f — Improvements, row 4: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_4[0].p3-t114[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row4_improvement_total_basis",
+      "label": "Line 7f — Improvements, row 4: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_4[0].p3-t115[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 156.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row5_improvement_description",
+      "label": "Line 7f — Improvements (list separately), row 5: Description",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_5[0].p3-t116[0]",
+      "position": {
+        "page": 2,
+        "x": 64.8,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row5_improvement_unit",
+      "label": "Line 7f — Improvements, row 5: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_5[0].p3-t117[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row5_improvement_units",
+      "label": "Line 7f — Improvements, row 5: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_5[0].p3-t118[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row5_improvement_basis_per_unit",
+      "label": "Line 7f — Improvements, row 5: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_5[0].p3-t119[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7f_row5_improvement_total_basis",
+      "label": "Line 7f — Improvements, row 5: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7f_5[0].p3-t120[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7g_mineral_rights_unit",
+      "label": "Line 7g — Mineral rights: Unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7g[0].p3-t121[0]",
+      "position": {
+        "page": 2,
+        "x": 266.4,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7g_mineral_rights_units",
+      "label": "Line 7g — Mineral rights: Number of units",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7g[0].p3-t122[0]",
+      "position": {
+        "page": 2,
+        "x": 324,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7g_mineral_rights_basis_per_unit",
+      "label": "Line 7g — Mineral rights: Cost or other basis per unit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7g[0].p3-t123[0]",
+      "position": {
+        "page": 2,
+        "x": 388.8,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7g_mineral_rights_total_basis",
+      "label": "Line 7g — Mineral rights: Total cost or other basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line7[0].Line7g[0].p3-t124[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7h_total_cost_or_basis",
+      "label": "Line 7h — Total cost or other basis. Add lines 7a through 7g",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t125[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 120.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.7i_direct_sale_expenses",
+      "label": "Line 7i — Direct sale expenses (cruising, marking, selling)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t126[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.2.part3.8_profit_or_loss",
+      "label": "Line 8 — Profit or loss. Subtract the sum of lines 7h and 7i from line 6",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t127[0]",
+      "position": {
+        "page": 2,
+        "x": 482.4,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row1_stand_id",
+      "label": "Part IV, Line 1, row 1 — Account, block, tract, area, or stand ID for each Qualified Timber Property (QTP)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row1[0].p4-t1[0]",
+      "position": {
+        "page": 3,
+        "x": 50.4,
+        "y": 672.006
+      },
+      "maxLength": 120,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row1_activity",
+      "label": "Part IV, Line 1, row 1 — Kind of activity (burning, chopping, spraying, planting, seeding, thinning, pruning, fertilizing, etc.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row1[0].p4-t2[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 672.006
+      },
+      "maxLength": 100,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row1_acres_treated",
+      "label": "Part IV, Line 1, row 1 — Number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row1[0].p4-t3[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 672.006
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row1_total_expenditures",
+      "label": "Part IV, Line 1, row 1 — Total expenditures",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row1[0].p4-t4[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 672.006
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row2_stand_id",
+      "label": "Part IV, Line 1, row 2 — Account, block, tract, area, or stand ID for each Qualified Timber Property (QTP)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row2[0].p4-t5[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 648.005
+      },
+      "maxLength": 120,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row2_activity",
+      "label": "Part IV, Line 1, row 2 — Kind of activity (burning, chopping, spraying, planting, seeding, thinning, pruning, fertilizing, etc.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row2[0].p4-t6[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 648.005
+      },
+      "maxLength": 100,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row2_acres_treated",
+      "label": "Part IV, Line 1, row 2 — Number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row2[0].p4-t7[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 648.005
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row2_total_expenditures",
+      "label": "Part IV, Line 1, row 2 — Total expenditures",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row2[0].p4-t8[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 648.005
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row3_stand_id",
+      "label": "Part IV, Line 1, row 3 — Account, block, tract, area, or stand ID for each Qualified Timber Property (QTP)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row3[0].p4-t9[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 624.004
+      },
+      "maxLength": 120,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row3_activity",
+      "label": "Part IV, Line 1, row 3 — Kind of activity (burning, chopping, spraying, planting, seeding, thinning, pruning, fertilizing, etc.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row3[0].p4-t10[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 624.004
+      },
+      "maxLength": 100,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row3_acres_treated",
+      "label": "Part IV, Line 1, row 3 — Number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row3[0].p4-t11[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 624.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row3_total_expenditures",
+      "label": "Part IV, Line 1, row 3 — Total expenditures",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row3[0].p4-t12[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 624.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row4_stand_id",
+      "label": "Part IV, Line 1, row 4 — Account, block, tract, area, or stand ID for each Qualified Timber Property (QTP)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row4[0].p4-t13[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 600.003
+      },
+      "maxLength": 120,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row4_activity",
+      "label": "Part IV, Line 1, row 4 — Kind of activity (burning, chopping, spraying, planting, seeding, thinning, pruning, fertilizing, etc.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row4[0].p4-t14[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 600.003
+      },
+      "maxLength": 100,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row4_acres_treated",
+      "label": "Part IV, Line 1, row 4 — Number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row4[0].p4-t15[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 600.003
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row4_total_expenditures",
+      "label": "Part IV, Line 1, row 4 — Total expenditures",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row4[0].p4-t16[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 600.003
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row5_stand_id",
+      "label": "Part IV, Line 1, row 5 — Account, block, tract, area, or stand ID for each Qualified Timber Property (QTP)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row5[0].p4-t17[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 576.002
+      },
+      "maxLength": 120,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row5_activity",
+      "label": "Part IV, Line 1, row 5 — Kind of activity (burning, chopping, spraying, planting, seeding, thinning, pruning, fertilizing, etc.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row5[0].p4-t18[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 576.002
+      },
+      "maxLength": 100,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row5_acres_treated",
+      "label": "Part IV, Line 1, row 5 — Number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row5[0].p4-t19[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 576.002
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row5_total_expenditures",
+      "label": "Part IV, Line 1, row 5 — Total expenditures",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row5[0].p4-t20[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 576.002
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row6_stand_id",
+      "label": "Part IV, Line 1, row 6 — Account, block, tract, area, or stand ID for each Qualified Timber Property (QTP)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row6[0].p4-t21[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 552.001
+      },
+      "maxLength": 120,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row6_activity",
+      "label": "Part IV, Line 1, row 6 — Kind of activity (burning, chopping, spraying, planting, seeding, thinning, pruning, fertilizing, etc.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row6[0].p4-t22[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 552.001
+      },
+      "maxLength": 100,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row6_acres_treated",
+      "label": "Part IV, Line 1, row 6 — Number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row6[0].p4-t23[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 552.001
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row6_total_expenditures",
+      "label": "Part IV, Line 1, row 6 — Total expenditures",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row6[0].p4-t24[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 552.001
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row7_stand_id",
+      "label": "Part IV, Line 1, row 7 — Account, block, tract, area, or stand ID for each Qualified Timber Property (QTP)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row7[0].p4-t25[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 528
+      },
+      "maxLength": 120,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row7_activity",
+      "label": "Part IV, Line 1, row 7 — Kind of activity (burning, chopping, spraying, planting, seeding, thinning, pruning, fertilizing, etc.)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row7[0].p4-t26[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 528
+      },
+      "maxLength": 100,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row7_acres_treated",
+      "label": "Part IV, Line 1, row 7 — Number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row7[0].p4-t27[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 528
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.1_row7_total_expenditures",
+      "label": "Part IV, Line 1, row 7 — Total expenditures",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Line1[0].Row7[0].p4-t28[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 528
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.2_total_acres_treated",
+      "label": "Part IV, Line 2 — Total, number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t29[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 504.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.2_total_expenditures",
+      "label": "Part IV, Line 2 — Total, total expenditures",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t30[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 504.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.3_total_reforestation_acres",
+      "label": "Part IV, Line 3 — Total reforestation expenses, number of acres treated",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t31[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.3_total_reforestation_expenses",
+      "label": "Part IV, Line 3 — Total reforestation expenses",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t32[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.4a_expensed_194b",
+      "label": "Part IV, Line 4a — Amount to be expensed under section 194(b)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t33[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part4.4b_amortized_194a",
+      "label": "Part IV, Line 4b — Amount to be amortized under IRC 194(a), including remaining reforestation expenditures not expensed under section 194(b)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t34[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.1_block_title_account_1",
+      "label": "Part V, Line 1 — Name of block and title of account (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line1_HeaderRow[0].Name[0].p4-t35[0]",
+      "position": {
+        "page": 3,
+        "x": 216,
+        "y": 372.009
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.1_block_title_account_2",
+      "label": "Part V, Line 1 — Name of block and title of account (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line1_HeaderRow[0].Name[0].p4-t36[0]",
+      "position": {
+        "page": 3,
+        "x": 64.8,
+        "y": 360.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.1_block_title_account_3",
+      "label": "Part V, Line 1 — Name of block and title of account (third line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line1_HeaderRow[0].Name[0].p4-t37[0]",
+      "position": {
+        "page": 3,
+        "x": 64.8,
+        "y": 348.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.2_beginning_balance_acres",
+      "label": "Part V, Line 2 — Balance at beginning of year, acres",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line2[1].p4-t38[0]",
+      "position": {
+        "page": 3,
+        "x": 324,
+        "y": 324.007
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.2_beginning_balance_total_cost",
+      "label": "Part V, Line 2 — Balance at beginning of year, total cost or other basis (give amount of March 1, 1913 appreciation, if included)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line2[1].p4-t39[0]",
+      "position": {
+        "page": 3,
+        "x": 388.8,
+        "y": 324.007
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.2_beginning_balance_avg_rate",
+      "label": "Part V, Line 2 — Balance at beginning of year, average rate per acre",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line2[1].p4-t40[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 324.007
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.3_acquisitions_acres",
+      "label": "Part V, Line 3 — Acquisitions during year, acres",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line3[1].p4-t41[0]",
+      "position": {
+        "page": 3,
+        "x": 324,
+        "y": 300.006
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.3_acquisitions_total_cost",
+      "label": "Part V, Line 3 — Acquisitions during year, total cost or other basis (give amount of March 1, 1913 appreciation, if included)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line3[1].p4-t42[0]",
+      "position": {
+        "page": 3,
+        "x": 388.8,
+        "y": 300.006
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.3_acquisitions_avg_rate",
+      "label": "Part V, Line 3 — Acquisitions during year, average rate per acre",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line3[1].p4-t43[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 300.006
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.4_sales_acres",
+      "label": "Part V, Line 4 — Sales during year, acres",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line4[1].p4-t44[0]",
+      "position": {
+        "page": 3,
+        "x": 324,
+        "y": 276.005
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.4_sales_total_cost",
+      "label": "Part V, Line 4 — Sales during year, total cost or other basis (give amount of March 1, 1913 appreciation, if included)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line4[1].p4-t45[0]",
+      "position": {
+        "page": 3,
+        "x": 388.8,
+        "y": 276.005
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.4_sales_avg_rate",
+      "label": "Part V, Line 4 — Sales during year, average rate per acre",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line4[1].p4-t46[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 276.005
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.5_other_changes_acres",
+      "label": "Part V, Line 5 — Other changes, acres",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line5[0].p4-t47[0]",
+      "position": {
+        "page": 3,
+        "x": 324,
+        "y": 252.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.5_other_changes_total_cost",
+      "label": "Part V, Line 5 — Other changes, total cost or other basis (give amount of March 1, 1913 appreciation, if included)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line5[0].p4-t48[0]",
+      "position": {
+        "page": 3,
+        "x": 388.8,
+        "y": 252.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.5_other_changes_avg_rate",
+      "label": "Part V, Line 5 — Other changes, average rate per acre",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line5[0].p4-t49[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 252.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.6_ending_balance_acres",
+      "label": "Part V, Line 6 — Balance at end of year (add lines 2 and 3, subtract line 4 and add or subtract line 5), acres",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line6[0].p4-t50[0]",
+      "position": {
+        "page": 3,
+        "x": 324,
+        "y": 216.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.6_ending_balance_total_cost",
+      "label": "Part V, Line 6 — Balance at end of year, total cost or other basis (give amount of March 1, 1913 appreciation, if included)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line6[0].p4-t51[0]",
+      "position": {
+        "page": 3,
+        "x": 388.8,
+        "y": 216.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.6_ending_balance_avg_rate",
+      "label": "Part V, Line 6 — Balance at end of year, average rate per acre",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].#subform[4].Line6[0].p4-t52[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 216.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.additional_information_1",
+      "label": "Part V — Additional Information (line 1)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t53[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 192.01
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.additional_information_2",
+      "label": "Part V — Additional Information (line 2)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t54[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.additional_information_3",
+      "label": "Part V — Additional Information (line 3)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t55[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.additional_information_4",
+      "label": "Part V — Additional Information (line 4)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t56[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 120.007
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.additional_information_5",
+      "label": "Part V — Additional Information (line 5)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t57[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 96.006
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.additional_information_6",
+      "label": "Part V — Additional Information (line 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t58[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 72.008
+      }
+    },
+    {
+      "fieldId": "form-t-timber.3.part5.additional_information_7",
+      "label": "Part V — Additional Information (line 7)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t59[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 48.007
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/t-timber/blank.pdf",
+    "ingestedAt": "2026-11-28T22:59:09.215Z",
+    "totalFields": 328,
+    "skipped": 0,
+    "catalogEntries": 328
+  }
+}
