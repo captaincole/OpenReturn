@@ -6,7 +6,7 @@ She has one W-2 for 2025. In 2025 two partnerships sent her a Form 8986 after an
 
 The scenario renders Form 8978 with all four columns, the BBA Audit box, a penalty, and interest at the short-term rate plus 5%. Line 14 is above 0, so it goes on Form 1040 line 16 with box 3 and "Form 8978". The earlier years' corrected tax comes from her preparer's statements (the year facts); the engine has no tax tables for those years. The published examples that check the rules are unit tests (`tests/unit/federal/8978/`).
 
-Forms that file: Form 1040, Form 8978, Schedule A (Form 8978). The scenario does not lock Schedule A; `tests/unit/federal/8978-schedule-a/` checks it.
+Forms that file: Form 1040, Form 8978, Schedule A (Form 8978). Schedule A lists the rows that the hand check below adds on Form 8978 lines 1b, 3b and 9b.
 
 ## Inputs
 

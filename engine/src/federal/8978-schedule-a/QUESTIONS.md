@@ -5,9 +5,11 @@ Sources: `irs-8978-inst-2025` (Rev. December 2024, which covers Schedule A) and 
 ## Two texts conflict
 
 - **8978-schedule-a-1. The tracking number of an AAR statement.** The column's rule gives the tracking number first (`specific-instructions-for-schedule-a::b01`, `b02`). The AAR paragraph says to "enter the employer identification number of the entity that issued the Form 8986" (`completing-form-8978-and-schedule-a::b04`), and names no field. Decided: the column's rule for every statement (`DECISIONS.md`, `rows.ts`). No dollars.
-- **A23. The Form 8986 column that holds the amount.** Decided earlier (column (g), the change net of modifications); the comment moved with the rows to `rows.ts`. The row's "Where" cell in `docs/rule-decisions.md` still names `federal/8978/scheduleA.ts`.
+- **A23. The Form 8986 column that holds the amount.** Decided earlier (column (g), the change net of modifications); the comment moved with the rows to `rows.ts`, and the row's "Where" cell in `docs/rule-decisions.md` now names that file.
 
-## Defaults (no conflicting text)
+## Should we do this now
+
+Each item is a default with no conflicting text. Items 1 to 9 are done; item 10 is not, for the reason it gives.
 
 1. **The part of a row with no direct effect on taxable income.** "Schedule K-3 (Form 1065) adjustments that do not directly increase or decrease a partner's taxable income should be reported with a zero amount" (`specific-instructions-for-schedule-a::b01`). The text names no part. Done: such a row (Schedule K-3, and the Schedule K-1 lines the box table marks "none") prints in line 1 with 0. No dollars. The blind fill read it another way: it left off the Schedule K-1 rows that change no taxable income (line 6b, qualified dividends, a part of line 6a; line 19, distributions), because line 1 asks for the adjustments "that affect taxable income" (`line-1-income-enter-all-the-adjustments-individually-from::b01`), and it put the Schedule K-3 row at 0 in line 5 next to the foreign tax credit change it goes with. The note names only Schedule K-3 rows and no part. The engine keeps every Form 8986 row on the schedule, so no row of the statement drops out of sight; lines 2, 4 and 6 are the same either way.
 2. **The code letter.** "Enter the description of the item that corresponds to the Schedule K-1 or Schedule K-3 line number and title, as reflected in columns (a) and (b) of Form 8986, Part V" (`::b01`). Done: "Schedule K-1, line 13, Other deductions", with no code from column (c). Two rows of one line with two codes print the same words. No dollars.
@@ -26,9 +28,14 @@ Sources: `irs-8978-inst-2025` (Rev. December 2024, which covers Schedule A) and 
 - **PolicyEngine-US 2.154.4** (commit 8769cc75bc, 2026-11-28). It does not model Form 8978 or Schedule A: its credit-limit parameters say "6l (Form 8978, not modeled)", and nothing reads Form 8986. Nothing to compare.
 - **IRS Direct File.** Not compared: its scope has no partnership K-1 income. The repository names no other reference implementation.
 
+## Pattern change
+
+- **Schedule A is the one list of the adjustments.** Before, Form 8978 sorted the Form 8986 rows and the partner-level amounts in its own `scheduleA.ts`, and no Schedule A printed. After, `federal/8978-schedule-a/rows.ts` holds the rows, the schedule prints them, and Form 8978 lines 1b, 3b and 9b read its totals (`columnTotals`); no value of `vandene` or `harine` changed, and both now lock their Schedule A.
+- **A one-line multiline widget shrinks its text.** Before, the renderer shrank only single-line text, so the 12-point-high Adjustments widget printed "Schedule K-1, line 1," and hid the rest. After, a multiline widget too low for a second line gets the font size that fits the text on one line (`render/fillFromCatalog.ts`, `holdsOneLine`); field values do not change, so no golden test changes.
+
 ## Proposals for a discussion
 
-- **Shrink the text of a one-line multiline widget.** The Adjustments widget (`f1_15` and the others) is multiline but 12 points high and 100 points wide. The renderer shrinks only single-line text (`render/fillFromCatalog.ts`, `shrinkToFit`), so "Schedule K-1, line 1, Ordinary business income (loss)" wraps, and the printed page shows only "Schedule K-1, line 1,". The field holds the whole text. Proposal: shrink a multiline text whose widget holds one line. It changes shared code and other forms' golden PDFs, so it is not done here.
+None.
 
 ## Unsupported cases
 

@@ -122,7 +122,8 @@ export const highmesa: Form8986FactValue = {
   partnershipTin: "00-0008991",
   reviewYearEnded: "2022-06-30",
   adjustmentYearEnded: "2024-06-30",
-  extendedDueDate: "2025-04-15",
+  // A June year: the Form 1065 is due September 15, 2024, six months later with an extension.
+  extendedDueDate: "2025-03-15",
   dateFurnished: "2025-03-03",
   passThroughPartner: {
     name: "Tamarack Holdings LP",
