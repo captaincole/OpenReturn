@@ -1,0 +1,67 @@
+# Form 8873 questions
+
+## The form is obsolete for new transactions
+
+The exclusion was repealed "generally for transactions after 2004, subject to transition rules"
+(`irs-8873-inst-2025::sec::eti-repeal::b01`). The binding contract exception was repealed "for tax years
+beginning after May 17, 2006" (`binding-contract-exception::b01`). So a 2025 return can claim the exclusion
+only for "transactions before 2005" (`transition-rule::b01`) whose receipts fall in 2025. No new
+transaction qualifies. The engine cannot test a transaction's date: the fact certifies it
+(`transactionsBefore2005`). A fact that does not certify it files no form and places nothing; with the
+decision true, every amount line is a gap. The instructions are Rev. September 2017 for the December 2010
+form, and give no 2025 amount; the form uses no yearly amount.
+
+## Doubts
+
+1. **Line 4a counts the whole return.** "The foreign economic process requirements do not apply to
+   taxpayers whose foreign trading gross receipts for the tax year are $5 million or less ... all related
+   persons are treated as one taxpayer" (`foreign-economic::b03`). The engine adds line 15 of every
+   certified form, plus the largest `relatedPersonsReceipts` any fact states. Default: one total for the
+   year. Dollars: yes, it decides whether line 4b is needed.
+2. **Line 4a has one field.** The catalog's field checks Yes only. For receipts over $5 million the engine
+   leaves both boxes blank and checks the stated line 4b box. Dollars: no.
+3. **The managerial test reads the year.** Line 13 counts only when "at least 50% of its foreign trading
+   gross receipts ... for such tax year are derived from" sales, leases and their services
+   (`foreign-trading::b02`). The engine tests the return's totals over all forms. When the test fails,
+   every amount line of a form with line 13 is a gap: the costs that belong to the managerial receipts
+   are not known apart. Dollars: yes, the exclusion of those receipts.
+4. **Tabular schedules are not written.** Line 5c (1)(b), (1)(c) and (2) above $5 million attach a tabular
+   schedule (`line-5c::b02`–`b04`). The fact offers only (1)(a) and (2) with a separate form per group.
+   Any taxpayer can use (1)(a): one form per product line and method. Dollars: no.
+5. **Grouping and column (b).** "You may not report foreign sale and leasing income in column (b) ... on
+   the basis of groups" (`reporting-of-transactions::b01`). A grouped form with a column (b) amount is a
+   gap. Dollars: no.
+6. **Line 3 never applies.** It is for "an 'applicable foreign corporation'" (`line-3::b01`). A Form 1040
+   filer is not one, so the box is blank. Dollars: no.
+7. **A line 52 below 0.** Line 52 is line 51 less line 48, so it equals line 45 less line 50, and it can be
+   below 0 when line 50 is more than line 45 but less than line 49. The form prints the difference; the
+   engine puts only an amount above 0 on the schedule. No text says what a negative exclusion does.
+   Dollars: yes, in that case only.
+8. **Statements are not written.** Lines 1, 2, 17d, 17e and 19 say to attach a schedule or statement
+   (`line-1::b01`, `line-2::b01`, `line-19::b01`). The engine prints the lines only. Dollars: no.
+9. **Schedule F and pass-through income.** The line 52 instructions name Schedule C Part V, Schedule E
+   line 19 and Form 1120 (`line-52::b01`). The fact names a Schedule C business or a Schedule E property
+   only. A farm or a K-1 has no route. Dollars: no for the covered cases.
+10. **California.** No FTB text in the corpus names the exclusion. California starts from the federal
+    Schedule C and Schedule E amounts, the way Forms 8881 and 8882 do. California conformity is not
+    checked. Dollars: yes, for a California resident with the exclusion.
+11. **The decision false with a fact.** The facts layer places line 52 from the facts alone
+    (`facts/kinds/activitiesOnReturn.ts` reads no decision). The decision false with a fact that places an
+    exclusion leaves the decision open (pending), so Cade records it again. Dollars: no.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header, lines 1, 2, 5a, 5b, 5c | stated rule |
+| Line 3 | stated rule (never for Form 1040) |
+| Lines 4a, 4b | stated rule; the yearly total is my own reading (item 1) |
+| Lines 6–16 | stated rule |
+| Lines 17a–21 | stated rule (form arithmetic) |
+| Lines 22–36 (Part III) | stated rule (form arithmetic) |
+| Lines 28, 46 (decimals) | decision 8873-1 |
+| Lines 37–45 | stated rule; the alternative computation is stated by the taxpayer |
+| Lines 46–52 | stated rule; a line 52 below 0 is my own reading (item 7) |
+| Line 52 on Schedule C Part V and Schedule E line 19 | stated rule |
+
+No published example with numbers exists for this form (corpus and irs.gov searched, 2026-11-28).

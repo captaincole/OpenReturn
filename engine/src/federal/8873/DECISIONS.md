@@ -1,0 +1,5 @@
+# Decisions: Form 8873
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8873-1 | 2026-11-29 | Form 8873 | Form 8873 figures how much foreign export income a taxpayer can leave out of income; lines 28 and 46 are ratios that scale an amount (the profit share, and the share of the disallowed deductions). How many decimal places do they keep, and what do lines 29 and 48 multiply by? | Lines 28 and 46: "Carry the result to at least three decimal places" (`irs-8873-face-2025::sec::face-part-iii::b01`, `face-part-iv::b01`). | Lines 29 and 48 multiply by line 28 and line 46 as entered (the form face, same blocks). | Exactly 3 places, rounded to the nearest, and lines 29 and 48 multiply by the printed value, as rows A1, A28 and A36 decide. | Small: at most $5 on line 48 for each $10,000 of line 47 (the made-up taxpayer `ordeith` has a ratio of exactly 0.150, so no change there). | `federal/8873/lines.ts` | Sections 941–943 are repealed and not in the library. |
