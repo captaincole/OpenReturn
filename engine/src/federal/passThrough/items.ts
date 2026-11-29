@@ -11,11 +11,13 @@ import {
   readAtRiskFacts,
   readK1Facts,
   readK1HoldingFacts,
+  readPropertyDistributionFacts,
   type AtRiskAmounts,
   type K1CarriedBasisLosses,
   type K1FactValue,
   type K1Form,
   type K1HoldingFactValue,
+  type PropertyDistributionFact,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import { rowFor, type BoxTable, type StatementBox } from "./boxTable.js";
@@ -107,6 +109,8 @@ export interface PassThroughEntity {
   priorYearItems: PassThroughItem[];
   /* Form 6198's amounts at risk (the fact at_risk.<key>); undefined until recorded. */
   atRisk?: AtRiskAmounts;
+  /* A partnership's distributions of property, one Form 7217 each, in date order; absent means none. */
+  propertyDistributions?: PropertyDistributionFact[];
 }
 
 type CarriedBasisItem = {
@@ -290,6 +294,7 @@ export function passThroughEntitiesOnReturn(
   const { k1s, malformedKeys } = readK1Facts(facts);
   const { holdings, malformedKeys: malformedHoldings } = readK1HoldingFacts(facts);
   const { amounts: atRisk, malformedKeys: malformedAtRisk } = readAtRiskFacts(facts);
+  const { distributions } = readPropertyDistributionFacts(facts);
   const all = k1s.map(({ key, value }): PassThroughEntity => {
     const holdingKey = makeK1HoldingFactKey(k1EntityIdOf(key) ?? key);
     const holding = holdings.get(holdingKey);
@@ -304,6 +309,7 @@ export function passThroughEntitiesOnReturn(
       items: itemsOf(key, value),
       priorYearItems: priorYearItemsOf(key, holding, value.form),
       atRisk: atRisk.get(makeAtRiskFactKey(key)),
+      propertyDistributions: distributions.filter((fact) => fact.value.k1Key === key),
     };
   });
   const offReturn = (entity: PassThroughEntity) => !joint && entity.holding?.owner === "spouse";

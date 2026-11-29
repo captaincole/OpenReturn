@@ -1750,6 +1750,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 7217",
     relativeDir: "federal/7217",
     register: registerForm7217,
+    /* One copy for each date a partnership distributed property (irs-7217-inst-2025::sec::who-must-file::b01). */
+    copies: {
+      count: (info) => info?.form7217Copies?.length ?? 1,
+      select: (info, index) => info && { ...info, form7217CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8082",

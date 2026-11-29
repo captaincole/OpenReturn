@@ -270,6 +270,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is a whole Armed Forces move (Form 3903); whether one happened is Cade's question",
   ],
   [
+    /^k1\.property_distribution\.[^.]+$/,
+    "each fact is one date's whole statement of property a partnership distributed (Form 7217); " +
+      "the K-1's box 19 code C shows one exists, and without the fact that K-1 stays unsupported. " +
+      "Form 7217 lists the fact again while it is malformed",
+  ],
+  [
     /^energy_efficient_home\.[^.]+$/,
     "each fact is one whole home the taxpayer built and another person bought or leased (Form " +
       "8908); whether one exists is Cade's question, and Form 8908 lists a home fact that is " +
