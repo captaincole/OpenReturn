@@ -1,0 +1,1716 @@
+{
+  "form": {
+    "formId": "form-1118-schedule-i",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule I (Form 1118), Reduction of Foreign Oil and Gas Taxes"
+  },
+  "fields": [
+    {
+      "fieldId": "form-1118-schedule-i.0.header.calendar_year",
+      "label": "For calendar year 20__ (last two digits)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 221.6,
+        "y": 528.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.tax_year_begin_date",
+      "label": "Other tax year beginning (month and day)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 351.8,
+        "y": 528.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.tax_year_begin_year",
+      "label": "Other tax year beginning, 20__ (last two digits)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 452,
+        "y": 528.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.tax_year_end_date",
+      "label": "and ending (month and day)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 524.2,
+        "y": 528.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.tax_year_end_year",
+      "label": "and ending, 20__ (last two digits)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 624.8,
+        "y": 528.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.name_of_corporation",
+      "label": "Name of corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.employer_identification_number",
+      "label": "Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 504
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.a_separate_category_code",
+      "label": "Line a — Separate Category (enter code)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].UseSeparate[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.b_sanctioned_country_code",
+      "label": "Line b — If code 901j is entered on line a, the country code for the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].UseSeparate[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.header.c_rbt_treaty_country_code",
+      "label": "Line c — If one of the RBT codes is entered on line a, the country code for the treaty country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].UseSeparate[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 456.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_1a",
+      "label": "Line A, column (1a) — EIN or Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineA[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 371.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_1b",
+      "label": "Line A, column (1b) — Foreign country or U.S. possession (two-letter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineA[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 202.6,
+        "y": 371.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_2",
+      "label": "Line A, column (2) — Gross foreign oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineA[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 371.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_3",
+      "label": "Line A, column (3) — Gross foreign oil related income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineA[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 371.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_4",
+      "label": "Line A, column (4) — Inclusions under sections 951(a)(1) and 951A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineA[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 371.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_5",
+      "label": "Line A, column (5) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineA[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 371.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_6",
+      "label": "Line A, column (6) — Total (add columns 2 through 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineA[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 371.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_1a",
+      "label": "Line B, column (1a) — EIN or Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineB[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_1b",
+      "label": "Line B, column (1b) — Foreign country or U.S. possession (two-letter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineB[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 202.6,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_2",
+      "label": "Line B, column (2) — Gross foreign oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineB[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_3",
+      "label": "Line B, column (3) — Gross foreign oil related income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineB[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_4",
+      "label": "Line B, column (4) — Inclusions under sections 951(a)(1) and 951A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineB[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_5",
+      "label": "Line B, column (5) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineB[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_6",
+      "label": "Line B, column (6) — Total (add columns 2 through 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineB[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_1a",
+      "label": "Line C, column (1a) — EIN or Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineC[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 323.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_1b",
+      "label": "Line C, column (1b) — Foreign country or U.S. possession (two-letter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineC[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 202.6,
+        "y": 323.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_2",
+      "label": "Line C, column (2) — Gross foreign oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineC[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 323.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_3",
+      "label": "Line C, column (3) — Gross foreign oil related income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineC[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 323.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_4",
+      "label": "Line C, column (4) — Inclusions under sections 951(a)(1) and 951A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineC[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 323.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_5",
+      "label": "Line C, column (5) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineC[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 323.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_6",
+      "label": "Line C, column (6) — Total (add columns 2 through 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineC[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 323.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_1a",
+      "label": "Line D, column (1a) — EIN or Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineD[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 299.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_1b",
+      "label": "Line D, column (1b) — Foreign country or U.S. possession (two-letter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineD[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 202.6,
+        "y": 299.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_2",
+      "label": "Line D, column (2) — Gross foreign oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineD[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 299.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_3",
+      "label": "Line D, column (3) — Gross foreign oil related income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineD[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 299.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_4",
+      "label": "Line D, column (4) — Inclusions under sections 951(a)(1) and 951A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineD[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 299.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_5",
+      "label": "Line D, column (5) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineD[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 299.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_6",
+      "label": "Line D, column (6) — Total (add columns 2 through 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineD[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 299.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_1a",
+      "label": "Line E, column (1a) — EIN or Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineE[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 275.995
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_1b",
+      "label": "Line E, column (1b) — Foreign country or U.S. possession (two-letter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineE[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 202.6,
+        "y": 275.995
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_2",
+      "label": "Line E, column (2) — Gross foreign oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineE[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 275.995
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_3",
+      "label": "Line E, column (3) — Gross foreign oil related income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineE[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 275.995
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_4",
+      "label": "Line E, column (4) — Inclusions under sections 951(a)(1) and 951A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineE[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 275.995
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_5",
+      "label": "Line E, column (5) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineE[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 275.995
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_6",
+      "label": "Line E, column (6) — Total (add columns 2 through 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineE[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 275.995
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_1a",
+      "label": "Line F, column (1a) — EIN or Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineF[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 251.994
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_1b",
+      "label": "Line F, column (1b) — Foreign country or U.S. possession (two-letter code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineF[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 202.6,
+        "y": 251.994
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_2",
+      "label": "Line F, column (2) — Gross foreign oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineF[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 251.994
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_3",
+      "label": "Line F, column (3) — Gross foreign oil related income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineF[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 251.994
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_4",
+      "label": "Line F, column (4) — Inclusions under sections 951(a)(1) and 951A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineF[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 251.994
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_5",
+      "label": "Line F, column (5) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineF[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 251.994
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_6",
+      "label": "Line F, column (6) — Total (add columns 2 through 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column1-7[0].LineF[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 251.994
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_2",
+      "label": "Totals, column (2) — Gross foreign oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_3",
+      "label": "Totals, column (3) — Gross foreign oil related income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_4",
+      "label": "Totals, column (4) — Inclusions under sections 951(a)(1) and 951A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_5",
+      "label": "Totals, column (5) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_6",
+      "label": "Totals, column (6) — Total (add columns 2 through 5)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_7",
+      "label": "Line A, column (7) — Allocable deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineA[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_8",
+      "label": "Line A, column (8) — Apportioned deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineA[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_9",
+      "label": "Line A, column (9) — Total (add columns 7 and 8)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineA[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_10",
+      "label": "Line A, column (10) — Taxable income (column 6 minus column 9)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineA[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_11",
+      "label": "Line A, column (11) — Foreign oil and gas taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineA[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_12",
+      "label": "Line A, column (12) — Foreign oil and gas taxes deemed paid",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineA[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 576,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.a_col_13",
+      "label": "Line A, column (13) — Total foreign oil and gas taxes (add columns 11 and 12)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineA[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_7",
+      "label": "Line B, column (7) — Allocable deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineB[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_8",
+      "label": "Line B, column (8) — Apportioned deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineB[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_9",
+      "label": "Line B, column (9) — Total (add columns 7 and 8)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineB[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_10",
+      "label": "Line B, column (10) — Taxable income (column 6 minus column 9)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineB[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_11",
+      "label": "Line B, column (11) — Foreign oil and gas taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineB[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_12",
+      "label": "Line B, column (12) — Foreign oil and gas taxes deemed paid",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineB[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 576,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.b_col_13",
+      "label": "Line B, column (13) — Total foreign oil and gas taxes (add columns 11 and 12)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineB[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_7",
+      "label": "Line C, column (7) — Allocable deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineC[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 119.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_8",
+      "label": "Line C, column (8) — Apportioned deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineC[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 119.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_9",
+      "label": "Line C, column (9) — Total (add columns 7 and 8)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineC[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 119.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_10",
+      "label": "Line C, column (10) — Taxable income (column 6 minus column 9)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineC[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 119.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_11",
+      "label": "Line C, column (11) — Foreign oil and gas taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineC[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 119.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_12",
+      "label": "Line C, column (12) — Foreign oil and gas taxes deemed paid",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineC[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 576,
+        "y": 119.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.c_col_13",
+      "label": "Line C, column (13) — Total foreign oil and gas taxes (add columns 11 and 12)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineC[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 119.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_7",
+      "label": "Line D, column (7) — Allocable deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineD[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_8",
+      "label": "Line D, column (8) — Apportioned deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineD[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_9",
+      "label": "Line D, column (9) — Total (add columns 7 and 8)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineD[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_10",
+      "label": "Line D, column (10) — Taxable income (column 6 minus column 9)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineD[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_11",
+      "label": "Line D, column (11) — Foreign oil and gas taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineD[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_12",
+      "label": "Line D, column (12) — Foreign oil and gas taxes deemed paid",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineD[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 576,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.d_col_13",
+      "label": "Line D, column (13) — Total foreign oil and gas taxes (add columns 11 and 12)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineD[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_7",
+      "label": "Line E, column (7) — Allocable deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineE[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_8",
+      "label": "Line E, column (8) — Apportioned deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineE[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_9",
+      "label": "Line E, column (9) — Total (add columns 7 and 8)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineE[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_10",
+      "label": "Line E, column (10) — Taxable income (column 6 minus column 9)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineE[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_11",
+      "label": "Line E, column (11) — Foreign oil and gas taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineE[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_12",
+      "label": "Line E, column (12) — Foreign oil and gas taxes deemed paid",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineE[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 576,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.e_col_13",
+      "label": "Line E, column (13) — Total foreign oil and gas taxes (add columns 11 and 12)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineE[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_7",
+      "label": "Line F, column (7) — Allocable deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineF[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_8",
+      "label": "Line F, column (8) — Apportioned deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineF[0].f1_101[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_9",
+      "label": "Line F, column (9) — Total (add columns 7 and 8)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineF[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_10",
+      "label": "Line F, column (10) — Taxable income (column 6 minus column 9)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineF[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_11",
+      "label": "Line F, column (11) — Foreign oil and gas taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineF[0].f1_104[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_12",
+      "label": "Line F, column (12) — Foreign oil and gas taxes deemed paid",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineF[0].f1_105[0]",
+      "position": {
+        "page": 0,
+        "x": 576,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.f_col_13",
+      "label": "Line F, column (13) — Total foreign oil and gas taxes (add columns 11 and 12)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].LineF[0].f1_106[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_7",
+      "label": "Totals, column (7) — Allocable deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].Totals[0].f1_107[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_8",
+      "label": "Totals, column (8) — Apportioned deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].Totals[0].f1_108[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_9",
+      "label": "Totals, column (9) — Total (add columns 7 and 8)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].Totals[0].f1_109[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_10",
+      "label": "Totals, column (10) — Taxable income (column 6 minus column 9)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].Totals[0].f1_110[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_11",
+      "label": "Totals, column (11) — Foreign oil and gas taxes paid or accrued",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].Totals[0].f1_111[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_12",
+      "label": "Totals, column (12) — Foreign oil and gas taxes deemed paid",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].Totals[0].f1_112[0]",
+      "position": {
+        "page": 0,
+        "x": 576,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.0.part1.total_col_13",
+      "label": "Totals, column (13) — Total foreign oil and gas taxes (add columns 11 and 12)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Column8-14[0].Totals[0].f1_113[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.1.part2.1_combined_foreign_oil_gas_income",
+      "label": "Part II, Line 1 — Combined foreign oil and gas income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 719.968
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.1.part2.2_line_1_times_highest_rate",
+      "label": "Part II, Line 2 — Multiply line 1 by the highest rate of tax under section 11(b)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 707.969
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.1.part2.3_total_taxes_part1",
+      "label": "Part II, Line 3 — Total taxes (from Part I, column 13, \"Totals\" line)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 695.97
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.1.part2.4_reduction",
+      "label": "Part II, Line 4 — Reduction (subtract line 2 from line 3; if zero or less, enter -0-). Enter here and on Schedule G, line B, of the corresponding Form 1118",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 671.969
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.1.part3.1_excess_907a_limitation",
+      "label": "Part III, Line 1 — Excess section 907(a) limitation. Subtract Schedule I, Part II, line 3, from line 2. If zero or less, enter -0-",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.1.part3.2_carryover_oil_gas_tax",
+      "label": "Part III, Line 2 — Sum of any carryover of foreign oil and gas tax to the current year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-i.1.part3.3_smaller_of_lines_1_2",
+      "label": "Part III, Line 3 — Enter the smaller of lines 1 and 2 (include on Schedule B, Part II, line 5)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 599.969
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/1118-schedule-i/blank.pdf",
+    "ingestedAt": "2026-11-29T11:42:19.223Z",
+    "totalFields": 113,
+    "skipped": 0,
+    "catalogEntries": 113
+  }
+}

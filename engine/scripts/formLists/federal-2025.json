@@ -209,27 +209,32 @@
     {
       "name": "Form 1118",
       "title": "Foreign Tax Credit-Corporations",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1118"
     },
     {
       "name": "Form 1118 Schedule I",
       "title": "Reduction of Foreign Oil and Gas Taxes",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1118-schedule-i"
     },
     {
       "name": "Form 1118 Schedule J",
       "title": "Adjustments to Separate Limitation Income (Loss) Categories for Determining Numerators of Limitation Fractions, Year-End Recharacterization Balances, and Overall Foreign and Domestic Loss Account Balances",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1118-schedule-j"
     },
     {
       "name": "Form 1118 Schedule K",
       "title": "Foreign Tax Carryover Reconcilliation Schedule",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1118-schedule-k"
     },
     {
       "name": "Form 1118 Schedule L",
       "title": "Foreign Tax Redeterminations",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "1118-schedule-l"
     },
     {
       "name": "Form 1310",

@@ -146,6 +146,16 @@ import { form1116ScheduleBSpec } from "./1116-schedule-b/spec.js";
 import form1116ScheduleCCatalogJson from "./1116-schedule-c/catalog.json";
 import { form1116ScheduleCSpec } from "./1116-schedule-c/spec.js";
 import { form1116Spec } from "./1116/spec.js";
+import form1118ScheduleICatalogJson from "./1118-schedule-i/catalog.json";
+import { form1118ScheduleISpec } from "./1118-schedule-i/spec.js";
+import form1118ScheduleJCatalogJson from "./1118-schedule-j/catalog.json";
+import { form1118ScheduleJSpec } from "./1118-schedule-j/spec.js";
+import form1118ScheduleKCatalogJson from "./1118-schedule-k/catalog.json";
+import { form1118ScheduleKSpec } from "./1118-schedule-k/spec.js";
+import form1118ScheduleLCatalogJson from "./1118-schedule-l/catalog.json";
+import { form1118ScheduleLSpec } from "./1118-schedule-l/spec.js";
+import form1118CatalogJson from "./1118/catalog.json";
+import { form1118Spec } from "./1118/spec.js";
 import form1310CatalogJson from "./1310/catalog.json";
 import { form1310Spec } from "./1310/spec.js";
 import { form172Spec } from "./172/spec.js";
@@ -581,6 +591,11 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form5713ScheduleACatalogJson),
   fixtureFileSchema.parse(form5713ScheduleBCatalogJson),
   fixtureFileSchema.parse(form5713ScheduleCCatalogJson),
+  fixtureFileSchema.parse(form1118CatalogJson),
+  fixtureFileSchema.parse(form1118ScheduleICatalogJson),
+  fixtureFileSchema.parse(form1118ScheduleJCatalogJson),
+  fixtureFileSchema.parse(form1118ScheduleKCatalogJson),
+  fixtureFileSchema.parse(form1118ScheduleLCatalogJson),
 ];
 
 /* A tuple, so that each spec keeps its own type: filingInfo.ts reads FilingInfo from it. */
@@ -775,6 +790,11 @@ export const FEDERAL_SPECS = [
   form5713ScheduleASpec,
   form5713ScheduleBSpec,
   form5713ScheduleCSpec,
+  form1118Spec,
+  form1118ScheduleISpec,
+  form1118ScheduleJSpec,
+  form1118ScheduleKSpec,
+  form1118ScheduleLSpec,
 ] as const;
 
 export const FEDERAL_FORMS: FormSpec[] = [...FEDERAL_SPECS];

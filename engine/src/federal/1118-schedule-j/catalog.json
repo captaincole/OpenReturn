@@ -1,0 +1,2946 @@
+{
+  "form": {
+    "formId": "form-1118-schedule-j",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule J (Form 1118), Adjustments to Separate Limitation Income (Loss) Categories for Determining Numerators of Limitation Fractions, Year-End Recharacterization Balances, and Overall Foreign and Domestic Loss Account Balances"
+  },
+  "fields": [
+    {
+      "fieldId": "form-1118-schedule-j.0.header.calendar_year",
+      "label": "For calendar year 20__",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 221.6,
+        "y": 528.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.header.tax_year_beginning",
+      "label": "Or other tax year beginning",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 351.8,
+        "y": 528.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.header.tax_year_beginning_year",
+      "label": "Or other tax year beginning, 20__ (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 452,
+        "y": 528.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.header.tax_year_ending",
+      "label": "And ending",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 524.2,
+        "y": 528.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.header.tax_year_ending_year",
+      "label": "And ending, 20__ (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 624.8,
+        "y": 528.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.header.name_of_corporation",
+      "label": "Name of corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 491.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.header.employer_identification_number",
+      "label": "Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 491.998
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.col_v_identify_1",
+      "label": "Column (v) — Other income: identify (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Header[0].vOther[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 446.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.col_v_identify_2",
+      "label": "Column (v) — Other income: identify (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Header[0].vOther[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 586.8,
+        "y": 434
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.1_col_i",
+      "label": "Line 1, column (i) — Income or (loss) before adjustments (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.1_col_ii",
+      "label": "Line 1, column (ii) — Income or (loss) before adjustments (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.1_col_iii",
+      "label": "Line 1, column (iii) — Income or (loss) before adjustments (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.1_col_iv",
+      "label": "Line 1, column (iv) — Income or (loss) before adjustments (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.1_col_v",
+      "label": "Line 1, column (v) — Income or (loss) before adjustments (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.1_col_vi",
+      "label": "Line 1, column (vi) — Income or (loss) before adjustments (U.S. income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 669.6,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2a_col_i",
+      "label": "Line 2a, column (i) — Allocation of separate limitation losses: Section 951A income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2a[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2a_col_ii",
+      "label": "Line 2a, column (ii) — Allocation of separate limitation losses: Section 951A income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2a[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 328,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2a_col_iii",
+      "label": "Line 2a, column (iii) — Allocation of separate limitation losses: Section 951A income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2a[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2a_col_iv",
+      "label": "Line 2a, column (iv) — Allocation of separate limitation losses: Section 951A income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2a[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 500.8,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2a_col_v",
+      "label": "Line 2a, column (v) — Allocation of separate limitation losses: Section 951A income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2a[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 587.2,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2b_col_i",
+      "label": "Line 2b, column (i) — Allocation of separate limitation losses: Foreign branch income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2b[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 241.6,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2b_col_ii",
+      "label": "Line 2b, column (ii) — Allocation of separate limitation losses: Foreign branch income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2b[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2b_col_iii",
+      "label": "Line 2b, column (iii) — Allocation of separate limitation losses: Foreign branch income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2b[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2b_col_iv",
+      "label": "Line 2b, column (iv) — Allocation of separate limitation losses: Foreign branch income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2b[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 500.8,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2b_col_v",
+      "label": "Line 2b, column (v) — Allocation of separate limitation losses: Foreign branch income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2b[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 587.2,
+        "y": 384.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2c_col_i",
+      "label": "Line 2c, column (i) — Allocation of separate limitation losses: Passive category income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2c[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 241.6,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2c_col_ii",
+      "label": "Line 2c, column (ii) — Allocation of separate limitation losses: Passive category income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2c[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 328,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2c_col_iii",
+      "label": "Line 2c, column (iii) — Allocation of separate limitation losses: Passive category income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2c[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2c_col_iv",
+      "label": "Line 2c, column (iv) — Allocation of separate limitation losses: Passive category income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2c[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 500.8,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2c_col_v",
+      "label": "Line 2c, column (v) — Allocation of separate limitation losses: Passive category income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2c[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 587.2,
+        "y": 372.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2d_col_i",
+      "label": "Line 2d, column (i) — Allocation of separate limitation losses: General category income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2d[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 241.6,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2d_col_ii",
+      "label": "Line 2d, column (ii) — Allocation of separate limitation losses: General category income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2d[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 328,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2d_col_iii",
+      "label": "Line 2d, column (iii) — Allocation of separate limitation losses: General category income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2d[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2d_col_iv",
+      "label": "Line 2d, column (iv) — Allocation of separate limitation losses: General category income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2d[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2d_col_v",
+      "label": "Line 2d, column (v) — Allocation of separate limitation losses: General category income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2d[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 587.2,
+        "y": 360.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2e_identify_1",
+      "label": "Line 2e — Other income: identify (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2e[0].OtherIncome[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 167.8,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2e_identify_2",
+      "label": "Line 2e — Other income: identify (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2e[0].OtherIncome[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2e_col_i",
+      "label": "Line 2e, column (i) — Allocation of separate limitation losses: Other income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2e[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 241.6,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2e_col_ii",
+      "label": "Line 2e, column (ii) — Allocation of separate limitation losses: Other income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2e[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 328,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2e_col_iii",
+      "label": "Line 2e, column (iii) — Allocation of separate limitation losses: Other income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2e[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2e_col_iv",
+      "label": "Line 2e, column (iv) — Allocation of separate limitation losses: Other income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2e[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 500.8,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.2e_col_v",
+      "label": "Line 2e, column (v) — Allocation of separate limitation losses: Other income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line2e[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 336.005
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.3_col_i",
+      "label": "Line 3, column (i) — Subtotal — Combine lines 1 through 2e (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line3[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 324.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.3_col_ii",
+      "label": "Line 3, column (ii) — Subtotal — Combine lines 1 through 2e (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line3[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 324.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.3_col_iii",
+      "label": "Line 3, column (iii) — Subtotal — Combine lines 1 through 2e (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line3[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 324.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.3_col_iv",
+      "label": "Line 3, column (iv) — Subtotal — Combine lines 1 through 2e (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line3[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 324.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.3_col_v",
+      "label": "Line 3, column (v) — Subtotal — Combine lines 1 through 2e (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line3[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 324.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.3_col_vi",
+      "label": "Line 3, column (vi) — Subtotal — Combine lines 1 through 2e (U.S. income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line3[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 669.6,
+        "y": 324.006
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.4_col_i",
+      "label": "Line 4, column (i) — Allocation of overall foreign losses (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line4[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 312.007
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.4_col_ii",
+      "label": "Line 4, column (ii) — Allocation of overall foreign losses (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line4[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 312.007
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.4_col_iii",
+      "label": "Line 4, column (iii) — Allocation of overall foreign losses (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line4[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 312.007
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.4_col_iv",
+      "label": "Line 4, column (iv) — Allocation of overall foreign losses (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line4[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 312.007
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.4_col_v",
+      "label": "Line 4, column (v) — Allocation of overall foreign losses (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line4[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 312.007
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.4_col_vi",
+      "label": "Line 4, column (vi) — Allocation of overall foreign losses (U.S. income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line4[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 673.6,
+        "y": 312.007
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.5_col_i",
+      "label": "Line 5, column (i) — Allocation of domestic losses (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line5[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 241.6,
+        "y": 300.008
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.5_col_ii",
+      "label": "Line 5, column (ii) — Allocation of domestic losses (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line5[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 328,
+        "y": 300.008
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.5_col_iii",
+      "label": "Line 5, column (iii) — Allocation of domestic losses (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line5[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 300.008
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.5_col_iv",
+      "label": "Line 5, column (iv) — Allocation of domestic losses (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line5[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 500.8,
+        "y": 300.008
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.5_col_v",
+      "label": "Line 5, column (v) — Allocation of domestic losses (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line5[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 587.2,
+        "y": 300.008
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.5_col_vi",
+      "label": "Line 5, column (vi) — Allocation of domestic losses (U.S. income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line5[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 669.6,
+        "y": 300.008
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.6_col_i",
+      "label": "Line 6, column (i) — Subtotal — Combine lines 3 through 5 (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line6[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 288.009
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.6_col_ii",
+      "label": "Line 6, column (ii) — Subtotal — Combine lines 3 through 5 (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line6[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 288.009
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.6_col_iii",
+      "label": "Line 6, column (iii) — Subtotal — Combine lines 3 through 5 (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line6[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 288.009
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.6_col_iv",
+      "label": "Line 6, column (iv) — Subtotal — Combine lines 3 through 5 (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line6[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 288.009
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.6_col_v",
+      "label": "Line 6, column (v) — Subtotal — Combine lines 3 through 5 (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line6[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 288.009
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.6_col_vi",
+      "label": "Line 6, column (vi) — Subtotal — Combine lines 3 through 5 (U.S. income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line6[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 669.6,
+        "y": 288.009
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.7_col_i",
+      "label": "Line 7, column (i) — Recapture of overall foreign losses (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line7[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 241.6,
+        "y": 276.01
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.7_col_ii",
+      "label": "Line 7, column (ii) — Recapture of overall foreign losses (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line7[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 328,
+        "y": 276.01
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.7_col_iii",
+      "label": "Line 7, column (iii) — Recapture of overall foreign losses (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line7[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 276.01
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.7_col_iv",
+      "label": "Line 7, column (iv) — Recapture of overall foreign losses (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line7[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 500.8,
+        "y": 276.01
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.7_col_v",
+      "label": "Line 7, column (v) — Recapture of overall foreign losses (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line7[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 587.2,
+        "y": 276.01
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.7_col_vi",
+      "label": "Line 7, column (vi) — Recapture of overall foreign losses (U.S. income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line7[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 669.6,
+        "y": 276.01
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.8_col_i",
+      "label": "Line 8, column (i) — Subtotal — Combine lines 6 and 7 (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line8[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 264.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.8_col_ii",
+      "label": "Line 8, column (ii) — Subtotal — Combine lines 6 and 7 (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line8[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 264.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.8_col_iii",
+      "label": "Line 8, column (iii) — Subtotal — Combine lines 6 and 7 (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line8[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 264.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.8_col_iv",
+      "label": "Line 8, column (iv) — Subtotal — Combine lines 6 and 7 (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line8[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 264.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.8_col_v",
+      "label": "Line 8, column (v) — Subtotal — Combine lines 6 and 7 (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line8[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 264.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.8_col_vi",
+      "label": "Line 8, column (vi) — Subtotal — Combine lines 6 and 7 (U.S. income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line8[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 669.6,
+        "y": 264.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9a_col_i",
+      "label": "Line 9a, column (i) — Recharacterization of separate limitation income: Section 951A income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9a[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 241.6,
+        "y": 228.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9a_col_ii",
+      "label": "Line 9a, column (ii) — Recharacterization of separate limitation income: Section 951A income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9a[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 228.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9a_col_iii",
+      "label": "Line 9a, column (iii) — Recharacterization of separate limitation income: Section 951A income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9a[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 228.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9a_col_iv",
+      "label": "Line 9a, column (iv) — Recharacterization of separate limitation income: Section 951A income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9a[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 228.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9a_col_v",
+      "label": "Line 9a, column (v) — Recharacterization of separate limitation income: Section 951A income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9a[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 228.011
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9b_col_i",
+      "label": "Line 9b, column (i) — Recharacterization of separate limitation income: Foreign branch income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9b[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 216.012
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9b_col_ii",
+      "label": "Line 9b, column (ii) — Recharacterization of separate limitation income: Foreign branch income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9b[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 328,
+        "y": 216.012
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9b_col_iii",
+      "label": "Line 9b, column (iii) — Recharacterization of separate limitation income: Foreign branch income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9b[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 216.012
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9b_col_iv",
+      "label": "Line 9b, column (iv) — Recharacterization of separate limitation income: Foreign branch income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9b[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 216.012
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9b_col_v",
+      "label": "Line 9b, column (v) — Recharacterization of separate limitation income: Foreign branch income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9b[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 216.012
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9c_col_i",
+      "label": "Line 9c, column (i) — Recharacterization of separate limitation income: Passive category income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9c[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 204.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9c_col_ii",
+      "label": "Line 9c, column (ii) — Recharacterization of separate limitation income: Passive category income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9c[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 204.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9c_col_iii",
+      "label": "Line 9c, column (iii) — Recharacterization of separate limitation income: Passive category income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9c[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 414.4,
+        "y": 204.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9c_col_iv",
+      "label": "Line 9c, column (iv) — Recharacterization of separate limitation income: Passive category income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9c[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 204.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9c_col_v",
+      "label": "Line 9c, column (v) — Recharacterization of separate limitation income: Passive category income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9c[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 204.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9d_col_i",
+      "label": "Line 9d, column (i) — Recharacterization of separate limitation income: General category income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9d[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 192.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9d_col_ii",
+      "label": "Line 9d, column (ii) — Recharacterization of separate limitation income: General category income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9d[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 192.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9d_col_iii",
+      "label": "Line 9d, column (iii) — Recharacterization of separate limitation income: General category income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9d[0].f1_104[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 192.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9d_col_iv",
+      "label": "Line 9d, column (iv) — Recharacterization of separate limitation income: General category income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9d[0].f1_105[0]",
+      "position": {
+        "page": 0,
+        "x": 500.8,
+        "y": 192.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9d_col_v",
+      "label": "Line 9d, column (v) — Recharacterization of separate limitation income: General category income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9d[0].f1_106[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 192.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9e_identify_1",
+      "label": "Line 9e — Other income: identify (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9e[0].OtherIncome[0].f1_108[0]",
+      "position": {
+        "page": 0,
+        "x": 167.8,
+        "y": 179.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9e_identify_2",
+      "label": "Line 9e — Other income: identify (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9e[0].OtherIncome[0].f1_109[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 168.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9e_col_i",
+      "label": "Line 9e, column (i) — Recharacterization of separate limitation income: Other income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9e[0].f1_110[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 168.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9e_col_ii",
+      "label": "Line 9e, column (ii) — Recharacterization of separate limitation income: Other income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9e[0].f1_111[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 168.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9e_col_iii",
+      "label": "Line 9e, column (iii) — Recharacterization of separate limitation income: Other income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9e[0].f1_112[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 168.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9e_col_iv",
+      "label": "Line 9e, column (iv) — Recharacterization of separate limitation income: Other income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9e[0].f1_113[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 168.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.9e_col_v",
+      "label": "Line 9e, column (v) — Recharacterization of separate limitation income: Other income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line9e[0].f1_114[0]",
+      "position": {
+        "page": 0,
+        "x": 587.2,
+        "y": 168.013
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.10_col_i",
+      "label": "Line 10, column (i) — Recapture of overall domestic losses (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line10[0].f1_116[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 156.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.10_col_ii",
+      "label": "Line 10, column (ii) — Recapture of overall domestic losses (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line10[0].f1_117[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 156.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.10_col_iii",
+      "label": "Line 10, column (iii) — Recapture of overall domestic losses (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line10[0].f1_118[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 156.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.10_col_iv",
+      "label": "Line 10, column (iv) — Recapture of overall domestic losses (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line10[0].f1_119[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 156.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.10_col_v",
+      "label": "Line 10, column (v) — Recapture of overall domestic losses (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line10[0].f1_120[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 156.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.10_col_vi",
+      "label": "Line 10, column (vi) — Recapture of overall domestic losses (U.S. income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line10[0].f1_121[0]",
+      "position": {
+        "page": 0,
+        "x": 673.6,
+        "y": 156.014
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.11_col_i",
+      "label": "Line 11, column (i) — Numerator of Limitation Fraction — Combine lines 8 through 10 (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line11[0].f1_122[0]",
+      "position": {
+        "page": 0,
+        "x": 237.6,
+        "y": 108.015
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.11_col_ii",
+      "label": "Line 11, column (ii) — Numerator of Limitation Fraction — Combine lines 8 through 10 (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line11[0].f1_123[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 108.015
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.11_col_iii",
+      "label": "Line 11, column (iii) — Numerator of Limitation Fraction — Combine lines 8 through 10 (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line11[0].f1_124[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 108.015
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.11_col_iv",
+      "label": "Line 11, column (iv) — Numerator of Limitation Fraction — Combine lines 8 through 10 (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line11[0].f1_125[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 108.015
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.0.part1.11_col_v",
+      "label": "Line 11, column (v) — Numerator of Limitation Fraction — Combine lines 8 through 10 (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Line11[0].f1_126[0]",
+      "position": {
+        "page": 0,
+        "x": 583.2,
+        "y": 108.015
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.col_v_identify_1",
+      "label": "Column (v) — Other income: identify (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].Header[0].vOther[0].f2_01[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 518.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.col_v_identify_2",
+      "label": "Column (v) — Other income: identify (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].Header[0].vOther[0].f2_02[0]",
+      "position": {
+        "page": 1,
+        "x": 586.8,
+        "y": 506
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.a_col_ii",
+      "label": "Row a, column (ii) — Year-end balance to recharacterize: Section 951A income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineA[0].f2_04[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.a_col_iii",
+      "label": "Row a, column (iii) — Year-end balance to recharacterize: Section 951A income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineA[0].f2_05[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.a_col_iv",
+      "label": "Row a, column (iv) — Year-end balance to recharacterize: Section 951A income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineA[0].f2_06[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.a_col_v",
+      "label": "Row a, column (v) — Year-end balance to recharacterize: Section 951A income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineA[0].f2_07[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.b_col_i",
+      "label": "Row b, column (i) — Year-end balance to recharacterize: Foreign branch income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineB[0].f2_09[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.b_col_iii",
+      "label": "Row b, column (iii) — Year-end balance to recharacterize: Foreign branch income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineB[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.b_col_iv",
+      "label": "Row b, column (iv) — Year-end balance to recharacterize: Foreign branch income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineB[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.b_col_v",
+      "label": "Row b, column (v) — Year-end balance to recharacterize: Foreign branch income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineB[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.c_col_i",
+      "label": "Row c, column (i) — Year-end balance to recharacterize: Passive category income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineC[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.c_col_ii",
+      "label": "Row c, column (ii) — Year-end balance to recharacterize: Passive category income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineC[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.c_col_iv",
+      "label": "Row c, column (iv) — Year-end balance to recharacterize: Passive category income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineC[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.c_col_v",
+      "label": "Row c, column (v) — Year-end balance to recharacterize: Passive category income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineC[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.d_col_i",
+      "label": "Row d, column (i) — Year-end balance to recharacterize: General category income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineD[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.d_col_ii",
+      "label": "Row d, column (ii) — Year-end balance to recharacterize: General category income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineD[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.d_col_iii",
+      "label": "Row d, column (iii) — Year-end balance to recharacterize: General category income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineD[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.d_col_v",
+      "label": "Row d, column (v) — Year-end balance to recharacterize: General category income (Other income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineD[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.e_identify_1",
+      "label": "Row e — Other income: identify (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineE[0].OtherIncome[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 167.8,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.e_identify_2",
+      "label": "Row e — Other income: identify (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineE[0].OtherIncome[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.e_col_i",
+      "label": "Row e, column (i) — Year-end balance to recharacterize: Other income (Section 951A income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineE[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 432.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.e_col_ii",
+      "label": "Row e, column (ii) — Year-end balance to recharacterize: Other income (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineE[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 432.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.e_col_iii",
+      "label": "Row e, column (iii) — Year-end balance to recharacterize: Other income (Passive category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineE[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 432.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part2.e_col_iv",
+      "label": "Row e, column (iv) — Year-end balance to recharacterize: Other income (General category income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part2[0].LineE[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 432.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.1_col_i",
+      "label": "Line 1, column (i) — Overall foreign loss account: Beginning balance (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line1[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.1_col_ii",
+      "label": "Line 1, column (ii) — Overall foreign loss account: Beginning balance (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line1[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.1_col_iii",
+      "label": "Line 1, column (iii) — Overall foreign loss account: Beginning balance (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line1[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.1_col_iv",
+      "label": "Line 1, column (iv) — Overall foreign loss account: Beginning balance (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line1[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.1_col_v",
+      "label": "Line 1, column (v) — Overall foreign loss account: Beginning balance (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line1[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.2_col_i",
+      "label": "Line 2, column (i) — Overall foreign loss account: Current year additions (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line2[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.2_col_ii",
+      "label": "Line 2, column (ii) — Overall foreign loss account: Current year additions (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line2[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.2_col_iii",
+      "label": "Line 2, column (iii) — Overall foreign loss account: Current year additions (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line2[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.2_col_iv",
+      "label": "Line 2, column (iv) — Overall foreign loss account: Current year additions (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line2[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.2_col_v",
+      "label": "Line 2, column (v) — Overall foreign loss account: Current year additions (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line2[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 396.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.3_col_i",
+      "label": "Line 3, column (i) — Overall foreign loss account: Current year reductions (other than recapture) (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line3[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 241.6,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.3_col_ii",
+      "label": "Line 3, column (ii) — Overall foreign loss account: Current year reductions (other than recapture) (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line3[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 328,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.3_col_iii",
+      "label": "Line 3, column (iii) — Overall foreign loss account: Current year reductions (other than recapture) (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line3[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 414.4,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.3_col_iv",
+      "label": "Line 3, column (iv) — Overall foreign loss account: Current year reductions (other than recapture) (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line3[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 500.8,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.3_col_v",
+      "label": "Line 3, column (v) — Overall foreign loss account: Current year reductions (other than recapture) (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line3[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 587.2,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.4_col_i",
+      "label": "Line 4, column (i) — Overall foreign loss account: Current year recapture (from Part I, line 7) (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line4[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 241.6,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.4_col_ii",
+      "label": "Line 4, column (ii) — Overall foreign loss account: Current year recapture (from Part I, line 7) (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line4[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 328,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.4_col_iii",
+      "label": "Line 4, column (iii) — Overall foreign loss account: Current year recapture (from Part I, line 7) (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line4[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 414.4,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.4_col_iv",
+      "label": "Line 4, column (iv) — Overall foreign loss account: Current year recapture (from Part I, line 7) (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line4[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 500.8,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.4_col_v",
+      "label": "Line 4, column (v) — Overall foreign loss account: Current year recapture (from Part I, line 7) (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line4[0].f2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 587.2,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.5_col_i",
+      "label": "Line 5, column (i) — Overall foreign loss account: Ending balance — Combine lines 1 through 4 (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line5[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.5_col_ii",
+      "label": "Line 5, column (ii) — Overall foreign loss account: Ending balance — Combine lines 1 through 4 (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line5[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.5_col_iii",
+      "label": "Line 5, column (iii) — Overall foreign loss account: Ending balance — Combine lines 1 through 4 (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line5[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.5_col_iv",
+      "label": "Line 5, column (iv) — Overall foreign loss account: Ending balance — Combine lines 1 through 4 (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line5[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part3.5_col_v",
+      "label": "Line 5, column (v) — Overall foreign loss account: Ending balance — Combine lines 1 through 4 (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Line5[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.1_col_i",
+      "label": "Line 1, column (i) — Overall domestic loss account: Beginning balance (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line1[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.1_col_ii",
+      "label": "Line 1, column (ii) — Overall domestic loss account: Beginning balance (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line1[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.1_col_iii",
+      "label": "Line 1, column (iii) — Overall domestic loss account: Beginning balance (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line1[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.1_col_iv",
+      "label": "Line 1, column (iv) — Overall domestic loss account: Beginning balance (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line1[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.1_col_v",
+      "label": "Line 1, column (v) — Overall domestic loss account: Beginning balance (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line1[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.2_col_i",
+      "label": "Line 2, column (i) — Overall domestic loss account: Current year additions (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line2[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.2_col_ii",
+      "label": "Line 2, column (ii) — Overall domestic loss account: Current year additions (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line2[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.2_col_iii",
+      "label": "Line 2, column (iii) — Overall domestic loss account: Current year additions (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line2[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.2_col_iv",
+      "label": "Line 2, column (iv) — Overall domestic loss account: Current year additions (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line2[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.2_col_v",
+      "label": "Line 2, column (v) — Overall domestic loss account: Current year additions (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line2[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.3_col_i",
+      "label": "Line 3, column (i) — Overall domestic loss account: Current year reductions (other than recapture) (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line3[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 241.6,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.3_col_ii",
+      "label": "Line 3, column (ii) — Overall domestic loss account: Current year reductions (other than recapture) (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line3[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 328,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.3_col_iii",
+      "label": "Line 3, column (iii) — Overall domestic loss account: Current year reductions (other than recapture) (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line3[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 414.4,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.3_col_iv",
+      "label": "Line 3, column (iv) — Overall domestic loss account: Current year reductions (other than recapture) (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line3[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 500.8,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.3_col_v",
+      "label": "Line 3, column (v) — Overall domestic loss account: Current year reductions (other than recapture) (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line3[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 587.2,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.4_col_i",
+      "label": "Line 4, column (i) — Overall domestic loss account: Subtotal — Combine lines 1 through 3 (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line4[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.4_col_ii",
+      "label": "Line 4, column (ii) — Overall domestic loss account: Subtotal — Combine lines 1 through 3 (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line4[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.4_col_iii",
+      "label": "Line 4, column (iii) — Overall domestic loss account: Subtotal — Combine lines 1 through 3 (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line4[0].f2_85[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.4_col_iv",
+      "label": "Line 4, column (iv) — Overall domestic loss account: Subtotal — Combine lines 1 through 3 (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line4[0].f2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.4_col_v",
+      "label": "Line 4, column (v) — Overall domestic loss account: Subtotal — Combine lines 1 through 3 (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line4[0].f2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.5_col_i",
+      "label": "Line 5, column (i) — Overall domestic loss account: Current year recapture (from Part I, line 10) (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line5[0].f2_89[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.5_col_ii",
+      "label": "Line 5, column (ii) — Overall domestic loss account: Current year recapture (from Part I, line 10) (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line5[0].f2_90[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.5_col_iii",
+      "label": "Line 5, column (iii) — Overall domestic loss account: Current year recapture (from Part I, line 10) (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line5[0].f2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.5_col_iv",
+      "label": "Line 5, column (iv) — Overall domestic loss account: Current year recapture (from Part I, line 10) (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line5[0].f2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.5_col_v",
+      "label": "Line 5, column (v) — Overall domestic loss account: Current year recapture (from Part I, line 10) (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line5[0].f2_93[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 252.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.6_col_i",
+      "label": "Line 6, column (i) — Overall domestic loss account: Ending balance — Subtract line 5 from line 4 (Section 951A income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line6[0].f2_95[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 240.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.6_col_ii",
+      "label": "Line 6, column (ii) — Overall domestic loss account: Ending balance — Subtract line 5 from line 4 (Foreign branch income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line6[0].f2_96[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 240.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.6_col_iii",
+      "label": "Line 6, column (iii) — Overall domestic loss account: Ending balance — Subtract line 5 from line 4 (Passive category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line6[0].f2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 240.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.6_col_iv",
+      "label": "Line 6, column (iv) — Overall domestic loss account: Ending balance — Subtract line 5 from line 4 (General category income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line6[0].f2_98[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 240.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-j.1.part4.6_col_v",
+      "label": "Line 6, column (v) — Overall domestic loss account: Ending balance — Subtract line 5 from line 4 (Other income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].Line6[0].f2_99[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 240.004
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/1118-schedule-j/blank.pdf",
+    "ingestedAt": "2026-11-29T11:42:37.518Z",
+    "totalFields": 195,
+    "skipped": 0,
+    "catalogEntries": 195
+  }
+}
