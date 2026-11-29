@@ -76,8 +76,20 @@ export interface ScheduleGProperty {
   remedialIncome: number;
   accelerationGain?: number;
   section367Gain?: number;
-  /* The gain deferral method stops applying to the property during the year. */
+  /*
+   * The gain deferral method stops applying to the property during the year.
+   * Asked after an acceleration event (column 7(a), which also covers a
+   * partial one); a termination event or a section 367 transfer ends it with
+   * no answer (cfr-26-2025::sec::s1.721(c)-5::b-1, ::e).
+   */
   deferralEnds?: boolean;
+  /*
+   * With column 7(d): the percentage (above 0, below 100) of the U.S.
+   * transferor's interest in the partnership disposed of during the year in
+   * fully taxable dispositions. Column (b) keeps the rest of the remaining
+   * built-in gain (cfr-26-2025::sec::s1.721(c)-5::f).
+   */
+  interestDisposedPercent?: number;
   /* Part III and Part IV. */
   shares: Record<ScheduleGItem, ScheduleGShares>;
   allocatedToTransferor: Record<ScheduleGItem, ScheduleGBookAndTax>;
@@ -155,6 +167,10 @@ function missingPropertyAnswers(row: unknown, index: number, taxYear: number): s
   const contributedEarlier = typeof year === "number" && year < taxYear;
   const recovery = isRecord(property.costRecovery) ? property.costRecovery : undefined;
   const hasRecovery = property.recoveryPeriod !== undefined;
+  const events = isRecord(property.events) ? property.events : {};
+  const disposed = property.interestDisposedPercent;
+  const disposedIsShare =
+    typeof disposed === "number" && Number.isFinite(disposed) && disposed > 0 && disposed < 100;
   return [
     ...failing(prefix, [
       ["contributionYear", Number.isInteger(year) && (year as number) <= taxYear],
@@ -167,6 +183,7 @@ function missingPropertyAnswers(row: unknown, index: number, taxYear: number): s
       ["remainingGainAtStart", !contributedEarlier || isNumber(property.remainingGainAtStart)],
       ["costRecovery", !hasRecovery || (isNumber(recovery?.book) && isNumber(recovery?.tax))],
       ["remedialIncome", isNumber(property.remedialIncome)],
+      ["interestDisposedPercent", events.taxDisposition !== true || disposedIsShare],
     ]),
     ...missingItemAnswers(prefix, property),
   ];

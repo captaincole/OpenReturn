@@ -127,6 +127,34 @@ export function remainingAtEnd(
   return atLeast(0, start - decrease - sum(accelerationGain) - sum(section367Gain));
 }
 
+/*
+ * The method stops applying to the property. A termination event and a
+ * section 367 transfer always end it: "the section 721(c) property will no
+ * longer be subject to the gain deferral method"
+ * (cfr-26-2025::sec::s1.721(c)-5::b-1), and "then the property will no longer
+ * be subject to the gain deferral method" (cfr-26-2025::sec::s1.721(c)-5::e).
+ * Column 7(a) covers a partial acceleration event too, which does not end it,
+ * so after 7(a) the fact says it (deferralEnds).
+ */
+export const methodEnds = (property: ScheduleGProperty): boolean =>
+  property.deferralEnds === true ||
+  property.events?.termination === true ||
+  property.events?.section367Transfer === true;
+
+/*
+ * After a fully taxable disposition of a portion of the interest (column
+ * 7(d)), column (b) is the part of the remaining built-in gain that belongs to
+ * the portion kept: "The principles of § 1.704-3(a)(7) will apply to determine
+ * the remaining built-in gain in section 721(c) property that is attributable
+ * to the portion of the interest in a section 721(c) partnership that is
+ * retained" (cfr-26-2025::sec::s1.721(c)-5::f), and the transferee takes "the
+ * share of built-in gain or loss proportionate to the interest transferred"
+ * (cfr-26-2025::sec::s1.704-3::a-7). `disposedPercent` is the percentage of
+ * the U.S. transferor's interest disposed of; without 7(d) nothing changes.
+ */
+export const retainedPortion = (remaining: number, disposedPercent: number | undefined): number =>
+  roundDollars(remaining * (1 - sum(disposedPercent) / 100));
+
 const eventsOf = (events: ScheduleGEvents | undefined): Record<EventName, boolean> =>
   Object.fromEntries(EVENT_NAMES.map((name) => [name, events?.[name] === true])) as Record<
     EventName,
@@ -142,6 +170,15 @@ export function propertyLines(property: ScheduleGProperty): PropertyLines {
   const accelerationGain = roundDollars(property.accelerationGain);
   const section367Gain = roundDollars(property.section367Gain);
   const decrease = roundDollars(differenceDecrease(property.costRecovery));
+  const wholeInterest = remainingAtEnd(
+    start,
+    decrease,
+    accelerationGain,
+    section367Gain,
+    methodEnds(property),
+  );
+  const disposedPercent =
+    property.events?.taxDisposition === true ? property.interestDisposedPercent : undefined;
   return {
     contributionYear: String(property.contributionYear),
     description: property.description.trim(),
@@ -153,13 +190,7 @@ export function propertyLines(property: ScheduleGProperty): PropertyLines {
     basis,
     builtInGain: builtIn,
     remainingAtStart: start,
-    remainingAtEnd: remainingAtEnd(
-      start,
-      decrease,
-      accelerationGain,
-      section367Gain,
-      property.deferralEnds === true,
-    ),
+    remainingAtEnd: retainedPortion(wholeInterest, disposedPercent),
     remedialIncome: roundDollars(property.remedialIncome),
     accelerationGain,
     section367Gain,

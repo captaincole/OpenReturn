@@ -68,7 +68,7 @@ describe("Schedule G who files (schedule-g-form-8865-statement::b01)", () => {
     const run = evaluate(base.facts);
     expect(run.files(FORM)).toBe(true);
     expect(run.pending.pendingFacts).not.toContain(SCHEDULE_KEY);
-    expect(run.field("0.part2.total_col_b")?.result).toMatchObject({ ok: true, value: 3338846 });
+    expect(run.field("0.part2.total_col_b")?.result).toMatchObject({ ok: true, value: 3004961 });
   });
 
   it("with no partnership fact and no decision, it does not file and asks nothing", () => {
@@ -138,6 +138,21 @@ describe("Schedule G waits for its answers", () => {
       each.contributionYear < 2025 ? { ...each, remainingGainAtStart: undefined } : each,
     );
     expect(evaluate(withSchedule({ properties })).pending.pendingFacts).toContain(SCHEDULE_KEY);
+  });
+
+  it("column 7(d) needs the percentage of the interest disposed of (s1.721(c)-5::f)", () => {
+    const missing = scheduleValue.properties.map((each) =>
+      each.events?.taxDisposition ? { ...each, interestDisposedPercent: undefined } : each,
+    );
+    expect(evaluate(withSchedule({ properties: missing })).pending.pendingFacts).toContain(
+      SCHEDULE_KEY,
+    );
+    const whole = scheduleValue.properties.map((each) =>
+      each.events?.taxDisposition ? { ...each, interestDisposedPercent: 100 } : each,
+    );
+    expect(evaluate(withSchedule({ properties: whole })).pending.pendingFacts).toContain(
+      SCHEDULE_KEY,
+    );
   });
 
   it("property with a recovery period needs its book and tax cost recovery", () => {

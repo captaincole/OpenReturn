@@ -115,6 +115,41 @@ describe("Part II column (b), limits", () => {
     expect(remainingAtEnd(1000, 0, undefined, 300, true)).toBe(0);
   });
 
+  it("is 0 after a termination event or a section 367 transfer, with no deferralEnds (s1.721(c)-5::b-1, ::e)", () => {
+    const land = { fairMarketValue: 600000, basis: 250000 };
+    expect(propertyLines(property({ ...land, events: { termination: true } })).remainingAtEnd).toBe(
+      0,
+    );
+    const moved = property({
+      ...land,
+      events: { section367Transfer: true },
+      section367Gain: 87500,
+    });
+    expect(propertyLines(moved).remainingAtEnd).toBe(0);
+    // A partial acceleration event alone does not end the method.
+    const partial = property({ ...land, events: { acceleration: true }, accelerationGain: 50000 });
+    expect(propertyLines(partial).remainingAtEnd).toBe(300000);
+  });
+
+  it("keeps the part of the remaining built-in gain that belongs to the interest kept (s1.721(c)-5::f)", () => {
+    const warehouse = property({
+      contributionYear: 2024,
+      fairMarketValue: 900000,
+      basis: 450000,
+      recoveryPeriod: "39 years",
+      remainingGainAtStart: 440385,
+      costRecovery: { book: 23077, tax: 11538 },
+    });
+    expect(propertyLines(warehouse).remainingAtEnd).toBe(428846);
+    const sold = { ...warehouse, events: { taxDisposition: true }, interestDisposedPercent: 10 };
+    // 428,846 × 90% = 385,961.40.
+    expect(propertyLines(sold).remainingAtEnd).toBe(385961);
+    // Without column 7(d) a stated percentage changes nothing.
+    expect(propertyLines({ ...warehouse, interestDisposedPercent: 10 }).remainingAtEnd).toBe(
+      428846,
+    );
+  });
+
   it("property contributed this year starts at its built-in gain; earlier property at the stated amount", () => {
     expect(propertyLines(property({ remainingGainAtStart: 99 })).remainingAtStart).toBe(600);
     const earlier = property({ contributionYear: 2024, remainingGainAtStart: 550.5 });

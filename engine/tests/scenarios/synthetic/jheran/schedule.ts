@@ -26,6 +26,16 @@ const sharesForEveryItem: Record<ScheduleGItem, ScheduleGShares> = {
 
 const none: ScheduleGBookAndTax = { book: 0, tax: 0 };
 
+/*
+ * On December 31, 2025 Jheran sold 10% of his interest (7 of his 70
+ * percentage points) to an unrelated buyer for cash, a fully taxable sale. It
+ * is column 7(d) of every property the partnership still held under the
+ * method, and each keeps 90% of its remaining built-in gain
+ * (cfr-26-2025::sec::s1.721(c)-5::f). The gain on the sale is not recorded
+ * here (README.md).
+ */
+const SOLD_ON_DECEMBER_31 = { events: { taxDisposition: true }, interestDisposedPercent: 10 };
+
 export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
   successorPartnership: false,
   successorUsTransferor: false,
@@ -40,7 +50,7 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
       effectivelyConnected: true,
       fairMarketValue: 900000,
       basis: 450000,
-      events: { taxDisposition: true },
+      ...SOLD_ON_DECEMBER_31,
       remainingGainAtStart: 440385,
       costRecovery: { book: 23077, tax: 11538 },
       remedialIncome: 3462,
@@ -61,6 +71,7 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
       effectivelyConnected: false,
       fairMarketValue: 2400000,
       basis: 0,
+      ...SOLD_ON_DECEMBER_31,
       remainingGainAtStart: 2080000,
       costRecovery: { book: 160000, tax: 0 },
       remedialIncome: 64000,
@@ -83,7 +94,6 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
       events: { section367Transfer: true },
       remedialIncome: 0,
       section367Gain: 87500,
-      deferralEnds: true,
       shares: sharesForEveryItem,
       allocatedToTransferor: { income: none, gain: none, deduction: none, loss: none },
     },
@@ -96,7 +106,8 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
       effectivelyConnected: false,
       fairMarketValue: 1500000,
       basis: 300000,
-      events: { acceleration: true },
+      events: { acceleration: true, taxDisposition: true },
+      interestDisposedPercent: 10,
       costRecovery: { book: 80000, tax: 20000 },
       remedialIncome: 18000,
       accelerationGain: 150000,

@@ -40,13 +40,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part I line 1, column (a) — Remaining built-in gain at beginning of tax year
       "form-8865-schedule-g.0.part2.1_col_a": 2080000,
       // Part I line 1, column (b) — Remaining built-in gain at end of tax year
-      "form-8865-schedule-g.0.part2.1_col_b": 1920000,
+      "form-8865-schedule-g.0.part2.1_col_b": 1728000,
       // Part I line 1, column (c) — Remedial income allocated to U.S. transferor
       "form-8865-schedule-g.0.part2.1_col_c": 64000,
       // Part I line 2, column (a) — Remaining built-in gain at beginning of tax year
       "form-8865-schedule-g.0.part2.2_col_a": 1200000,
       // Part I line 2, column (b) — Remaining built-in gain at end of tax year
-      "form-8865-schedule-g.0.part2.2_col_b": 990000,
+      "form-8865-schedule-g.0.part2.2_col_b": 891000,
       // Part I line 2, column (c) — Remedial income allocated to U.S. transferor
       "form-8865-schedule-g.0.part2.2_col_c": 18000,
       // Part I line 2, column (d) — Gain recognized due to acceleration event
@@ -54,7 +54,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part I line 3, column (a) — Remaining built-in gain at beginning of tax year
       "form-8865-schedule-g.0.part2.3_col_a": 440385,
       // Part I line 3, column (b) — Remaining built-in gain at end of tax year
-      "form-8865-schedule-g.0.part2.3_col_b": 428846,
+      "form-8865-schedule-g.0.part2.3_col_b": 385961,
       // Part I line 3, column (c) — Remedial income allocated to U.S. transferor
       "form-8865-schedule-g.0.part2.3_col_c": 3462,
       // Part I line 4, column (a) — Remaining built-in gain at beginning of tax year
@@ -64,7 +64,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Total row, column (a) — Remaining built-in gain at beginning of tax year
       "form-8865-schedule-g.0.part2.total_col_a": 4070385,
       // Total row, column (b) — Remaining built-in gain at end of tax year
-      "form-8865-schedule-g.0.part2.total_col_b": 3338846,
+      "form-8865-schedule-g.0.part2.total_col_b": 3004961,
       // Total row, column (c) — Remedial income allocated to U.S. transferor
       "form-8865-schedule-g.0.part2.total_col_c": 85462,
       // Total row, column (d) — Gain recognized due to acceleration event
@@ -115,7 +115,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-g.0.header.filing_year_tax_year_of_contribution",
       "form-8865-schedule-g.0.header.filing_year_annual_reporting",
       "form-8865-schedule-g.0.part1.1_col_4",
+      "form-8865-schedule-g.0.part1.1_col_7d",
       "form-8865-schedule-g.0.part1.2_col_7a",
+      "form-8865-schedule-g.0.part1.2_col_7d",
       "form-8865-schedule-g.0.part1.3_col_5",
       "form-8865-schedule-g.0.part1.3_col_7d",
       "form-8865-schedule-g.0.part1.4_col_7e",
@@ -129,6 +131,55 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-g.1.part5.6b_gain_deferral_method_yes",
       "form-8865-schedule-g.1.part5.7a_treaty_waiver_filed_yes",
       "form-8865-schedule-g.1.part5.7b_effectively_connected_income_yes",
+    ],
+  },
+  // Form 8865, from the partnership's statements (facts.ts), checked by hand on 2026-11-29.
+  "form-8865": {
+    engineFields: {
+      // Schedule B, line 1a — Gross receipts or sales
+      "form-8865.2.sched_b.1a_gross_receipts_sales": 1850000,
+      // Schedule B, line 1c — 1a less returns and allowances (none)
+      "form-8865.2.sched_b.1c_net_receipts": 1850000,
+      // Schedule B, line 2 — Cost of goods sold
+      "form-8865.2.sched_b.2_cost_of_goods_sold": 940000,
+      // Schedule B, line 3 — 1,850,000 − 940,000
+      "form-8865.2.sched_b.3_gross_profit": 910000,
+      // Schedule B, line 8 — Total income (loss)
+      "form-8865.2.sched_b.8_total_income": 910000,
+      // Schedule B, line 9 — Salaries and wages
+      "form-8865.2.sched_b.9_salaries_wages": 310000,
+      // Schedule B, line 16a — Depreciation
+      "form-8865.2.sched_b.16a_depreciation": 271231,
+      // Schedule B, line 16c — Depreciation less depreciation reported elsewhere (none)
+      "form-8865.2.sched_b.16c_net_depreciation": 271231,
+      // Schedule B, line 21 — 310,000 + 271,231
+      "form-8865.2.sched_b.21_total_deductions": 581231,
+      // Schedule B, line 22 — 910,000 − 581,231
+      "form-8865.2.sched_b.22_ordinary_business_income": 328769,
+      // Schedule K, line 1 — Schedule B, line 22
+      "form-8865.2.sched_k.1_ordinary_business_income": 328769,
+      // Schedule L, line 1, column (d) — Cash, end of year
+      "form-8865.3.sched_l.1_col_d": 420000,
+      // Schedule L, line 14, column (d) — Total assets
+      "form-8865.4.sched_l.14_col_d": 420000,
+      // Schedule L, line 21, column (d) — Partners' capital accounts
+      "form-8865.4.sched_l.21_col_d": 420000,
+      // Schedule L, line 22, column (d) — Total liabilities and capital
+      "form-8865.4.sched_l.22_col_d": 420000,
+      // Schedule M, line 2b, column (b) — Total foreign assets, general category
+      "form-8865.4.sched_m.2b_col_b": 420000,
+      // Schedule M-1, line 1 — Net income (loss) per books
+      "form-8865.4.sched_m1.1_net_income_per_books": 328769,
+      // Schedule M-1, line 5 — Add lines 1 through 4
+      "form-8865.4.sched_m1.5_add_lines_1_through_4": 328769,
+      // Schedule M-1, line 9 — Line 5 less line 8
+      "form-8865.4.sched_m1.9_income_loss": 328769,
+    },
+    renderedChecked: [
+      // A U.S. transferor of section 721(c) property (Category 1) that contributed property this year (Category 3).
+      "form-8865.0.line.a_category_1",
+      "form-8865.0.line.a_category_3",
+      "form-8865.0.line.h6_721c_partnership_yes",
     ],
   },
   "form-1040": {
