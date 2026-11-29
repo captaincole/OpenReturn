@@ -7,7 +7,7 @@ She owns Ashcombe Marine Supply Inc., a Washington corporation, and draws a sala
 - **Cascadia Rigging Ltd.**, a British Columbia maker of marine rigging. She owns 60%. Her brother Corlan, a U.S. citizen, owns 40%. Its books are in Canadian dollars.
 - **Ashcombe Trading (Hong Kong) Limited**, her wholly owned sourcing company. Its books are in U.S. dollars.
 
-Both are controlled foreign corporations, and she is in Categories 4 and 5a for each. So she files two Forms 5471 and two Schedules M (`irs-5471-inst-2025::sec::schedule-m::b01`). Both companies earn active business income only, so neither has a Schedule I amount, and nothing reaches Schedule 1. She takes the standard deduction. The return is federal only: Washington has no income tax.
+Both are controlled foreign corporations, and she is in Categories 4 and 5a for each. So she files two Forms 5471 and two Schedules M (`irs-5471-inst-2025::sec::schedule-m::b01`). Both companies earn active business income only, so neither has a subpart F amount on Schedule I, and nothing reaches Schedule 1. Active income can still be tested income for a GILTI inclusion (Form 8992, Schedule 1 line 8o). Form 8992 has no rules yet (Form 5471 `QUESTIONS.md`, item 18), so this return shows none: its Form 1040 checks only that Schedule M changes nothing. She takes the standard deduction. The return is federal only: Washington has no income tax.
 
 Forms that file: Form 1040, Form 5471 (two copies), Schedule M (two copies). The golden PDFs hold the first copy of each; the unit tests check the second.
 
