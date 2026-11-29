@@ -11,4 +11,9 @@ export const form8840Spec = makeFormSpec({
   relativeDir: "federal/8840",
   register,
   resolveInfo: resolve8840Info,
+  // "Each alien individual must file a separate Form 8840" (federal/8840/filingInfo.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form8840Claims?.length ?? 1),
+    select: (info, index) => info && { ...info, form8840CopyIndex: index },
+  },
 });

@@ -7,6 +7,7 @@
 import { atLeast, numberOrBlank, sum } from "../../money.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { netLongTermGain } from "../1040/qdcgInputs.js";
+import { FORM_8689_LINE_41_ID, FORM_8689_LINE_46_ID } from "../8689/results.js";
 import { figuredForm8814 } from "../8814/totals.js";
 
 export type ReturnAccessor = { readonly [fieldId: string]: unknown };
@@ -59,10 +60,24 @@ export const LINE_3_UNNAMED_PAYMENTS = [
   "schedule-3.0.line.13a",
   "schedule-3.0.line.13c",
   "schedule-3.0.line.13d",
-  "schedule-3.0.line.13z_amount",
 ] as const;
+const SCHEDULE_3_LINE_13Z = "schedule-3.0.line.13z_amount";
 
 const hasAmount = (form: ReturnAccessor, id: string) => (numberOrBlank(form[id]) ?? 0) !== 0;
+
+/*
+ * The credit for U.S. tax paid to the USVI, Form 8689 lines 41 and 46, which
+ * Schedule 3 line 13z holds (federal/8689/results.ts). Line 6: "To take the
+ * credit, you must complete Form 8689 ... You can include that credit here"
+ * (irs-2210-inst-2025::sec::line-6::b01; Form 2210-F line 8,
+ * irs-2210f-inst-2025::sec::line-8::b01). Including it only lowers the
+ * penalty, so the engine includes it. 0 without Form 8689.
+ */
+const usviCredit = (form: ReturnAccessor) =>
+  sum(form[FORM_8689_LINE_41_ID], form[FORM_8689_LINE_46_ID]);
+
+/* Line 13z with the Form 8689 credit taken out: an amount the instructions do not name. */
+const otherLine13z = (form: ReturnAccessor) => sum(form[SCHEDULE_3_LINE_13Z]) - usviCredit(form);
 
 /* What Part I needs from the return; undefined while Form 1040 line 22 or 25d waits. */
 export interface PartIReturnAmounts {
@@ -84,8 +99,11 @@ export function partIReturnAmounts(form: ReturnAccessor): PartIReturnAmounts | u
     householdEmploymentTaxes: sum(form[HOUSEHOLD_EMPLOYMENT_TAXES]),
     refundableCredits: sum(...LINE_3_REFUNDABLE_CREDITS.map((id) => form[id])),
     incomeTaxWithheld: line25d,
-    /* Line 6: Form 1040 line 25d and Schedule 3 line 11 (irs-2210-inst-2025::sec::line-6::b01). */
-    withholding: line25d + sum(form["schedule-3.0.line.11"]),
+    /*
+     * Line 6: Form 1040 line 25d, Schedule 3 line 11 and the Form 8689 credit
+     * (irs-2210-inst-2025::sec::line-6::b01).
+     */
+    withholding: line25d + sum(form["schedule-3.0.line.11"], usviCredit(form)),
   };
 }
 
@@ -95,7 +113,7 @@ export function partIReturnAmounts(form: ReturnAccessor): PartIReturnAmounts | u
  * line-4::b01, line-8::b01), so it reads the same gaps.
  */
 export function partIGap(form: ReturnAccessor): string | undefined {
-  if (LINE_3_UNNAMED_PAYMENTS.some((id) => hasAmount(form, id))) {
+  if (LINE_3_UNNAMED_PAYMENTS.some((id) => hasAmount(form, id)) || otherLine13z(form) !== 0) {
     return "Schedule 3 line 13a, 13c, 13d or 13z has an amount, and the Form 2210 line 3 (Form 2210-F line 4) instructions do not say whether it counts as a refundable credit.";
   }
   /*
