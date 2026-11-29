@@ -10,6 +10,7 @@ import {
   makeBusinessFactKey,
   makeEstimatedTaxPaymentFactKey,
   makeForeignDisregardedEntityFactKey,
+  makeForeignDisregardedEntityScheduleMFactKey,
   makeForeignFinancialAssetFactKey,
   OTHER_INCOME_KEYS,
   type BusinessFactValue,
@@ -214,6 +215,13 @@ export const asneFacts: TaxFactRow[] = [
   idFact("occupation", "Cartographer"),
   idFact("phone", "915-555-0158"),
   fact("foreign", ENTITY_KEY, nordlys, BOOKS),
+  /* Schedule M (Form 8858): the company dealt only with Asne, its tax owner, and those dealings are disregarded. */
+  fact(
+    "foreign",
+    makeForeignDisregardedEntityScheduleMFactKey(ENTITY_SLUG),
+    { noTransactions: true },
+    BOOKS,
+  ),
   fact("self_employment", BUSINESS_KEY, mappingBusiness, BOOKS),
   fact(
     "foreign",
