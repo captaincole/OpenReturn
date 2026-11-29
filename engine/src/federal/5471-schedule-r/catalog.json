@@ -1,0 +1,1559 @@
+{
+  "form": {
+    "formId": "form-5471-schedule-r",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule R (Form 5471), Distributions From a Foreign Corporation"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5471-schedule-r.0.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 659.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.header.reference_id_number",
+      "label": "Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 659.967
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.1_col_a",
+      "label": "Line 1, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 587.967
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.1_col_b",
+      "label": "Line 1, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.1_col_c",
+      "label": "Line 1, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.1_col_d",
+      "label": "Line 1, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.2_col_a",
+      "label": "Line 2, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line2[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 563.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.2_col_b",
+      "label": "Line 2, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line2[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.2_col_c",
+      "label": "Line 2, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line2[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.2_col_d",
+      "label": "Line 2, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line2[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.3_col_a",
+      "label": "Line 3, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line3[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 539.965
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.3_col_b",
+      "label": "Line 3, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line3[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 539.965
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.3_col_c",
+      "label": "Line 3, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line3[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 539.965
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.3_col_d",
+      "label": "Line 3, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line3[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 539.965
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.4_col_a",
+      "label": "Line 4, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line4[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 515.964
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.4_col_b",
+      "label": "Line 4, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line4[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 515.964
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.4_col_c",
+      "label": "Line 4, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line4[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 515.964
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.4_col_d",
+      "label": "Line 4, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line4[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 515.964
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.5_col_a",
+      "label": "Line 5, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line5[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 491.963
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.5_col_b",
+      "label": "Line 5, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line5[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 491.963
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.5_col_c",
+      "label": "Line 5, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line5[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 491.963
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.5_col_d",
+      "label": "Line 5, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line5[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 491.963
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.6_col_a",
+      "label": "Line 6, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line6[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 467.962
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.6_col_b",
+      "label": "Line 6, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line6[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 467.962
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.6_col_c",
+      "label": "Line 6, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line6[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 467.962
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.6_col_d",
+      "label": "Line 6, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line6[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 467.962
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.7_col_a",
+      "label": "Line 7, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line7[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 443.961
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.7_col_b",
+      "label": "Line 7, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line7[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 443.961
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.7_col_c",
+      "label": "Line 7, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line7[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 443.961
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.7_col_d",
+      "label": "Line 7, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line7[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 443.961
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.8_col_a",
+      "label": "Line 8, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line8[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 419.96
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.8_col_b",
+      "label": "Line 8, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line8[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 419.96
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.8_col_c",
+      "label": "Line 8, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line8[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 419.96
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.8_col_d",
+      "label": "Line 8, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line8[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 419.96
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.9_col_a",
+      "label": "Line 9, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line9[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 395.959
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.9_col_b",
+      "label": "Line 9, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line9[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 395.959
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.9_col_c",
+      "label": "Line 9, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line9[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 395.959
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.9_col_d",
+      "label": "Line 9, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line9[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 395.959
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.10_col_a",
+      "label": "Line 10, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line10[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 371.958
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.10_col_b",
+      "label": "Line 10, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line10[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 371.958
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.10_col_c",
+      "label": "Line 10, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line10[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 371.958
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.10_col_d",
+      "label": "Line 10, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line10[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 371.958
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.11_col_a",
+      "label": "Line 11, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line11[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 347.957
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.11_col_b",
+      "label": "Line 11, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line11[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 347.957
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.11_col_c",
+      "label": "Line 11, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line11[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 347.957
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.11_col_d",
+      "label": "Line 11, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line11[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 347.957
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.12_col_a",
+      "label": "Line 12, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line12[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 323.956
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.12_col_b",
+      "label": "Line 12, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line12[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 323.956
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.12_col_c",
+      "label": "Line 12, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line12[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 323.956
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.12_col_d",
+      "label": "Line 12, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line12[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 323.956
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.13_col_a",
+      "label": "Line 13, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line13[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 299.955
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.13_col_b",
+      "label": "Line 13, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line13[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 299.955
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.13_col_c",
+      "label": "Line 13, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line13[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 299.955
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.13_col_d",
+      "label": "Line 13, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line13[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 299.955
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.14_col_a",
+      "label": "Line 14, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line14[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 275.954
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.14_col_b",
+      "label": "Line 14, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line14[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 275.954
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.14_col_c",
+      "label": "Line 14, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line14[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 275.954
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.14_col_d",
+      "label": "Line 14, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line14[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 275.954
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.15_col_a",
+      "label": "Line 15, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line15[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 251.953
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.15_col_b",
+      "label": "Line 15, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line15[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 251.953
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.15_col_c",
+      "label": "Line 15, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line15[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 251.953
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.15_col_d",
+      "label": "Line 15, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line15[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 251.953
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.16_col_a",
+      "label": "Line 16, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line16[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 227.952
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.16_col_b",
+      "label": "Line 16, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line16[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 227.952
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.16_col_c",
+      "label": "Line 16, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line16[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 227.952
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.16_col_d",
+      "label": "Line 16, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line16[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 227.952
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.17_col_a",
+      "label": "Line 17, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line17[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 203.951
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.17_col_b",
+      "label": "Line 17, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line17[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 203.951
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.17_col_c",
+      "label": "Line 17, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line17[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 203.951
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.17_col_d",
+      "label": "Line 17, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line17[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 203.951
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.18_col_a",
+      "label": "Line 18, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line18[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 179.95
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.18_col_b",
+      "label": "Line 18, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line18[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 179.95
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.18_col_c",
+      "label": "Line 18, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line18[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 179.95
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.18_col_d",
+      "label": "Line 18, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line18[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 179.95
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.19_col_a",
+      "label": "Line 19, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line19[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 155.949
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.19_col_b",
+      "label": "Line 19, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line19[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 155.949
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.19_col_c",
+      "label": "Line 19, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line19[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 155.949
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.19_col_d",
+      "label": "Line 19, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line19[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 155.949
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.20_col_a",
+      "label": "Line 20, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line20[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 131.948
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.20_col_b",
+      "label": "Line 20, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line20[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 131.948
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.20_col_c",
+      "label": "Line 20, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line20[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 131.948
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.20_col_d",
+      "label": "Line 20, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line20[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 131.948
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.21_col_a",
+      "label": "Line 21, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line21[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 107.947
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.21_col_b",
+      "label": "Line 21, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line21[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 107.947
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.21_col_c",
+      "label": "Line 21, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line21[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 107.947
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.21_col_d",
+      "label": "Line 21, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line21[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 107.947
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.22_col_a",
+      "label": "Line 22, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line22[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 83.946
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.22_col_b",
+      "label": "Line 22, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line22[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 83.946
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.22_col_c",
+      "label": "Line 22, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line22[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 83.946
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.22_col_d",
+      "label": "Line 22, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line22[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 83.946
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.23_col_a",
+      "label": "Line 23, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line23[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 59.945
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.23_col_b",
+      "label": "Line 23, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line23[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 59.945
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.23_col_c",
+      "label": "Line 23, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line23[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 59.945
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.23_col_d",
+      "label": "Line 23, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line23[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 59.945
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.24_col_a",
+      "label": "Line 24, column (a) — Description of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line24[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 35.944
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.24_col_b",
+      "label": "Line 24, column (b) — Date of distribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line24[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 35.944
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.24_col_c",
+      "label": "Line 24, column (c) — Amount of distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line24[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 35.944
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-r.0.line.24_col_d",
+      "label": "Line 24, column (d) — Amount of E&P distribution in foreign corporation’s functional currency",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines1-24[0].Line24[0].f1_101[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 35.944
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5471-schedule-r/blank.pdf",
+    "ingestedAt": "2026-11-29T11:29:58.973Z",
+    "totalFields": 101,
+    "skipped": 0,
+    "catalogEntries": 101
+  }
+}

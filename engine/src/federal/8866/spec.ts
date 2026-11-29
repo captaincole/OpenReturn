@@ -11,4 +11,9 @@ export const form8866Spec = makeFormSpec({
   relativeDir: "federal/8866",
   register,
   resolveInfo: resolve8866Info,
+  // More than 2 prior years: "attach additional Forms 8866 as needed" (8866/plan.ts).
+  copies: {
+    count: (info) => info?.form8866?.copyCount ?? 1,
+    select: (info, index) => info && { ...info, form8866CopyIndex: index },
+  },
 });

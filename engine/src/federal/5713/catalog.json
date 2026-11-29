@@ -1,0 +1,5769 @@
+{
+  "form": {
+    "formId": "form-5713",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Form 5713, International Boycott Report"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5713.0.header.tax_year_beginning",
+      "label": "For tax year beginning (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].p1-t1[0]",
+      "position": {
+        "page": 0,
+        "x": 232.674,
+        "y": 718.415
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.tax_year_beginning_year",
+      "label": "For tax year beginning, 20__ (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].p1-t2[0]",
+      "position": {
+        "page": 0,
+        "x": 409.137,
+        "y": 718.415
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-5713.0.header.tax_year_ending",
+      "label": "and ending (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].p1-t3[0]",
+      "position": {
+        "page": 0,
+        "x": 204.593,
+        "y": 706.416
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.tax_year_ending_year",
+      "label": "and ending, 20__ (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].p1-t4[0]",
+      "position": {
+        "page": 0,
+        "x": 409.137,
+        "y": 706.416
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-5713.0.header.name",
+      "label": "Name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t5[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 672.006
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t6[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 672.006
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.address_street",
+      "label": "Number, street, and room or suite no. If a P.O. box, see instructions",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t7[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 648.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.address_city_state_zip",
+      "label": "City or town, state, and ZIP code",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t8[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 624.007
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.service_center_address",
+      "label": "Address of service center where your tax return is filed",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t9[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.filer_type_individual",
+      "label": "Type of filer — Individual",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 52.399,
+        "y": 578.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.filer_type_partnership",
+      "label": "Type of filer — Partnership",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01_0_[1]",
+      "position": {
+        "page": 0,
+        "x": 145.999,
+        "y": 578.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.filer_type_corporation",
+      "label": "Type of filer — Corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01_0_[2]",
+      "position": {
+        "page": 0,
+        "x": 246.799,
+        "y": 578.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.filer_type_trust",
+      "label": "Type of filer — Trust",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01_0_[3]",
+      "position": {
+        "page": 0,
+        "x": 347.599,
+        "y": 578.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.filer_type_estate",
+      "label": "Type of filer — Estate",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01_0_[4]",
+      "position": {
+        "page": 0,
+        "x": 419.599,
+        "y": 578.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.header.filer_type_other",
+      "label": "Type of filer — Other",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01_0_[5]",
+      "position": {
+        "page": 0,
+        "x": 498.799,
+        "y": 578.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.1_individual_agi",
+      "label": "Line 1 — Individuals: Enter adjusted gross income from your tax return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t10[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 564.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_1_col_name",
+      "label": "Line 2b, row 1, Name — Corporation member of the controlled group",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t11[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_1_col_identifying_number",
+      "label": "Line 2b, row 1, Identifying number — Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t12[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_2_col_name",
+      "label": "Line 2b, row 2, Name — Corporation member of the controlled group",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t13[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 444.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_2_col_identifying_number",
+      "label": "Line 2b, row 2, Identifying number — Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t14[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 444.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_3_col_name",
+      "label": "Line 2b, row 3, Name — Corporation member of the controlled group",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t15[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_3_col_identifying_number",
+      "label": "Line 2b, row 3, Identifying number — Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t16[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 432.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_4_col_name",
+      "label": "Line 2b, row 4, Name — Corporation member of the controlled group",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t17[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 420.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_4_col_identifying_number",
+      "label": "Line 2b, row 4, Identifying number — Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t18[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 420.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_5_col_name",
+      "label": "Line 2b, row 5, Name — Corporation member of the controlled group",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t19[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 408.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_5_col_identifying_number",
+      "label": "Line 2b, row 5, Identifying number — Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t20[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 408.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_6_col_name",
+      "label": "Line 2b, row 6, Name — Corporation member of the controlled group",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t21[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_6_col_identifying_number",
+      "label": "Line 2b, row 6, Identifying number — Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t22[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_7_col_name",
+      "label": "Line 2b, row 7, Name — Corporation member of the controlled group",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t23[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.row_7_col_identifying_number",
+      "label": "Line 2b, row 7, Identifying number — Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t24[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.2b_more_space_attached",
+      "label": "Line 2b — If more space is needed, attach additional sheets and check this box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_02_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 566,
+        "y": 374.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.2c_col_code",
+      "label": "Line 2c, Code — Principal business activity code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t25[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.2c_col_description",
+      "label": "Line 2c, Description — Principal business activity description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t26[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 348.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.2d_col_code",
+      "label": "Line 2d, Code — IC-DISCs: principal product or service code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t27[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.2d_col_description",
+      "label": "Line 2d, Description — IC-DISCs: principal product or service description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t28[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.3a_partnership_total_assets",
+      "label": "Line 3a — Partnership's total assets",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t29[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 312.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.3b_partnership_ordinary_income",
+      "label": "Line 3b — Partnership's ordinary income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t30[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.4a_type_of_form_filed",
+      "label": "Line 4a — Type of form filed (Form 1120, 1120-FSC, 1120-IC-DISC, 1120-L, 1120-PC, etc.)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t31[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.4b1_common_year_corp_name",
+      "label": "Line 4b(1) — Name of corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t32[0]",
+      "position": {
+        "page": 0,
+        "x": 175.691,
+        "y": 252.008
+      },
+      "maxLength": 255
+    },
+    {
+      "fieldId": "form-5713.0.line.4b2_common_year_corp_ein",
+      "label": "Line 4b(2) — Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t33[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.4b3_common_year_beginning",
+      "label": "Line 4b(3) — Common tax year beginning (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t34[0]",
+      "position": {
+        "page": 0,
+        "x": 197.649,
+        "y": 228.01
+      },
+      "maxLength": 255
+    },
+    {
+      "fieldId": "form-5713.0.line.4b3_common_year_beginning_year",
+      "label": "Line 4b(3) — Common tax year beginning, 20__ (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t35[0]",
+      "position": {
+        "page": 0,
+        "x": 334.664,
+        "y": 228.01
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-5713.0.line.4b3_common_year_ending",
+      "label": "Line 4b(3) — and ending (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t36[0]",
+      "position": {
+        "page": 0,
+        "x": 416.003,
+        "y": 228.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.4b3_common_year_ending_year",
+      "label": "Line 4b(3) — and ending, 20__ (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t37[0]",
+      "position": {
+        "page": 0,
+        "x": 531.805,
+        "y": 228.01
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-5713.0.line.4c1_total_assets",
+      "label": "Line 4c(1) — Total assets",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t38[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.4c2_taxable_income",
+      "label": "Line 4c(2) — Taxable income before net operating loss and special deductions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t39[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 192.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.5_estates_trusts_total_income",
+      "label": "Line 5 — Estates or trusts: Enter total income (Form 1041, page 1)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t40[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.6a_foreign_tax_credit",
+      "label": "Line 6a — Foreign tax credit",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t41[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.6b_cfc_deferral",
+      "label": "Line 6b — Deferral of earnings of controlled foreign corporations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t42[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 132.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.6c_ic_disc_deferral",
+      "label": "Line 6c — Deferral of IC-DISC income",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t43[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 120.01
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.6d_fsc_exempt_income",
+      "label": "Line 6d — FSC exempt foreign trade income",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t44[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.0.line.6e_eti_exclusion_income",
+      "label": "Line 6e — Foreign trade income qualifying for the extraterritorial income exclusion",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t45[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 96.009
+      }
+    },
+    {
+      "fieldId": "form-5713.0.signing.title",
+      "label": "Title",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t46[0]",
+      "position": {
+        "page": 0,
+        "x": 424.094,
+        "y": 58.176
+      },
+      "maxLength": 20
+    },
+    {
+      "fieldId": "form-5713.1.line.7a_us_shareholder_foreign_corp",
+      "label": "Line 7a — Are you a U.S. shareholder (as defined in section 951(b)) of any foreign corporation (including a FSC that does not use the administrative pricing rules) that had operations reportable under section 999(a)? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_01_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 719.983
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7b_controlled_foreign_corp",
+      "label": "Line 7b — If the answer to question 7a is \"Yes,\" is any foreign corporation a controlled foreign corporation (as defined in section 957(a))? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_02_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 701.986
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7c_ic_disc_stock",
+      "label": "Line 7c — Do you own any stock of an IC-DISC? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_03_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 683.986
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7d_foreign_tax_credit",
+      "label": "Line 7d — Do you claim any foreign tax credit? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_04_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 671.985
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7e_controlled_304c_corp",
+      "label": "Line 7e — Do you control (within the meaning of section 304(c)) any corporation (other than a corporation included in this report) that has operations reportable under section 999(a)? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_05_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 653.984
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7e_controlled_corp_boycott",
+      "label": "Line 7e (follow-up) — If \"Yes,\" did that corporation participate in or cooperate with an international boycott at any time during its tax year that ends with or within your tax year? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_06_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 629.986
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7f_controlled_by_person",
+      "label": "Line 7f — Are you controlled (within the meaning of section 304(c)) by any person (other than a person included in this report) who has operations reportable under section 999(a)? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_07_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 605.985
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7f_controlling_person_boycott",
+      "label": "Line 7f (follow-up) — If \"Yes,\" did that person participate in or cooperate with an international boycott at any time during its tax year that ends with or within your tax year? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_08_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 581.984
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7g_trust_owner_671",
+      "label": "Line 7g — Are you treated under section 671 as the owner of a trust that has reportable operations under section 999(a)? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_09_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 563.987
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7h_partner_reportable_ops",
+      "label": "Line 7h — Are you a partner in a partnership that has reportable operations under section 999(a)? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_10_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 551.985
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7i_foreign_sales_corp",
+      "label": "Line 7i — Are you a foreign sales corporation (FSC) (as defined in section 922(a), as in effect before its repeal)? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_11_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 539.986
+      }
+    },
+    {
+      "fieldId": "form-5713.1.line.7j_excluding_extraterritorial",
+      "label": "Line 7j — Are you excluding extraterritorial income (defined in section 114(e), as in effect before its repeal) from gross income? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_12_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 521.987
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.8_boycott_of_israel",
+      "label": "Line 8 — Boycott of Israel: Did you have any operations in or related to any country (or with the government, a company, or a national of that country) associated in carrying out the boycott of Israel which is on the list maintained by the Secretary of the Treasury under section 999(a)(3)? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_13_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 538.35,
+        "y": 473.982
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.8_more_space_attached",
+      "label": "Line 8 — If \"Yes,\" complete the following table. If more space is needed, attach additional sheets using the exact format and check this box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_14_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 566,
+        "y": 446.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.a_col_1",
+      "label": "Line 8, row a, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t1[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 384.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.a_col_2",
+      "label": "Line 8, row a, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t2[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 384.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.a_col_3",
+      "label": "Line 8, row a, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t3[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 384.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.a_col_4",
+      "label": "Line 8, row a, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t4[0]",
+      "position": {
+        "page": 1,
+        "x": 352.8,
+        "y": 384.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.a_col_5",
+      "label": "Line 8, row a, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t5[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 384.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.b_col_1",
+      "label": "Line 8, row b, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t6[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.b_col_2",
+      "label": "Line 8, row b, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t7[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.b_col_3",
+      "label": "Line 8, row b, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t8[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.b_col_4",
+      "label": "Line 8, row b, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t9[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.b_col_5",
+      "label": "Line 8, row b, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t10[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.c_col_1",
+      "label": "Line 8, row c, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t11[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 336.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.c_col_2",
+      "label": "Line 8, row c, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t12[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 336.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.c_col_3",
+      "label": "Line 8, row c, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t13[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 336.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.c_col_4",
+      "label": "Line 8, row c, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t14[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 336.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.c_col_5",
+      "label": "Line 8, row c, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t15[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 336.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.d_col_1",
+      "label": "Line 8, row d, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t16[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.d_col_2",
+      "label": "Line 8, row d, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t17[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.d_col_3",
+      "label": "Line 8, row d, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t18[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.d_col_4",
+      "label": "Line 8, row d, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t19[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.d_col_5",
+      "label": "Line 8, row d, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t20[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.e_col_1",
+      "label": "Line 8, row e, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t21[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.e_col_2",
+      "label": "Line 8, row e, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t22[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.e_col_3",
+      "label": "Line 8, row e, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t23[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.e_col_4",
+      "label": "Line 8, row e, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t24[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.e_col_5",
+      "label": "Line 8, row e, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t25[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 288.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.f_col_1",
+      "label": "Line 8, row f, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t26[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 264.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.f_col_2",
+      "label": "Line 8, row f, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t27[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 264.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.f_col_3",
+      "label": "Line 8, row f, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t28[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 264.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.f_col_4",
+      "label": "Line 8, row f, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t29[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 264.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.f_col_5",
+      "label": "Line 8, row f, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t30[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 264.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.g_col_1",
+      "label": "Line 8, row g, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t31[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.g_col_2",
+      "label": "Line 8, row g, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t32[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.g_col_3",
+      "label": "Line 8, row g, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t33[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.g_col_4",
+      "label": "Line 8, row g, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t34[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.g_col_5",
+      "label": "Line 8, row g, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t35[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.h_col_1",
+      "label": "Line 8, row h, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t36[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.h_col_2",
+      "label": "Line 8, row h, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t37[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.h_col_3",
+      "label": "Line 8, row h, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t38[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.h_col_4",
+      "label": "Line 8, row h, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t39[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.h_col_5",
+      "label": "Line 8, row h, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t40[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 216.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.i_col_1",
+      "label": "Line 8, row i, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t41[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.i_col_2",
+      "label": "Line 8, row i, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t42[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.i_col_3",
+      "label": "Line 8, row i, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t43[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.i_col_4",
+      "label": "Line 8, row i, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t44[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.i_col_5",
+      "label": "Line 8, row i, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t45[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 192.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.j_col_1",
+      "label": "Line 8, row j, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t46[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.j_col_2",
+      "label": "Line 8, row j, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t47[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.j_col_3",
+      "label": "Line 8, row j, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t48[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.j_col_4",
+      "label": "Line 8, row j, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t49[0]",
+      "position": {
+        "page": 1,
+        "x": 352.95,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.j_col_5",
+      "label": "Line 8, row j, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t50[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.k_col_1",
+      "label": "Line 8, row k, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t51[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.k_col_2",
+      "label": "Line 8, row k, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t52[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.k_col_3",
+      "label": "Line 8, row k, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t53[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.k_col_4",
+      "label": "Line 8, row k, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t54[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.k_col_5",
+      "label": "Line 8, row k, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t55[0]",
+      "position": {
+        "page": 1,
+        "x": 529.43,
+        "y": 144.005
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.l_col_1",
+      "label": "Line 8, row l, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t56[0]",
+      "position": {
+        "page": 1,
+        "x": 55.294,
+        "y": 120.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.l_col_2",
+      "label": "Line 8, row l, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t57[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 120.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.l_col_3",
+      "label": "Line 8, row l, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t58[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 120.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.l_col_4",
+      "label": "Line 8, row l, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t59[0]",
+      "position": {
+        "page": 1,
+        "x": 352.814,
+        "y": 120.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.l_col_5",
+      "label": "Line 8, row l, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t60[0]",
+      "position": {
+        "page": 1,
+        "x": 529.424,
+        "y": 120.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.m_col_1",
+      "label": "Line 8, row m, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t61[0]",
+      "position": {
+        "page": 1,
+        "x": 56,
+        "y": 96.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.m_col_2",
+      "label": "Line 8, row m, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t62[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 96.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.m_col_3",
+      "label": "Line 8, row m, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t63[0]",
+      "position": {
+        "page": 1,
+        "x": 303.537,
+        "y": 96.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.m_col_4",
+      "label": "Line 8, row m, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t64[0]",
+      "position": {
+        "page": 1,
+        "x": 352.95,
+        "y": 96.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.m_col_5",
+      "label": "Line 8, row m, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t65[0]",
+      "position": {
+        "page": 1,
+        "x": 529.424,
+        "y": 96.006
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.n_col_1",
+      "label": "Line 8, row n, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t66[0]",
+      "position": {
+        "page": 1,
+        "x": 56,
+        "y": 72.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.n_col_2",
+      "label": "Line 8, row n, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t67[0]",
+      "position": {
+        "page": 1,
+        "x": 176.474,
+        "y": 72.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.n_col_3",
+      "label": "Line 8, row n, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t68[0]",
+      "position": {
+        "page": 1,
+        "x": 303.537,
+        "y": 72.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.n_col_4",
+      "label": "Line 8, row n, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t69[0]",
+      "position": {
+        "page": 1,
+        "x": 352.95,
+        "y": 72.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.n_col_5",
+      "label": "Line 8, row n, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t70[0]",
+      "position": {
+        "page": 1,
+        "x": 529.424,
+        "y": 72.008
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.o_col_1",
+      "label": "Line 8, row o, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t71[0]",
+      "position": {
+        "page": 1,
+        "x": 56.299,
+        "y": 48.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.o_col_2",
+      "label": "Line 8, row o, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t72[0]",
+      "position": {
+        "page": 1,
+        "x": 176.477,
+        "y": 47.638
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.o_col_3",
+      "label": "Line 8, row o, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t73[0]",
+      "position": {
+        "page": 1,
+        "x": 303.537,
+        "y": 48.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.o_col_4",
+      "label": "Line 8, row o, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t74[0]",
+      "position": {
+        "page": 1,
+        "x": 352.95,
+        "y": 48.007
+      }
+    },
+    {
+      "fieldId": "form-5713.1.part1.o_col_5",
+      "label": "Line 8, row o, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t75[0]",
+      "position": {
+        "page": 1,
+        "x": 529.424,
+        "y": 48.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_nonlisted_boycott_ops",
+      "label": "Line 9 — Nonlisted countries boycotting Israel: Did you have operations in any nonlisted country which you know or have reason to know requires participation in or cooperation with an international boycott directed against Israel? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_01_0_[0]",
+      "position": {
+        "page": 2,
+        "x": 538.35,
+        "y": 713.982
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_more_space_attached",
+      "label": "Line 9 — If \"Yes,\" complete the following table. If more space is needed, attach additional sheets using the exact format and check this box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_02_0_[0]",
+      "position": {
+        "page": 2,
+        "x": 566,
+        "y": 686.008
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_a_col_1",
+      "label": "Line 9, row a, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t1[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 624.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_a_col_2",
+      "label": "Line 9, row a, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t2[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 624.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_a_col_3",
+      "label": "Line 9, row a, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t3[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 624.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_a_col_4",
+      "label": "Line 9, row a, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t4[0]",
+      "position": {
+        "page": 2,
+        "x": 352.814,
+        "y": 624.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_a_col_5",
+      "label": "Line 9, row a, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t5[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 624.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_b_col_1",
+      "label": "Line 9, row b, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t6[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_b_col_2",
+      "label": "Line 9, row b, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t7[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_b_col_3",
+      "label": "Line 9, row b, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t8[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_b_col_4",
+      "label": "Line 9, row b, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t9[0]",
+      "position": {
+        "page": 2,
+        "x": 352.814,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_b_col_5",
+      "label": "Line 9, row b, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t10[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 600.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_c_col_1",
+      "label": "Line 9, row c, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t11[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_c_col_2",
+      "label": "Line 9, row c, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t12[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_c_col_3",
+      "label": "Line 9, row c, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t13[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_c_col_4",
+      "label": "Line 9, row c, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t14[0]",
+      "position": {
+        "page": 2,
+        "x": 352.814,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_c_col_5",
+      "label": "Line 9, row c, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t15[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_d_col_1",
+      "label": "Line 9, row d, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t16[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 552.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_d_col_2",
+      "label": "Line 9, row d, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t17[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 552.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_d_col_3",
+      "label": "Line 9, row d, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t18[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 552.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_d_col_4",
+      "label": "Line 9, row d, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t19[0]",
+      "position": {
+        "page": 2,
+        "x": 352.814,
+        "y": 552.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_d_col_5",
+      "label": "Line 9, row d, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t20[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 552.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_e_col_1",
+      "label": "Line 9, row e, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t21[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 528.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_e_col_2",
+      "label": "Line 9, row e, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t22[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 528.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_e_col_3",
+      "label": "Line 9, row e, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t23[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 528.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_e_col_4",
+      "label": "Line 9, row e, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t24[0]",
+      "position": {
+        "page": 2,
+        "x": 352.814,
+        "y": 528.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_e_col_5",
+      "label": "Line 9, row e, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t25[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 528.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_f_col_1",
+      "label": "Line 9, row f, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t26[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 504.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_f_col_2",
+      "label": "Line 9, row f, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t27[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 504.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_f_col_3",
+      "label": "Line 9, row f, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t28[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 504.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_f_col_4",
+      "label": "Line 9, row f, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t29[0]",
+      "position": {
+        "page": 2,
+        "x": 352.814,
+        "y": 504.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_f_col_5",
+      "label": "Line 9, row f, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t30[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 504.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_g_col_1",
+      "label": "Line 9, row g, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t31[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_g_col_2",
+      "label": "Line 9, row g, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t32[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_g_col_3",
+      "label": "Line 9, row g, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t33[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_g_col_4",
+      "label": "Line 9, row g, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t34[0]",
+      "position": {
+        "page": 2,
+        "x": 352.814,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_g_col_5",
+      "label": "Line 9, row g, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t35[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 480.007
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_h_col_1",
+      "label": "Line 9, row h, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t36[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_h_col_2",
+      "label": "Line 9, row h, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t37[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_h_col_3",
+      "label": "Line 9, row h, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t38[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_h_col_4",
+      "label": "Line 9, row h, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t81[0]",
+      "position": {
+        "page": 2,
+        "x": 352.814,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.9_h_col_5",
+      "label": "Line 9, row h, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t40[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 456.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_other_boycott_ops",
+      "label": "Line 10 — Boycotts other than the boycott of Israel: Did you have operations in any other country which you know or have reason to know requires participation in or cooperation with an international boycott other than the boycott of Israel? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_03_0_[0]",
+      "position": {
+        "page": 2,
+        "x": 538.35,
+        "y": 425.976
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_more_space_attached",
+      "label": "Line 10 — If \"Yes,\" complete the following table. If more space is needed, attach additional sheets using the exact format and check this box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_04_0_[0]",
+      "position": {
+        "page": 2,
+        "x": 566,
+        "y": 398.008
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_a_col_1",
+      "label": "Line 10, row a, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t41[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 336.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_a_col_2",
+      "label": "Line 10, row a, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t42[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 336.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_a_col_3",
+      "label": "Line 10, row a, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t43[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 336.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_a_col_4",
+      "label": "Line 10, row a, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t44[0]",
+      "position": {
+        "page": 2,
+        "x": 352.437,
+        "y": 336.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_a_col_5",
+      "label": "Line 10, row a, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t45[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 336.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_b_col_1",
+      "label": "Line 10, row b, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t46[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_b_col_2",
+      "label": "Line 10, row b, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t47[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_b_col_3",
+      "label": "Line 10, row b, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t48[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_b_col_4",
+      "label": "Line 10, row b, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t49[0]",
+      "position": {
+        "page": 2,
+        "x": 352.437,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_b_col_5",
+      "label": "Line 10, row b, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t50[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 312.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_c_col_1",
+      "label": "Line 10, row c, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t51[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 288.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_c_col_2",
+      "label": "Line 10, row c, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t52[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 288.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_c_col_3",
+      "label": "Line 10, row c, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t53[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 288.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_c_col_4",
+      "label": "Line 10, row c, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t54[0]",
+      "position": {
+        "page": 2,
+        "x": 352.437,
+        "y": 288.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_c_col_5",
+      "label": "Line 10, row c, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t55[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 288.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_d_col_1",
+      "label": "Line 10, row d, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t56[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 264.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_d_col_2",
+      "label": "Line 10, row d, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t57[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 264.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_d_col_3",
+      "label": "Line 10, row d, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t58[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 264.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_d_col_4",
+      "label": "Line 10, row d, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t59[0]",
+      "position": {
+        "page": 2,
+        "x": 352.437,
+        "y": 264.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_d_col_5",
+      "label": "Line 10, row d, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t60[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 264.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_e_col_1",
+      "label": "Line 10, row e, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t61[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_e_col_2",
+      "label": "Line 10, row e, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t62[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_e_col_3",
+      "label": "Line 10, row e, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t63[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_e_col_4",
+      "label": "Line 10, row e, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t64[0]",
+      "position": {
+        "page": 2,
+        "x": 352.437,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_e_col_5",
+      "label": "Line 10, row e, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t65[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 240.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_f_col_1",
+      "label": "Line 10, row f, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t66[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 216.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_f_col_2",
+      "label": "Line 10, row f, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t67[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 216.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_f_col_3",
+      "label": "Line 10, row f, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t68[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 216.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_f_col_4",
+      "label": "Line 10, row f, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t69[0]",
+      "position": {
+        "page": 2,
+        "x": 352.437,
+        "y": 216.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_f_col_5",
+      "label": "Line 10, row f, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t70[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 216.005
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_g_col_1",
+      "label": "Line 10, row g, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t71[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 192.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_g_col_2",
+      "label": "Line 10, row g, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t72[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 192.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_g_col_3",
+      "label": "Line 10, row g, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t73[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 192.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_g_col_4",
+      "label": "Line 10, row g, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t74[0]",
+      "position": {
+        "page": 2,
+        "x": 352.437,
+        "y": 192.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_g_col_5",
+      "label": "Line 10, row g, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t75[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 192.004
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_h_col_1",
+      "label": "Line 10, row h, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t76[0]",
+      "position": {
+        "page": 2,
+        "x": 56,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_h_col_2",
+      "label": "Line 10, row h, column (2) — Identifying number of person having operations",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t77[0]",
+      "position": {
+        "page": 2,
+        "x": 180,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_h_col_3",
+      "label": "Line 10, row h, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t78[0]",
+      "position": {
+        "page": 2,
+        "x": 302.4,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_h_col_4",
+      "label": "Line 10, row h, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t79[0]",
+      "position": {
+        "page": 2,
+        "x": 352.437,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.10_h_col_5",
+      "label": "Line 10, row h, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].p3-t80[0]",
+      "position": {
+        "page": 2,
+        "x": 532.678,
+        "y": 168.006
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.11_requested_to_participate",
+      "label": "Line 11 — Were you requested to participate in or cooperate with an international boycott? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_05_0_[0]",
+      "position": {
+        "page": 2,
+        "x": 538.35,
+        "y": 143.983
+      }
+    },
+    {
+      "fieldId": "form-5713.2.part1.12_participated_in_boycott",
+      "label": "Line 12 — Did you participate in or cooperate with an international boycott? (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_06_0_[0]",
+      "position": {
+        "page": 2,
+        "x": 538.35,
+        "y": 95.981
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_1a_requests",
+      "label": "Line 13a(1)(a) — Requests: Refrain from doing business with or in a country which is the object of an international boycott or with the government, companies, or nationals of that country (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_01_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 495.15,
+        "y": 677.985
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_1a_agreements",
+      "label": "Line 13a(1)(a) — Agreements: Refrain from doing business with or in a country which is the object of an international boycott or with the government, companies, or nationals of that country (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_02_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 538.35,
+        "y": 677.985
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_1b_requests",
+      "label": "Line 13a(1)(b) — Requests: Refrain from doing business with any U.S. person engaged in trade in a country which is the object of an international boycott or with the government, companies, or nationals of that country (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_03_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 495.15,
+        "y": 635.982
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_1b_agreements",
+      "label": "Line 13a(1)(b) — Agreements: Refrain from doing business with any U.S. person engaged in trade in a country which is the object of an international boycott or with the government, companies, or nationals of that country (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_04_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 538.35,
+        "y": 635.982
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_1c_requests",
+      "label": "Line 13a(1)(c) — Requests: Refrain from doing business with any company whose ownership or management is made up, in whole or in part, of individuals of a particular nationality, race, or religion, or to remove (or refrain from selecting) corporate directors who are individuals of a particular nationality, race, or religion (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_05_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 495.15,
+        "y": 599.982
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_1c_agreements",
+      "label": "Line 13a(1)(c) — Agreements: Refrain from doing business with any company whose ownership or management is made up, in whole or in part, of individuals of a particular nationality, race, or religion, or to remove (or refrain from selecting) corporate directors who are individuals of a particular nationality, race, or religion (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_06_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 538.35,
+        "y": 599.982
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_1d_requests",
+      "label": "Line 13a(1)(d) — Requests: Refrain from employing individuals of a particular nationality, race, or religion (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_07_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 495.15,
+        "y": 575.983
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_1d_agreements",
+      "label": "Line 13a(1)(d) — Agreements: Refrain from employing individuals of a particular nationality, race, or religion (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_08_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 538.35,
+        "y": 575.983
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_2_requests",
+      "label": "Line 13a(2) — Requests: As a condition of the sale of a product, refrain from shipping or insuring products on a carrier owned, leased, or operated by a person who does not participate in or cooperate with an international boycott (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_09_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 495.15,
+        "y": 551.983
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13a_2_agreements",
+      "label": "Line 13a(2) — Agreements: As a condition of the sale of a product, refrain from shipping or insuring products on a carrier owned, leased, or operated by a person who does not participate in or cooperate with an international boycott (Yes and No boxes are one PDF field)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_10_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 538.35,
+        "y": 551.983
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_more_space_attached",
+      "label": "Line 13b — If more space is needed, attach additional sheets using the exact format and check this box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_11_0_[0]",
+      "position": {
+        "page": 3,
+        "x": 566,
+        "y": 518.01
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_1",
+      "label": "Line 13b, row a, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t1[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_2",
+      "label": "Line 13b, row a, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t2[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_3",
+      "label": "Line 13b, row a, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t3[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_4",
+      "label": "Line 13b, row a, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t4[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_5",
+      "label": "Line 13b, row a, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t5[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_6",
+      "label": "Line 13b, row a, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t6[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_7",
+      "label": "Line 13b, row a, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t7[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_8",
+      "label": "Line 13b, row a, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t8[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_a_col_9",
+      "label": "Line 13b, row a, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t9[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 444.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_1",
+      "label": "Line 13b, row b, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t10[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_2",
+      "label": "Line 13b, row b, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t11[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_3",
+      "label": "Line 13b, row b, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t12[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_4",
+      "label": "Line 13b, row b, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t13[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_5",
+      "label": "Line 13b, row b, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t14[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_6",
+      "label": "Line 13b, row b, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t15[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_7",
+      "label": "Line 13b, row b, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t16[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_8",
+      "label": "Line 13b, row b, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t17[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_b_col_9",
+      "label": "Line 13b, row b, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t18[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 420.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_1",
+      "label": "Line 13b, row c, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t19[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_2",
+      "label": "Line 13b, row c, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t20[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_3",
+      "label": "Line 13b, row c, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t21[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_4",
+      "label": "Line 13b, row c, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t22[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_5",
+      "label": "Line 13b, row c, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t23[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_6",
+      "label": "Line 13b, row c, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t24[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_7",
+      "label": "Line 13b, row c, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t25[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_8",
+      "label": "Line 13b, row c, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t26[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_c_col_9",
+      "label": "Line 13b, row c, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t27[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_1",
+      "label": "Line 13b, row d, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t28[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_2",
+      "label": "Line 13b, row d, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t29[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_3",
+      "label": "Line 13b, row d, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t30[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_4",
+      "label": "Line 13b, row d, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t31[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_5",
+      "label": "Line 13b, row d, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t32[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_6",
+      "label": "Line 13b, row d, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t33[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_7",
+      "label": "Line 13b, row d, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t34[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_8",
+      "label": "Line 13b, row d, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t35[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_d_col_9",
+      "label": "Line 13b, row d, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t36[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 372.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_1",
+      "label": "Line 13b, row e, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t37[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_2",
+      "label": "Line 13b, row e, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t38[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_3",
+      "label": "Line 13b, row e, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t39[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_4",
+      "label": "Line 13b, row e, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t40[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_5",
+      "label": "Line 13b, row e, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t41[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_6",
+      "label": "Line 13b, row e, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t42[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_7",
+      "label": "Line 13b, row e, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t43[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_8",
+      "label": "Line 13b, row e, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t44[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_e_col_9",
+      "label": "Line 13b, row e, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t45[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 348.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_1",
+      "label": "Line 13b, row f, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t46[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_2",
+      "label": "Line 13b, row f, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t47[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_3",
+      "label": "Line 13b, row f, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t48[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_4",
+      "label": "Line 13b, row f, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t49[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_5",
+      "label": "Line 13b, row f, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t50[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_6",
+      "label": "Line 13b, row f, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t51[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_7",
+      "label": "Line 13b, row f, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t52[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_8",
+      "label": "Line 13b, row f, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t53[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_f_col_9",
+      "label": "Line 13b, row f, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t54[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_1",
+      "label": "Line 13b, row g, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t55[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_2",
+      "label": "Line 13b, row g, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t56[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_3",
+      "label": "Line 13b, row g, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t57[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_4",
+      "label": "Line 13b, row g, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t58[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_5",
+      "label": "Line 13b, row g, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t59[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_6",
+      "label": "Line 13b, row g, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t60[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_7",
+      "label": "Line 13b, row g, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t61[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_8",
+      "label": "Line 13b, row g, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t62[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_g_col_9",
+      "label": "Line 13b, row g, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t63[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 300.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_1",
+      "label": "Line 13b, row h, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t64[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_2",
+      "label": "Line 13b, row h, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t65[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_3",
+      "label": "Line 13b, row h, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t66[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_4",
+      "label": "Line 13b, row h, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t67[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_5",
+      "label": "Line 13b, row h, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t68[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_6",
+      "label": "Line 13b, row h, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t69[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_7",
+      "label": "Line 13b, row h, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t70[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_8",
+      "label": "Line 13b, row h, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t71[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_h_col_9",
+      "label": "Line 13b, row h, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t72[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 276.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_1",
+      "label": "Line 13b, row i, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t73[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_2",
+      "label": "Line 13b, row i, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t74[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_3",
+      "label": "Line 13b, row i, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t75[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_4",
+      "label": "Line 13b, row i, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t76[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_5",
+      "label": "Line 13b, row i, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t77[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_6",
+      "label": "Line 13b, row i, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t78[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_7",
+      "label": "Line 13b, row i, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t79[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_8",
+      "label": "Line 13b, row i, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t80[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_i_col_9",
+      "label": "Line 13b, row i, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t81[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 252.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_1",
+      "label": "Line 13b, row j, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t82[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_2",
+      "label": "Line 13b, row j, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t83[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_3",
+      "label": "Line 13b, row j, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t84[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_4",
+      "label": "Line 13b, row j, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t85[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_5",
+      "label": "Line 13b, row j, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t86[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_6",
+      "label": "Line 13b, row j, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t87[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_7",
+      "label": "Line 13b, row j, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t88[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_8",
+      "label": "Line 13b, row j, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t89[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_j_col_9",
+      "label": "Line 13b, row j, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t90[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 228.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_1",
+      "label": "Line 13b, row k, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t91[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_2",
+      "label": "Line 13b, row k, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t92[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_3",
+      "label": "Line 13b, row k, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t93[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_4",
+      "label": "Line 13b, row k, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t94[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_5",
+      "label": "Line 13b, row k, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t95[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_6",
+      "label": "Line 13b, row k, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t96[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_7",
+      "label": "Line 13b, row k, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t97[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_8",
+      "label": "Line 13b, row k, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t98[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_k_col_9",
+      "label": "Line 13b, row k, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t99[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 204.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_1",
+      "label": "Line 13b, row l, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t100[0]",
+      "position": {
+        "page": 3,
+        "x": 54.893,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_2",
+      "label": "Line 13b, row l, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t101[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_3",
+      "label": "Line 13b, row l, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t102[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_4",
+      "label": "Line 13b, row l, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t103[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_5",
+      "label": "Line 13b, row l, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t104[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_6",
+      "label": "Line 13b, row l, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t105[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_7",
+      "label": "Line 13b, row l, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t106[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_8",
+      "label": "Line 13b, row l, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t107[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_l_col_9",
+      "label": "Line 13b, row l, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t108[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 180.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_1",
+      "label": "Line 13b, row m, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t109[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_2",
+      "label": "Line 13b, row m, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t110[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_3",
+      "label": "Line 13b, row m, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t111[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_4",
+      "label": "Line 13b, row m, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t112[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_5",
+      "label": "Line 13b, row m, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t113[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_6",
+      "label": "Line 13b, row m, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t114[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_7",
+      "label": "Line 13b, row m, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t115[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_8",
+      "label": "Line 13b, row m, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t116[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_m_col_9",
+      "label": "Line 13b, row m, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t117[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_1",
+      "label": "Line 13b, row n, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t118[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_2",
+      "label": "Line 13b, row n, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t119[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_3",
+      "label": "Line 13b, row n, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t120[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_4",
+      "label": "Line 13b, row n, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t121[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_5",
+      "label": "Line 13b, row n, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t122[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_6",
+      "label": "Line 13b, row n, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t123[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_7",
+      "label": "Line 13b, row n, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t124[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_8",
+      "label": "Line 13b, row n, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t125[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_n_col_9",
+      "label": "Line 13b, row n, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t126[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 132.006
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_1",
+      "label": "Line 13b, row o, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t127[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_2",
+      "label": "Line 13b, row o, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t128[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_3",
+      "label": "Line 13b, row o, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t129[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_4",
+      "label": "Line 13b, row o, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t130[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_5",
+      "label": "Line 13b, row o, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t131[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_6",
+      "label": "Line 13b, row o, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t132[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_7",
+      "label": "Line 13b, row o, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t133[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_8",
+      "label": "Line 13b, row o, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t134[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_o_col_9",
+      "label": "Line 13b, row o, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t135[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 108.008
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_1",
+      "label": "Line 13b, row p, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t136[0]",
+      "position": {
+        "page": 3,
+        "x": 56,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_2",
+      "label": "Line 13b, row p, column (2) — Identifying number of person receiving the request or having the agreement",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t137[0]",
+      "position": {
+        "page": 3,
+        "x": 172.8,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_3",
+      "label": "Line 13b, row p, column (3) — Principal business activity — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t138[0]",
+      "position": {
+        "page": 3,
+        "x": 252,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_4",
+      "label": "Line 13b, row p, column (4) — Principal business activity — Description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t139[0]",
+      "position": {
+        "page": 3,
+        "x": 295.2,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_5",
+      "label": "Line 13b, row p, column (5) — IC-DISCs only — Enter product code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t140[0]",
+      "position": {
+        "page": 3,
+        "x": 396,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_6",
+      "label": "Line 13b, row p, column (6) — Number of requests — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t141[0]",
+      "position": {
+        "page": 3,
+        "x": 432,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_7",
+      "label": "Line 13b, row p, column (7) — Number of requests — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t142[0]",
+      "position": {
+        "page": 3,
+        "x": 482.4,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_8",
+      "label": "Line 13b, row p, column (8) — Number of agreements — Total",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t143[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713.3.part2.13b_p_col_9",
+      "label": "Line 13b, row p, column (9) — Number of agreements — Code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].p4-t144[0]",
+      "position": {
+        "page": 3,
+        "x": 554.4,
+        "y": 84.007
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5713/blank.pdf",
+    "ingestedAt": "2026-11-29T11:41:01.374Z",
+    "totalFields": 383,
+    "skipped": 0,
+    "catalogEntries": 383
+  }
+}

@@ -10,6 +10,7 @@ import { files2555 } from "../2555/results.js";
 import { alimonyGap } from "../4563/receivers.js";
 import { form8621Amount, withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
+import { scheduleOneLine24d } from "../t-timber/receivers.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 import {
   iraDeduction,
@@ -187,7 +188,8 @@ export function answerBindings(): Bindings {
         : undefined,
     "1.line.20": line20,
     "1.line.24a": (_, info) => roundDollars(info.juryDutyPayToEmployer),
-    "1.line.24d": (_, info) => roundDollars(info.reforestation),
+    // The stated amount, or Form T Part IV for property held for investment (t-timber/receivers.ts).
+    "1.line.24d": (_, info) => scheduleOneLine24d(info),
     "1.line.24e": (_, info) => roundDollars(info.tradeActBenefitRepayment),
     "1.line.24f": (_, info) => roundDollars(info.section501c18dContributions),
     "1.line.24h": (_, info) => roundDollars(info.discriminationClaimFees),

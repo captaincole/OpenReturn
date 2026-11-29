@@ -1,0 +1,4249 @@
+{
+  "form": {
+    "formId": "form-5471-schedule-j",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule J (Form 5471), Accumulated Earnings and Profits (E&P) of Controlled Foreign Corporation"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5471-schedule-j.0.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 491.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 491.998
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 468
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.header.reference_id_number",
+      "label": "Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.header.a_separate_category_code",
+      "label": "Line a — Separate Category (enter code)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 456.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.header.b_sanctioned_country_code",
+      "label": "Line b — If code 901j is entered on line a, the country code for the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.check_missing_shareholder_info",
+      "label": "Check the box if person filing return does not have all U.S. shareholders' information to complete an amount in column (e)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 41,
+        "y": 421.751
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1a_col_a",
+      "label": "Line 1a, column (a) Post-2017 E&P Not Previously Taxed — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1a[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1a_col_b",
+      "label": "Line 1a, column (b) Post-1986 Undistributed Earnings — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1a[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1a_col_c",
+      "label": "Line 1a, column (c) Pre-1987 E&P Not Previously Taxed — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1a[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1a_col_d",
+      "label": "Line 1a, column (d) Hovering Deficit and Deduction for Suspended Taxes — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1a[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1a_col_e_i",
+      "label": "Line 1a, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1a[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1a_col_e_ii",
+      "label": "Line 1a, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1a[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 347.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1b_col_a",
+      "label": "Line 1b, column (a) Post-2017 E&P Not Previously Taxed — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1b[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1b_col_b",
+      "label": "Line 1b, column (b) Post-1986 Undistributed Earnings — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1b[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1b_col_c",
+      "label": "Line 1b, column (c) Pre-1987 E&P Not Previously Taxed — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1b[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1b_col_d",
+      "label": "Line 1b, column (d) Hovering Deficit and Deduction for Suspended Taxes — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1b[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1b_col_e_i",
+      "label": "Line 1b, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1b[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1b_col_e_ii",
+      "label": "Line 1b, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1b[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1c_col_a",
+      "label": "Line 1c, column (a) Post-2017 E&P Not Previously Taxed — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1c[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1c_col_b",
+      "label": "Line 1c, column (b) Post-1986 Undistributed Earnings — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1c[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1c_col_c",
+      "label": "Line 1c, column (c) Pre-1987 E&P Not Previously Taxed — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1c[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1c_col_d",
+      "label": "Line 1c, column (d) Hovering Deficit and Deduction for Suspended Taxes — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1c[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1c_col_e_i",
+      "label": "Line 1c, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1c[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.1c_col_e_ii",
+      "label": "Line 1c, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow1c[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2a_col_a",
+      "label": "Line 2a, column (a) Post-2017 E&P Not Previously Taxed — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2a[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2a_col_b",
+      "label": "Line 2a, column (b) Post-1986 Undistributed Earnings — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2a[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2a_col_c",
+      "label": "Line 2a, column (c) Pre-1987 E&P Not Previously Taxed — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2a[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2a_col_d",
+      "label": "Line 2a, column (d) Hovering Deficit and Deduction for Suspended Taxes — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2a[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2a_col_e_i",
+      "label": "Line 2a, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2a[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2a_col_e_ii",
+      "label": "Line 2a, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2a[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2b_col_a",
+      "label": "Line 2b, column (a) Post-2017 E&P Not Previously Taxed — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2b[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2b_col_b",
+      "label": "Line 2b, column (b) Post-1986 Undistributed Earnings — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2b[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2b_col_c",
+      "label": "Line 2b, column (c) Pre-1987 E&P Not Previously Taxed — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2b[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2b_col_d",
+      "label": "Line 2b, column (d) Hovering Deficit and Deduction for Suspended Taxes — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2b[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2b_col_e_i",
+      "label": "Line 2b, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2b[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.2b_col_e_ii",
+      "label": "Line 2b, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow2b[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.3_col_a",
+      "label": "Line 3, column (a) Post-2017 E&P Not Previously Taxed — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow3[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.3_col_b",
+      "label": "Line 3, column (b) Post-1986 Undistributed Earnings — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow3[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.3_col_c",
+      "label": "Line 3, column (c) Pre-1987 E&P Not Previously Taxed — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow3[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.3_col_d",
+      "label": "Line 3, column (d) Hovering Deficit and Deduction for Suspended Taxes — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow3[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.3_col_e_i",
+      "label": "Line 3, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow3[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.3_col_e_ii",
+      "label": "Line 3, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow3[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.4_col_a",
+      "label": "Line 4, column (a) Post-2017 E&P Not Previously Taxed — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow4[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 239.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.4_col_b",
+      "label": "Line 4, column (b) Post-1986 Undistributed Earnings — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow4[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 239.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.4_col_c",
+      "label": "Line 4, column (c) Pre-1987 E&P Not Previously Taxed — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow4[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 239.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.4_col_d",
+      "label": "Line 4, column (d) Hovering Deficit and Deduction for Suspended Taxes — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow4[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 239.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.4_col_e_i",
+      "label": "Line 4, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow4[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 239.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.4_col_e_ii",
+      "label": "Line 4, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow4[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 239.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5a_col_a",
+      "label": "Line 5a, column (a) Post-2017 E&P Not Previously Taxed — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5a[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 227.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5a_col_b",
+      "label": "Line 5a, column (b) Post-1986 Undistributed Earnings — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5a[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 227.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5a_col_c",
+      "label": "Line 5a, column (c) Pre-1987 E&P Not Previously Taxed — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5a[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 227.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5a_col_d",
+      "label": "Line 5a, column (d) Hovering Deficit and Deduction for Suspended Taxes — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5a[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 227.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5a_col_e_i",
+      "label": "Line 5a, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5a[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 227.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5a_col_e_ii",
+      "label": "Line 5a, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5a[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 227.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5b_col_a",
+      "label": "Line 5b, column (a) Post-2017 E&P Not Previously Taxed — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5b[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 203.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5b_col_b",
+      "label": "Line 5b, column (b) Post-1986 Undistributed Earnings — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5b[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 203.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5b_col_c",
+      "label": "Line 5b, column (c) Pre-1987 E&P Not Previously Taxed — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5b[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 203.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5b_col_d",
+      "label": "Line 5b, column (d) Hovering Deficit and Deduction for Suspended Taxes — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5b[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 203.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5b_col_e_i",
+      "label": "Line 5b, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5b[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 203.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.5b_col_e_ii",
+      "label": "Line 5b, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow5b[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 203.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.6_col_a",
+      "label": "Line 6, column (a) Post-2017 E&P Not Previously Taxed — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow6[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 191.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.6_col_b",
+      "label": "Line 6, column (b) Post-1986 Undistributed Earnings — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow6[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 191.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.6_col_c",
+      "label": "Line 6, column (c) Pre-1987 E&P Not Previously Taxed — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow6[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 191.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.6_col_d",
+      "label": "Line 6, column (d) Hovering Deficit and Deduction for Suspended Taxes — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow6[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 191.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.6_col_e_i",
+      "label": "Line 6, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow6[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 191.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.6_col_e_ii",
+      "label": "Line 6, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow6[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 191.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.7_col_a",
+      "label": "Line 7, column (a) Post-2017 E&P Not Previously Taxed — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow7[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 167.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.7_col_b",
+      "label": "Line 7, column (b) Post-1986 Undistributed Earnings — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow7[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 167.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.7_col_c",
+      "label": "Line 7, column (c) Pre-1987 E&P Not Previously Taxed — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow7[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 167.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.7_col_d",
+      "label": "Line 7, column (d) Hovering Deficit and Deduction for Suspended Taxes — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow7[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 167.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.7_col_e_i",
+      "label": "Line 7, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow7[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 167.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.7_col_e_ii",
+      "label": "Line 7, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow7[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 167.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.8_col_a",
+      "label": "Line 8, column (a) Post-2017 E&P Not Previously Taxed — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow8[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 143.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.8_col_b",
+      "label": "Line 8, column (b) Post-1986 Undistributed Earnings — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow8[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 143.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.8_col_c",
+      "label": "Line 8, column (c) Pre-1987 E&P Not Previously Taxed — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow8[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 143.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.8_col_d",
+      "label": "Line 8, column (d) Hovering Deficit and Deduction for Suspended Taxes — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow8[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 143.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.8_col_e_i",
+      "label": "Line 8, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow8[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 143.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.8_col_e_ii",
+      "label": "Line 8, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow8[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 143.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.9_col_a",
+      "label": "Line 9, column (a) Post-2017 E&P Not Previously Taxed — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow9[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 131.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.9_col_b",
+      "label": "Line 9, column (b) Post-1986 Undistributed Earnings — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow9[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 131.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.9_col_c",
+      "label": "Line 9, column (c) Pre-1987 E&P Not Previously Taxed — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow9[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 131.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.9_col_d",
+      "label": "Line 9, column (d) Hovering Deficit and Deduction for Suspended Taxes — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow9[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 131.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.9_col_e_i",
+      "label": "Line 9, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow9[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 131.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.9_col_e_ii",
+      "label": "Line 9, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow9[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 131.998
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.10_col_a",
+      "label": "Line 10, column (a) Post-2017 E&P Not Previously Taxed — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow10[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 107.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.10_col_b",
+      "label": "Line 10, column (b) Post-1986 Undistributed Earnings — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow10[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 107.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.10_col_c",
+      "label": "Line 10, column (c) Pre-1987 E&P Not Previously Taxed — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow10[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 107.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.10_col_d",
+      "label": "Line 10, column (d) Hovering Deficit and Deduction for Suspended Taxes — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow10[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 107.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.10_col_e_i",
+      "label": "Line 10, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow10[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 107.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.10_col_e_ii",
+      "label": "Line 10, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow10[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 107.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.11_col_a",
+      "label": "Line 11, column (a) Post-2017 E&P Not Previously Taxed — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow11[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 83.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.11_col_b",
+      "label": "Line 11, column (b) Post-1986 Undistributed Earnings — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow11[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 83.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.11_col_c",
+      "label": "Line 11, column (c) Pre-1987 E&P Not Previously Taxed — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow11[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 83.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.11_col_d",
+      "label": "Line 11, column (d) Hovering Deficit and Deduction for Suspended Taxes — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow11[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 83.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.11_col_e_i",
+      "label": "Line 11, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow11[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 83.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.11_col_e_ii",
+      "label": "Line 11, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow11[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 83.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.12_col_a",
+      "label": "Line 12, column (a) Post-2017 E&P Not Previously Taxed — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow12[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.12_col_b",
+      "label": "Line 12, column (b) Post-1986 Undistributed Earnings — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow12[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.12_col_c",
+      "label": "Line 12, column (c) Pre-1987 E&P Not Previously Taxed — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow12[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.12_col_d",
+      "label": "Line 12, column (d) Hovering Deficit and Deduction for Suspended Taxes — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow12[0].f1_101[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.12_col_e_i",
+      "label": "Line 12, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow12[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.12_col_e_ii",
+      "label": "Line 12, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow12[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 71.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.13_col_a",
+      "label": "Line 13, column (a) Post-2017 E&P Not Previously Taxed — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow13[0].f1_104[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.13_col_b",
+      "label": "Line 13, column (b) Post-1986 Undistributed Earnings — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow13[0].f1_105[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.13_col_c",
+      "label": "Line 13, column (c) Pre-1987 E&P Not Previously Taxed — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow13[0].f1_106[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.13_col_d",
+      "label": "Line 13, column (d) Hovering Deficit and Deduction for Suspended Taxes — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow13[0].f1_107[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.13_col_e_i",
+      "label": "Line 13, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow13[0].f1_108[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.13_col_e_ii",
+      "label": "Line 13, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow13[0].f1_109[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 47.996
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.14_col_a",
+      "label": "Line 14, column (a) Post-2017 E&P Not Previously Taxed — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow14[0].f1_110[0]",
+      "position": {
+        "page": 0,
+        "x": 280.9,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.14_col_b",
+      "label": "Line 14, column (b) Post-1986 Undistributed Earnings — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow14[0].f1_111[0]",
+      "position": {
+        "page": 0,
+        "x": 360.1,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.14_col_c",
+      "label": "Line 14, column (c) Pre-1987 E&P Not Previously Taxed — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow14[0].f1_112[0]",
+      "position": {
+        "page": 0,
+        "x": 439.3,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.14_col_d",
+      "label": "Line 14, column (d) Hovering Deficit and Deduction for Suspended Taxes — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow14[0].f1_113[0]",
+      "position": {
+        "page": 0,
+        "x": 518.5,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.14_col_e_i",
+      "label": "Line 14, column (e)(i) Previously Taxed E&P, Reclassified 965(a) PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow14[0].f1_114[0]",
+      "position": {
+        "page": 0,
+        "x": 597.7,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.0.part1.14_col_e_ii",
+      "label": "Line 14, column (e)(ii) Previously Taxed E&P, Reclassified 965(b) PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1_a-eii[0].BodyRow14[0].f1_115[0]",
+      "position": {
+        "page": 0,
+        "x": 676.9,
+        "y": 35.997
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_e_iii",
+      "label": "Line 1a, column (e)(iii) General section 959(c)(1) PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1a[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_e_iv",
+      "label": "Line 1a, column (e)(iv) Reclassified section 951A PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1a[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_e_v",
+      "label": "Line 1a, column (e)(v) Reclassified section 245A(d) PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1a[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_e_vi",
+      "label": "Line 1a, column (e)(vi) Section 965(a) PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1a[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_e_vii",
+      "label": "Line 1a, column (e)(vii) Section 965(b) PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1a[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_e_iii",
+      "label": "Line 1b, column (e)(iii) General section 959(c)(1) PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1b[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_e_iv",
+      "label": "Line 1b, column (e)(iv) Reclassified section 951A PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1b[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_e_v",
+      "label": "Line 1b, column (e)(v) Reclassified section 245A(d) PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1b[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_e_vi",
+      "label": "Line 1b, column (e)(vi) Section 965(a) PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1b[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_e_vii",
+      "label": "Line 1b, column (e)(vii) Section 965(b) PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1b[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_e_iii",
+      "label": "Line 1c, column (e)(iii) General section 959(c)(1) PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1c[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_e_iv",
+      "label": "Line 1c, column (e)(iv) Reclassified section 951A PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1c[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_e_v",
+      "label": "Line 1c, column (e)(v) Reclassified section 245A(d) PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1c[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_e_vi",
+      "label": "Line 1c, column (e)(vi) Section 965(a) PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1c[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_e_vii",
+      "label": "Line 1c, column (e)(vii) Section 965(b) PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow1c[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_e_iii",
+      "label": "Line 2a, column (e)(iii) General section 959(c)(1) PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2a[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_e_iv",
+      "label": "Line 2a, column (e)(iv) Reclassified section 951A PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2a[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_e_v",
+      "label": "Line 2a, column (e)(v) Reclassified section 245A(d) PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2a[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_e_vi",
+      "label": "Line 2a, column (e)(vi) Section 965(a) PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2a[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_e_vii",
+      "label": "Line 2a, column (e)(vii) Section 965(b) PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2a[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_e_iii",
+      "label": "Line 2b, column (e)(iii) General section 959(c)(1) PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2b[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_e_iv",
+      "label": "Line 2b, column (e)(iv) Reclassified section 951A PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2b[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_e_v",
+      "label": "Line 2b, column (e)(v) Reclassified section 245A(d) PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2b[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_e_vi",
+      "label": "Line 2b, column (e)(vi) Section 965(a) PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2b[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_e_vii",
+      "label": "Line 2b, column (e)(vii) Section 965(b) PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow2b[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_e_iii",
+      "label": "Line 3, column (e)(iii) General section 959(c)(1) PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow3[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 444.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_e_iv",
+      "label": "Line 3, column (e)(iv) Reclassified section 951A PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow3[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 444.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_e_v",
+      "label": "Line 3, column (e)(v) Reclassified section 245A(d) PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow3[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 444.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_e_vi",
+      "label": "Line 3, column (e)(vi) Section 965(a) PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow3[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 444.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_e_vii",
+      "label": "Line 3, column (e)(vii) Section 965(b) PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow3[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 444.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_e_iii",
+      "label": "Line 4, column (e)(iii) General section 959(c)(1) PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow4[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 432.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_e_iv",
+      "label": "Line 4, column (e)(iv) Reclassified section 951A PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow4[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 432.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_e_v",
+      "label": "Line 4, column (e)(v) Reclassified section 245A(d) PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow4[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 432.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_e_vi",
+      "label": "Line 4, column (e)(vi) Section 965(a) PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow4[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 432.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_e_vii",
+      "label": "Line 4, column (e)(vii) Section 965(b) PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow4[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 432.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_e_iii",
+      "label": "Line 5a, column (e)(iii) General section 959(c)(1) PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5a[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 420.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_e_iv",
+      "label": "Line 5a, column (e)(iv) Reclassified section 951A PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5a[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 420.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_e_v",
+      "label": "Line 5a, column (e)(v) Reclassified section 245A(d) PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5a[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 420.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_e_vi",
+      "label": "Line 5a, column (e)(vi) Section 965(a) PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5a[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 420.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_e_vii",
+      "label": "Line 5a, column (e)(vii) Section 965(b) PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5a[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 420.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_e_iii",
+      "label": "Line 5b, column (e)(iii) General section 959(c)(1) PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5b[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 408.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_e_iv",
+      "label": "Line 5b, column (e)(iv) Reclassified section 951A PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5b[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 408.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_e_v",
+      "label": "Line 5b, column (e)(v) Reclassified section 245A(d) PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5b[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 408.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_e_vi",
+      "label": "Line 5b, column (e)(vi) Section 965(a) PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5b[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 408.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_e_vii",
+      "label": "Line 5b, column (e)(vii) Section 965(b) PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow5b[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 408.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_e_iii",
+      "label": "Line 6, column (e)(iii) General section 959(c)(1) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow6[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 396.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_e_iv",
+      "label": "Line 6, column (e)(iv) Reclassified section 951A PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow6[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 396.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_e_v",
+      "label": "Line 6, column (e)(v) Reclassified section 245A(d) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow6[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 396.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_e_vi",
+      "label": "Line 6, column (e)(vi) Section 965(a) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow6[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 396.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_e_vii",
+      "label": "Line 6, column (e)(vii) Section 965(b) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow6[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 396.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_e_iii",
+      "label": "Line 7, column (e)(iii) General section 959(c)(1) PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow7[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 384.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_e_iv",
+      "label": "Line 7, column (e)(iv) Reclassified section 951A PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow7[0].f2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 384.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_e_v",
+      "label": "Line 7, column (e)(v) Reclassified section 245A(d) PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow7[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 384.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_e_vi",
+      "label": "Line 7, column (e)(vi) Section 965(a) PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow7[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 384.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_e_vii",
+      "label": "Line 7, column (e)(vii) Section 965(b) PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow7[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 384.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_e_iii",
+      "label": "Line 8, column (e)(iii) General section 959(c)(1) PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow8[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 372.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_e_iv",
+      "label": "Line 8, column (e)(iv) Reclassified section 951A PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow8[0].f2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 372.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_e_v",
+      "label": "Line 8, column (e)(v) Reclassified section 245A(d) PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow8[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 372.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_e_vi",
+      "label": "Line 8, column (e)(vi) Section 965(a) PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow8[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 372.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_e_vii",
+      "label": "Line 8, column (e)(vii) Section 965(b) PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow8[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 372.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_e_iii",
+      "label": "Line 9, column (e)(iii) General section 959(c)(1) PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow9[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 360.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_e_iv",
+      "label": "Line 9, column (e)(iv) Reclassified section 951A PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow9[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 360.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_e_v",
+      "label": "Line 9, column (e)(v) Reclassified section 245A(d) PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow9[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 360.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_e_vi",
+      "label": "Line 9, column (e)(vi) Section 965(a) PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow9[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 360.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_e_vii",
+      "label": "Line 9, column (e)(vii) Section 965(b) PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow9[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 360.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_e_iii",
+      "label": "Line 10, column (e)(iii) General section 959(c)(1) PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow10[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 348.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_e_iv",
+      "label": "Line 10, column (e)(iv) Reclassified section 951A PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow10[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 348.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_e_v",
+      "label": "Line 10, column (e)(v) Reclassified section 245A(d) PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow10[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 348.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_e_vi",
+      "label": "Line 10, column (e)(vi) Section 965(a) PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow10[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 348.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_e_vii",
+      "label": "Line 10, column (e)(vii) Section 965(b) PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow10[0].f2_70[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 348.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_e_iii",
+      "label": "Line 11, column (e)(iii) General section 959(c)(1) PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow11[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 336.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_e_iv",
+      "label": "Line 11, column (e)(iv) Reclassified section 951A PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow11[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 336.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_e_v",
+      "label": "Line 11, column (e)(v) Reclassified section 245A(d) PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow11[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 336.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_e_vi",
+      "label": "Line 11, column (e)(vi) Section 965(a) PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow11[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 336.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_e_vii",
+      "label": "Line 11, column (e)(vii) Section 965(b) PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow11[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 336.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_e_iii",
+      "label": "Line 12, column (e)(iii) General section 959(c)(1) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow12[0].f2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 324.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_e_iv",
+      "label": "Line 12, column (e)(iv) Reclassified section 951A PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow12[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 324.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_e_v",
+      "label": "Line 12, column (e)(v) Reclassified section 245A(d) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow12[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 324.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_e_vi",
+      "label": "Line 12, column (e)(vi) Section 965(a) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow12[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 324.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_e_vii",
+      "label": "Line 12, column (e)(vii) Section 965(b) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow12[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 324.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_e_iii",
+      "label": "Line 13, column (e)(iii) General section 959(c)(1) PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow13[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 312.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_e_iv",
+      "label": "Line 13, column (e)(iv) Reclassified section 951A PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow13[0].f2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 312.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_e_v",
+      "label": "Line 13, column (e)(v) Reclassified section 245A(d) PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow13[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 312.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_e_vi",
+      "label": "Line 13, column (e)(vi) Section 965(a) PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow13[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 312.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_e_vii",
+      "label": "Line 13, column (e)(vii) Section 965(b) PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow13[0].f2_85[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 312.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_e_iii",
+      "label": "Line 14, column (e)(iii) General section 959(c)(1) PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow14[0].f2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 300.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_e_iv",
+      "label": "Line 14, column (e)(iv) Reclassified section 951A PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow14[0].f2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 300.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_e_v",
+      "label": "Line 14, column (e)(v) Reclassified section 245A(d) PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow14[0].f2_88[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 300.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_e_vi",
+      "label": "Line 14, column (e)(vi) Section 965(a) PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow14[0].f2_89[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 300.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_e_vii",
+      "label": "Line 14, column (e)(vii) Section 965(b) PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eiii-evii[0].BodyRow14[0].f2_90[0]",
+      "position": {
+        "page": 1,
+        "x": 619.2,
+        "y": 300.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_e_viii",
+      "label": "Line 1a, column (e)(viii) Section 951A PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1a[0].f2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_e_ix",
+      "label": "Line 1a, column (e)(ix) Section 245A(d) PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1a[0].f2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_e_x",
+      "label": "Line 1a, column (e)(x) Section 951(a)(1)(A) PTEP — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1a[0].f2_93[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1a_col_f",
+      "label": "Line 1a, column (f) Total Section 964(a) E&P — Balance at beginning of year (as reported on prior year Schedule J)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1a[0].f2_94[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_e_viii",
+      "label": "Line 1b, column (e)(viii) Section 951A PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1b[0].f2_95[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_e_ix",
+      "label": "Line 1b, column (e)(ix) Section 245A(d) PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1b[0].f2_96[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_e_x",
+      "label": "Line 1b, column (e)(x) Section 951(a)(1)(A) PTEP — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1b[0].f2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1b_col_f",
+      "label": "Line 1b, column (f) Total Section 964(a) E&P — Beginning balance adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1b[0].f2_98[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_e_viii",
+      "label": "Line 1c, column (e)(viii) Section 951A PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1c[0].f2_99[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_e_ix",
+      "label": "Line 1c, column (e)(ix) Section 245A(d) PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1c[0].f2_100[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_e_x",
+      "label": "Line 1c, column (e)(x) Section 951(a)(1)(A) PTEP — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1c[0].f2_101[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.1c_col_f",
+      "label": "Line 1c, column (f) Total Section 964(a) E&P — Adjusted beginning balance (combine lines 1a and 1b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow1c[0].f2_102[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_e_viii",
+      "label": "Line 2a, column (e)(viii) Section 951A PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow2a[0].f2_103[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_e_ix",
+      "label": "Line 2a, column (e)(ix) Section 245A(d) PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow2a[0].f2_104[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_e_x",
+      "label": "Line 2a, column (e)(x) Section 951(a)(1)(A) PTEP — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow2a[0].f2_105[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2a_col_f",
+      "label": "Line 2a, column (f) Total Section 964(a) E&P — Reduction for taxes unsuspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow2a[0].f2_106[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_e_viii",
+      "label": "Line 2b, column (e)(viii) Section 951A PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow2b[0].f2_107[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 204.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_e_ix",
+      "label": "Line 2b, column (e)(ix) Section 245A(d) PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow2b[0].f2_108[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 204.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_e_x",
+      "label": "Line 2b, column (e)(x) Section 951(a)(1)(A) PTEP — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow2b[0].f2_109[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 204.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.2b_col_f",
+      "label": "Line 2b, column (f) Total Section 964(a) E&P — Disallowed deduction for taxes suspended under anti-splitter rules",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow2b[0].f2_110[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 204.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_e_viii",
+      "label": "Line 3, column (e)(viii) Section 951A PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow3[0].f2_111[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 192.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_e_ix",
+      "label": "Line 3, column (e)(ix) Section 245A(d) PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow3[0].f2_112[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 192.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_e_x",
+      "label": "Line 3, column (e)(x) Section 951(a)(1)(A) PTEP — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow3[0].f2_113[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 192.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.3_col_f",
+      "label": "Line 3, column (f) Total Section 964(a) E&P — Current year E&P (or deficit in E&P)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow3[0].f2_114[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 192.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_e_viii",
+      "label": "Line 4, column (e)(viii) Section 951A PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow4[0].f2_115[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 180.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_e_ix",
+      "label": "Line 4, column (e)(ix) Section 245A(d) PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow4[0].f2_116[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 180.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_e_x",
+      "label": "Line 4, column (e)(x) Section 951(a)(1)(A) PTEP — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow4[0].f2_117[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 180.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.4_col_f",
+      "label": "Line 4, column (f) Total Section 964(a) E&P — E&P attributable to distributions of previously taxed E&P from lower-tier foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow4[0].f2_118[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 180.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_e_viii",
+      "label": "Line 5a, column (e)(viii) Section 951A PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow5a[0].f2_119[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 168.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_e_ix",
+      "label": "Line 5a, column (e)(ix) Section 245A(d) PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow5a[0].f2_120[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 168.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_e_x",
+      "label": "Line 5a, column (e)(x) Section 951(a)(1)(A) PTEP — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow5a[0].f2_121[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 168.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5a_col_f",
+      "label": "Line 5a, column (f) Total Section 964(a) E&P — E&P carried over in nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow5a[0].f2_122[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 168.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_e_viii",
+      "label": "Line 5b, column (e)(viii) Section 951A PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow5b[0].f2_123[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 156.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_e_ix",
+      "label": "Line 5b, column (e)(ix) Section 245A(d) PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow5b[0].f2_124[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 156.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_e_x",
+      "label": "Line 5b, column (e)(x) Section 951(a)(1)(A) PTEP — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow5b[0].f2_125[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 156.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.5b_col_f",
+      "label": "Line 5b, column (f) Total Section 964(a) E&P — Reclassify deficit in E&P as hovering deficit after nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow5b[0].f2_126[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 156.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_e_viii",
+      "label": "Line 6, column (e)(viii) Section 951A PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow6[0].f2_127[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 144.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_e_ix",
+      "label": "Line 6, column (e)(ix) Section 245A(d) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow6[0].f2_128[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 144.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_e_x",
+      "label": "Line 6, column (e)(x) Section 951(a)(1)(A) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow6[0].f2_129[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 144.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.6_col_f",
+      "label": "Line 6, column (f) Total Section 964(a) E&P — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow6[0].f2_130[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 144.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_e_viii",
+      "label": "Line 7, column (e)(viii) Section 951A PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow7[0].f2_131[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 132.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_e_ix",
+      "label": "Line 7, column (e)(ix) Section 245A(d) PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow7[0].f2_132[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 132.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_e_x",
+      "label": "Line 7, column (e)(x) Section 951(a)(1)(A) PTEP — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow7[0].f2_133[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 132.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.7_col_f",
+      "label": "Line 7, column (f) Total Section 964(a) E&P — Total current and accumulated E&P (combine lines 1c through 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow7[0].f2_134[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 132.01
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_e_viii",
+      "label": "Line 8, column (e)(viii) Section 951A PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow8[0].f2_135[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 120.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_e_ix",
+      "label": "Line 8, column (e)(ix) Section 245A(d) PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow8[0].f2_136[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 120.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_e_x",
+      "label": "Line 8, column (e)(x) Section 951(a)(1)(A) PTEP — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow8[0].f2_137[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 120.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.8_col_f",
+      "label": "Line 8, column (f) Total Section 964(a) E&P — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow8[0].f2_138[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 120.011
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_e_viii",
+      "label": "Line 9, column (e)(viii) Section 951A PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow9[0].f2_139[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 108.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_e_ix",
+      "label": "Line 9, column (e)(ix) Section 245A(d) PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow9[0].f2_140[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 108.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_e_x",
+      "label": "Line 9, column (e)(x) Section 951(a)(1)(A) PTEP — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow9[0].f2_141[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 108.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.9_col_f",
+      "label": "Line 9, column (f) Total Section 964(a) E&P — Actual distributions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow9[0].f2_142[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 108.012
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_e_viii",
+      "label": "Line 10, column (e)(viii) Section 951A PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow10[0].f2_143[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 96.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_e_ix",
+      "label": "Line 10, column (e)(ix) Section 245A(d) PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow10[0].f2_144[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 96.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_e_x",
+      "label": "Line 10, column (e)(x) Section 951(a)(1)(A) PTEP — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow10[0].f2_145[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 96.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.10_col_f",
+      "label": "Line 10, column (f) Total Section 964(a) E&P — Amounts reclassified to section 959(c)(1) E&P from section 959(c)(2) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow10[0].f2_146[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 96.013
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_e_viii",
+      "label": "Line 11, column (e)(viii) Section 951A PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow11[0].f2_147[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 84.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_e_ix",
+      "label": "Line 11, column (e)(ix) Section 245A(d) PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow11[0].f2_148[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 84.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_e_x",
+      "label": "Line 11, column (e)(x) Section 951(a)(1)(A) PTEP — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow11[0].f2_149[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 84.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.11_col_f",
+      "label": "Line 11, column (f) Total Section 964(a) E&P — Amounts included as earnings invested in U.S. property and reclassified to section 959(c)(1) E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow11[0].f2_150[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 84.014
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_e_viii",
+      "label": "Line 12, column (e)(viii) Section 951A PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow12[0].f2_151[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 72.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_e_ix",
+      "label": "Line 12, column (e)(ix) Section 245A(d) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow12[0].f2_152[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 72.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_e_x",
+      "label": "Line 12, column (e)(x) Section 951(a)(1)(A) PTEP — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow12[0].f2_153[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 72.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.12_col_f",
+      "label": "Line 12, column (f) Total Section 964(a) E&P — Other adjustments (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow12[0].f2_154[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 72.015
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_e_viii",
+      "label": "Line 13, column (e)(viii) Section 951A PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow13[0].f2_155[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 60.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_e_ix",
+      "label": "Line 13, column (e)(ix) Section 245A(d) PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow13[0].f2_156[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 60.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_e_x",
+      "label": "Line 13, column (e)(x) Section 951(a)(1)(A) PTEP — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow13[0].f2_157[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 60.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.13_col_f",
+      "label": "Line 13, column (f) Total Section 964(a) E&P — Hovering deficit offset of undistributed post-transaction E&P",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow13[0].f2_158[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 60.016
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_e_viii",
+      "label": "Line 14, column (e)(viii) Section 951A PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow14[0].f2_159[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 48.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_e_ix",
+      "label": "Line 14, column (e)(ix) Section 245A(d) PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow14[0].f2_160[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 48.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_e_x",
+      "label": "Line 14, column (e)(x) Section 951(a)(1)(A) PTEP — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow14[0].f2_161[0]",
+      "position": {
+        "page": 1,
+        "x": 417.6,
+        "y": 48.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.1.part1.14_col_f",
+      "label": "Line 14, column (f) Total Section 964(a) E&P — Balance at beginning of next year (combine lines 7 through 13)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Part1_Table_eviii-f[0].BodyRow14[0].f2_162[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 48.017
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.2.part2.1_balance_beginning_year",
+      "label": "Line 1 — Balance at beginning of year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 648,
+        "y": 516.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.2.part2.2_additions_future_recapture",
+      "label": "Line 2 — Additions (amounts subject to future recapture)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 648,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.2.part2.3_subtractions_recaptured",
+      "label": "Line 3 — Subtractions (amounts recaptured in current year)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 648,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-j.2.part2.4_balance_end_year",
+      "label": "Line 4 — Balance at end of year (combine lines 1 through 3)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 648,
+        "y": 444.002
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5471-schedule-j/blank.pdf",
+    "ingestedAt": "2026-11-29T11:28:40.474Z",
+    "totalFields": 282,
+    "skipped": 0,
+    "catalogEntries": 282
+  }
+}

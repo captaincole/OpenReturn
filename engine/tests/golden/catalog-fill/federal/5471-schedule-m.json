@@ -1,0 +1,1608 @@
+{
+  "formId": "form-5471-schedule-m",
+  "fieldCount": 178,
+  "entries": [
+    {
+      "fieldId": "form-5471-schedule-m.0.header.filer_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-1XUO0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.filer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-VJA87"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.foreign_corporation_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-5LGXN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.foreign_corporation_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "T-1I80I"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.functional_currency_exchange_rate",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "T-WYWFM"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.reference_id_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-1D7EL"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_7[0]",
+          "text": "6,363"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_8[0]",
+          "text": "8,236"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_9[0]",
+          "text": "1,949"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_10[0]",
+          "text": "5,640"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_11[0]",
+          "text": "8,107"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_52[0]",
+          "text": "6,863"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_53[0]",
+          "text": "8,488"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_54[0]",
+          "text": "1,360"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_55[0]",
+          "text": "5,438"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_56[0]",
+          "text": "2,237"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_57[0]",
+          "text": "9,245"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_58[0]",
+          "text": "9,456"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_59[0]",
+          "text": "7,241"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_60[0]",
+          "text": "5,078"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_61[0]",
+          "text": "4,210"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_62[0]",
+          "text": "8,958"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_63[0]",
+          "text": "1,570"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_64[0]",
+          "text": "1,849"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_65[0]",
+          "text": "2,262"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_66[0]",
+          "text": "5,788"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_67[0]",
+          "text": "4,044"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_68[0]",
+          "text": "4,628"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_69[0]",
+          "text": "5,318"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_70[0]",
+          "text": "9,323"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_71[0]",
+          "text": "6,353"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_72[0]",
+          "text": "3,397"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_73[0]",
+          "text": "1,479"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_74[0]",
+          "text": "9,952"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_75[0]",
+          "text": "2,119"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_76[0]",
+          "text": "9,593"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_77[0]",
+          "text": "1,352"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_78[0]",
+          "text": "9,905"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_79[0]",
+          "text": "7,294"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_80[0]",
+          "text": "9,536"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_81[0]",
+          "text": "9,490"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_82[0]",
+          "text": "7,780"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_83[0]",
+          "text": "4,034"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_84[0]",
+          "text": "3,143"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_85[0]",
+          "text": "5,808"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_86[0]",
+          "text": "8,625"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_87[0]",
+          "text": "8,821"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_88[0]",
+          "text": "4,081"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_89[0]",
+          "text": "7,427"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_90[0]",
+          "text": "8,344"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_91[0]",
+          "text": "7,565"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_92[0]",
+          "text": "8,850"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_93[0]",
+          "text": "4,341"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_94[0]",
+          "text": "1,108"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_95[0]",
+          "text": "4,270"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_96[0]",
+          "text": "6,167"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_97[0]",
+          "text": "2,159"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_98[0]",
+          "text": "7,461"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_99[0]",
+          "text": "7,768"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_100[0]",
+          "text": "4,199"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_101[0]",
+          "text": "4,502"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_12[0]",
+          "text": "5,036"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_13[0]",
+          "text": "1,058"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_14[0]",
+          "text": "8,089"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_15[0]",
+          "text": "8,979"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_16[0]",
+          "text": "9,136"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_102[0]",
+          "text": "3,072"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_103[0]",
+          "text": "1,383"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_104[0]",
+          "text": "8,829"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_105[0]",
+          "text": "2,082"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_106[0]",
+          "text": "1,277"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_107[0]",
+          "text": "8,207"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_108[0]",
+          "text": "2,721"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_109[0]",
+          "text": "1,100"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_110[0]",
+          "text": "3,616"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_111[0]",
+          "text": "5,067"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_112[0]",
+          "text": "8,996"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_113[0]",
+          "text": "7,695"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_114[0]",
+          "text": "7,488"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_115[0]",
+          "text": "3,353"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_116[0]",
+          "text": "3,654"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_117[0]",
+          "text": "6,400"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_118[0]",
+          "text": "5,419"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_119[0]",
+          "text": "2,352"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_120[0]",
+          "text": "3,742"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_121[0]",
+          "text": "6,441"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_122[0]",
+          "text": "2,394"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_123[0]",
+          "text": "4,317"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_125[0]",
+          "text": "8,357"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_126[0]",
+          "text": "8,779"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_127[0]",
+          "text": "7,543"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_128[0]",
+          "text": "4,178"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_129[0]",
+          "text": "9,414"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_130[0]",
+          "text": "4,686"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_131[0]",
+          "text": "6,640"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_132[0]",
+          "text": "5,666"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_133[0]",
+          "text": "7,252"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_134[0]",
+          "text": "7,023"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_135[0]",
+          "text": "5,660"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_136[0]",
+          "text": "9,034"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_137[0]",
+          "text": "2,497"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_138[0]",
+          "text": "8,245"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_139[0]",
+          "text": "6,258"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_140[0]",
+          "text": "6,507"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_141[0]",
+          "text": "7,410"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_142[0]",
+          "text": "5,818"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_143[0]",
+          "text": "8,392"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_144[0]",
+          "text": "5,295"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_145[0]",
+          "text": "8,266"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_146[0]",
+          "text": "7,009"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_147[0]",
+          "text": "8,555"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_148[0]",
+          "text": "2,279"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_149[0]",
+          "text": "9,164"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_150[0]",
+          "text": "5,430"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_151[0]",
+          "text": "1,619"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_152[0]",
+          "text": "7,172"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_17[0]",
+          "text": "7,878"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_18[0]",
+          "text": "2,080"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_19[0]",
+          "text": "1,834"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_20[0]",
+          "text": "5,032"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_21[0]",
+          "text": "9,809"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_153[0]",
+          "text": "7,656"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_154[0]",
+          "text": "1,670"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_155[0]",
+          "text": "5,031"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_156[0]",
+          "text": "9,671"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_157[0]",
+          "text": "5,170"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_22[0]",
+          "text": "9,954"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_23[0]",
+          "text": "3,543"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_24[0]",
+          "text": "3,519"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_25[0]",
+          "text": "6,720"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_26[0]",
+          "text": "7,778"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_27[0]",
+          "text": "2,015"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_28[0]",
+          "text": "9,361"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_29[0]",
+          "text": "3,142"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_30[0]",
+          "text": "8,143"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_31[0]",
+          "text": "9,541"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_32[0]",
+          "text": "2,017"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_33[0]",
+          "text": "6,395"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_34[0]",
+          "text": "9,210"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_35[0]",
+          "text": "6,203"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_36[0]",
+          "text": "1,829"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_37[0]",
+          "text": "7,997"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_38[0]",
+          "text": "8,531"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_39[0]",
+          "text": "3,920"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_40[0]",
+          "text": "7,177"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_41[0]",
+          "text": "1,798"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_42[0]",
+          "text": "4,315"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_43[0]",
+          "text": "1,903"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_44[0]",
+          "text": "1,844"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_45[0]",
+          "text": "6,895"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_46[0]",
+          "text": "5,193"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_47[0]",
+          "text": "8,159"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_48[0]",
+          "text": "3,121"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_49[0]",
+          "text": "8,349"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_50[0]",
+          "text": "8,504"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_51[0]",
+          "text": "2,498"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.header.filer_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+          "text": "T-1FMSW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.header.filer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+          "text": "T-1VFL4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_3[0]",
+          "text": "6,192"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_4[0]",
+          "text": "8,676"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_5[0]",
+          "text": "6,950"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_6[0]",
+          "text": "6,843"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_7[0]",
+          "text": "4,874"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_8[0]",
+          "text": "4,110"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_9[0]",
+          "text": "2,939"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_10[0]",
+          "text": "5,539"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_11[0]",
+          "text": "3,335"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_12[0]",
+          "text": "2,250"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_13[0]",
+          "text": "7,560"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_14[0]",
+          "text": "4,339"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_15[0]",
+          "text": "9,758"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_16[0]",
+          "text": "2,671"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_17[0]",
+          "text": "7,662"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_18[0]",
+          "text": "5,456"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_19[0]",
+          "text": "3,848"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_20[0]",
+          "text": "1,686"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_21[0]",
+          "text": "4,186"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_f",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_22[0]",
+          "text": "6,030"
+        }
+      ]
+    }
+  ]
+}

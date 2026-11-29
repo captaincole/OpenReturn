@@ -1,0 +1,267 @@
+{
+  "formId": "form-5471-schedule-g-1",
+  "fieldCount": 29,
+  "entries": [
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.filer_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+          "text": "T-1HI45"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.filer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+          "text": "T-8H4KP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.foreign_corporation_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+          "text": "T-6O0AE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.foreign_corporation_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+          "text": "T-2D583"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.reference_id_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+          "text": "T-1HNLD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.1_csa_description_row_1",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+          "text": "T-MAV2J"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.1_csa_description_row_2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+          "text": "T-1E7ER"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.1_csa_description_row_3",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+          "text": "T-1QPB4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.1_csa_description_row_4",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+          "text": "T-16KFP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.2_became_participant_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.2_became_participant_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line2a_Yes_ReadOrder[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.3_csa_before_2009_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.3_csa_before_2009_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.4_share_anticipated_benefits",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line4_ReadOrder[0].f1_10[0]",
+          "text": "T-6WD3M"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5a_platform_contributions_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5a_platform_contributions_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5b_platform_contributions_present_value",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Line5b_ReadOrder[0].f1_11[0]",
+          "text": "3,868"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_acquisition_price_method",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_comparable_uncontrolled_transaction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_income_method",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_market_capitalization_method",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_residual_profit_split_method",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_unspecified_method",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.6a_stock_comp_deductions_filer",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+          "text": "2,884"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.6b_stock_comp_deductions_csa",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+          "text": "2,593"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.6c_unidentified_stock_comp_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_10[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.6c_unidentified_stock_comp_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.7a_intangible_development_costs",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+          "text": "7,215"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.7b_costs_allocable_foreign_corp",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+          "text": "9,362"
+        }
+      ]
+    }
+  ]
+}

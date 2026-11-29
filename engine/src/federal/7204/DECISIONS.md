@@ -1,0 +1,7 @@
+# Form 7204 — rule decisions
+
+Each row is a rule the author decided because two official texts point different ways. The code comment that applies it starts with `DECISION (<date>, by the author, <id>):`. `npm run decisions` copies these rows to `docs/rule-decisions.md`.
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 7204-1 | 2026-11-28 | Form 7204 | Form 7204 is the taxpayer's consent to a longer assessment period, in exchange for a credit now for a foreign tax still in dispute. One contest can cover two taxes: one form, or one for each tax? | The form face: "complete a separate Form 7204 for each contest" (`irs-7204-face-2025::sec::face-page-1::b02`); the regulation lets one agreement describe "the foreign tax or taxes being contested" (`cfr-26-2025::sec::s1.905-1::d-4-ii-B`). | The instructions: "If the same contest covers more than one foreign income tax, a separate Form 7204 should be filed for each tax" (`irs-7204-inst-2025::sec::line-6c::b03`). | Text B: one Form 7204 for each contested tax. The form's own instructions decide, and lines 6c to 6e hold one tax's reference ID, country and amount. | None: only the number of printed forms changes. | `federal/7204/resolveInfo.ts` | Not read: the rule is in the regulations (26 CFR 1.905-1(d)(4)), not the statute. |

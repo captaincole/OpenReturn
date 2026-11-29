@@ -1,0 +1,2128 @@
+{
+  "form": {
+    "formId": "form-5471-schedule-o",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule O (Form 5471), Organization or Reorganization of Foreign Corporation, and Acquisitions and Dispositions of its Stock"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5471-schedule-o.0.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 672.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t2[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 672.006
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 648.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t4[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 648.008
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.header.reference_id_number",
+      "label": "Reference ID number (see instructions)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].p1-t5[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 648.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_1_col_a",
+      "label": "Part I, Row 1, column (a) — Name of shareholder for whom acquisition information is reported",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow1[0].p1-t6[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 564.006
+      },
+      "maxLength": 38
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_1_col_b",
+      "label": "Part I, Row 1, column (b) — Address of shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow1[0].p1-t7[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 564.006
+      },
+      "maxLength": 66,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_1_col_c",
+      "label": "Part I, Row 1, column (c) — Identifying number of shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow1[0].p1-t8[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 564.006
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_1_col_d",
+      "label": "Part I, Row 1, column (d) — Date of original 10% acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow1[0].p1-t9[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 564.006
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_1_col_e",
+      "label": "Part I, Row 1, column (e) — Date of additional 10% acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow1[0].p1-t10[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 564.006
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_2_col_a",
+      "label": "Part I, Row 2, column (a) — Name of shareholder for whom acquisition information is reported",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow2[0].p1-t11[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 540.005
+      },
+      "maxLength": 38
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_2_col_b",
+      "label": "Part I, Row 2, column (b) — Address of shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow2[0].p1-t12[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 540.005
+      },
+      "maxLength": 66,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_2_col_c",
+      "label": "Part I, Row 2, column (c) — Identifying number of shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow2[0].p1-t13[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 540.005
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_2_col_d",
+      "label": "Part I, Row 2, column (d) — Date of original 10% acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow2[0].p1-t14[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 540.005
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_2_col_e",
+      "label": "Part I, Row 2, column (e) — Date of additional 10% acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow2[0].p1-t15[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 540.005
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_3_col_a",
+      "label": "Part I, Row 3, column (a) — Name of shareholder for whom acquisition information is reported",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow3[0].p1-t16[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 516.004
+      },
+      "maxLength": 38
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_3_col_b",
+      "label": "Part I, Row 3, column (b) — Address of shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow3[0].p1-t17[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 516.004
+      },
+      "maxLength": 66,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_3_col_c",
+      "label": "Part I, Row 3, column (c) — Identifying number of shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow3[0].p1-t18[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 516.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_3_col_d",
+      "label": "Part I, Row 3, column (d) — Date of original 10% acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow3[0].p1-t19[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 516.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_3_col_e",
+      "label": "Part I, Row 3, column (e) — Date of additional 10% acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow3[0].p1-t20[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 516.004
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_4_col_a",
+      "label": "Part I, Row 4, column (a) — Name of shareholder for whom acquisition information is reported",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow4[0].p1-t21[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 492.003
+      },
+      "maxLength": 38
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_4_col_b",
+      "label": "Part I, Row 4, column (b) — Address of shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow4[0].p1-t22[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 492.003
+      },
+      "maxLength": 66,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_4_col_c",
+      "label": "Part I, Row 4, column (c) — Identifying number of shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow4[0].p1-t23[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 492.003
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_4_col_d",
+      "label": "Part I, Row 4, column (d) — Date of original 10% acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow4[0].p1-t24[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 492.003
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part1.row_4_col_e",
+      "label": "Part I, Row 4, column (e) — Date of additional 10% acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartITable[0].BodyRow4[0].p1-t25[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 492.003
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_1_col_a",
+      "label": "Part II, Section A, Row 1, column (a) — Name, address, and identifying number of shareholder(s) filing this schedule",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow1[0].p1-t26[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 360.008
+      },
+      "maxLength": 76,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_1_col_b_1",
+      "label": "Part II, Section A, Row 1, column (b)(1) — Type of return (enter form number)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow1[0].p1-t27[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 360.008
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_1_col_b_2",
+      "label": "Part II, Section A, Row 1, column (b)(2) — Date return filed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow1[0].p1-t28[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 360.008
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_1_col_b_3",
+      "label": "Part II, Section A, Row 1, column (b)(3) — Internal Revenue Service Center where filed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow1[0].p1-t29[0]",
+      "position": {
+        "page": 0,
+        "x": 367.2,
+        "y": 360.008
+      },
+      "maxLength": 26
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_1_col_c",
+      "label": "Part II, Section A, Row 1, column (c) — Date (if any) shareholder last filed information return under section 6046 for the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow1[0].p1-t30[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 360.008
+      },
+      "maxLength": 17
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_2_col_a",
+      "label": "Part II, Section A, Row 2, column (a) — Name, address, and identifying number of shareholder(s) filing this schedule",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow2[0].p1-t31[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 324.008
+      },
+      "maxLength": 76,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_2_col_b_1",
+      "label": "Part II, Section A, Row 2, column (b)(1) — Type of return (enter form number)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow2[0].p1-t32[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 324.008
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_2_col_b_2",
+      "label": "Part II, Section A, Row 2, column (b)(2) — Date return filed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow2[0].p1-t33[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 324.008
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_2_col_b_3",
+      "label": "Part II, Section A, Row 2, column (b)(3) — Internal Revenue Service Center where filed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow2[0].p1-t34[0]",
+      "position": {
+        "page": 0,
+        "x": 367.2,
+        "y": 324.008
+      },
+      "maxLength": 26
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_2_col_c",
+      "label": "Part II, Section A, Row 2, column (c) — Date (if any) shareholder last filed information return under section 6046 for the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow2[0].p1-t35[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 324.008
+      },
+      "maxLength": 17
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_3_col_a",
+      "label": "Part II, Section A, Row 3, column (a) — Name, address, and identifying number of shareholder(s) filing this schedule",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow3[0].p1-t36[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 288.008
+      },
+      "maxLength": 76,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_3_col_b_1",
+      "label": "Part II, Section A, Row 3, column (b)(1) — Type of return (enter form number)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow3[0].p1-t37[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 288.008
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_3_col_b_2",
+      "label": "Part II, Section A, Row 3, column (b)(2) — Date return filed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow3[0].p1-t38[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 288.008
+      },
+      "maxLength": 16
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_3_col_b_3",
+      "label": "Part II, Section A, Row 3, column (b)(3) — Internal Revenue Service Center where filed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow3[0].p1-t39[0]",
+      "position": {
+        "page": 0,
+        "x": 367.2,
+        "y": 288.008
+      },
+      "maxLength": 26
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_a.row_3_col_c",
+      "label": "Part II, Section A, Row 3, column (c) — Date (if any) shareholder last filed information return under section 6046 for the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionATable[0].BodyRow3[0].p1-t40[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 288.008
+      },
+      "maxLength": 17
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_1_col_d_officer",
+      "label": "Part II, Section B, Row 1, column (d) — Officer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow1[0].c1_01_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 516,
+        "y": 222.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_1_col_d_director",
+      "label": "Part II, Section B, Row 1, column (d) — Director",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow1[0].c1_02_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 552,
+        "y": 222.009
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_1_col_a",
+      "label": "Part II, Section B, Row 1, column (a) — Name of U.S. officer or director",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow1[0].p1-t41[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 216.008
+      },
+      "maxLength": 38
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_1_col_b",
+      "label": "Part II, Section B, Row 1, column (b) — Address",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow1[0].p1-t42[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 216.008
+      },
+      "maxLength": 34,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_1_col_c",
+      "label": "Part II, Section B, Row 1, column (c) — Social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow1[0].p1-t43[0]",
+      "position": {
+        "page": 0,
+        "x": 367.2,
+        "y": 216.008
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_2_col_d_officer",
+      "label": "Part II, Section B, Row 2, column (d) — Officer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow2[0].c1_03_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 516,
+        "y": 198.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_2_col_d_director",
+      "label": "Part II, Section B, Row 2, column (d) — Director",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow2[0].c1_04_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 552,
+        "y": 198.008
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_2_col_a",
+      "label": "Part II, Section B, Row 2, column (a) — Name of U.S. officer or director",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow2[0].p1-t44[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 192.007
+      },
+      "maxLength": 38
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_2_col_b",
+      "label": "Part II, Section B, Row 2, column (b) — Address",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow2[0].p1-t45[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 192.007
+      },
+      "maxLength": 34,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_2_col_c",
+      "label": "Part II, Section B, Row 2, column (c) — Social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow2[0].p1-t46[0]",
+      "position": {
+        "page": 0,
+        "x": 367.2,
+        "y": 192.007
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_3_col_d_officer",
+      "label": "Part II, Section B, Row 3, column (d) — Officer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow3[0].c1_05_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 516,
+        "y": 174.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_3_col_d_director",
+      "label": "Part II, Section B, Row 3, column (d) — Director",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow3[0].c1_06_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 552,
+        "y": 174.007
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_3_col_a",
+      "label": "Part II, Section B, Row 3, column (a) — Name of U.S. officer or director",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow3[0].p1-t47[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 168.006
+      },
+      "maxLength": 38
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_3_col_b",
+      "label": "Part II, Section B, Row 3, column (b) — Address",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow3[0].p1-t48[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 168.006
+      },
+      "maxLength": 34,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_b.row_3_col_c",
+      "label": "Part II, Section B, Row 3, column (c) — Social security number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionBTable[0].BodyRow3[0].p1-t49[0]",
+      "position": {
+        "page": 0,
+        "x": 367.2,
+        "y": 168.006
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_1_col_a",
+      "label": "Part II, Section C, Row 1, column (a) — Name of shareholder(s) filing this schedule",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow1[0].p1-t50[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 96.009
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_1_col_b",
+      "label": "Part II, Section C, Row 1, column (b) — Class of stock acquired",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow1[0].p1-t51[0]",
+      "position": {
+        "page": 0,
+        "x": 194.4,
+        "y": 96.009
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_1_col_c",
+      "label": "Part II, Section C, Row 1, column (c) — Date of acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow1[0].p1-t52[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 96.009
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_1_col_d",
+      "label": "Part II, Section C, Row 1, column (d) — Method of acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow1[0].p1-t53[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 96.009
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_1_col_e_1",
+      "label": "Part II, Section C, Row 1, column (e)(1) — Number of shares acquired directly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow1[0].p1-t54[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 96.009
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_1_col_e_2",
+      "label": "Part II, Section C, Row 1, column (e)(2) — Number of shares acquired indirectly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow1[0].p1-t55[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 96.009
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_1_col_e_3",
+      "label": "Part II, Section C, Row 1, column (e)(3) — Number of shares acquired constructively",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow1[0].p1-t56[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 96.009
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_2_col_a",
+      "label": "Part II, Section C, Row 2, column (a) — Name of shareholder(s) filing this schedule",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow2[0].p1-t57[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 83.517
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_2_col_b",
+      "label": "Part II, Section C, Row 2, column (b) — Class of stock acquired",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow2[0].p1-t58[0]",
+      "position": {
+        "page": 0,
+        "x": 194.4,
+        "y": 83.517
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_2_col_c",
+      "label": "Part II, Section C, Row 2, column (c) — Date of acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow2[0].p1-t59[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 83.517
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_2_col_d",
+      "label": "Part II, Section C, Row 2, column (d) — Method of acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow2[0].p1-t60[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 83.517
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_2_col_e_1",
+      "label": "Part II, Section C, Row 2, column (e)(1) — Number of shares acquired directly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow2[0].p1-t61[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 83.517
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_2_col_e_2",
+      "label": "Part II, Section C, Row 2, column (e)(2) — Number of shares acquired indirectly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow2[0].p1-t62[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 83.517
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_2_col_e_3",
+      "label": "Part II, Section C, Row 2, column (e)(3) — Number of shares acquired constructively",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow2[0].p1-t63[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 83.517
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_3_col_a",
+      "label": "Part II, Section C, Row 3, column (a) — Name of shareholder(s) filing this schedule",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow3[0].p1-t64[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 71.518
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_3_col_b",
+      "label": "Part II, Section C, Row 3, column (b) — Class of stock acquired",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow3[0].p1-t65[0]",
+      "position": {
+        "page": 0,
+        "x": 194.4,
+        "y": 71.518
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_3_col_c",
+      "label": "Part II, Section C, Row 3, column (c) — Date of acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow3[0].p1-t66[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 71.518
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_3_col_d",
+      "label": "Part II, Section C, Row 3, column (d) — Method of acquisition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow3[0].p1-t67[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 71.518
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_3_col_e_1",
+      "label": "Part II, Section C, Row 3, column (e)(1) — Number of shares acquired directly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow3[0].p1-t68[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 71.518
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_3_col_e_2",
+      "label": "Part II, Section C, Row 3, column (e)(2) — Number of shares acquired indirectly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow3[0].p1-t69[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 71.518
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.0.part2_section_c.row_3_col_e_3",
+      "label": "Part II, Section C, Row 3, column (e)(3) — Number of shares acquired constructively",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].PartIISectionCTable[0].BodyRow3[0].p1-t70[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 71.518
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_c.row_1_col_f",
+      "label": "Part II, Section C, Row 1, column (f) — Amount paid or value given",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow1[0].p2-t1[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 696.007
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_c.row_1_col_g",
+      "label": "Part II, Section C, Row 1, column (g) — Name and address of person from whom shares were acquired",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow1[0].p2-t2[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 696.007
+      },
+      "maxLength": 170,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_c.row_2_col_f",
+      "label": "Part II, Section C, Row 2, column (f) — Amount paid or value given",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow2[0].p2-t3[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 672.006
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_c.row_2_col_g",
+      "label": "Part II, Section C, Row 2, column (g) — Name and address of person from whom shares were acquired",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow2[0].p2-t4[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 672.006
+      },
+      "maxLength": 170,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_c.row_3_col_f",
+      "label": "Part II, Section C, Row 3, column (f) — Amount paid or value given",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow3[0].p2-t5[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 648.005
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_c.row_3_col_g",
+      "label": "Part II, Section C, Row 3, column (g) — Name and address of person from whom shares were acquired",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow3[0].p2-t6[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 648.005
+      },
+      "maxLength": 170,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_a",
+      "label": "Part II, Section D, Row 1, column (a) — Name of shareholder disposing of stock",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow1[0].p2-t7[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 564.009
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_b",
+      "label": "Part II, Section D, Row 1, column (b) — Class of stock",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow1[0].p2-t8[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 564.009
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_c",
+      "label": "Part II, Section D, Row 1, column (c) — Date of disposition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow1[0].p2-t9[0]",
+      "position": {
+        "page": 1,
+        "x": 266.4,
+        "y": 564.009
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_d",
+      "label": "Part II, Section D, Row 1, column (d) — Method of disposition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow1[0].p2-t10[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 564.009
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_e_1",
+      "label": "Part II, Section D, Row 1, column (e)(1) — Number of shares disposed of directly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow1[0].p2-t11[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 564.009
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_e_2",
+      "label": "Part II, Section D, Row 1, column (e)(2) — Number of shares disposed of indirectly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow1[0].p2-t12[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 564.009
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_e_3",
+      "label": "Part II, Section D, Row 1, column (e)(3) — Number of shares disposed of constructively",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow1[0].p2-t13[0]",
+      "position": {
+        "page": 1,
+        "x": 525.6,
+        "y": 564.009
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_a",
+      "label": "Part II, Section D, Row 2, column (a) — Name of shareholder disposing of stock",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow2[0].p2-t14[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 552.01
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_b",
+      "label": "Part II, Section D, Row 2, column (b) — Class of stock",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow2[0].p2-t15[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 552.01
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_c",
+      "label": "Part II, Section D, Row 2, column (c) — Date of disposition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow2[0].p2-t16[0]",
+      "position": {
+        "page": 1,
+        "x": 266.4,
+        "y": 552.01
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_d",
+      "label": "Part II, Section D, Row 2, column (d) — Method of disposition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow2[0].p2-t17[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 552.01
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_e_1",
+      "label": "Part II, Section D, Row 2, column (e)(1) — Number of shares disposed of directly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow2[0].p2-t18[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 552.01
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_e_2",
+      "label": "Part II, Section D, Row 2, column (e)(2) — Number of shares disposed of indirectly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow2[0].p2-t19[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 552.01
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_e_3",
+      "label": "Part II, Section D, Row 2, column (e)(3) — Number of shares disposed of constructively",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow2[0].p2-t20[0]",
+      "position": {
+        "page": 1,
+        "x": 525.6,
+        "y": 552.01
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_a",
+      "label": "Part II, Section D, Row 3, column (a) — Name of shareholder disposing of stock",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow3[0].p2-t21[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 540.011
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_b",
+      "label": "Part II, Section D, Row 3, column (b) — Class of stock",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow3[0].p2-t22[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 540.011
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_c",
+      "label": "Part II, Section D, Row 3, column (c) — Date of disposition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow3[0].p2-t23[0]",
+      "position": {
+        "page": 1,
+        "x": 266.4,
+        "y": 540.011
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_d",
+      "label": "Part II, Section D, Row 3, column (d) — Method of disposition",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow3[0].p2-t24[0]",
+      "position": {
+        "page": 1,
+        "x": 338.4,
+        "y": 540.011
+      },
+      "maxLength": 15
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_e_1",
+      "label": "Part II, Section D, Row 3, column (e)(1) — Number of shares disposed of directly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow3[0].p2-t25[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 540.011
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_e_2",
+      "label": "Part II, Section D, Row 3, column (e)(2) — Number of shares disposed of indirectly",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow3[0].p2-t26[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 540.011
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_e_3",
+      "label": "Part II, Section D, Row 3, column (e)(3) — Number of shares disposed of constructively",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable1[0].BodyRow3[0].p2-t27[0]",
+      "position": {
+        "page": 1,
+        "x": 525.6,
+        "y": 540.011
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_f",
+      "label": "Part II, Section D, Row 1, column (f) — Amount received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable2[0].BodyRow1[0].p2-t28[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 492.006
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_1_col_g",
+      "label": "Part II, Section D, Row 1, column (g) — Name and address of person to whom disposition of stock was made",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable2[0].BodyRow1[0].p2-t29[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 492.006
+      },
+      "maxLength": 170,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_f",
+      "label": "Part II, Section D, Row 2, column (f) — Amount received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable2[0].BodyRow2[0].p2-t30[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 468.005
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_2_col_g",
+      "label": "Part II, Section D, Row 2, column (g) — Name and address of person to whom disposition of stock was made",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable2[0].BodyRow2[0].p2-t31[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 468.005
+      },
+      "maxLength": 170,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_f",
+      "label": "Part II, Section D, Row 3, column (f) — Amount received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable2[0].BodyRow3[0].p2-t32[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 444.004
+      },
+      "maxLength": 35
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_d.row_3_col_g",
+      "label": "Part II, Section D, Row 3, column (g) — Name and address of person to whom disposition of stock was made",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionDTable2[0].BodyRow3[0].p2-t33[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 444.004
+      },
+      "maxLength": 170,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_1_col_a",
+      "label": "Part II, Section E, Row 1, column (a) — Name and address of transferor",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow1[0].p2-t34[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 372.007
+      },
+      "maxLength": 168,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_1_col_b",
+      "label": "Part II, Section E, Row 1, column (b) — Identifying number (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow1[0].p2-t35[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 372.007
+      },
+      "maxLength": 20
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_1_col_c",
+      "label": "Part II, Section E, Row 1, column (c) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow1[0].p2-t36[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 372.007
+      },
+      "maxLength": 20
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_2_col_a",
+      "label": "Part II, Section E, Row 2, column (a) — Name and address of transferor",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow2[0].p2-t37[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 348.006
+      },
+      "maxLength": 168,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_2_col_b",
+      "label": "Part II, Section E, Row 2, column (b) — Identifying number (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow2[0].p2-t38[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 348.006
+      },
+      "maxLength": 20
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_2_col_c",
+      "label": "Part II, Section E, Row 2, column (c) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow2[0].p2-t39[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 348.006
+      },
+      "maxLength": 20
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_3_col_a",
+      "label": "Part II, Section E, Row 3, column (a) — Name and address of transferor",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow3[0].p2-t40[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 324.005
+      },
+      "maxLength": 168,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_3_col_b",
+      "label": "Part II, Section E, Row 3, column (b) — Identifying number (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow3[0].p2-t41[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 324.005
+      },
+      "maxLength": 20
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_3_col_c",
+      "label": "Part II, Section E, Row 3, column (c) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable1[0].BodyRow3[0].p2-t42[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 324.005
+      },
+      "maxLength": 20
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_1_col_d_1",
+      "label": "Part II, Section E, Row 1, column (d)(1) — Description of assets transferred to foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow1[0].p2-t43[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 252.008
+      },
+      "maxLength": 70,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_1_col_d_2",
+      "label": "Part II, Section E, Row 1, column (d)(2) — Fair market value of assets transferred",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow1[0].p2-t44[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 252.008
+      },
+      "maxLength": 23
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_1_col_d_3",
+      "label": "Part II, Section E, Row 1, column (d)(3) — Adjusted basis of assets (if transferor was U.S. person)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow1[0].p2-t45[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 252.008
+      },
+      "maxLength": 23
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_1_col_e",
+      "label": "Part II, Section E, Row 1, column (e) — Description of assets transferred by, or notes or securities issued by, foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow1[0].p2-t46[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 252.008
+      },
+      "maxLength": 72,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_2_col_d_1",
+      "label": "Part II, Section E, Row 2, column (d)(1) — Description of assets transferred to foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow2[0].p2-t47[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 228.007
+      },
+      "maxLength": 70,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_2_col_d_2",
+      "label": "Part II, Section E, Row 2, column (d)(2) — Fair market value of assets transferred",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow2[0].p2-t48[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 228.007
+      },
+      "maxLength": 23
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_2_col_d_3",
+      "label": "Part II, Section E, Row 2, column (d)(3) — Adjusted basis of assets (if transferor was U.S. person)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow2[0].p2-t49[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 228.007
+      },
+      "maxLength": 23
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_2_col_e",
+      "label": "Part II, Section E, Row 2, column (e) — Description of assets transferred by, or notes or securities issued by, foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow2[0].p2-t50[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 228.007
+      },
+      "maxLength": 72,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_3_col_d_1",
+      "label": "Part II, Section E, Row 3, column (d)(1) — Description of assets transferred to foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow3[0].p2-t51[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 204.006
+      },
+      "maxLength": 70,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_3_col_d_2",
+      "label": "Part II, Section E, Row 3, column (d)(2) — Fair market value of assets transferred",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow3[0].p2-t52[0]",
+      "position": {
+        "page": 1,
+        "x": 194.4,
+        "y": 204.006
+      },
+      "maxLength": 23
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_3_col_d_3",
+      "label": "Part II, Section E, Row 3, column (d)(3) — Adjusted basis of assets (if transferor was U.S. person)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow3[0].p2-t53[0]",
+      "position": {
+        "page": 1,
+        "x": 302.4,
+        "y": 204.006
+      },
+      "maxLength": 23
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_e.row_3_col_e",
+      "label": "Part II, Section E, Row 3, column (e) — Description of assets transferred by, or notes or securities issued by, foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionETable2[0].BodyRow3[0].p2-t54[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 204.006
+      },
+      "maxLength": 72,
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5471-schedule-o.1.part2_section_f.b_reorganization_date",
+      "label": "Section F, item (b) — Date of any reorganization of the foreign corporation during the last 4 years while any U.S. person held 10% or more in value or vote",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].p2-t55[0]",
+      "position": {
+        "page": 1,
+        "x": 308.398,
+        "y": 120.01
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5471-schedule-o/blank.pdf",
+    "ingestedAt": "2026-11-29T11:29:12.947Z",
+    "totalFields": 131,
+    "skipped": 0,
+    "catalogEntries": 131
+  }
+}

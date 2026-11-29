@@ -1,0 +1,638 @@
+{
+  "form": {
+    "formId": "form-5471-schedule-h",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule H (Form 5471), Current Earnings and Profits"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5471-schedule-h.0.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 684
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 684
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 659.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 302.4,
+        "y": 659.999
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.header.reference_id_number",
+      "label": "Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 659.999
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.1_net_income_foreign_books",
+      "label": "Line 1 — Current year net income or (loss) per foreign books of account",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 624.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2a_col_net_additions",
+      "label": "Line 2a, Net Additions — Capital gains or losses",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2a[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 576
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2a_col_net_subtractions",
+      "label": "Line 2a, Net Subtractions — Capital gains or losses",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2a[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 576
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2b_col_net_additions",
+      "label": "Line 2b, Net Additions — Depreciation and amortization",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2b[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 564.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2b_col_net_subtractions",
+      "label": "Line 2b, Net Subtractions — Depreciation and amortization",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2b[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 564.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2c_col_net_additions",
+      "label": "Line 2c, Net Additions — Depletion",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2c[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 552.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2c_col_net_subtractions",
+      "label": "Line 2c, Net Subtractions — Depletion",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2c[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 552.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2d_col_net_additions",
+      "label": "Line 2d, Net Additions — Investment or incentive allowance",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2d[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 540.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2d_col_net_subtractions",
+      "label": "Line 2d, Net Subtractions — Investment or incentive allowance",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2d[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 540.003
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2e_col_net_additions",
+      "label": "Line 2e, Net Additions — Charges to statutory reserves",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2e[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 528.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2e_col_net_subtractions",
+      "label": "Line 2e, Net Subtractions — Charges to statutory reserves",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2e[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 528.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2f_col_net_additions",
+      "label": "Line 2f, Net Additions — Inventory adjustments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2f[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 516.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2f_col_net_subtractions",
+      "label": "Line 2f, Net Subtractions — Inventory adjustments",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2f[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 516.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2g_col_net_additions",
+      "label": "Line 2g, Net Additions — Income taxes (see Schedule E, Part I, Section 1, line 6, column (m), and Part III, line 3, column (i))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2g[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 492.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2g_col_net_subtractions",
+      "label": "Line 2g, Net Subtractions — Income taxes (see Schedule E, Part I, Section 1, line 6, column (m), and Part III, line 3, column (i))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2g[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 492.004
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2h_col_net_additions",
+      "label": "Line 2h, Net Additions — Foreign currency gains or losses",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2h[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 480.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2h_col_net_subtractions",
+      "label": "Line 2h, Net Subtractions — Foreign currency gains or losses",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2h[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 480.005
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2i_col_net_additions",
+      "label": "Line 2i, Net Additions — Other (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2i[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 468.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.2i_col_net_subtractions",
+      "label": "Line 2i, Net Subtractions — Other (attach statement)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line2[0].BodyRow2i[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 468.006
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.3_total_net_additions",
+      "label": "Line 3 — Total net additions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 456.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.4_total_net_subtractions",
+      "label": "Line 4 — Total net subtractions",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5a_current_earnings_profits",
+      "label": "Line 5a — Current earnings and profits (line 1 plus line 3 minus line 4)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5b_dastm_gain_or_loss",
+      "label": "Line 5b — DASTM gain or (loss) for foreign corporations that use DASTM",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_combined_earnings_profits",
+      "label": "Line 5c — Combine lines 5a and 5b",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_i_general_category",
+      "label": "Line 5c(i) — General category",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_ii_passive_category",
+      "label": "Line 5c(ii) — Passive category",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_iii_a_country_code",
+      "label": "Line 5c(iii)(A) — Section 901(j) category: country code of the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line5ciiiA_ReadOrder[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 302.6,
+        "y": 312.001
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_iii_a_amount",
+      "label": "Line 5c(iii)(A) — Section 901(j) category: line 5c amount for the sanctioned country",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_iii_b_country_code",
+      "label": "Line 5c(iii)(B) — Section 901(j) category: country code of the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line5ciiiB_ReadOrder[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 302.6,
+        "y": 264.002
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_iii_b_amount",
+      "label": "Line 5c(iii)(B) — Section 901(j) category: line 5c amount for the sanctioned country",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_iii_c_country_code",
+      "label": "Line 5c(iii)(C) — Section 901(j) category: country code of the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line5ciiiC_ReadOrder[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 302.6,
+        "y": 216
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_iii_c_amount",
+      "label": "Line 5c(iii)(C) — Section 901(j) category: line 5c amount for the sanctioned country",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 180
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_iii_d_country_code",
+      "label": "Line 5c(iii)(D) — Section 901(j) category: country code of the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line5ciiiD_ReadOrder[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 302.6,
+        "y": 168.001
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5c_iii_d_amount",
+      "label": "Line 5c(iii)(D) — Section 901(j) category: line 5c amount for the sanctioned country",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5d_earnings_profits_usd",
+      "label": "Line 5d — Current earnings and profits in U.S. dollars (line 5c translated at the average exchange rate)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 108
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-h.0.line.5e_exchange_rate",
+      "label": "Line 5e — Exchange rate used for line 5d",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 96.001
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5471-schedule-h/blank.pdf",
+    "ingestedAt": "2026-11-29T11:28:08.321Z",
+    "totalFields": 41,
+    "skipped": 0,
+    "catalogEntries": 41
+  }
+}
