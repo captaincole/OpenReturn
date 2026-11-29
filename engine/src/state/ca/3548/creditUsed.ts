@@ -7,7 +7,7 @@
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank } from "../../../money.js";
+import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
@@ -16,6 +16,7 @@ import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { meaA2Count } from "../3808/figures.js";
 import { freshFruitA2Count } from "../3814/creditUsed.js";
+import { highRoadA2Count } from "../3820/creditUsed.js";
 import type { Form3548FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line5Of, line6Of, line7Of, line8Of } from "./lines.js";
 
@@ -155,11 +156,21 @@ export function disabledAccessScheduleLine(
   if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
   const freshFruit = freshFruitA2Count(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  // FTB 3820's credit (246) comes before it too (the DECISION in 3820/creditUsed.ts).
+  const highRoad = highRoadA2Count(read, info);
+  if (typeof highRoad !== "number") return highRoad;
   // FTB 3808's MEA credit (211) too (the DECISION in 3808/creditUsed.ts).
   const mea = meaA2Count(read, info);
   if (typeof mea !== "number") return mea;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
-  const before = filmA2 + (lambra > 0 ? 1 : 0) + (newEmployment > 0 ? 1 : 0) + freshFruit + mea;
+  const before = sum(
+    filmA2,
+    lambra > 0 ? 1 : 0,
+    newEmployment > 0 ? 1 : 0,
+    freshFruit,
+    highRoad,
+    mea,
+  );
   const line = SECTION_A2_FILM_LINES[0] + before;
   return line > LAST_FILLED_A2_LINE ? NO_A2_LINE : line;
 }
