@@ -1,23 +1,26 @@
 /*
  * Layers 1 to 3 together (README.md): each K-1 fact on the return, its
  * holding, and its boxes turned into items by the form's box table. Imports
- * no form, so any form or bound may read it.
+ * no form, so any form or bound may read it. It imports the fact kinds
+ * directly, not the facts index, so the facts layer can read it too
+ * (Form 8990's limit on a business's interest, federal/8990/figures.ts).
  */
 
 import {
   k1EntityIdOf,
   k1sReportedDifferently,
   makeAtRiskFactKey,
-  makeK1HoldingFactKey,
   readAtRiskFacts,
-  readK1Facts,
-  readK1HoldingFacts,
   type AtRiskAmounts,
+} from "../../facts/kinds/atRisk.js";
+import { partnershipCarryforwardOf } from "../../facts/kinds/businessInterestLimit.js";
+import {
+  makeK1HoldingFactKey,
+  readK1HoldingFacts,
   type K1CarriedBasisLosses,
-  type K1FactValue,
-  type K1Form,
   type K1HoldingFactValue,
-} from "../../facts/index.js";
+} from "../../facts/kinds/k1Holding.js";
+import { readK1Facts, type K1FactValue, type K1Form } from "../../facts/kinds/scheduleK1.js";
 import { sum } from "../../money.js";
 import { rowFor, type BoxTable, type StatementBox } from "./boxTable.js";
 import { isPortfolio, labelOf, RENTAL_TYPES, roleOf, type ItemType } from "./itemTypes.js";
@@ -108,6 +111,8 @@ export interface PassThroughEntity {
   priorYearItems: PassThroughItem[];
   /* Form 6198's amounts at risk (the fact at_risk.<key>); undefined until recorded. */
   atRisk?: AtRiskAmounts;
+  /* A partnership's excess business interest expense carried from last year (Form 8990 Schedule A column (d)). */
+  excessBusinessInterestCarryforward?: number;
   /* The Form 8082 items the owner reports differently from this K-1, as received (routing.ts). */
   reportedDifferently?: number;
 }
@@ -308,6 +313,7 @@ export function passThroughEntitiesOnReturn(
       items: itemsOf(key, value),
       priorYearItems: priorYearItemsOf(key, holding, value.form),
       atRisk: atRisk.get(makeAtRiskFactKey(key)),
+      excessBusinessInterestCarryforward: partnershipCarryforwardOf(facts, key),
       reportedDifferently: different.get(key),
     };
   });

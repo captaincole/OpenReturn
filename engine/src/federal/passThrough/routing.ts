@@ -16,6 +16,7 @@ import {
   type PassThroughItem,
 } from "./items.js";
 import { applyLossLimits, type LimitContext } from "./limits.js";
+import { treatedAsPaidReason } from "./section163j.js";
 
 /*
  * The lines an item can reach. A route names its destination; a destination
@@ -45,6 +46,9 @@ import { applyLossLimits, type LimitContext } from "./limits.js";
  * - form_3800: a general business credit, on its Form 3800 Part III line by the
  *   item's detail (federal/3800/k1Credits.ts); a credit that needs its source
  *   form or the entity's statement is unsupported on that line;
+ * - form_8990: a section 163(j) amount for Form 8990 Schedule A or B
+ *   (section163j.ts); none is deducted this year, and an amount treated as
+ *   paid makes the K-1 unsupported on Schedule E (treatedAsPaidReason);
  * - no_line: an item the instructions say needs no entry on the return.
  */
 export type Route =
@@ -66,6 +70,7 @@ export type Route =
   | "form_8960_line_7"
   | "form_8611_line_8"
   | "form_3800"
+  | "form_8990"
   | "no_line";
 
 /* The comment over each entry is the corpus block that sends the item there. */
@@ -97,6 +102,9 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     section_199a_information: "qbi",
     // irs-1120sk1-inst-2025::sec::box-17-other-information::b16: used to figure Form 8990, no line of its own.
     gross_receipts_448c: "no_line",
+    // irs-1120sk1-inst-2025::sec::box-17-other-information::b15: codes AA and AB, Form 8990 Schedule B
+    excess_taxable_income: "form_8990",
+    excess_business_interest_income: "form_8990",
     // irs-1120sk1-inst-2025::sec::box-17-other-information::b02: codes E and F, "For details, see Form 8611"
     low_income_housing_recapture_42j5: "form_8611_line_8",
     low_income_housing_recapture: "form_8611_line_8",
@@ -145,6 +153,10 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     foreign_tax_paid: "schedule_3_line_1",
     // irs-1065k1-inst-2025::sec::part-xiii::b02, ::b03: the partner's share for the section 448(c) test.
     gross_receipts_448c: "no_line",
+    // irs-1065k1-inst-2025::sec::box-13-other-deductions::b11 (code K), ::part-xiii::b02 (codes AE, AF): Form 8990 Schedule A
+    excess_business_interest_expense: "form_8990",
+    excess_taxable_income: "form_8990",
+    excess_business_interest_income: "form_8990",
     // irs-1065k1-inst-2025::sec::box-20-other-information::b02: codes F and G, "For details, see Form 8611"
     low_income_housing_recapture_42j5: "form_8611_line_8",
     low_income_housing_recapture: "form_8611_line_8",
@@ -281,6 +293,7 @@ export function routeEntities(
       headerReason(entity),
       statementReason(entity),
       partIIILossReason(entity),
+      treatedAsPaidReason(entity),
       reportedDifferentlyReason(entity),
     ]);
     if (limited.kind === "unsupported" || reasons.length > 0) {

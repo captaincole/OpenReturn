@@ -136,3 +136,5 @@ example:
 Or some combination of all the above. If a line has not yet been developed it is explicitly marked in the form as *Unsupported*. 
 
 Because there is a dependency tree involved, and I am not confident that the IRS docs system is a non-repeating DAG, we start by calculating the values we can in the form and then repeat that process. See *evaluateAllForms* for the code.
+
+Each form declares itself in its own folder. Its `spec.ts` names its resolver (who files, and the form's slots) and its copies, and the registry of its jurisdiction lists the spec once. A pull request that solves a form changes only that form's folders, so several forms can be solved side by side. The checklist is in the [engine README](../engine/README.md) ("Adding a form").

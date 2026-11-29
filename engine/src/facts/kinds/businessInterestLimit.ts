@@ -1,0 +1,147 @@
+/*
+ * Form 8990: the taxpayer's answers about the limit on business interest
+ * expense (section 163(j)) that no document prints. One fact per return, the
+ * taxpayer's own statement. The K-1 amounts (excess business interest expense,
+ * excess taxable income, excess business interest income) come from the K-1
+ * facts; a partnership's excess business interest expense carried from last
+ * year is an answer here (partnershipCarryforwards), named by the K-1's fact key.
+ */
+
+import { sum } from "../../money.js";
+
+type FactRow = { key: string; value: unknown; category: string };
+
+/* One amount that belongs to one Schedule C business, named by its fact key. */
+export interface BusinessInterestPart {
+  businessKey: string;
+  amount: number;
+}
+
+export interface BusinessInterestLimitFactValue {
+  /*
+   * The average annual gross receipts of the 3 prior tax years: line 4 of the
+   * Average Annual Gross Receipts Worksheet Per Section 448(c), with the
+   * receipts of related entities under the aggregation rules and the share of
+   * each partnership's and S corporation's gross receipts
+   * (irs-8990-inst-2025::sec::who-must-file::b07, ::b08). Not wages.
+   */
+  averageAnnualGrossReceipts?: number;
+  /* A tax shelter as section 448(d)(3) defines it (irs-8990-inst-2025::sec::who-must-file::b06). */
+  taxShelter?: boolean;
+  /* Line 2: last year's Form 8990 line 31 (irs-8990-inst-2025::sec::line-2::b01). Absent: none. */
+  priorYearCarryforward?: number;
+  /* The Schedule C business whose line 16b takes the carryforward once it is allowed. */
+  carryforwardBusinessKey?: string;
+  /*
+   * Line 4: the floor plan financing interest in a business's line 16b, interest
+   * on debt that finances motor vehicles, trailers or campers held for sale or
+   * lease and secured by them (irs-8990-inst-2025::sec::who-must-file::b19). Absent: none.
+   */
+  floorPlanInterest?: BusinessInterestPart[];
+  /*
+   * Line 23: business interest income in a business's line 6 other income,
+   * interest properly allocable to the trade or business, not investment
+   * income (irs-8990-inst-2025::sec::who-must-file::b16). Absent: none.
+   */
+  businessInterestIncome?: BusinessInterestPart[];
+  /*
+   * Every Schedule E rental and Schedule F farm on the return is outside the
+   * limit: not a trade or business (irs-1040se-inst-2025::sec::lines-12-and-13::b02),
+   * or an electing real property or farming business
+   * (irs-8990-inst-2025::sec::special-rules::b01). Asked only of a taxpayer
+   * subject to the limit with a rental or a farm.
+   */
+  rentalsAndFarmsOutsideLimit?: boolean;
+  /*
+   * Every partnership and S corporation on the return is subject to section
+   * 163(j) itself. False: the owner's share of an exempt entity's items goes on
+   * line 13 (irs-8990-inst-2025::sec::revenue-procedure-2021-9-revenue-procedure::b09).
+   * Asked only of a taxpayer subject to the limit with a business K-1.
+   */
+  passThroughsSubjectToLimit?: boolean;
+  /*
+   * Each partnership's excess business interest expense not yet treated as
+   * paid: last year's Schedule A line 43 column (i), this year's column (d)
+   * (irs-8990-inst-2025::sec::part-i::b02), by the K-1's fact key. Absent: none.
+   */
+  partnershipCarryforwards?: PartnershipCarryforward[];
+}
+
+/* One partnership's carried excess business interest expense, named by its K-1 fact key. */
+export interface PartnershipCarryforward {
+  k1Key: string;
+  amount: number;
+}
+
+export const BUSINESS_INTEREST_LIMIT_KEY = "business_interest.limit";
+const BUSINESS_INTEREST_CATEGORY = "other";
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const isOptionalAmount = (value: unknown): boolean =>
+  value === undefined || (typeof value === "number" && Number.isFinite(value) && value >= 0);
+
+const isOptionalBoolean = (value: unknown): boolean =>
+  value === undefined || typeof value === "boolean";
+
+/* A list of amounts, each named by the field `name` holds. */
+const isParts = (value: unknown, name: "businessKey" | "k1Key"): boolean =>
+  value === undefined ||
+  (Array.isArray(value) &&
+    value.every(
+      (part) =>
+        isRecord(part) &&
+        typeof part[name] === "string" &&
+        typeof part.amount === "number" &&
+        Number.isFinite(part.amount) &&
+        part.amount >= 0,
+    ));
+
+function isBusinessInterestLimit(value: unknown): value is BusinessInterestLimitFactValue {
+  if (!isRecord(value)) return false;
+  return (
+    isOptionalAmount(value.averageAnnualGrossReceipts) &&
+    isOptionalAmount(value.priorYearCarryforward) &&
+    isOptionalBoolean(value.taxShelter) &&
+    isOptionalBoolean(value.rentalsAndFarmsOutsideLimit) &&
+    isOptionalBoolean(value.passThroughsSubjectToLimit) &&
+    (value.carryforwardBusinessKey === undefined ||
+      typeof value.carryforwardBusinessKey === "string") &&
+    isParts(value.floorPlanInterest, "businessKey") &&
+    isParts(value.businessInterestIncome, "businessKey") &&
+    isParts(value.partnershipCarryforwards, "k1Key")
+  );
+}
+
+/* The return's answers; malformed when a field has the wrong type. */
+export function readBusinessInterestLimitFact(facts: ReadonlyArray<FactRow>): {
+  value: BusinessInterestLimitFactValue | undefined;
+  malformed: boolean;
+} {
+  const row = facts.find(
+    (fact) =>
+      fact.category === BUSINESS_INTEREST_CATEGORY && fact.key === BUSINESS_INTEREST_LIMIT_KEY,
+  );
+  if (row === undefined) return { value: undefined, malformed: false };
+  return isBusinessInterestLimit(row.value)
+    ? { value: row.value, malformed: false }
+    : { value: undefined, malformed: true };
+}
+
+/* A partnership's carried excess business interest expense; undefined with none. */
+export function partnershipCarryforwardOf(
+  facts: ReadonlyArray<FactRow>,
+  k1Key: string,
+): number | undefined {
+  const parts = readBusinessInterestLimitFact(facts).value?.partnershipCarryforwards ?? [];
+  const own = parts.filter((part) => part.k1Key === k1Key);
+  return own.length === 0 ? undefined : sum(...own.map((part) => part.amount));
+}
+
+/* A business's part of a list of parts, 0 with none. */
+export function partOf(parts: BusinessInterestPart[] | undefined, businessKey: string): number {
+  return sum(
+    ...(parts ?? []).filter((part) => part.businessKey === businessKey).map((part) => part.amount),
+  );
+}
