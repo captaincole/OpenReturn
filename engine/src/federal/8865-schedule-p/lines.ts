@@ -144,13 +144,17 @@ function percentLines(part: string, row: number, event: ScheduleP6046AEvent): st
   });
 }
 
-/* "If you recognized gain or loss on the disposition, state the amount of gain or loss in Part IV" (part-ii-5::b02). */
+/*
+ * "If you recognized gain or loss on the disposition, state the amount of gain
+ * or loss in Part IV" (irs-8865-inst-2025::sec::part-ii-5::b02). The line is
+ * asked for only when a gain or loss was recognized: a stated 0 (or one that
+ * rounds to 0) writes no line, the same as no answer.
+ */
 function gainLine(row: number, gainOrLoss: number | undefined): string[] {
-  if (gainOrLoss === undefined) return [];
-  const prefix = `Part II, row ${row}, column (c):`;
-  if (roundDollars(gainOrLoss) === 0) return [`${prefix} no gain or loss recognized`];
+  if (gainOrLoss === undefined || roundDollars(gainOrLoss) === 0) return [];
   const kind = gainOrLoss > 0 ? "gain" : "loss";
-  return [`${prefix} ${kind} recognized $${formatDollars(Math.abs(gainOrLoss))} (section 741)`];
+  const amount = formatDollars(Math.abs(gainOrLoss));
+  return [`Part II, row ${row}, column (c): ${kind} recognized $${amount} (section 741)`];
 }
 
 /* "indicate in Part IV whether a statement is required by Regulations section 1.751-1(a)(3)" (part-ii-5::b01). */

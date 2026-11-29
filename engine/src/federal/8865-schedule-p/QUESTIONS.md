@@ -18,7 +18,7 @@ No statute text was read; nothing for `docs/law-findings.md`.
 1. **Category 4 is Form 8865's stated answer.** `section6046AEvent` on the partnership fact decides who files Schedule P. The engine does not test the rows against the 10% rules: "Compared to the person's direct interest when the person last had a reportable event" (`irs-8865-inst-2025::sec::schedule-k-partners-distributive-share-items::b03`) needs an event from an earlier year, which no fact holds. No dollars.
 2. **A Schedule P fact with no Category 4 filer.** It files a copy whose fields are unsupported, naming the disagreement, so the answers are never dropped. No dollars.
 3. **A withdrawal.** Column (a) stays blank: "Unless you disposed of the interest by withdrawing ... enter the name" (`part-ii-5::b01`). No Part IV line explains it. No dollars.
-4. **The gain or loss in Part IV.** Stated in dollars on the Schedule P fact and printed only in Part IV ("state the amount of gain or loss in Part IV", `part-ii-5::b02`). The sale reaches Form 8949, Schedule D or Form 4797 through its own facts; this fact is never a second source. A stated 0 prints "no gain or loss recognized"; no answer prints no line. No dollars on any return line.
+4. **The gain or loss in Part IV.** Stated in dollars on the Schedule P fact and printed only in Part IV ("state the amount of gain or loss in Part IV", `part-ii-5::b02`). The sale reaches Form 8949, Schedule D or Form 4797 through its own facts; this fact is never a second source. The line is written only when a gain or loss was recognized ("If you recognized gain or loss on the disposition, state the amount", `part-ii-5::b02`): a stated 0, or no answer, writes no line. A filer who wants to say why none was recognized adds a note. No dollars on any return line.
 5. **The section 1.751-1(a)(3) answer.** One Part IV line for each disposition, "is required" or "is not required" (`part-ii-5::b01`). No dollars.
 6. **"See Below".** A percentage whose four parts differ prints "See Below", and Part IV prints the four parts with the part, row and column (`part-i-5::b03`). Four equal parts print as one percentage. No dollars.
 7. **Part IV order.** Part I rows, then the Part I notes; then Part II; then Part III. No dollars.
@@ -34,6 +34,9 @@ No statute text was read; nothing for `docs/law-findings.md`.
 ## Second opinions
 
 - No published example fills Schedule P with numbers (instructions, corpus search). The tests use the stated rules and the Partner A example of `exceptions-to-filing::b06`.
+- **PolicyEngine-US 2.155.1** (commit c44636b2b7, `variables/gov/irs` and `parameters/gov/irs`): it does not model Form 8865, section 6046A or a disposition of a partnership interest (no match for 8865, 6046, foreign partnership or section 741). Nothing to compare.
+- **IRS Direct File**: not checked. It files simple returns and has no Form 8865 or Schedule P.
+- **Blind fill** (14 cases, from the blank form and the instructions only): every column (c) to (f), the gain or loss, and who files agreed. Two Part IV line counts differed: the engine wrote a "no gain or loss recognized" line for a disposition with none recognized. The text asks for the line only "If you recognized gain or loss" (`part-ii-5::b02`), so the engine now writes none (doubt 4). The blind preparer's other doubts change no dollars: one Part IV line for each column that prints "See Below" (the engine does the same), the section 1.751-1(a)(3) answer on every disposition, "required" or "not required" (the same), and a second disposition measured from the first (Category 4 is a stated answer, doubt 1).
 
 ## Confidence by field group
 

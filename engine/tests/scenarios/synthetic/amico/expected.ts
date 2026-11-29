@@ -67,8 +67,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
         "Admission of a new partner for a cash contribution",
       "form-8865-schedule-p.0.part4.row_1":
         "Part I, row 3, column (f): capital 34%, profits 34%, losses 40%, deductions 40%",
-      "form-8865-schedule-p.0.part4.row_6":
+      "form-8865-schedule-p.0.part4.row_4":
         "Part II, row 2: a statement under Regulations section 1.751-1(a)(3) is required",
+      // No gain or loss was recognized, so Part IV states none (part-ii-5::b02); his own notes say why.
+      "form-8865-schedule-p.0.part4.row_6":
+        "Part II, row 1, column (c): a gift; no gain or loss recognized",
       "form-8865-schedule-p.0.part4.row_10":
         "Part III, row 1, column (c): value from the appraisal used for the redemption price",
     },

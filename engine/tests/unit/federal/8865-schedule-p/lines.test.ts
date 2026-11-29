@@ -142,10 +142,12 @@ describe("Part II details in Part IV (part-ii-5::b01, ::b02)", () => {
     );
   });
 
-  it("a stated zero says none was recognized; no answer writes no gain line", () => {
-    expect(linesOf(disposition({ gainOrLoss: 0 }))[0]).toBe(
-      "Part II, row 1, column (c): no gain or loss recognized",
-    );
+  it("no gain or loss recognized writes no gain line: a stated 0 is the same as no answer", () => {
+    const statementOnly = [
+      "Part II, row 1: a statement under Regulations section 1.751-1(a)(3) is not required",
+    ];
+    expect(linesOf(disposition({ gainOrLoss: 0 }))).toEqual(statementOnly);
+    expect(linesOf(disposition({ gainOrLoss: 0.4 }))).toEqual(statementOnly);
     expect(linesOf(disposition())).toEqual([
       "Part II, row 1: a statement under Regulations section 1.751-1(a)(3) is not required",
     ]);

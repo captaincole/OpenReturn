@@ -221,6 +221,24 @@ const scheduleP: ForeignPartnershipSchedulePFactValue = {
       text: "basis is the fair market value on the date of death (section 1014)",
     },
     {
+      part: "II",
+      row: 1,
+      column: "c",
+      text: "a gift; no gain or loss recognized",
+    },
+    {
+      part: "II",
+      row: 2,
+      column: "c",
+      text: "cash distribution less than his basis; no gain recognized (section 731)",
+    },
+    {
+      part: "II",
+      row: 3,
+      column: "c",
+      text: "a gift; no gain or loss recognized",
+    },
+    {
       part: "III",
       row: 1,
       column: "c",
