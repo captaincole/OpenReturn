@@ -28,6 +28,7 @@ import { naturalHeritageBindings } from "./naturalHeritage.js";
 import { nolDeductionBindings } from "./nolDeduction.js";
 import { otherGainsBindings } from "./otherGains.js";
 import { sectionCBindings } from "./sectionC.js";
+import { sectionInclusionBindings } from "./sectionInclusion.js";
 import { treatyExemptionBindings } from "./treatyExemption.js";
 import { withTribalExemption } from "./tribalExemption.js";
 import { trustDistributionBindings } from "./trustDistribution.js";
@@ -141,6 +142,8 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   ...sectionCBindings,
   // MANUAL EDIT: lines 8d and 24j from federal Form 2555 (foreignExclusion.ts).
   ...foreignExclusionBindings,
+  // MANUAL EDIT: line 8n from federal Schedule 1 line 8n, taken out in column B (sectionInclusion.ts).
+  ...sectionInclusionBindings,
   // MANUAL EDIT: line 4 from Form 4797 and Schedule D-1 (otherGains.ts).
   ...otherGainsBindings,
   ...childIncomeBindings,
@@ -654,10 +657,6 @@ export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
     "Rental of personal property income (not a rental business) has no fact ingestion path yet — no scenario built for this income type.",
   "1.line.b8m_federal":
     "Olympic and Paralympic medal/USOC prize money income has no fact ingestion path — no athlete scenario built yet.",
-  "1.line.b8n_federal":
-    "IRC §951(a) Subpart F inclusion (CFC income) has no fact ingestion path — no controlled foreign corporation scenario built yet.",
-  "1.line.b8n_subtractions":
-    "IRC §951(a) CA subtraction adjustment requires CFC fact ingestion — no controlled foreign corporation scenario built yet.",
   "1.line.b8o_federal":
     "IRC §951A(a) GILTI inclusion has no fact ingestion path — no GILTI/CFC scenario built yet.",
   "1.line.b8o_subtractions":
