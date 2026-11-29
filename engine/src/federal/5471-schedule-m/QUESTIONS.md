@@ -19,11 +19,19 @@ Schedule M lists the year's transactions between a controlled foreign corporatio
 9. **Accrued amounts are the filer's answer.** "A corporation that uses an accrual method of accounting must use accrued payments and accrued receipts" (`::lines-32-and-34::b01`). The fact holds the amounts the books give. No dollars.
 10. **Income the filer received from the corporation is not taken from Schedule M.** Dividends (line 25, column (b)), interest (line 26), compensation, rents and the other payments to the filer are also income on the filer's own return. That income comes from the filer's own facts (and Form 5471 Schedule I), never a second time from this schedule. Schedule M sends nothing to Form 1040. No dollars on this form.
 11. **Negative amounts print as stated.** The lines are gross transactions; the text gives no rule for a negative entry. No dollars.
+12. **Lines 15 and 30 add the rounded lines.** Line 15 reads "Add lines 1 through 14", so the engine adds the whole dollars each line prints, not the cents before rounding (CLAUDE.md, whole-dollar rounding: arithmetic on other lines uses their rounded values). Dollars: at most $1 per row added. Example: $100.50 and $200.50 print 101 and 201, and line 15 prints 302, not 301. The blind fill made the same choice.
+13. **The line of an amount is the filer's answer.** The fact names the row of each amount. A reimbursement of shared costs that are not intangible development costs is "other amounts received" (line 14) for the blind preparer, because lines 5 and 20 concern cost sharing transactions (`::lines-5-and-20::b01`). The engine prints the row the filer states and does not move an amount between lines. The line total is the same.
 
 ## Proposals for a discussion
 
 1. **A tax year that is not the calendar year 2025.** Today every amount box of such a corporation (and its rate) is a gap. A design: the simple average of the H.10 daily rates over the corporation's own tax year, business days only, which the regulation names (`cfr-26-2025::sec::s1.989(b)-1::text`) and which the engine's H.10 table holds for every supported currency. It is a new kind of rate, so a person decides it. If it is accepted, the helper belongs in `currency/rates.ts`, because separate Schedules E, H and J also translate at an average rate.
 2. **Attached statements.** Lines 14 and 29 need a statement, like other forms the engine prints (decision 13 of `docs/rule-decisions.md`). A shared way to print a statement page would serve all of them.
+
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 14 cases from the blank form and the instructions only: who files (Category 4, Category 5a alone, a dormant summary filing), the rate, receipts and payments in every column, the hybrid dividend split, platform contributions, balances (line 32), rounding and the totals. No dollar amount differs. The 11 differences are blank against 0 only. With no amount at all (case 4), the engine prints 0 on lines 15 and 30 of column (b) and the blind fill prints 0 in every column (doubt 4). With a balance only (case 7) and with a column that has no amount (case 9, line 15(f)), the engine leaves the total blank and the blind fill prints 0: the zero rule is for a schedule whose amounts are all zero, so the engine keeps blank. Its other doubts are doubts 1, 2, 4, 5, 12 and 13 and decision 5471-schedule-m-1.
+- **PolicyEngine-US 2.155.1 (commit c44636b).** It does not model Form 5471, its separate schedules, related-party transactions of a foreign corporation or a section 989(b) exchange rate. Its only foreign-corporation text is the note in `niit_magi` that the CFC adjustments of Treas. Reg. 1.1411-10(e) are not modeled. It checks no line of this schedule. No disagreement on a constant or a formula.
+- **IRS Direct File.** Not compared: its scope is simple returns, with no Form 5471 logic.
 
 ## Confidence by field group
 
