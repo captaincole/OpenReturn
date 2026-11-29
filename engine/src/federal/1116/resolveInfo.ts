@@ -1,8 +1,10 @@
 import {
   FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
+  getContestedForeignTaxFacts,
   isDividendFactKey,
   isInterestFactKey,
+  makeProvisionalCreditElectionKey,
 } from "../../facts/index.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
 import { sum } from "../../money.js";
@@ -13,6 +15,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { scheduleBCarryover } from "../1116-schedule-b/carryover.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve4563Info } from "../4563/resolveInfo.js";
 import { receivedOnReturn } from "../passThrough/receipts.js";
@@ -26,6 +29,10 @@ const CARRYOVER_KEY = {
   passive: PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive,
   general: PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral,
 } as const;
+
+/* Line 10: Schedule B line 3 column (xiv) when a per-year answer is stated, else the one stated carryover. */
+const carryoverOf = (inputs: ResolverInputs, category: keyof typeof CARRYOVER_KEY) =>
+  scheduleBCarryover(inputs.facts, category) ?? num(inputs, CARRYOVER_KEY[category]);
 
 const OTHER_CATEGORY_GAP =
   "A foreign tax source is in a category other than passive or general (irs-1116-inst-2025::sec::categories-of-income::b01); the engine figures only those two Forms 1116.";
@@ -60,7 +67,7 @@ function electionApplies(sources: ForeignTaxSource[], inputs: ResolverInputs): b
     sources.every((source) => source.category === "passive" && source.onPayeeStatement) &&
     taxes <= electionLimit(status) &&
     !decidedToFile(inputs, "2555") &&
-    (num(inputs, CARRYOVER_KEY.passive) ?? 0) <= 0
+    (carryoverOf(inputs, "passive") ?? 0) <= 0
   );
 }
 
@@ -69,7 +76,7 @@ function categoriesOf(sources: ForeignTaxSource[], inputs: ResolverInputs): Form
     .map((category) => ({
       category,
       sources: sources.filter((source) => source.category === category),
-      carryover: num(inputs, CARRYOVER_KEY[category]),
+      carryover: carryoverOf(inputs, category),
     }))
     .filter((each) => each.sources.length > 0);
 }
@@ -112,6 +119,30 @@ function residentOf(inputs: ResolverInputs): string | undefined {
   return typeof state === "string" && state !== "" ? "United States" : undefined;
 }
 
+/*
+ * A contested tax with the provisional credit election answered false (Form
+ * 7204): "In general, you can’t claim a credit for a contested foreign income
+ * tax liability until the contest is resolved and the amount of the liability
+ * is finally determined" (irs-1116-inst-2025::sec::foreign-tax-redeterminations::b05).
+ * Its remittances are stated foreign taxes that Part II would claim, and the
+ * engine does not take them out (the income on line 1a stays), so the form is
+ * a gap. Proposal in federal/7204/QUESTIONS.md.
+ */
+function contestedWithoutElectionGap(
+  inputs: ResolverInputs,
+  sources: ForeignTaxSource[],
+): string | undefined {
+  const claimed = new Set(sources.map((source) => source.factKey));
+  const contest = getContestedForeignTaxFacts(inputs.facts).find(
+    (fact) =>
+      inputs.factByKey.get(makeProvisionalCreditElectionKey(fact.key)) === false &&
+      (fact.value.foreignTaxKeys ?? []).some((key) => claimed.has(key)),
+  );
+  return contest === undefined
+    ? undefined
+    : `${contest.key} is a contested foreign tax with no provisional credit election, so its stated foreign taxes cannot be claimed until the contest is resolved (irs-1116-inst-2025::sec::foreign-tax-redeterminations::b05), and the engine does not take them out of Part II.`;
+}
+
 function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm: boolean) {
   const otherCategory = sources.some(
     (source) => source.category !== "passive" && source.category !== "general",
@@ -123,7 +154,7 @@ function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm
       ? OTHER_CATEGORY_GAP
       : filesForm && sources.length === 0
         ? NO_SOURCE_GAP
-        : undefined,
+        : contestedWithoutElectionGap(inputs, sources),
     line12Gap: excluded ? EXCLUDED_INCOME_GAP : undefined,
     line16Gap: lossAccounts ? LOSS_ACCOUNT_GAP : undefined,
     line22Gap: decidedToFile(inputs, "5471") ? FORM_5471_GAP : undefined,

@@ -109,6 +109,7 @@ function conventionGap(depreciation: ScopedDepreciation): string | undefined {
 /* Why the activity's line 22 is a case the engine does not handle. */
 function activityGap(depreciation: ScopedDepreciation): string | undefined {
   if (depreciation.section179dGap) return depreciation.section179dGap;
+  if (depreciation.acquisitionGap) return depreciation.acquisitionGap;
   const assets = depreciation.assets ?? [];
   const assetReason = assets.map(assetGap).find((reason) => reason !== undefined);
   if (assetReason) return assetReason;
@@ -214,6 +215,9 @@ export function activityDepreciation(
   if (!depreciation) return { kind: "amount", amount: roundDollars(stated) };
   // A Form 7205 deduction or basis reduction the engine cannot place (federal/7205/figures.ts).
   if (depreciation.section179dGap) return { kind: "gap", reason: depreciation.section179dGap };
+  // A Form 8594 purchase the engine cannot carry (federal/8594/figures.ts) is the line's gap first.
+  const acquisitionGap = (depreciation as ScopedDepreciation).acquisitionGap;
+  if (acquisitionGap) return { kind: "gap", reason: acquisitionGap };
   if (stated !== undefined) return { kind: "gap", reason: BOTH_DEPRECIATION_ANSWERS };
   if (!mustFile4562(depreciation))
     return { kind: "amount", amount: roundDollars(depreciation.priorYearMacrs) };

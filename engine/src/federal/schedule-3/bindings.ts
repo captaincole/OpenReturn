@@ -7,6 +7,7 @@ import { blankForZero } from "../3800/cells.js";
 import { line6aFrom3800 } from "../3800/receivers.js";
 import { line12From4136 } from "../4136/receivers.js";
 import { mortgageCreditGap } from "../8396/creditGap.js";
+import { SCHEDULE_3_LINE_13Z_TEXT } from "../8689/results.js";
 import { line6bFrom8801 } from "../8801/credit.js";
 import { line6iFrom8834 } from "../8834/credit.js";
 import { line6cFrom8839 } from "../8839/receivers.js";
@@ -18,10 +19,11 @@ import { line6kFrom8912 } from "../8912/credit.js";
 import { personalCredit } from "../8936/credit.js";
 import { line6lFrom8978 } from "../8978/receivers.js";
 import type { Schedule3FilingInfo } from "./filingInfo.js";
-import { line10, line11, line9From8962, partTwoTotal } from "./partTwo.js";
+import { line10, line11, line14, line9From8962, partTwoTotal } from "./partTwo.js";
 import type { Schedule3 } from "./types.js";
 
 const NO_SCENARIO = "No scenario uses this credit or payment yet.";
+const LINE_14_NOT_MODELED = "Total of lines 13a–13z, which are not modeled.";
 
 export function register(): void {
   defineForm<Schedule3, Schedule3FilingInfo>("schedule-3", {
@@ -154,6 +156,24 @@ export function register(): void {
        * 1040 line 31 takes (partTwo.ts). Line 14 has no rules and counts as none.
        */
       "0.line.15": (form, info) => partTwoTotal(form, info),
+      /*
+       * MANUAL EDIT: line 13z, "Enter 'Form 8689' and the amount paid", Form 8689
+       * lines 41 and 46 (irs-1040-inst-2025::sec::line-13z::b01; federal/8689/results.ts),
+       * and line 14, lines 13a to 13z (partTwo.ts). No Form 8689, the old reasons.
+       */
+      "0.line.13z_description": (form, info) => {
+        const credit = line14(form, info);
+        if (credit === "none") return unsupported(NO_SCENARIO);
+        return credit === undefined ? undefined : SCHEDULE_3_LINE_13Z_TEXT;
+      },
+      "0.line.13z_amount": (form, info) => {
+        const credit = line14(form, info);
+        return credit === "none" ? unsupported(NO_SCENARIO) : credit;
+      },
+      "0.line.14": (form, info) => {
+        const credit = line14(form, info);
+        return credit === "none" ? unsupported(LINE_14_NOT_MODELED) : credit;
+      },
       "0.line.5b": (form) => {
         const value = form["form-5695.3.line.32"];
         return typeof value === "number" ? value : undefined;
@@ -203,9 +223,6 @@ export function register(): void {
       "0.line.13b": NO_SCENARIO,
       "0.line.13c": NO_SCENARIO,
       "0.line.13d": NO_SCENARIO,
-      "0.line.13z_description": NO_SCENARIO,
-      "0.line.13z_amount": NO_SCENARIO,
-      "0.line.14": "Total of lines 13a–13z, which are not modeled.",
     },
   });
 }

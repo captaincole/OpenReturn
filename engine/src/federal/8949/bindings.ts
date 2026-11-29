@@ -178,13 +178,26 @@ function adjustmentNotes(): Record<string, string> {
     for (let rowNumber = 1; rowNumber <= ROWS_PER_PAGE; rowNumber++) {
       out[`${prefix}.row${rowNumber}_adjustment_code`] =
         "Adjustment codes (wash sale etc.) are not modeled yet.";
-      out[`${prefix}.row${rowNumber}_adjustment_amount`] =
-        "Adjustment amounts (column g) are not modeled yet.";
+      out[`${prefix}.row${rowNumber}_adjustment_amount`] = NO_COLUMN_G;
     }
-    out[`${prefix}.totals_adjustment_amount`] =
-      "Adjustment amounts (column g) are not modeled yet.";
   }
   return out;
+}
+
+const NO_COLUMN_G = "Adjustment amounts (column g) are not modeled yet.";
+
+/*
+ * MANUAL EDIT: the column (g) total names the qualified opportunity fund rows
+ * (codes Z, Y and O) that Form 8997 reports and this form does not print yet
+ * (8997/resolveInfo.ts); Schedule D lines 3 and 10 carry their amounts.
+ */
+function adjustmentTotalBindings(): Record<string, Fn> {
+  return {
+    "0.part1.totals_adjustment_amount": (_, info) =>
+      unsupported(info.qofForm8949Gaps?.shortTerm ?? NO_COLUMN_G),
+    "1.part2.totals_adjustment_amount": (_, info) =>
+      unsupported(info.qofForm8949Gaps?.longTerm ?? NO_COLUMN_G),
+  };
 }
 
 export function register(): void {
@@ -193,6 +206,7 @@ export function register(): void {
     ...boxBindings(),
     ...PARTS.reduce((acc, part) => ({ ...acc, ...rowBindings(part.prefix, part.page) }), {}),
     ...PARTS.reduce((acc, part) => ({ ...acc, ...totalBindings(part.prefix, part.page) }), {}),
+    ...adjustmentTotalBindings(),
   };
   defineForm<Form8949, Form8949FilingInfo>("form-8949", {
     bindings: bindings as Bindings,
