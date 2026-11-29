@@ -32,7 +32,7 @@ For docs/law-findings.md: 26 U.S.C. 989(b)(4) (`usc-26-2025::sec::s989::b`) says
 8. **Several QBUs or owners for Schedule C-1.** "Complete a separate Schedule C-1 with respect to each QBU of the owner" (`schedule-c-1-section-987-gain-or::b01`). The fact holds one Schedule C-1. A second one is an attached sheet, which the engine does not write.
 9. **Dormant FDEs.** The summary filing of Announcement 2004-4 (`dormant-fdes::b01`) is an option. Default: the full form, which is always allowed. The summary needs a label in the top margin, which the engine cannot print.
 10. **Schedule J rows.** The form has three rows. A fourth tax is a gap: the rest go on "additional sheets [that] conform with the IRS version" (`specific-instructions::b01`).
-11. **Translating to whole units.** Each amount is rounded to the nearest whole unit of its currency before the totals, by the 1040 rule.
+11. **Translating to whole units.** Each amount is rounded to the nearest whole unit of its currency before the totals, by the 1040 rule. Schedule H lines 2 and 3 are the totals of the attached schedule's items: the items keep their cents and each total is rounded once (4,500.40 and 1,999.70 give 6,500).
 
 ## Should we do this now
 
@@ -41,21 +41,27 @@ For docs/law-findings.md: 26 U.S.C. 989(b)(4) (`usc-26-2025::sec::s989::b`) says
 3. **Schedule G lines 7 to 9.** Done for a filer through a CFC or a CFP (categories 3 and 4); blank for an individual who owns the entity directly or through tiers (`lines-7-and-8::b01`, `line-9::b01`).
 4. **Schedule M (Form 8858).** A separate form. Its fact attaches to the same slug as `foreign_disregarded_entity.<slug>.schedule_m`; `foreignDisregardedEntitySlugOf` reads the slug of either key.
 
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 13 cases from the blank form and instructions only: Schedule C in kroner, euros and dollars (a negative gross profit among them), Schedule H with and without DASTM and a loss, Schedule F with negative equity, and Schedule J with the instructions' own example. Every field matched the engine: no dollar difference, no blank-against-0 difference. The preparer's doubts (line 14's arithmetic, the dollar column added from translated lines, the sign of a loss, equity below 0, a total of adjustments rounded once) are doubts 1 to 3 and 11 above, and none changes a dollar here.
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7).** It does not model Form 8858, a foreign disregarded entity, section 987 or exchange rates: no variable or parameter names them. Nothing to compare.
+- **IRS Direct File.** The repository names no checkout of its tax logic, and Direct File does not cover foreign entities, so it was not compared.
+
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header and page 1 (lines 1 to 4) | stated rule |
-| Schedule C totals (lines 3, 10) | stated rule (the form's arithmetic) |
-| Schedule C line 14 | own reading |
+| Field group                                  | Confidence                                                              |
+| -------------------------------------------- | ----------------------------------------------------------------------- |
+| Header and page 1 (lines 1 to 4)             | stated rule                                                             |
+| Schedule C totals (lines 3, 10)              | stated rule (the form's arithmetic)                                     |
+| Schedule C line 14                           | own reading                                                             |
 | Schedule C dollar column at the average rate | published example with numbers (the rate example), with decision 8858-1 |
-| Schedule C-1 | stated answers; the engine figures no section 987 amount |
-| Schedule F | stated rule (line 3); own reading (line 5) |
-| Schedule G lines 1 to 9, 14 | stated rule; line 14 by decision 8858-2 |
-| Schedule G lines 10 to 13, Schedule I | stated rule: blank for an individual |
-| Schedule H lines 1 to 6 | stated rule |
-| Schedule H lines 7 and 8 | published example with numbers, with decision 8858-1 |
-| Schedule J | published example with numbers |
+| Schedule C-1                                 | stated answers; the engine figures no section 987 amount                |
+| Schedule F                                   | stated rule (line 3); own reading (line 5)                              |
+| Schedule G lines 1 to 9, 14                  | stated rule; line 14 by decision 8858-2                                 |
+| Schedule G lines 10 to 13, Schedule I        | stated rule: blank for an individual                                    |
+| Schedule H lines 1 to 6                      | stated rule                                                             |
+| Schedule H lines 7 and 8                     | published example with numbers, with decision 8858-1                    |
+| Schedule J                                   | published example with numbers                                          |
 
 ## Proposals for a discussion
 
