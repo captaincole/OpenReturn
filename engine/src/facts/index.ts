@@ -42,6 +42,7 @@ export * from "./kinds/caLambra.js";
 export * from "./kinds/caLikeKindExchange.js";
 export * from "./kinds/caLowIncomeHousing.js";
 export * from "./kinds/caLumpSumDistribution.js";
+export * from "./kinds/caMea.js";
 export * from "./kinds/caMiscellaneousDeductions.js";
 export * from "./kinds/caNaturalHeritage.js";
 export * from "./kinds/canceledDebt.js";
