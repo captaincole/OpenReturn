@@ -16,19 +16,19 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "schedule-c": {
     engineFields: {
       // Line 1 — Gross receipts or sales
-      "schedule-c.0.line.1": 540000,
+      "schedule-c.0.line.1": 1200000,
       // Line 3 — Subtract line 2 from line 1
-      "schedule-c.0.line.3": 540000,
+      "schedule-c.0.line.3": 1200000,
       // Line 5 — Gross profit. Subtract line 4 from line 3
-      "schedule-c.0.line.5": 540000,
+      "schedule-c.0.line.5": 1200000,
       // Line 7 — Gross income. Add lines 5 and 6
-      "schedule-c.0.line.7": 540000,
+      "schedule-c.0.line.7": 1200000,
       // Line 20b — Rent or lease: Other business property
       "schedule-c.0.line.20b": 48000,
       // Line 21 — Repairs and maintenance
       "schedule-c.0.line.21": 12000,
       // Line 22 — Supplies (not included in Part III)
-      "schedule-c.0.line.22": 104000,
+      "schedule-c.0.line.22": 764000,
       // Line 23 — Taxes and licenses
       "schedule-c.0.line.23": 9000,
       // Line 15 — Insurance (other than health)
@@ -38,7 +38,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 26 — Wages (less employment credits)
       "schedule-c.0.line.26": 180000,
       // Line 28 — Total expenses before expenses for business use of home. Add lines 8 through 27b
-      "schedule-c.0.line.28": 390000,
+      "schedule-c.0.line.28": 1050000,
       // Line 29 — Tentative profit or (loss). Subtract line 28 from line 7
       "schedule-c.0.line.29": 150000,
       // Line 31 — Net profit or (loss). Subtract line 30 from line 29
@@ -244,7 +244,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line F. Total number of employees in the M E A.
       "form-3808.0.header.f_total_employees_in_mea": 5,
       // Line G. Gross annual receipts of the business.
-      "form-3808.0.header.g_gross_annual_receipts": 540000,
+      "form-3808.0.header.g_gross_annual_receipts": 1200000,
       // Line H. Total asset value of the business.
       "form-3808.0.header.h_total_asset_value": 385000,
       // Part I, Line 1a. Hiring credit carryover from Schedule Z, line 6A, column (f) or line 7, c

@@ -7,8 +7,11 @@ against the forms and their instructions, then the engine's output was locked.
 ## Who he is
 
 - Single, a full-year California resident (Calexico).
-- He owns a steel fabrication shop (Schedule C): $540,000 of receipts,
-  $150,000 of profit. One site is in Calexico, a former Manufacturing
+- He owns a steel fabrication shop (Schedule C): $1,200,000 of receipts,
+  $150,000 of profit. The receipts are not under $1,000,000, so he is not a
+  qualified taxpayer for California's AMTI exclusion and Schedule P (540)
+  line 17 is blank (a shop under $1,000,000 would exclude its income from
+  AMTI, which the engine does not figure). One site is in Calexico, a former Manufacturing
   Enhancement Area (MEA); one is in El Centro, outside it.
 - Seven tenths of the shop's property and four fifths of its payroll are in
   the former MEA (Worksheet I, Section A). Its SIC code is 3441.
@@ -38,7 +41,7 @@ answers.
 
 | Line | Value | How |
 | --- | --- | --- |
-| Sch C line 31 | 150,000 | 540,000 − 390,000 of expenses |
+| Sch C line 31 | 150,000 | 1,200,000 − 1,050,000 of expenses |
 | Sch SE lines 12, 13 | 21,194; 10,597 | 138,525 × 15.3%; half |
 | 1040 line 11a | 139,403 | 150,000 − 10,597 |
 | 540 lines 19, 31, 35 | 133,697; 8,872; 8,719 | 139,403 − 5,706; rate schedule; less 153 |

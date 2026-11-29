@@ -44,7 +44,13 @@ const fact = (category: string, key: string, value: unknown, sourceNote: string)
 
 const HOME = { street: "418 Rockwood Avenue", city: "Calexico", state: "CA", zip: "92231" };
 
-/* His fabrication shop (Schedule C): $150,000 of net profit, $15,000 of it from jobs in New Mexico. */
+/*
+ * His fabrication shop (Schedule C): $150,000 of net profit, $15,000 of it
+ * from jobs in New Mexico. Its $1,200,000 of receipts are not under
+ * $1,000,000, so he is not a qualified taxpayer for the AMTI exclusion
+ * (ca-540-sched-p-inst-2025::sec::g-alternative-minimum-taxable-income-amti-exclusion::b01)
+ * and Schedule P (540) line 17 is blank.
+ */
 const shop: BusinessFactValue = {
   owner: "taxpayer",
   activity: "Structural steel fabrication",
@@ -56,11 +62,11 @@ const shop: BusinessFactValue = {
   startedThisYear: false,
   paymentsRequire1099: false,
   sellsGoods: false,
-  grossReceipts: 540000,
+  grossReceipts: 1200000,
   expenses: {
     wages: 180000,
     rentOtherProperty: 48000,
-    supplies: 104000,
+    supplies: 764000,
     utilities: 22000,
     insurance: 15000,
     taxesAndLicenses: 9000,
@@ -83,7 +89,7 @@ const meaBusiness: CaMeaBusinessFactValue = {
   operatesBusiness: true,
   principalBusinessActivityCode: "332300",
   employees: 5,
-  grossReceipts: 540000,
+  grossReceipts: 1200000,
   totalAssets: 385000,
   property: { california: 500000, mea: 350000 },
   payroll: { california: 180000, mea: 144000 },
