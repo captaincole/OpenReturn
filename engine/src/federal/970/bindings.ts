@@ -56,7 +56,7 @@ function filerName(info: Form970FilingInfo): string | undefined {
   return first && last ? `${first} ${last}` : undefined;
 }
 
-/* Box `box` (0-based) of a text laid over `widths`; every box a gap when the text needs a statement. */
+/* Box `box` (0-based) of a text laid over `widths`, blank when empty; every box a gap when the text needs a statement. */
 function textBox(
   line: string,
   text: string | undefined,
@@ -70,7 +70,8 @@ function textBox(
       `The text of line ${line} does not fit its box and belongs in an attached statement; the engine writes no statement.`,
     );
   }
-  return fitted.boxes[box];
+  const boxText = fitted.boxes[box];
+  return boxText === "" ? undefined : boxText;
 }
 
 /* The Yes and No boxes of one question. */

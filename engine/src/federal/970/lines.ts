@@ -6,7 +6,6 @@
  */
 
 import type { LifoPoolValueMethod, ParsedLifoElection } from "../../facts/index.js";
-import { fitRows } from "../8275/lines.js";
 
 /* The tax year of this engine: a calendar year, the year of the return. */
 export const TAX_YEAR = 2025;
@@ -33,17 +32,35 @@ export const BOX_CHARACTERS = {
   line21RepresentativeMonth: [61],
 } as const;
 
-/* A text in its boxes, or "statement" when it needs more room than they hold. */
+/* A text in its boxes ("" for a box left empty), or "statement" when it needs more room than they hold. */
 export type BoxText = { kind: "boxes"; boxes: string[] } | { kind: "statement" };
+
+/* A text's words: tabs and line breaks count as spaces, and a run of spaces is one break. */
+const wordsOf = (text: string): string[] =>
+  text
+    .replaceAll("\t", " ")
+    .replaceAll("\n", " ")
+    .split(" ")
+    .filter((word) => word !== "");
+
+const withWord = (box: string, word: string): string => (box === "" ? word : `${box} ${word}`);
 
 /*
  * "See instructions and attach a statement if necessary" (face-part-i::b01,
  * face-part-v::b01): a text that does not fit the form's boxes belongs in an
- * attached statement, which the engine does not write.
+ * attached statement, which the engine does not write. A word is never cut: a
+ * word that does not fit a box moves to the next box, so a long first word
+ * leaves the short box after the arrow empty and starts in the row below.
  */
 export function boxTextOf(text: string, widths: readonly number[]): BoxText {
-  const { rows, rest } = fitRows(text, widths);
-  return rest === "" ? { kind: "boxes", boxes: rows } : { kind: "statement" };
+  const boxes = widths.map(() => "");
+  let box = 0;
+  for (const word of wordsOf(text)) {
+    while (box < widths.length && withWord(boxes[box], word).length > widths[box]) box += 1;
+    if (box === widths.length) return { kind: "statement" };
+    boxes[box] = withWord(boxes[box], word);
+  }
+  return { kind: "boxes", boxes };
 }
 
 /*

@@ -76,6 +76,27 @@ describe("Form 970 text boxes", () => {
     });
   });
 
+  it("a first word longer than the short box leaves it empty and starts in the row below", () => {
+    expect(boxTextOf("Electronics and appliances", BOX_CHARACTERS.line5ExcludedGoods)).toEqual({
+      kind: "boxes",
+      boxes: ["", "Electronics and appliances"],
+    });
+    const other = "Simplified dollar-value method";
+    expect(boxTextOf(other, BOX_CHARACTERS.line16PoolValueMethod)).toEqual({
+      kind: "boxes",
+      boxes: ["Simplified", "dollar-value method"],
+    });
+    const longWord = "Consignment-merchandise-held";
+    expect(boxTextOf(`${longWord} for others`, BOX_CHARACTERS.line16PoolValueMethod)).toEqual({
+      kind: "boxes",
+      boxes: ["", `${longWord} for others`],
+    });
+  });
+
+  it("a word longer than the last box needs a statement, not a cut", () => {
+    expect(boxTextOf("a".repeat(41), BOX_CHARACTERS.line1Goods)).toEqual({ kind: "statement" });
+  });
+
   it("a text longer than both boxes needs a statement", () => {
     const long = Array.from({ length: 30 }, () => "word").join(" ");
     expect(boxTextOf(long, BOX_CHARACTERS.line5ExcludedGoods)).toEqual({ kind: "statement" });

@@ -13,7 +13,7 @@ Forms that file: Form 1040, Form 970.
 - Lines 6a to 6c: last year's closing inventory was at the lower of cost or market (6a No), so she restates this year's opening inventory at cost (6b Yes) and spreads the adjustment over 3 years (6c Yes).
 - Part III (bulk fasteners by the specific goods method), Part IV (the rest by the dollar-value method) and Part V (the IPIC method, Table 3 of the CPI Report, a representative month).
 - Blank by rule: the applicant line (she files her own election), and the other box of each question.
-- The store's Schedule C is left out. The engine does not model Schedule C Part III (cost of goods sold), so a business that sells goods leaves its profit as a named gap (`engine/src/federal/970/QUESTIONS.md`, item 1). Form 970 computes nothing and changes no other line.
+- The store's Schedule C is left out. The engine does not model Schedule C Part III (cost of goods sold), so a business that sells goods leaves its profit as a named gap (`engine/src/federal/970/QUESTIONS.md`, item 2). Form 970 computes nothing and changes no other line.
 - Unit tests in `tests/unit/federal/970/` cover the other branches: 6a Yes, a missing answer, line 10a No, a spouse's election, two copies, Part III only, a text too long for its box.
 
 ## Inputs

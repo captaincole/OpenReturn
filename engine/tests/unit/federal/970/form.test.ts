@@ -176,6 +176,13 @@ describe("Form 970 lines", () => {
     expect(run.value("0.part1.1_tax_year_ending_1")).toBe("December");
   });
 
+  it("a line 5 first word too long for the short box starts whole in the row below", () => {
+    const excludedGoods = "Electronics and appliances";
+    const run = evaluate([...otherFacts, election("e", { excludedGoods })]);
+    expect(run.value("0.part1.5_excluded_goods_1")).toBeUndefined();
+    expect(run.value("0.part1.5_excluded_goods_2")).toBe(excludedGoods);
+  });
+
   it("the applicant line stays blank: the filer is the applicant", () => {
     expect(evaluate(base.facts).value("0.header.applicant_name_and_id")).toBeUndefined();
   });
