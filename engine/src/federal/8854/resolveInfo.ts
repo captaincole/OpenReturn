@@ -88,7 +88,7 @@ function initialOf(inputs: ResolverInputs, general: ExpatriationGeneralValue): F
     covered,
     exceptedItems: expatriationExceptedItems(inputs.facts),
     deemedSales: properties.map((value, index) => ({ value, row: rows[index] })),
-    deemedSalesGap: deemedSalesGap(properties, general),
+    deemedSalesGap: deemedSalesGap(properties, general, balanceSheetFact),
   };
 }
 

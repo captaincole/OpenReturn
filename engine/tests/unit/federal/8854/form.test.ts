@@ -14,6 +14,7 @@ import {
   isExpatriationPropertyFactKey,
   makeExpatriationPropertyFactKey,
   type ExpatriationAnnualValue,
+  type ExpatriationExceptedItemsValue,
   type ExpatriationGeneralValue,
   type ExpatriationPropertyValue,
   type ExpatriationTestsValue,
@@ -79,6 +80,7 @@ const property = (slug: string, value: ExpatriationPropertyValue): TaxFactRow =>
 const garenGeneral = valueOf<ExpatriationGeneralValue>(garen, EXPATRIATION_GENERAL_KEY);
 const garenTests = valueOf<ExpatriationTestsValue>(garen, EXPATRIATION_TESTS_KEY);
 const isharaAnnual = valueOf<ExpatriationAnnualValue>(ishara, EXPATRIATION_ANNUAL_KEY);
+const garenItems = valueOf<ExpatriationExceptedItemsValue>(garen, EXPATRIATION_EXCEPTED_ITEMS_KEY);
 const noProperties = (base: Scenario) =>
   Object.fromEntries(
     base.facts
@@ -202,14 +204,75 @@ describe("a covered expatriate", () => {
 
   it("with only a specified tax deferred account and no property, still has the line 9 gap", () => {
     const result = evaluate(factsWith(garen, noProperties(garen)), garen.decisions);
-    expect(result.line("2.part2_secc.3_total_gain_loss_col_d")).toBeUndefined();
+    expect(result.gap("2.part2_secc.3_total_gain_loss_col_d")).toBe(true);
+    expect(isGap(result.field("form-1040", "line.9"))).toBe(true);
+  });
+
+  // taxation-under-section-877a::b01: the deemed sale "applies to most types of property interests".
+  it("with no property row while the balance sheet lists property, Section C line 2 and line 9 are gaps", () => {
+    const items = {
+      ...garenItems,
+      specifiedTaxDeferredAccount: false,
+      electsTrustValueTreatment: false,
+    };
+    const result = evaluate(
+      factsWith(garen, { ...noProperties(garen), [EXPATRIATION_EXCEPTED_ITEMS_KEY]: items }),
+      garen.decisions,
+    );
+    expect(result.gap("2.part2_secc.2_row1_description_col_a")).toBe(true);
+    expect(result.gap("2.part2_secc.3_total_gain_loss_col_d")).toBe(true);
+    expect(isGap(result.field("form-1040", "line.9"))).toBe(true);
+  });
+
+  it("with no property row and only pensions, deferred compensation and trust interests, has no gap", () => {
+    const items = {
+      ...garenItems,
+      specifiedTaxDeferredAccount: false,
+      electsTrustValueTreatment: false,
+    };
+    const balanceSheet = {
+      assets: {
+        pensions: { fmv: 1800000, basis: 0 },
+        deferredCompensation: { fmv: 400000, basis: 0 },
+        trustBeneficialInterests: { fmv: 300000 },
+      },
+    };
+    const facts = factsWith(garen, {
+      ...noProperties(garen),
+      [EXPATRIATION_EXCEPTED_ITEMS_KEY]: items,
+      [EXPATRIATION_BALANCE_SHEET_KEY]: balanceSheet,
+    });
+    const result = evaluate(facts, garen.decisions);
+    expect(result.line("2.part2_secc.2_row1_description_col_a")).toBeUndefined();
+    expect(result.value("form-1040", "line.9")).toBe(410000);
+  });
+
+  // line-1d::b02, b03: the election treats the whole trust interest as received.
+  it("with the section 877A(f)(4)(B) trust election and gains under the exclusion, line 9 is a gap", () => {
+    const items = { ...garenItems, specifiedTaxDeferredAccount: false };
+    const facts = factsWith(
+      garen,
+      { ...noProperties(garen), [EXPATRIATION_EXCEPTED_ITEMS_KEY]: items },
+      [
+        property("small", {
+          description: "Shares",
+          fmv: 400000,
+          basis: 100000,
+          reportedOn: "form_8949",
+        }),
+      ],
+    );
+    const result = evaluate(facts, garen.decisions);
+    expect(result.line("2.part2_secc.2_row1_gain_after_exclusion_col_e")).toBe(0);
+    expect(result.line("2.part2_secc.1d_877a_f_4_b_election")).toBe(true);
     expect(isGap(result.field("form-1040", "line.9"))).toBe(true);
   });
 
   it("with gains under the exclusion and no included item, has no line 9 gap", () => {
     const items = {
-      ...valueOf<object>(garen, EXPATRIATION_EXCEPTED_ITEMS_KEY),
+      ...garenItems,
       specifiedTaxDeferredAccount: false,
+      electsTrustValueTreatment: false,
     };
     const facts = factsWith(
       garen,
