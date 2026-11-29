@@ -11,4 +11,9 @@ export const form5471ScheduleOSpec = makeFormSpec({
   relativeDir: "federal/5471-schedule-o",
   register,
   resolveInfo: resolve5471ScheduleOInfo,
+  // One Schedule O for each corporation whose Form 5471 completes Part I or Part II (copies.ts), both pages each.
+  copies: {
+    count: (info) => info?.form5471ScheduleO?.copies.length ?? 1,
+    select: (info, index) => info && { ...info, form5471ScheduleOCopyIndex: index },
+  },
 });
