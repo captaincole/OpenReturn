@@ -19,7 +19,10 @@
   partner's share reaches the individual's return only through the Schedule
   K-1 facts and the layers in `federal/passThrough/`.
 
-## Two texts conflict (decided)
+## Two texts conflict
+
+Each is decided by the author, with a `DECISION` comment in `lines.ts` and a
+row in `DECISIONS.md`.
 
 ### 1. Whole dollars or cents (1065-schedule-d-1)
 
@@ -42,9 +45,12 @@
   into account in making the computations" (`usc-26-2025::sec::s6102::c`). That
   reads closer to Text A. The instructions still decide; a person may revisit.
 
-## Defaults with no conflicting text
+## Should we do this now
 
-### 3. Which totals go on line 1a or 8a
+Defaults with no conflicting text. Items 3 to 6 and 8 are done; item 7 is not,
+and says why.
+
+### 3. Which totals go on line 1a or 8a (done)
 
 - Source: "The partnership can report on line 1a ... or line 8a ... the
   aggregate totals from any transactions (except sales of collectibles) for
@@ -57,33 +63,51 @@
 - A stated adjustment on line 1a or 8a is a gap for that part: such a sale
   belongs on Form 8949. Changes dollars: no.
 
-### 4. Lines 4 and 11 take a gain only
+### 4. Lines 4 and 11 take a gain only (done)
 
 - Source: "Short-term capital gain from installment sales from Form 6252, line
   26 or 37" (`face-part-i::b01`). Form 6252 reports only gain.
 - Default: a stated amount below 0 is a gap for that part. Changes dollars: no.
 
-### 5. A part with no amounts
+### 5. A part with no amounts (done)
 
 - Default: line 7 or line 15 is blank when no line of its part has an amount
   (the printed-zero rule). A row stated with zeros prints 0. Changes dollars: no.
 
-### 6. Column (g) of a row with no adjustments
+### 6. Column (g) of a row with no adjustments (done)
 
 - Default: blank, not 0. Column (h) is the same either way. Changes dollars: no.
 
-### 7. Line 7 "or 11", line 15 "or 11"
+### 7. Line 7 "or 11", line 15 "or 11" (not now)
 
 - Source: "Enter here and on Form 1065, Schedule K, line 8 or 11"
   (`face-part-i::b02`). Line 11 takes amounts such as a gain on a specially
   allocated installment sale or a section 1045 rollover (`items-for-special-treatment::b07`, `::b14`).
 - Default: the schedule prints its own totals. The engine fills no Schedule K,
   so where the total goes after this schedule is outside the engine.
+- Not now: Schedule K belongs to Form 1065, which the engine will not prepare.
 
-### 8. The QOF question
+### 8. The QOF question (done)
 
 - Default: the fact states the answer (required). Yes checks Yes; no checks
   No. The Form 8949 attachment it asks for is the partnership's.
+
+### 9. Rows past the form's space (done)
+
+- The schedule has one row for each kind of total, and no list of sales, so a
+  partnership cannot run out of rows. A second partnership prints a second copy
+  (`copies` in `spec.ts`), one per `partnership_capital_gains` fact.
+
+## Pattern change
+
+### 10. An entity's schedule printed from stated totals
+
+- Before: the engine printed only forms of the individual's own return, each
+  filed from the individual's facts or decisions.
+- After: Schedule D (Form 1065), a partnership's schedule, files only by the
+  decision `decisions.scope.must_file_1065_schedule_d`, from a new fact kind
+  of the partnership's stated totals, and sends nothing to the individual's
+  forms.
 
 ## Confidence
 
