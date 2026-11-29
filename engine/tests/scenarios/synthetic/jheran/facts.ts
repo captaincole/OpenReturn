@@ -1,0 +1,162 @@
+/*
+ * A made-up taxpayer (README.md): every name and amount is invented. Jheran
+ * files his own return with one W-2. The return also carries his answers
+ * about Tamarind Optics Partners LP, a made-up Singapore partnership that
+ * keeps its books in U.S. dollars, to which he contributed section 721(c)
+ * property under the gain deferral method, and his Schedule G answers about
+ * the four properties. No amount of the partnership reaches his own forms.
+ */
+
+import {
+  makeForeignPartnershipFactKey,
+  makeForeignPartnershipScheduleGKey,
+  makeForeignPartnershipStatementsKey,
+  makeW2FactKey,
+  type ForeignPartnershipFactValue,
+  type ForeignPartnershipStatementsFactValue,
+  type W2FactValue,
+} from "../../../../src/facts/index.js";
+import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { identityFact } from "../../../helpers/fixtureBuilders.js";
+import { tamarindScheduleG } from "./schedule.js";
+
+export const JHERAN_USER_ID = "jheran-integration";
+export const JHERAN_TAX_YEAR = 2025;
+
+const CREATED_AT = "2026-11-29T00:00:00Z";
+
+const fact = (category: string, key: string, value: unknown, sourceNote: string): TaxFactRow => ({
+  id: `f-${key}`,
+  userId: JHERAN_USER_ID,
+  taxYear: JHERAN_TAX_YEAR,
+  category,
+  key,
+  value,
+  sourceNote,
+  createdAt: CREATED_AT,
+});
+
+export const JHERAN = {
+  firstName: "Jheran",
+  lastName: "Balisande",
+  ssn: "400-00-8872",
+  street: "618 Live Oak Bend",
+  city: "Austin",
+  state: "TX",
+  zip: "78704",
+};
+
+const address = { line1: JHERAN.street, city: JHERAN.city, state: JHERAN.state, zip: JHERAN.zip };
+
+// Jheran's W-2 from his own instruments company (made up).
+const jheranW2: W2FactValue = {
+  owner: "taxpayer",
+  employerName: "Balisande Instruments Inc.",
+  employerEin: "00-0008872",
+  employerAddress: {
+    line1: "4100 Industrial Oaks Blvd",
+    city: "Austin",
+    state: "TX",
+    zip: "78744",
+  },
+  employee: { firstName: JHERAN.firstName, lastName: JHERAN.lastName, ssn: JHERAN.ssn, address },
+  box1: 192000,
+  box2: 36000,
+  box3: 176100,
+  box4: 10918.2,
+  box5: 192000,
+  box6: 2784,
+};
+
+/*
+ * His answers about the partnership (made up). He owns 70%; his mother, a
+ * nonresident alien, owns 25%; his brother, a U.S. citizen, owns 5%. He is
+ * the U.S. transferor of the section 721(c) property, so he is a Category 1
+ * filer (irs-8865-inst-2025::sec::who-must-file::b03).
+ */
+const tamarind: ForeignPartnershipFactValue = {
+  name: "Tamarind Optics Partners LP",
+  address: "80 Robinson Road, Singapore 068898, Singapore",
+  referenceId: "TAMARIND2023",
+  country: "Singapore",
+  dateOrganized: "02/14/2023",
+  principalPlaceOfBusiness: "Singapore",
+  businessActivityCode: "333310",
+  businessActivity: "Optical instruments",
+  functionalCurrency: "USD",
+  interest: {
+    ownsDirectInterest: true,
+    largestPercent: 70,
+    controlledByTenPercentUsPersons: false,
+    anotherCategory1Filer: false,
+    section721cTransferor: true,
+  },
+  contribution: { percentAfter: 70, valueInDollars: 2100000, cashOnly: false },
+  partnershipFiles: { form1042: false, form8804: true, form1065: false },
+  section267ADisallowed: 0,
+  section721cPartnership: true,
+  gainDeferral: { contributionThisYear: true, methodAppliedThisYear: true },
+  specialAllocations: false,
+  forms8858: 0,
+  classification: "Limited partnership",
+  foreignPartners864c8: 0,
+  disclosedTransfers: false,
+  foreignPartnersOf721c: [
+    {
+      name: "Ilsabet Balisande",
+      address: "12 Holland Grove Road, Singapore 278790, Singapore",
+      relatedToTransferor: true,
+      capitalPercent: 25,
+      profitsPercent: 25,
+    },
+  ],
+  otherForeignDirectPartner: false,
+};
+
+// The partnership's 2025 statements, in U.S. dollars (made up, small).
+const tamarindStatements: ForeignPartnershipStatementsFactValue = {
+  incomeStatement: { "1a": 1850000, "2": 940000, "9": 310000, "16a": 271231 },
+  balanceSheet: { end: { "1": 420000, "21": 420000 } },
+  interestAllocation: { end: { "2b": 420000 } },
+  netIncomePerBooks: 328769,
+};
+
+const idFact = (suffix: string, value: string) =>
+  identityFact({ userId: JHERAN_USER_ID, taxYear: JHERAN_TAX_YEAR, suffix, value });
+
+export const jheranFacts: TaxFactRow[] = [
+  idFact("name.first", JHERAN.firstName),
+  idFact("name.last", JHERAN.lastName),
+  idFact("ssn", JHERAN.ssn),
+  idFact("dob", "05/19/1979"),
+  idFact("address.street", JHERAN.street),
+  idFact("address.city", JHERAN.city),
+  idFact("address.state", JHERAN.state),
+  idFact("address.zip", JHERAN.zip),
+  idFact("occupation", "Optical engineer"),
+  idFact("phone", "512-555-0172"),
+  fact(
+    "wages",
+    makeW2FactKey("balisande-instruments"),
+    jheranW2,
+    "W-2 from Balisande Instruments Inc.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipFactKey("tamarind"),
+    tamarind,
+    "Stated by Jheran for Tamarind Optics Partners LP, 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipStatementsKey("tamarind"),
+    tamarindStatements,
+    "Stated by Jheran from Tamarind Optics Partners' 2025 financial statements.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipScheduleGKey("tamarind"),
+    tamarindScheduleG,
+    "Stated by Jheran from the partnership's 2025 section 721(c) statement.",
+  ),
+];
