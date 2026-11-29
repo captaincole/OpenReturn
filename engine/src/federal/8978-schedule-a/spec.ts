@@ -11,4 +11,13 @@ export const form8978ScheduleASpec = makeFormSpec({
   relativeDir: "federal/8978-schedule-a",
   register,
   resolveInfo: resolve8978ScheduleAInfo,
+  /*
+   * One schedule for each Form 8978, in the same order (the AAR form first,
+   * four years to a form), and another when a part has more than seven lines
+   * (federal/8978-schedule-a/pages.ts).
+   */
+  copies: {
+    count: (info) => Math.max(1, info?.form8978ScheduleA?.pages.length ?? 1),
+    select: (info, index) => info && { ...info, form8978ScheduleAPageIndex: index },
+  },
 });

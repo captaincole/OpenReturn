@@ -13,6 +13,59 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  /* Added 2026-11-29 with Schedule A (Form 8978); checked by hand against README.md (Form 8978 lines 1b, 3b, 9b). */
+  "form-8978-schedule-a": {
+    engineFields: {
+      // Line 1a — Income adjustment, column (a): K-1 line 1
+      "form-8978-schedule-a.0.line.1a_income_col_a": 18000,
+      // Line 1b — Income adjustment, column (a): K-1 line 9a
+      "form-8978-schedule-a.0.line.1b_income_col_a": -7000,
+      // Line 1c — Income adjustment, column (a): the capital loss limit
+      "form-8978-schedule-a.0.line.1c_income_col_a": 4000,
+      // Line 1d — Income adjustment, columns (b) and (c): the capital loss carryover
+      "form-8978-schedule-a.0.line.1d_income_col_b": -3000,
+      "form-8978-schedule-a.0.line.1d_income_col_c": -1000,
+      // Line 1e — Income adjustment, column (c): K-1 line 2
+      "form-8978-schedule-a.0.line.1e_income_col_c": 4000,
+      // Line 1f — Income adjustment, column (d): the passive carryover
+      "form-8978-schedule-a.0.line.1f_income_col_d": 1800,
+      // Line 2 — Total adjustments to income (add lines 1a through 1g)
+      "form-8978-schedule-a.0.line.2_total_income_adjustments_col_a": 15000,
+      "form-8978-schedule-a.0.line.2_total_income_adjustments_col_b": -3000,
+      "form-8978-schedule-a.0.line.2_total_income_adjustments_col_c": 3000,
+      "form-8978-schedule-a.0.line.2_total_income_adjustments_col_d": 1800,
+      // Line 3a — Deduction adjustment, column (a): K-1 line 13
+      "form-8978-schedule-a.0.line.3a_deduction_col_a": -2500,
+      // Line 3b — Deduction adjustment, column (c): K-1 line 12
+      "form-8978-schedule-a.0.line.3b_deduction_col_c": -3000,
+      // Line 4 — Total adjustments to deductions (add lines 3a through 3g)
+      "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_a": -2500,
+      "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_c": -3000,
+      // Line 5a — Credit adjustment, column (a): K-1 line 15
+      "form-8978-schedule-a.0.line.5a_credit_col_a": -1200,
+      // Line 6 — Total adjustments to credits (add lines 5a through 5g)
+      "form-8978-schedule-a.0.line.6_total_credit_adjustments_col_a": -1200,
+      // Verified zeros: a used column with no line in the part (README.md, Form 8978 lines 3b and 9b).
+      "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_b": 0,
+      "form-8978-schedule-a.0.line.6_total_credit_adjustments_col_d": 0,
+    },
+    // The Adjustments and Tracking Number columns (irs-8978-inst-2025::sec::specific-instructions-for-schedule-a::b01, b02).
+    renderedText: {
+      "form-8978-schedule-a.0.line.1a_income_adjustment":
+        "Schedule K-1, line 1, Ordinary business income (loss)",
+      "form-8978-schedule-a.0.line.1a_income_tracking_number": "CV-2021-00417",
+      "form-8978-schedule-a.0.line.1d_income_adjustment": "Capital loss carryover from 2021",
+      "form-8978-schedule-a.0.line.1e_income_tracking_number": "BP-2023-01186",
+      "form-8978-schedule-a.0.header.tax_year_ended_year_col_a": "21",
+      "form-8978-schedule-a.0.header.tax_year_ended_year_col_d": "24",
+    },
+    renderedChecked: ["form-8978-schedule-a.0.header.source_bba_audit"],
+    renderedBlank: [
+      "form-8978-schedule-a.0.header.source_aar_filing",
+      "form-8978-schedule-a.0.line.1d_income_tracking_number",
+      "form-8978-schedule-a.0.line.1g_income_adjustment",
+    ],
+  },
   "form-8978": {
     engineFields: {
       // Line 1a, column (a) — Total income per original return or as previously adjusted
