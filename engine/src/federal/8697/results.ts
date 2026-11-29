@@ -10,9 +10,9 @@
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Form8697FilingInfo } from "./filingInfo.js";
 
-/* Line 17n's reason with no Form 8697: Form 8866 (section 167(g)) is the line's other source. */
+/* Line 17n's reason with neither source: Form 8866 (section 167(g), federal/8866/results.ts) is the line's other source. */
 export const NO_LOOK_BACK_FORM =
-  "No Form 8697 files, and Form 8866 (look-back interest under the income forecast method) is not modeled.";
+  "Neither Form 8697 nor Form 8866 files: no look-back fact says the taxpayer completed a long-term contract or has income forecast property in a 2025 recomputation year.";
 
 /* Schedule 2 line 17n: the net interest owed; blank while the form waits for its fact or owes none. */
 export function lookBackInterestForSchedule2(
