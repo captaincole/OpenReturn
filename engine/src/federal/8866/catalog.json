@@ -1,0 +1,883 @@
+{
+  "form": {
+    "formId": "form-8866",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Interest Computation Under the Look-Back Method for Property Depreciated Under the Income Forecast Method"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8866.0.header.recomputation_year_beginning",
+      "label": "For the recomputation year beginning",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 182.404,
+        "y": 696.002
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.recomputation_year_ending",
+      "label": "For the recomputation year ending",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 351.446,
+        "y": 696.002
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.name",
+      "label": "Name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.998
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.identifying_number",
+      "label": "A — Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 671.998
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.street_address",
+      "label": "Number, street, and apt., room, or suite no. If a P.O. box, see instructions",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 648
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_corporation",
+      "label": "B — Type of taxpayer: Corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 650
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_s_corporation",
+      "label": "B — Type of taxpayer: S corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[3]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 650
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_individual",
+      "label": "B — Type of taxpayer: Individual",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 638.001
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_partnership",
+      "label": "B — Type of taxpayer: Partnership",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[4]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 638.001
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.city",
+      "label": "City or town",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 623.999
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.state",
+      "label": "State or province",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 188.2,
+        "y": 623.999
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.zip",
+      "label": "ZIP or foreign postal code",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "zip",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 623.999
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_estate_or_trust",
+      "label": "B — Type of taxpayer: Estate or trust",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[2]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 626.002
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.pass_through_entity_name",
+      "label": "C — Name of pass-through entity",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 576
+      }
+    },
+    {
+      "fieldId": "form-8866.0.header.pass_through_entity_ein",
+      "label": "C — Employer identification number of pass-through entity",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 576
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8866.0.header.recomputation_year_ended_month",
+      "label": "Recomputation Year — Year ended (month)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColA[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 516.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8866.0.header.recomputation_year_ended_year",
+      "label": "Recomputation Year — Year ended (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColA[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 516.002
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8866.0.header.prior_year_col_a_ended_month",
+      "label": "Prior Years, column (a) — Year ended (month)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColB[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 367.2,
+        "y": 516.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8866.0.header.prior_year_col_a_ended_year",
+      "label": "Prior Years, column (a) — Year ended (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColB[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 403.2,
+        "y": 516.002
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8866.0.header.prior_year_col_b_ended_month",
+      "label": "Prior Years, column (b) — Year ended (month)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColC[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 516.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8866.0.header.prior_year_col_b_ended_year",
+      "label": "Prior Years, column (b) — Year ended (year)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColC[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 475.2,
+        "y": 516.002
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8866.0.line.1_taxable_income_prior_years_col_recomputation_year",
+      "label": "Line 1 — Taxable income (or loss) for the prior years shown on tax return (or as previously adjusted) before net operating loss or capital loss carrybacks — Recomputation Year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 491.998
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.1_taxable_income_prior_years_col_a",
+      "label": "Line 1 — Taxable income (or loss) for the prior years shown on tax return (or as previously adjusted) before net operating loss or capital loss carrybacks — column (a)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 491.998
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.1_taxable_income_prior_years_col_b",
+      "label": "Line 1 — Taxable income (or loss) for the prior years shown on tax return (or as previously adjusted) before net operating loss or capital loss carrybacks — column (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line1[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 491.998
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.2_income_forecast_adjustment_col_recomputation_year",
+      "label": "Line 2 — Adjustment to taxable income for the difference between the depreciation deducted under the income forecast method based on estimated future income and the depreciation allowable based on actual income — Recomputation Year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line2[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.2_income_forecast_adjustment_col_a",
+      "label": "Line 2 — Adjustment to taxable income for the difference between the depreciation deducted under the income forecast method based on estimated future income and the depreciation allowable based on actual income — column (a)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line2[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.2_income_forecast_adjustment_col_b",
+      "label": "Line 2 — Adjustment to taxable income for the difference between the depreciation deducted under the income forecast method based on estimated future income and the depreciation allowable based on actual income — column (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line2[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.2_income_forecast_adjustment_col_c",
+      "label": "Line 2 — Adjustment to taxable income for the difference between the depreciation deducted under the income forecast method based on estimated future income and the depreciation allowable based on actual income — column (c) Totals",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line2[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.3_adjusted_taxable_income_col_recomputation_year",
+      "label": "Line 3 — Adjusted taxable income for look-back purposes. Combine lines 1 and 2 — Recomputation Year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line3[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 383.998
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.3_adjusted_taxable_income_col_a",
+      "label": "Line 3 — Adjusted taxable income for look-back purposes. Combine lines 1 and 2 — column (a)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line3[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 383.998
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.3_adjusted_taxable_income_col_b",
+      "label": "Line 3 — Adjusted taxable income for look-back purposes. Combine lines 1 and 2 — column (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line3[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 383.998
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.4_income_tax_liability_col_recomputation_year",
+      "label": "Line 4 — Income tax liability on line 3 amount using tax rates in effect for the prior years — Recomputation Year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line4[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.4_income_tax_liability_col_a",
+      "label": "Line 4 — Income tax liability on line 3 amount using tax rates in effect for the prior years — column (a)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line4[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.4_income_tax_liability_col_b",
+      "label": "Line 4 — Income tax liability on line 3 amount using tax rates in effect for the prior years — column (b)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line4[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.5_income_tax_liability_shown_col_a",
+      "label": "Line 5 — Income tax liability shown on return (or as previously adjusted) for the prior years — column (a)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line5[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 306
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.5_income_tax_liability_shown_col_b",
+      "label": "Line 5 — Income tax liability shown on return (or as previously adjusted) for the prior years — column (b)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line5[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 306
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.6_increase_or_decrease_in_tax_col_a",
+      "label": "Line 6 — Increase (or decrease) in tax for the prior years on which interest is due (or is to be refunded). Subtract line 5 from line 4 — column (a)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line6[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 270
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.6_increase_or_decrease_in_tax_col_b",
+      "label": "Line 6 — Increase (or decrease) in tax for the prior years on which interest is due (or is to be refunded). Subtract line 5 from line 4 — column (b)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line6[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 270
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.7_interest_due_col_a",
+      "label": "Line 7 — Interest due on increase, if any, shown on line 6 — column (a)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line7[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 258.001
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.7_interest_due_col_b",
+      "label": "Line 7 — Interest due on increase, if any, shown on line 6 — column (b)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line7[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 258.001
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.7_interest_due_col_c",
+      "label": "Line 7 — Interest due on increase, if any, shown on line 6 — column (c) Totals",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line7[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 258.001
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.8_interest_refunded_col_a",
+      "label": "Line 8 — Interest to be refunded on decrease, if any, shown on line 6 — column (a)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line8[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 234
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.8_interest_refunded_col_b",
+      "label": "Line 8 — Interest to be refunded on decrease, if any, shown on line 6 — column (b)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line8[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 234
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.8_interest_refunded_col_c",
+      "label": "Line 8 — Interest to be refunded on decrease, if any, shown on line 6 — column (c) Totals",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line8[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 234
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.9a_net_interest_refunded",
+      "label": "Line 9a — Net interest to be refunded to you. If line 8, column (c), is greater than line 7, column (c), enter the excess",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 210.002
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.9b_routing_number",
+      "label": "Line 9b — Routing number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].RoutingNo[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 144,
+        "y": 198.998
+      },
+      "maxLength": 9
+    },
+    {
+      "fieldId": "form-8866.0.line.9c_type_checking",
+      "label": "Line 9c — Type: Checking",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 334.2,
+        "y": 199.5
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.9c_type_savings",
+      "label": "Line 9c — Type: Savings",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 399,
+        "y": 199.5
+      }
+    },
+    {
+      "fieldId": "form-8866.0.line.9d_account_number",
+      "label": "Line 9d — Account number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].AccountNo[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 144,
+        "y": 186.999
+      },
+      "maxLength": 17
+    },
+    {
+      "fieldId": "form-8866.0.line.10_net_interest_owed",
+      "label": "Line 10 — Net interest you owe. If line 7, column (c), is greater than line 8, column (c), enter the excess",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 162
+      }
+    },
+    {
+      "fieldId": "form-8866.0.signing.preparer_self_employed",
+      "label": "Check if self-employed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 470.4,
+        "y": 80.001
+      }
+    },
+    {
+      "fieldId": "form-8866.0.signing.preparer_name",
+      "label": "Preparer's name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 80.2,
+        "y": 65.999
+      }
+    },
+    {
+      "fieldId": "form-8866.0.signing.preparer_ptin",
+      "label": "PTIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 65.999
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8866.0.signing.firm_name",
+      "label": "Firm's name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 136.8,
+        "y": 54
+      }
+    },
+    {
+      "fieldId": "form-8866.0.signing.firm_ein",
+      "label": "Firm's EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 54
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8866.0.signing.firm_address",
+      "label": "Firm's address",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 136.8,
+        "y": 42.001
+      }
+    },
+    {
+      "fieldId": "form-8866.0.signing.firm_phone",
+      "label": "Phone no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "phone",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 42.001
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8866/blank.pdf",
+    "ingestedAt": "2026-11-28T22:51:21.097Z",
+    "totalFields": 57,
+    "skipped": 0,
+    "catalogEntries": 57
+  }
+}

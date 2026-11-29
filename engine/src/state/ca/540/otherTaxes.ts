@@ -2,6 +2,8 @@
 
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import type { Form3554FilingInfo } from "../3554/filingInfo.js";
+import type { Form3835FilingInfo } from "../3835/filingInfo.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
 
@@ -64,8 +66,13 @@ export const line62BehavioralHealthServicesTax: Form540Line<
 /*
  * MANUAL EDIT: ca-540-inst-2025::sec::line-63-other-taxes-and-credit-recapture::b01:
  * the additional tax on early distributions from form FTB 3805P (its lines
- * 4, 8, 10b and 11). NQDC income, IRC 453A interest and credit recapture
- * (::b02) have no facts. Blank when FTB 3805P is not filed.
+ * 4, 8, 10b and 11). NQDC income and IRC 453A interest (::b02) have no
+ * facts. Credit recapture: FTB 3554 line 27, "Form 540, line 63"
+ * (ca-3554-booklet-2025::sec::part-iii-credit-recapture::b01; ::b02 lists FTB
+ * 3554), and FTB 3835 line 7, "If you are required to recapture the SHRTC,
+ * enter the total on ... Form 540, California Resident Income Tax Return,
+ * line 63" (ca-3835-inst-2025::sec::line-7-credit-recapture::b02). The other
+ * credit recaptures have no facts. Blank when no form has an amount.
  */
 export const line63OtherTaxesCreditRecapture: Form540Line<
   "line.63_other_taxes_credit_recapture"
@@ -75,7 +82,14 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
     form["form-3805p.0.part2.line_8_education_able_tax_due"],
     form["form-3805p.0.part3.line_10b_archer_msa_tax_due"],
     form["form-3805p.0.part3.line_11_medicare_advantage_msa_tax_due"],
+    form["form-3554.0.line.27_credit_recapture"],
+    form["form-3835.0.line.7_credit_recapture"],
   );
+
+/* FTB 3835 files with a recapture event whose answers are not complete: line 63 waits for it. */
+const historicRehabRecaptureWaits = (info: Form540FilingInfo) =>
+  info.mustFile?.["form-3835"]?.value === true &&
+  (info as Form3835FilingInfo).historicRehab?.recaptureWaits === true;
 
 export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => {
   /*
@@ -93,7 +107,13 @@ export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => 
   // MANUAL EDIT: FTB 5870A Part III files with its tax still unknown (a wait or a gap): the same.
   const trusts = trustBehavioralHealthTax(info);
   const trustTaxUnknown = trusts === "waits" || typeof trusts === "object";
-  if (earlyTaxUnknown || amtUnknown || trustTaxUnknown) return undefined;
+  // FTB 3554 files with its recapture (line 27) not stated yet: the same.
+  const recaptureUnknown =
+    info.mustFile?.["form-3554"]?.value === true &&
+    (info as Form3554FilingInfo).form3554?.recapture === undefined;
+  if (earlyTaxUnknown || amtUnknown || trustTaxUnknown || recaptureUnknown) return undefined;
+  // FTB 3835 files with a recapture event whose answers are not complete: the same.
+  if (historicRehabRecaptureWaits(info)) return undefined;
   if (typeof form["line.48_tax_after_credits"] !== "number") return undefined;
   return sum(
     form["line.48_tax_after_credits"],

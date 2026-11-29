@@ -38,6 +38,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
   ],
   [/^identity\.address\.apt$/, "not every address has an apartment"],
   [
+    /^language_preference\.(taxpayer|spouse)$/,
+    "each fact is one person's whole request for IRS letters in another language (Schedule " +
+      "LEP); the form is not mandatory, so whether one exists is Cade's question. Schedule LEP " +
+      "lists the fact again while its choice is not on the form's list",
+  ],
+  [
     /^hsa\.distributions_rolled_over$/,
     "Form 8889 line 14b, recorded only when the user rolled a distribution over or took out " +
       "an excess contribution by the due date; blank otherwise",
@@ -196,10 +202,29 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "lists the fact again while an answer inside it (Part I) is missing",
   ],
   [
+    /^reportable_transaction\.[^.]+$/,
+    "each fact is one whole reportable transaction (one Form 8886); whether the taxpayer took " +
+      "part in one is Cade's question, and the engine does not judge whether a transaction is " +
+      "reportable. Form 8886 lists the fact again while an answer inside it is missing",
+  ],
+  [
     /^treaty_position\.[^.]+$/,
     "each fact is one whole treaty-based return position (one Form 8833); whether the taxpayer " +
       "takes one is Cade's question. Form 8833 lists the fact again while an answer inside it " +
       "(the boxes, lines 1a to 2, 5 and 6) is missing",
+  ],
+  [
+    /^regulation_disclosure\.[^.]+$/,
+    "each fact is one whole Form 8275-R (the items of one entity, or the taxpayer's own); " +
+      "whether the return takes a position contrary to a regulation is Cade's question. Form " +
+      "8275-R lists the fact again while an answer inside it (an item's columns or explanation, " +
+      "a line of Part III) is missing",
+  ],
+  [
+    /^disclosure_statement\.[^.]+$/,
+    "each fact is one whole Form 8275 (the items it discloses, its pass-through or foreign " +
+      "entity); whether the taxpayer discloses a position is Cade's question. Form 8275 lists " +
+      "the fact again while an answer inside it (an item's columns or explanation) is missing",
   ],
   [
     /^retirement\.qualified_disaster\.[^.]+$/,
@@ -627,6 +652,18 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "3547 lists the fact again while an answer inside it (name, number, credit) is missing",
   ],
   [
+    /^ca_fresh_fruit_donation\.[^.]+$/,
+    "each fact is one whole donation to a food bank (one FTB 3814 Part I row, from its " +
+      "certificate); whether the taxpayer gave any is Cade's question. FTB 3814 lists the fact " +
+      "again while an answer inside it (date, product, quantity, county, valuation) is missing",
+  ],
+  [
+    /^ca_fresh_fruit_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through new donated fresh fruits or vegetables credit " +
+      "(FTB 3814 line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3814 " +
+      "lists the fact again while an answer inside it (name, number, credit) is missing",
+  ],
+  [
     /^ca_disabled_access_pass_through\.[^.]+$/,
     "each fact is a whole entity's pass-through disabled access credit (FTB 3548 line 5, one " +
       "K-1); whether the taxpayer has one is Cade's question. FTB 3548 lists the fact again " +
@@ -636,6 +673,30 @@ const OPTIONAL: Array<[RegExp, string]> = [
     /^ca_disabled_access\.own_business_disregarded_smllc$/,
     "recorded only when the business that paid the expenditures is a disregarded single member " +
       "LLC (FTB 3548 line 9a's limit); absent, the taxpayer runs the business directly",
+  ],
+  [
+    /^ca_new_employment\.business$/,
+    "the fact is the whole business that generates the New Employment Credit (FTB 3554 items A " +
+      "to C, Part I and Worksheet 1); whether the taxpayer hired qualified full-time employees " +
+      "is Cade's question. FTB 3554 lists the fact again while an answer inside it is missing",
+  ],
+  [
+    /^ca_new_employment_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through New Employment Credit (FTB 3554 line 22, one " +
+      "K-1); whether the taxpayer has one is Cade's question. FTB 3554 lists the fact again " +
+      "while an answer inside it (name, number, credit) is missing",
+  ],
+  [
+    /^ca_research_pass_through\.[^.]+$/,
+    "each fact is a whole entity's non-passive California research credit (FTB 3523 line 32, " +
+      "one K-1); whether the taxpayer has one is Cade's question. FTB 3523 lists the fact again " +
+      "while an answer inside it (name, number, credit, attributable income) is missing",
+  ],
+  [
+    /^ca_research_credit$/,
+    "the fact is the whole of the taxpayer's own California research (FTB 3523 Section A or B); " +
+      "whether the business did research in California is Cade's question, and a K-1 credit " +
+      "alone skips both sections. FTB 3523 lists the fact again while an answer inside it is missing",
   ],
   [
     /^ca_college_access_pass_through\.[^.]+$/,
@@ -650,6 +711,17 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "FTB 3592 lists the fact again while its credit or number is missing",
   ],
   [
+    /^ca_historic_rehab\.allocation$/,
+    "the whole CTCAC allocation or K-1 credit behind FTB 3835 (its header and line 1 or 2); " +
+      "whether the taxpayer has one is Cade's question. FTB 3835 lists the fact while an answer " +
+      "inside it is missing, and when a carryover or a recapture event needs it",
+  ],
+  [
+    /^ca_historic_rehab\.recapture$/,
+    "recorded only when a recapture event happened in 2025 (FTB 3835 line 7); absent, there is " +
+      "none. FTB 3835 lists the fact again while an answer inside it is missing",
+  ],
+  [
     /^ca_film_credit\.[^.]+$/,
     "each fact is one whole California Film Commission credit certificate (one FTB 3541); " +
       "whether the taxpayer has one is Cade's question. FTB 3541 lists the fact again while an " +
@@ -660,6 +732,23 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is one whole California credit from a passive activity (one FTB 3801-CR " +
       "worksheet row); whether the taxpayer has one is Cade's question. FTB 3801-CR lists the " +
       "fact again while an answer inside it (code, column, amount, the activity's answers) is missing",
+  ],
+  [
+    /^ca_low_income_housing_building\.[^.]+$/,
+    "each fact is one whole low-income housing building the taxpayer owns in California (FTB " +
+      "3521 line 2 and a Part III column); whether one exists is Cade's question. FTB 3521 lists " +
+      "the fact again while an answer inside it (BIN, month, amounts, Part III inputs) is missing",
+  ],
+  [
+    /^ca_low_income_housing_pass_through\.[^.]+$/,
+    "each fact is a whole entity's pass-through California low-income housing credit (FTB 3521 " +
+      "line 3, one K-1); whether the taxpayer has one is Cade's question. FTB 3521 lists the fact " +
+      "again while an answer inside it (kind, name, number, BIN, credit, passive) is missing",
+  ],
+  [
+    /^prior_year\.ca_low_income_housing_credit_carryover$/,
+    "an answer Cade records only when the user carries a low-income housing credit from the " +
+      "2024 FTB 3521; above 0 it files FTB 3521, which asks for it whenever it files",
   ],
   [
     /^decisions\.scope\.must_file_schedule_p$/,
@@ -700,6 +789,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     "the whole injured spouse claim (Form 8379): whether a spouse's refund share is applied " +
       "to the other spouse's debt is Cade's question. Form 8379 lists the fact again while its " +
       "share of itemized deductions is missing",
+  ],
+  [
+    /^refund_claim\.decedent\.(taxpayer|spouse)$/,
+    "the whole claim for a decedent's refund (Form 1310): whether someone other than a " +
+      "surviving spouse on a joint return claims it is Cade's question. Form 1310 lists the " +
+      "fact again while an answer inside it (the claimant, Part II) is missing",
   ],
   [
     /^estimated_tax\.payment\.[^.]+$/,
@@ -798,6 +893,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
     /^ca_return\.(voter_information|health_coverage_information|organ_donor\.(taxpayer|spouse)|third_party_designee)$/,
     "a yes/no choice on a California return (voter, Covered California, organ donor, designee); " +
       "the form allows the box to stay blank",
+  ],
+  [
+    /^identity\.(spouse\.)?alternative_media_format$/,
+    "each fact is a person's whole request for IRS letters in an accessible format (one Form " +
+      "9000); whether a person asks is Cade's question. Form 9000 lists the taxpayer's answer " +
+      "when the decision files it with no format stated",
   ],
 ];
 

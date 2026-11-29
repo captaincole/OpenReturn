@@ -272,6 +272,8 @@ import scheduleRCatalogJson from "./schedule-r/catalog.json";
 import scheduleSECatalogJson from "./schedule-se/catalog.json";
 
 /* parse() narrows the widened JSON types and fails at boot when a catalog drifts. */
+import { register as registerForm1065ScheduleD } from "./1065-schedule-d/bindings.js";
+import form1065ScheduleDCatalogJson from "./1065-schedule-d/catalog.json";
 import { register as registerForm1116ScheduleB } from "./1116-schedule-b/bindings.js";
 import form1116ScheduleBCatalogJson from "./1116-schedule-b/catalog.json";
 import { register as registerForm1116ScheduleC } from "./1116-schedule-c/bindings.js";
@@ -280,8 +282,14 @@ import { register as registerForm1310 } from "./1310/bindings.js";
 import form1310CatalogJson from "./1310/catalog.json";
 import { register as registerForm2120 } from "./2120/bindings.js";
 import form2120CatalogJson from "./2120/catalog.json";
+import { register as registerForm3115 } from "./3115/bindings.js";
+import form3115CatalogJson from "./3115/catalog.json";
 import { register as registerForm4547 } from "./4547/bindings.js";
 import form4547CatalogJson from "./4547/catalog.json";
+import { register as registerForm5074 } from "./5074/bindings.js";
+import form5074CatalogJson from "./5074/catalog.json";
+import { register as registerForm7204 } from "./7204/bindings.js";
+import form7204CatalogJson from "./7204/catalog.json";
 import { register as registerForm7205 } from "./7205/bindings.js";
 import form7205CatalogJson from "./7205/catalog.json";
 import { register as registerForm7217 } from "./7217/bindings.js";
@@ -294,10 +302,34 @@ import { register as registerForm8275 } from "./8275/bindings.js";
 import form8275CatalogJson from "./8275/catalog.json";
 import { register as registerForm8594 } from "./8594/bindings.js";
 import form8594CatalogJson from "./8594/catalog.json";
+import { register as registerForm8689 } from "./8689/bindings.js";
+import form8689CatalogJson from "./8689/catalog.json";
+import { register as registerForm8825 } from "./8825/bindings.js";
+import form8825CatalogJson from "./8825/catalog.json";
+import { register as registerForm8838P } from "./8838-p/bindings.js";
+import form8838PCatalogJson from "./8838-p/catalog.json";
+import { register as registerForm8838 } from "./8838/bindings.js";
+import form8838CatalogJson from "./8838/catalog.json";
+import { register as registerForm8840 } from "./8840/bindings.js";
+import form8840CatalogJson from "./8840/catalog.json";
+import { register as registerForm8843 } from "./8843/bindings.js";
+import form8843CatalogJson from "./8843/catalog.json";
+import { register as registerForm8854 } from "./8854/bindings.js";
+import form8854CatalogJson from "./8854/catalog.json";
+import { register as registerForm8866 } from "./8866/bindings.js";
+import form8866CatalogJson from "./8866/catalog.json";
 import { register as registerForm8867 } from "./8867/bindings.js";
 import form8867CatalogJson from "./8867/catalog.json";
+import { register as registerForm8873 } from "./8873/bindings.js";
+import form8873CatalogJson from "./8873/catalog.json";
+import { register as registerForm8883 } from "./8883/bindings.js";
+import form8883CatalogJson from "./8883/catalog.json";
 import { register as registerForm8886 } from "./8886/bindings.js";
 import form8886CatalogJson from "./8886/catalog.json";
+import { register as registerForm8925 } from "./8925/bindings.js";
+import form8925CatalogJson from "./8925/catalog.json";
+import { register as registerForm8978ScheduleA } from "./8978-schedule-a/bindings.js";
+import form8978ScheduleACatalogJson from "./8978-schedule-a/catalog.json";
 import { register as registerForm8990 } from "./8990/bindings.js";
 import form8990CatalogJson from "./8990/catalog.json";
 import { register as registerForm8995AScheduleA } from "./8995-a-schedule-a/bindings.js";
@@ -310,8 +342,12 @@ import { register as registerForm8997 } from "./8997/bindings.js";
 import form8997CatalogJson from "./8997/catalog.json";
 import { register as registerForm9000 } from "./9000/bindings.js";
 import form9000CatalogJson from "./9000/catalog.json";
+import { register as registerForm970 } from "./970/bindings.js";
+import form970CatalogJson from "./970/catalog.json";
 import { register as registerScheduleLep } from "./schedule-lep/bindings.js";
 import scheduleLepCatalogJson from "./schedule-lep/catalog.json";
+import { register as registerFormTTimber } from "./t-timber/bindings.js";
+import formTTimberCatalogJson from "./t-timber/catalog.json";
 export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8949CatalogJson),
   fixtureFileSchema.parse(scheduleDCatalogJson),
@@ -461,6 +497,24 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8995AScheduleDCatalogJson),
   fixtureFileSchema.parse(form8997CatalogJson),
   fixtureFileSchema.parse(form9000CatalogJson),
+  fixtureFileSchema.parse(form1065ScheduleDCatalogJson),
+  fixtureFileSchema.parse(form3115CatalogJson),
+  fixtureFileSchema.parse(form5074CatalogJson),
+  fixtureFileSchema.parse(form7204CatalogJson),
+  fixtureFileSchema.parse(form8689CatalogJson),
+  fixtureFileSchema.parse(form8825CatalogJson),
+  fixtureFileSchema.parse(form8838CatalogJson),
+  fixtureFileSchema.parse(form8838PCatalogJson),
+  fixtureFileSchema.parse(form8840CatalogJson),
+  fixtureFileSchema.parse(form8843CatalogJson),
+  fixtureFileSchema.parse(form8854CatalogJson),
+  fixtureFileSchema.parse(form8866CatalogJson),
+  fixtureFileSchema.parse(form8873CatalogJson),
+  fixtureFileSchema.parse(form8883CatalogJson),
+  fixtureFileSchema.parse(form8925CatalogJson),
+  fixtureFileSchema.parse(form8978ScheduleACatalogJson),
+  fixtureFileSchema.parse(form970CatalogJson),
+  fixtureFileSchema.parse(formTTimberCatalogJson),
 ];
 
 export const FEDERAL_FORMS: FormSpec[] = [
@@ -1632,6 +1686,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Schedule LEP (Form 1040)",
     relativeDir: "federal/schedule-lep",
     register: registerScheduleLep,
+    // One Schedule LEP for each person who asks (federal/schedule-lep/filingInfo.ts).
+    copies: {
+      count: (info) => info?.scheduleLepRequests?.length ?? 1,
+      select: (info, index) => info && { ...info, scheduleLepCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-1116-schedule-b",
@@ -1653,6 +1712,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 1310",
     relativeDir: "federal/1310",
     register: registerForm1310,
+    // One Form 1310 for each decedent whose refund is claimed (federal/1310/resolveInfo.ts).
+    copies: {
+      count: (info) => info?.form1310Copies?.length ?? 1,
+      select: (info, index) => info && { ...info, form1310CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-2120",
@@ -1660,6 +1724,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 2120",
     relativeDir: "federal/2120",
     register: registerForm2120,
+    // One Form 2120 per relative claimed under a multiple support agreement; more than four persons take a second.
+    copies: {
+      count: (info) => Math.max(1, info?.form2120Copies?.length ?? 0),
+      select: (info, index) => info && { ...info, form2120CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-4547",
@@ -1695,6 +1764,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8275",
     relativeDir: "federal/8275",
     register: registerForm8275,
+    // One Form 8275 for each disclosure statement (federal/8275/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8275Statements?.length ?? 1),
+      select: (info, index) => info && { ...info, form8275CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8275-r",
@@ -1702,6 +1776,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8275-R",
     relativeDir: "federal/8275-r",
     register: registerForm8275R,
+    // One Form 8275-R for each regulation disclosure (federal/8275-r/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8275RDisclosures?.length ?? 1),
+      select: (info, index) => info && { ...info, form8275RCopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8594",
@@ -1723,6 +1802,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8886",
     relativeDir: "federal/8886",
     register: registerForm8886,
+    // One Form 8886 for each reportable transaction (federal/8886/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8886Transactions?.length ?? 1),
+      select: (info, index) => info && { ...info, form8886CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8990",
@@ -1765,5 +1849,138 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 9000",
     relativeDir: "federal/9000",
     register: registerForm9000,
+    /* One form for each spouse who elects (irs-9000-form-2025::sec::department-of-the-treasury::b01). */
+    copies: {
+      count: (info) => info?.form9000Filers?.length ?? 1,
+      select: (info, index) => info && { ...info, form9000CopyIndex: index },
+      // Page 1 is the form; pages 2 to 4 are a blank page and the instructions.
+      laterCopyPages: [0],
+    },
+  }),
+  makeFormSpec({
+    formId: "form-1065-schedule-d",
+    shortId: "1065-schedule-d",
+    displayName: "Schedule D (Form 1065)",
+    relativeDir: "federal/1065-schedule-d",
+    register: registerForm1065ScheduleD,
+  }),
+  makeFormSpec({
+    formId: "form-3115",
+    shortId: "3115",
+    displayName: "Form 3115",
+    relativeDir: "federal/3115",
+    register: registerForm3115,
+  }),
+  makeFormSpec({
+    formId: "form-5074",
+    shortId: "5074",
+    displayName: "Form 5074",
+    relativeDir: "federal/5074",
+    register: registerForm5074,
+  }),
+  makeFormSpec({
+    formId: "form-7204",
+    shortId: "7204",
+    displayName: "Form 7204",
+    relativeDir: "federal/7204",
+    register: registerForm7204,
+  }),
+  makeFormSpec({
+    formId: "form-8689",
+    shortId: "8689",
+    displayName: "Form 8689",
+    relativeDir: "federal/8689",
+    register: registerForm8689,
+  }),
+  makeFormSpec({
+    formId: "form-8825",
+    shortId: "8825",
+    displayName: "Form 8825",
+    relativeDir: "federal/8825",
+    register: registerForm8825,
+  }),
+  makeFormSpec({
+    formId: "form-8838",
+    shortId: "8838",
+    displayName: "Form 8838",
+    relativeDir: "federal/8838",
+    register: registerForm8838,
+  }),
+  makeFormSpec({
+    formId: "form-8838-p",
+    shortId: "8838-p",
+    displayName: "Form 8838-P",
+    relativeDir: "federal/8838-p",
+    register: registerForm8838P,
+  }),
+  makeFormSpec({
+    formId: "form-8840",
+    shortId: "8840",
+    displayName: "Form 8840",
+    relativeDir: "federal/8840",
+    register: registerForm8840,
+  }),
+  makeFormSpec({
+    formId: "form-8843",
+    shortId: "8843",
+    displayName: "Form 8843",
+    relativeDir: "federal/8843",
+    register: registerForm8843,
+  }),
+  makeFormSpec({
+    formId: "form-8854",
+    shortId: "8854",
+    displayName: "Form 8854",
+    relativeDir: "federal/8854",
+    register: registerForm8854,
+  }),
+  makeFormSpec({
+    formId: "form-8866",
+    shortId: "8866",
+    displayName: "Form 8866",
+    relativeDir: "federal/8866",
+    register: registerForm8866,
+  }),
+  makeFormSpec({
+    formId: "form-8873",
+    shortId: "8873",
+    displayName: "Form 8873",
+    relativeDir: "federal/8873",
+    register: registerForm8873,
+  }),
+  makeFormSpec({
+    formId: "form-8883",
+    shortId: "8883",
+    displayName: "Form 8883",
+    relativeDir: "federal/8883",
+    register: registerForm8883,
+  }),
+  makeFormSpec({
+    formId: "form-8925",
+    shortId: "8925",
+    displayName: "Form 8925",
+    relativeDir: "federal/8925",
+    register: registerForm8925,
+  }),
+  makeFormSpec({
+    formId: "form-8978-schedule-a",
+    shortId: "8978-schedule-a",
+    displayName: "Schedule A (Form 8978)",
+    relativeDir: "federal/8978-schedule-a",
+    register: registerForm8978ScheduleA,
+  }),
+  makeFormSpec({
+    formId: "form-970",
+    shortId: "970",
+    displayName: "Form 970",
+    relativeDir: "federal/970",
+    register: registerForm970,
+  }),
+  makeFormSpec({
+    formId: "form-t-timber",
+    shortId: "t-timber",
+    displayName: "Form T (Timber)",
+    relativeDir: "federal/t-timber",
+    register: registerFormTTimber,
   }),
 ];

@@ -8,7 +8,7 @@ Line 22 depends on tentative taxable income, which depends on the interest the l
 
 ## Two texts conflict
 
-- **Which interest is disallowed first.** A DECISION (`lines.ts`, `docs/rule-decisions.md` row A166): line 31 comes out of line 2 first, then out of this year's interest in proportion to each line (16a, 16b less floor plan, and line 3). With one business no tax changes: Schedule C's total interest is line 30 either way.
+- **Which interest is disallowed first.** A DECISION (`lines.ts`, `docs/rule-decisions.md` row A184): line 31 comes out of line 2 first, then out of this year's interest in proportion to each line (16a, 16b less floor plan, and line 3). With one business no tax changes: Schedule C's total interest is line 30 either way.
 
 ## Should we do this now
 
