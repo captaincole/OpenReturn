@@ -11,7 +11,13 @@ import {
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form1116ScheduleCFilingInfo } from "./filingInfo.js";
 import { rateOf, yearOf } from "./lines.js";
-import { isGap, reportsContest, scheduleCCopies, type ScheduleCCopy } from "./plan.js";
+import {
+  hasPartVAnswers,
+  isGap,
+  reportsContest,
+  scheduleCCopies,
+  type ScheduleCCopy,
+} from "./plan.js";
 
 const FORM_ID = "form-1116-schedule-c";
 const MUST_FILE_KEY = "decisions.scope.must_file_1116_schedule_c";
@@ -32,9 +38,13 @@ function incomplete({ value }: ForeignTaxRedeterminationFact): boolean {
   );
 }
 
-/* A resolved contest names the day it was resolved (Part V column 8). */
-const contestIncomplete = ({ value }: ContestedForeignTaxFact) =>
-  value.resolved && !value.dateResolved;
+/*
+ * A contest that cannot fill its Part V row: an answer of columns 3, 5, 6 and 7
+ * or the box of the copy is missing, or a resolved contest names no day it was
+ * resolved (column 8). Cade records it again.
+ */
+const contestIncomplete = (fact: ContestedForeignTaxFact) =>
+  !hasPartVAnswers(fact) || (fact.value.resolved && !fact.value.dateResolved);
 
 /* The earlier returns of each copy's relation back years (Parts III and IV) that are not on file. */
 function missingOriginalReturns(copies: readonly ScheduleCCopy[]): string[] {
@@ -78,7 +88,7 @@ export function resolve1116ScheduleCInfo(inputs: ResolverInputs): Form1116Schedu
   });
   const filed = { mustFile: { [FORM_ID]: mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { [FORM_ID]: [] } };
-  const copies = scheduleCCopies(redeterminations, contests, {
+  const copies = scheduleCCopies(redeterminations, contests.filter(hasPartVAnswers), {
     claimAccrued: inputs.factByKey.get(FOREIGN_TAX_CREDIT_KEYS.claimAccrued) === true,
     originalReturn: originalReturnOf(inputs),
   });

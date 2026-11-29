@@ -1,0 +1,82 @@
+/*
+ * The Schedule P (540) Section A2 line of code 247 and of the credits after
+ * it (the DECISION in state/ca/3821/creditUsed.ts, 3821-1), and the gaps of
+ * the whole return, from a filing info built by hand.
+ */
+
+import { describe, expect, it } from "vitest";
+import type { BaseFilingInfo } from "../../../../../src/filingInfo.js";
+import { repealedCreditScheduleLine } from "../../../../../src/state/ca/3540/scheduleLine.js";
+import { agTransportScheduleLine } from "../../../../../src/state/ca/3547/creditUsed.js";
+import { disabledAccessScheduleLine } from "../../../../../src/state/ca/3548/creditUsed.js";
+import {
+  cannabisEquityA2Count,
+  cannabisEquityCreditOffered,
+  cannabisEquityScheduleLine,
+} from "../../../../../src/state/ca/3821/creditUsed.js";
+import type { Form3821FilingInfo } from "../../../../../src/state/ca/3821/filingInfo.js";
+
+const filed = (...formIds: string[]) =>
+  Object.fromEntries(formIds.map((formId) => [formId, { value: true }]));
+
+const OWN = {
+  kind: "own" as const,
+  factKey: "ca_cannabis_equity.licensee",
+  licenseeName: "Test Licensee",
+  licenseNumber: "C10-1",
+  qualified: true,
+  carryover: 0,
+};
+
+const infoWith = (forms: string[], tax = 12_000): [(id: string) => unknown, Form3821FilingInfo] => [
+  (id) => (id === "form-540.line.35_total_tax_after_credits" ? tax : undefined),
+  { mustFile: filed(...forms), cannabisEquityForms: [OWN] } as unknown as Form3821FilingInfo,
+];
+
+describe("Code 247 in Schedule P (540) Section A2 (decision 3821-1)", () => {
+  it("takes line 6 when it is the only Section A2 credit", () => {
+    const [read, info] = infoWith(["form-3821", "form-540", "schedule-p"]);
+    expect(cannabisEquityCreditOffered(read, info)).toBe(10_000);
+    expect(cannabisEquityA2Count(read, info)).toBe(1);
+    expect(cannabisEquityScheduleLine(read, info as never)).toBe(6);
+  });
+
+  it("goes before the disabled access (205), transportation (204) and FTB 3540 credits", () => {
+    const [read, info] = infoWith(["form-3821", "form-540", "schedule-p"]);
+    expect(disabledAccessScheduleLine(read, info as never)).toBe(7);
+    expect(agTransportScheduleLine(read, info as never)).toBe(7);
+    expect(repealedCreditScheduleLine(read, info as BaseFilingInfo, "A2", 0)).toEqual({
+      page: 2,
+      line: 7,
+    });
+  });
+
+  it("with no FTB 3821 the lines after it do not move", () => {
+    const [read, info] = infoWith(["form-540", "schedule-p"]);
+    expect(cannabisEquityA2Count(read, info)).toBe(0);
+    expect(disabledAccessScheduleLine(read, info as never)).toBe(6);
+    expect(repealedCreditScheduleLine(read, info as BaseFilingInfo, "A2", 0)).toEqual({
+      page: 2,
+      line: 6,
+    });
+  });
+});
+
+describe("Code 247 offered", () => {
+  it("is a gap on a Form 540NR return", () => {
+    const [read, info] = infoWith(["form-3821", "form-540nr"]);
+    expect(cannabisEquityCreditOffered(read, info)).toMatchObject({ unsupported: true });
+  });
+
+  it("is a gap above $5,000,000 of tax, where the business credit limit can bind", () => {
+    const [read, info] = infoWith(["form-3821", "form-540", "schedule-p"], 5_000_001);
+    expect(cannabisEquityCreditOffered(read, info)).toMatchObject({ unsupported: true });
+    const [atLimit, same] = infoWith(["form-3821", "form-540", "schedule-p"], 5_000_000);
+    expect(cannabisEquityCreditOffered(atLimit, same)).toBe(10_000);
+  });
+
+  it("is 0 when the form does not file", () => {
+    const [read, info] = infoWith(["form-540"]);
+    expect(cannabisEquityCreditOffered(read, info)).toBe(0);
+  });
+});

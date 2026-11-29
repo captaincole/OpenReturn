@@ -1,0 +1,1671 @@
+{
+  "formId": "form-8858",
+  "fieldCount": 185,
+  "entries": [
+    {
+      "fieldId": "form-8858.0.header.check_fb_of_cfc",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].c1_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.check_fb_of_cfp",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].c1_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.check_fb_of_us_person",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].c1_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.check_fde_of_cfc",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.check_fde_of_cfp",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.check_fde_of_us_person",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.check_final_form_8858",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].c1_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.check_initial_form_8858",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].c1_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.filer_city_state_zip",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_8[0]",
+          "text": "T-H4MPJ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.filer_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_6[0]",
+          "text": "T-AP80F"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.filer_name",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_5[0]",
+          "text": "T-GH6FH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.filer_street_address",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_7[0]",
+          "text": "T-O1XIW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.filer_tax_year_beginning_month_day",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_9[0]",
+          "text": "T-R6LFF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.filer_tax_year_beginning_year",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_10[0]",
+          "text": "62"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.filer_tax_year_ending_month_day",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_11[0]",
+          "text": "T-M6P59"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.filer_tax_year_ending_year",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_12[0]",
+          "text": "75"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.period_beginning_month_day",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].PgHeader[0].f1_1[0]",
+          "text": "T-77NO0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.period_beginning_year",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].PgHeader[0].f1_2[0]",
+          "text": "55"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.period_ending_month_day",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].PgHeader[0].f1_3[0]",
+          "text": "T-19VOT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.header.period_ending_year",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].PgHeader[0].f1_4[0]",
+          "text": "20"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1a_name_address_fde_fb",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_13[0]",
+          "text": "T-191Q7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1b1_us_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_14[0]",
+          "text": "T-1VMJO"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1b2_reference_id_number",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_15[0]",
+          "text": "T-5DRG7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1c_country_entity_type",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_16[0]",
+          "text": "T-4SED2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1d_dates_of_organization",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_17[0]",
+          "text": "T-5A7DC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1e_effective_date_as_fde",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_18[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1f_tax_treaty_article",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_19[0]",
+          "text": "T-3V985"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1g_principal_business_country",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_20[0]",
+          "text": "T-129MV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1h_business_activity_code",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_21[0]",
+          "text": "T-MEGJE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1i_principal_business_activity",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_22[0]",
+          "text": "T-10FTR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.1j_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_23[0]",
+          "text": "T-UN8IU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.2a_us_branch_office_or_agent",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_24[0]",
+          "text": "T-1V70Q"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.2b_books_records_custodian",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_25[0]",
+          "text": "T-115Z4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.3a_tax_owner_name_address",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_26[0]",
+          "text": "T-188X0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.3b_annual_accounting_period",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_27[0]",
+          "text": "T-4URP2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.3c1_us_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_28[0]",
+          "text": "T-1CGNP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.3c2_reference_id_number",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_29[0]",
+          "text": "T-1F5S0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.3d_country_laws_organized",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_30[0]",
+          "text": "T-I44WN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.3e_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_31[0]",
+          "text": "T-1BMLI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.4a_direct_owner_name_address",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_32[0]",
+          "text": "T-ECGOE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.4b_country_laws_organized",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_33[0]",
+          "text": "T-1GCAV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.4c_us_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_34[0]",
+          "text": "T-ZAY5S"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.0.line.4d_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page1[0].f1_35[0]",
+          "text": "T-1PU4X"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.1_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow1[0].f2_1[0]",
+          "text": "5,826"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.1_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow1[0].f2_2[0]",
+          "text": "5,439"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.10_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow10[0].f2_19[0]",
+          "text": "4,998"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.10_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow10[0].f2_20[0]",
+          "text": "5,749"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.11_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow11[0].f2_21[0]",
+          "text": "1,027"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.11_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow11[0].f2_22[0]",
+          "text": "1,792"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.12_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow12[0].f2_23[0]",
+          "text": "3,619"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.12_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow12[0].f2_24[0]",
+          "text": "3,489"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.13_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow13[0].f2_25[0]",
+          "text": "6,634"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.13_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow13[0].f2_26[0]",
+          "text": "6,864"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.14_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow14[0].f2_27[0]",
+          "text": "1,312"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.14_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow14[0].f2_28[0]",
+          "text": "1,737"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.2_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow2[0].f2_3[0]",
+          "text": "9,394"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.2_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow2[0].f2_4[0]",
+          "text": "3,473"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.3_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow3[0].f2_5[0]",
+          "text": "1,644"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.3_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow3[0].f2_6[0]",
+          "text": "4,974"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.4_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow4[0].f2_7[0]",
+          "text": "8,824"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.4_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow4[0].f2_8[0]",
+          "text": "7,205"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.5_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow5[0].f2_9[0]",
+          "text": "3,810"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.5_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow5[0].f2_10[0]",
+          "text": "9,037"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.6_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow6[0].f2_11[0]",
+          "text": "5,593"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.6_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow6[0].f2_12[0]",
+          "text": "4,976"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.7_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow7[0].f2_13[0]",
+          "text": "7,044"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.7_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow7[0].f2_14[0]",
+          "text": "6,595"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.8_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow8[0].f2_15[0]",
+          "text": "6,910"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.8_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow8[0].f2_16[0]",
+          "text": "4,177"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.9_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow9[0].f2_17[0]",
+          "text": "8,182"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.9_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC[0].BodyRow9[0].f2_18[0]",
+          "text": "6,665"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c.average_exchange_rate_box",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c1.1_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC-1[0].Row1[0].f2_29[0]",
+          "text": "1,861"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c1.1_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC-1[0].Row1[0].f2_30[0]",
+          "text": "5,701"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c1.2_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC-1[0].Row2[0].f2_32[0]",
+          "text": "9,461"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c1.3_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchC-1[0].Row3[0].ColB[0].f2_34[0]",
+          "text": "4,503"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c1.4_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].TagCorrectingSubform[0].c2_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c1.4_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].TagCorrectingSubform[0].c2_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c1.5_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_c1.5_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.1_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow1[0].f2_35[0]",
+          "text": "5,502"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.1_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow1[0].f2_36[0]",
+          "text": "8,831"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.2_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow2[0].f2_37[0]",
+          "text": "6,463"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.2_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow2[0].f2_38[0]",
+          "text": "2,264"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.3_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow3[0].f2_39[0]",
+          "text": "7,338"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.3_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow3[0].f2_40[0]",
+          "text": "6,498"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.4_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow5[0].f2_41[0]",
+          "text": "8,755"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.4_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow5[0].f2_42[0]",
+          "text": "2,412"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.5_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow6[0].f2_43[0]",
+          "text": "3,052"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.5_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow6[0].f2_44[0]",
+          "text": "2,174"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.6_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow7[0].f2_45[0]",
+          "text": "1,176"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_f.6_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].Table_SchF[0].BodyRow7[0].f2_46[0]",
+          "text": "6,699"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.1_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.1_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.2_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.2_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.3_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.3_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.4_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.4_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.5_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_8[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.1.sched_g.5_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page2[0].c2_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.10a_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_5[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.10a_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_5[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.10b_dual_consolidated_loss",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_5[0]",
+          "text": "8,019"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.11a_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_6[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.11a_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_6[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.11b_combined_unit_dcl",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_6[0]",
+          "text": "9,280"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.11c_net_income_loss_attributed",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_7[0]",
+          "text": "4,293"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12a_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_7[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12a_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_7[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12b_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_8[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12b_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_8[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12c_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_9[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12c_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_9[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12d_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_10[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12d_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_10[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.12e_cumulative_register",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_8[0]",
+          "text": "5,747"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.13a_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_11[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.13a_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_11[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.13b_total_recapture",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_9[0]",
+          "text": "9,176"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.14a_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_12[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.14a_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_12[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.14b1_iir_tax",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_10[0]",
+          "text": "9,755"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.14b2_qdmtt_tax",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_11[0]",
+          "text": "6,894"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.14b3_utpr_tax",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_12[0]",
+          "text": "2,215"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.6_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.6_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.7a_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.7a_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.7b_base_erosion_payments",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_1[0]",
+          "text": "3,501"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.7c_base_erosion_tax_benefit",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_2[0]",
+          "text": "1,910"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.8a_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.8a_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.8b_base_erosion_payments",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_3[0]",
+          "text": "4,215"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.8c_base_erosion_tax_benefit",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].f3_4[0]",
+          "text": "1,124"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.9_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_4[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.2.sched_g.9_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page3[0].c3_4[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_h.1_net_income_loss_foreign_books",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_1[0]",
+          "text": "9,328"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_h.2_total_net_additions",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_2[0]",
+          "text": "5,489"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_h.3_total_net_subtractions",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_3[0]",
+          "text": "3,967"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_h.4_current_earnings_and_profits",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_4[0]",
+          "text": "1,246"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_h.5_dastm_gain_loss",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_5[0]",
+          "text": "2,285"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_h.6_combine_lines_4_and_5",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_6[0]",
+          "text": "7,961"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_h.7_earnings_profits_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_7[0]",
+          "text": "2,585"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_h.8_exchange_rate_line_7",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_8[0]",
+          "text": "T-16YDS"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_i.1_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].c4_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_i.1_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].c4_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_i.2_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].c4_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_i.2_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].c4_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_i.3_no",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].c4_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_i.3_yes",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].c4_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_i.4_transferred_loss_amount",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].f4_9[0]",
+          "text": "9,940"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_10[0]",
+          "text": "T-4OQ0O"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_11[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_c",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_12[0]",
+          "text": "1,984"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_d",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_13[0]",
+          "text": "T-8K7UW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_e",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_14[0]",
+          "text": "6,882"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_f",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_15[0]",
+          "text": "1,072"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_g",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_16[0]",
+          "text": "5,115"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_h",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_17[0]",
+          "text": "5,105"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_1_col_i",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow1[0].f4_18[0]",
+          "text": "5,024"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_19[0]",
+          "text": "T-TB36S"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_20[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_c",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_21[0]",
+          "text": "9,921"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_d",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_22[0]",
+          "text": "T-1HRFP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_e",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_23[0]",
+          "text": "5,280"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_f",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_24[0]",
+          "text": "3,026"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_g",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_25[0]",
+          "text": "2,832"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_h",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_26[0]",
+          "text": "6,151"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_2_col_i",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow2[0].f4_27[0]",
+          "text": "4,757"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_a",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_28[0]",
+          "text": "T-NWMWG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_b",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_29[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_c",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_30[0]",
+          "text": "6,606"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_d",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_31[0]",
+          "text": "T-1XWTF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_e",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_32[0]",
+          "text": "3,225"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_f",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_33[0]",
+          "text": "9,208"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_g",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_34[0]",
+          "text": "9,195"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_h",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_35[0]",
+          "text": "8,805"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.row_3_col_i",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow3[0].f4_36[0]",
+          "text": "1,156"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.total_col_e",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow4[0].f4_40[0]",
+          "text": "3,232"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.total_col_f",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow4[0].f4_41[0]",
+          "text": "6,713"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.total_col_g",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow4[0].f4_42[0]",
+          "text": "2,734"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.total_col_h",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow4[0].f4_43[0]",
+          "text": "9,450"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8858.3.sched_j.total_col_i",
+      "widgets": [
+        {
+          "widgetName": "IRS8858[0].Page4[0].Table_SchJ[0].BodyRow4[0].f4_44[0]",
+          "text": "9,182"
+        }
+      ]
+    }
+  ]
+}

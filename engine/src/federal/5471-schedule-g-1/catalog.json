@@ -1,0 +1,454 @@
+{
+  "form": {
+    "formId": "form-5471-schedule-g-1",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule G-1 (Form 5471), Cost Sharing Arrangement"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 677.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 677.967
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 653.966
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.foreign_corporation_ein",
+      "label": "EIN (if any) of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 653.966
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.header.reference_id_number",
+      "label": "Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 653.966
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.1_csa_description_row_1",
+      "label": "Line 1 — Brief description of the CSA (row 1)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 593.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.1_csa_description_row_2",
+      "label": "Line 1 — Brief description of the CSA (row 2)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 581.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.1_csa_description_row_3",
+      "label": "Line 1 — Brief description of the CSA (row 3)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 569.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.1_csa_description_row_4",
+      "label": "Line 1 — Brief description of the CSA (row 4)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 557.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.2_became_participant_yes",
+      "label": "Line 2 — During the tax year, did the foreign corporation become a participant in the CSA? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line2a_Yes_ReadOrder[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 538.6,
+        "y": 534.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.2_became_participant_no",
+      "label": "Line 2 — During the tax year, did the foreign corporation become a participant in the CSA? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 560.2,
+        "y": 534.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.3_csa_before_2009_yes",
+      "label": "Line 3 — Was the CSA in effect before January 5, 2009? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 538.6,
+        "y": 522.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.3_csa_before_2009_no",
+      "label": "Line 3 — Was the CSA in effect before January 5, 2009? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 560.2,
+        "y": 522.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.4_share_anticipated_benefits",
+      "label": "Line 4 — Foreign corporation's share of reasonably anticipated benefits for the CSA during the tax year (%)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line4_ReadOrder[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 497.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5a_platform_contributions_yes",
+      "label": "Line 5a — Did a U.S. taxpayer make any platform contributions to the CSA during the tax year? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 538.6,
+        "y": 474.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5a_platform_contributions_no",
+      "label": "Line 5a — Did a U.S. taxpayer make any platform contributions to the CSA during the tax year? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 560.2,
+        "y": 474.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5b_platform_contributions_present_value",
+      "label": "Line 5b — Present value of the platform contributions in U.S. dollars",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line5b_ReadOrder[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 461.6,
+        "y": 449.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_comparable_uncontrolled_transaction",
+      "label": "Line 5c — Method used to determine the price of the platform contribution transaction(s): Comparable uncontrolled transaction method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 415.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_income_method",
+      "label": "Line 5c — Method used to determine the price of the platform contribution transaction(s): Income method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 415.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_acquisition_price_method",
+      "label": "Line 5c — Method used to determine the price of the platform contribution transaction(s): Acquisition price method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 415.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_market_capitalization_method",
+      "label": "Line 5c — Method used to determine the price of the platform contribution transaction(s): Market capitalization method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 403.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_residual_profit_split_method",
+      "label": "Line 5c — Method used to determine the price of the platform contribution transaction(s): Residual profit split method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 403.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.5c_unspecified_method",
+      "label": "Line 5c — Method used to determine the price of the platform contribution transaction(s): Unspecified method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 403.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.6a_stock_comp_deductions_filer",
+      "label": "Line 6a — Total amount of stock-based compensation deductions claimed by the filer for the tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 461.6,
+        "y": 377.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.6b_stock_comp_deductions_csa",
+      "label": "Line 6b — Total deductions for the tax year for stock-based compensation granted during the term of the CSA and directly identified with, or reasonably allocable to, the intangible development activity under the CSA",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 461.6,
+        "y": 341.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.6c_unidentified_stock_comp_yes",
+      "label": "Line 6c — Was there any stock-based compensation granted during the term of the CSA to individuals who performed functions in business activities that generate cost shared intangibles that was not treated as directly identified with, or reasonably allocable to, the intangible development activity? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 538.6,
+        "y": 306.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.6c_unidentified_stock_comp_no",
+      "label": "Line 6c — Was there any stock-based compensation granted during the term of the CSA to individuals who performed functions in business activities that generate cost shared intangibles that was not treated as directly identified with, or reasonably allocable to, the intangible development activity? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[1]",
+      "position": {
+        "page": 0,
+        "x": 560.2,
+        "y": 306.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.7a_intangible_development_costs",
+      "label": "Line 7a — Total amount of intangible development costs for the CSA for the tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 461.6,
+        "y": 293.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-g-1.0.line.7b_costs_allocable_foreign_corp",
+      "label": "Line 7b — Amount of intangible development costs allocable to the foreign corporation based on its reasonably anticipated benefits share",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 461.6,
+        "y": 269.968
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5471-schedule-g-1/blank.pdf",
+    "ingestedAt": "2026-11-29T11:27:52.794Z",
+    "totalFields": 29,
+    "skipped": 0,
+    "catalogEntries": 29
+  }
+}

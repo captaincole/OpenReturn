@@ -10,7 +10,7 @@
 import type { PartnerAdjustmentSource, PartnerCorrectedYear } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import { compoundedInterest, returnDueDate } from "../8621/interest.js";
-import type { ScheduleAColumn } from "./scheduleA.js";
+import type { ScheduleAColumn } from "../8978-schedule-a/rows.js";
 
 /* The partner's reporting year: the tax year of this return. */
 export const REPORTING_YEAR = 2025;

@@ -1,0 +1,1083 @@
+{
+  "form": {
+    "formId": "form-8993",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Form 8993, Section 250 Deduction for Foreign-Derived Intangible Income (FDII) and Global Intangible Low-Taxed Income (GILTI)"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8993.0.header.name_of_person_filing",
+      "label": "Name of person filing this return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8993.0.part1.1_gross_income",
+      "label": "Line 1 — Gross income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.2a_income_under_951a1",
+      "label": "Line 2a — Income included under section 951(a)(1)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.2b_income_under_951a",
+      "label": "Line 2b — Income included under section 951A",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.2c_financial_services_income",
+      "label": "Line 2c — Financial services income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.2d_cfc_dividends",
+      "label": "Line 2d — CFC dividends",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 599.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.2e_domestic_oil_gas_income",
+      "label": "Line 2e — Domestic oil and gas extraction income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 587.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.2f_foreign_branch_income",
+      "label": "Line 2f — Foreign branch income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.2g_intangible_property_disposition",
+      "label": "Line 2g — Income and gain from the sale or other disposition of intangible property under section 250(b)(3)(A)(i)(VII)(aa)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.2h_other_property_disposition",
+      "label": "Line 2h — Income and gain from the sale or other disposition of certain other property under section 250(b)(3)(A)(i)(VII)(bb)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.3_total_exclusions",
+      "label": "Line 3 — Total exclusions (add lines 2a through 2h)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.4_gross_dei",
+      "label": "Line 4 — Gross DEI (subtract line 3 from line 1)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.5_allocable_deductions",
+      "label": "Line 5 — Deductions properly allocable to the amount on line 4",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 491.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.6_dei",
+      "label": "Line 6 — DEI (subtract line 5 from line 4)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 479.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.7a_dtir",
+      "label": "Line 7a — Deemed tangible income return (DTIR) (10% of QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.7b_dtir_partnerships",
+      "label": "Line 7b — DTIR (10% of QBAI) from partnerships",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 455.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.7c_total_dtir",
+      "label": "Line 7c — Total DTIR (add lines 7a and 7b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 443.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part1.8_dii",
+      "label": "Line 8 — DII (subtract line 7c from line 6)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9a_col_a",
+      "label": "Line 9a, column (A) — Gross receipts: foreign-derived income from all sales of general property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9a[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9a_col_b",
+      "label": "Line 9a, column (B) — Gross receipts: foreign-derived income from all sales of intangible property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9a[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9a_col_c",
+      "label": "Line 9a, column (C) — Gross receipts: foreign-derived income from all services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9a[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9a_col_d",
+      "label": "Line 9a, column (D) — Gross receipts: total (add columns (A) through (C))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9a[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9b_col_a",
+      "label": "Line 9b, column (A) — Gross receipts from partnerships: foreign-derived income from all sales of general property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9b[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9b_col_b",
+      "label": "Line 9b, column (B) — Gross receipts from partnerships: foreign-derived income from all sales of intangible property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9b[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9b_col_c",
+      "label": "Line 9b, column (C) — Gross receipts from partnerships: foreign-derived income from all services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9b[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9b_col_d",
+      "label": "Line 9b, column (D) — Gross receipts from partnerships: total (add columns (A) through (C))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9b[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9c_col_a",
+      "label": "Line 9c, column (A) — Total gross receipts (add lines 9a and 9b): general property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9c[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9c_col_b",
+      "label": "Line 9c, column (B) — Total gross receipts (add lines 9a and 9b): intangible property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9c[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9c_col_c",
+      "label": "Line 9c, column (C) — Total gross receipts (add lines 9a and 9b): services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9c[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.9c_col_d",
+      "label": "Line 9c, column (D) — Total gross receipts (add lines 9a and 9b): total",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row9c[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10a_col_a",
+      "label": "Line 10a, column (A) — Cost of goods sold (COGS): general property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10a[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 335.973
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10a_col_b",
+      "label": "Line 10a, column (B) — Cost of goods sold (COGS): intangible property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10a[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 335.973
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10a_col_c",
+      "label": "Line 10a, column (C) — Cost of goods sold (COGS): services",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10a[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 335.973
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10a_col_d",
+      "label": "Line 10a, column (D) — Cost of goods sold (COGS): total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10a[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 335.973
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10b_col_a",
+      "label": "Line 10b, column (A) — COGS from partnerships: general property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10b[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 323.974
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10b_col_b",
+      "label": "Line 10b, column (B) — COGS from partnerships: intangible property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10b[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 323.974
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10b_col_c",
+      "label": "Line 10b, column (C) — COGS from partnerships: services",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10b[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 323.974
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10b_col_d",
+      "label": "Line 10b, column (D) — COGS from partnerships: total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10b[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 323.974
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10c_col_a",
+      "label": "Line 10c, column (A) — Total COGS (add lines 10a and 10b): general property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10c[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 311.975
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10c_col_b",
+      "label": "Line 10c, column (B) — Total COGS (add lines 10a and 10b): intangible property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10c[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 311.975
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10c_col_c",
+      "label": "Line 10c, column (C) — Total COGS (add lines 10a and 10b): services",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10c[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 311.975
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.10c_col_d",
+      "label": "Line 10c, column (D) — Total COGS (add lines 10a and 10b): total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row10c[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 311.975
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.11_col_a",
+      "label": "Line 11, column (A) — Gross FDDEI (subtract line 10c from line 9c): general property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row11[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 299.976
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.11_col_b",
+      "label": "Line 11, column (B) — Gross FDDEI (subtract line 10c from line 9c): intangible property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row11[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 299.976
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.11_col_c",
+      "label": "Line 11, column (C) — Gross FDDEI (subtract line 10c from line 9c): services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row11[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 299.976
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.11_col_d",
+      "label": "Line 11, column (D) — Gross FDDEI (subtract line 10c from line 9c): total",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row11[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 299.976
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.12_col_a",
+      "label": "Line 12, column (A) — Allocable deductions: general property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row12[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 287.977
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.12_col_b",
+      "label": "Line 12, column (B) — Allocable deductions: intangible property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row12[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 287.977
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.12_col_c",
+      "label": "Line 12, column (C) — Allocable deductions: services",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row12[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 287.977
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.12_col_d",
+      "label": "Line 12, column (D) — Allocable deductions: total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row12[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 287.977
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.13_col_a",
+      "label": "Line 13, column (A) — Allocable deductions from partnerships: general property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row13[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 275.978
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.13_col_b",
+      "label": "Line 13, column (B) — Allocable deductions from partnerships: intangible property",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row13[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 275.978
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.13_col_c",
+      "label": "Line 13, column (C) — Allocable deductions from partnerships: services",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row13[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 275.978
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.13_col_d",
+      "label": "Line 13, column (D) — Allocable deductions from partnerships: total",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines9a-13[0].Row13[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 275.978
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.14_col_d",
+      "label": "Line 14, column (D) — Interest deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 263.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.15_col_d",
+      "label": "Line 15, column (D) — Research and experimental deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 251.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.16_col_d",
+      "label": "Line 16, column (D) — Other apportioned deductions",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.17_col_d",
+      "label": "Line 17, column (D) — Other apportioned deductions from partnerships",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.18_col_d",
+      "label": "Line 18, column (D) — Total deductions (add lines 12 through 17)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 215.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part2.19_col_d",
+      "label": "Line 19, column (D) — FDDEI (subtract line 18 from line 11)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.20_foreign_derived_ratio",
+      "label": "Line 20 — Foreign-derived ratio (FDDEI/DEI) (divide line 19 by line 6)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.21_fdii",
+      "label": "Line 21 — FDII (multiply line 8 by line 20)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.22_gilti_inclusion",
+      "label": "Line 22 — GILTI inclusion",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 155.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.23_total_fdii_and_gilti",
+      "label": "Line 23 — Total FDII and GILTI (add lines 21 and 22)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 143.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.24_taxable_income",
+      "label": "Line 24 — Taxable income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 119.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.25_excess_over_taxable_income",
+      "label": "Line 25 — Excess FDII and GILTI over taxable income (subtract line 24 from line 23)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 95.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.26_fdii_reduction",
+      "label": "Line 26 — FDII reduction (divide line 21 by line 23; multiply by line 25)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 83.97
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.27_gilti_reduction",
+      "label": "Line 27 — GILTI reduction (subtract line 26 from line 25)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 71.968
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.28_fdii_deduction",
+      "label": "Line 28 — FDII deduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 59.969
+      }
+    },
+    {
+      "fieldId": "form-8993.0.part3.29_gilti_deduction",
+      "label": "Line 29 — GILTI deduction",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 47.97
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8993/blank.pdf",
+    "ingestedAt": "2026-11-29T11:30:35.859Z",
+    "totalFields": 71,
+    "skipped": 0,
+    "catalogEntries": 71
+  }
+}

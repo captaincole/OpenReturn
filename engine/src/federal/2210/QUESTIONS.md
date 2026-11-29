@@ -51,6 +51,7 @@ The Part III columns are not a limit (item 17).
 - Default: the form is unsupported when one of them has an amount.
 - Changes dollars: not applicable (unsupported).
 - Not now: each of these credits has its own date rule for the penalty (Form 2439 tax is paid by the fund, not on a due date), and no scenario has one with an estimated tax penalty.
+- Done for one 13z item: the credit for U.S. tax paid to the USVI (Form 8689 lines 41 and 46). The line 6 instructions name it: "You can include that credit here" (`line-6::b01`). Line 6 adds it, and only the rest of line 13z makes the form a gap (`returnAmounts.ts`).
 
 ## 7. Box A with box C or D (kind 2, no work)
 

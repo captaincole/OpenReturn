@@ -28,6 +28,7 @@ import { netProfit } from "../schedule-c/lines.js";
 import { resolveScheduleEInfo } from "../schedule-e/resolveInfo.js";
 import { farmsTotal } from "../schedule-f/totals.js";
 import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
+import { line24dFallback } from "../t-timber/receivers.js";
 import { earlyWithdrawalPenalty, educatorExpenseDeduction } from "./adjustments.js";
 import { schedule1Answers } from "./answers.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
@@ -152,6 +153,8 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
       },
       // A stated NOL carryover goes on line 8a (irs-172-inst-2025::sec::deducting-a-carryforward::b01).
       nolCarryoverFallback(inputs),
+      // Form T Part IV's deduction for property held for investment goes on line 24d.
+      line24dFallback(inputs),
     ],
   });
   return {

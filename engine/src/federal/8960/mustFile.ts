@@ -29,6 +29,7 @@ import {
 import { resolve4137Info } from "../4137/resolveInfo.js";
 import { activityOf } from "../4797/activities.js";
 import { form4797GainUpperBound } from "../4797/upperBound.js";
+import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { form6252IncomeUpperBound, hasInvestmentInstallmentSale } from "../6252/upperBound.js";
 import { line1Row } from "../6781/lines.js";
 import { form8621IncomeUpperBound } from "../8621/totals.js";
@@ -41,6 +42,20 @@ import {
 import { k1ItemsWithRoute } from "../passThrough/receipts.js";
 import { netReceipts, tentativeProfit } from "../schedule-c/lines.js";
 import { farmIncomeUpperBound } from "../schedule-f/lines.js";
+import type { Form8960FilingInfo } from "./filingInfo.js";
+import { installmentSalesWithoutTradeOrBusinessAnswer } from "./line5b.js";
+import { rentalsWithoutTradeOrBusinessAnswer } from "./lines.js";
+
+/* Line 4b's rental answers, and line 5b's Form 6252 business sale answers (worksheet line 2(d)). */
+export function tradeOrBusinessAnswersMissing(
+  inputs: ResolverInputs,
+  rentalProperties: Form8960FilingInfo["rentalProperties"],
+): string[] {
+  return [
+    ...rentalsWithoutTradeOrBusinessAnswer(rentalProperties ?? []),
+    ...installmentSalesWithoutTradeOrBusinessAnswer(form6252TotalsOf(inputs)?.forms ?? []),
+  ];
+}
 
 /* 1040 line 6b: at most 85% of social security benefits is taxable. */
 const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;

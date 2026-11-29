@@ -49,7 +49,7 @@
     "e2e:access": "npm --prefix web run e2e:access",
     "install:all": "npm install && npm --prefix web install",
     "prepare": "husky",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,mjs,js}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,mjs,js}\"",

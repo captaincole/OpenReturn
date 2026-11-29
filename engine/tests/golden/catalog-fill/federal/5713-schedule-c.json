@@ -1,0 +1,240 @@
+{
+  "formId": "form-5713-schedule-c",
+  "fieldCount": 26,
+  "entries": [
+    {
+      "fieldId": "form-5713-schedule-c.0.header.identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-KACAP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.header.name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-1U57E"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.1a_boycott_factor_method",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_01[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.1b_specifically_attributable_method",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_01[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2a1_foreign_tax_credit_before_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "3,268"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2a2_boycott_factor",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-WIY0W"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2a3_foreign_tax_credit_reduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "7,604"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2a4_adjusted_foreign_tax_credit",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "6,402"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2b_specifically_attributable_amount",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+          "text": "5,762"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a1_prorated_cfc_total_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+          "text": "8,176"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a2_prorated_cfc_included_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+          "text": "6,815"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a3_line_3a1_minus_3a2",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+          "text": "8,657"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a4_boycott_factor",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+          "text": "T-HFXNH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a5_subpart_f_boycott_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+          "text": "3,888"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3b_specifically_attributable_amount",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+          "text": "6,903"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.4a1_prorated_section_995_amount",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+          "text": "9,265"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.4a2_boycott_factor",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+          "text": "T-HYJ55"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.4a3_ic_disc_boycott_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+          "text": "5,205"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.4b_specifically_attributable_amount",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+          "text": "1,682"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.5a1_fsc_income_amounts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+          "text": "1,329"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.5a2_boycott_factor",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+          "text": "T-1RBZ8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.5a3_exempt_fsc_boycott_income",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+          "text": "1,994"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.5b_specifically_attributable_amount",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+          "text": "3,585"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.1.line.6a_form_8873_line_49_amount",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+          "text": "6,135"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.1.line.6b_boycott_factor",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+          "text": "T-1A6NI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5713-schedule-c.1.line.6c_qualifying_foreign_trade_income_reduction",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+          "text": "1,888"
+        }
+      ]
+    }
+  ]
+}

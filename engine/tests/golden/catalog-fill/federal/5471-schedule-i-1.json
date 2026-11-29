@@ -1,0 +1,321 @@
+{
+  "formId": "form-5471-schedule-i-1",
+  "fieldCount": 35,
+  "entries": [
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.filer_identifying_number",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_2[0]",
+          "text": "T-JUAV5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.filer_name",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_1[0]",
+          "text": "T-8RWE7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.foreign_corporation_ein",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_4[0]",
+          "text": "T-168RN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.foreign_corporation_name",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_3[0]",
+          "text": "T-H7OEP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.reference_id_number",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_5[0]",
+          "text": "T-GSV8S"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.header.separate_category_code",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_6[0]",
+          "text": "T-K6RJY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.1_gross_income_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_8[0]",
+          "text": "4,895"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10a_interest_income_on_line_4",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_32[0]",
+          "text": "8,085"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10b_qualified_interest_income",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_33[0]",
+          "text": "6,315"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_conversion_rate",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_35[0]",
+          "text": "T-14U0F"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_34[0]",
+          "text": "6,578"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.10c_tested_interest_income_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_36[0]",
+          "text": "3,989"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2a_effectively_connected_income",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_9[0]",
+          "text": "8,927"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2b_subpart_f_income",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_10[0]",
+          "text": "5,738"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2c_high_tax_exception_income",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_11[0]",
+          "text": "1,707"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2d_related_party_dividends",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_12[0]",
+          "text": "9,082"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.2e_foreign_oil_gas_income",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_13[0]",
+          "text": "6,731"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.3_total_exclusions_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_14[0]",
+          "text": "2,074"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.4_gross_income_less_exclusions_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_15[0]",
+          "text": "8,666"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.5_allocable_deductions_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_16[0]",
+          "text": "9,698"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_conversion_rate",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_18[0]",
+          "text": "T-S5UN2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_17[0]",
+          "text": "5,340"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_19[0]",
+          "text": "5,497"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_conversion_rate",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_21[0]",
+          "text": "T-1V9BD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_20[0]",
+          "text": "2,894"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_22[0]",
+          "text": "4,338"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.8_qbai_col_conversion_rate",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_24[0]",
+          "text": "T-OW7SL"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.8_qbai_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_23[0]",
+          "text": "3,646"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.8_qbai_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_25[0]",
+          "text": "9,653"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9a_interest_expense_on_line_5",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_26[0]",
+          "text": "1,352"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9b_qualified_interest_expense",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_27[0]",
+          "text": "6,443"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9c_tested_loss_qbai_amount",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_28[0]",
+          "text": "9,884"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_conversion_rate",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_30[0]",
+          "text": "T-1TDE0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_functional_currency",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_29[0]",
+          "text": "1,670"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5471-schedule-i-1.0.line.9d_tested_interest_expense_col_us_dollars",
+      "widgets": [
+        {
+          "widgetName": "form1[0].Page1[0].f1_31[0]",
+          "text": "1,248"
+        }
+      ]
+    }
+  ]
+}

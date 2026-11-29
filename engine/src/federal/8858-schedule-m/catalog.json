@@ -1,0 +1,1757 @@
+{
+  "form": {
+    "formId": "form-8858-schedule-m",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule M (Form 8858), Transactions Between Foreign Disregarded Entity (FDE) or Foreign Branch (FB) and the Filer or Other Related Entities"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8858-schedule-m.0.header.1_filer_name",
+      "label": "Name of person filing Form 8858",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 684.008
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.2_filer_identifying_number",
+      "label": "Identifying number of person filing Form 8858",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 475.2,
+        "y": 684.008
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.3_fde_fb_name",
+      "label": "Name of FDE or FB",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 660.007
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.4_fde_fb_us_identifying_number",
+      "label": "U.S. identifying number of FDE or FB, if any",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 230.4,
+        "y": 660.007
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.5_fde_fb_reference_id",
+      "label": "Reference ID number of FDE or FB",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 660.007
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.6_tax_owner_name",
+      "label": "Name of tax owner",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 636.006
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.7_tax_owner_us_identifying_number",
+      "label": "U.S. identifying number of tax owner, if any",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 636.006
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.8_functional_currency_exchange_rate",
+      "label": "Functional currency and the exchange rate used throughout this schedule",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.column_set_controlled_foreign_partnership",
+      "label": "Column headings: Controlled Foreign Partnership (tax owner status)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 535.007
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.column_set_controlled_foreign_corporation",
+      "label": "Column headings: Controlled Foreign Corporation (tax owner status)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 475.009
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.header.column_set_us_tax_owner",
+      "label": "Column headings: U.S. Tax Owner (tax owner status)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[2]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 427.007
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.1_col_b",
+      "label": "Line 1, column (b) — Sales of inventory",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.1_col_c",
+      "label": "Line 1, column (c) — Sales of inventory",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.1_col_d",
+      "label": "Line 1, column (d) — Sales of inventory",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.1_col_e",
+      "label": "Line 1, column (e) — Sales of inventory",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.1_col_f",
+      "label": "Line 1, column (f) — Sales of inventory",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 372.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.2_col_b",
+      "label": "Line 2, column (b) — Sales of property rights",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 360.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.2_col_c",
+      "label": "Line 2, column (c) — Sales of property rights",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 360.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.2_col_d",
+      "label": "Line 2, column (d) — Sales of property rights",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 360.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.2_col_e",
+      "label": "Line 2, column (e) — Sales of property rights",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 360.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.2_col_f",
+      "label": "Line 2, column (f) — Sales of property rights",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line2[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 360.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.3_col_b",
+      "label": "Line 3, column (b) — Compensation received for certain services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.3_col_c",
+      "label": "Line 3, column (c) — Compensation received for certain services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.3_col_d",
+      "label": "Line 3, column (d) — Compensation received for certain services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.3_col_e",
+      "label": "Line 3, column (e) — Compensation received for certain services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.3_col_f",
+      "label": "Line 3, column (f) — Compensation received for certain services",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line3[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 336.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.4_col_b",
+      "label": "Line 4, column (b) — Commissions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 324.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.4_col_c",
+      "label": "Line 4, column (c) — Commissions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 324.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.4_col_d",
+      "label": "Line 4, column (d) — Commissions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 324.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.4_col_e",
+      "label": "Line 4, column (e) — Commissions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 324.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.4_col_f",
+      "label": "Line 4, column (f) — Commissions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line4[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 324.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.5_col_b",
+      "label": "Line 5, column (b) — Rents, royalties, and license fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.5_col_c",
+      "label": "Line 5, column (c) — Rents, royalties, and license fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.5_col_d",
+      "label": "Line 5, column (d) — Rents, royalties, and license fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.5_col_e",
+      "label": "Line 5, column (e) — Rents, royalties, and license fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.5_col_f",
+      "label": "Line 5, column (f) — Rents, royalties, and license fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line5[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 300.01
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.6_col_b",
+      "label": "Line 6, column (b) — Dividends/Distributions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 288.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.6_col_c",
+      "label": "Line 6, column (c) — Dividends/Distributions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 288.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.6_col_d",
+      "label": "Line 6, column (d) — Dividends/Distributions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 288.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.6_col_e",
+      "label": "Line 6, column (e) — Dividends/Distributions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 288.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.6_col_f",
+      "label": "Line 6, column (f) — Dividends/Distributions received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line6[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 288.011
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.7_col_b",
+      "label": "Line 7, column (b) — Interest received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line7[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 276.012
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.7_col_c",
+      "label": "Line 7, column (c) — Interest received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line7[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 276.012
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.7_col_d",
+      "label": "Line 7, column (d) — Interest received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line7[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 276.012
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.7_col_e",
+      "label": "Line 7, column (e) — Interest received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line7[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 276.012
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.7_col_f",
+      "label": "Line 7, column (f) — Interest received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line7[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 276.012
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.8_col_b",
+      "label": "Line 8, column (b) — Loan guarantee fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line8[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 264.013
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.8_col_c",
+      "label": "Line 8, column (c) — Loan guarantee fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line8[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 264.013
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.8_col_d",
+      "label": "Line 8, column (d) — Loan guarantee fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line8[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 264.013
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.8_col_e",
+      "label": "Line 8, column (e) — Loan guarantee fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line8[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 264.013
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.8_col_f",
+      "label": "Line 8, column (f) — Loan guarantee fees received",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line8[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 264.013
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.9_col_b",
+      "label": "Line 9, column (b) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line9[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 252.014
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.9_col_c",
+      "label": "Line 9, column (c) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line9[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 252.014
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.9_col_d",
+      "label": "Line 9, column (d) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line9[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 252.014
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.9_col_e",
+      "label": "Line 9, column (e) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line9[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 252.014
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.9_col_f",
+      "label": "Line 9, column (f) — Other",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line9[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 252.014
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.10_col_b",
+      "label": "Line 10, column (b) — Add lines 1 through 9",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line10[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 240.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.10_col_c",
+      "label": "Line 10, column (c) — Add lines 1 through 9",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line10[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 240.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.10_col_d",
+      "label": "Line 10, column (d) — Add lines 1 through 9",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line10[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 240.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.10_col_e",
+      "label": "Line 10, column (e) — Add lines 1 through 9",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line10[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 240.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.10_col_f",
+      "label": "Line 10, column (f) — Add lines 1 through 9",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line10[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 240.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.11_col_b",
+      "label": "Line 11, column (b) — Purchases of inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line11[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 228.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.11_col_c",
+      "label": "Line 11, column (c) — Purchases of inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line11[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 228.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.11_col_d",
+      "label": "Line 11, column (d) — Purchases of inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line11[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 228.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.11_col_e",
+      "label": "Line 11, column (e) — Purchases of inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line11[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 228.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.11_col_f",
+      "label": "Line 11, column (f) — Purchases of inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line11[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 228.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.12_col_b",
+      "label": "Line 12, column (b) — Purchases of tangible property other than inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line12[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 204.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.12_col_c",
+      "label": "Line 12, column (c) — Purchases of tangible property other than inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line12[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 204.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.12_col_d",
+      "label": "Line 12, column (d) — Purchases of tangible property other than inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line12[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 204.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.12_col_e",
+      "label": "Line 12, column (e) — Purchases of tangible property other than inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line12[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 204.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.12_col_f",
+      "label": "Line 12, column (f) — Purchases of tangible property other than inventory",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line12[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 204.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.13_col_b",
+      "label": "Line 13, column (b) — Purchases of property rights",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line13[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 192.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.13_col_c",
+      "label": "Line 13, column (c) — Purchases of property rights",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line13[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 192.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.13_col_d",
+      "label": "Line 13, column (d) — Purchases of property rights",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line13[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 192.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.13_col_e",
+      "label": "Line 13, column (e) — Purchases of property rights",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line13[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 192.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.13_col_f",
+      "label": "Line 13, column (f) — Purchases of property rights",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line13[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 192.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.14_col_b",
+      "label": "Line 14, column (b) — Compensation paid for certain services",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line14[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 168.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.14_col_c",
+      "label": "Line 14, column (c) — Compensation paid for certain services",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line14[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 168.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.14_col_d",
+      "label": "Line 14, column (d) — Compensation paid for certain services",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line14[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 168.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.14_col_e",
+      "label": "Line 14, column (e) — Compensation paid for certain services",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line14[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 168.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.14_col_f",
+      "label": "Line 14, column (f) — Compensation paid for certain services",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line14[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 168.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.15_col_b",
+      "label": "Line 15, column (b) — Commissions paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line15[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 156.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.15_col_c",
+      "label": "Line 15, column (c) — Commissions paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line15[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 156.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.15_col_d",
+      "label": "Line 15, column (d) — Commissions paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line15[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 156.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.15_col_e",
+      "label": "Line 15, column (e) — Commissions paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line15[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 156.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.15_col_f",
+      "label": "Line 15, column (f) — Commissions paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line15[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 156.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.16_col_b",
+      "label": "Line 16, column (b) — Rents, royalties, and license fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line16[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 132.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.16_col_c",
+      "label": "Line 16, column (c) — Rents, royalties, and license fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line16[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 132.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.16_col_d",
+      "label": "Line 16, column (d) — Rents, royalties, and license fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line16[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 132.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.16_col_e",
+      "label": "Line 16, column (e) — Rents, royalties, and license fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line16[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 132.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.16_col_f",
+      "label": "Line 16, column (f) — Rents, royalties, and license fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line16[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 132.015
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.17_col_b",
+      "label": "Line 17, column (b) — Interest paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line17[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 120.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.17_col_c",
+      "label": "Line 17, column (c) — Interest paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line17[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 120.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.17_col_d",
+      "label": "Line 17, column (d) — Interest paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line17[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 120.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.17_col_e",
+      "label": "Line 17, column (e) — Interest paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line17[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 120.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.17_col_f",
+      "label": "Line 17, column (f) — Interest paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line17[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 120.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.18_col_b",
+      "label": "Line 18, column (b) — Loan guarantee fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line18[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 108.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.18_col_c",
+      "label": "Line 18, column (c) — Loan guarantee fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line18[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 108.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.18_col_d",
+      "label": "Line 18, column (d) — Loan guarantee fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line18[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 108.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.18_col_e",
+      "label": "Line 18, column (e) — Loan guarantee fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line18[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 108.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.18_col_f",
+      "label": "Line 18, column (f) — Loan guarantee fees paid",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line18[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 108.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.19_col_b",
+      "label": "Line 19, column (b) — Add lines 11 through 18",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line19[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 96.018
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.19_col_c",
+      "label": "Line 19, column (c) — Add lines 11 through 18",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line19[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 96.018
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.19_col_d",
+      "label": "Line 19, column (d) — Add lines 11 through 18",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line19[0].f1_101[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 96.018
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.19_col_e",
+      "label": "Line 19, column (e) — Add lines 11 through 18",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line19[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 96.018
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.19_col_f",
+      "label": "Line 19, column (f) — Add lines 11 through 18",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line19[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 96.018
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.20_col_b",
+      "label": "Line 20, column (b) — Amounts borrowed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line20[0].f1_104[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 72.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.20_col_c",
+      "label": "Line 20, column (c) — Amounts borrowed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line20[0].f1_105[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 72.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.20_col_d",
+      "label": "Line 20, column (d) — Amounts borrowed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line20[0].f1_106[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 72.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.20_col_e",
+      "label": "Line 20, column (e) — Amounts borrowed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line20[0].f1_107[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 72.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.20_col_f",
+      "label": "Line 20, column (f) — Amounts borrowed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line20[0].f1_108[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 72.017
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.21_col_b",
+      "label": "Line 21, column (b) — Amounts loaned",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line21[0].f1_109[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 48.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.21_col_c",
+      "label": "Line 21, column (c) — Amounts loaned",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line21[0].f1_110[0]",
+      "position": {
+        "page": 0,
+        "x": 266.4,
+        "y": 48.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.21_col_d",
+      "label": "Line 21, column (d) — Amounts loaned",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line21[0].f1_111[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 48.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.21_col_e",
+      "label": "Line 21, column (e) — Amounts loaned",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line21[0].f1_112[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 48.016
+      }
+    },
+    {
+      "fieldId": "form-8858-schedule-m.0.line.21_col_f",
+      "label": "Line 21, column (f) — Amounts loaned",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].Line21[0].f1_113[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 48.016
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8858-schedule-m/blank.pdf",
+    "ingestedAt": "2026-11-29T11:38:42.994Z",
+    "totalFields": 116,
+    "skipped": 0,
+    "catalogEntries": 116
+  }
+}

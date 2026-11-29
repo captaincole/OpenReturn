@@ -2,7 +2,8 @@
  * Schedule P (540) Part III, Section B2 lines 16 to 18: FTB 3541's program
  * 3.0, soundstage filming and program 4.0 credits (codes 239, 245, 248), FTB
  * 3805Z's enterprise zone credit carryovers (code 176), FTB 3809's TTA credit
- * carryovers (code 210), FTB 3592's College Access Tax Credit (code 235), FTB
+ * carryovers (code 210), FTB 3531's California Competes Tax Credit (code
+ * 233), FTB 3592's College Access Tax Credit (code 235), FTB
  * 3835's State Historic Rehabilitation Tax Credit (code 243), FTB
  * 3503's natural heritage preservation credit (code 213), FTB 3540's Section
  * B2 credits (the DECISION in 3540/repealedCredits.ts), then
@@ -22,6 +23,7 @@ import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageSectionB2Credit } from "../3503/creditUsed.js";
 import type { Form3503FilingInfo } from "../3503/filingInfo.js";
+import { competesSectionB2Credit } from "../3531/creditUsed.js";
 import { repealedCreditsOffered } from "../3540/creditUsed.js";
 import type { Form3540FilingInfo } from "../3540/filingInfo.js";
 import { filmSectionB2Credits } from "../3541/creditUsed.js";
@@ -103,6 +105,10 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
   const tta = ttaSectionB2Credit(read, info);
   if (tta === undefined || isGap(tta)) return tta;
   const ttaRows = tta === null ? [] : [tta];
+  // FTB 3531's California Competes Tax Credit after it (the DECISION 3531-2 in 3531/creditUsed.ts).
+  const competes = competesSectionB2Credit(read, info);
+  if (competes === undefined || isGap(competes)) return competes;
+  const competesRows = competes === null ? [] : [competes];
   const collegeAccess = collegeAccessSectionB2Credit(read, info);
   if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
   const collegeAccessRows = collegeAccess === null ? [] : [collegeAccess];
@@ -126,6 +132,7 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
     film.length +
     enterpriseZone.length +
     ttaRows.length +
+    competesRows.length +
     collegeAccessRows.length +
     historicRehabRows.length +
     heritageRows.length +
@@ -140,6 +147,7 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
     })),
     ...enterpriseZone.map(({ code, name, allowed }) => ({ code, name, allowed })),
     ...ttaRows,
+    ...competesRows,
     ...collegeAccessRows,
     ...historicRehabRows,
     ...heritageRows,

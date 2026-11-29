@@ -10,14 +10,17 @@
  *   for an increase, Part II for a decrease);
  * - the earlier return: what the original or amended return of a relation back
  *   year showed for the category (Parts III and IV);
- * - a contested tax: one contested foreign tax claimed as a provisional credit
- *   on Form 7204 (Part V), recorded for each year after the election up to the
- *   year the contest is resolved (purpose-of-schedule::b03).
+ * - a contested tax: one contested foreign tax claimed as a provisional credit.
+ *   Two forms read the same fact. Form 7204 makes the election on the return of
+ *   the year in its column 1 (line 1); Schedule C Part V reports the contest on
+ *   each later return up to the year the contest is resolved
+ *   (purpose-of-schedule::b03; irs-7204-inst-2025::sec::how-to-file::b01).
  *
  * Dates are "MM/DD/YYYY", as the form prints them. Amounts are as stated: U.S.
  * dollars unless the name says local currency.
  */
 
+import { isoDayOf } from "../../currency/rates.js";
 import type { ForeignIncomeCategory } from "./foreignTax.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -101,29 +104,60 @@ export interface ForeignTaxOriginalReturnValue {
   usTaxOnOriginalReturn: number;
 }
 
+/*
+ * One contested foreign tax: "a separate Form 7204 should be filed for each
+ * tax" (irs-7204-inst-2025::sec::line-6c::b03), and one Part V row for each.
+ * Column numbers are Schedule C Part V's; line numbers are Form 7204's.
+ */
 export interface ContestedForeignTaxValue {
-  category: ForeignIncomeCategory;
-  categoryCountry?: string;
   /*
-   * Column 1: the relation back year (accrual basis) or the year the tax was
-   * remitted (cash basis), as on Form 7204 line 1 (part-v::b01).
+   * Both forms. Column 1 and line 1: the relation back year (accrual basis) or
+   * the year the tax was remitted (cash basis) (part-v::b01,
+   * irs-7204-inst-2025::sec::line-1::b01). Form 7204 files on the return of
+   * this year; Schedule C reports the contest on the later returns.
    */
   relationBackYearEnd: string;
-  /* Column 2: the payor, or the taxpayer. */
+  /* Column 2 and line 6b: the payor, or the taxpayer. */
   payorName: string;
-  /* Column 3: the reference ID used on Form 7204. */
-  referenceId: string;
-  /* Column 4: the IRS country code. */
+  /* Column 4 and line 6d (and line 6c): the two-letter IRS country code ("GM" for Germany). */
   country: string;
+  /*
+   * Column 3 and line 6c: the reference ID, "used consistently from tax year to
+   * tax year" (irs-7204-inst-2025::sec::line-6c::b02). Schedule C needs it.
+   * Absent on the year of the election: Form 7204 builds it.
+   */
+  referenceId?: string;
+
+  /* Schedule C Part V only: each one is needed there, and Form 7204 does not read it. */
+  category?: ForeignIncomeCategory;
+  categoryCountry?: string;
   /* Column 5: the contested tax claimed as a provisional credit, in dollars. */
-  provisionalCredit: number;
+  provisionalCredit?: number;
   /* Columns 6 and 7. */
-  resolved: boolean;
+  resolved?: boolean;
   /* Column 8, for a resolved contest. */
   dateResolved?: string;
   /* Columns 9 and 10, in dollars, for a resolved contest. Absent: none. */
   taxRefunded?: number;
   additionalTaxPaid?: number;
+
+  /* Form 7204 only: each one is needed there, and Schedule C does not read it. */
+  /*
+   * The stated foreign taxes (foreign_tax.<slug>) that remitted this tax, one
+   * for each remittance: line 6e takes their amounts in local currency and
+   * their dates, and Form 1116 claims them. A later remittance of tax on income
+   * already counted states grossIncome 0, so Form 1116 line 1a counts it once.
+   */
+  foreignTaxKeys?: string[];
+  /* The ISO 4217 code of the local currency the tax was remitted in ("EUR"): line 6e's unit. */
+  currency?: string;
+  /*
+   * Line 6a: the nature of the contest, the type of foreign tax and the venue,
+   * and the income the tax relates to (irs-7204-inst-2025::sec::line-6a::b01).
+   */
+  description?: string;
+  /* Line 6b: the payor's identifying number; for tax the taxpayer paid, the taxpayer's SSN. */
+  payorIdNumber?: string;
 }
 
 export interface ForeignTaxRedeterminationFact {
@@ -160,6 +194,35 @@ export function makeContestedForeignTaxKey(slug: string): string {
 
 export function isContestedForeignTaxKey(key: string): boolean {
   return twoParts(key, CONTESTED_PREFIX);
+}
+
+/*
+ * The provisional credit election for one contested tax (Form 7204): a boolean
+ * fact next to the contest. True files Form 7204, false files none; it is never
+ * a default.
+ */
+export function makeProvisionalCreditElectionKey(contestKey: string): string {
+  return `${contestKey}.provisional_credit_election`;
+}
+
+/*
+ * Whether the election was made on an earlier return: column 1 names a year
+ * before taxYear. Schedule C Part V reports such a contest; every other
+ * contest (this year, or a column 1 still to answer) is this return's Form 7204.
+ */
+export function electedOnEarlierReturn(
+  value: Partial<ContestedForeignTaxValue>,
+  taxYear: number,
+): boolean {
+  const isoDay = isoDayOf(value.relationBackYearEnd);
+  return isoDay !== undefined && Number(isoDay.slice(0, 4)) < taxYear;
+}
+
+const isCapitalLetter = (character: string): boolean => character >= "A" && character <= "Z";
+
+/* Line 6d and column 4 take a two-letter code. */
+export function isTwoLetterCode(code: string | undefined): boolean {
+  return code !== undefined && code.length === 2 && [...code].every(isCapitalLetter);
 }
 
 /* Box e names its sanctioned country on line h, and box f its treaty country on line i. */
