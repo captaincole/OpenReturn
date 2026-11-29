@@ -5,8 +5,11 @@ Separate Schedule H reports a foreign corporation's current earnings and profits
 ## Two texts conflict
 
 1. **5471-schedule-h-1: which average rate.** The form names the section 989(b)(3) average; the regulation defines it as the simple average of the daily rates. The engine averages the H.10 business days of the corporation's own tax year, not the IRS yearly average (`DECISIONS.md`, `averageRate.ts`).
+2. **5471-schedule-h-2: the direction of the average.** H.10 prints the euro, pound, Australian and New Zealand dollar as dollars for one unit; the form reports units for one dollar. The engine inverts each day's rate, then averages, for every currency. On EUR 106,900 in 2025 that is 0.8862 and $120,627, against 0.8845 and $120,859 from the published average inverted once.
 
-## Defaults and readings (no conflicting text)
+## Should we do this now
+
+Each item below is a default or a reading with no conflicting text. Every one is done in the code today, with the reason given; item 10 also names a printed chart a person should check.
 
 1. **Line 1 source.** "If the foreign corporation's books are maintained in functional currency in accordance with U.S. GAAP, enter on line 1 the functional currency GAAP income or (loss) from line 22 of Schedule C" (`irs-5471-inst-2025::sec::lines-2a-through-2i::b01`). With no stated foreign book income, the engine reads Schedule C line 22 from the corporation's fact. A stated `netIncomePerForeignBooks` replaces it. Changes dollars only when the filer states it.
 2. **Line 1 under DASTM.** "Enter on line 1 the dollar GAAP income or (loss) from line 22 of Schedule C" (`::schedule-h::b02`, `b03`). The engine reads the U.S. dollars column and ignores stated foreign book income. Stated rule.
@@ -39,9 +42,11 @@ Separate Schedule H reports a foreign corporation's current earnings and profits
 | Lines 5c(i), 5c(ii), 5c(iii)(A) to (D) | Separate Schedule J, Part I, line 3, column (a) | "Enter the current-year E&P (or deficit in E&P) amount from the applicable line 5c of Schedule H" (`::line-3-4::b01`). Exported: `form5471ScheduleHCopies(inputs)` in `corporations.ts`, each copy's `lines.generalCategory`, `lines.passiveCategory`, `lines.section901jCategory` |
 | Line 5d | Separate Schedule J and Schedule E (dollar E&P) | The dollar amount at the average rate; same export (`line5dDollars`, `rate`) |
 
-## Proposals for a discussion
+## Pattern change
 
-1. **One average-rate helper in `currency/rates.ts`.** Schedules E, H, J and P all translate at a corporation's average rate (section 986 and 989(b)). Today the average of the H.10 business days lives in this folder (`averageRate.ts`). A shared `averageRate(code, first, last)` beside `dailyRate` would give every schedule the same rule. It changes no value.
+### Proposals for a discussion
+
+1. **One average-rate helper in `currency/rates.ts`.** Before: the simple average of the H.10 business days of a corporation's tax year lives in this folder (`averageRate.ts`), so Schedules E, J and P would each need their own copy. After: a shared `averageRate(code, first, last)` beside `dailyRate` gives every schedule that translates at the section 986 or 989(b) average the same rule, with decisions 5471-schedule-h-1 and -2 moved with it; it changes no value.
 
 ## Confidence by field group
 

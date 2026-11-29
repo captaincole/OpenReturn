@@ -19,8 +19,19 @@
  * (currency/rates.ts, rule-decisions row 11). The engine follows Text A,
  * because the form names the regulation's average, and the IRS table covers
  * only a calendar year while a corporation's tax year may end on another day.
- * The daily rates are averaged as the form reports them, units of the
- * currency for one dollar.
+ *
+ * DECISION (2026-11-29, by the author, 5471-schedule-h-2): the daily rates are
+ * averaged in units of the currency for one dollar, so H.10's four
+ * dollars-per-unit quotes (EUR, GBP, AUD, NZD) are inverted day by day before
+ * the average. Text A: the regulation averages "the daily exchange rates
+ * (determined by reference to a qualified source of exchange rates ...)"
+ * (cfr-26-2025::sec::s1.989(b)-1::text), and H.10 prints the euro as dollars
+ * per euro. Text B: "the exchange rate must be reported as the units of
+ * foreign currency that equal one U.S. dollar ... Do not report the exchange
+ * rate as the number of U.S. dollars that equal one unit of foreign currency"
+ * (irs-5471-inst-2025::sec::other-reporting-requirements::b01). The engine
+ * follows Text B, because one direction for all 20 currencies is one rule
+ * applied the same way every time, and it is the rate the form defines.
  */
 
 import { dailyRate } from "../../currency/rates.js";

@@ -141,6 +141,13 @@ describe("the average rate (line 5e) and line 5d", () => {
     expect(line5dDollars(106900, 0.8862 as UnitsPerDollar)).toBe(120627);
   });
 
+  it("EUR: each day is inverted to euro per dollar before the average, not the published average inverted once (5471-schedule-h-2)", () => {
+    const found = averageRate("EUR", "2025-01-01", "2025-12-31");
+    // The H.10 quotes average 1.1306 dollars per euro; 1 / 1.1306 would print 0.8845.
+    expect(found.ok && found.rate).toBe(0.8862);
+    expect(found.ok && found.rate).not.toBe(0.8845);
+  });
+
   it("JPY, calendar 2025: 149.5686 yen per dollar", () => {
     const found = averageRate("JPY", "2025-01-01", "2025-12-31");
     expect(found.ok && printedRate(found.rate)).toBe("149.5686");
