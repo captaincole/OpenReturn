@@ -30,6 +30,12 @@ Form 970 computes no amount. No item below changes a tax amount on this return. 
 - **Statement pages.** Before: a text that does not fit, and the statements lines 2, 11, 13, 15 and 22 always need, are not written. After: an attached-statement output kind (name, SSN, "Form 970, line N", the text), the same proposal as Form 8275 item 14. It changes how the engine writes output, so it waits for a person.
 - **Schedule C Part III.** Before: cost of goods sold is a gap. After: facts for the inventory amounts and the valuation method, and the LIFO election linked to its business, so line 33a (Cost) and line 34 (a change in valuation in the election year) print. It adds a family of inputs, so it waits for a person.
 
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 14 cases from the blank form and its instructions only. Every line agrees with the engine, including the cases that file no form (line 10a No; the spouse who does not own the business). The preparer's doubts (line 10a No, the filer on a joint return, lines 6b and 6c) are items 5, 7 and 8. One more doubt changes no amount: case 9 already uses LIFO for other goods (line 3a Yes) and had IRS consent through Form 3115 (line 23 Yes). The engine still files the form. Line 3a asks about "any other goods" (`face-part-i::b01`), so the election covers new goods, and the line 23 instruction says only not to attach the consent letter (`line-23::b01`).
+- **PolicyEngine-US 2.154.4 (commit 8769cc75bc).** It does not model LIFO, inventories, cost of goods sold or Form 970. Its IRS variables and parameters have no such variable, so it has nothing to compare.
+- **IRS Direct File.** Not compared. The repo names no checkout of it, and Direct File does not cover a business with inventory.
+
 ## The statute
 
 Not read. No two instructions disagree on a line of this form.
