@@ -165,6 +165,7 @@ export * from "./kinds/injuredSpouse.js";
 export * from "./kinds/installmentSale.js";
 export * from "./kinds/interest.js";
 export * from "./kinds/internationalBoycott.js";
+export * from "./kinds/internationalBoycottAttribution.js";
 export * from "./kinds/internationalBoycottFactor.js";
 export * from "./kinds/internationalBoycottMethod.js";
 export * from "./kinds/investmentCredit.js";
