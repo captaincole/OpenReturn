@@ -184,6 +184,51 @@ describe("Part I limits", () => {
     expect(chain[1].partI.line10).toBe(12000);
     expect(chain[1].allocation).toEqual({ kind: "allocated", bases: [12000] });
   });
+
+  it("line 5b is the securities' value less the section 731(c)(3)(B) reduction (irs-7217-inst-2025::sec::line-5b::b01, irs-1065k1-inst-2025::sec::box-19-distributions::b01)", () => {
+    // Land and securities worth 10,000 with a 2,000 reduction; no cash; basis 5,000.
+    const [form] = form7217Chain(5000, [
+      {
+        k1Key: "k1.partnership.p",
+        date: "2025-06-01",
+        completeLiquidation: false,
+        section751bSale: false,
+        properties: [
+          { description: "Land", kind: "other", partnershipBasis: 1000, fairMarketValue: 1500 },
+          {
+            description: "Listed shares",
+            kind: "marketable_security",
+            partnershipBasis: 4000,
+            fairMarketValue: 10000,
+            section731cReduction: 2000,
+          },
+        ],
+      },
+    ]);
+    expect(form.partI).toMatchObject({ line5b: 8000, line5c: 8000, line6: 5000, line7: 3000 });
+  });
+
+  it("a reduction above the value leaves line 5b at 0, not below", () => {
+    const [form] = form7217Chain(5000, [
+      {
+        k1Key: "k1.partnership.p",
+        date: "2025-06-01",
+        completeLiquidation: false,
+        section751bSale: false,
+        properties: [
+          {
+            description: "Listed shares",
+            kind: "marketable_security",
+            partnershipBasis: 4000,
+            fairMarketValue: 3000,
+            section731cReduction: 3500,
+          },
+          { description: "Land", kind: "other", partnershipBasis: 1000, fairMarketValue: 1500 },
+        ],
+      },
+    ]);
+    expect(form.partI).toMatchObject({ line5b: 0, line7: 0 });
+  });
 });
 
 describe("Allocation limits", () => {
@@ -209,6 +254,21 @@ describe("Allocation limits", () => {
   it("a decrease larger than the depreciation shares the rest by the bases as decreased", () => {
     // Decrease 1,200: 200 of depreciation on the first, then 1,000 by bases 1,800 and 1,200 (600 and 400).
     expect(bases(allocateBasis(2000, [other(2000, 1800), other(1200, 1500)]))).toEqual([1200, 800]);
+  });
+
+  it("hot assets take both decrease steps: depreciation first, then the rest by the bases as decreased (irs-pub-541-2025::sec::partner-s-basis-for-distributed::b04, ::b05)", () => {
+    /*
+     * Basis 5,000 less 1,000 cash leaves 4,000 against hot-asset bases of 5,000: a decrease of 1,000.
+     * The inventory's 500 of depreciation first (3,000 to 2,500), then 500 by bases 2,500 and 2,000.
+     */
+    const receivable: AllocationProperty = {
+      kind: "unrealized_receivable",
+      partnershipBasis: 2000,
+      fairMarketValue: 2000,
+    };
+    expect(
+      bases(allocateBasis(4000, [inventory(3000, 2500), receivable, other(1000, 5000)])),
+    ).toEqual([2222, 1778, 0]);
   });
 
   it("an increase smaller than the appreciation goes in proportion to the appreciation", () => {

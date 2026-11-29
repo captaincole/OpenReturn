@@ -15,4 +15,5 @@ export const furykDecisions: AIDecisionRow[] = [
   dec("decisions.itemize_vs_standard", "standard", "The standard deduction is larger."),
   dec("decisions.scope.must_file_ca_540", false, "Nevada resident."),
   dec("decisions.scope.ca_residency", "non_resident", "Lived in Reno, Nevada all of 2025."),
+  dec("decisions.refund.refund_full_overpayment_federal", true, "Refund any federal overpayment."),
 ];

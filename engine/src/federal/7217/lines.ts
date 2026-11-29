@@ -77,25 +77,32 @@ const SECTION_751B =
   "part of the distribution is a sale or exchange under section 751(b): the income, gain or loss and the bases come from the attached statement's calculation (irs-7217-inst-2025::sec::line-2::b01, Regulations section 1.751-1(b)(5)), which the engine does not make.";
 
 /*
- * Line 5b: the fair market value of the marketable securities treated as money (Part II column (d) of those rows).
+ * Line 5b: the value of the marketable securities treated as money: each one's
+ * fair market value (Part II column (d)) less its section 731(c)(3)(B)
+ * reduction, not below zero.
  *
- * DECISION (2026-11-28, by the author): line 5b is the securities' full fair
- * market value. The form: "Fair market value of marketable securities (as
- * defined in section 731(c)) received in the distribution", and its line:
- * "Enter the fair market value of the marketable securities"
- * (irs-7217-inst-2025::sec::line-5b::b01). The K-1 instructions: code A reports
- * them "at their FMVs on the date of distribution reduced (but not below zero)
- * by the reduction amount in section 731(c)(3)(B)"
+ * DECISION (2026-11-28, by the author; revised the same day): line 5b is the
+ * value less the reduction. The form: "Fair market value of marketable
+ * securities (as defined in section 731(c)) received in the distribution", and
+ * its line: "Enter the fair market value of the marketable securities ... The
+ * partnership will report this information to you on your Schedule K-1 (Form
+ * 1065), box 19, code A" (irs-7217-inst-2025::sec::line-5b::b01). The K-1
+ * instructions: code A reports them "at their FMVs on the date of distribution
+ * reduced (but not below zero) by the reduction amount in section 731(c)(3)(B)"
  * (irs-1065k1-inst-2025::sec::box-19-distributions::b01), and Pub. 541: "The
  * amount treated as money is the security's FMV when distributed, reduced"
- * (irs-pub-541-2025::sec::partner-s-gain-or-loss::b02). The engine follows the
- * form's own line, because a form's own instructions decide how it is filled.
+ * (irs-pub-541-2025::sec::partner-s-gain-or-loss::b02). The engine takes the
+ * reduced value, because line 5b's own instruction sends the amount to code A
+ * and line 7 is the "Gain recognized", which the full value would overstate
+ * (the form's arithmetic wins over a sentence that breaks it).
  */
 export function securitiesValueOf(distribution: PropertyDistributionFactValue): number {
   return sum(
     ...distribution.properties
       .filter((property) => property.kind === "marketable_security")
-      .map((property) => property.fairMarketValue),
+      .map((property) =>
+        atLeast(0, property.fairMarketValue - (property.section731cReduction ?? 0)),
+      ),
   );
 }
 

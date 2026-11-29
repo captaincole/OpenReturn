@@ -22,7 +22,8 @@ type FactRow = { key: string; value: unknown; category: string };
  * rule 1); every other property after them (::b03, rule 2). A marketable
  * security treated as money under section 731(c) is other property for the
  * allocation (Form 7217 line 3 includes it, irs-7217-inst-2025::sec::line-3::b01)
- * and its fair market value is line 5b (::line-5b::b01). A security that is
+ * and its fair market value, less any section 731(c)(3)(B) reduction, is
+ * line 5b (::line-5b::b01). A security that is
  * not treated as money (the partner contributed it, or an investment
  * partnership distributed it, irs-pub-541-2025::sec::partner-s-gain-or-loss::b02)
  * is "other".
@@ -39,6 +40,14 @@ export interface DistributedProperty {
   partnershipBasis: number;
   /* Column (d): the fair market value. */
   fairMarketValue: number;
+  /*
+   * A marketable security treated as money only: the reduction amount of
+   * section 731(c)(3)(B) that the partnership's statement gives with code A
+   * ("The FMVs of the marketable securities when distributed minus the
+   * reduction amount (if any)", irs-1065k1-inst-2025::sec::box-19-distributions::b01).
+   * Line 5b takes the value less it; column (d) keeps the full value. Absent means none.
+   */
+  section731cReduction?: number;
   /* Column (c)(i): column (b) includes a section 732(d) special basis adjustment (elected or mandatory). */
   section732dAdjustment?: boolean;
   /* Column (c)(iii): column (b) includes a section 734(b) adjustment. */
@@ -122,6 +131,7 @@ function isProperty(value: unknown): value is DistributedProperty {
     KINDS.includes(row.kind as DistributedPropertyKind) &&
     isAmount(row.partnershipBasis) &&
     isAmount(row.fairMarketValue) &&
+    isOptionalAmount(row.section731cReduction) &&
     isOptionalBoolean(row.section732dAdjustment) &&
     isOptionalBoolean(row.section734bAdjustment) &&
     isOptionalBoolean(row.section743bAdjustment)

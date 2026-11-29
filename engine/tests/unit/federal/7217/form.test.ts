@@ -192,6 +192,25 @@ describe("Gains and gaps are never lost", () => {
     expect(run.isGap("schedule-e", SCHEDULE_E_41)).toBe(true);
   });
 
+  it("a section 731(c)(3)(B) reduction lowers line 5b; column (d) keeps the full value", () => {
+    const securities: DistributedProperty = {
+      description: "Listed shares",
+      kind: "marketable_security",
+      partnershipBasis: 1000,
+      fairMarketValue: 1500,
+      section731cReduction: 400,
+    };
+    const run = evaluate([
+      ...withoutDistribution,
+      distribution({ properties: [...baseValue.properties, securities] }),
+    ]);
+    expect(run.value("form-7217", "0.line.5b_marketable_securities_fmv")).toBe(1100);
+    expect(run.value("form-7217", "0.line.5c_total_cash_and_securities")).toBe(5100);
+    const row = baseValue.properties.length + 1;
+    expect(run.value("form-7217", `1.part2.row${row}_fmv`)).toBe(1500);
+    expect(run.isGap("schedule-e", SCHEDULE_E_41)).toBe(true);
+  });
+
   it("a liquidation that leaves basis on the worksheet (more cash on the K-1 than on line 5a) is a gap", () => {
     const facts = orchardK1With([
       { box: "1", amount: 6000 },
