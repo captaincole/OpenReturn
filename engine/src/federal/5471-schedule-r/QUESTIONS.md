@@ -8,7 +8,7 @@ Schedule R lists the distributions a foreign corporation made in its annual acco
 
 ## Doubts with no conflicting text
 
-1. **Schedule R files with no distribution.** The chart checks Schedule R for Categories 4 and 5a (instructions page 8, `irs-5471-inst-2025::sec::schedule-a::b01`; the check marks are only in the PDF image). "When a schedule is required but all amounts are zero, the schedule should still be filed with one or more zero amounts" (`::who-must-file::b01`). With an empty list, line 1 shows 0 in columns (c) and (d), and columns (a) and (b) stay blank. Default applied. No dollars.
+1. **Schedule R files with no distribution.** The chart checks Schedule R for Categories 4 and 5a (instructions page 8, `irs-5471-inst-2025::sec::schedule-a::b01`; the check marks are only in the PDF image, read there on 2026-11-29: Categories 4 and 5a, not 1a, 1b, 1c, 2, 3, 5b or 5c). "When a schedule is required but all amounts are zero, the schedule should still be filed with one or more zero amounts" (`::who-must-file::b01`). With an empty list, line 1 shows 0 in columns (c) and (d), and columns (a) and (b) stay blank. Default applied. No dollars.
 2. **Column (d) of a part not out of E&P shows 0.** "Do not report any part of a distribution that is not from E&P in column (d)" (`::name-of-person-filing-form-5471::b03`). The engine prints 0, not blank, so the column adds to the Schedule J total. No dollars.
 3. **The words of column (a).** The engine writes each code section's row in the words of the instructions' examples (`::b01`, `::b02`): "Nontaxable cash distribution of PTEP under section 959(a)", and so on. A part under another section ("other") takes the books' own words. No dollars.
 4. **The five code sections.** The closed list is the five parts of the example (`::b02`). Section 959(b), a section 1248 dividend or any other part is an "other" part, with its words and its E&P answer stated. No dollars.
@@ -33,8 +33,9 @@ Schedule R lists the distributions a foreign corporation made in its annual acco
 
 ## Second opinions
 
-- **PolicyEngine-US.** It does not model Form 5471 or its schedules. Not compared.
-- **Blind fill.** Cases in `.scratch/blind/` of the worktree; the result comes after this report.
+- **PolicyEngine-US.** Version 2.155.1 (commit c44636b2b7) has no variable or parameter for Form 5471, its schedules, PTEP or section 959 distributions. Not compared.
+- **IRS Direct File.** It does not support Form 5471. Not compared.
+- **Blind fill (2026-11-29).** A preparer filled 15 cases from the blank form and the instructions only. Fourteen cases match the engine on every line, blank and 0 included: the code-section rows, the liability reduction to 0, cents rounded per row, 0 in column (d) for the 301(c)(2) and 301(c)(3) rows, one zero row with no distribution, and lines 25 and 26 on a second page. Case 8 differs: a Category 5b filer alone, a €9,000 dividend. The blind fill printed €9,000 in columns (c) and (d); the engine files no Schedule R. The engine is right. The corpus text of the chart (`irs-5471-inst-2025::sec::schedule-a::b01`) loses the check marks, so the blind preparer guessed. The printed chart on page 8 of the instructions PDF checks "Separate Schedule R" under Categories 4 and 5a only, not 5b. Doubt 1 above rests on that printed chart.
 
 ## Confidence by field group
 
