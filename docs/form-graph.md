@@ -19,53 +19,53 @@ A form also depends on another form when both use the same input (Schedule D and
 
 ## Summary
 
-The golden suite ran 222 scenarios.
+The golden suite ran 245 scenarios.
 
 | Form | Jurisdiction | Tier 1 | Scenarios | Fields | Verified | Locked | Not run | Unsupported | Reads forms | Feeds forms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 8949 | Federal 2025 | Yes | 17 | 200 | 121 | 2 | 31 | 46 | 0 | 0 |
-| Schedule D | Federal 2025 | Yes | 38 | 53 | 26 | 10 | 2 | 15 | 2 | 16 |
-| Form 1040 | Federal 2025 | Yes | 222 | 199 | 108 | 28 | 10 | 53 | 23 | 72 |
+| Form 8949 | Federal 2025 | Yes | 18 | 200 | 121 | 2 | 33 | 44 | 0 | 0 |
+| Schedule D | Federal 2025 | Yes | 39 | 53 | 26 | 13 | 3 | 11 | 2 | 17 |
+| Form 1040 | Federal 2025 | Yes | 245 | 199 | 108 | 28 | 10 | 53 | 23 | 76 |
 | Schedule A | Federal 2025 | Yes | 18 | 32 | 27 | 0 | 3 | 2 | 4 | 11 |
-| Schedule B | Federal 2025 | Yes | 33 | 72 | 13 | 11 | 48 | 0 | 1 | 4 |
-| Form 4562 | Federal 2025 | Yes | 4 | 240 | 19 | 11 | 58 | 152 | 0 | 0 |
+| Schedule B | Federal 2025 | Yes | 36 | 72 | 13 | 11 | 48 | 0 | 1 | 4 |
+| Form 4562 | Federal 2025 | Yes | 6 | 240 | 19 | 11 | 58 | 152 | 0 | 0 |
 | Form 8829 | Federal 2025 |  | 1 | 58 | 23 | 0 | 28 | 7 | 0 | 0 |
-| Schedule C | Federal 2025 | Yes | 69 | 105 | 58 | 9 | 20 | 18 | 0 | 5 |
-| Schedule SE | Federal 2025 | Yes | 78 | 25 | 14 | 3 | 1 | 7 | 2 | 15 |
-| Form 8582 | Federal 2025 | Yes | 9 | 198 | 31 | 36 | 106 | 25 | 4 | 7 |
-| Schedule E | Federal 2025 | Yes | 52 | 176 | 40 | 60 | 70 | 6 | 1 | 15 |
-| Schedule 1 | Federal 2025 | Yes | 131 | 72 | 35 | 13 | 1 | 23 | 5 | 33 |
-| Schedule 1-A | Federal 2025 | Yes | 12 | 54 | 13 | 4 | 0 | 37 | 2 | 4 |
-| Schedule 2 | Federal 2025 | Yes | 132 | 62 | 11 | 34 | 2 | 15 | 10 | 16 |
-| Schedule 3 | Federal 2025 | Yes | 74 | 37 | 6 | 19 | 1 | 11 | 21 | 20 |
+| Schedule C | Federal 2025 | Yes | 77 | 105 | 58 | 11 | 18 | 18 | 0 | 5 |
+| Schedule SE | Federal 2025 | Yes | 88 | 25 | 14 | 3 | 1 | 7 | 2 | 16 |
+| Form 8582 | Federal 2025 | Yes | 10 | 198 | 31 | 36 | 106 | 25 | 4 | 7 |
+| Schedule E | Federal 2025 | Yes | 59 | 176 | 40 | 62 | 68 | 6 | 1 | 16 |
+| Schedule 1 | Federal 2025 | Yes | 143 | 72 | 35 | 13 | 1 | 23 | 5 | 35 |
+| Schedule 1-A | Federal 2025 | Yes | 12 | 54 | 13 | 4 | 0 | 37 | 2 | 5 |
+| Schedule 2 | Federal 2025 | Yes | 145 | 62 | 11 | 34 | 2 | 15 | 10 | 17 |
+| Schedule 3 | Federal 2025 | Yes | 77 | 37 | 6 | 19 | 1 | 11 | 21 | 20 |
 | Form 2441 | Federal 2025 | Yes | 3 | 72 | 53 | 8 | 11 | 0 | 4 | 3 |
 | Schedule R | Federal 2025 |  | 2 | 27 | 18 | 0 | 9 | 0 | 2 | 1 |
 | Schedule H | Federal 2025 | Yes | 1 | 72 | 0 | 15 | 4 | 53 | 0 | 4 |
 | Form 5695 | Federal 2025 | Yes | 2 | 167 | 0 | 56 | 35 | 76 | 2 | 2 |
 | Form 8606 | Federal 2025 | Yes | 3 | 45 | 26 | 1 | 5 | 13 | 2 | 2 |
 | Form 8889 | Federal 2025 | Yes | 3 | 27 | 18 | 0 | 2 | 7 | 0 | 4 |
-| Form 4952 | Federal 2025 | Yes | 5 | 17 | 17 | 0 | 0 | 0 | 3 | 12 |
-| Schedule 8812 | Federal 2025 | Yes | 30 | 40 | 35 | 3 | 1 | 1 | 7 | 7 |
-| Form 8959 | Federal 2025 | Yes | 56 | 26 | 19 | 1 | 4 | 2 | 3 | 4 |
-| Form 8960 | Federal 2025 | Yes | 28 | 38 | 20 | 3 | 1 | 14 | 5 | 1 |
-| Form 8995-A | Federal 2025 | Yes | 33 | 94 | 54 | 0 | 27 | 13 | 5 | 1 |
-| Form 8995 | Federal 2025 | Yes | 58 | 33 | 26 | 2 | 4 | 1 | 5 | 1 |
+| Form 4952 | Federal 2025 | Yes | 5 | 17 | 17 | 0 | 0 | 0 | 3 | 13 |
+| Schedule 8812 | Federal 2025 | Yes | 31 | 40 | 35 | 3 | 1 | 1 | 7 | 7 |
+| Form 8959 | Federal 2025 | Yes | 61 | 26 | 19 | 1 | 4 | 2 | 3 | 4 |
+| Form 8960 | Federal 2025 | Yes | 29 | 38 | 20 | 3 | 1 | 14 | 5 | 1 |
+| Form 8995-A | Federal 2025 | Yes | 38 | 94 | 56 | 19 | 16 | 3 | 7 | 1 |
+| Form 8995 | Federal 2025 | Yes | 63 | 33 | 26 | 2 | 4 | 1 | 5 | 1 |
 | Form 6251 | Federal 2025 | Yes | 38 | 62 | 38 | 1 | 7 | 16 | 6 | 9 |
 | Schedule C (Form 8995-A) | Federal 2025 |  | 2 | 19 | 13 | 0 | 5 | 1 | 4 | 1 |
 | Form 8962 | Federal 2025 |  | 1 | 141 | 20 | 0 | 121 | 0 | 1 | 3 |
 | Form 4684 | Federal 2025 |  | 1 | 162 | 23 | 0 | 39 | 100 | 1 | 1 |
 | Schedule EIC | Federal 2025 |  | 11 | 38 | 32 | 2 | 4 | 0 | 3 | 0 |
 | Form 8283 | Federal 2025 | Yes | 2 | 117 | 35 | 0 | 9 | 73 | 0 | 0 |
-| Form 1116 | Federal 2025 | Yes | 3 | 118 | 0 | 44 | 74 | 0 | 10 | 0 |
+| Form 1116 | Federal 2025 | Yes | 5 | 118 | 0 | 45 | 73 | 0 | 10 | 0 |
 | Form 2210 | Federal 2025 | Yes | 2 | 167 | 0 | 166 | 1 | 0 | 8 | 0 |
 | Form 8801 | Federal 2025 | Yes | 1 | 57 | 0 | 56 | 1 | 0 | 4 | 0 |
 | Form 8814 | Federal 2025 | Yes | 3 | 24 | 0 | 23 | 1 | 0 | 0 | 0 |
-| Schedule F | Federal 2025 |  | 14 | 89 | 0 | 89 | 0 | 0 | 0 | 0 |
+| Schedule F | Federal 2025 |  | 16 | 89 | 0 | 89 | 0 | 0 | 0 | 0 |
 | Form 461 | Federal 2025 | Yes | 5 | 16 | 0 | 15 | 1 | 0 | 3 | 4 |
 | Form 965-A | Federal 2025 |  | 1 | 391 | 0 | 118 | 273 | 0 | 0 | 0 |
 | Form 2106 | Federal 2025 |  | 2 | 82 | 0 | 65 | 17 | 0 | 0 | 0 |
 | Form 2555 | Federal 2025 |  | 2 | 160 | 0 | 95 | 65 | 0 | 1 | 0 |
-| Form 3800 | Federal 2025 | Yes | 46 | 1635 | 0 | 323 | 1312 | 0 | 9 | 1 |
+| Form 3800 | Federal 2025 | Yes | 47 | 1635 | 0 | 323 | 1312 | 0 | 9 | 1 |
 | Form 3903 | Federal 2025 |  | 2 | 10 | 0 | 10 | 0 | 0 | 0 | 0 |
 | Form 4136 | Federal 2025 |  | 2 | 276 | 0 | 276 | 0 | 0 | 0 | 0 |
 | Form 4137 | Federal 2025 |  | 1 | 33 | 0 | 25 | 8 | 0 | 0 | 3 |
@@ -118,7 +118,7 @@ The golden suite ran 222 scenarios.
 | Form 8862 | Federal 2025 |  | 3 | 109 | 0 | 56 | 53 | 0 | 3 | 0 |
 | Form 3468 | Federal 2025 |  | 1 | 305 | 0 | 46 | 259 | 0 | 0 | 0 |
 | Form 5884 | Federal 2025 |  | 2 | 13 | 0 | 11 | 2 | 0 | 0 | 0 |
-| Form 6765 | Federal 2025 |  | 2 | 270 | 0 | 92 | 178 | 0 | 1 | 0 |
+| Form 6765 | Federal 2025 |  | 3 | 270 | 0 | 92 | 178 | 0 | 1 | 0 |
 | Form 8586 | Federal 2025 |  | 3 | 14 | 0 | 9 | 5 | 0 | 0 | 0 |
 | Form 8609-A | Federal 2025 |  | 3 | 43 | 0 | 43 | 0 | 0 | 0 | 0 |
 | Form 8826 | Federal 2025 |  | 3 | 14 | 0 | 14 | 0 | 0 | 0 | 0 |
@@ -152,38 +152,56 @@ The golden suite ran 222 scenarios.
 | Schedule E (Form 8933) | Federal 2025 |  | 2 | 44 | 0 | 31 | 13 | 0 | 0 | 0 |
 | Schedule F (Form 8933) | Federal 2025 |  | 0 | 147 | 0 | 0 | 147 | 0 | 0 | 0 |
 | Schedule LEP (Form 1040) | Federal 2025 |  | 1 | 23 | 0 | 3 | 20 | 0 | 0 | 0 |
-| Schedule B (Form 1116) | Federal 2025 |  | 0 | 165 | 0 | 0 | 0 | 165 | 0 | 0 |
-| Schedule C (Form 1116) | Federal 2025 |  | 0 | 256 | 0 | 0 | 0 | 256 | 0 | 0 |
+| Schedule B (Form 1116) | Federal 2025 |  | 2 | 165 | 0 | 75 | 90 | 0 | 7 | 0 |
+| Schedule C (Form 1116) | Federal 2025 |  | 1 | 256 | 0 | 140 | 116 | 0 | 0 | 0 |
 | Form 1310 | Federal 2025 |  | 1 | 25 | 0 | 21 | 4 | 0 | 1 | 0 |
 | Form 2120 | Federal 2025 |  | 1 | 16 | 0 | 16 | 0 | 0 | 0 | 0 |
-| Form 4547 | Federal 2025 |  | 0 | 59 | 0 | 0 | 0 | 59 | 0 | 0 |
-| Form 7205 | Federal 2025 |  | 0 | 113 | 0 | 0 | 0 | 113 | 0 | 0 |
-| Form 7217 | Federal 2025 |  | 0 | 266 | 0 | 0 | 0 | 266 | 0 | 0 |
-| Form 8082 | Federal 2025 |  | 0 | 59 | 0 | 0 | 0 | 59 | 0 | 0 |
+| Form 4547 | Federal 2025 |  | 1 | 59 | 0 | 37 | 15 | 7 | 0 | 0 |
+| Form 7205 | Federal 2025 |  | 1 | 113 | 0 | 69 | 44 | 0 | 0 | 0 |
+| Form 7217 | Federal 2025 |  | 1 | 266 | 0 | 31 | 235 | 0 | 0 | 0 |
+| Form 8082 | Federal 2025 |  | 1 | 59 | 0 | 47 | 12 | 0 | 0 | 0 |
 | Form 8275 | Federal 2025 |  | 1 | 95 | 0 | 53 | 42 | 0 | 2 | 0 |
 | Form 8275-R | Federal 2025 |  | 1 | 102 | 0 | 32 | 70 | 0 | 1 | 0 |
-| Form 8594 | Federal 2025 |  | 0 | 69 | 0 | 0 | 0 | 69 | 0 | 0 |
+| Form 8594 | Federal 2025 |  | 1 | 69 | 0 | 26 | 43 | 0 | 0 | 0 |
 | Form 8867 | Federal 2025 |  | 1 | 57 | 0 | 57 | 0 | 0 | 3 | 0 |
 | Form 8886 | Federal 2025 |  | 1 | 98 | 0 | 68 | 30 | 0 | 0 | 0 |
-| Form 8990 | Federal 2025 |  | 0 | 134 | 0 | 0 | 0 | 134 | 0 | 0 |
-| Schedule A (Form 8995-A) | Federal 2025 |  | 0 | 49 | 0 | 0 | 0 | 49 | 0 | 0 |
-| Schedule B (Form 8995-A) | Federal 2025 |  | 0 | 27 | 0 | 0 | 0 | 27 | 0 | 0 |
-| Schedule D (Form 8995-A) | Federal 2025 |  | 0 | 23 | 0 | 0 | 0 | 23 | 0 | 0 |
-| Form 8997 | Federal 2025 |  | 0 | 143 | 0 | 0 | 0 | 143 | 0 | 0 |
+| Form 8990 | Federal 2025 |  | 2 | 134 | 0 | 54 | 80 | 0 | 2 | 0 |
+| Schedule A (Form 8995-A) | Federal 2025 |  | 1 | 49 | 0 | 32 | 17 | 0 | 2 | 1 |
+| Schedule B (Form 8995-A) | Federal 2025 |  | 0 | 27 | 0 | 0 | 27 | 0 | 0 | 0 |
+| Schedule D (Form 8995-A) | Federal 2025 |  | 1 | 23 | 0 | 9 | 14 | 0 | 1 | 1 |
+| Form 8997 | Federal 2025 |  | 1 | 143 | 0 | 106 | 37 | 0 | 0 | 0 |
 | Form 9000 | Federal 2025 |  | 1 | 14 | 0 | 8 | 6 | 0 | 0 | 0 |
+| Schedule D (Form 1065) | Federal 2025 |  | 0 | 43 | 0 | 0 | 0 | 43 | 0 | 0 |
+| Form 3115 | Federal 2025 |  | 0 | 294 | 0 | 0 | 0 | 294 | 0 | 0 |
+| Form 5074 | Federal 2025 |  | 0 | 69 | 0 | 0 | 0 | 69 | 0 | 0 |
+| Form 7204 | Federal 2025 |  | 0 | 18 | 0 | 0 | 0 | 18 | 0 | 0 |
+| Form 8689 | Federal 2025 |  | 0 | 48 | 0 | 0 | 0 | 48 | 0 | 0 |
+| Form 8825 | Federal 2025 |  | 0 | 205 | 0 | 0 | 0 | 205 | 0 | 0 |
+| Form 8838 | Federal 2025 |  | 0 | 20 | 0 | 0 | 0 | 20 | 0 | 0 |
+| Form 8838-P | Federal 2025 |  | 0 | 27 | 0 | 0 | 0 | 27 | 0 | 0 |
+| Form 8840 | Federal 2025 |  | 0 | 62 | 0 | 0 | 0 | 62 | 0 | 0 |
+| Form 8843 | Federal 2025 |  | 0 | 48 | 0 | 0 | 0 | 48 | 0 | 0 |
+| Form 8854 | Federal 2025 |  | 0 | 207 | 0 | 0 | 0 | 207 | 0 | 0 |
+| Form 8866 | Federal 2025 |  | 0 | 57 | 0 | 0 | 0 | 57 | 0 | 0 |
+| Form 8873 | Federal 2025 |  | 0 | 152 | 0 | 0 | 0 | 152 | 0 | 0 |
+| Form 8883 | Federal 2025 |  | 0 | 77 | 0 | 0 | 0 | 77 | 0 | 0 |
+| Form 8925 | Federal 2025 |  | 0 | 11 | 0 | 0 | 0 | 11 | 0 | 0 |
+| Schedule A (Form 8978) | Federal 2025 |  | 0 | 154 | 0 | 0 | 0 | 154 | 0 | 0 |
+| Form 970 | Federal 2025 |  | 0 | 48 | 0 | 0 | 0 | 48 | 0 | 0 |
+| Form T (Timber) | Federal 2025 |  | 0 | 328 | 0 | 0 | 0 | 328 | 0 | 0 |
 | Schedule D (540) | California 2025 | Yes | 5 | 125 | 0 | 25 | 100 | 0 | 1 | 1 |
 | FTB 3885A | California 2025 | Yes | 3 | 65 | 14 | 1 | 50 | 0 | 0 | 0 |
-| Schedule CA (540) | California 2025 | Yes | 71 | 253 | 98 | 37 | 30 | 88 | 10 | 6 |
+| Schedule CA (540) | California 2025 | Yes | 81 | 253 | 98 | 37 | 30 | 88 | 10 | 6 |
 | FTB 3526 | California 2025 | Yes | 2 | 17 | 17 | 0 | 0 | 0 | 5 | 4 |
 | FTB 3805P | California 2025 | Yes | 2 | 27 | 11 | 0 | 8 | 8 | 0 | 1 |
 | FTB 3514 | California 2025 |  | 6 | 94 | 51 | 6 | 37 | 0 | 2 | 1 |
-| Form 540 | California 2025 | Yes | 75 | 169 | 80 | 18 | 6 | 65 | 13 | 21 |
-| Schedule P (540) | California 2025 | Yes | 20 | 131 | 21 | 46 | 12 | 52 | 8 | 13 |
+| Form 540 | California 2025 | Yes | 85 | 169 | 80 | 18 | 6 | 65 | 17 | 27 |
+| Schedule P (540) | California 2025 | Yes | 25 | 131 | 21 | 52 | 6 | 52 | 9 | 18 |
 | FTB 5805 | California 2025 | Yes | 1 | 111 | 55 | 0 | 0 | 56 | 1 | 1 |
 | FTB 3532 | California 2025 |  | 3 | 16 | 10 | 0 | 6 | 0 | 0 | 0 |
-| Form 540NR | California 2025 | Yes | 5 | 169 | 0 | 50 | 52 | 67 | 4 | 1 |
+| Form 540NR | California 2025 | Yes | 5 | 169 | 0 | 50 | 52 | 67 | 5 | 1 |
 | Schedule CA (540NR) | California 2025 | Yes | 5 | 415 | 0 | 84 | 243 | 88 | 6 | 2 |
-| Schedule S | California 2025 | Yes | 11 | 25 | 0 | 25 | 0 | 0 | 7 | 0 |
+| Schedule S | California 2025 | Yes | 12 | 25 | 0 | 25 | 0 | 0 | 7 | 0 |
 | FTB 3801 | California 2025 | Yes | 3 | 337 | 0 | 96 | 241 | 0 | 4 | 1 |
 | FTB 3510 | California 2025 | Yes | 3 | 40 | 0 | 39 | 1 | 0 | 2 | 4 |
 | FTB 3803 | California 2025 | Yes | 2 | 15 | 0 | 15 | 0 | 0 | 0 | 0 |
@@ -203,30 +221,30 @@ The golden suite ran 222 scenarios.
 | FTB 3913 | California 2025 |  | 2 | 9 | 0 | 9 | 0 | 0 | 0 | 0 |
 | FTB 5805F | California 2025 |  | 1 | 21 | 0 | 21 | 0 | 0 | 1 | 1 |
 | FTB 5870A | California 2025 |  | 2 | 225 | 0 | 125 | 100 | 0 | 0 | 0 |
-| FTB 3801-CR | California 2025 | Yes | 2 | 32 | 0 | 27 | 5 | 0 | 5 | 2 |
+| FTB 3801-CR | California 2025 | Yes | 3 | 32 | 0 | 27 | 5 | 0 | 5 | 4 |
 | FTB 3805E | California 2025 | Yes | 2 | 41 | 0 | 39 | 2 | 0 | 0 | 0 |
 | FTB 3840 | California 2025 | Yes | 1 | 112 | 0 | 51 | 61 | 0 | 0 | 0 |
 | Schedule D-1 | California 2025 | Yes | 2 | 172 | 0 | 65 | 100 | 7 | 0 | 0 |
 | Schedule D (540NR) | California 2025 | Yes | 3 | 125 | 0 | 25 | 100 | 0 | 1 | 1 |
 | Schedule P (540NR) | California 2025 | Yes | 1 | 180 | 0 | 42 | 61 | 77 | 6 | 1 |
-| FTB 3503 | California 2025 |  | 1 | 20 | 0 | 19 | 1 | 0 | 2 | 0 |
+| FTB 3503 | California 2025 |  | 2 | 20 | 0 | 19 | 1 | 0 | 2 | 0 |
 | FTB 3504 | California 2025 |  | 1 | 43 | 0 | 39 | 4 | 0 | 0 | 0 |
-| FTB 3521 | California 2025 |  | 0 | 57 | 0 | 0 | 0 | 57 | 0 | 0 |
-| FTB 3523 | California 2025 |  | 0 | 110 | 0 | 0 | 0 | 110 | 0 | 0 |
+| FTB 3521 | California 2025 |  | 2 | 57 | 0 | 46 | 11 | 0 | 3 | 0 |
+| FTB 3523 | California 2025 |  | 3 | 110 | 0 | 27 | 83 | 0 | 3 | 2 |
 | FTB 3531 | California 2025 |  | 0 | 59 | 0 | 0 | 0 | 59 | 0 | 0 |
-| FTB 3540 | California 2025 |  | 0 | 45 | 0 | 0 | 0 | 45 | 0 | 0 |
+| FTB 3540 | California 2025 |  | 2 | 45 | 0 | 44 | 1 | 0 | 2 | 1 |
 | FTB 3547 | California 2025 |  | 2 | 14 | 0 | 13 | 1 | 0 | 2 | 0 |
 | FTB 3548 | California 2025 |  | 2 | 19 | 0 | 18 | 1 | 0 | 2 | 0 |
-| FTB 3554 | California 2025 |  | 0 | 41 | 0 | 0 | 0 | 41 | 0 | 0 |
+| FTB 3554 | California 2025 |  | 1 | 41 | 0 | 39 | 2 | 0 | 2 | 1 |
 | FTB 3568 | California 2025 |  | 1 | 46 | 0 | 40 | 5 | 1 | 0 | 0 |
-| FTB 3592 | California 2025 |  | 2 | 18 | 0 | 16 | 2 | 0 | 2 | 0 |
+| FTB 3592 | California 2025 |  | 3 | 18 | 0 | 16 | 2 | 0 | 2 | 0 |
 | FTB 3596 | California 2025 |  | 1 | 25 | 0 | 25 | 0 | 0 | 1 | 0 |
 | FTB 3808 | California 2025 |  | 0 | 35 | 0 | 0 | 0 | 35 | 0 | 0 |
-| FTB 3814 | California 2025 |  | 0 | 119 | 0 | 0 | 0 | 119 | 0 | 0 |
+| FTB 3814 | California 2025 |  | 2 | 119 | 0 | 38 | 81 | 0 | 2 | 0 |
 | FTB 3820 | California 2025 |  | 0 | 22 | 0 | 0 | 0 | 22 | 0 | 0 |
 | FTB 3821 | California 2025 |  | 0 | 14 | 0 | 0 | 0 | 14 | 0 | 0 |
 | FTB 3831 | California 2025 |  | 0 | 78 | 0 | 0 | 0 | 78 | 0 | 0 |
-| FTB 3835 | California 2025 |  | 0 | 18 | 0 | 0 | 0 | 18 | 0 | 0 |
+| FTB 3835 | California 2025 |  | 2 | 18 | 0 | 15 | 3 | 0 | 1 | 2 |
 | FTB 3870 | California 2025 |  | 0 | 36 | 0 | 0 | 0 | 36 | 0 | 0 |
 | FTB 3872 | California 2025 |  | 1 | 34 | 0 | 18 | 16 | 0 | 0 | 0 |
 | FTB 4197 | California 2025 |  | 1 | 59 | 0 | 25 | 34 | 0 | 0 | 0 |
@@ -261,37 +279,37 @@ For each form: the fields that are not verified and that other fields read, by t
 ### Schedule D
 
 - Reads: Form 1040, Form 6781
-- Feeds: Form 1040, Form 1116, Form 172, Form 2210, FTB 3526, Form 3800, Form 4952, Form 6251, Form 8582-CR, Form 8615, Form 8834, Form 8960, Form 8995-A, Form 8995, Schedule 3, Schedule J
+- Feeds: Form 1040, Schedule B (Form 1116), Form 1116, Form 172, Form 2210, FTB 3526, Form 3800, Form 4952, Form 6251, Form 8582-CR, Form 8615, Form 8834, Form 8960, Form 8995-A, Form 8995, Schedule 3, Schedule J
 - Fields: 26 of 53 verified, 27 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.1b_adjustments` | Line 1b — Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box A or Box G checked | unsupported | 4469 | none |
-| `0.line.2_adjustments` | Line 2 — Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box B or Box H checked | unsupported | 4469 | none |
-| `0.line.3_proceeds` | Line 3 — Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked | locked | 4469 | none |
-| `0.line.3_cost` | Line 3 — Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked | locked | 4469 | none |
-| `0.line.3_adjustments` | Line 3 — Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked | unsupported | 4469 | none |
-| `0.line.8b_adjustments` | Line 8b — Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box D or Box J checked | unsupported | 4469 | none |
-| `0.line.9_adjustments` | Line 9 — Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box E or Box K checked | unsupported | 4469 | none |
-| `0.line.10_proceeds` | Line 10 — Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked | locked | 4469 | none |
-| `0.line.10_cost` | Line 10 — Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked | locked | 4469 | none |
-| `0.line.10_adjustments` | Line 10 — Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked | unsupported | 4469 | none |
+| `0.line.1b_adjustments` | Line 1b — Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box A or Box G checked | unsupported | 4733 | none |
+| `0.line.2_adjustments` | Line 2 — Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box B or Box H checked | unsupported | 4733 | none |
+| `0.line.3_proceeds` | Line 3 — Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked | locked | 4733 | none |
+| `0.line.3_cost` | Line 3 — Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked | locked | 4733 | none |
+| `0.line.3_adjustments` | Line 3 — Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked | locked | 4733 | none |
+| `0.line.8b_adjustments` | Line 8b — Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box D or Box J checked | unsupported | 4733 | none |
+| `0.line.9_adjustments` | Line 9 — Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box E or Box K checked | unsupported | 4733 | none |
+| `0.line.10_proceeds` | Line 10 — Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked | locked | 4733 | none |
+| `0.line.10_cost` | Line 10 — Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked | locked | 4733 | none |
+| `0.line.10_adjustments` | Line 10 — Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Totals for all transactions reported on Form(s) 8949 with Box F or Box L checked | locked | 4733 | none |
 
 17 more not checked, each of which feeds fewer fields.
 
 ### Form 1040
 
 - Reads: Form 2441, Form 4952, Form 6251, Form 8606, Form 8863, Form 8888, Form 8915-F, Form 8919, Form 8959, Form 8962, Form 8995, Form 8995-A, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule 8812, Schedule A, Schedule B, Schedule D, Schedule E, Schedule H, Schedule SE
-- Feeds: Form 1116, Form 1310, Form 172, Form 2210-F, Form 2210, Form 2441, FTB 3461, FTB 3506, FTB 3514, FTB 3526, FTB 3800, Form 3800, FTB 3801-CR, FTB 3801, FTB 3805V, FTB 3805Z, FTB 3807, FTB 3809, FTB 3853, Form 4563, Form 461, Form 4684, Form 4952, Form 540 2EZ, Form 540NR, Form 540, Form 5695, Form 6251, Form 8275, Form 8379, Form 8396, Form 8582-CR, Form 8582, Form 8615, Form 8697, Form 8801, Form 8815, Form 8828, Form 8834, Form 8839, Form 8859, Form 8862, Form 8863, Form 8867, Form 8880, Form 8888, Form 8911, Form 8912, Schedule A (Form 8936), Form 8936, Form 8938, Form 8960, Form 8962, Form 8978, Schedule C (Form 8995-A), Form 8995-A, Form 8995, Schedule 1-A, Schedule 1, Schedule 2, Schedule 3, Schedule 8812, Schedule A, Schedule CA (540NR), Schedule CA (540), Schedule D (540NR), Schedule D (540), Schedule D, Schedule EIC, Schedule J, Schedule R, Schedule S
+- Feeds: Schedule B (Form 1116), Form 1116, Form 1310, Form 172, Form 2210-F, Form 2210, Form 2441, FTB 3461, FTB 3506, FTB 3514, FTB 3526, FTB 3800, Form 3800, FTB 3801-CR, FTB 3801, FTB 3805V, FTB 3805Z, FTB 3807, FTB 3809, FTB 3853, Form 4563, Form 461, Form 4684, Form 4952, Form 540 2EZ, Form 540NR, Form 540, Form 5695, Form 6251, Form 8275, Form 8379, Form 8396, Form 8582-CR, Form 8582, Form 8615, Form 8697, Form 8801, Form 8815, Form 8828, Form 8834, Form 8839, Form 8859, Form 8862, Form 8863, Form 8867, Form 8880, Form 8888, Form 8911, Form 8912, Schedule A (Form 8936), Form 8936, Form 8938, Form 8960, Form 8962, Form 8978, Form 8990, Schedule A (Form 8995-A), Schedule C (Form 8995-A), Schedule D (Form 8995-A), Form 8995-A, Form 8995, Schedule 1-A, Schedule 1, Schedule 2, Schedule 3, Schedule 8812, Schedule A, Schedule CA (540NR), Schedule CA (540), Schedule D (540NR), Schedule D (540), Schedule D, Schedule EIC, Schedule J, Schedule R, Schedule S
 - Fields: 108 of 199 verified, 91 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `line.1c` | Line 1c — Tip income not reported on line 1a | locked | 4439 | Form 2441, FTB 3506, Form 8839, Schedule CA (540), Schedule CA (540NR) |
-| `line.1g` | Line 1g — Wages from Form 8919, line 6 | locked | 4439 | Form 2441, FTB 3506, Form 8839, Schedule CA (540), Schedule CA (540NR) |
-| `line.1b` | Line 1b — Household employee wages not reported on Form(s) W-2 | unsupported | 4431 | Form 2441, FTB 3506, Form 8839 |
-| `line.1d` | Line 1d — Medicaid waiver payments not reported on Form(s) W-2 | unsupported | 4431 | Form 2441, FTB 3506, Form 8839 |
-| `line.1f` | Line 1f — Employer-provided adoption benefits from Form 8839, line 31 | locked | 4430 | Form 2441, FTB 3506, Schedule CA (540) |
+| `line.1c` | Line 1c — Tip income not reported on line 1a | locked | 4703 | Form 2441, FTB 3506, Form 8839, Schedule CA (540), Schedule CA (540NR) |
+| `line.1g` | Line 1g — Wages from Form 8919, line 6 | locked | 4703 | Form 2441, FTB 3506, Form 8839, Schedule CA (540), Schedule CA (540NR) |
+| `line.1b` | Line 1b — Household employee wages not reported on Form(s) W-2 | unsupported | 4695 | Form 2441, FTB 3506, Form 8839 |
+| `line.1d` | Line 1d — Medicaid waiver payments not reported on Form(s) W-2 | unsupported | 4695 | Form 2441, FTB 3506, Form 8839 |
+| `line.1f` | Line 1f — Employer-provided adoption benefits from Form 8839, line 31 | locked | 4694 | Form 2441, FTB 3506, Schedule CA (540) |
 | `line.29` | Line 29 — American opportunity credit from Form 8863, line 8 | locked | 250 | Form 2210, Form 2210-F, Form 8379 |
 | `line.30` | Line 30 — Refundable adoption credit from Form 8839, line 13 | locked | 250 | Form 2210, Form 2210-F, Form 8379 |
 | `line.31` | Line 31 — Amount from Schedule 3, line 15 | locked | 66 | none |
@@ -308,9 +326,9 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.8b_mortgage_interest_not_form1098` | Line 8b — Home mortgage interest not reported to you on Form 1098 | not run | 3377 | Schedule CA (540), Schedule CA (540NR) |
-| `0.line.8c_points_not_form1098` | Line 8c — Points not reported to you on Form 1098 | not run | 3377 | Schedule CA (540), Schedule CA (540NR) |
-| `0.line.15_casualty_theft_loss` | Line 15 — Casualty and theft loss(es) from a federally declared disaster. Attach Form 4684. | not run | 3371 | Form 172, Schedule CA (540), Schedule CA (540NR) |
+| `0.line.8b_mortgage_interest_not_form1098` | Line 8b — Home mortgage interest not reported to you on Form 1098 | not run | 3641 | Schedule CA (540), Schedule CA (540NR) |
+| `0.line.8c_points_not_form1098` | Line 8c — Points not reported to you on Form 1098 | not run | 3641 | Schedule CA (540), Schedule CA (540NR) |
+| `0.line.15_casualty_theft_loss` | Line 15 — Casualty and theft loss(es) from a federally declared disaster. Attach Form 4684. | not run | 3635 | Form 172, Schedule CA (540), Schedule CA (540NR) |
 
 2 more not checked, each of which feeds fewer fields.
 
@@ -322,7 +340,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.3_excludable_savings_bond_interest` | Line 3 — Excludable interest on series EE and I U.S. savings bonds issued after 1989. Attach Form 8815 | locked | 4430 | Form 4952 |
+| `0.line.3_excludable_savings_bond_interest` | Line 3 — Excludable interest on series EE and I U.S. savings bonds issued after 1989. Attach Form 8815 | locked | 4694 | Form 4952 |
 
 58 more not checked, each of which feeds fewer fields.
 
@@ -357,17 +375,17 @@ For each form: the fields that are not verified and that other fields read, by t
 ### Schedule SE
 
 - Reads: Form 4137, Form 8919
-- Feeds: Form 1040, Form 2210, Form 2441, FTB 3506, Form 8606, Form 8859, Form 8959, Schedule C (Form 8995-A), Form 8995-A, Form 8995, Schedule 1, Schedule 2, Schedule 3, Schedule 8812, Schedule EIC
+- Feeds: Form 1040, Form 2210, Form 2441, FTB 3506, Form 8606, Form 8859, Form 8959, Schedule A (Form 8995-A), Schedule C (Form 8995-A), Form 8995-A, Form 8995, Schedule 1, Schedule 2, Schedule 3, Schedule 8812, Schedule EIC
 - Fields: 14 of 25 verified, 11 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.1a` | Line 1a — Net farm profit or (loss) from Schedule F, line 34, and farm partnerships, Schedule K-1 (Form 1065), box 14, code A | locked | 4493 | none |
-| `0.line.1b` | Line 1b — If you received social security retirement or disability benefits, enter the amount of Conservation Reserve Program payments included on Schedule F, line 4b, or listed on Schedule K-1 (Form 1065), box 20, code AQ | locked | 4493 | none |
-| `0.line.4b` | Line 4b — If you elect one or both of the optional methods, enter the total of lines 15 and 17 here | unsupported | 4491 | Form 1040, Schedule EIC |
-| `0.line.5b` | Line 5b — Multiply line 5a by 92.35% (0.9235). If less than $100, enter -0- | unsupported | 4485 | none |
-| `0.line.8b` | Line 8b — Unreported tips subject to social security tax from Form 4137, line 10 | not run | 4477 | none |
-| `0.line.8c` | Line 8c — Wages subject to social security tax from Form 8919, line 10 | locked | 4477 | none |
+| `0.line.1a` | Line 1a — Net farm profit or (loss) from Schedule F, line 34, and farm partnerships, Schedule K-1 (Form 1065), box 14, code A | locked | 4757 | none |
+| `0.line.1b` | Line 1b — If you received social security retirement or disability benefits, enter the amount of Conservation Reserve Program payments included on Schedule F, line 4b, or listed on Schedule K-1 (Form 1065), box 20, code AQ | locked | 4757 | none |
+| `0.line.4b` | Line 4b — If you elect one or both of the optional methods, enter the total of lines 15 and 17 here | unsupported | 4755 | Form 1040, Schedule EIC |
+| `0.line.5b` | Line 5b — Multiply line 5a by 92.35% (0.9235). If less than $100, enter -0- | unsupported | 4749 | none |
+| `0.line.8b` | Line 8b — Unreported tips subject to social security tax from Form 4137, line 10 | not run | 4741 | none |
+| `0.line.8c` | Line 8c — Wages subject to social security tax from Form 8919, line 10 | locked | 4741 | none |
 | `0.line.5a` | Line 5a — Enter your church employee income from Form W-2 | unsupported | 333 | Form 1040, Schedule EIC |
 
 4 more not checked, each of which feeds fewer fields.
@@ -380,94 +398,94 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.1a_rental_net_income` | Line 1a — Rental real estate activities with active participation: activities with net income (enter the amount from Part IV, column (a)) | locked | 4436 | none |
-| `0.line.1b_rental_net_loss` | Line 1b — Rental real estate activities with active participation: activities with net loss (enter the amount from Part IV, column (b)) | locked | 4436 | none |
-| `0.line.1c_rental_prior_unallowed` | Line 1c — Rental real estate activities with active participation: prior years' unallowed losses (enter the amount from Part IV, column (c)) | locked | 4436 | none |
-| `0.line.2c_other_prior_unallowed` | Line 2c — All other passive activities: prior years' unallowed losses (enter the amount from Part V, column (c)) | locked | 4436 | none |
-| `0.line.1d_rental_combined` | Line 1d — Combine lines 1a, 1b, and 1c | locked | 4435 | Form 3800, Form 8582-CR, Schedule 3, Schedule E |
-| `0.line.4_smaller_loss_1d_or_3` | Line 4 — Enter the smaller of the loss on line 1d or the loss on line 3 | locked | 4431 | none |
-| `0.line.5_allowance_threshold` | Line 5 — Enter $150,000. If married filing separately, see instructions | locked | 4431 | none |
-| `0.line.6_modified_agi` | Line 6 — Enter modified adjusted gross income, but not less than zero | locked | 4430 | none |
-| `0.line.7_line5_minus_line6` | Line 7 — Subtract line 6 from line 5 | locked | 4430 | none |
-| `0.line.8_half_of_line7` | Line 8 — Multiply line 7 by 50% (0.50). Do not enter more than $25,000 | locked | 4430 | none |
+| `0.line.1a_rental_net_income` | Line 1a — Rental real estate activities with active participation: activities with net income (enter the amount from Part IV, column (a)) | locked | 4700 | none |
+| `0.line.1b_rental_net_loss` | Line 1b — Rental real estate activities with active participation: activities with net loss (enter the amount from Part IV, column (b)) | locked | 4700 | none |
+| `0.line.1c_rental_prior_unallowed` | Line 1c — Rental real estate activities with active participation: prior years' unallowed losses (enter the amount from Part IV, column (c)) | locked | 4700 | none |
+| `0.line.2c_other_prior_unallowed` | Line 2c — All other passive activities: prior years' unallowed losses (enter the amount from Part V, column (c)) | locked | 4700 | none |
+| `0.line.1d_rental_combined` | Line 1d — Combine lines 1a, 1b, and 1c | locked | 4699 | Form 3800, Form 8582-CR, Schedule 3, Schedule E |
+| `0.line.4_smaller_loss_1d_or_3` | Line 4 — Enter the smaller of the loss on line 1d or the loss on line 3 | locked | 4695 | none |
+| `0.line.5_allowance_threshold` | Line 5 — Enter $150,000. If married filing separately, see instructions | locked | 4695 | none |
+| `0.line.6_modified_agi` | Line 6 — Enter modified adjusted gross income, but not less than zero | locked | 4694 | none |
+| `0.line.7_line5_minus_line6` | Line 7 — Subtract line 6 from line 5 | locked | 4694 | none |
+| `0.line.8_half_of_line7` | Line 8 — Multiply line 7 by 50% (0.50). Do not enter more than $25,000 | locked | 4694 | none |
 
 157 more not checked, each of which feeds fewer fields.
 
 ### Schedule E
 
 - Reads: Form 8582
-- Feeds: Form 1040, Form 1116, Form 172, FTB 3461, FTB 3801, FTB 3805V, Form 461, Form 8582, Form 8960, Schedule C (Form 8995-A), Form 8995, Schedule 1, Schedule 3, Schedule CA (540), Schedule EIC
+- Feeds: Form 1040, Schedule B (Form 1116), Form 1116, Form 172, FTB 3461, FTB 3801, FTB 3805V, Form 461, Form 8582, Form 8960, Schedule C (Form 8995-A), Form 8995, Schedule 1, Schedule 3, Schedule CA (540), Schedule EIC
 - Fields: 40 of 176 verified, 136 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `1.line.28_row_a_col_g_passive_loss_allowed` | Line 28 row A — (g) Passive loss allowed (attach Form 8582 if required) | locked | 4434 | none |
-| `1.line.28_row_a_col_h_passive_income` | Line 28 row A — (h) Passive income from Schedule K-1 | locked | 4434 | none |
-| `1.line.28_row_a_col_i_nonpassive_loss_allowed` | Line 28 row A — (i) Nonpassive loss allowed (see Schedule K-1) | locked | 4434 | none |
-| `1.line.28_row_a_col_j_section_179_deduction` | Line 28 row A — (j) Section 179 expense deduction from Form 4562 | not run | 4434 | none |
-| `1.line.28_row_a_col_k_nonpassive_income` | Line 28 row A — (k) Nonpassive income from Schedule K-1 | locked | 4434 | none |
-| `1.line.28_row_b_col_g_passive_loss_allowed` | Line 28 row B — (g) Passive loss allowed (attach Form 8582 if required) | locked | 4434 | none |
-| `1.line.28_row_b_col_h_passive_income` | Line 28 row B — (h) Passive income from Schedule K-1 | locked | 4434 | none |
-| `1.line.28_row_b_col_i_nonpassive_loss_allowed` | Line 28 row B — (i) Nonpassive loss allowed (see Schedule K-1) | locked | 4434 | none |
-| `1.line.28_row_b_col_j_section_179_deduction` | Line 28 row B — (j) Section 179 expense deduction from Form 4562 | not run | 4434 | none |
-| `1.line.28_row_b_col_k_nonpassive_income` | Line 28 row B — (k) Nonpassive income from Schedule K-1 | locked | 4434 | none |
+| `1.line.28_row_a_col_g_passive_loss_allowed` | Line 28 row A — (g) Passive loss allowed (attach Form 8582 if required) | locked | 4698 | none |
+| `1.line.28_row_a_col_h_passive_income` | Line 28 row A — (h) Passive income from Schedule K-1 | locked | 4698 | none |
+| `1.line.28_row_a_col_i_nonpassive_loss_allowed` | Line 28 row A — (i) Nonpassive loss allowed (see Schedule K-1) | locked | 4698 | none |
+| `1.line.28_row_a_col_j_section_179_deduction` | Line 28 row A — (j) Section 179 expense deduction from Form 4562 | not run | 4698 | none |
+| `1.line.28_row_a_col_k_nonpassive_income` | Line 28 row A — (k) Nonpassive income from Schedule K-1 | locked | 4698 | none |
+| `1.line.28_row_b_col_g_passive_loss_allowed` | Line 28 row B — (g) Passive loss allowed (attach Form 8582 if required) | locked | 4698 | none |
+| `1.line.28_row_b_col_h_passive_income` | Line 28 row B — (h) Passive income from Schedule K-1 | locked | 4698 | none |
+| `1.line.28_row_b_col_i_nonpassive_loss_allowed` | Line 28 row B — (i) Nonpassive loss allowed (see Schedule K-1) | locked | 4698 | none |
+| `1.line.28_row_b_col_j_section_179_deduction` | Line 28 row B — (j) Section 179 expense deduction from Form 4562 | not run | 4698 | none |
+| `1.line.28_row_b_col_k_nonpassive_income` | Line 28 row B — (k) Nonpassive income from Schedule K-1 | locked | 4698 | none |
 
 126 more not checked, each of which feeds fewer fields.
 
 ### Schedule 1
 
 - Reads: Form 1040, Form 461, Form 8889, Schedule E, Schedule SE
-- Feeds: Form 1040, Form 1116, Form 172, Form 2441, Form 2555, FTB 3461, FTB 3506, FTB 3514, FTB 3800, Form 3800, FTB 3801-CR, FTB 3801, FTB 3805V, Form 4563, Form 461, Form 540 2EZ, Form 540, Form 7206, Form 8275, Form 8582-CR, Form 8582, Form 8606, Form 8615, Form 8815, Form 8839, Form 8960, Form 8995, Schedule 1-A, Schedule 3, Schedule 8812, Schedule A, Schedule CA (540NR), Schedule CA (540)
+- Feeds: Form 1040, Schedule B (Form 1116), Form 1116, Form 172, Form 2441, Form 2555, FTB 3461, FTB 3506, FTB 3514, FTB 3800, Form 3800, FTB 3801-CR, FTB 3801, FTB 3805V, Form 4563, Form 461, Form 540 2EZ, Form 540, Form 7206, Form 8275, Form 8582-CR, Form 8582, Form 8606, Form 8615, Form 8815, Form 8839, Form 8960, Form 8990, Form 8995, Schedule 1-A, Schedule 3, Schedule 8812, Schedule A, Schedule CA (540NR), Schedule CA (540)
 - Fields: 35 of 72 verified, 37 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `1.line.12` | Line 12 — Certain business expenses of reservists, performing artists, and fee-basis government officials (attach Form 2106) | locked | 4442 | Form 1040, Form 3800, FTB 3801, FTB 3801-CR, Form 8582, Form 8582-CR, Form 8815, Form 8839, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
-| `0.line.6` | Line 6 — Farm income or (loss). Attach Schedule F | locked | 4441 | Form 1040, Form 1116, Form 172, Form 2441, FTB 3461, FTB 3514, Form 3800, FTB 3800, FTB 3801, FTB 3801-CR, Form 4563, Form 461, Form 540, Form 540 2EZ, Form 8582, Form 8582-CR, Form 8615, Form 8815, Form 8960, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
-| `1.line.24j` | Line 24j — Housing deduction from Form 2555 | locked | 4439 | Schedule CA (540) |
-| `0.line.8a` | Line 8a — Net operating loss | locked | 4435 | Form 1040, Form 172, Form 4563, Form 8615, Schedule CA (540), Schedule CA (540NR) |
-| `0.line.8c` | Line 8c — Cancellation of debt | locked | 4435 | Form 1116, Form 172, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
-| `1.line.14` | Line 14 — Moving expenses for members of the Armed Forces (attach Form 3903) | locked | 4435 | Form 1040, Form 3800, FTB 3801, FTB 3801-CR, Form 8582, Form 8582-CR, Form 8815, Form 8839, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
-| `1.line.17` | Line 17 — Self-employed health insurance deduction | locked | 4435 | Form 1040, Form 3800, FTB 3801, FTB 3801-CR, Form 8582, Form 8582-CR, Form 8815, Form 8839, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
-| `1.line.24b` | Line 24b — Deductible expenses related to income reported on line 8l from the rental of personal property engaged in for profit | unsupported | 4435 | FTB 3514, Form 540, Form 540 2EZ |
-| `1.line.24c` | Line 24c — Nontaxable amount of the value of Olympic and Paralympic medals and USOC prize money reported on line 8m | unsupported | 4435 | none |
-| `1.line.24g` | Line 24g — Contributions by certain chaplains to section 403(b) plans | unsupported | 4435 | none |
+| `1.line.12` | Line 12 — Certain business expenses of reservists, performing artists, and fee-basis government officials (attach Form 2106) | locked | 4706 | Form 1040, Form 3800, FTB 3801, FTB 3801-CR, Form 8582, Form 8582-CR, Form 8815, Form 8839, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
+| `0.line.6` | Line 6 — Farm income or (loss). Attach Schedule F | locked | 4705 | Form 1040, Form 1116, Schedule B (Form 1116), Form 172, Form 2441, FTB 3461, FTB 3514, Form 3800, FTB 3800, FTB 3801, FTB 3801-CR, Form 4563, Form 461, Form 540, Form 540 2EZ, Form 8582, Form 8582-CR, Form 8615, Form 8815, Form 8960, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
+| `1.line.24j` | Line 24j — Housing deduction from Form 2555 | locked | 4703 | Schedule CA (540) |
+| `0.line.8a` | Line 8a — Net operating loss | locked | 4699 | Form 1040, Form 172, Form 4563, Form 8615, Form 8990, Schedule CA (540), Schedule CA (540NR) |
+| `0.line.8c` | Line 8c — Cancellation of debt | locked | 4699 | Form 1116, Schedule B (Form 1116), Form 172, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
+| `1.line.14` | Line 14 — Moving expenses for members of the Armed Forces (attach Form 3903) | locked | 4699 | Form 1040, Form 3800, FTB 3801, FTB 3801-CR, Form 8582, Form 8582-CR, Form 8815, Form 8839, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
+| `1.line.17` | Line 17 — Self-employed health insurance deduction | locked | 4699 | Form 1040, Form 3800, FTB 3801, FTB 3801-CR, Form 8582, Form 8582-CR, Form 8815, Form 8839, Schedule 3, Schedule CA (540), Schedule CA (540NR) |
+| `1.line.24b` | Line 24b — Deductible expenses related to income reported on line 8l from the rental of personal property engaged in for profit | unsupported | 4699 | FTB 3514, Form 540, Form 540 2EZ |
+| `1.line.24c` | Line 24c — Nontaxable amount of the value of Olympic and Paralympic medals and USOC prize money reported on line 8m | unsupported | 4699 | none |
+| `1.line.24g` | Line 24g — Contributions by certain chaplains to section 403(b) plans | unsupported | 4699 | none |
 
 27 more not checked, each of which feeds fewer fields.
 
 ### Schedule 1-A
 
 - Reads: Form 1040, Schedule 1
-- Feeds: Form 1040, Form 1116, Form 6251, Schedule 3
+- Feeds: Form 1040, Schedule B (Form 1116), Form 1116, Form 6251, Schedule 3
 - Fields: 13 of 54 verified, 41 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.2a_puerto_rico_excluded_income` | Line 2a — Enter any income from Puerto Rico that you excluded | unsupported | 2458 | none |
-| `0.line.2b_form_2555_line_45` | Line 2b — Enter the amount from Form 2555, line 45 | locked | 2458 | none |
-| `0.line.2c_form_2555_line_50` | Line 2c — Enter the amount from Form 2555, line 50 | locked | 2458 | none |
-| `0.line.2d_form_4563_line_15` | Line 2d — Enter the amount from Form 4563, line 15 | locked | 2458 | none |
-| `0.line.2e_total_excluded_income` | Line 2e — Add lines 2a, 2b, 2c, and 2d | locked | 2457 | none |
-| `0.line.13_qualified_tips_deduction` | Line 13 — Qualified tips deduction. Subtract line 12 from line 7. If zero or less, enter -0- | unsupported | 2449 | none |
-| `0.line.21_qualified_overtime_deduction` | Line 21 — Qualified overtime compensation deduction. Subtract line 20 from line 15. If zero or less, enter -0- | unsupported | 2449 | none |
-| `1.line.30_car_loan_interest_deduction` | Line 30 — Qualified passenger vehicle loan interest deduction. Subtract line 29 from line 24. If zero or less, enter -0- | unsupported | 2449 | Form 1116, Schedule 3 |
+| `0.line.2a_puerto_rico_excluded_income` | Line 2a — Enter any income from Puerto Rico that you excluded | unsupported | 2684 | none |
+| `0.line.2b_form_2555_line_45` | Line 2b — Enter the amount from Form 2555, line 45 | locked | 2684 | none |
+| `0.line.2c_form_2555_line_50` | Line 2c — Enter the amount from Form 2555, line 50 | locked | 2684 | none |
+| `0.line.2d_form_4563_line_15` | Line 2d — Enter the amount from Form 4563, line 15 | locked | 2684 | none |
+| `0.line.2e_total_excluded_income` | Line 2e — Add lines 2a, 2b, 2c, and 2d | locked | 2683 | none |
+| `0.line.13_qualified_tips_deduction` | Line 13 — Qualified tips deduction. Subtract line 12 from line 7. If zero or less, enter -0- | unsupported | 2675 | none |
+| `0.line.21_qualified_overtime_deduction` | Line 21 — Qualified overtime compensation deduction. Subtract line 20 from line 15. If zero or less, enter -0- | unsupported | 2675 | none |
+| `1.line.30_car_loan_interest_deduction` | Line 30 — Qualified passenger vehicle loan interest deduction. Subtract line 29 from line 24. If zero or less, enter -0- | unsupported | 2675 | Form 1116, Schedule B (Form 1116), Schedule 3 |
 
 33 more not checked, each of which feeds fewer fields.
 
 ### Schedule 2
 
 - Reads: Form 1040, Form 4137, Form 6251, Form 8889, Form 8919, Form 8959, Form 8960, Form 8962, Schedule H, Schedule SE
-- Feeds: Form 1040, Form 1116, Form 2210-F, Form 2210, Form 3800, Form 6251, Form 8379, Form 8582-CR, Form 8801, Form 8834, Form 8911, Form 8912, Form 8938, Form 8978, Schedule 3, Schedule 8812
+- Feeds: Form 1040, Schedule B (Form 1116), Form 1116, Form 2210-F, Form 2210, Form 3800, Form 6251, Form 8379, Form 8582-CR, Form 8801, Form 8834, Form 8911, Form 8912, Form 8938, Form 8978, Schedule 3, Schedule 8812
 - Fields: 11 of 62 verified, 51 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.1b_new_clean_vehicle_credit_repayment` | Line 1b — Repayment of new clean vehicle credit(s) transferred to a registered dealer from Schedule A (Form 8936), Part II. Attach Form 8936 and Schedule A (Form 8936) | locked | 2258 | none |
-| `0.line.1c_previously_owned_clean_vehicle_credit_repayment` | Line 1c — Repayment of previously owned clean vehicle credit(s) transferred to a registered dealer from Schedule A (Form 8936), Part IV. Attach Form 8936 and Schedule A (Form 8936) | locked | 2258 | none |
-| `0.line.1d_recapture_net_epe_form4255` | Line 1d — Recapture of net EPE from Form 4255, line 2a, column (l) | locked | 2258 | none |
-| `0.line.1e_excessive_payments_epe_amount` | Line 1e — Excessive payments (EPs) on gross EPE from Form 4255, amount | locked | 2258 | none |
-| `0.line.1f_20pct_ep_amount` | Line 1f — 20% EP from Form 4255, amount | locked | 2258 | none |
-| `0.line.1y_other_additions_amount` | Line 1y — Other additions to tax (see instructions), amount | locked | 2258 | none |
+| `0.line.1b_new_clean_vehicle_credit_repayment` | Line 1b — Repayment of new clean vehicle credit(s) transferred to a registered dealer from Schedule A (Form 8936), Part II. Attach Form 8936 and Schedule A (Form 8936) | locked | 2414 | none |
+| `0.line.1c_previously_owned_clean_vehicle_credit_repayment` | Line 1c — Repayment of previously owned clean vehicle credit(s) transferred to a registered dealer from Schedule A (Form 8936), Part IV. Attach Form 8936 and Schedule A (Form 8936) | locked | 2414 | none |
+| `0.line.1d_recapture_net_epe_form4255` | Line 1d — Recapture of net EPE from Form 4255, line 2a, column (l) | locked | 2414 | none |
+| `0.line.1e_excessive_payments_epe_amount` | Line 1e — Excessive payments (EPs) on gross EPE from Form 4255, amount | locked | 2414 | none |
+| `0.line.1f_20pct_ep_amount` | Line 1f — 20% EP from Form 4255, amount | locked | 2414 | none |
+| `0.line.1y_other_additions_amount` | Line 1y — Other additions to tax (see instructions), amount | locked | 2414 | none |
 | `0.line.5_ss_medicare_tax_unreported_tips` | Line 5 — Social security and Medicare tax on unreported tip income. Attach Form 4137 | locked | 335 | Schedule 8812 |
 | `0.line.6_uncollected_ss_medicare_tax_wages` | Line 6 — Uncollected social security and Medicare tax on wages. Attach Form 8919 | locked | 335 | Schedule 8812 |
 | `0.line.13_uncollected_ss_medicare_rrta_tax_w2` | Line 13 — Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance from Form W-2, box 12 | unsupported | 334 | Schedule 8812 |
@@ -504,8 +522,8 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `1.line.30_line_2_col_d_total` | Line 30 — Complete line 2 on page 1 of this form. Don't include in column (d) any benefits shown on line 28 above. Then, add the amounts in column (d) and enter the total here | locked | 2309 | none |
-| `1.line.31_smaller_line_29_30` | Line 31 — Enter the smaller of line 29 or 30 | locked | 2308 | FTB 3506 |
+| `1.line.30_line_2_col_d_total` | Line 30 — Complete line 2 on page 1 of this form. Don't include in column (d) any benefits shown on line 28 above. Then, add the amounts in column (d) and enter the total here | locked | 2333 | none |
+| `1.line.31_smaller_line_29_30` | Line 31 — Enter the smaller of line 29 or 30 | locked | 2332 | FTB 3506 |
 
 17 more not checked, each of which feeds fewer fields.
 
@@ -571,8 +589,8 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `1.line.15b_qualified_disaster_distributions` | Line 15b — Enter the amount on line 15a attributable to qualified disaster distributions, if any, from 2025 Form(s) 8915-F | locked | 4451 | Form 8915-F |
-| `1.line.25b_roth_qualified_disaster_distributions` | Line 25b — Enter the amount on line 25a attributable to qualified disaster distributions, if any, from 2025 Form(s) 8915-F | not run | 4450 | Form 8915-F |
+| `1.line.15b_qualified_disaster_distributions` | Line 15b — Enter the amount on line 15a attributable to qualified disaster distributions, if any, from 2025 Form(s) 8915-F | locked | 4715 | Form 8915-F |
+| `1.line.25b_roth_qualified_disaster_distributions` | Line 25b — Enter the amount on line 25a attributable to qualified disaster distributions, if any, from 2025 Form(s) 8915-F | not run | 4714 | Form 8915-F |
 
 17 more not checked, each of which feeds fewer fields.
 
@@ -584,11 +602,11 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.4_archer_msa_contributions` | Line 4 — Amount contributed to Archer MSAs for 2025 from Form 8853 | not run | 4443 | none |
-| `0.line.7_additional_contribution_age_55` | Line 7 — Additional contribution amount if age 55 or older | unsupported | 4441 | none |
-| `0.line.10_qualified_hsa_funding_distributions` | Line 10 — Qualified HSA funding distributions | unsupported | 4441 | none |
-| `0.line.18_last_month_rule` | Line 18 — Last-month rule | unsupported | 4435 | none |
-| `0.line.19_qualified_hsa_funding_distribution` | Line 19 — Qualified HSA funding distribution | unsupported | 4435 | none |
+| `0.line.4_archer_msa_contributions` | Line 4 — Amount contributed to Archer MSAs for 2025 from Form 8853 | not run | 4707 | none |
+| `0.line.7_additional_contribution_age_55` | Line 7 — Additional contribution amount if age 55 or older | unsupported | 4705 | none |
+| `0.line.10_qualified_hsa_funding_distributions` | Line 10 — Qualified HSA funding distributions | unsupported | 4705 | none |
+| `0.line.18_last_month_rule` | Line 18 — Last-month rule | unsupported | 4699 | none |
+| `0.line.19_qualified_hsa_funding_distribution` | Line 19 — Qualified HSA funding distribution | unsupported | 4699 | none |
 | `0.line.17b_additional_20pct_tax` | Line 17b — Additional 20% tax | unsupported | 255 | Schedule 2 |
 | `0.line.21_additional_tax_10pct` | Line 21 — Additional tax. Multiply line 20 by 10% (0.10) | unsupported | 255 | Schedule 2 |
 
@@ -597,7 +615,7 @@ For each form: the fields that are not verified and that other fields read, by t
 ### Form 4952
 
 - Reads: Form 1040, Schedule B, Schedule D
-- Feeds: Form 1040, Form 1116, Form 2210, FTB 3526, Form 3800, Form 6251, Form 8582-CR, Form 8615, Form 8834, Schedule 3, Schedule A, Schedule J
+- Feeds: Form 1040, Schedule B (Form 1116), Form 1116, Form 2210, FTB 3526, Form 3800, Form 6251, Form 8582-CR, Form 8615, Form 8834, Schedule 3, Schedule A, Schedule J
 - Fields: 17 of 17 verified, 0 not checked
 
 ### Schedule 8812
@@ -651,24 +669,24 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### Form 8995-A
 
-- Reads: Form 1040, Form 461, Schedule C (Form 8995-A), Schedule D, Schedule SE
+- Reads: Form 1040, Form 461, Schedule A (Form 8995-A), Schedule C (Form 8995-A), Schedule D (Form 8995-A), Schedule D, Schedule SE
 - Feeds: Form 1040
-- Fields: 54 of 94 verified, 40 not checked
+- Fields: 56 of 94 verified, 38 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.14_a` | Line 14 — Patron reduction. Enter the amount from Schedule D (Form 8995-A), line 6, if any (Column A) | unsupported | 2357 | none |
-| `0.line.14_b` | Line 14 — Patron reduction. Enter the amount from Schedule D (Form 8995-A), line 6, if any (Column B) | unsupported | 2357 | none |
-| `1.line.29` | Line 29 — Qualified REIT dividends and PTP (loss) carryforward from prior years | unsupported | 2356 | none |
-| `1.line.38` | Line 38 — DPAD under section 199A(g) allocated from an agricultural or horticultural cooperative. Don't enter more than line 33 minus line 37 | unsupported | 2352 | none |
-| `0.line.2_c` | Line 2 — Qualified business income from the trade, business, or aggregation (Column C) | not run | 17 | none |
-| `0.line.4_c` | Line 4 — Allocable share of W-2 wages from the trade, business, or aggregation (Column C) | not run | 11 | none |
-| `0.line.7_c` | Line 7 — Allocable share of the unadjusted basis immediately after acquisition (UBIA) of all qualified property (Column C) | not run | 10 | none |
-| `0.line.3_c` | Line 3 — Multiply line 2 by 20% (0.20) (Column C) | not run | 9 | none |
-| `0.line.6_c` | Line 6 — Multiply line 4 by 25% (0.25) (Column C) | not run | 9 | none |
-| `0.line.8_c` | Line 8 — Multiply line 7 by 2.5% (0.025) (Column C) | not run | 9 | none |
+| `0.line.2_c` | Line 2 — Qualified business income from the trade, business, or aggregation (Column C) | locked | 2549 | none |
+| `0.line.4_c` | Line 4 — Allocable share of W-2 wages from the trade, business, or aggregation (Column C) | locked | 2545 | none |
+| `0.line.7_c` | Line 7 — Allocable share of the unadjusted basis immediately after acquisition (UBIA) of all qualified property (Column C) | locked | 2544 | none |
+| `0.line.6_c` | Line 6 — Multiply line 4 by 25% (0.25) (Column C) | locked | 2543 | none |
+| `0.line.8_c` | Line 8 — Multiply line 7 by 2.5% (0.025) (Column C) | locked | 2543 | none |
+| `0.line.5_c` | Line 5 — Multiply line 4 by 50% (0.50) (Column C) | locked | 2542 | none |
+| `0.line.9_c` | Line 9 — Add lines 6 and 8 (Column C) | locked | 2542 | none |
+| `0.line.3_c` | Line 3 — Multiply line 2 by 20% (0.20) (Column C) | locked | 2541 | none |
+| `0.line.10_c` | Line 10 — Enter the greater of line 5 or line 9 (Column C) | locked | 2541 | none |
+| `0.line.11_c` | Line 11 — W-2 wage and UBIA of qualified property limitation. Enter the smaller of line 3 or line 10 (Column C) | locked | 2524 | none |
 
-30 more not checked, each of which feeds fewer fields.
+28 more not checked, each of which feeds fewer fields.
 
 ### Form 8995
 
@@ -678,8 +696,8 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.3` | Line 3 — Qualified business net (loss) carryforward from the prior year | locked | 2356 | none |
-| `0.line.7` | Line 7 — Qualified REIT dividends and qualified PTP (loss) carryforward from the prior year | unsupported | 2356 | none |
+| `0.line.3` | Line 3 — Qualified business net (loss) carryforward from the prior year | locked | 2521 | none |
+| `0.line.7` | Line 7 — Qualified REIT dividends and qualified PTP (loss) carryforward from the prior year | unsupported | 2521 | none |
 
 5 more not checked, each of which feeds fewer fields.
 
@@ -809,7 +827,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.16_excess_business_loss` | Line 16 — Add lines 14 and 15 | locked | 4430 | Form 1116, Form 8995-A, Schedule C (Form 8995-A), Schedule 1 |
+| `0.line.16_excess_business_loss` | Line 16 — Add lines 14 and 15 | locked | 4694 | Form 1116, Form 8995-A, Schedule C (Form 8995-A), Schedule 1 |
 
 15 more not checked, each of which feeds fewer fields.
 
@@ -1015,7 +1033,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.14_excludable_bond_interest` | Line 14 — Excludable savings bond interest. Subtract line 13 from line 8 | locked | 4430 | Schedule B |
+| `0.line.14_excludable_bond_interest` | Line 14 — Excludable savings bond interest. Subtract line 13 from line 8 | locked | 4694 | Schedule B |
 
 38 more not checked, each of which feeds fewer fields.
 
@@ -1121,7 +1139,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `2.line.26_amount_subject_to_tax` | Line 26 — Amount subject to tax. Subtract line 25 from line 24. If zero or less, enter -0- | locked | 4436 | Form 1040 |
+| `2.line.26_amount_subject_to_tax` | Line 26 — Amount subject to tax. Subtract line 25 from line 24. If zero or less, enter -0- | locked | 4700 | Form 1040 |
 
 94 more not checked, each of which feeds fewer fields.
 
@@ -1133,8 +1151,8 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.10_wages_subject_social_security_tax` | Line 10 — Wages subject to social security tax. Enter the smaller of line 6 or line 9 | locked | 4478 | Schedule SE |
-| `0.line.6_total_wages` | Line 6 — Total wages. Combine lines 1 through 5 in column (f) | locked | 4450 | Form 1040, Form 8959 |
+| `0.line.10_wages_subject_social_security_tax` | Line 10 — Wages subject to social security tax. Enter the smaller of line 6 or line 9 | locked | 4742 | Schedule SE |
+| `0.line.6_total_wages` | Line 6 — Total wages. Combine lines 1 through 5 in column (f) | locked | 4714 | Form 1040, Form 8959 |
 | `0.line.13_total_uncollected_tax` | Line 13 — Add lines 11 and 12 | locked | 336 | Schedule 2 |
 
 36 more not checked, each of which feeds fewer fields.
@@ -1205,8 +1223,8 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.8_short_term_capital_gain_loss` | Line 8 — Short-term capital gain or (loss). Multiply line 7 by 40% (0.40) | locked | 4469 | Schedule D |
-| `0.line.9_long_term_capital_gain_loss` | Line 9 — Long-term capital gain or (loss). Multiply line 7 by 60% (0.60) | locked | 4469 | Schedule D |
+| `0.line.8_short_term_capital_gain_loss` | Line 8 — Short-term capital gain or (loss). Multiply line 7 by 40% (0.40) | locked | 4733 | Schedule D |
+| `0.line.9_long_term_capital_gain_loss` | Line 9 — Long-term capital gain or (loss). Multiply line 7 by 60% (0.60) | locked | 4733 | Schedule D |
 
 69 more not checked, each of which feeds fewer fields.
 
@@ -1610,7 +1628,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### Schedule B (Form 1116)
 
-- Reads: none
+- Reads: Form 1040, Form 4952, Schedule 1, Schedule 1-A, Schedule 2, Schedule D, Schedule E
 - Feeds: none
 - Fields: 0 of 165 verified, 165 not checked
 
@@ -1714,7 +1732,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### Form 8990
 
-- Reads: none
+- Reads: Form 1040, Schedule 1
 - Feeds: none
 - Fields: 0 of 134 verified, 134 not checked
 
@@ -1722,11 +1740,24 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### Schedule A (Form 8995-A)
 
-- Reads: none
-- Feeds: none
+- Reads: Form 1040, Schedule SE
+- Feeds: Form 8995-A
 - Fields: 0 of 49 verified, 49 not checked
 
-49 more not checked, each of which feeds fewer fields.
+| Field | Label | State | Feeds | Read by forms |
+| --- | --- | --- | --- | --- |
+| `0.line.5_taxable_income_before_qbid` | Line 5 — Taxable income before qualified business income deduction | locked | 2593 | none |
+| `0.line.6_threshold` | Line 6 — Threshold. Enter $197,300 ($394,600 if married filing jointly) | locked | 2593 | none |
+| `0.line.7_taxable_income_over_threshold` | Line 7 — Subtract line 6 from line 5 | locked | 2592 | none |
+| `0.line.8_phase_in_range` | Line 8 — Phase-in range. Enter $50,000 ($100,000 if married filing jointly) | locked | 2592 | none |
+| `0.line.2_qualified_business_income_col_b` | Line 2, column B — Qualified business income or (loss) from the trade or business | locked | 2551 | none |
+| `0.line.2_qualified_business_income_col_c` | Line 2, column C — Qualified business income or (loss) from the trade or business | locked | 2551 | none |
+| `0.line.11_applicable_pct_qbi_col_b` | Line 11, column B — Applicable percentage of qualified business income or (loss). Multiply line 2 by line 10 | locked | 2550 | Form 8995-A |
+| `0.line.11_applicable_pct_qbi_col_c` | Line 11, column C — Applicable percentage of qualified business income or (loss). Multiply line 2 by line 10 | locked | 2550 | Form 8995-A |
+| `0.line.3_allocable_w2_wages_col_b` | Line 3, column B — Allocable share of W-2 wages from the trade or business | locked | 2547 | none |
+| `0.line.3_allocable_w2_wages_col_c` | Line 3, column C — Allocable share of W-2 wages from the trade or business | locked | 2547 | none |
+
+39 more not checked, each of which feeds fewer fields.
 
 ### Schedule B (Form 8995-A)
 
@@ -1738,11 +1769,21 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### Schedule D (Form 8995-A)
 
-- Reads: none
-- Feeds: none
+- Reads: Form 1040
+- Feeds: Form 8995-A
 - Fields: 0 of 23 verified, 23 not checked
 
-23 more not checked, each of which feeds fewer fields.
+| Field | Label | State | Feeds | Read by forms |
+| --- | --- | --- | --- | --- |
+| `0.line.2_qbi_qualified_payments_a` | Line 2, column A — Qualified business income allocable to qualified payments received from cooperative | locked | 2527 | none |
+| `0.line.4_w2_wages_qualified_payments_a` | Line 4, column A — W-2 wages from trade or business allocable to the qualified payments | locked | 2527 | none |
+| `0.line.6_patron_reduction_a` | Line 6, column A — Patron reduction. Enter the smaller of line 3 or line 5 | locked | 2524 | Form 8995-A |
+| `0.line.2_qbi_qualified_payments_b` | Line 2, column B — Qualified business income allocable to qualified payments received from cooperative | not run | 3 | none |
+| `0.line.2_qbi_qualified_payments_c` | Line 2, column C — Qualified business income allocable to qualified payments received from cooperative | not run | 3 | none |
+| `0.line.4_w2_wages_qualified_payments_b` | Line 4, column B — W-2 wages from trade or business allocable to the qualified payments | not run | 3 | none |
+| `0.line.4_w2_wages_qualified_payments_c` | Line 4, column C — W-2 wages from trade or business allocable to the qualified payments | not run | 3 | none |
+
+16 more not checked, each of which feeds fewer fields.
 
 ### Form 8997
 
@@ -1760,6 +1801,150 @@ For each form: the fields that are not verified and that other fields read, by t
 
 14 more not checked, each of which feeds fewer fields.
 
+### Schedule D (Form 1065)
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 43 verified, 43 not checked
+
+43 more not checked, each of which feeds fewer fields.
+
+### Form 3115
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 294 verified, 294 not checked
+
+294 more not checked, each of which feeds fewer fields.
+
+### Form 5074
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 69 verified, 69 not checked
+
+69 more not checked, each of which feeds fewer fields.
+
+### Form 7204
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 18 verified, 18 not checked
+
+18 more not checked, each of which feeds fewer fields.
+
+### Form 8689
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 48 verified, 48 not checked
+
+48 more not checked, each of which feeds fewer fields.
+
+### Form 8825
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 205 verified, 205 not checked
+
+205 more not checked, each of which feeds fewer fields.
+
+### Form 8838
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 20 verified, 20 not checked
+
+20 more not checked, each of which feeds fewer fields.
+
+### Form 8838-P
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 27 verified, 27 not checked
+
+27 more not checked, each of which feeds fewer fields.
+
+### Form 8840
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 62 verified, 62 not checked
+
+62 more not checked, each of which feeds fewer fields.
+
+### Form 8843
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 48 verified, 48 not checked
+
+48 more not checked, each of which feeds fewer fields.
+
+### Form 8854
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 207 verified, 207 not checked
+
+207 more not checked, each of which feeds fewer fields.
+
+### Form 8866
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 57 verified, 57 not checked
+
+57 more not checked, each of which feeds fewer fields.
+
+### Form 8873
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 152 verified, 152 not checked
+
+152 more not checked, each of which feeds fewer fields.
+
+### Form 8883
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 77 verified, 77 not checked
+
+77 more not checked, each of which feeds fewer fields.
+
+### Form 8925
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 11 verified, 11 not checked
+
+11 more not checked, each of which feeds fewer fields.
+
+### Schedule A (Form 8978)
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 154 verified, 154 not checked
+
+154 more not checked, each of which feeds fewer fields.
+
+### Form 970
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 48 verified, 48 not checked
+
+48 more not checked, each of which feeds fewer fields.
+
+### Form T (Timber)
+
+- Reads: none
+- Feeds: none
+- Fields: 0 of 328 verified, 328 not checked
+
+328 more not checked, each of which feeds fewer fields.
+
 ### Schedule D (540)
 
 - Reads: Form 1040
@@ -1768,9 +1953,9 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `3.line.10` | Line 10 . Enter the gain or (loss) from federal Form 1040 or 1040-SR, line 7a. | locked | 713 | none |
-| `3.line.12b` | Line 12 b . If line 10 is less than line 11, enter the difference here and on Schedule CA (540), Part I, Section A, line 7a, column C. | locked | 710 | Schedule CA (540) |
-| `3.line.12a` | Line 12 a . If line 10 is more than line 11, enter the difference here and on Schedule CA (540), Part I, Section A, line 7a, column B. | locked | 708 | Schedule CA (540) |
+| `3.line.10` | Line 10 . Enter the gain or (loss) from federal Form 1040 or 1040-SR, line 7a. | locked | 751 | none |
+| `3.line.12b` | Line 12 b . If line 10 is less than line 11, enter the difference here and on Schedule CA (540), Part I, Section A, line 7a, column C. | locked | 748 | Schedule CA (540) |
+| `3.line.12a` | Line 12 a . If line 10 is more than line 11, enter the difference here and on Schedule CA (540), Part I, Section A, line 7a, column B. | locked | 746 | Schedule CA (540) |
 
 122 more not checked, each of which feeds fewer fields.
 
@@ -1790,16 +1975,16 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `5.page2.job_expenses_21_amount` | Line 21. Other expenses: investment, safe deposit box, etcetera. Enter amount. | not run | 821 | FTB 3526 |
-| `5.page2.job_expenses_19` | Job Expenses and Certain Miscellaneous Deductions. Line 19. Unreimbursed employee expenses: job travel, union dues, job education, etcetera. Attach federal Form 2106 if required. See instructions. | unsupported | 820 | FTB 3805V |
-| `5.page2.job_expenses_20` | Line 20. Tax preparation fees. | unsupported | 820 | none |
-| `5.page2.job_expenses_22_total` | Line 22. Add line 19 through line 21. | not run | 819 | none |
-| `5.page2.job_expenses_25_net` | Line 25. Subtract line 24 from line 22. If line 24 is more than line 22, enter 0. | not run | 818 | FTB 3526, Schedule P (540) |
-| `4.page2.taxes_5e_additions` | Line 5e. Column C. Additions. | not run | 723 | none |
-| `4.page2.taxes_6_subtractions` | Line 6. Column B. Subtractions. | unsupported | 723 | Schedule P (540) |
-| `4.page2.taxes_6_additions` | Line 6. Column C. Additions. | unsupported | 723 | none |
-| `4.page2.interest_8e_subtractions` | Line 8e. Column B. Subtractions. | unsupported | 723 | none |
-| `4.page2.interest_8e_additions` | Line 8e. Column C. Additions. | not run | 723 | none |
+| `5.page2.job_expenses_21_amount` | Line 21. Other expenses: investment, safe deposit box, etcetera. Enter amount. | not run | 859 | FTB 3526 |
+| `5.page2.job_expenses_19` | Job Expenses and Certain Miscellaneous Deductions. Line 19. Unreimbursed employee expenses: job travel, union dues, job education, etcetera. Attach federal Form 2106 if required. See instructions. | unsupported | 858 | FTB 3805V |
+| `5.page2.job_expenses_20` | Line 20. Tax preparation fees. | unsupported | 858 | none |
+| `5.page2.job_expenses_22_total` | Line 22. Add line 19 through line 21. | not run | 857 | none |
+| `5.page2.job_expenses_25_net` | Line 25. Subtract line 24 from line 22. If line 24 is more than line 22, enter 0. | not run | 856 | FTB 3526, Schedule P (540) |
+| `4.page2.taxes_5e_additions` | Line 5e. Column C. Additions. | not run | 761 | none |
+| `4.page2.taxes_6_subtractions` | Line 6. Column B. Subtractions. | unsupported | 761 | Schedule P (540) |
+| `4.page2.taxes_6_additions` | Line 6. Column C. Additions. | unsupported | 761 | none |
+| `4.page2.interest_8e_subtractions` | Line 8e. Column B. Subtractions. | unsupported | 761 | none |
+| `4.page2.interest_8e_additions` | Line 8e. Column C. Additions. | not run | 761 | none |
 
 145 more not checked, each of which feeds fewer fields.
 
@@ -1834,14 +2019,14 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### Form 540
 
-- Reads: Form 1040, FTB 3506, FTB 3507, FTB 3510, FTB 3801-CR, FTB 3804-CR, FTB 3805P, FTB 5805, FTB 5805F, Schedule 1, Schedule CA (540), Schedule G-1, Schedule P (540)
-- Feeds: FTB 3503, FTB 3506, FTB 3510, FTB 3541, FTB 3547, FTB 3548, FTB 3592, FTB 3800, FTB 3801-CR, FTB 3804-CR, FTB 3805V, FTB 3805Z, FTB 3807, FTB 3809, FTB 3853, FTB 5805F, FTB 5805, Schedule CA (540), Schedule P (540NR), Schedule P (540), Schedule S
+- Reads: Form 1040, FTB 3506, FTB 3507, FTB 3510, FTB 3523, FTB 3540, FTB 3554, FTB 3801-CR, FTB 3804-CR, FTB 3805P, FTB 3835, FTB 5805, FTB 5805F, Schedule 1, Schedule CA (540), Schedule G-1, Schedule P (540)
+- Feeds: FTB 3503, FTB 3506, FTB 3510, FTB 3521, FTB 3523, FTB 3540, FTB 3541, FTB 3547, FTB 3548, FTB 3554, FTB 3592, FTB 3800, FTB 3801-CR, FTB 3804-CR, FTB 3805V, FTB 3805Z, FTB 3807, FTB 3809, FTB 3814, FTB 3835, FTB 3853, FTB 5805F, FTB 5805, Schedule CA (540), Schedule P (540NR), Schedule P (540), Schedule S
 - Fields: 80 of 169 verified, 89 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `line.34_tax_amount` | Line 34. Tax. See instructions. | locked | 216 | FTB 5805F |
-| `line.46_renters_credit` | Line 46. Nonrefundable Renter’s Credit. See instructions. | unsupported | 96 | FTB 3541, FTB 3592, FTB 3804-CR, FTB 3805Z, FTB 3809, Schedule P (540), Schedule S |
+| `line.34_tax_amount` | Line 34. Tax. See instructions. | locked | 250 | FTB 5805F |
+| `line.46_renters_credit` | Line 46. Nonrefundable Renter’s Credit. See instructions. | unsupported | 106 | FTB 3521, FTB 3523, FTB 3540, FTB 3541, FTB 3592, FTB 3804-CR, FTB 3805Z, FTB 3809, FTB 3835, Schedule P (540), Schedule S |
 | `line.40_child_dependent_care_credit` | Special Credits. Line 40. Nonrefundable Child and Dependent Care Expenses Credit. See instructions. | locked | 65 | FTB 3804-CR, Schedule P (540), Schedule S |
 | `line.73_withholding_592b_593` | Line 73. Withholding (Form 592-B and/or Form 593). See instructions | unsupported | 37 | FTB 5805, FTB 5805F |
 | `line.43_credit_amount` | Line 43. Enter credit amount | locked | 36 | none |
@@ -1855,22 +2040,22 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### Schedule P (540)
 
-- Reads: FTB 3506, FTB 3507, FTB 3510, FTB 3526, FTB 3801-CR, FTB 3804-CR, Form 540, Schedule CA (540)
-- Feeds: FTB 3503, FTB 3507, FTB 3510, FTB 3541, FTB 3547, FTB 3548, FTB 3592, FTB 3804-CR, FTB 3805Z, FTB 3807, FTB 3809, Form 540, Schedule S
+- Reads: FTB 3506, FTB 3507, FTB 3510, FTB 3523, FTB 3526, FTB 3801-CR, FTB 3804-CR, Form 540, Schedule CA (540)
+- Feeds: FTB 3503, FTB 3507, FTB 3510, FTB 3521, FTB 3523, FTB 3540, FTB 3541, FTB 3547, FTB 3548, FTB 3554, FTB 3592, FTB 3804-CR, FTB 3805Z, FTB 3807, FTB 3809, FTB 3814, Form 540, Schedule S
 - Fields: 21 of 131 verified, 110 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.13a_circulation_expenditures` | Line 13 . Other adjustments and preferences. Enter the amount, if any, for each item, a through I. See instructions. Item A. Circulation expenditures. | unsupported | 195 | none |
-| `0.line.13g_mining_costs` | Item G. Mining costs. | unsupported | 195 | none |
-| `0.line.13b_depletion` | Item B. Depletion. | unsupported | 195 | none |
-| `0.line.13h_patrons_adjustment` | Item H. Patron’s adjustment. | unsupported | 195 | none |
-| `0.line.13c_installment_sales` | Item C. Installment sales. | unsupported | 195 | none |
-| `0.line.13i_pollution_control_facilities` | Item I. Pollution control facilities. | unsupported | 195 | none |
-| `0.line.13d_intangible_drilling_costs` | Item D. Intangible drilling costs. | unsupported | 195 | none |
-| `0.line.13j_research_experimental` | Item J. Research and experimental. | unsupported | 195 | none |
-| `0.line.13e_long_term_contracts` | Item E. Long-term contracts. | unsupported | 195 | none |
-| `0.line.13k_tax_shelter_farm_activities` | Item K. Tax shelter farm activities. | unsupported | 195 | none |
+| `0.line.13a_circulation_expenditures` | Line 13 . Other adjustments and preferences. Enter the amount, if any, for each item, a through I. See instructions. Item A. Circulation expenditures. | unsupported | 224 | none |
+| `0.line.13g_mining_costs` | Item G. Mining costs. | unsupported | 224 | none |
+| `0.line.13b_depletion` | Item B. Depletion. | unsupported | 224 | none |
+| `0.line.13h_patrons_adjustment` | Item H. Patron’s adjustment. | unsupported | 224 | none |
+| `0.line.13c_installment_sales` | Item C. Installment sales. | unsupported | 224 | none |
+| `0.line.13i_pollution_control_facilities` | Item I. Pollution control facilities. | unsupported | 224 | none |
+| `0.line.13d_intangible_drilling_costs` | Item D. Intangible drilling costs. | unsupported | 224 | none |
+| `0.line.13j_research_experimental` | Item J. Research and experimental. | unsupported | 224 | none |
+| `0.line.13e_long_term_contracts` | Item E. Long-term contracts. | unsupported | 224 | none |
+| `0.line.13k_tax_shelter_farm_activities` | Item K. Tax shelter farm activities. | unsupported | 224 | none |
 
 100 more not checked, each of which feeds fewer fields.
 
@@ -1905,7 +2090,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### Form 540NR
 
-- Reads: Form 1040, Schedule CA (540), Schedule CA (540NR), Schedule P (540NR)
+- Reads: Form 1040, FTB 3835, Schedule CA (540), Schedule CA (540NR), Schedule P (540NR)
 - Feeds: Schedule P (540NR)
 - Fields: 0 of 169 verified, 169 not checked
 
@@ -1961,7 +2146,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.3_total_passive_income_or_loss` | Line 3. Combine line 1 d and line 2 d. If the result is net income or zero, see the instructions for line 3. If line 3 and line 1 d are losses, go to line 4. Otherwise, enter zero on line 9 and go to line 10. See instructions. | locked | 155 | FTB 3801-CR |
+| `0.line.3_total_passive_income_or_loss` | Line 3. Combine line 1 d and line 2 d. If the result is net income or zero, see the instructions for line 3. If line 3 and line 1 d are losses, go to line 4. Otherwise, enter zero on line 9 and go to line 10. See instructions. | locked | 174 | FTB 3801-CR |
 
 336 more not checked, each of which feeds fewer fields.
 
@@ -1973,8 +2158,8 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.32_combine_lines_30_and_31` | Line 32. Combine line 30 and line 31. See instructions. | locked | 146 | Form 540, Schedule P (540), Schedule P (540NR), Schedule S |
-| `0.line.38_prior_year_amt_credit` | Line 38. Prior year A M T credit. Enter the smaller of line 32 or line 37 here and in column (b) of your 2025 Schedule P (540), Part III, line 10; Schedule P (540NR), Part III, line 10; or Schedule P (541), Part IV, line 9. | locked | 134 | Schedule P (540) |
+| `0.line.32_combine_lines_30_and_31` | Line 32. Combine line 30 and line 31. See instructions. | locked | 160 | Form 540, Schedule P (540), Schedule P (540NR), Schedule S |
+| `0.line.38_prior_year_amt_credit` | Line 38. Prior year A M T credit. Enter the smaller of line 32 or line 37 here and in column (b) of your 2025 Schedule P (540), Part III, line 10; Schedule P (540NR), Part III, line 10; or Schedule P (541), Part IV, line 9. | locked | 148 | Schedule P (540) |
 
 38 more not checked, each of which feeds fewer fields.
 
@@ -1994,7 +2179,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.28_tax_on_lump_sum_distribution` | Line 28. Tax on lump-sum distribution. Add Part II, line 7 and Part III, line 27. Enter here and on Form 540, line 34; Form 540NR, line 41; or Form 541, line 21b. Multiple recipients, see instructions. | locked | 218 | Form 540, Schedule S |
+| `0.line.28_tax_on_lump_sum_distribution` | Line 28. Tax on lump-sum distribution. Add Part II, line 7 and Part III, line 27. Enter here and on Form 540, line 34; Form 540NR, line 41; or Form 541, line 21b. Multiple recipients, see instructions. | locked | 252 | Form 540, Schedule S |
 
 29 more not checked, each of which feeds fewer fields.
 
@@ -2022,16 +2207,16 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `1.line.13_dependent_care_benefits_received` | Part four . Dependent Care Benefits. Line 13 .  Enter the total amount of dependent care benefits you received for 2025 . This amount should be shown in box 10 of your federal Form or Forms W-2 . Do not include amounts that were reported to you as wages in box 1 of federal Form or Forms W-2 . If you were self-employed or a partner, include amounts you received under a dependent care assistance program from your sole proprietorship or partnership. See instructions. | locked | 200 | none |
-| `1.line.14_carryover_used_grace_period` | Line 14 . Enter the amount, if any, you carried over from 2024 and used in 2025 during the grace period. See instructions. | locked | 200 | none |
-| `1.line.15_forfeited_or_carried_forward` | Line 15 . Enter the amount, if any, you forfeited or carried forward to 2026 . See instructions. | locked | 200 | none |
-| `1.line.16_combined_benefits` | Line 16 . Combine line 13 through line 15 . | locked | 199 | none |
-| `1.line.17_qualified_expenses_incurred` | Line 17 . Enter the total amount of qualified expenses incurred in 2025 for the care of the qualifying person or persons. See instructions. | locked | 198 | none |
-| `1.line.18_smaller_of_line_16_or_17` | Line 18 . Enter the smaller of line 16 or line 17 . | locked | 197 | none |
-| `1.line.19_your_earned_income` | Line 19 . Enter your earned income. | locked | 197 | none |
-| `1.line.20_spouse_earned_income` | Line 20 . If married or a Registered Domestic Partner filing a joint return, enter YOUR SPOUSE’S/Registered Domestic Partner’s earned income (if your spouse/Registered Domestic Partner was a student or was disabled, see the instructions for line 5); if married or a Registered Domestic Partner filing a separate tax return, see the instructions for the amount to enter; all others, enter the amount from line 19 . | locked | 197 | none |
-| `1.line.23_benefits_from_own_business` | Line 23 . Enter the amount from line 13 that you received from your sole proprietorship or partnership. If you did not receive any amounts, enter 0 . | locked | 197 | none |
-| `1.line.21_smallest_of_line_18_19_20` | Line 21 . Enter the smallest of line 18, line 19, or line 20 . | locked | 196 | none |
+| `1.line.13_dependent_care_benefits_received` | Part four . Dependent Care Benefits. Line 13 .  Enter the total amount of dependent care benefits you received for 2025 . This amount should be shown in box 10 of your federal Form or Forms W-2 . Do not include amounts that were reported to you as wages in box 1 of federal Form or Forms W-2 . If you were self-employed or a partner, include amounts you received under a dependent care assistance program from your sole proprietorship or partnership. See instructions. | locked | 224 | none |
+| `1.line.14_carryover_used_grace_period` | Line 14 . Enter the amount, if any, you carried over from 2024 and used in 2025 during the grace period. See instructions. | locked | 224 | none |
+| `1.line.15_forfeited_or_carried_forward` | Line 15 . Enter the amount, if any, you forfeited or carried forward to 2026 . See instructions. | locked | 224 | none |
+| `1.line.16_combined_benefits` | Line 16 . Combine line 13 through line 15 . | locked | 223 | none |
+| `1.line.17_qualified_expenses_incurred` | Line 17 . Enter the total amount of qualified expenses incurred in 2025 for the care of the qualifying person or persons. See instructions. | locked | 222 | none |
+| `1.line.18_smaller_of_line_16_or_17` | Line 18 . Enter the smaller of line 16 or line 17 . | locked | 221 | none |
+| `1.line.19_your_earned_income` | Line 19 . Enter your earned income. | locked | 221 | none |
+| `1.line.20_spouse_earned_income` | Line 20 . If married or a Registered Domestic Partner filing a joint return, enter YOUR SPOUSE’S/Registered Domestic Partner’s earned income (if your spouse/Registered Domestic Partner was a student or was disabled, see the instructions for line 5); if married or a Registered Domestic Partner filing a separate tax return, see the instructions for the amount to enter; all others, enter the amount from line 19 . | locked | 221 | none |
+| `1.line.23_benefits_from_own_business` | Line 23 . Enter the amount from line 13 that you received from your sole proprietorship or partnership. If you did not receive any amounts, enter 0 . | locked | 221 | none |
+| `1.line.21_smallest_of_line_18_19_20` | Line 21 . Enter the smallest of line 18, line 19, or line 20 . | locked | 220 | none |
 
 85 more not checked, each of which feeds fewer fields.
 
@@ -2043,7 +2228,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.5_total_available_credit` | Line 5. Total available Prison Inmate Labor Credit. Add line 2, line 3, and line 4. | locked | 180 | Form 540, Schedule P (540), Schedule S |
+| `0.line.5_total_available_credit` | Line 5. Total available Prison Inmate Labor Credit. Add line 2, line 3, and line 4. | locked | 204 | Form 540, Schedule P (540), Schedule S |
 | `0.line.6a_credit_claimed` | Line 6a. Credit claimed. Enter the amount of the credit claimed on the current year tax return. See instructions. (Do not include any assigned credit claimed on form FTB 3544, Part B.). | locked | 65 | Form 540, Schedule P (540), Schedule S |
 
 11 more not checked, each of which feeds fewer fields.
@@ -2149,17 +2334,17 @@ For each form: the fields that are not verified and that other fields read, by t
 ### FTB 3801-CR
 
 - Reads: Form 1040, FTB 3801, Form 540, Form 8582, Schedule 1
-- Feeds: Form 540, Schedule P (540)
+- Feeds: FTB 3521, FTB 3523, Form 540, Schedule P (540)
 - Fields: 0 of 32 verified, 32 not checked
 
 | Field | Label | State | Feeds | Read by forms |
 | --- | --- | --- | --- | --- |
-| `0.line.2c_housing_pre_1990_total` | Line 2c. Add line 2a and line 2b. | locked | 130 | Form 540, Schedule P (540) |
-| `0.line.3c_housing_post_1989_total` | Line 3c. Add line 3a and line 3b. | locked | 130 | Form 540, Schedule P (540) |
-| `0.line.5_total_passive_credits` | Line 5. Add line 1c, line 2c, line 3c, and line 4c. | locked | 130 | Form 540, Schedule P (540) |
-| `0.line.7_credits_over_passive_tax` | Line 7. Subtract line 6 from line 5. If line 6 is more than or equal to line 5, enter 0. See instructions. | locked | 130 | Form 540, Schedule P (540) |
-| `0.line.16_smaller_of_8_or_15` | Line 16. Enter the smaller of line 8 or line 15. | locked | 130 | Form 540, Schedule P (540) |
-| `1.line.17_passive_activity_credits_allowed` | Part III, Line 17. Passive Activity Credits Allowed. Add line 6 and line 16. See instructions if you have any credits from a publicly traded partnership. | locked | 130 | Form 540, Schedule P (540) |
+| `0.line.2c_housing_pre_1990_total` | Line 2c. Add line 2a and line 2b. | locked | 149 | FTB 3521, FTB 3523, Form 540, Schedule P (540) |
+| `0.line.3c_housing_post_1989_total` | Line 3c. Add line 3a and line 3b. | locked | 149 | FTB 3521, FTB 3523, Form 540, Schedule P (540) |
+| `0.line.5_total_passive_credits` | Line 5. Add line 1c, line 2c, line 3c, and line 4c. | locked | 149 | FTB 3521, FTB 3523, Form 540, Schedule P (540) |
+| `0.line.7_credits_over_passive_tax` | Line 7. Subtract line 6 from line 5. If line 6 is more than or equal to line 5, enter 0. See instructions. | locked | 149 | FTB 3521, FTB 3523, Form 540, Schedule P (540) |
+| `0.line.16_smaller_of_8_or_15` | Line 16. Enter the smaller of line 8 or line 15. | locked | 149 | FTB 3521, FTB 3523, Form 540, Schedule P (540) |
+| `1.line.17_passive_activity_credits_allowed` | Part III, Line 17. Passive Activity Credits Allowed. Add line 6 and line 16. See instructions if you have any credits from a publicly traded partnership. | locked | 149 | FTB 3521, FTB 3523, Form 540, Schedule P (540) |
 
 26 more not checked, each of which feeds fewer fields.
 
@@ -2240,7 +2425,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### FTB 3521
 
-- Reads: none
+- Reads: FTB 3801-CR, Form 540, Schedule P (540)
 - Feeds: none
 - Fields: 0 of 57 verified, 57 not checked
 
@@ -2248,11 +2433,15 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### FTB 3523
 
-- Reads: none
-- Feeds: none
+- Reads: FTB 3801-CR, Form 540, Schedule P (540)
+- Feeds: Form 540, Schedule P (540)
 - Fields: 0 of 110 verified, 110 not checked
 
-110 more not checked, each of which feeds fewer fields.
+| Field | Label | State | Feeds | Read by forms |
+| --- | --- | --- | --- | --- |
+| `1.line.38_total_research_credit` | Line 38. Total. Add line 35 through line 37. | locked | 144 | Form 540, Schedule P (540) |
+
+109 more not checked, each of which feeds fewer fields.
 
 ### FTB 3531
 
@@ -2264,11 +2453,16 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### FTB 3540
 
-- Reads: none
-- Feeds: none
+- Reads: Form 540, Schedule P (540)
+- Feeds: Form 540
 - Fields: 0 of 45 verified, 45 not checked
 
-45 more not checked, each of which feeds fewer fields.
+| Field | Label | State | Feeds | Read by forms |
+| --- | --- | --- | --- | --- |
+| `0.line.2a_fwhc_recapture_amount_col_c` | Line 2a. Code 207 Farmworker Housing Credit (F W H C), (c) Credit recapture amount column (a) multiplied by column (b). | locked | 8 | Form 540 |
+| `0.line.2b_environmental_recapture_amount_col_c` | Line 2b. Code 218 Environmental Tax Credit, (c) Credit recapture amount column (a) multiplied by column (b). | locked | 8 | Form 540 |
+
+43 more not checked, each of which feeds fewer fields.
 
 ### FTB 3547
 
@@ -2288,11 +2482,15 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### FTB 3554
 
-- Reads: none
-- Feeds: none
+- Reads: Form 540, Schedule P (540)
+- Feeds: Form 540
 - Fields: 0 of 41 verified, 41 not checked
 
-41 more not checked, each of which feeds fewer fields.
+| Field | Label | State | Feeds | Read by forms |
+| --- | --- | --- | --- | --- |
+| `0.line.27_credit_recapture` | Part III, Line 27. Credit recapture. See instructions. | locked | 8 | Form 540 |
+
+40 more not checked, each of which feeds fewer fields.
 
 ### FTB 3568
 
@@ -2328,7 +2526,7 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### FTB 3814
 
-- Reads: none
+- Reads: Form 540, Schedule P (540)
 - Feeds: none
 - Fields: 0 of 119 verified, 119 not checked
 
@@ -2360,11 +2558,15 @@ For each form: the fields that are not verified and that other fields read, by t
 
 ### FTB 3835
 
-- Reads: none
-- Feeds: none
+- Reads: Form 540
+- Feeds: Form 540NR, Form 540
 - Fields: 0 of 18 verified, 18 not checked
 
-18 more not checked, each of which feeds fewer fields.
+| Field | Label | State | Feeds | Read by forms |
+| --- | --- | --- | --- | --- |
+| `0.line.7_credit_recapture` | Part II, Line 7. Credit recapture. See Instructions. | locked | 16 | Form 540, Form 540NR |
+
+17 more not checked, each of which feeds fewer fields.
 
 ### FTB 3870
 
@@ -2429,7 +2631,11 @@ No blank field names a form that the engine lacks.
 
 A form name in a blank field that no list has. Add it to `missingForms.ts`: as a form the engine lacks, or as a name that is not a form on the return.
 
-Every form name in a blank field is on a list.
+- Form 2848 (1 fields)
+- Form 4868 (1 fields)
+- Form 8023 (3 fields)
+- Form W-8BEN (2 fields)
+- Form W-9 (2 fields)
 
 ## Loops
 
