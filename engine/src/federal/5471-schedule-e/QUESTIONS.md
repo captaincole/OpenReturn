@@ -25,6 +25,7 @@ Both are decided and recorded in `DECISIONS.md`, with a `DECISION` comment above
 12. **The amended-year example multiplies.** The CFC1 example for 2017 enters (j) 1.20u, (k) 1.6667, (l) $2 (`::line-6-3::b04`); 1.20 × 1.6667 = 2.00, but the form divides (j) by (k), which gives $0.72. The engine divides, as the form and the yen example do (`::other-reporting-requirements::b02`). Not a test.
 13. **Attached statements are not written.** Lines 1b, 7, 12 and 15 ask for a statement. The engine prints the stated amounts and writes no statement, as every form does.
 14. **Line a takes the code as stated.** The Form 1118 codes (`irs-1118-inst-2025::sec::code-category-of-income::b01`) are not checked; "Do not complete a separate Schedule E for taxes assigned to the section 951A category" (`::instructions-for-separate-schedules::b04`) is the filer's to follow.
+15. **Part I line 5 adds the rounded rows.** "Total (combine lines 1 through 4 of column (l))" (`irs-5471-sche-face-2025::sec::face-part-i::b01`): the engine adds the whole-dollar amounts printed in column (l), not the unrounded ones. Two rows of $431,602.71 and $25,270.76 give $456,874, not $456,873. The blind fill did the same. Changes dollars by under $1 a row.
 
 ## Links to join
 
@@ -47,7 +48,9 @@ Both are decided and recorded in `DECISIONS.md`, with a `DECISION` comment above
 
 ## Second opinions
 
-- **PolicyEngine-US.** It does not model Form 5471 or a foreign corporation's taxes. Not compared.
+- **PolicyEngine-US** (version 2.155.1, commit c44636b2b7). Its `gov/irs` variables and parameters model only the individual's own foreign tax credit (`credits/foreign_tax/`); nothing models Form 5471, a foreign corporation's taxes, section 909 or section 960. Not compared.
+- **IRS Direct File.** Its scope has no Form 5471. Not compared.
+- **A blind fill** of 15 cases from the blank form and the instructions. It differs in dollars on one case only: an unsuspended tax. The blind fill put it on Schedule E-1 line 4 and line 3a, so line 8 column (a) was $15,000 for a $7,500 tax; it named the double count as its own doubt. The engine keeps decision 5471-schedule-e-1 (line 3a only, $7,500). The second text, Part I line 5 ("This total should also be reported on Schedule E-1, line 4", `::line-5::b01`), is now in the decision row. One other difference is blank against 0: Section 2 line 5 with no PTEP distribution (doubt 11).
 - **The law.** Section 909(a) (`usc-26-2025::sec::s909::a`): a suspended tax is taken into account in the year the related income is. It agrees with counting an unsuspended tax once (decision 1). No disagreement found.
 
 ## Confidence by field group
