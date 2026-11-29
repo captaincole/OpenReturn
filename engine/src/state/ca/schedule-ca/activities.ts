@@ -11,6 +11,7 @@ import {
   figuredLaborCreditReduction,
   researchCreditDeductionReduction,
 } from "../../../facts/index.js";
+import { buildingDeductionKinds } from "../../../federal/7205/figures.js";
 import { spousePropertiesOnReturn } from "../../../federal/rentals/passive.js";
 import { sum } from "../../../money.js";
 import {
@@ -127,7 +128,9 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
   const addBack = businessCreditAddBack(inputs.facts, joint);
   const farmCredit = figuredLaborCreditReduction(inputs.facts, joint);
   const researchReduction = researchCreditDeductionReduction(inputs.facts, joint);
+  const section179d = buildingDeductionKinds(inputs.facts);
   return {
+    caSection179d: section179d.business || section179d.rental ? section179d : undefined,
     caEmployeeAmounts: amounts,
     caBusinessCreditAddBack: addBack > 0 ? addBack : undefined,
     caFederalResearchReduction: researchReduction > 0 ? researchReduction : undefined,

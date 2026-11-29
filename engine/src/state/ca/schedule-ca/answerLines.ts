@@ -78,6 +78,16 @@ function depreciationColumn(
  * entity's deduction (each deductionReduction.ts); with FTB 3801 filed that
  * amount is a gap.
  */
+/*
+ * "Section 179D of the Internal Revenue Code, relating to energy efficient
+ * commercial buildings deduction, shall not apply" (ca-rtc-2025::sec::s17257.2::text):
+ * the federal Form 7205 deduction and the lower basis it leaves are not
+ * California's. No FTB instruction in the corpus says where the add-back and
+ * the basis difference go, so lines 3 and 5 are a gap (federal/7205/QUESTIONS.md).
+ */
+const CA_SECTION_179D_GAP =
+  "The federal return takes the section 179D deduction (Form 7205) and lowers the property's basis by it, and California does not allow it (ca-rtc-2025::sec::s17257.2::text); the engine does not figure the California add-back or the FTB 3885A basis difference.";
+
 const AG_TRANSPORT_WITH_3801_GAP =
   "FTB 3547 line 3 (a K-1 donated agricultural products transportation credit) reduces the entity's deduction for the same costs (ca-3547-form-2025::sec::d-definitions::b04), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
 const FRESH_FRUIT_WITH_3801_GAP =
@@ -104,6 +114,7 @@ export function line5Column(
   info: ScheduleCaFilingInfo,
   side: "subtraction" | "addition",
 ) {
+  if (info.caSection179d?.rental) return unsupported(CA_SECTION_179D_GAP);
   const credits = side === "addition" ? sameCostCredits(info, "line5") : NO_CREDITS;
   if (credits === undefined || isUnsupportedResult(credits)) return credits;
   if (info.mustFile?.["form-3801"]?.value !== true) {
@@ -237,6 +248,7 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
   if (info.caFederalResearchReduction !== undefined && californiaCredit === undefined) {
     return unsupported(CA_RESEARCH_GAP);
   }
+  if (info.caSection179d?.business) return unsupported(CA_SECTION_179D_GAP);
   const research = researchColumn(info, side);
   if (typeof research !== "number") return research;
   const credits = side === "addition" ? sameCostCredits(info, "line3") : NO_CREDITS;

@@ -1,10 +1,12 @@
 import { businessesOnReturn, rentalsOnReturn } from "../../facts/index.js";
+import type { ScopedDepreciation } from "../../facts/kinds/depreciation.js";
 import {
   filingStatusOf,
   missingInputs,
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import type { Form4562Activity, Form4562FilingInfo } from "./filingInfo.js";
 import { assetsAwaitingAnswers, mustFile4562 } from "./lines.js";
@@ -18,7 +20,11 @@ const MUST_FILE_KEY = "decisions.scope.must_file_4562";
  */
 export function depreciationActivities(inputs: ResolverInputs): Form4562Activity[] {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
-  const businesses = businessesOnReturn(inputs.facts, joint).businesses.flatMap(
+  // MANUAL EDIT: a Form 7205 basis cut the decision keeps off the return is a gap (7205/declined.ts).
+  const declined = <T extends { key: string; value: { depreciation?: ScopedDepreciation } }>(
+    activities: T[],
+  ) => withDeclinedBuildingGap(activities, inputs, joint);
+  const businesses = declined(businessesOnReturn(inputs.facts, joint).businesses).flatMap(
     ({ key, value }): Form4562Activity[] =>
       value.depreciation
         ? [
@@ -32,7 +38,7 @@ export function depreciationActivities(inputs: ResolverInputs): Form4562Activity
           ]
         : [],
   );
-  const rentals = rentalsOnReturn(inputs.facts, joint).properties.flatMap(
+  const rentals = declined(rentalsOnReturn(inputs.facts, joint).properties).flatMap(
     ({ key, value }): Form4562Activity[] =>
       value.depreciation
         ? [
