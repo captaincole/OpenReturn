@@ -87,18 +87,36 @@
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, EIN) | stated rule (the fact) |
-| QOF Yes/No | stated rule |
-| Totals rows, columns (d), (e), (g) | stated rule (stated totals, rounded) |
-| Totals rows, column (h) | published example with numbers (b03, b05) |
-| Lines 4–6, 11–14 | stated rule |
-| Lines 7 and 15 | stated rule (form arithmetic); published example for line 15 with one row (b03) |
+| Field group                        | Confidence                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------- |
+| Header (name, EIN)                 | stated rule (the fact)                                                          |
+| QOF Yes/No                         | stated rule                                                                     |
+| Totals rows, columns (d), (e), (g) | stated rule (stated totals, rounded)                                            |
+| Totals rows, column (h)            | published example with numbers (b03, b05)                                       |
+| Lines 4–6, 11–14                   | stated rule                                                                     |
+| Lines 7 and 15                     | stated rule (form arithmetic); published example for line 15 with one row (b03) |
 
 No field is unsupported by design. Every field is a gap only when the decision
 files the schedule and no partnership totals are stated, or when a stated
 amount has no line (items 3 and 4).
+
+## Blind fill (2026-11-29)
+
+- A blind preparer filled 14 cases from the blank form and the instructions.
+  All 14 match the engine on every line and column: no dollar difference, and
+  no blank against 0.
+- The preparer's doubts are items 2 (column (h) from the rounded columns), 5
+  (a row of zeros prints 0, an empty part is blank) and 6 (column (g) blank).
+  The preparer made the same choice as the engine on each.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc75bc), `variables/gov/irs` and
+  `parameters/gov/irs`: it models no partnership return. Partnership income is
+  an input of the individual (`tax_unit_partnership_s_corp_income`), and no
+  variable figures a partnership's capital gains. Nothing to compare.
+- IRS Direct File (issue #140): no checkout in the repo, and Direct File
+  prepares no partnership return. Nothing to compare.
 
 ## Proposals for a discussion
 
