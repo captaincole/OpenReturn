@@ -21,6 +21,7 @@ export * from "./kinds/caAmtCaliforniaAmounts.js";
 export * from "./kinds/caCaliforniaAmounts.js";
 export * from "./kinds/caChildUnearnedIncome.js";
 export * from "./kinds/caCollegeAccessCredit.js";
+export * from "./kinds/caCompetesCredit.js";
 export * from "./kinds/caContributions.js";
 export * from "./kinds/caDependentCare.js";
 export * from "./kinds/caDependentOfAnother.js";
