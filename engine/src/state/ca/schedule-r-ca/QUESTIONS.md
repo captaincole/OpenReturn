@@ -1,0 +1,45 @@
+# Schedule R (California): open questions
+
+The engine fills Schedule R for an individual only. "Individuals complete only Schedules R-1, R-2, and lines 17, 18a, and 18b on Schedule R" (`ca-100-sched-r-inst-2025::sec::b-individuals::b01`). The taxpayer states each apportioning business (`facts/kinds/caApportioningBusiness.ts`): line 17, the formula test, the sales by kind everywhere and in California, Part B's property and payroll, and the Schedule R-2 answers. The rules are in `lines.ts`, `scheduleR1.ts` and `scheduleR2.ts`.
+
+## Two texts conflict
+
+Three decisions, in `DECISIONS.md`:
+
+1. **schedule-r-ca-1.** A nonresident's farm or mine uses Part B, the three-factor formula, as General Information G says, not the single-sales factor of General Information B.
+2. **schedule-r-ca-2.** Part B line 5 divides line 4 by the number of factors with an amount, as General Information H says, not always by 3 as the form says. R&TC 25128(b) says "the denominator of which is three" (`ca-rtc-2025::sec::s25128::b`). For `docs/law-findings.md`: the instruction (`ca-100-sched-r-inst-2025::sec::h-computation-of-apportionment-percentage::b01`) leaves out a factor with no amount; the statute names three.
+3. **schedule-r-ca-3.** When Schedule CA (540NR) line 3 column E is checked against line 18b.
+
+## Doubts with no conflicting text
+
+1. **Rounding of column (c).** The boxes hold three digits before the point and four after. No text gives a rounding rule. The engine rounds to four places, the half up (`roundToPlaces`). It changes cents of line 18b only.
+2. **Line 18b uses line 18a as printed.** "Multiply line 17 by line 18a" (the form). The engine multiplies by the four-place percentage, then rounds to the dollar. A few dollars at most.
+3. **Line 4 adds the printed percentages.** "Add the percentages in column (c)" (the form): the rounded ones. No dollars.
+4. **The whole part prints with zeros in front** ("035"). The three boxes are a comb field that prints from the left, so "35" reads as "35_". No dollars.
+5. **The heading boxes of Part A lines 1a and 1b.** The printed form has one box in column (b) beside heading "a" and item (i), and one beside "b" and item (i). The PDF has two fields in each box (the tooltip of field 3005 carries the label of line 1b(ii)). The item's field takes the amount and the heading's field stays blank, so the box shows one number. No dollars.
+6. **No sales at all.** Part A with no sales everywhere has no sales factor, and the instructions give no rule. Line 18a and 18b are a gap. Part B with every factor at zero is a gap too.
+7. **California more than everywhere.** A California amount above the amount everywhere (or a California amount with nothing everywhere) cannot be a share. The factor is a gap that names both numbers.
+8. **Part B and a partnership's sales.** Part B has no line 1d. A partner unitary with a partnership adds its share of the partnership's property, payroll and sales to its own (`::c-partnerships-and-limited-liability-companies::b02`), so the taxpayer states the share inside each kind. A partnership share stated for Part B is a gap.
+9. **Owned property is averaged from the beginning and the end of the year.** "The FTB may require or allow monthly averaging" (`::e-property-factor::b02`). The engine averages the two values only.
+10. **Line 5b after a "No" on line 5a.** "If the taxpayer changed reasonable approximation method ... check the 'Yes' box. If there is no change in the method used, check the 'No' box" (`::line-5b::b01`). A taxpayer who used no approximation has no method to change, so the engine leaves line 5b blank after a "No" on line 5a. No dollars.
+11. **The short boxes of Schedule R-2 lines 2 and 8.** Each question line ends in a box with room for a word, and a full line follows. The answer prints on the full line. Line 7's first box has room for about 40 characters; the rest prints on the line below, at a space. No dollars.
+12. **The fiscal year dates.** An individual's return is for calendar year 2025: blank.
+13. **Who files.** The schedule files when the taxpayer states a business conducted inside and outside California and a California return files (Form 540 or Form 540NR). The engine does not test whether a resident is eligible for the other state tax credit: the stated business is the answer. A resident's line 18b goes to no other line in the engine (Schedule S takes its amounts as stated).
+14. **A supplemental Schedule R.** One Schedule R prints for each apportioning business (the copies entry in `spec.ts`). The values the engine checks are the first copy's.
+
+## Field groups and confidence
+
+| Field group | Confidence |
+| --- | --- |
+| Side 1 lines 17, 18a, 18b | Published example with numbers (the FTB technical manual's nonresident web designer) |
+| Schedule R-1 Part A | Published example with numbers (the same); stated rule for each line |
+| Schedule R-1 Part B lines 1 to 3 | Stated rule (averages, eight times the rent, (b) ÷ (a) × 100) |
+| Schedule R-1 Part B lines 4 and 5 | Stated rule, with decision schedule-r-ca-2 and the instructions' example without numbers |
+| Schedule R-2 | Stated rule (the taxpayer's answers); own reading for the explanation boxes |
+| Headers (name, SSN) | Stated rule |
+| Side 1 lines 1a to 16 and 19a to 27, Side 2, Schedules R-3 to R-7, the fiscal year dates | Stated rule: blank for an individual |
+| Schedule CA (540NR) line 3 column E check | Own reading (decision schedule-r-ca-3) |
+
+## Proposals for a discussion
+
+None.
