@@ -14,6 +14,14 @@ the default changes a dollar amount.
   years) and 238 (seven years) credits, and before codes 205 and 204 and the
   FTB 3540 credits. DECISION in `creditUsed.ts`, row 3821-1 in `DECISIONS.md`.
 - Changes dollars: only when the tax over TMT cannot cover every Section A2 credit.
+- Blind fill (2026-11-28): a preparer who used the Credit Table's printed
+  order ("Use the credit in the earliest section possible",
+  `ca-540-sched-p-inst-2025::sec::credit-table-instructions::b01`) put 247
+  before 234. Example: a $10,000 code 247 credit, a $4,000 code 234 credit and
+  $9,000 of tax over TMT. The engine uses $5,000 of code 247 and carries
+  $5,000; the Credit Table order uses $9,000 and carries $1,000. The engine
+  keeps 3821-1: the group's one order (A171, A172) puts the shorter carryover
+  first.
 - FTB 3820's High-Road Cannabis Tax Credit (code 246) is placed by its own
   form; the join puts both by the same rule.
 
@@ -81,6 +89,24 @@ the default changes a dollar amount.
 - Default: each form rounds its own line 2 and line 3 to the nearest dollar
   (one form per K-1, so no total is added across K-1s on one form).
 - Changes dollars: at most $1 per K-1.
+
+### 8. 0 or blank on lines 3 and 5c
+
+- Default: line 3 prints 0 with no carryover, and line 5c prints 0 when Form
+  540 line 35 is $5,000,000 or less (nothing is disallowed, so nothing can be
+  elected). A blind preparer left both blank: line 5c applies only with an
+  FTB 3870 election
+  (`ca-3821-inst-2025::sec::line-5c-credit-amount-to-be-elected-as-refundable-in-future-years::b01`).
+- Changes dollars: no. Line 4 and line 6 read a blank as 0.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc7, `policyengine_us/variables/gov/states/ca`
+  and `parameters/gov/states/ca`): it does not model this credit. Its
+  California credits are the dependent care, renter, earned income, young
+  child and foster youth credits; no file names cannabis. Nothing to compare.
+- IRS Direct File tax logic: not compared (no checkout; issue #140). Its
+  logic is for the federal return.
 
 ## Gaps (unsupported, with a reason)
 
