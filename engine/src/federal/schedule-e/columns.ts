@@ -7,6 +7,7 @@
 
 import { RENTAL_KEYS, rentalsOnReturn } from "../../facts/index.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
+import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { booleanFact, isPassiveActivity, spousePropertiesOnReturn } from "../rentals/passive.js";
 import type { PropertyColumn, RentalProperty } from "./filingInfo.js";
 
@@ -22,9 +23,12 @@ export interface RentalColumns {
 }
 
 export function rentalColumnsOf(inputs: ResolverInputs): RentalColumns {
-  const { properties } = rentalsOnReturn(
-    inputs.facts,
-    spousePropertiesOnReturn(filingStatusOf(inputs)),
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  // MANUAL EDIT: a Form 7205 deduction the decision keeps off the return is a gap (7205/declined.ts).
+  const properties = withDeclinedBuildingGap(
+    rentalsOnReturn(inputs.facts, joint).properties,
+    inputs,
+    joint,
   );
   const professional = booleanFact(inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional));
   return {

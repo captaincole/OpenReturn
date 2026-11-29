@@ -1,0 +1,3144 @@
+{
+  "form": {
+    "formId": "form-8825",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Rental Real Estate Income and Expenses of a Partnership or an S Corporation"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8825.0.header.name",
+      "label": "Name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 684
+      }
+    },
+    {
+      "fieldId": "form-8825.0.header.employer_identification_number",
+      "label": "Employer identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 684
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_address_col_a",
+      "label": "Line 1, property A — Physical address of each property (street, city, state, ZIP code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_a[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 587.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_type_code_col_b",
+      "label": "Line 1, property A — Type (enter code 1–8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_b[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 587.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_other_info_code_col_c",
+      "label": "Line 1, property A — Type (enter code A–I)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_c[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 587.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_fair_rental_days_col_d",
+      "label": "Line 1, property A — Fair rental days",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_d[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 587.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_a_personal_use_days_col_e",
+      "label": "Line 1, property A — Personal-use days",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowA[0].Col_e[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 587.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_address_col_a",
+      "label": "Line 1, property B — Physical address of each property (street, city, state, ZIP code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_a[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 563.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_type_code_col_b",
+      "label": "Line 1, property B — Type (enter code 1–8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_b[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 563.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_other_info_code_col_c",
+      "label": "Line 1, property B — Type (enter code A–I)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_c[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 563.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_fair_rental_days_col_d",
+      "label": "Line 1, property B — Fair rental days",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_d[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 563.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_b_personal_use_days_col_e",
+      "label": "Line 1, property B — Personal-use days",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowB[0].Col_e[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 563.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_address_col_a",
+      "label": "Line 1, property C — Physical address of each property (street, city, state, ZIP code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_a[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 539.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_type_code_col_b",
+      "label": "Line 1, property C — Type (enter code 1–8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_b[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 539.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_other_info_code_col_c",
+      "label": "Line 1, property C — Type (enter code A–I)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_c[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 539.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_fair_rental_days_col_d",
+      "label": "Line 1, property C — Fair rental days",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_d[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 539.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_c_personal_use_days_col_e",
+      "label": "Line 1, property C — Personal-use days",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowC[0].Col_e[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 539.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_address_col_a",
+      "label": "Line 1, property D — Physical address of each property (street, city, state, ZIP code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_a[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 58.6,
+        "y": 515.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_type_code_col_b",
+      "label": "Line 1, property D — Type (enter code 1–8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_b[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 515.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_other_info_code_col_c",
+      "label": "Line 1, property D — Type (enter code A–I)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_c[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 515.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_fair_rental_days_col_d",
+      "label": "Line 1, property D — Fair rental days",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_d[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 515.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.1_property_d_personal_use_days_col_e",
+      "label": "Line 1, property D — Personal-use days",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line1[0].RowD[0].Col_e[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 515.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.0.line.2a_gross_rents_col_a",
+      "label": "Line 2a — Gross rents (property A)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2a[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2a_gross_rents_col_b",
+      "label": "Line 2a — Gross rents (property B)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2a[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2a_gross_rents_col_c",
+      "label": "Line 2a — Gross rents (property C)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2a[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2a_gross_rents_col_d",
+      "label": "Line 2a — Gross rents (property D)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2a[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2b_other_income_col_a",
+      "label": "Line 2b — Other income related to rental real estate activity (property A)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2b[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2b_other_income_col_b",
+      "label": "Line 2b — Other income related to rental real estate activity (property B)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2b[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2b_other_income_col_c",
+      "label": "Line 2b — Other income related to rental real estate activity (property C)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2b[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2b_other_income_col_d",
+      "label": "Line 2b — Other income related to rental real estate activity (property D)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2b[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2c_total_rental_income_col_a",
+      "label": "Line 2c — Total rental real estate income for each property. Add lines 2a and 2b (property A)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2c[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2c_total_rental_income_col_b",
+      "label": "Line 2c — Total rental real estate income for each property. Add lines 2a and 2b (property B)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2c[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2c_total_rental_income_col_c",
+      "label": "Line 2c — Total rental real estate income for each property. Add lines 2a and 2b (property C)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2c[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.2c_total_rental_income_col_d",
+      "label": "Line 2c — Total rental real estate income for each property. Add lines 2a and 2b (property D)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line2c[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.3_advertising_col_a",
+      "label": "Line 3 — Advertising (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line3[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 420.004
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.3_advertising_col_b",
+      "label": "Line 3 — Advertising (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line3[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 420.004
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.3_advertising_col_c",
+      "label": "Line 3 — Advertising (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line3[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 420.004
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.3_advertising_col_d",
+      "label": "Line 3 — Advertising (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line3[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 420.004
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.4_auto_and_travel_col_a",
+      "label": "Line 4 — Auto and travel (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line4[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 408.005
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.4_auto_and_travel_col_b",
+      "label": "Line 4 — Auto and travel (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line4[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 408.005
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.4_auto_and_travel_col_c",
+      "label": "Line 4 — Auto and travel (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line4[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 408.005
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.4_auto_and_travel_col_d",
+      "label": "Line 4 — Auto and travel (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line4[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 408.005
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.5_cleaning_maintenance_col_a",
+      "label": "Line 5 — Cleaning and maintenance (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line5[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 396.006
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.5_cleaning_maintenance_col_b",
+      "label": "Line 5 — Cleaning and maintenance (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line5[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 396.006
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.5_cleaning_maintenance_col_c",
+      "label": "Line 5 — Cleaning and maintenance (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line5[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 396.006
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.5_cleaning_maintenance_col_d",
+      "label": "Line 5 — Cleaning and maintenance (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line5[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 396.006
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.6_commissions_col_a",
+      "label": "Line 6 — Commissions (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line6[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 384.007
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.6_commissions_col_b",
+      "label": "Line 6 — Commissions (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line6[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 384.007
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.6_commissions_col_c",
+      "label": "Line 6 — Commissions (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line6[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 384.007
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.6_commissions_col_d",
+      "label": "Line 6 — Commissions (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line6[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 384.007
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.7_insurance_col_a",
+      "label": "Line 7 — Insurance (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line7[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 372.008
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.7_insurance_col_b",
+      "label": "Line 7 — Insurance (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line7[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 372.008
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.7_insurance_col_c",
+      "label": "Line 7 — Insurance (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line7[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 372.008
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.7_insurance_col_d",
+      "label": "Line 7 — Insurance (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line7[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 372.008
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.8_interest_col_a",
+      "label": "Line 8 — Interest (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line8[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 360.009
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.8_interest_col_b",
+      "label": "Line 8 — Interest (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line8[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 360.009
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.8_interest_col_c",
+      "label": "Line 8 — Interest (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line8[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 360.009
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.8_interest_col_d",
+      "label": "Line 8 — Interest (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line8[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 360.009
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.9_legal_professional_fees_col_a",
+      "label": "Line 9 — Legal and other professional fees (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line9[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 348.01
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.9_legal_professional_fees_col_b",
+      "label": "Line 9 — Legal and other professional fees (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line9[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 348.01
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.9_legal_professional_fees_col_c",
+      "label": "Line 9 — Legal and other professional fees (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line9[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 348.01
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.9_legal_professional_fees_col_d",
+      "label": "Line 9 — Legal and other professional fees (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line9[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 348.01
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.10_real_estate_taxes_col_a",
+      "label": "Line 10 — Real estate taxes (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line10[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 336.011
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.10_real_estate_taxes_col_b",
+      "label": "Line 10 — Real estate taxes (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line10[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 336.011
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.10_real_estate_taxes_col_c",
+      "label": "Line 10 — Real estate taxes (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line10[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 336.011
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.10_real_estate_taxes_col_d",
+      "label": "Line 10 — Real estate taxes (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line10[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 336.011
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.11_repairs_col_a",
+      "label": "Line 11 — Repairs (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line11[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 324.012
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.11_repairs_col_b",
+      "label": "Line 11 — Repairs (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line11[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 324.012
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.11_repairs_col_c",
+      "label": "Line 11 — Repairs (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line11[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 324.012
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.11_repairs_col_d",
+      "label": "Line 11 — Repairs (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line11[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 324.012
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.12_utilities_col_a",
+      "label": "Line 12 — Utilities (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line12[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 312.013
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.12_utilities_col_b",
+      "label": "Line 12 — Utilities (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line12[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 312.013
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.12_utilities_col_c",
+      "label": "Line 12 — Utilities (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line12[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 312.013
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.12_utilities_col_d",
+      "label": "Line 12 — Utilities (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line12[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 312.013
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.13_wages_and_salaries_col_a",
+      "label": "Line 13 — Wages and salaries (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line13[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 300.014
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.13_wages_and_salaries_col_b",
+      "label": "Line 13 — Wages and salaries (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line13[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 300.014
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.13_wages_and_salaries_col_c",
+      "label": "Line 13 — Wages and salaries (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line13[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 300.014
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.13_wages_and_salaries_col_d",
+      "label": "Line 13 — Wages and salaries (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line13[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 300.014
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.14_depreciation_col_a",
+      "label": "Line 14 — Depreciation (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line14[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 288.015
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.14_depreciation_col_b",
+      "label": "Line 14 — Depreciation (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line14[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 288.015
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.14_depreciation_col_c",
+      "label": "Line 14 — Depreciation (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line14[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 288.015
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.14_depreciation_col_d",
+      "label": "Line 14 — Depreciation (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line14[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 288.015
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.17_other_deductions_col_a",
+      "label": "Line 17 — Other deductions (attach Schedule A (Form 8825)) (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line17[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 252.018
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.17_other_deductions_col_b",
+      "label": "Line 17 — Other deductions (attach Schedule A (Form 8825)) (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line17[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 252.018
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.17_other_deductions_col_c",
+      "label": "Line 17 — Other deductions (attach Schedule A (Form 8825)) (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line17[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 252.018
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.17_other_deductions_col_d",
+      "label": "Line 17 — Other deductions (attach Schedule A (Form 8825)) (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line17[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 252.018
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.18_total_rental_expenses_col_a",
+      "label": "Line 18 — Total rental real estate expenses for each property. Add lines 3 through 17 (property A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line18[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 228.017
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.18_total_rental_expenses_col_b",
+      "label": "Line 18 — Total rental real estate expenses for each property. Add lines 3 through 17 (property B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line18[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 228.017
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.18_total_rental_expenses_col_c",
+      "label": "Line 18 — Total rental real estate expenses for each property. Add lines 3 through 17 (property C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line18[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 228.017
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.18_total_rental_expenses_col_d",
+      "label": "Line 18 — Total rental real estate expenses for each property. Add lines 3 through 17 (property D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line18[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 228.017
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.19_income_loss_col_a",
+      "label": "Line 19 — Income or (loss) from each rental real estate property. Subtract line 18 from line 2c (property A)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line19[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 204.016
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.19_income_loss_col_b",
+      "label": "Line 19 — Income or (loss) from each rental real estate property. Subtract line 18 from line 2c (property B)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line19[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 204.016
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.19_income_loss_col_c",
+      "label": "Line 19 — Income or (loss) from each rental real estate property. Subtract line 18 from line 2c (property C)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line19[0].f1_101[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 204.016
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.19_income_loss_col_d",
+      "label": "Line 19 — Income or (loss) from each rental real estate property. Subtract line 18 from line 2c (property D)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Lines2-17[0].Line19[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 204.016
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.20a_total_rental_income",
+      "label": "Line 20a — Total rental real estate income. Add total rental real estate income from line 2c",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.20b_total_rental_expenses",
+      "label": "Line 20b — Total rental real estate expenses. Add total rental real estate expenses from line 18",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_104[0]",
+      "position": {
+        "page": 0,
+        "x": 505,
+        "y": 180
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.21_net_gain_loss_form_4797",
+      "label": "Line 21 — Net gain (loss) from Form 4797, Part II, line 17, from the disposition of property from rental real estate activities",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_105[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 156.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.22a_net_income_from_partnerships_estates_trusts",
+      "label": "Line 22a — Net income (loss) from rental real estate activities from partnerships, estates, and trusts in which this partnership or S corporation is a partner or beneficiary (from Schedule K-1)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_106[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_1_name",
+      "label": "Line 22b(1) — Name of partnership, estate, or trust (first)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item1[0].f1_107[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 84.002
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_1_ein",
+      "label": "Line 22b(2) — Employer identification number (first)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item1[0].f1_108[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 84.002
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_2_name",
+      "label": "Line 22b(1) — Name of partnership, estate, or trust (second)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item2[0].f1_109[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 71.785
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_2_ein",
+      "label": "Line 22b(2) — Employer identification number (second)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item2[0].f1_110[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 71.785
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_3_name",
+      "label": "Line 22b(1) — Name of partnership, estate, or trust (third)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item3[0].f1_111[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 59.786
+      }
+    },
+    {
+      "fieldId": "form-8825.0.line.22b_entity_3_ein",
+      "label": "Line 22b(2) — Employer identification number (third)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Line22b[0].Item3[0].f1_112[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 59.786
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8825.0.line.23_net_rental_income_loss",
+      "label": "Line 23 — Net rental real estate income (loss). Combine lines 20a through 22a",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_113[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 36
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_letter",
+      "label": "Line 1 — Property letter for row A",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 648
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_address_col_a",
+      "label": "Line 1, property A — Physical address of each property (street, city, state, ZIP code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_a[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 58.6,
+        "y": 648
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_type_code_col_b",
+      "label": "Line 1, property A — Type (enter code 1-8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_b[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 648
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_other_info_code_col_c",
+      "label": "Line 1, property A — Type (enter code A-I)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_c[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 648
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_fair_rental_days_col_d",
+      "label": "Line 1, property A — Fair rental days",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_d[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 648
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_a_personal_use_days_col_e",
+      "label": "Line 1, property A — Personal-use days",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row1[0].Col_e[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 648
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_letter",
+      "label": "Line 1 — Property letter for row B",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 623.999
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_address_col_a",
+      "label": "Line 1, property B — Physical address of each property (street, city, state, ZIP code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_a[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 58.6,
+        "y": 623.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_type_code_col_b",
+      "label": "Line 1, property B — Type (enter code 1-8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_b[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 623.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_other_info_code_col_c",
+      "label": "Line 1, property B — Type (enter code A-I)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_c[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 623.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_fair_rental_days_col_d",
+      "label": "Line 1, property B — Fair rental days",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_d[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 623.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_b_personal_use_days_col_e",
+      "label": "Line 1, property B — Personal-use days",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row2[0].Col_e[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 623.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_letter",
+      "label": "Line 1 — Property letter for row C",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 599.998
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_address_col_a",
+      "label": "Line 1, property C — Physical address of each property (street, city, state, ZIP code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_a[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 58.6,
+        "y": 599.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_type_code_col_b",
+      "label": "Line 1, property C — Type (enter code 1-8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_b[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 599.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_other_info_code_col_c",
+      "label": "Line 1, property C — Type (enter code A-I)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_c[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 599.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_fair_rental_days_col_d",
+      "label": "Line 1, property C — Fair rental days",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_d[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 599.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_c_personal_use_days_col_e",
+      "label": "Line 1, property C — Personal-use days",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row3[0].Col_e[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 599.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_letter",
+      "label": "Line 1 — Property letter for row D",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 575.997
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_address_col_a",
+      "label": "Line 1, property D — Physical address of each property (street, city, state, ZIP code)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_a[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 58.6,
+        "y": 575.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_type_code_col_b",
+      "label": "Line 1, property D — Type (enter code 1-8)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_b[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 575.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_other_info_code_col_c",
+      "label": "Line 1, property D — Type (enter code A-I)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_c[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 575.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_fair_rental_days_col_d",
+      "label": "Line 1, property D — Fair rental days",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_d[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 575.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.1_property_d_personal_use_days_col_e",
+      "label": "Line 1, property D — Personal-use days",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Line1[0].Row4[0].Col_e[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 575.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8825.1.line.properties_header_col_a",
+      "label": "Properties — Property letter for column A",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].HeaderRow[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 552.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8825.1.line.properties_header_col_b",
+      "label": "Properties — Property letter for column B",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].HeaderRow[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 552.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8825.1.line.properties_header_col_c",
+      "label": "Properties — Property letter for column C",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].HeaderRow[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 552.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8825.1.line.properties_header_col_d",
+      "label": "Properties — Property letter for column D",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].HeaderRow[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 552.002
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8825.1.line.2a_gross_rents_col_a",
+      "label": "Line 2a — Gross rents (column A)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2a[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 540.003
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2a_gross_rents_col_b",
+      "label": "Line 2a — Gross rents (column B)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2a[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 540.003
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2a_gross_rents_col_c",
+      "label": "Line 2a — Gross rents (column C)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2a[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 540.003
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2a_gross_rents_col_d",
+      "label": "Line 2a — Gross rents (column D)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2a[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 540.003
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2b_other_income_col_a",
+      "label": "Line 2b — Other income related to rental real estate activity (column A)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2b[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 528.004
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2b_other_income_col_b",
+      "label": "Line 2b — Other income related to rental real estate activity (column B)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2b[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 528.004
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2b_other_income_col_c",
+      "label": "Line 2b — Other income related to rental real estate activity (column C)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2b[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 528.004
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2b_other_income_col_d",
+      "label": "Line 2b — Other income related to rental real estate activity (column D)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2b[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 528.004
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2c_total_rental_income_col_a",
+      "label": "Line 2c — Total rental real estate income for each property. Add lines 2a and 2b (column A)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2c[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 504.003
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2c_total_rental_income_col_b",
+      "label": "Line 2c — Total rental real estate income for each property. Add lines 2a and 2b (column B)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2c[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 504.003
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2c_total_rental_income_col_c",
+      "label": "Line 2c — Total rental real estate income for each property. Add lines 2a and 2b (column C)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2c[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 504.003
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.2c_total_rental_income_col_d",
+      "label": "Line 2c — Total rental real estate income for each property. Add lines 2a and 2b (column D)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line2c[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 504.003
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.3_advertising_col_a",
+      "label": "Line 3 — Advertising (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line3[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 480.005
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.3_advertising_col_b",
+      "label": "Line 3 — Advertising (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line3[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 480.005
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.3_advertising_col_c",
+      "label": "Line 3 — Advertising (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line3[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 480.005
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.3_advertising_col_d",
+      "label": "Line 3 — Advertising (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line3[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 480.005
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.4_auto_travel_col_a",
+      "label": "Line 4 — Auto and travel (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line4[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 468.006
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.4_auto_travel_col_b",
+      "label": "Line 4 — Auto and travel (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line4[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 468.006
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.4_auto_travel_col_c",
+      "label": "Line 4 — Auto and travel (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line4[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 468.006
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.4_auto_travel_col_d",
+      "label": "Line 4 — Auto and travel (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line4[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 468.006
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.5_cleaning_maintenance_col_a",
+      "label": "Line 5 — Cleaning and maintenance (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line5[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 456.007
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.5_cleaning_maintenance_col_b",
+      "label": "Line 5 — Cleaning and maintenance (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line5[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 456.007
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.5_cleaning_maintenance_col_c",
+      "label": "Line 5 — Cleaning and maintenance (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line5[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 456.007
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.5_cleaning_maintenance_col_d",
+      "label": "Line 5 — Cleaning and maintenance (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line5[0].f2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 456.007
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.6_commissions_col_a",
+      "label": "Line 6 — Commissions (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line6[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 444.008
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.6_commissions_col_b",
+      "label": "Line 6 — Commissions (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line6[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 444.008
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.6_commissions_col_c",
+      "label": "Line 6 — Commissions (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line6[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 444.008
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.6_commissions_col_d",
+      "label": "Line 6 — Commissions (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line6[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 444.008
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.7_insurance_col_a",
+      "label": "Line 7 — Insurance (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line7[0].f2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 432.009
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.7_insurance_col_b",
+      "label": "Line 7 — Insurance (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line7[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 432.009
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.7_insurance_col_c",
+      "label": "Line 7 — Insurance (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line7[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 432.009
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.7_insurance_col_d",
+      "label": "Line 7 — Insurance (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line7[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 432.009
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.8_interest_col_a",
+      "label": "Line 8 — Interest (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line8[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 420.01
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.8_interest_col_b",
+      "label": "Line 8 — Interest (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line8[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 420.01
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.8_interest_col_c",
+      "label": "Line 8 — Interest (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line8[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 420.01
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.8_interest_col_d",
+      "label": "Line 8 — Interest (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line8[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 420.01
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.9_legal_professional_fees_col_a",
+      "label": "Line 9 — Legal and other professional fees (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line9[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 408.011
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.9_legal_professional_fees_col_b",
+      "label": "Line 9 — Legal and other professional fees (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line9[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 408.011
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.9_legal_professional_fees_col_c",
+      "label": "Line 9 — Legal and other professional fees (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line9[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 408.011
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.9_legal_professional_fees_col_d",
+      "label": "Line 9 — Legal and other professional fees (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line9[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 408.011
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.10_real_estate_taxes_col_a",
+      "label": "Line 10 — Real estate taxes (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line10[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 396.012
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.10_real_estate_taxes_col_b",
+      "label": "Line 10 — Real estate taxes (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line10[0].f2_70[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 396.012
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.10_real_estate_taxes_col_c",
+      "label": "Line 10 — Real estate taxes (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line10[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 396.012
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.10_real_estate_taxes_col_d",
+      "label": "Line 10 — Real estate taxes (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line10[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 396.012
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.11_repairs_col_a",
+      "label": "Line 11 — Repairs (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line11[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 384.013
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.11_repairs_col_b",
+      "label": "Line 11 — Repairs (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line11[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 384.013
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.11_repairs_col_c",
+      "label": "Line 11 — Repairs (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line11[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 384.013
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.11_repairs_col_d",
+      "label": "Line 11 — Repairs (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line11[0].f2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 384.013
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.12_utilities_col_a",
+      "label": "Line 12 — Utilities (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line12[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 372.014
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.12_utilities_col_b",
+      "label": "Line 12 — Utilities (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line12[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 372.014
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.12_utilities_col_c",
+      "label": "Line 12 — Utilities (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line12[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 372.014
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.12_utilities_col_d",
+      "label": "Line 12 — Utilities (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line12[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 372.014
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.13_wages_salaries_col_a",
+      "label": "Line 13 — Wages and salaries (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line13[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 360.015
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.13_wages_salaries_col_b",
+      "label": "Line 13 — Wages and salaries (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line13[0].f2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 360.015
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.13_wages_salaries_col_c",
+      "label": "Line 13 — Wages and salaries (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line13[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 360.015
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.13_wages_salaries_col_d",
+      "label": "Line 13 — Wages and salaries (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line13[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 360.015
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.14_depreciation_col_a",
+      "label": "Line 14 — Depreciation (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line14[0].f2_85[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 348.016
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.14_depreciation_col_b",
+      "label": "Line 14 — Depreciation (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line14[0].f2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 348.016
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.14_depreciation_col_c",
+      "label": "Line 14 — Depreciation (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line14[0].f2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 348.016
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.14_depreciation_col_d",
+      "label": "Line 14 — Depreciation (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line14[0].f2_88[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 348.016
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.17_other_deductions_col_a",
+      "label": "Line 17 — Other deductions (attach Schedule A (Form 8825)) (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line17[0].f2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 312.019
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.17_other_deductions_col_b",
+      "label": "Line 17 — Other deductions (attach Schedule A (Form 8825)) (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line17[0].f2_98[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 312.019
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.17_other_deductions_col_c",
+      "label": "Line 17 — Other deductions (attach Schedule A (Form 8825)) (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line17[0].f2_99[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 312.019
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.17_other_deductions_col_d",
+      "label": "Line 17 — Other deductions (attach Schedule A (Form 8825)) (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line17[0].f2_100[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 312.019
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.18_total_expenses_col_a",
+      "label": "Line 18 — Total rental real estate expenses for each property. Add lines 3 through 17 (column A)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line18[0].f2_101[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 288.018
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.18_total_expenses_col_b",
+      "label": "Line 18 — Total rental real estate expenses for each property. Add lines 3 through 17 (column B)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line18[0].f2_102[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 288.018
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.18_total_expenses_col_c",
+      "label": "Line 18 — Total rental real estate expenses for each property. Add lines 3 through 17 (column C)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line18[0].f2_103[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 288.018
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.18_total_expenses_col_d",
+      "label": "Line 18 — Total rental real estate expenses for each property. Add lines 3 through 17 (column D)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line18[0].f2_104[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 288.018
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.19_income_loss_col_a",
+      "label": "Line 19 — Income or (loss) from each rental real estate property. Subtract line 18 from line 2c (column A)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line19[0].f2_105[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 264.017
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.19_income_loss_col_b",
+      "label": "Line 19 — Income or (loss) from each rental real estate property. Subtract line 18 from line 2c (column B)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line19[0].f2_106[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 264.017
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.19_income_loss_col_c",
+      "label": "Line 19 — Income or (loss) from each rental real estate property. Subtract line 18 from line 2c (column C)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line19[0].f2_107[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 264.017
+      }
+    },
+    {
+      "fieldId": "form-8825.1.line.19_income_loss_col_d",
+      "label": "Line 19 — Income or (loss) from each rental real estate property. Subtract line 18 from line 2c (column D)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Lines2-17[0].Line19[0].f2_108[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 264.017
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8825/blank.pdf",
+    "ingestedAt": "2026-11-28T23:25:25.551Z",
+    "totalFields": 205,
+    "skipped": 0,
+    "catalogEntries": 205
+  }
+}

@@ -192,7 +192,7 @@ const CARRYBACK_OVER_LINE_6 =
 const blankRow = (): Row => ({ years: CARRYOVER_YEARS.map(() => undefined) });
 
 /*
- * DECISION (2026-11-28, by the author): the sign of line 5, the 10th
+ * DECISION (2026-11-28, by the author, 1116-schedule-b-1): the sign of line 5, the 10th
  * preceding year's carryover that expires. The instructions: "For the 10th
  * preceding tax year (column (i)), combine lines 3 and 4 and enter the result
  * on line 5, column (i)" (irs-1116-schb-inst-2025::sec::line-5::b01), a

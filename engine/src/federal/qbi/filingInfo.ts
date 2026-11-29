@@ -46,6 +46,17 @@ export interface QbiBusiness {
   w2WagesPaid?: number;
   /* Line 7: UBIA of qualified property; undefined while unanswered. */
   qualifiedPropertyUbia?: number;
+  /*
+   * A farm's Form 1099-PATR box 7 qualified payments (0 for a farm that is no
+   * patron); undefined for every other business and while unanswered. Above 0,
+   * the farm is a column of Schedule D (Form 8995-A).
+   */
+  qualifiedPayments?: number;
+  /* Schedule D (Form 8995-A) lines 2 and 4: the stated allocations to the qualified payments. */
+  qbiAllocableToQualifiedPayments?: number;
+  w2WagesAllocableToQualifiedPayments?: number;
+  /* Form 8995-A line 38: the farm's Form 1099-PATR box 6 (0 with no qualified payments); undefined while unanswered. */
+  section199AgDeduction?: number;
 }
 
 /*

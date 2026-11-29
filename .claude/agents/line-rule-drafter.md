@@ -31,8 +31,8 @@ The instructions come first, and they decide how the form is filled. Read the st
 
 - **Lines of this form:** `form["<page>.<part>.<name>"]`.
 - **Lines of another form:** `form["<formId>.<page>.<part>.<name>"]`, the full id. Confirm that the id is in that form's `catalog.json`. A form that is not filed gives `undefined`.
-- **Document values and answers** reach a binding through `info`: the slots in the form's `filingInfo.ts`. The form's resolver fills them from facts (`engine/src/facts/kinds/`) and decisions. The resolver is `resolve<Form>Info`, in `engine/src/filingInfoResolvers.ts` or the form's `resolveInfo.ts`.
-- **A new slot:** add it to `filingInfo.ts` and fill it in the resolver. If the value is an answer and not a document value (a decision, or a fact the user states), also list it in the resolver's `missingInputs`, so Cade asks for it.
+- **Document values and answers** reach a binding through `info`: the slots in the form's `filingInfo.ts`. The form's resolver fills them from facts (`engine/src/facts/kinds/`) and decisions. The resolver is `resolve<Form>Info`, in the form's `resolveInfo.ts` (six central forms keep theirs in `engine/src/filingInfoResolvers.ts`); the form's `spec.ts` names it.
+- **A new slot:** add it to `filingInfo.ts` and fill it in the resolver. If the value is an answer and not a document value (a decision, or a fact the user states), also list it in the resolver's `missingInputs`, so Cade asks for it. An answer that may stay unstated goes in the form's file of `engine/tests/integration/optionalInputs/`, with its reason.
 - **No data path** (no fact kind, no decision): write an `unsupported` entry. Its reason says what is missing, in one sentence. Never invent a fact key or a decision key.
 
 ## Write it

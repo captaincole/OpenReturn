@@ -1,0 +1,4 @@
+# A union merge keeps the lines that both sides add. Two branches that each add a
+# fact kind next to the same line then merge with no conflict. Only for a list of
+# lines with no punctuation between them, where no change removes a line.
+engine/src/facts/index.ts merge=union

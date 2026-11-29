@@ -1,0 +1,393 @@
+{
+  "formId": "form-1065-schedule-d",
+  "fieldCount": 43,
+  "entries": [
+    {
+      "fieldId": "form-1065-schedule-d.0.header.disposed_qof_investment_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.header.disposed_qof_investment_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.header.partnership_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "T-BGI6B"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.header.partnership_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-168VX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.10_long_term_box_f_l_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line4[0].f1_35[0]",
+          "text": "9,298"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.10_long_term_box_f_l_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line4[0].f1_36[0]",
+          "text": "9,382"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.10_long_term_box_f_l_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line4[0].f1_37[0]",
+          "text": "7,441"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.10_long_term_box_f_l_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line4[0].f1_38[0]",
+          "text": "3,270"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.11_long_term_installment_sales",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_39[0]",
+          "text": "1,474"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.12_long_term_like_kind",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_40[0]",
+          "text": "7,101"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.13_long_term_other_partnerships",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_41[0]",
+          "text": "5,596"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.14_capital_gain_distributions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_42[0]",
+          "text": "4,780"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.15_net_long_term_gain_loss",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_43[0]",
+          "text": "5,217"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1a_short_term_basis_reported_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line1[0].f1_3[0]",
+          "text": "7,612"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1a_short_term_basis_reported_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line1[0].f1_4[0]",
+          "text": "1,816"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1a_short_term_basis_reported_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line1[0].f1_6[0]",
+          "text": "6,992"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1b_short_term_box_a_g_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_7[0]",
+          "text": "6,837"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1b_short_term_box_a_g_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_8[0]",
+          "text": "8,365"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1b_short_term_box_a_g_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_9[0]",
+          "text": "8,906"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.1b_short_term_box_a_g_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_10[0]",
+          "text": "5,621"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.2_short_term_box_b_h_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_11[0]",
+          "text": "2,099"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.2_short_term_box_b_h_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_12[0]",
+          "text": "8,558"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.2_short_term_box_b_h_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_13[0]",
+          "text": "4,026"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.2_short_term_box_b_h_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_14[0]",
+          "text": "1,607"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.3_short_term_box_c_i_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_15[0]",
+          "text": "7,484"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.3_short_term_box_c_i_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_16[0]",
+          "text": "4,288"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.3_short_term_box_c_i_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_17[0]",
+          "text": "9,462"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.3_short_term_box_c_i_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_18[0]",
+          "text": "3,751"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.4_short_term_installment_sales",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+          "text": "7,765"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.5_short_term_like_kind",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+          "text": "8,688"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.6_short_term_other_partnerships",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+          "text": "3,199"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.7_net_short_term_gain_loss",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+          "text": "6,758"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8a_long_term_basis_reported_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line1[0].f1_23[0]",
+          "text": "3,979"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8a_long_term_basis_reported_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line1[0].f1_24[0]",
+          "text": "5,535"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8a_long_term_basis_reported_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line1[0].f1_26[0]",
+          "text": "6,434"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8b_long_term_box_d_j_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line2[0].f1_27[0]",
+          "text": "3,280"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8b_long_term_box_d_j_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line2[0].f1_28[0]",
+          "text": "4,938"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8b_long_term_box_d_j_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line2[0].f1_29[0]",
+          "text": "6,124"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.8b_long_term_box_d_j_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line2[0].f1_30[0]",
+          "text": "7,280"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.9_long_term_box_e_k_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line3[0].f1_31[0]",
+          "text": "8,097"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.9_long_term_box_e_k_col_e",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line3[0].f1_32[0]",
+          "text": "7,255"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.9_long_term_box_e_k_col_g",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line3[0].f1_33[0]",
+          "text": "8,593"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-1065-schedule-d.0.line.9_long_term_box_e_k_col_h",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line3[0].f1_34[0]",
+          "text": "1,480"
+        }
+      ]
+    }
+  ]
+}
