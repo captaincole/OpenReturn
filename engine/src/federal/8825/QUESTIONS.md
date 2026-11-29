@@ -11,7 +11,7 @@
 ## Doubts with no conflicting text
 
 1. **Line 20b and line 23.** The face prints "20b ( )" and line 23 says "Combine lines 20a through 22a" (`face-page-1::b02`, `::b03`). Default: line 20b prints the expense total as a positive number inside the parentheses, and line 23 subtracts it. Changes dollars: no; it is the only reading the parentheses allow.
-2. **Blank or 0.** A line with no stated amount prints blank. Line 18 is blank when a property states no expense; line 23 is blank when no line feeds it. Changes dollars: no.
+2. **Blank or 0.** A line with no stated amount prints blank. Line 18 is blank when a property states no expense; line 23 is blank when no line feeds it. Line 2a is a required answer, so a vacant property states 0 rents, and lines 2a, 2c and 20a print 0 (the blind fill left them blank). Changes dollars: no.
 3. **Rounding.** Each stated amount rounds to the nearest dollar, and the totals add the rounded lines. Line 22a keeps the K-1 cents while adding and rounds the total (CLAUDE.md, "Whole-dollar rounding convention"). Changes dollars: at most $1 per line.
 4. **Column (c).** "Column (c) is only required for partnerships and S corporations that have a Schedule M-3 filing requirement" (`line-1::b02`). The engine prints what the entity states and does not ask. It does not check the M-3 requirement (the Form 1065 and 1120-S instructions are not in the corpus). Codes A, B and F say "(specify)"; the engine prints a description when stated and does not require one. Changes dollars: no.
 5. **Line 17 and Schedule A (Form 8825).** An entity with a Schedule M-3 requirement must attach Schedule A (Form 8825) and enter its total on line 17 (`::schedule-a-form-8825-rental-real::b01`). The engine has no Schedule A (Form 8825): the entity states the line 17 total. Changes dollars: no.
@@ -36,3 +36,12 @@
 | Page 2 letters and copies | own reading |
 
 No field has a published example with numbers: the instructions have none.
+
+## Blind fill
+
+A blind preparer filled 13 cases from the blank form and the instructions only (2026-11-29). Every dollar amount matched the engine. The one difference was blank against 0: a vacant property (no rents) prints 0 on lines 2a, 2c and 20a in the engine, blank in the blind fill (doubt 2). The blind preparer's doubts on rounding (doubt 3), blank totals (doubt 2) and the line 8 interest limit (doubt 6) are above.
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.4** (commit 8769cc75bc): it does not model Form 8825 or any entity return. Rental income is a bare input (`tax_unit_rental_income` adds `rental_income`), so it has no constant or formula to compare.
+- **IRS Direct File**: not compared. Its scope has no rental income and no entity forms, and no checkout is in reach.
