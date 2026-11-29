@@ -1,0 +1,1392 @@
+{
+  "formId": "form-8978-schedule-a",
+  "fieldCount": 154,
+  "entries": [
+    {
+      "fieldId": "form-8978-schedule-a.0.header.partner_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+          "text": "T-NJMO8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.partner_tax_id_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+          "text": "T-GRKQT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.source_aar_filing",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c2_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.source_bba_audit",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c2_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_day_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].a[0].f1_04[0]",
+          "text": "59"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_day_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].b[0].f1_07[0]",
+          "text": "07"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_day_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c[0].f1_10[0]",
+          "text": "14"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_day_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].d[0].f1_13[0]",
+          "text": "68"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_month_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].a[0].f1_03[0]",
+          "text": "46"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_month_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].b[0].f1_06[0]",
+          "text": "83"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_month_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c[0].f1_09[0]",
+          "text": "54"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_month_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].d[0].f1_12[0]",
+          "text": "84"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_year_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].a[0].f1_05[0]",
+          "text": "84"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_year_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].b[0].f1_08[0]",
+          "text": "76"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_year_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c[0].f1_11[0]",
+          "text": "66"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.header.tax_year_ended_year_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].d[0].f1_14[0]",
+          "text": "65"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1a_income_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1a[0].f1_15[0]",
+          "text": "T-208YF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1a_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1a[0].f1_17[0]",
+          "text": "2,269"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1a_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1a[0].f1_18[0]",
+          "text": "9,049"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1a_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1a[0].f1_19[0]",
+          "text": "1,637"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1a_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1a[0].f1_20[0]",
+          "text": "6,328"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1a_income_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1a[0].f1_16[0]",
+          "text": "T-VGN4O"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1b_income_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1b[0].f1_21[0]",
+          "text": "T-TKLJC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1b_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1b[0].f1_23[0]",
+          "text": "1,466"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1b_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1b[0].f1_24[0]",
+          "text": "5,783"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1b_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1b[0].f1_25[0]",
+          "text": "2,492"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1b_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1b[0].f1_26[0]",
+          "text": "5,272"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1b_income_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1b[0].f1_22[0]",
+          "text": "T-1B8E1"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1c_income_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1c[0].f1_27[0]",
+          "text": "T-FVJ58"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1c_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1c[0].f1_29[0]",
+          "text": "5,217"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1c_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1c[0].f1_30[0]",
+          "text": "3,934"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1c_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1c[0].f1_31[0]",
+          "text": "2,898"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1c_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1c[0].f1_32[0]",
+          "text": "6,487"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1c_income_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1c[0].f1_28[0]",
+          "text": "T-5DF5O"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1d_income_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1d[0].f1_33[0]",
+          "text": "T-1E6AR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1d_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1d[0].f1_35[0]",
+          "text": "1,912"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1d_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1d[0].f1_36[0]",
+          "text": "6,628"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1d_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1d[0].f1_37[0]",
+          "text": "4,961"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1d_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1d[0].f1_38[0]",
+          "text": "2,760"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1d_income_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1d[0].f1_34[0]",
+          "text": "T-AQPGG"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1e_income_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1e[0].f1_39[0]",
+          "text": "T-1VN2L"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1e_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1e[0].f1_41[0]",
+          "text": "5,354"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1e_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1e[0].f1_42[0]",
+          "text": "2,152"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1e_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1e[0].f1_43[0]",
+          "text": "8,405"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1e_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1e[0].f1_44[0]",
+          "text": "1,777"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1e_income_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1e[0].f1_40[0]",
+          "text": "T-15MO7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1f_income_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1f[0].f1_45[0]",
+          "text": "T-QGEG5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1f_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1f[0].f1_47[0]",
+          "text": "3,293"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1f_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1f[0].f1_48[0]",
+          "text": "1,315"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1f_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1f[0].f1_49[0]",
+          "text": "8,945"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1f_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1f[0].f1_50[0]",
+          "text": "5,993"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1f_income_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1f[0].f1_46[0]",
+          "text": "T-1VCTU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1g_income_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1g[0].f1_51[0]",
+          "text": "T-3USLX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1g_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1g[0].f1_53[0]",
+          "text": "3,331"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1g_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1g[0].f1_54[0]",
+          "text": "9,889"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1g_income_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1g[0].f1_55[0]",
+          "text": "3,377"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1g_income_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1g[0].f1_56[0]",
+          "text": "9,708"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.1g_income_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_1_Income[0].Row1g[0].f1_52[0]",
+          "text": "T-1CCAZ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.2_total_income_adjustments_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_60[0]",
+          "text": "3,675"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.2_total_income_adjustments_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_59[0]",
+          "text": "5,402"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.2_total_income_adjustments_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_58[0]",
+          "text": "7,312"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.2_total_income_adjustments_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_57[0]",
+          "text": "7,886"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3a_deduction_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3a[0].f1_61[0]",
+          "text": "T-5KXAY"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3a_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3a[0].f1_63[0]",
+          "text": "9,433"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3a_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3a[0].f1_64[0]",
+          "text": "5,283"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3a_deduction_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3a[0].f1_65[0]",
+          "text": "7,869"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3a_deduction_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3a[0].f1_66[0]",
+          "text": "8,407"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3a_deduction_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3a[0].f1_62[0]",
+          "text": "T-K9LNX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3b_deduction_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3b[0].f1_67[0]",
+          "text": "T-KXS9D"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3b_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3b[0].f1_69[0]",
+          "text": "1,896"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3b_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3b[0].f1_70[0]",
+          "text": "3,306"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3b_deduction_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3b[0].f1_71[0]",
+          "text": "4,664"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3b_deduction_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3b[0].f1_72[0]",
+          "text": "4,069"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3b_deduction_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3b[0].f1_68[0]",
+          "text": "T-VGWEH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3c_deduction_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3c[0].f1_73[0]",
+          "text": "T-1D5V1"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3c_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3c[0].f1_75[0]",
+          "text": "8,290"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3c_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3c[0].f1_76[0]",
+          "text": "5,494"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3c_deduction_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3c[0].f1_77[0]",
+          "text": "8,107"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3c_deduction_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3c[0].f1_78[0]",
+          "text": "8,612"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3c_deduction_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3c[0].f1_74[0]",
+          "text": "T-124DC"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3d_deduction_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3d[0].f1_79[0]",
+          "text": "T-8NFCR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3d_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3d[0].f1_81[0]",
+          "text": "5,455"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3d_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3d[0].f1_82[0]",
+          "text": "7,457"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3d_deduction_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3d[0].f1_83[0]",
+          "text": "2,820"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3d_deduction_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3d[0].f1_84[0]",
+          "text": "9,822"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3d_deduction_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3d[0].f1_80[0]",
+          "text": "T-1NJ54"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3e_deduction_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3e[0].f1_85[0]",
+          "text": "T-13X1Z"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3e_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3e[0].f1_87[0]",
+          "text": "3,114"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3e_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3e[0].f1_88[0]",
+          "text": "1,275"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3e_deduction_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3e[0].f1_89[0]",
+          "text": "3,612"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3e_deduction_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3e[0].f1_90[0]",
+          "text": "6,963"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3e_deduction_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3e[0].f1_86[0]",
+          "text": "T-D9NFB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3f_deduction_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3f[0].f1_91[0]",
+          "text": "T-17JN4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3f_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3f[0].f1_93[0]",
+          "text": "4,681"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3f_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3f[0].f1_94[0]",
+          "text": "4,456"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3f_deduction_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3f[0].f1_95[0]",
+          "text": "7,011"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3f_deduction_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3f[0].f1_96[0]",
+          "text": "4,369"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3f_deduction_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3f[0].f1_92[0]",
+          "text": "T-1PH8W"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3g_deduction_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3g[0].f1_97[0]",
+          "text": "T-294NX"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3g_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3g[0].f1_99[0]",
+          "text": "9,051"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3g_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3g[0].f1_100[0]",
+          "text": "4,631"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3g_deduction_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3g[0].f1_101[0]",
+          "text": "2,313"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3g_deduction_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3g[0].f1_102[0]",
+          "text": "4,960"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.3g_deduction_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_3_Deductions[0].Row3g[0].f1_98[0]",
+          "text": "T-1FOEV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_106[0]",
+          "text": "1,248"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_105[0]",
+          "text": "2,141"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_104[0]",
+          "text": "3,771"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.4_total_deduction_adjustments_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_103[0]",
+          "text": "4,804"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5a_credit_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5a[0].f1_107[0]",
+          "text": "T-1V9C4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5a_credit_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5a[0].f1_109[0]",
+          "text": "1,153"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5a_credit_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5a[0].f1_110[0]",
+          "text": "3,404"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5a_credit_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5a[0].f1_111[0]",
+          "text": "8,809"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5a_credit_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5a[0].f1_112[0]",
+          "text": "9,932"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5a_credit_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5a[0].f1_108[0]",
+          "text": "T-HI0D4"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5b_credit_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5b[0].f1_113[0]",
+          "text": "T-L717I"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5b_credit_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5b[0].f1_115[0]",
+          "text": "7,422"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5b_credit_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5b[0].f1_116[0]",
+          "text": "7,645"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5b_credit_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5b[0].f1_117[0]",
+          "text": "8,516"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5b_credit_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5b[0].f1_118[0]",
+          "text": "8,939"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5b_credit_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5b[0].f1_114[0]",
+          "text": "T-5IB33"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5c_credit_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5c[0].f1_119[0]",
+          "text": "T-51RSD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5c_credit_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5c[0].f1_121[0]",
+          "text": "9,907"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5c_credit_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5c[0].f1_122[0]",
+          "text": "6,537"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5c_credit_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5c[0].f1_123[0]",
+          "text": "3,042"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5c_credit_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5c[0].f1_124[0]",
+          "text": "9,104"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5c_credit_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5c[0].f1_120[0]",
+          "text": "T-1N2SD"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5d_credit_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5d[0].f1_125[0]",
+          "text": "T-19XFT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5d_credit_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5d[0].f1_127[0]",
+          "text": "1,831"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5d_credit_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5d[0].f1_128[0]",
+          "text": "7,817"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5d_credit_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5d[0].f1_129[0]",
+          "text": "8,205"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5d_credit_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5d[0].f1_130[0]",
+          "text": "9,138"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5d_credit_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5d[0].f1_126[0]",
+          "text": "T-1N476"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5e_credit_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5e[0].f1_131[0]",
+          "text": "T-XNV2J"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5e_credit_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5e[0].f1_133[0]",
+          "text": "5,682"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5e_credit_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5e[0].f1_134[0]",
+          "text": "4,873"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5e_credit_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5e[0].f1_135[0]",
+          "text": "6,319"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5e_credit_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5e[0].f1_136[0]",
+          "text": "2,405"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5e_credit_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5e[0].f1_132[0]",
+          "text": "T-7F5TL"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5f_credit_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5f[0].f1_137[0]",
+          "text": "T-L6BVT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5f_credit_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5f[0].f1_139[0]",
+          "text": "5,425"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5f_credit_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5f[0].f1_140[0]",
+          "text": "3,976"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5f_credit_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5f[0].f1_141[0]",
+          "text": "6,466"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5f_credit_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5f[0].f1_142[0]",
+          "text": "3,192"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5f_credit_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5f[0].f1_138[0]",
+          "text": "T-YNOIV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5g_credit_adjustment",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5g[0].f1_143[0]",
+          "text": "T-4DLFP"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5g_credit_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5g[0].f1_145[0]",
+          "text": "7,454"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5g_credit_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5g[0].f1_146[0]",
+          "text": "1,263"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5g_credit_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5g[0].f1_147[0]",
+          "text": "7,349"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5g_credit_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5g[0].f1_148[0]",
+          "text": "2,445"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.5g_credit_tracking_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_5_Credits[0].Row5g[0].f1_144[0]",
+          "text": "T-QDXRK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.6_total_credit_adjustments_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_152[0]",
+          "text": "6,600"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.6_total_credit_adjustments_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_151[0]",
+          "text": "7,573"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.6_total_credit_adjustments_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_150[0]",
+          "text": "6,760"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8978-schedule-a.0.line.6_total_credit_adjustments_col_d",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_149[0]",
+          "text": "5,122"
+        }
+      ]
+    }
+  ]
+}

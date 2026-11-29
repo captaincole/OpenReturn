@@ -1,0 +1,627 @@
+{
+  "formId": "form-5074",
+  "fieldCount": 69,
+  "entries": [
+    {
+      "fieldId": "form-5074.0.header.name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "T-1DQ4F"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.header.ssn",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.1_wages_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line1[0].f1_3[0]",
+          "text": "6,119"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.1_wages_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line1[0].f1_4[0]",
+          "text": "5,171"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.10_pensions_annuities_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line10[0].f1_21[0]",
+          "text": "1,147"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.10_pensions_annuities_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line10[0].f1_22[0]",
+          "text": "5,018"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.11_rental_royalties_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line11[0].f1_23[0]",
+          "text": "2,827"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.11_rental_royalties_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line11[0].f1_24[0]",
+          "text": "5,207"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.12_farm_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line12[0].f1_25[0]",
+          "text": "8,378"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.12_farm_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line12[0].f1_26[0]",
+          "text": "4,364"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.13_unemployment_comp_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line13[0].f1_27[0]",
+          "text": "5,321"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.13_unemployment_comp_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line13[0].f1_28[0]",
+          "text": "5,836"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.14_social_security_benefits_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line14[0].f1_29[0]",
+          "text": "3,829"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.14_social_security_benefits_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line14[0].f1_30[0]",
+          "text": "6,158"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.15_other_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line15[0].f1_32[0]",
+          "text": "8,829"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.15_other_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line15[0].f1_33[0]",
+          "text": "1,967"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.15_other_income_type",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line15[0].f1_31[0]",
+          "text": "T-V8TNJ"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.16_total_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line16[0].f1_34[0]",
+          "text": "1,379"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.16_total_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line16[0].f1_35[0]",
+          "text": "1,703"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.17_educator_expenses_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line17[0].f1_36[0]",
+          "text": "8,201"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.17_educator_expenses_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line17[0].f1_37[0]",
+          "text": "7,129"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.18_reservist_business_expenses_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line18[0].f1_38[0]",
+          "text": "7,504"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.18_reservist_business_expenses_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line18[0].f1_39[0]",
+          "text": "4,182"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.19_hsa_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line19[0].f1_40[0]",
+          "text": "9,036"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.19_hsa_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line19[0].f1_41[0]",
+          "text": "9,997"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.2_taxable_interest_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_5[0]",
+          "text": "2,482"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.2_taxable_interest_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line2[0].f1_6[0]",
+          "text": "5,951"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.20_moving_expenses_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line20[0].f1_42[0]",
+          "text": "7,560"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.20_moving_expenses_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line20[0].f1_43[0]",
+          "text": "8,391"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.21_se_tax_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line21[0].f1_44[0]",
+          "text": "7,394"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.21_se_tax_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line21[0].f1_45[0]",
+          "text": "2,592"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.22_se_retirement_plans_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line22[0].f1_46[0]",
+          "text": "9,385"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.22_se_retirement_plans_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line22[0].f1_47[0]",
+          "text": "8,275"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.23_se_health_insurance_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line23[0].f1_48[0]",
+          "text": "9,404"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.23_se_health_insurance_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line23[0].f1_49[0]",
+          "text": "5,110"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.24_early_withdrawal_penalty_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line24[0].f1_50[0]",
+          "text": "8,227"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.24_early_withdrawal_penalty_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line24[0].f1_51[0]",
+          "text": "5,555"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.25_ira_deduction_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line25[0].f1_52[0]",
+          "text": "5,817"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.25_ira_deduction_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line25[0].f1_53[0]",
+          "text": "3,793"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.26_student_loan_interest_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line26[0].f1_54[0]",
+          "text": "9,312"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.26_student_loan_interest_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line26[0].f1_55[0]",
+          "text": "9,047"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.29_total_adjustments_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line29[0].f1_60[0]",
+          "text": "6,476"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.29_total_adjustments_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line29[0].f1_61[0]",
+          "text": "4,848"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.3_ordinary_dividends_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_7[0]",
+          "text": "7,396"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.3_ordinary_dividends_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line3[0].f1_8[0]",
+          "text": "9,008"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.30_adjusted_gross_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line30[0].f1_62[0]",
+          "text": "4,596"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.30_adjusted_gross_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartII[0].Line30[0].f1_63[0]",
+          "text": "2,972"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.31_estimated_tax_payments_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line31[0].f1_64[0]",
+          "text": "9,720"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.31_estimated_tax_payments_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line31[0].f1_65[0]",
+          "text": "8,845"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.32_civilian_withholding_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line32[0].f1_66[0]",
+          "text": "1,181"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.32_civilian_withholding_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line32[0].f1_67[0]",
+          "text": "6,499"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.33_armed_forces_withholding_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line33[0].f1_68[0]",
+          "text": "6,529"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.33_armed_forces_withholding_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line33[0].f1_69[0]",
+          "text": "7,018"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.34_other_withholding_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line34[0].f1_70[0]",
+          "text": "6,482"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.34_other_withholding_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line34[0].f1_71[0]",
+          "text": "1,952"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.35_total_payments_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line35[0].f1_72[0]",
+          "text": "6,129"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.35_total_payments_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartIII[0].Line35[0].f1_73[0]",
+          "text": "5,294"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.4_taxable_refunds_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_9[0]",
+          "text": "1,901"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.4_taxable_refunds_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line4[0].f1_10[0]",
+          "text": "1,039"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.5_alimony_received_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line5[0].f1_11[0]",
+          "text": "4,758"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.5_alimony_received_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line5[0].f1_12[0]",
+          "text": "6,213"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.6_business_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line6[0].f1_13[0]",
+          "text": "3,381"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.6_business_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line6[0].f1_14[0]",
+          "text": "4,097"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.7_capital_gain_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line7[0].f1_15[0]",
+          "text": "8,520"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.7_capital_gain_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line7[0].f1_16[0]",
+          "text": "3,289"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.8_other_gains_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line8[0].f1_17[0]",
+          "text": "1,685"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.8_other_gains_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line8[0].f1_18[0]",
+          "text": "3,628"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.9_ira_distributions_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line9[0].f1_19[0]",
+          "text": "2,268"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-5074.0.line.9_ira_distributions_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Table_PartI[0].Line9[0].f1_20[0]",
+          "text": "9,145"
+        }
+      ]
+    }
+  ]
+}
