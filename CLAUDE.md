@@ -227,6 +227,8 @@ TypeScript enforces both. Adding a field without declaring them is a compile err
 
 **When adding a new form**: follow the checklist in `engine/README.md` — form folder under the jurisdiction (`src/federal/<short>/` or `src/state/<st>/<short>/`, with its `catalog.json`), the form's `spec.ts` (its `makeFormSpec` entry with its resolver) listed once in that jurisdiction's `index.ts`, source documents in `sources/<year>/forms/<same subpath>/`. TypeScript will fail to compile until every field has its `category` and `valueType`.
 
+**A form with no PDF of its own** is cut from the publication that prints it. California's Schedule RDP is pages 9 and 10 of FTB Publication 737: `blank.cut.json` next to the form's `blank.pdf` names the publication, its sha256 and the pages, and `npm run form-engine -- cut-blank <form> --from=<publication PDF>` rebuilds the file with its fill-in fields. The pages are never redrawn. Its instructions stay in the corpus as the publication's own document.
+
 **Header fields** (top-of-form personal info, filing-status checkboxes) are modeled as FormFields too — text/single-select kinds that derive from identity facts / scope decisions. They sit in the same `EvaluatedForm.fields` array as the numeric lines. PDF renderers continue to read raw facts directly; the header fields exist for the Filing Status panel rollup.
 
 ### What a binding returns
