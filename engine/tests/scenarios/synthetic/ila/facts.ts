@@ -60,9 +60,8 @@ const ilaClaim: CloserConnectionFactValue = {
   taxHomeAfterChange: "San Miguel de Allende, Guanajuato, Mexico, from June 1, 2025",
   closerConnectionToEach: true,
   subjectToResidentTax: true,
-  filedForeignReturns: false,
-  foreignTaxExplanation:
-    "Canada: 2025 return will be filed by April 30, 2026. Mexico: return not yet due; it will be filed by April 30, 2026.",
+  // Line 13 asks "Have you filed or will you file": both 2025 returns will be filed, so Yes.
+  filedForeignReturns: true,
   permanentHome: "Kingston, Canada to May 31; then Mexico",
   otherPermanentHomes: "Sarasota, Florida condominium, owned; used only for winter stays",
   familyLocation: "Kingston, Ontario, Canada",

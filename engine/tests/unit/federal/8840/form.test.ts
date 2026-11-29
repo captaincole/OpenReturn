@@ -185,13 +185,28 @@ describe("Form 8840 Parts II and III", () => {
     expect(run.value("0.line.11_closer_connection_each_country_yes")).toBeUndefined();
   });
 
+  const explanation = "Mexico taxes her only as a nonresident; she files no Mexican return.";
+
   it("line 12 No prints the explanation; lines 12 and 13 Yes leave it blank", () => {
-    const no12 = evaluate(withClaim({ subjectToResidentTax: false, filedForeignReturns: true }));
+    const no12 = evaluate(
+      withClaim({ subjectToResidentTax: false, foreignTaxExplanation: explanation }),
+    );
     expect(no12.value("0.line.12_subject_to_resident_tax_no")).toBe(true);
     expect(no12.value("0.line.13_filed_tax_returns_yes")).toBe(true);
-    expect(no12.value("0.line.13_explanation")).toContain("Canada");
-    const bothYes = evaluate(withClaim({ filedForeignReturns: true }));
+    expect(no12.value("0.line.13_explanation")).toBe(explanation);
+    const bothYes = evaluate(withClaim({ foreignTaxExplanation: explanation }));
+    expect(bothYes.value("0.line.13_filed_tax_returns_yes")).toBe(true);
     expect(bothYes.value("0.line.13_explanation")).toBeUndefined();
+  });
+
+  it("line 13 No prints the explanation with line 12 Yes", () => {
+    const no13 = evaluate(
+      withClaim({ filedForeignReturns: false, foreignTaxExplanation: explanation }),
+    );
+    expect(no13.value("0.line.12_subject_to_resident_tax_yes")).toBe(true);
+    expect(no13.value("0.line.13_filed_tax_returns_no")).toBe(true);
+    expect(no13.value("0.line.13_filed_tax_returns_yes")).toBeUndefined();
+    expect(no13.value("0.line.13_explanation")).toBe(explanation);
   });
 });
 

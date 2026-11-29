@@ -24,7 +24,7 @@ The rules are tested in `tests/unit/federal/8840/`: the Pub. 519 example of the 
 | Lines 9, 10 | Part III tax homes | Kingston; San Miguel de Allende |
 | Line 11 | closer connection to each | Yes |
 | Line 12 | subject to resident tax | Yes |
-| Line 13 | returns filed | No, so the explanation prints |
+| Line 13 | returns filed or will be filed | Yes: both 2025 returns will be filed; the explanation is blank |
 | Lines 14 to 19 | stated | as in `facts.ts` |
 | Line 20 a to d | four banks; a, b left, c, d right | Kingston; Toronto; San Miguel; Sarasota |
 | Line 21 | Yes, with where | Ottawa |

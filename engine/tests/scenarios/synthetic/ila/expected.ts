@@ -43,9 +43,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8840.0.line.9_tax_home_jan_1": "Kingston, Ontario, Canada",
       "form-8840.0.line.10_tax_home_remainder_of_year":
         "San Miguel de Allende, Guanajuato, Mexico, from June 1, 2025",
-      // Line 13 is No: the explanation prints.
-      "form-8840.0.line.13_explanation":
-        "Canada: 2025 return will be filed by April 30, 2026. Mexico: return not yet due; it will be filed by April 30, 2026.",
       "form-8840.1.line.14_permanent_home_location": "Kingston, Canada to May 31; then Mexico",
       "form-8840.1.line.15_other_permanent_homes":
         "Sarasota, Florida condominium, owned; used only for winter stays",
@@ -75,7 +72,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8840.0.line.6_applied_for_green_card_no",
       "form-8840.0.line.11_closer_connection_each_country_yes",
       "form-8840.0.line.12_subject_to_resident_tax_yes",
-      "form-8840.0.line.13_filed_tax_returns_no",
+      "form-8840.0.line.13_filed_tax_returns_yes",
       "form-8840.1.line.21_business_elsewhere_yes",
       "form-8840.1.line.25a_form_w8_completed_yes",
       "form-8840.1.line.25b_form_w9_completed_no",
@@ -93,7 +90,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8840.0.line.8_closer_connection_country",
       "form-8840.0.line.11_closer_connection_each_country_no",
       "form-8840.0.line.12_subject_to_resident_tax_no",
-      "form-8840.0.line.13_filed_tax_returns_yes",
+      "form-8840.0.line.13_filed_tax_returns_no",
+      // Lines 12 and 13 are Yes: no explanation is asked (face-part-iii::b01).
+      "form-8840.0.line.13_explanation",
       "form-8840.1.line.21_business_elsewhere_no",
       "form-8840.1.line.25a_form_w8_completed_no",
       "form-8840.1.line.25b_form_w9_completed_yes",
