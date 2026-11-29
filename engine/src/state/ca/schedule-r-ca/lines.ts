@@ -221,12 +221,24 @@ export function payrollTotal(payroll: { everywhere: number; california: number }
 
 /* Part B lines 4 and 5, or the gap of a factor. */
 export type PartBResult =
-  | { kind: "percent"; totalPercent: number; percent: number; factors: number }
-  | { kind: "gap"; reason: string };
+  { kind: "percent"; totalPercent: number; percent: number } | { kind: "gap"; reason: string };
+
+/*
+ * Part B's denominator. For 2025 an individual reaches Part B only for an
+ * agricultural or extractive business (R&TC 25128(c)(2),
+ * ca-rtc-2025::sec::s25128::c), and "For agricultural and extractive business
+ * activities, the denominator is three (property, payroll, and sales)"
+ * (ca-100-sched-r-inst-2025::sec::h-computation-of-apportionment-percentage::b01),
+ * as the form says ("Divide line 4 by 3") and R&TC 25128(b) ("the denominator
+ * of which is three"). The instructions' "zero balances ... will not be
+ * included" rule is for the other three-factor businesses.
+ */
+export const PART_B_FACTORS = 3;
 
 /*
  * Line 4: "Add the percentages in column (c)." Line 5: "Divide line 4 by 3"
- * (the form), by the number of factors with an amount (decision schedule-r-ca-2).
+ * (the form). A factor with nothing in either column has no column (c) and
+ * adds nothing to line 4, but it still counts in the denominator.
  */
 export function partBPercent(rows: readonly FactorRow[]): PartBResult {
   const gap = rows.find((row) => row.share.kind === "gap")?.share;
@@ -238,22 +250,11 @@ export function partBPercent(rows: readonly FactorRow[]): PartBResult {
       reason: "Property, payroll and sales are all zero: no factor to average.",
     };
   }
-  /*
-   * DECISION (2026-11-29, by the author, schedule-r-ca-2): line 5 divides line 4
-   * by the number of factors that have amounts. The form: "Divide line 4 by 3"
-   * (ca-100-sched-r-face-2025, Schedule R-1 Part B line 5). The instructions:
-   * "divide the total percent on line 4 by the number of factors that have
-   * amounts in column (a) ... if the corporation has no payroll then ... 1/2 of
-   * line 4 instead of 1/3 of line 4"
-   * (ca-100-sched-r-inst-2025::sec::h-computation-of-apportionment-percentage::b01).
-   * The engine follows the instructions: they are the line's own rule, with its example.
-   */
   const totalPercent = roundToPlaces(sum(...percents), PERCENT_PLACES);
   return {
     kind: "percent",
     totalPercent,
-    percent: roundToPlaces(totalPercent / percents.length, PERCENT_PLACES),
-    factors: percents.length,
+    percent: roundToPlaces(totalPercent / PART_B_FACTORS, PERCENT_PLACES),
   };
 }
 

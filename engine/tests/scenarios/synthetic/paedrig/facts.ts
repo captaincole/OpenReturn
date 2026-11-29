@@ -93,7 +93,7 @@ const apportioning: CaApportioningBusinessFactValue = {
     otherReceiptsCalifornia: 4_000,
   },
   questionnaire: {
-    californiaActivities: "Land surveys for California clients from a field office in Truckee",
+    californiaActivities: "Land surveys for California clients, Truckee field office",
     usGovernmentSalesIncluded: true,
     untaxedStateSalesIncluded: true,
     reasonableApproximationUsed: true,

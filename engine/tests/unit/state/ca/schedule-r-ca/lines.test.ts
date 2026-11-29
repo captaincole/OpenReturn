@@ -53,11 +53,11 @@ describe("published examples", () => {
   });
 
   /*
-   * General Information H: "if the corporation has no payroll then the average
-   * apportionment percentage would be computed by entering 1/2 of line 4
-   * instead of 1/3 of line 4" (decision schedule-r-ca-2). The amounts are invented.
+   * General Information H: "For agricultural and extractive business
+   * activities, the denominator is three (property, payroll, and sales)." A
+   * farm with no payroll still divides line 4 by 3. The amounts are invented.
    */
-  it("General Information H: no payroll divides line 4 by 2", () => {
+  it("General Information H: a farm with no payroll divides line 4 by 3", () => {
     const result = partBPercent([
       { everywhere: 200_000, california: 80_000, share: percentWithinCalifornia(80_000, 200_000) },
       payrollTotal({ everywhere: 0, california: 0 }),
@@ -67,7 +67,25 @@ describe("published examples", () => {
         share: percentWithinCalifornia(100_000, 400_000),
       },
     ]);
-    expect(result).toEqual({ kind: "percent", totalPercent: 65, percent: 32.5, factors: 2 });
+    // 40 + 25 = 65; 65 ÷ 3 = 21.6667.
+    expect(result).toEqual({ kind: "percent", totalPercent: 65, percent: 21.6667 });
+  });
+
+  it("a farm with no payroll apportions line 17 by the three-factor average", () => {
+    const figures = scheduleRFigures({
+      businessIncome: 100_000,
+      qualifiedBusinessActivity: true,
+      sales: { tangibleEverywhere: 400_000, shippedFromWithinToCalifornia: 100_000 },
+      property: {
+        land: {
+          everywhere: { beginning: 200_000, end: 200_000 },
+          california: { beginning: 80_000, end: 80_000 },
+        },
+      },
+      payroll: { everywhere: 0, california: 0 },
+    });
+    expect(figures.apportionment).toEqual({ kind: "percent", percent: 21.6667 });
+    expect(figures.apportioned).toBe(21_667);
   });
 });
 
@@ -141,7 +159,6 @@ describe("Part B, the three-factor formula", () => {
       kind: "percent",
       totalPercent: 124.1025,
       percent: 41.3675,
-      factors: 3,
     });
     expect(figures.apportioned).toBe(apportionedIncome(240_000, 41.3675));
     expect(figures.apportioned).toBe(99_282);
