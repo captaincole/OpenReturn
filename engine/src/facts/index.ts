@@ -117,6 +117,7 @@ export * from "./kinds/fuelTaxCredit.js";
 export * from "./kinds/gamblingWinnings.js";
 export * from "./kinds/generalBusinessCredit.js";
 export * from "./kinds/governmentPayments.js";
+export * from "./kinds/guamCnmiAllocation.js";
 export * from "./kinds/headOfHousehold.js";
 export * from "./kinds/homeEnergy.js";
 export * from "./kinds/householdEmployment.js";
