@@ -1,8 +1,10 @@
 import {
   FOREIGN_TAX_CREDIT_KEYS,
   PRIOR_YEAR_KEYS,
+  getContestedForeignTaxFacts,
   isDividendFactKey,
   isInterestFactKey,
+  makeProvisionalCreditElectionKey,
 } from "../../facts/index.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
 import { sum } from "../../money.js";
@@ -117,6 +119,30 @@ function residentOf(inputs: ResolverInputs): string | undefined {
   return typeof state === "string" && state !== "" ? "United States" : undefined;
 }
 
+/*
+ * A contested tax with the provisional credit election answered false (Form
+ * 7204): "In general, you can’t claim a credit for a contested foreign income
+ * tax liability until the contest is resolved and the amount of the liability
+ * is finally determined" (irs-1116-inst-2025::sec::foreign-tax-redeterminations::b05).
+ * Its remittances are stated foreign taxes that Part II would claim, and the
+ * engine does not take them out (the income on line 1a stays), so the form is
+ * a gap. Proposal in federal/7204/QUESTIONS.md.
+ */
+function contestedWithoutElectionGap(
+  inputs: ResolverInputs,
+  sources: ForeignTaxSource[],
+): string | undefined {
+  const claimed = new Set(sources.map((source) => source.factKey));
+  const contest = getContestedForeignTaxFacts(inputs.facts).find(
+    (fact) =>
+      inputs.factByKey.get(makeProvisionalCreditElectionKey(fact.key)) === false &&
+      (fact.value.foreignTaxKeys ?? []).some((key) => claimed.has(key)),
+  );
+  return contest === undefined
+    ? undefined
+    : `${contest.key} is a contested foreign tax with no provisional credit election, so its stated foreign taxes cannot be claimed until the contest is resolved (irs-1116-inst-2025::sec::foreign-tax-redeterminations::b05), and the engine does not take them out of Part II.`;
+}
+
 function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm: boolean) {
   const otherCategory = sources.some(
     (source) => source.category !== "passive" && source.category !== "general",
@@ -128,7 +154,7 @@ function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm
       ? OTHER_CATEGORY_GAP
       : filesForm && sources.length === 0
         ? NO_SOURCE_GAP
-        : undefined,
+        : contestedWithoutElectionGap(inputs, sources),
     line12Gap: excluded ? EXCLUDED_INCOME_GAP : undefined,
     line16Gap: lossAccounts ? LOSS_ACCOUNT_GAP : undefined,
     line22Gap: decidedToFile(inputs, "5471") ? FORM_5471_GAP : undefined,

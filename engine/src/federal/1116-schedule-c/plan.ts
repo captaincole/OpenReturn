@@ -11,9 +11,11 @@
 import { isoDayOf } from "../../currency/rates.js";
 import {
   categoryNamesCountry,
+  electedOnEarlierReturn,
   makeForeignTaxOriginalReturnKey,
   scheduleCCopyId,
   type ContestedForeignTaxFact,
+  type ContestedForeignTaxValue,
   type ForeignIncomeCategory,
   type ForeignTaxOriginalReturnValue,
   type ForeignTaxRedeterminationFact,
@@ -198,11 +200,28 @@ export function partIIIRows(
 }
 
 /*
- * Whether Part V reports the contest this year: each year after the Form 7204
- * election "up to and including the tax year in which the contest is resolved"
- * (purpose-of-schedule::b03). A contest resolved before this year is not reported.
+ * A contested tax with every answer Part V needs. The fact kind holds the
+ * answers of Form 7204 too, so these four are optional there.
+ */
+const PART_V_ANSWERS = ["category", "referenceId", "provisionalCredit", "resolved"] as const;
+
+export interface PartVContestFact extends ContestedForeignTaxFact {
+  value: ContestedForeignTaxValue &
+    Required<Pick<ContestedForeignTaxValue, (typeof PART_V_ANSWERS)[number]>>;
+}
+
+export const hasPartVAnswers = (fact: ContestedForeignTaxFact): fact is PartVContestFact =>
+  PART_V_ANSWERS.every((name) => fact.value[name] !== undefined);
+
+/*
+ * Whether Part V reports the contest this year: "For each tax year following
+ * the year in which a provisional foreign tax credit election is made on Form
+ * 7204, up to and including the tax year in which the contest is resolved"
+ * (purpose-of-schedule::b03). A contest of this year is on this year's Form
+ * 7204, not in Part V; a contest resolved before this year is not reported.
  */
 export function reportsContest(fact: ContestedForeignTaxFact, taxYear: number): boolean {
+  if (!electedOnEarlierReturn(fact.value, taxYear)) return false;
   if (!fact.value.resolved) return true;
   const year = yearOf(fact.value.dateResolved ?? "");
   return year === undefined || Number(year) >= taxYear;
@@ -212,7 +231,7 @@ const positiveDollars = (amount: number | undefined) =>
   amount !== undefined && amount > 0 ? roundDollars(amount) : undefined;
 
 /* Part V (part-v::b01, b02): columns 8 to 10 for a resolved contest only. */
-export function partVRows(facts: readonly ContestedForeignTaxFact[]): PartVRow[] | Gap {
+export function partVRows(facts: readonly PartVContestFact[]): PartVRow[] | Gap {
   if (facts.length > CONTESTS_PRINTED)
     return statementGap("Part V", `${facts.length} contested taxes`);
   return facts.map(({ value }) => ({
@@ -237,7 +256,7 @@ const copyIdOf = (fact: Keyed) => scheduleCCopyId(fact.value.category, fact.valu
 /* The copies, in the order of the boxes, then of the country codes. */
 export function scheduleCCopies(
   redeterminations: readonly ForeignTaxRedeterminationFact[],
-  contests: readonly ContestedForeignTaxFact[],
+  contests: readonly PartVContestFact[],
   inputs: PlanInputs,
 ): ScheduleCCopy[] {
   const all: Keyed[] = [...redeterminations, ...contests];
