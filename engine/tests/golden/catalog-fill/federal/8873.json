@@ -1,0 +1,1374 @@
+{
+  "formId": "form-8873",
+  "fieldCount": 152,
+  "entries": [
+    {
+      "fieldId": "form-8873.0.header.identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2_0_[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.header.name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1_0_[0]",
+          "text": "T-JXDOH"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.1_elect_942a3_exclude_receipts",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_01[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.10_leased_services_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_16_0_[0]",
+          "text": "156"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.10_leased_services_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15_0_[0]",
+          "text": "7,991"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.11_lease_services_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_18_0_[0]",
+          "text": "123"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.11_lease_services_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_17_0_[0]",
+          "text": "1,508"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.11_lease_services_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_20_0_[0]",
+          "text": "362"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.11_lease_services_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_19_0_[0]",
+          "text": "3,510"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.12_engineering_services_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_22_0_[0]",
+          "text": "067"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.12_engineering_services_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_21_0_[0]",
+          "text": "6,640"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.13_managerial_services_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_24_0_[0]",
+          "text": "351"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.13_managerial_services_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_23_0_[0]",
+          "text": "2,287"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.14_foreign_economic_processes_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_26_0_[0]",
+          "text": "340"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.14_foreign_economic_processes_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_25_0_[0]",
+          "text": "9,235"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.15_foreign_trading_gross_receipts_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_28_0_[0]",
+          "text": "581"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.15_foreign_trading_gross_receipts_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_27_0_[0]",
+          "text": "1,294"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.16_add_lines_7_to_14_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_30_0_[0]",
+          "text": "720"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.16_add_lines_7_to_14_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_29_0_[0]",
+          "text": "2,850"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17a_inventory_beginning_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_32_0_[0]",
+          "text": "486"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17a_inventory_beginning_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_31_0_[0]",
+          "text": "8,330"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17a_inventory_beginning_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_34_0_[0]",
+          "text": "801"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17a_inventory_beginning_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_33_0_[0]",
+          "text": "9,369"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17b_purchases_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_36_0_[0]",
+          "text": "533"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17b_purchases_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_35_0_[0]",
+          "text": "2,290"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17b_purchases_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_38_0_[0]",
+          "text": "678"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17b_purchases_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_37_0_[0]",
+          "text": "5,339"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17c_cost_of_labor_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_40_0_[0]",
+          "text": "284"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17c_cost_of_labor_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_39_0_[0]",
+          "text": "4,751"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17c_cost_of_labor_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_42_0_[0]",
+          "text": "153"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17c_cost_of_labor_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_41_0_[0]",
+          "text": "3,932"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17d_section_263a_costs_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_44_0_[0]",
+          "text": "900"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17d_section_263a_costs_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_43_0_[0]",
+          "text": "3,900"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17d_section_263a_costs_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_46_0_[0]",
+          "text": "872"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17d_section_263a_costs_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_45_0_[0]",
+          "text": "6,702"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17e_other_costs_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_48_0_[0]",
+          "text": "697"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17e_other_costs_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_47_0_[0]",
+          "text": "3,185"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17e_other_costs_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_50_0_[0]",
+          "text": "343"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17e_other_costs_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_49_0_[0]",
+          "text": "6,771"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17f_total_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_52_0_[0]",
+          "text": "050"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17f_total_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_51_0_[0]",
+          "text": "1,799"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17f_total_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_54_0_[0]",
+          "text": "382"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17f_total_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_53_0_[0]",
+          "text": "5,873"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17g_inventory_end_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_56_0_[0]",
+          "text": "597"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17g_inventory_end_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_55_0_[0]",
+          "text": "6,934"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17g_inventory_end_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_58_0_[0]",
+          "text": "655"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17g_inventory_end_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_57_0_[0]",
+          "text": "5,918"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17h_subtract_17g_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_60_0_[0]",
+          "text": "113"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17h_subtract_17g_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_59_0_[0]",
+          "text": "6,184"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17h_subtract_17g_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_62_0_[0]",
+          "text": "570"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.17h_subtract_17g_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_61_0_[0]",
+          "text": "1,150"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.18_gross_income_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_64_0_[0]",
+          "text": "923"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.18_gross_income_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_63_0_[0]",
+          "text": "9,781"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.18_gross_income_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_66_0_[0]",
+          "text": "487"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.18_gross_income_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_65_0_[0]",
+          "text": "2,197"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.19_other_expenses_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_68_0_[0]",
+          "text": "075"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.19_other_expenses_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_67_0_[0]",
+          "text": "2,089"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.19_other_expenses_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_70_0_[0]",
+          "text": "082"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.19_other_expenses_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_69_0_[0]",
+          "text": "3,434"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.2_elect_fsc_transactions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_02[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.20_foreign_trade_income_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_72_0_[0]",
+          "text": "090"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.20_foreign_trade_income_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_71_0_[0]",
+          "text": "2,298"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.21_foreign_sale_leasing_income_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_74_0_[0]",
+          "text": "235"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.21_foreign_sale_leasing_income_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_73_0_[0]",
+          "text": "5,255"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.3_foreign_corp_treated_domestic",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_03[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.4a_foreign_economic_process_excepted",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_04[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.4b_1_50_percent_direct_cost_test",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_05[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.4b_2_85_percent_direct_cost_test",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_06[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.5a_business_activity_code",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3_0_[0]",
+          "text": "T-HQGPF"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.5b_product_or_product_line",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4_0_[0]",
+          "text": "T-JP6T9"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.5c_1_a_aggregate_on_form",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_07[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.5c_1_b_aggregate_tabular",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_08[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.5c_1_c_tabular_schedule",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_09[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.5c_2_group_of_transactions",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.6_sale_ftp_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6_0_[0]",
+          "text": "050"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.6_sale_ftp_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5_0_[0]",
+          "text": "6,857"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.7_leased_property_sale_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8_0_[0]",
+          "text": "965"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.7_leased_property_sale_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7_0_[0]",
+          "text": "3,312"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.8_lease_rental_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10_0_[0]",
+          "text": "493"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.8_lease_rental_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_9_0_[0]",
+          "text": "1,550"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.8_lease_rental_col_b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_12_0_[0]",
+          "text": "226"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.8_lease_rental_col_b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_11_0_[0]",
+          "text": "4,379"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.9_related_services_col_a_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_14_0_[0]",
+          "text": "081"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.0.line.9_related_services_col_a_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_13_0_[0]",
+          "text": "3,301"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.22_foreign_trading_gross_receipts_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_2_0_[0]",
+          "text": "030"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.22_foreign_trading_gross_receipts_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_1_0_[0]",
+          "text": "4,827"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.23a_direct_material_cost_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_4_0_[0]",
+          "text": "378"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.23a_direct_material_cost_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_3_0_[0]",
+          "text": "5,287"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.23b_direct_labor_cost_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_6_0_[0]",
+          "text": "797"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.23b_direct_labor_cost_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_5_0_[0]",
+          "text": "1,538"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.23c_add_23a_23b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_8_0_[0]",
+          "text": "649"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.23c_add_23a_23b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_7_0_[0]",
+          "text": "1,587"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.24_subtract_23c_from_22_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_10_0_[0]",
+          "text": "768"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.24_subtract_23c_from_22_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_9_0_[0]",
+          "text": "3,461"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.25_worldwide_gross_receipts_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_12_0_[0]",
+          "text": "933"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.25_worldwide_gross_receipts_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_11_0_[0]",
+          "text": "1,370"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.26a_cost_of_goods_sold_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_14_0_[0]",
+          "text": "634"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.26a_cost_of_goods_sold_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_13_0_[0]",
+          "text": "9,639"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.26b_other_expenses_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_16_0_[0]",
+          "text": "627"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.26b_other_expenses_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_15_0_[0]",
+          "text": "9,591"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.26c_add_26a_26b_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_18_0_[0]",
+          "text": "863"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.26c_add_26a_26b_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_17_0_[0]",
+          "text": "9,938"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.27_subtract_26c_from_25_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_20_0_[0]",
+          "text": "569"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.27_subtract_26c_from_25_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_19_0_[0]",
+          "text": "8,362"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.28_overall_profit_percentage",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_21_0_[0]",
+          "text": "T-1XF69"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.29_profit_percentage_limitation_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_23_0_[0]",
+          "text": "516"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.29_profit_percentage_limitation_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_22_0_[0]",
+          "text": "1,706"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.30_fti_marginal_costing_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_25_0_[0]",
+          "text": "989"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.30_fti_marginal_costing_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_24_0_[0]",
+          "text": "7,528"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.31_line_30_times_15_percent_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_27_0_[0]",
+          "text": "751"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.31_line_30_times_15_percent_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_26_0_[0]",
+          "text": "7,947"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.32_fti_full_costing_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_29_0_[0]",
+          "text": "760"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.32_fti_full_costing_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_28_0_[0]",
+          "text": "9,176"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.33_smaller_of_31_or_32_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_31_0_[0]",
+          "text": "031"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.33_smaller_of_31_or_32_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_30_0_[0]",
+          "text": "9,319"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.34_line_22_times_1_2_percent_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_34_0_[0]",
+          "text": "685"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.34_line_22_times_1_2_percent_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_33_0_[0]",
+          "text": "8,129"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.35_line_30_times_30_percent_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_36_0_[0]",
+          "text": "115"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.35_line_30_times_30_percent_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_35_0_[0]",
+          "text": "6,628"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.36_smallest_of_32_34_35_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_38_0_[0]",
+          "text": "741"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.36_smallest_of_32_34_35_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_37_0_[0]",
+          "text": "9,083"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.37_foreign_trade_income_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_40_0_[0]",
+          "text": "929"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.37_foreign_trade_income_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_39_0_[0]",
+          "text": "4,119"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.38_line_37_times_15_percent_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_42_0_[0]",
+          "text": "109"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.38_line_37_times_15_percent_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_41_0_[0]",
+          "text": "8,430"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.39_foreign_trading_gross_receipts_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_44_0_[0]",
+          "text": "147"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.39_foreign_trading_gross_receipts_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_43_0_[0]",
+          "text": "2,699"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.40_line_39_times_1_2_percent_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_46_0_[0]",
+          "text": "793"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.40_line_39_times_1_2_percent_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_45_0_[0]",
+          "text": "1,478"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.41_line_38_times_2_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_48_0_[0]",
+          "text": "466"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.41_line_38_times_2_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_47_0_[0]",
+          "text": "8,930"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.42_smaller_of_40_or_41_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_50_0_[0]",
+          "text": "087"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.42_smaller_of_40_or_41_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_49_0_[0]",
+          "text": "5,927"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.43_foreign_sale_leasing_income_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_52_0_[0]",
+          "text": "982"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.43_foreign_sale_leasing_income_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_51_0_[0]",
+          "text": "7,889"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.44_line_43_times_30_percent_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_54_0_[0]",
+          "text": "926"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.44_line_43_times_30_percent_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_53_0_[0]",
+          "text": "1,633"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.45_greatest_of_33_36_38_42_44_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_56_0_[0]",
+          "text": "601"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.45_greatest_of_33_36_38_42_44_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_55_0_[0]",
+          "text": "6,360"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.46_ratio_line_45_to_43_or_37",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_57_0_[0]",
+          "text": "T-OPCA6"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.47_amount_from_line_19_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_59_0_[0]",
+          "text": "420"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.47_amount_from_line_19_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_58_0_[0]",
+          "text": "9,426"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.48_line_46_times_47_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_61_0_[0]",
+          "text": "217"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.48_line_46_times_47_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_60_0_[0]",
+          "text": "4,099"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.49_add_45_and_48_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_63_0_[0]",
+          "text": "554"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.49_add_45_and_48_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_62_0_[0]",
+          "text": "1,244"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.50_boycott_bribes_reduction_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_65_0_[0]",
+          "text": "059"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.50_boycott_bribes_reduction_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_64_0_[0]",
+          "text": "4,947"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.51_qualifying_foreign_trade_income_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_67_0_[0]",
+          "text": "229"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.51_qualifying_foreign_trade_income_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_66_0_[0]",
+          "text": "2,582"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.52_extraterritorial_income_exclusion_cents",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_69_0_[0]",
+          "text": "500"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8873.1.line.52_extraterritorial_income_exclusion_dollars",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_68_0_[0]",
+          "text": "9,150"
+        }
+      ]
+    }
+  ]
+}

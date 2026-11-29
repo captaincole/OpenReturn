@@ -139,6 +139,8 @@ import scheduleSECatalogJson from "./schedule-se/catalog.json";
 
 /* parse() narrows the widened JSON types and fails at boot when a catalog drifts. */
 import { form1040Spec } from "./1040/spec.js";
+import form1065ScheduleDCatalogJson from "./1065-schedule-d/catalog.json";
+import { form1065ScheduleDSpec } from "./1065-schedule-d/spec.js";
 import form1116ScheduleBCatalogJson from "./1116-schedule-b/catalog.json";
 import { form1116ScheduleBSpec } from "./1116-schedule-b/spec.js";
 import form1116ScheduleCCatalogJson from "./1116-schedule-c/catalog.json";
@@ -154,6 +156,8 @@ import { form2210FSpec } from "./2210-f/spec.js";
 import { form2210Spec } from "./2210/spec.js";
 import { form2441Spec } from "./2441/spec.js";
 import { form2555Spec } from "./2555/spec.js";
+import form3115CatalogJson from "./3115/catalog.json";
+import { form3115Spec } from "./3115/spec.js";
 import { form3468Spec } from "./3468/spec.js";
 import { form3800Spec } from "./3800/spec.js";
 import { form3903Spec } from "./3903/spec.js";
@@ -171,6 +175,8 @@ import { form4835Spec } from "./4835/spec.js";
 import { form4952Spec } from "./4952/spec.js";
 import { form4970Spec } from "./4970/spec.js";
 import { form4972Spec } from "./4972/spec.js";
+import form5074CatalogJson from "./5074/catalog.json";
+import { form5074Spec } from "./5074/spec.js";
 import { form5329Spec } from "./5329/spec.js";
 import { form5471Spec } from "./5471/spec.js";
 import { form5695Spec } from "./5695/spec.js";
@@ -182,6 +188,8 @@ import { form6478Spec } from "./6478/spec.js";
 import { form6765Spec } from "./6765/spec.js";
 import { form6781Spec } from "./6781/spec.js";
 import { form7203Spec } from "./7203/spec.js";
+import form7204CatalogJson from "./7204/catalog.json";
+import { form7204Spec } from "./7204/spec.js";
 import form7205CatalogJson from "./7205/catalog.json";
 import { form7205Spec } from "./7205/spec.js";
 import { form7206Spec } from "./7206/spec.js";
@@ -212,32 +220,52 @@ import { form8609ASpec } from "./8609-a/spec.js";
 import { form8611Spec } from "./8611/spec.js";
 import { form8615Spec } from "./8615/spec.js";
 import { form8621Spec } from "./8621/spec.js";
+import form8689CatalogJson from "./8689/catalog.json";
+import { form8689Spec } from "./8689/spec.js";
 import { form8697Spec } from "./8697/spec.js";
 import { form8801Spec } from "./8801/spec.js";
 import { form8814Spec } from "./8814/spec.js";
 import { form8815Spec } from "./8815/spec.js";
 import { form8820Spec } from "./8820/spec.js";
 import { form8824Spec } from "./8824/spec.js";
+import form8825CatalogJson from "./8825/catalog.json";
+import { form8825Spec } from "./8825/spec.js";
 import { form8826Spec } from "./8826/spec.js";
 import { form8828Spec } from "./8828/spec.js";
 import { form8829Spec } from "./8829/spec.js";
 import { form8833Spec } from "./8833/spec.js";
 import { form8834Spec } from "./8834/spec.js";
 import { form8835Spec } from "./8835/spec.js";
+import form8838PCatalogJson from "./8838-p/catalog.json";
+import { form8838PSpec } from "./8838-p/spec.js";
+import form8838CatalogJson from "./8838/catalog.json";
+import { form8838Spec } from "./8838/spec.js";
 import { form8839Spec } from "./8839/spec.js";
+import form8840CatalogJson from "./8840/catalog.json";
+import { form8840Spec } from "./8840/spec.js";
+import form8843CatalogJson from "./8843/catalog.json";
+import { form8843Spec } from "./8843/spec.js";
 import { form8844Spec } from "./8844/spec.js";
 import { form8846Spec } from "./8846/spec.js";
 import { form8853Spec } from "./8853/spec.js";
+import form8854CatalogJson from "./8854/catalog.json";
+import { form8854Spec } from "./8854/spec.js";
 import { form8859Spec } from "./8859/spec.js";
 import { form8862Spec } from "./8862/spec.js";
 import { form8863Spec } from "./8863/spec.js";
 import { form8864Spec } from "./8864/spec.js";
+import form8866CatalogJson from "./8866/catalog.json";
+import { form8866Spec } from "./8866/spec.js";
 import form8867CatalogJson from "./8867/catalog.json";
 import { form8867Spec } from "./8867/spec.js";
+import form8873CatalogJson from "./8873/catalog.json";
+import { form8873Spec } from "./8873/spec.js";
 import { form8874Spec } from "./8874/spec.js";
 import { form8880Spec } from "./8880/spec.js";
 import { form8881Spec } from "./8881/spec.js";
 import { form8882Spec } from "./8882/spec.js";
+import form8883CatalogJson from "./8883/catalog.json";
+import { form8883Spec } from "./8883/spec.js";
 import form8886CatalogJson from "./8886/catalog.json";
 import { form8886Spec } from "./8886/spec.js";
 import { form8888Spec } from "./8888/spec.js";
@@ -251,6 +279,8 @@ import { form8911Spec } from "./8911/spec.js";
 import { form8912Spec } from "./8912/spec.js";
 import { form8915FSpec } from "./8915-f/spec.js";
 import { form8919Spec } from "./8919/spec.js";
+import form8925CatalogJson from "./8925/catalog.json";
+import { form8925Spec } from "./8925/spec.js";
 import { form8932Spec } from "./8932/spec.js";
 import { form8933ScheduleASpec } from "./8933-schedule-a/spec.js";
 import { form8933ScheduleBSpec } from "./8933-schedule-b/spec.js";
@@ -268,6 +298,8 @@ import { form8958Spec } from "./8958/spec.js";
 import { form8959Spec } from "./8959/spec.js";
 import { form8960Spec } from "./8960/spec.js";
 import { form8962Spec } from "./8962/spec.js";
+import form8978ScheduleACatalogJson from "./8978-schedule-a/catalog.json";
+import { form8978ScheduleASpec } from "./8978-schedule-a/spec.js";
 import { form8978Spec } from "./8978/spec.js";
 import form8990CatalogJson from "./8990/catalog.json";
 import { form8990Spec } from "./8990/spec.js";
@@ -287,6 +319,8 @@ import { form8997Spec } from "./8997/spec.js";
 import form9000CatalogJson from "./9000/catalog.json";
 import { form9000Spec } from "./9000/spec.js";
 import { form965ASpec } from "./965-a/spec.js";
+import form970CatalogJson from "./970/catalog.json";
+import { form970Spec } from "./970/spec.js";
 import { form982Spec } from "./982/spec.js";
 import { schedule1ASpec } from "./schedule-1-a/spec.js";
 import { schedule1Spec } from "./schedule-1/spec.js";
@@ -306,6 +340,8 @@ import scheduleLepCatalogJson from "./schedule-lep/catalog.json";
 import { scheduleLepSpec } from "./schedule-lep/spec.js";
 import { scheduleRSpec } from "./schedule-r/spec.js";
 import { scheduleSESpec } from "./schedule-se/spec.js";
+import formTTimberCatalogJson from "./t-timber/catalog.json";
+import { formTTimberSpec } from "./t-timber/spec.js";
 export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8949CatalogJson),
   fixtureFileSchema.parse(scheduleDCatalogJson),
@@ -455,6 +491,24 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8995AScheduleDCatalogJson),
   fixtureFileSchema.parse(form8997CatalogJson),
   fixtureFileSchema.parse(form9000CatalogJson),
+  fixtureFileSchema.parse(form1065ScheduleDCatalogJson),
+  fixtureFileSchema.parse(form3115CatalogJson),
+  fixtureFileSchema.parse(form5074CatalogJson),
+  fixtureFileSchema.parse(form7204CatalogJson),
+  fixtureFileSchema.parse(form8689CatalogJson),
+  fixtureFileSchema.parse(form8825CatalogJson),
+  fixtureFileSchema.parse(form8838CatalogJson),
+  fixtureFileSchema.parse(form8838PCatalogJson),
+  fixtureFileSchema.parse(form8840CatalogJson),
+  fixtureFileSchema.parse(form8843CatalogJson),
+  fixtureFileSchema.parse(form8854CatalogJson),
+  fixtureFileSchema.parse(form8866CatalogJson),
+  fixtureFileSchema.parse(form8873CatalogJson),
+  fixtureFileSchema.parse(form8883CatalogJson),
+  fixtureFileSchema.parse(form8925CatalogJson),
+  fixtureFileSchema.parse(form8978ScheduleACatalogJson),
+  fixtureFileSchema.parse(form970CatalogJson),
+  fixtureFileSchema.parse(formTTimberCatalogJson),
 ];
 
 /* A tuple, so that each spec keeps its own type: filingInfo.ts reads FilingInfo from it. */
@@ -607,6 +661,24 @@ export const FEDERAL_SPECS = [
   form8995AScheduleDSpec,
   form8997Spec,
   form9000Spec,
+  form1065ScheduleDSpec,
+  form3115Spec,
+  form5074Spec,
+  form7204Spec,
+  form8689Spec,
+  form8825Spec,
+  form8838Spec,
+  form8838PSpec,
+  form8840Spec,
+  form8843Spec,
+  form8854Spec,
+  form8866Spec,
+  form8873Spec,
+  form8883Spec,
+  form8925Spec,
+  form8978ScheduleASpec,
+  form970Spec,
+  formTTimberSpec,
 ] as const;
 
 export const FEDERAL_FORMS: FormSpec[] = [...FEDERAL_SPECS];

@@ -1,0 +1,3140 @@
+{
+  "form": {
+    "formId": "form-8854",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Initial and Annual Expatriation Statement"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8854.0.header.tax_year_beginning",
+      "label": "For calendar year 2025, or tax year beginning",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 187.2,
+        "y": 696.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.header.tax_year_ending",
+      "label": "Tax year ending (2025, and ending)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 696.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.header.tax_year_ending_year",
+      "label": "Tax year ending, year (20__)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 696.97
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-8854.0.header.name",
+      "label": "Name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.966
+      }
+    },
+    {
+      "fieldId": "form-8854.0.header.identifying_number",
+      "label": "Identifying number (see instructions)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 671.966
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8854.0.part1.1_mailing_address_line_1",
+      "label": "Line 1 — Mailing address and telephone number where you can be reached after expatriation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 405.65,
+        "y": 647.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.1_mailing_address_line_2",
+      "label": "Line 1 — Mailing address and telephone number where you can be reached after expatriation (continued)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.2_foreign_residence_address_line_1",
+      "label": "Line 2 — Address of principal foreign residence (if different from line 1)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 313.309,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.2_foreign_residence_address_line_2",
+      "label": "Line 2 — Address of principal foreign residence (continued)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.3_country_tax_residence",
+      "label": "Line 3 — Country of tax residence (if different from line 2)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 259.757,
+        "y": 599.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.4_initial_statement",
+      "label": "Line 4 — Initial expatriation statement for persons who expatriated in 2025. Complete Part II.",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 68,
+        "y": 553.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.4_annual_statement",
+      "label": "Line 4 — Annual expatriation statement for persons who expatriated before 2025. Complete Part III.",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 68,
+        "y": 541.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.5_citizen",
+      "label": "Line 5 — Citizen",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 68,
+        "y": 505.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.5_citizen_expatriation_date",
+      "label": "Line 5 — Date of expatriation under section 877A(g)(3), citizen",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 116.938,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.5_long_term_resident",
+      "label": "Line 5 — Long-term resident",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 68,
+        "y": 493.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.5_long_term_resident_expatriation_date",
+      "label": "Line 5 — Date of expatriation under section 877A(g)(3), long-term resident",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 168.103,
+        "y": 491.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.5_long_term_resident_dual",
+      "label": "Line 5 — Long-term resident with dual residency in a treaty country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[2]",
+      "position": {
+        "page": 0,
+        "x": 68,
+        "y": 481.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.5_treaty_resident_start_date",
+      "label": "Line 5 — Date commencing to be treated, for tax purposes, as a resident of the treaty country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.6a_citizenship_countries",
+      "label": "Line 6a — Name of country (list all countries, including the United States, of which you are a citizen)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 136.54,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.6b_citizenship_dates",
+      "label": "Line 6b — Date you became a citizen of each country listed on line 6a",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 375.787,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.7_citizen_by_birth",
+      "label": "Line 7 — How you became a U.S. citizen: By birth",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 204.8,
+        "y": 373.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.7_citizen_by_naturalization",
+      "label": "Line 7 — How you became a U.S. citizen: By naturalization",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 269.6,
+        "y": 373.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.8a_lpr_date",
+      "label": "Line 8a — Date you became a U.S. lawful permanent resident",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.8b_lpr_revoked_date",
+      "label": "Line 8b — Date your U.S. lawful permanent resident status was revoked or abandoned",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 442.8,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part1.8c_green_card_relinquished_date",
+      "label": "Line 8c — Date you relinquished your permanent resident card",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 347.8,
+        "y": 299.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.1_tax_liability_year_1",
+      "label": "Line 1 — U.S. income tax liability (after foreign tax credits), 1st year before expatriation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].FirstYear_ReadOrder[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.1_tax_liability_year_2",
+      "label": "Line 1 — U.S. income tax liability (after foreign tax credits), 2nd year before expatriation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].SecondYear_ReadOrder[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 172.8,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.1_tax_liability_year_3",
+      "label": "Line 1 — U.S. income tax liability (after foreign tax credits), 3rd year before expatriation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].ThirdYear_ReadOrder[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 273.6,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.1_tax_liability_year_4",
+      "label": "Line 1 — U.S. income tax liability (after foreign tax credits), 4th year before expatriation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].FourthYear_ReadOrder[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.1_tax_liability_year_5",
+      "label": "Line 1 — U.S. income tax liability (after foreign tax credits), 5th year before expatriation",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].FifthYear_ReadOrder[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.2_net_worth",
+      "label": "Line 2 — Enter your net worth on the date of your expatriation for tax purposes",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.3_asset_changes_yes",
+      "label": "Line 3 — Significant changes in your assets and liabilities for the 5 years ending before the date of your expatriation: Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 145.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.3_asset_changes_no",
+      "label": "Line 3 — Significant changes in your assets and liabilities for the 5 years ending before the date of your expatriation: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 145.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.4_dual_citizen_at_birth_yes",
+      "label": "Line 4 — Did you become at birth a U.S. citizen and a citizen of another country, and do you continue to be a citizen of, and taxed as a resident of, that other country: Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 109.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.4_dual_citizen_at_birth_no",
+      "label": "Line 4 — Did you become at birth a U.S. citizen and a citizen of another country, and do you continue to be a citizen of, and taxed as a resident of, that other country: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 109.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.5_us_resident_10_of_15_yes",
+      "label": "Line 5 — If you answered Yes to question 4, have you been a resident of the United States for not more than 10 of the last 15 tax years: Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 85.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.5_us_resident_10_of_15_no",
+      "label": "Line 5 — If you answered Yes to question 4, have you been a resident of the United States for not more than 10 of the last 15 tax years: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 85.97
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.6_under_18_half_yes",
+      "label": "Line 6 — Were you under age 18 1/2 on the date you expatriated and have you been a U.S. resident for not more than 10 tax years: Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 61.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.6_under_18_half_no",
+      "label": "Line 6 — Were you under age 18 1/2 on the date you expatriated and have you been a U.S. resident for not more than 10 tax years: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 61.969
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.7_certify_tax_compliance_yes",
+      "label": "Line 7 — Do you certify under penalties of perjury that you have complied with all of your tax obligations for the 5 preceding tax years: Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 37.968
+      }
+    },
+    {
+      "fieldId": "form-8854.0.part2_seca.7_certify_tax_compliance_no",
+      "label": "Line 7 — Do you certify under penalties of perjury that you have complied with all of your tax obligations for the 5 preceding tax years: No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 37.968
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.1_cash_col_a",
+      "label": "Section B, Line 1 — Cash, including bank deposits, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow1[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.1_cash_col_b",
+      "label": "Section B, Line 1 — Cash, including bank deposits, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow1[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.2_us_marketable_stock_col_a",
+      "label": "Section B, Line 2 — Marketable stock and securities issued by U.S. companies, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 647.968
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.2_us_marketable_stock_col_b",
+      "label": "Section B, Line 2 — Marketable stock and securities issued by U.S. companies, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow2[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 647.968
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.3_foreign_marketable_stock_col_a",
+      "label": "Section B, Line 3 — Marketable stock and securities issued by foreign companies, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow3[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.3_foreign_marketable_stock_col_b",
+      "label": "Section B, Line 3 — Marketable stock and securities issued by foreign companies, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow3[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.4_us_nonmarketable_stock_col_a",
+      "label": "Section B, Line 4 — Nonmarketable stock and securities issued by U.S. companies, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow4[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.4_us_nonmarketable_stock_col_b",
+      "label": "Section B, Line 4 — Nonmarketable stock and securities issued by U.S. companies, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow4[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.5_foreign_nonmarketable_stock_col_a",
+      "label": "Section B, Line 5 — Nonmarketable stock and securities issued by foreign companies, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow5[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 611.971
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.5_foreign_nonmarketable_stock_col_b",
+      "label": "Section B, Line 5 — Nonmarketable stock and securities issued by foreign companies, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow5[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 611.971
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.5a_separately_stated_cfc_stock_col_a",
+      "label": "Section B, Line 5a — Separately state stock issued by foreign companies that would be controlled foreign corporations if you were still a U.S. citizen or permanent resident, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow6[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 575.971
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.5a_separately_stated_cfc_stock_col_b",
+      "label": "Section B, Line 5a — Separately state stock issued by foreign companies that would be controlled foreign corporations if you were still a U.S. citizen or permanent resident, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow6[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 575.971
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.5b_company_name_address",
+      "label": "Section B, Line 5b — Name and address of any such company (first line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow7[0].Line5b[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.5b_company_ein",
+      "label": "Section B, Line 5b — Name, address, and EIN, if any, of any such company (second line)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow7[0].Line5b[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.6_pensions_col_a",
+      "label": "Section B, Line 6 — Pensions or similar retirement arrangements (both U.S. and foreign), (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow8[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.6_pensions_col_b",
+      "label": "Section B, Line 6 — Pensions or similar retirement arrangements (both U.S. and foreign), (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow8[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.7_deferred_compensation_col_a",
+      "label": "Section B, Line 7 — Deferred compensation (including stock options), (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow9[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 503.971
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.7_deferred_compensation_col_b",
+      "label": "Section B, Line 7 — Deferred compensation (including stock options), (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow9[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 503.971
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.8_partnership_interests_col_a",
+      "label": "Section B, Line 8 — Partnership interests, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow10[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 491.972
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.8_partnership_interests_col_b",
+      "label": "Section B, Line 8 — Partnership interests, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow10[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 491.972
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.9_assets_held_in_trust_col_a",
+      "label": "Section B, Line 9 — Assets held in trust, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow11[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 479.973
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.9_assets_held_in_trust_col_b",
+      "label": "Section B, Line 9 — Assets held in trust, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow11[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 479.973
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.10_trust_beneficial_interests_col_a",
+      "label": "Section B, Line 10 — Beneficial interests in trusts not included on line 9, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow12[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 467.974
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.11_us_intangibles_col_a",
+      "label": "Section B, Line 11 — Intangibles used in the United States, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow13[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 455.975
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.11_us_intangibles_col_b",
+      "label": "Section B, Line 11 — Intangibles used in the United States, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow13[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 455.975
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.12_foreign_intangibles_col_a",
+      "label": "Section B, Line 12 — Intangibles used outside the United States, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow14[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 443.976
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.12_foreign_intangibles_col_b",
+      "label": "Section B, Line 12 — Intangibles used outside the United States, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow14[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 443.976
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.13_loans_to_us_persons_col_a",
+      "label": "Section B, Line 13 — Loans to U.S. persons, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow15[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 431.977
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.13_loans_to_us_persons_col_b",
+      "label": "Section B, Line 13 — Loans to U.S. persons, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow15[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 431.977
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.14_loans_to_foreign_persons_col_a",
+      "label": "Section B, Line 14 — Loans to foreign persons, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow16[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 419.978
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.14_loans_to_foreign_persons_col_b",
+      "label": "Section B, Line 14 — Loans to foreign persons, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow16[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 419.978
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.15_us_real_property_col_a",
+      "label": "Section B, Line 15 — Real property located in the United States, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow17[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 407.979
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.15_us_real_property_col_b",
+      "label": "Section B, Line 15 — Real property located in the United States, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow17[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 407.979
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.16_foreign_real_property_col_a",
+      "label": "Section B, Line 16 — Real property located outside the United States, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow18[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 395.98
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.16_foreign_real_property_col_b",
+      "label": "Section B, Line 16 — Real property located outside the United States, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow18[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 395.98
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.17_us_business_property_col_a",
+      "label": "Section B, Line 17 — Business property located in the United States, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow19[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 383.981
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.17_us_business_property_col_b",
+      "label": "Section B, Line 17 — Business property located in the United States, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow19[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 383.981
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.18_foreign_business_property_col_a",
+      "label": "Section B, Line 18 — Business property located outside the United States, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow20[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 371.982
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.18_foreign_business_property_col_b",
+      "label": "Section B, Line 18 — Business property located outside the United States, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow20[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 371.982
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.19_other_assets_col_a",
+      "label": "Section B, Line 19 — Other assets, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow21[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 359.983
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.19_other_assets_col_b",
+      "label": "Section B, Line 19 — Other assets, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow21[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 359.983
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.20_total_assets_col_a",
+      "label": "Section B, Line 20 — Total assets. Add lines 1 through 5 and lines 6 through 19. Don't include amounts on line 5a in this total, (a) FMV",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow22[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 335.982
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.20_total_assets_col_b",
+      "label": "Section B, Line 20 — Total assets. Add lines 1 through 5 and lines 6 through 19. Don't include amounts on line 5a in this total, (b) U.S. adjusted basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table1_SectionB[0].BodyRow22[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 453.6,
+        "y": 335.982
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.21_installment_obligations",
+      "label": "Section B, Line 21 — Installment obligations",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table2_SectionB[0].BodyRow1[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 311.969
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.22_mortgages",
+      "label": "Section B, Line 22 — Mortgages, etc.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table2_SectionB[0].BodyRow2[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 299.97
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.23_other_liabilities",
+      "label": "Section B, Line 23 — Other liabilities",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table2_SectionB[0].BodyRow3[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 287.971
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.24_total_liabilities",
+      "label": "Section B, Line 24 — Total liabilities. Add lines 21 through 23",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table2_SectionB[0].BodyRow4[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 275.972
+      }
+    },
+    {
+      "fieldId": "form-8854.1.part2_secb.25_net_worth",
+      "label": "Section B, Line 25 — Net worth. Subtract line 24 from line 20, column (a)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table2_SectionB[0].BodyRow5[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 331.2,
+        "y": 263.973
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1a_eligible_deferred_comp_yes",
+      "label": "Line 1a — Do you have any eligible deferred compensation items? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 613.968
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1a_eligible_deferred_comp_no",
+      "label": "Line 1a — Do you have any eligible deferred compensation items? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_1[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 613.968
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1b_ineligible_deferred_comp_yes",
+      "label": "Line 1b — Do you have any ineligible deferred compensation items? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 577.968
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1b_ineligible_deferred_comp_no",
+      "label": "Line 1b — Do you have any ineligible deferred compensation items? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_2[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 577.968
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1c_specified_tax_deferred_yes",
+      "label": "Line 1c — Do you have an interest in a specified tax deferred account? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 541.968
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1c_specified_tax_deferred_no",
+      "label": "Line 1c — Do you have an interest in a specified tax deferred account? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_3[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 541.968
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1d_nongrantor_trust_yes",
+      "label": "Line 1d — Are you a beneficiary of a nongrantor trust? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 517.97
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1d_nongrantor_trust_no",
+      "label": "Line 1d — Are you a beneficiary of a nongrantor trust? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_4[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 517.97
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.1d_877a_f_4_b_election",
+      "label": "Check this box to elect under section 877A(f)(4)(B) to be treated as having received the value of your entire interest in the trust as of the day before your expatriation date",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_5[0]",
+      "position": {
+        "page": 2,
+        "x": 68,
+        "y": 493.969
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row1_description_col_a",
+      "label": "Line 2, row 1 — (a) Description of property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow1[0].f3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 335.967
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row1_fmv_col_b",
+      "label": "Line 2, row 1 — (b) FMV on day before date of expatriation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow1[0].f3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 144,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row1_basis_col_c",
+      "label": "Line 2, row 1 — (c) Cost or other basis",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow1[0].f3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 223.2,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row1_gain_loss_col_d",
+      "label": "Line 2, row 1 — (d) Gain or (loss). Subtract (c) from (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow1[0].f3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row1_gain_after_exclusion_col_e",
+      "label": "Line 2, row 1 — (e) Gain after allocation of the exclusion amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow1[0].f3_5[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row1_form_or_schedule_col_f",
+      "label": "Line 2, row 1 — (f) Form or schedule on which gain or loss is reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow1[0].f3_6[0]",
+      "position": {
+        "page": 2,
+        "x": 433,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row1_tax_deferred_col_g",
+      "label": "Line 2, row 1 — (g) Amount of tax deferred (attach computations)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow1[0].f3_7[0]",
+      "position": {
+        "page": 2,
+        "x": 511.2,
+        "y": 335.967
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row2_description_col_a",
+      "label": "Line 2, row 2 — (a) Description of property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow2[0].f3_8[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 311.966
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row2_fmv_col_b",
+      "label": "Line 2, row 2 — (b) FMV on day before date of expatriation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow2[0].f3_9[0]",
+      "position": {
+        "page": 2,
+        "x": 144,
+        "y": 311.966
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row2_basis_col_c",
+      "label": "Line 2, row 2 — (c) Cost or other basis",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow2[0].f3_10[0]",
+      "position": {
+        "page": 2,
+        "x": 223.2,
+        "y": 311.966
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row2_gain_loss_col_d",
+      "label": "Line 2, row 2 — (d) Gain or (loss). Subtract (c) from (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow2[0].f3_11[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 311.966
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row2_gain_after_exclusion_col_e",
+      "label": "Line 2, row 2 — (e) Gain after allocation of the exclusion amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow2[0].f3_12[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 311.966
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row2_form_or_schedule_col_f",
+      "label": "Line 2, row 2 — (f) Form or schedule on which gain or loss is reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow2[0].f3_13[0]",
+      "position": {
+        "page": 2,
+        "x": 433,
+        "y": 311.966
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row2_tax_deferred_col_g",
+      "label": "Line 2, row 2 — (g) Amount of tax deferred (attach computations)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow2[0].f3_14[0]",
+      "position": {
+        "page": 2,
+        "x": 511.2,
+        "y": 311.966
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row3_description_col_a",
+      "label": "Line 2, row 3 — (a) Description of property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow3[0].f3_15[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 287.965
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row3_fmv_col_b",
+      "label": "Line 2, row 3 — (b) FMV on day before date of expatriation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow3[0].f3_16[0]",
+      "position": {
+        "page": 2,
+        "x": 144,
+        "y": 287.965
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row3_basis_col_c",
+      "label": "Line 2, row 3 — (c) Cost or other basis",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow3[0].f3_17[0]",
+      "position": {
+        "page": 2,
+        "x": 223.2,
+        "y": 287.965
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row3_gain_loss_col_d",
+      "label": "Line 2, row 3 — (d) Gain or (loss). Subtract (c) from (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow3[0].f3_18[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 287.965
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row3_gain_after_exclusion_col_e",
+      "label": "Line 2, row 3 — (e) Gain after allocation of the exclusion amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow3[0].f3_19[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 287.965
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row3_form_or_schedule_col_f",
+      "label": "Line 2, row 3 — (f) Form or schedule on which gain or loss is reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow3[0].f3_20[0]",
+      "position": {
+        "page": 2,
+        "x": 433,
+        "y": 287.965
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row3_tax_deferred_col_g",
+      "label": "Line 2, row 3 — (g) Amount of tax deferred (attach computations)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow3[0].f3_21[0]",
+      "position": {
+        "page": 2,
+        "x": 511.2,
+        "y": 287.965
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row4_description_col_a",
+      "label": "Line 2, row 4 — (a) Description of property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow4[0].f3_22[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 263.964
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row4_fmv_col_b",
+      "label": "Line 2, row 4 — (b) FMV on day before date of expatriation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow4[0].f3_23[0]",
+      "position": {
+        "page": 2,
+        "x": 144,
+        "y": 263.964
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row4_basis_col_c",
+      "label": "Line 2, row 4 — (c) Cost or other basis",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow4[0].f3_24[0]",
+      "position": {
+        "page": 2,
+        "x": 223.2,
+        "y": 263.964
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row4_gain_loss_col_d",
+      "label": "Line 2, row 4 — (d) Gain or (loss). Subtract (c) from (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow4[0].f3_25[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 263.964
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row4_gain_after_exclusion_col_e",
+      "label": "Line 2, row 4 — (e) Gain after allocation of the exclusion amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow4[0].f3_26[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 263.964
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row4_form_or_schedule_col_f",
+      "label": "Line 2, row 4 — (f) Form or schedule on which gain or loss is reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow4[0].f3_27[0]",
+      "position": {
+        "page": 2,
+        "x": 433,
+        "y": 263.964
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row4_tax_deferred_col_g",
+      "label": "Line 2, row 4 — (g) Amount of tax deferred (attach computations)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow4[0].f3_28[0]",
+      "position": {
+        "page": 2,
+        "x": 511.2,
+        "y": 263.964
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row5_description_col_a",
+      "label": "Line 2, row 5 — (a) Description of property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow5[0].f3_29[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 239.963
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row5_fmv_col_b",
+      "label": "Line 2, row 5 — (b) FMV on day before date of expatriation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow5[0].f3_30[0]",
+      "position": {
+        "page": 2,
+        "x": 144,
+        "y": 239.963
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row5_basis_col_c",
+      "label": "Line 2, row 5 — (c) Cost or other basis",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow5[0].f3_31[0]",
+      "position": {
+        "page": 2,
+        "x": 223.2,
+        "y": 239.963
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row5_gain_loss_col_d",
+      "label": "Line 2, row 5 — (d) Gain or (loss). Subtract (c) from (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow5[0].f3_32[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 239.963
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row5_gain_after_exclusion_col_e",
+      "label": "Line 2, row 5 — (e) Gain after allocation of the exclusion amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow5[0].f3_33[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 239.963
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row5_form_or_schedule_col_f",
+      "label": "Line 2, row 5 — (f) Form or schedule on which gain or loss is reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow5[0].f3_34[0]",
+      "position": {
+        "page": 2,
+        "x": 433,
+        "y": 239.963
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row5_tax_deferred_col_g",
+      "label": "Line 2, row 5 — (g) Amount of tax deferred (attach computations)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow5[0].f3_35[0]",
+      "position": {
+        "page": 2,
+        "x": 511.2,
+        "y": 239.963
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row6_description_col_a",
+      "label": "Line 2, row 6 — (a) Description of property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow6[0].f3_36[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 215.962
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row6_fmv_col_b",
+      "label": "Line 2, row 6 — (b) FMV on day before date of expatriation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow6[0].f3_37[0]",
+      "position": {
+        "page": 2,
+        "x": 144,
+        "y": 215.962
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row6_basis_col_c",
+      "label": "Line 2, row 6 — (c) Cost or other basis",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow6[0].f3_38[0]",
+      "position": {
+        "page": 2,
+        "x": 223.2,
+        "y": 215.962
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row6_gain_loss_col_d",
+      "label": "Line 2, row 6 — (d) Gain or (loss). Subtract (c) from (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow6[0].f3_39[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 215.962
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row6_gain_after_exclusion_col_e",
+      "label": "Line 2, row 6 — (e) Gain after allocation of the exclusion amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow6[0].f3_40[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 215.962
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row6_form_or_schedule_col_f",
+      "label": "Line 2, row 6 — (f) Form or schedule on which gain or loss is reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow6[0].f3_41[0]",
+      "position": {
+        "page": 2,
+        "x": 433,
+        "y": 215.962
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row6_tax_deferred_col_g",
+      "label": "Line 2, row 6 — (g) Amount of tax deferred (attach computations)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow6[0].f3_42[0]",
+      "position": {
+        "page": 2,
+        "x": 511.2,
+        "y": 215.962
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row7_description_col_a",
+      "label": "Line 2, row 7 — (a) Description of property",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow7[0].f3_43[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 191.961
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row7_fmv_col_b",
+      "label": "Line 2, row 7 — (b) FMV on day before date of expatriation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow7[0].f3_44[0]",
+      "position": {
+        "page": 2,
+        "x": 144,
+        "y": 191.961
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row7_basis_col_c",
+      "label": "Line 2, row 7 — (c) Cost or other basis",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow7[0].f3_45[0]",
+      "position": {
+        "page": 2,
+        "x": 223.2,
+        "y": 191.961
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row7_gain_loss_col_d",
+      "label": "Line 2, row 7 — (d) Gain or (loss). Subtract (c) from (b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow7[0].f3_46[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 191.961
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row7_gain_after_exclusion_col_e",
+      "label": "Line 2, row 7 — (e) Gain after allocation of the exclusion amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow7[0].f3_47[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 191.961
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row7_form_or_schedule_col_f",
+      "label": "Line 2, row 7 — (f) Form or schedule on which gain or loss is reported",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow7[0].f3_48[0]",
+      "position": {
+        "page": 2,
+        "x": 433,
+        "y": 191.961
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.2_row7_tax_deferred_col_g",
+      "label": "Line 2, row 7 — (g) Amount of tax deferred (attach computations)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Table_Line2[0].BodyRow7[0].f3_49[0]",
+      "position": {
+        "page": 2,
+        "x": 511.2,
+        "y": 191.961
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.3_total_gain_loss_col_d",
+      "label": "Line 3 — Total. Add the amounts in column (d)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Line3_d_ReadOrder[0].f3_50[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.3_total_gain_after_exclusion_col_e",
+      "label": "Line 3 — Total. Add the amounts in column (e)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].Line3_e_ReadOrder[0].f3_51[0]",
+      "position": {
+        "page": 2,
+        "x": 360,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-8854.2.part2_secc.4_total_tax_deferred",
+      "label": "Line 4 — Total tax deferred. Add the amounts in column (g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_52[0]",
+      "position": {
+        "page": 2,
+        "x": 511.2,
+        "y": 143.968
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part2_secd.1_elect_defer_tax_yes",
+      "label": "Line 1 — Are you electing to defer tax under section 877A(b)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_1[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 673.969
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part2_secd.1_elect_defer_tax_no",
+      "label": "Line 1 — Are you electing to defer tax under section 877A(b)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_1[1]",
+      "position": {
+        "page": 3,
+        "x": 540,
+        "y": 673.969
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part2_secd.2_total_tax_absent_deferral",
+      "label": "Line 2 — Enter the total tax you would have reported, absent the deferral election, on Form 1040 or 1040-SR, line 24, for the part of the year including the day before the expatriation date",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_1[0]",
+      "position": {
+        "page": 3,
+        "x": 489.6,
+        "y": 635.966
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part2_secd.3_tax_without_877a_a_amounts",
+      "label": "Line 3 — Enter the total tax for the same part of the tax year determined without regard to the amounts attributable to section 877A(a)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_2[0]",
+      "position": {
+        "page": 3,
+        "x": 489.6,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part2_secd.4_tax_eligible_for_deferral",
+      "label": "Line 4 — Subtract line 3 from line 2. This is the amount of tax eligible for deferral",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_3[0]",
+      "position": {
+        "page": 3,
+        "x": 489.6,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part2_secd.5_tax_deferred_part2_sec_c",
+      "label": "Line 5 — Enter the total tax deferred from Part II, Section C, line 4, column (g)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_4[0]",
+      "position": {
+        "page": 3,
+        "x": 489.6,
+        "y": 563.966
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row1_col_a_property_description",
+      "label": "Line 1, row 1, column (a) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow1[0].f4_5[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 371.964
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row1_col_b_prior_mtm_gain_loss",
+      "label": "Line 1, row 1, column (b) — Amount of mark-to-market gain or (loss) reported on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow1[0].f4_6[0]",
+      "position": {
+        "page": 3,
+        "x": 165.6,
+        "y": 371.964
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row1_col_c_prior_tax_deferred",
+      "label": "Line 1, row 1, column (c) — Amount of tax deferred on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow1[0].f4_7[0]",
+      "position": {
+        "page": 3,
+        "x": 302.4,
+        "y": 371.964
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row1_col_d_disposition_date",
+      "label": "Line 1, row 1, column (d) — Date of disposition (if any)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow1[0].f4_8[0]",
+      "position": {
+        "page": 3,
+        "x": 439.2,
+        "y": 371.964
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row2_col_a_property_description",
+      "label": "Line 1, row 2, column (a) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow2[0].f4_9[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 347.963
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row2_col_b_prior_mtm_gain_loss",
+      "label": "Line 1, row 2, column (b) — Amount of mark-to-market gain or (loss) reported on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow2[0].f4_10[0]",
+      "position": {
+        "page": 3,
+        "x": 165.6,
+        "y": 347.963
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row2_col_c_prior_tax_deferred",
+      "label": "Line 1, row 2, column (c) — Amount of tax deferred on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow2[0].f4_11[0]",
+      "position": {
+        "page": 3,
+        "x": 302.4,
+        "y": 347.963
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row2_col_d_disposition_date",
+      "label": "Line 1, row 2, column (d) — Date of disposition (if any)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow2[0].f4_12[0]",
+      "position": {
+        "page": 3,
+        "x": 439.2,
+        "y": 347.963
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row3_col_a_property_description",
+      "label": "Line 1, row 3, column (a) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow3[0].f4_13[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 323.962
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row3_col_b_prior_mtm_gain_loss",
+      "label": "Line 1, row 3, column (b) — Amount of mark-to-market gain or (loss) reported on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow3[0].f4_14[0]",
+      "position": {
+        "page": 3,
+        "x": 165.6,
+        "y": 323.962
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row3_col_c_prior_tax_deferred",
+      "label": "Line 1, row 3, column (c) — Amount of tax deferred on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow3[0].f4_15[0]",
+      "position": {
+        "page": 3,
+        "x": 302.4,
+        "y": 323.962
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row3_col_d_disposition_date",
+      "label": "Line 1, row 3, column (d) — Date of disposition (if any)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow3[0].f4_16[0]",
+      "position": {
+        "page": 3,
+        "x": 439.2,
+        "y": 323.962
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row4_col_a_property_description",
+      "label": "Line 1, row 4, column (a) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow4[0].f4_17[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 299.961
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row4_col_b_prior_mtm_gain_loss",
+      "label": "Line 1, row 4, column (b) — Amount of mark-to-market gain or (loss) reported on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow4[0].f4_18[0]",
+      "position": {
+        "page": 3,
+        "x": 165.6,
+        "y": 299.961
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row4_col_c_prior_tax_deferred",
+      "label": "Line 1, row 4, column (c) — Amount of tax deferred on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow4[0].f4_19[0]",
+      "position": {
+        "page": 3,
+        "x": 302.4,
+        "y": 299.961
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row4_col_d_disposition_date",
+      "label": "Line 1, row 4, column (d) — Date of disposition (if any)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow4[0].f4_20[0]",
+      "position": {
+        "page": 3,
+        "x": 439.2,
+        "y": 299.961
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row5_col_a_property_description",
+      "label": "Line 1, row 5, column (a) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow5[0].f4_21[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 275.96
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row5_col_b_prior_mtm_gain_loss",
+      "label": "Line 1, row 5, column (b) — Amount of mark-to-market gain or (loss) reported on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow5[0].f4_22[0]",
+      "position": {
+        "page": 3,
+        "x": 165.6,
+        "y": 275.96
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row5_col_c_prior_tax_deferred",
+      "label": "Line 1, row 5, column (c) — Amount of tax deferred on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow5[0].f4_23[0]",
+      "position": {
+        "page": 3,
+        "x": 302.4,
+        "y": 275.96
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row5_col_d_disposition_date",
+      "label": "Line 1, row 5, column (d) — Date of disposition (if any)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow5[0].f4_24[0]",
+      "position": {
+        "page": 3,
+        "x": 439.2,
+        "y": 275.96
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row6_col_a_property_description",
+      "label": "Line 1, row 6, column (a) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow6[0].f4_25[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 251.959
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row6_col_b_prior_mtm_gain_loss",
+      "label": "Line 1, row 6, column (b) — Amount of mark-to-market gain or (loss) reported on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow6[0].f4_26[0]",
+      "position": {
+        "page": 3,
+        "x": 165.6,
+        "y": 251.959
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row6_col_c_prior_tax_deferred",
+      "label": "Line 1, row 6, column (c) — Amount of tax deferred on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow6[0].f4_27[0]",
+      "position": {
+        "page": 3,
+        "x": 302.4,
+        "y": 251.959
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row6_col_d_disposition_date",
+      "label": "Line 1, row 6, column (d) — Date of disposition (if any)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow6[0].f4_28[0]",
+      "position": {
+        "page": 3,
+        "x": 439.2,
+        "y": 251.959
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row7_col_a_property_description",
+      "label": "Line 1, row 7, column (a) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow7[0].f4_29[0]",
+      "position": {
+        "page": 3,
+        "x": 36,
+        "y": 227.958
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row7_col_b_prior_mtm_gain_loss",
+      "label": "Line 1, row 7, column (b) — Amount of mark-to-market gain or (loss) reported on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow7[0].f4_30[0]",
+      "position": {
+        "page": 3,
+        "x": 165.6,
+        "y": 227.958
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row7_col_c_prior_tax_deferred",
+      "label": "Line 1, row 7, column (c) — Amount of tax deferred on prior-year Form 8854",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow7[0].f4_31[0]",
+      "position": {
+        "page": 3,
+        "x": 302.4,
+        "y": 227.958
+      }
+    },
+    {
+      "fieldId": "form-8854.3.part3.1_row7_col_d_disposition_date",
+      "label": "Line 1, row 7, column (d) — Date of disposition (if any)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].Table_Part3Ln1[0].BodyRow7[0].f4_32[0]",
+      "position": {
+        "page": 3,
+        "x": 439.2,
+        "y": 227.958
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.2_eligible_deferred_comp_yes",
+      "label": "Line 2 — Did you receive any distributions of eligible deferred compensation items for 2025? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].c5_1[0]",
+      "position": {
+        "page": 4,
+        "x": 504,
+        "y": 721.968
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.2_eligible_deferred_comp_no",
+      "label": "Line 2 — Did you receive any distributions of eligible deferred compensation items for 2025? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].c5_1[1]",
+      "position": {
+        "page": 4,
+        "x": 540,
+        "y": 721.968
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.2_row1_distribution",
+      "label": "Line 2, row 1 — Amount of distribution (eligible deferred compensation)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln2[0].BodyRow1[0].f5_1[0]",
+      "position": {
+        "page": 4,
+        "x": 79.2,
+        "y": 671.969
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.2_row1_withheld",
+      "label": "Line 2, row 1 — Amount withheld at source, if any (eligible deferred compensation)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln2[0].BodyRow1[0].f5_2[0]",
+      "position": {
+        "page": 4,
+        "x": 194.4,
+        "y": 671.969
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.2_row2_distribution",
+      "label": "Line 2, row 2 — Amount of distribution (eligible deferred compensation)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln2[0].BodyRow2[0].f5_3[0]",
+      "position": {
+        "page": 4,
+        "x": 79.2,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.2_row2_withheld",
+      "label": "Line 2, row 2 — Amount withheld at source, if any (eligible deferred compensation)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln2[0].BodyRow2[0].f5_4[0]",
+      "position": {
+        "page": 4,
+        "x": 194.4,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.2_row3_distribution",
+      "label": "Line 2, row 3 — Amount of distribution (eligible deferred compensation)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln2[0].BodyRow3[0].f5_5[0]",
+      "position": {
+        "page": 4,
+        "x": 79.2,
+        "y": 647.971
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.2_row3_withheld",
+      "label": "Line 2, row 3 — Amount withheld at source, if any (eligible deferred compensation)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln2[0].BodyRow3[0].f5_6[0]",
+      "position": {
+        "page": 4,
+        "x": 194.4,
+        "y": 647.971
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.3_nongrantor_trust_yes",
+      "label": "Line 3 — Did you receive any distributions from a nongrantor trust for 2025? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].c5_2[0]",
+      "position": {
+        "page": 4,
+        "x": 504,
+        "y": 625.97
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.3_nongrantor_trust_no",
+      "label": "Line 3 — Did you receive any distributions from a nongrantor trust for 2025? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].c5_2[1]",
+      "position": {
+        "page": 4,
+        "x": 540,
+        "y": 625.97
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.3_row1_distribution",
+      "label": "Line 3, row 1 — Amount of distribution (nongrantor trust)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln3[0].BodyRow1[0].f5_7[0]",
+      "position": {
+        "page": 4,
+        "x": 79.2,
+        "y": 575.971
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.3_row1_withheld",
+      "label": "Line 3, row 1 — Amount withheld at source, if any (nongrantor trust)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln3[0].BodyRow1[0].f5_8[0]",
+      "position": {
+        "page": 4,
+        "x": 194.4,
+        "y": 575.971
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.3_row2_distribution",
+      "label": "Line 3, row 2 — Amount of distribution (nongrantor trust)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln3[0].BodyRow2[0].f5_9[0]",
+      "position": {
+        "page": 4,
+        "x": 79.2,
+        "y": 563.972
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.3_row2_withheld",
+      "label": "Line 3, row 2 — Amount withheld at source, if any (nongrantor trust)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln3[0].BodyRow2[0].f5_10[0]",
+      "position": {
+        "page": 4,
+        "x": 194.4,
+        "y": 563.972
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.3_row3_distribution",
+      "label": "Line 3, row 3 — Amount of distribution (nongrantor trust)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln3[0].BodyRow3[0].f5_11[0]",
+      "position": {
+        "page": 4,
+        "x": 79.2,
+        "y": 551.973
+      }
+    },
+    {
+      "fieldId": "form-8854.4.part3.3_row3_withheld",
+      "label": "Line 3, row 3 — Amount withheld at source, if any (nongrantor trust)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].Table_Part3Ln3[0].BodyRow3[0].f5_12[0]",
+      "position": {
+        "page": 4,
+        "x": 194.4,
+        "y": 551.973
+      }
+    },
+    {
+      "fieldId": "form-8854.4.signing.preparer_self_employed",
+      "label": "Paid Preparer — Check if self-employed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].c5_3[0]",
+      "position": {
+        "page": 4,
+        "x": 488.8,
+        "y": 455.969
+      }
+    },
+    {
+      "fieldId": "form-8854.4.signing.preparer_name",
+      "label": "Paid Preparer — Preparer's name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].f5_13[0]",
+      "position": {
+        "page": 4,
+        "x": 94.6,
+        "y": 443.967
+      }
+    },
+    {
+      "fieldId": "form-8854.4.signing.preparer_ptin",
+      "label": "Paid Preparer — PTIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].f5_14[0]",
+      "position": {
+        "page": 4,
+        "x": 518.4,
+        "y": 443.967
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8854.4.signing.firm_name",
+      "label": "Paid Preparer — Firm's name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].f5_15[0]",
+      "position": {
+        "page": 4,
+        "x": 140.676,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8854.4.signing.firm_ein",
+      "label": "Paid Preparer — Firm's EIN",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].f5_17[0]",
+      "position": {
+        "page": 4,
+        "x": 504,
+        "y": 431.968
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8854.4.signing.firm_address",
+      "label": "Paid Preparer — Firm's address",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].f5_16[0]",
+      "position": {
+        "page": 4,
+        "x": 151.2,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-8854.4.signing.firm_phone",
+      "label": "Paid Preparer — Phone no.",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "phone",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page5[0].f5_18[0]",
+      "position": {
+        "page": 4,
+        "x": 504,
+        "y": 419.969
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8854/blank.pdf",
+    "ingestedAt": "2026-11-28T22:50:56.319Z",
+    "totalFields": 207,
+    "skipped": 0,
+    "catalogEntries": 207
+  }
+}
