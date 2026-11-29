@@ -141,6 +141,7 @@ export * from "./kinds/foreignDisregardedEntitySchedules.js";
 export * from "./kinds/foreignEarnedIncome.js";
 export * from "./kinds/foreignFinancialAsset.js";
 export * from "./kinds/foreignPartnership.js";
+export * from "./kinds/foreignPartnershipScheduleG.js";
 export * from "./kinds/foreignPartnershipStatements.js";
 export * from "./kinds/foreignTax.js";
 export * from "./kinds/foreignTaxCarryover.js";
