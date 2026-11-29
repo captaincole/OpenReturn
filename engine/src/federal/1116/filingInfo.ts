@@ -38,6 +38,8 @@ export interface ForeignTaxInfo {
   line16Gap?: string;
   /* Why line 22 cannot be figured (Form 5471: an excess limitation account). */
   line22Gap?: string;
+  /* Why line 34 cannot be figured (a boycott agreement, Form 5713): line 34, line 35 and Schedule 3 line 1 are gaps. */
+  boycottGap?: string;
   /* Line h: the country of residence; undefined with no home address. */
   residentOf?: string;
 }
