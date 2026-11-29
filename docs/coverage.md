@@ -13,228 +13,246 @@ A dash means that there is nothing to measure: the form has a field list and no 
 
 ## Summary
 
-The golden suite ran 222 scenarios. A jurisdiction's code is its forms and the code that they share.
+The golden suite ran 245 scenarios. A jurisdiction's code is its forms and the code that they share.
 
 | Jurisdiction | Forms | Fields supported | Branches | Lines |
 | --- | --- | --- | --- | --- |
-| Federal 2025 | 148 | 11,629 of 14,428 (81%) | 79.1% (26,879 of 34,001) | 96.5% (102,450 of 106,153) |
-| California 2025 | 61 | 3,924 of 5,516 (71%) | 79.3% (10,155 of 12,807) | 97.6% (38,064 of 38,997) |
-| All | 209 | 15,553 of 19,944 (78%) | 79.1% (37,042 of 46,818) | 96.8% (140,527 of 145,163) |
+| Federal 2025 | 166 | 13,001 of 16,296 (80%) | 79.0% (29,761 of 37,694) | 96.4% (111,192 of 115,294) |
+| California 2025 | 61 | 4,314 of 5,516 (78%) | 78.8% (11,943 of 15,148) | 97.6% (43,932 of 44,995) |
+| All | 227 | 17,315 of 21,812 (79%) | 78.9% (41,712 of 52,852) | 96.8% (155,137 of 160,302) |
 
 ## By form
 
 | Form | Jurisdiction | Scenarios | Fields supported | Branches | Lines |
 | --- | --- | --- | --- | --- | --- |
-| Form 8949 | Federal 2025 | 17 | 154 of 200 (77%) | 82.6% | 99.7% |
-| Schedule D | Federal 2025 | 38 | 38 of 53 (72%) | 79.5% | 93.9% |
-| Form 1040 | Federal 2025 | 222 | 146 of 199 (73%) | 87.8% | 98.9% |
-| Schedule A | Federal 2025 | 18 | 30 of 32 (94%) | 80.8% | 97.9% |
-| Schedule B | Federal 2025 | 33 | 72 of 72 (100%) | 81.8% | 99.4% |
-| Form 4562 | Federal 2025 | 4 | 88 of 240 (37%) | 81.1% | 95.7% |
-| Form 8829 | Federal 2025 | 1 | 51 of 58 (88%) | 74.0% | 99.7% |
-| Schedule C | Federal 2025 | 69 | 87 of 105 (83%) | 79.8% | 100.0% |
-| Schedule SE | Federal 2025 | 78 | 18 of 25 (72%) | 81.6% | 98.4% |
-| Form 8582 | Federal 2025 | 9 | 173 of 198 (87%) | 86.0% | 96.5% |
-| Schedule E | Federal 2025 | 52 | 170 of 176 (97%) | 82.6% | 97.4% |
-| Schedule 1 | Federal 2025 | 131 | 49 of 72 (68%) | 82.1% | 95.5% |
-| Schedule 1-A | Federal 2025 | 12 | 17 of 54 (31%) | 88.6% | 99.6% |
-| Schedule 2 | Federal 2025 | 132 | 47 of 62 (76%) | 91.4% | 99.5% |
-| Schedule 3 | Federal 2025 | 74 | 26 of 37 (70%) | 83.8% | 97.8% |
-| Form 2441 | Federal 2025 | 3 | 72 of 72 (100%) | 82.4% | 97.2% |
-| Schedule R | Federal 2025 | 2 | 27 of 27 (100%) | 80.3% | 97.0% |
-| Schedule H | Federal 2025 | 1 | 19 of 72 (26%) | 76.4% | 97.4% |
-| Form 5695 | Federal 2025 | 2 | 91 of 167 (54%) | 89.0% | 99.5% |
-| Form 8606 | Federal 2025 | 3 | 32 of 45 (71%) | 80.8% | 93.3% |
-| Form 8889 | Federal 2025 | 3 | 20 of 27 (74%) | 79.5% | 96.5% |
-| Form 4952 | Federal 2025 | 5 | 17 of 17 (100%) | 87.1% | 99.6% |
-| Schedule 8812 | Federal 2025 | 30 | 39 of 40 (98%) | 85.5% | 97.4% |
-| Form 8959 | Federal 2025 | 56 | 24 of 26 (92%) | 80.2% | 97.0% |
-| Form 8960 | Federal 2025 | 28 | 24 of 38 (63%) | 78.6% | 96.9% |
-| Form 8995-A | Federal 2025 | 33 | 81 of 94 (86%) | 88.8% | 97.8% |
-| Form 8995 | Federal 2025 | 58 | 32 of 33 (97%) | 91.7% | 99.5% |
-| Form 6251 | Federal 2025 | 38 | 46 of 62 (74%) | 85.7% | 98.2% |
-| Schedule C (Form 8995-A) | Federal 2025 | 2 | 18 of 19 (95%) | 84.4% | 99.5% |
-| Form 8962 | Federal 2025 | 1 | 141 of 141 (100%) | 69.2% | 93.7% |
-| Form 4684 | Federal 2025 | 1 | 62 of 162 (38%) | 76.5% | 96.5% |
-| Schedule EIC | Federal 2025 | 11 | 38 of 38 (100%) | 80.1% | 98.3% |
-| Form 8283 | Federal 2025 | 2 | 44 of 117 (38%) | 75.8% | 97.7% |
-| Form 1116 | Federal 2025 | 3 | 118 of 118 (100%) | 82.0% | 98.8% |
-| Form 2210 | Federal 2025 | 2 | 167 of 167 (100%) | 80.0% | 97.8% |
-| Form 8801 | Federal 2025 | 1 | 57 of 57 (100%) | 74.9% | 97.8% |
-| Form 8814 | Federal 2025 | 3 | 24 of 24 (100%) | 77.2% | 98.1% |
-| Schedule F | Federal 2025 | 14 | 89 of 89 (100%) | 79.8% | 97.9% |
-| Form 461 | Federal 2025 | 5 | 16 of 16 (100%) | 79.6% | 98.4% |
-| Form 965-A | Federal 2025 | 1 | 391 of 391 (100%) | 83.5% | 99.6% |
+| Form 8949 | Federal 2025 | 18 | 156 of 200 (78%) | 82.9% | 99.8% |
+| Schedule D | Federal 2025 | 39 | 42 of 53 (79%) | 79.9% | 94.5% |
+| Form 1040 | Federal 2025 | 245 | 146 of 199 (73%) | 87.7% | 98.9% |
+| Schedule A | Federal 2025 | 18 | 30 of 32 (94%) | 80.5% | 97.9% |
+| Schedule B | Federal 2025 | 36 | 72 of 72 (100%) | 81.3% | 99.5% |
+| Form 4562 | Federal 2025 | 6 | 88 of 240 (37%) | 80.1% | 95.9% |
+| Form 8829 | Federal 2025 | 1 | 51 of 58 (88%) | 74.1% | 99.7% |
+| Schedule C | Federal 2025 | 77 | 87 of 105 (83%) | 79.1% | 100.0% |
+| Schedule SE | Federal 2025 | 88 | 18 of 25 (72%) | 81.1% | 98.4% |
+| Form 8582 | Federal 2025 | 10 | 173 of 198 (87%) | 85.8% | 96.5% |
+| Schedule E | Federal 2025 | 59 | 170 of 176 (97%) | 82.9% | 97.5% |
+| Schedule 1 | Federal 2025 | 143 | 49 of 72 (68%) | 82.0% | 95.5% |
+| Schedule 1-A | Federal 2025 | 12 | 17 of 54 (31%) | 87.4% | 99.6% |
+| Schedule 2 | Federal 2025 | 145 | 47 of 62 (76%) | 90.4% | 99.5% |
+| Schedule 3 | Federal 2025 | 77 | 26 of 37 (70%) | 83.3% | 97.8% |
+| Form 2441 | Federal 2025 | 3 | 72 of 72 (100%) | 82.2% | 97.2% |
+| Schedule R | Federal 2025 | 2 | 27 of 27 (100%) | 80.0% | 97.1% |
+| Schedule H | Federal 2025 | 1 | 19 of 72 (26%) | 76.1% | 97.5% |
+| Form 5695 | Federal 2025 | 2 | 91 of 167 (54%) | 88.4% | 99.5% |
+| Form 8606 | Federal 2025 | 3 | 32 of 45 (71%) | 80.6% | 93.5% |
+| Form 8889 | Federal 2025 | 3 | 20 of 27 (74%) | 78.8% | 96.7% |
+| Form 4952 | Federal 2025 | 5 | 17 of 17 (100%) | 86.0% | 99.6% |
+| Schedule 8812 | Federal 2025 | 31 | 39 of 40 (98%) | 85.1% | 97.4% |
+| Form 8959 | Federal 2025 | 61 | 24 of 26 (92%) | 79.6% | 97.2% |
+| Form 8960 | Federal 2025 | 29 | 24 of 38 (63%) | 78.4% | 97.0% |
+| Form 8995-A | Federal 2025 | 38 | 91 of 94 (97%) | 90.6% | 98.3% |
+| Form 8995 | Federal 2025 | 63 | 32 of 33 (97%) | 90.5% | 99.5% |
+| Form 6251 | Federal 2025 | 38 | 46 of 62 (74%) | 85.4% | 98.2% |
+| Schedule C (Form 8995-A) | Federal 2025 | 2 | 18 of 19 (95%) | 83.7% | 99.5% |
+| Form 8962 | Federal 2025 | 1 | 141 of 141 (100%) | 69.3% | 93.9% |
+| Form 4684 | Federal 2025 | 1 | 62 of 162 (38%) | 76.4% | 96.6% |
+| Schedule EIC | Federal 2025 | 11 | 38 of 38 (100%) | 80.0% | 98.3% |
+| Form 8283 | Federal 2025 | 2 | 44 of 117 (38%) | 75.8% | 97.8% |
+| Form 1116 | Federal 2025 | 5 | 118 of 118 (100%) | 82.3% | 98.8% |
+| Form 2210 | Federal 2025 | 2 | 167 of 167 (100%) | 79.8% | 97.8% |
+| Form 8801 | Federal 2025 | 1 | 57 of 57 (100%) | 74.8% | 97.8% |
+| Form 8814 | Federal 2025 | 3 | 24 of 24 (100%) | 77.1% | 98.2% |
+| Schedule F | Federal 2025 | 16 | 89 of 89 (100%) | 79.8% | 98.0% |
+| Form 461 | Federal 2025 | 5 | 16 of 16 (100%) | 79.4% | 98.4% |
+| Form 965-A | Federal 2025 | 1 | 391 of 391 (100%) | 83.2% | 99.6% |
 | Form 2106 | Federal 2025 | 2 | 82 of 82 (100%) | 69.6% | 93.4% |
-| Form 2555 | Federal 2025 | 2 | 160 of 160 (100%) | 75.4% | 96.9% |
-| Form 3800 | Federal 2025 | 46 | 1,635 of 1,635 (100%) | 82.7% | 97.8% |
-| Form 3903 | Federal 2025 | 2 | 10 of 10 (100%) | 80.2% | 100.0% |
-| Form 4136 | Federal 2025 | 2 | 276 of 276 (100%) | 81.3% | 97.8% |
-| Form 4137 | Federal 2025 | 1 | 33 of 33 (100%) | 83.4% | 99.3% |
-| Form 4255 | Federal 2025 | 2 | 483 of 483 (100%) | 83.0% | 99.0% |
-| Form 4563 | Federal 2025 | 1 | 45 of 45 (100%) | 80.4% | 99.0% |
-| Form 4797 | Federal 2025 | 7 | 179 of 182 (98%) | 81.1% | 96.4% |
-| Form 4835 | Federal 2025 | 2 | 62 of 62 (100%) | 66.8% | 92.0% |
-| Form 4970 | Federal 2025 | 1 | 63 of 63 (100%) | 73.7% | 99.7% |
-| Form 4972 | Federal 2025 | 1 | 58 of 58 (100%) | 67.0% | 96.5% |
-| Form 5329 | Federal 2025 | 2 | 8 of 75 (11%) | 78.5% | 99.3% |
-| Form 5471 | Federal 2025 | 0 | 0 of 436 (0%) | 76.5% | 92.3% |
-| Form 6198 | Federal 2025 | 2 | 34 of 34 (100%) | 75.3% | 95.4% |
-| Form 6252 | Federal 2025 | 4 | 49 of 49 (100%) | 79.8% | 96.4% |
-| Form 8396 | Federal 2025 | 1 | 26 of 26 (100%) | 73.1% | 96.4% |
-| Form 8611 | Federal 2025 | 1 | 37 of 37 (100%) | 77.5% | 93.0% |
-| Form 8615 | Federal 2025 | 2 | 32 of 32 (100%) | 72.8% | 91.2% |
+| Form 2555 | Federal 2025 | 2 | 160 of 160 (100%) | 75.4% | 97.0% |
+| Form 3800 | Federal 2025 | 47 | 1,635 of 1,635 (100%) | 82.8% | 97.8% |
+| Form 3903 | Federal 2025 | 2 | 10 of 10 (100%) | 79.6% | 100.0% |
+| Form 4136 | Federal 2025 | 2 | 276 of 276 (100%) | 81.0% | 97.8% |
+| Form 4137 | Federal 2025 | 1 | 33 of 33 (100%) | 83.0% | 99.3% |
+| Form 4255 | Federal 2025 | 2 | 483 of 483 (100%) | 83.0% | 99.1% |
+| Form 4563 | Federal 2025 | 1 | 45 of 45 (100%) | 80.2% | 99.0% |
+| Form 4797 | Federal 2025 | 7 | 179 of 182 (98%) | 80.5% | 96.5% |
+| Form 4835 | Federal 2025 | 2 | 62 of 62 (100%) | 67.1% | 92.2% |
+| Form 4970 | Federal 2025 | 1 | 63 of 63 (100%) | 73.6% | 99.7% |
+| Form 4972 | Federal 2025 | 1 | 58 of 58 (100%) | 67.1% | 96.5% |
+| Form 5329 | Federal 2025 | 2 | 8 of 75 (11%) | 78.4% | 99.3% |
+| Form 5471 | Federal 2025 | 0 | 0 of 436 (0%) | 75.0% | 95.0% |
+| Form 6198 | Federal 2025 | 2 | 34 of 34 (100%) | 75.2% | 95.5% |
+| Form 6252 | Federal 2025 | 4 | 49 of 49 (100%) | 79.7% | 96.5% |
+| Form 8396 | Federal 2025 | 1 | 26 of 26 (100%) | 73.1% | 96.5% |
+| Form 8611 | Federal 2025 | 1 | 37 of 37 (100%) | 77.4% | 93.2% |
+| Form 8615 | Federal 2025 | 2 | 32 of 32 (100%) | 72.8% | 91.3% |
 | Form 8621 | Federal 2025 | 2 | 151 of 151 (100%) | 78.8% | 97.5% |
-| Form 8697 | Federal 2025 | 2 | 98 of 98 (100%) | 81.0% | 97.6% |
-| Form 8815 | Federal 2025 | 1 | 39 of 39 (100%) | 85.8% | 99.5% |
-| Form 8828 | Federal 2025 | 1 | 33 of 33 (100%) | 76.0% | 97.2% |
-| Form 8834 | Federal 2025 | 1 | 11 of 11 (100%) | 76.6% | 99.8% |
-| Form 8839 | Federal 2025 | 1 | 100 of 100 (100%) | 84.4% | 98.8% |
-| Form 8853 | Federal 2025 | 1 | 38 of 38 (100%) | 67.2% | 94.4% |
-| Form 8859 | Federal 2025 | 1 | 9 of 9 (100%) | 84.5% | 98.4% |
-| Form 8863 | Federal 2025 | 4 | 77 of 77 (100%) | 78.8% | 97.0% |
-| Form 8880 | Federal 2025 | 1 | 23 of 23 (100%) | 84.4% | 99.2% |
-| Form 8888 | Federal 2025 | 1 | 19 of 19 (100%) | 78.3% | 97.6% |
-| Form 8911 | Federal 2025 | 2 | 15 of 15 (100%) | 79.1% | 100.0% |
-| Form 8912 | Federal 2025 | 2 | 218 of 218 (100%) | 76.7% | 95.3% |
-| Form 8915-F | Federal 2025 | 2 | 95 of 95 (100%) | 80.0% | 97.6% |
-| Form 8919 | Federal 2025 | 2 | 39 of 39 (100%) | 81.4% | 98.7% |
-| Form 8933 | Federal 2025 | 2 | 141 of 141 (100%) | 77.1% | 97.3% |
-| Form 8936 | Federal 2025 | 3 | 31 of 31 (100%) | 84.3% | 99.7% |
-| Form 8938 | Federal 2025 | 1 | 131 of 131 (100%) | 81.1% | 97.9% |
-| Form 8978 | Federal 2025 | 2 | 91 of 91 (100%) | 80.2% | 98.4% |
-| Form 8992 | Federal 2025 | 0 | 0 of 14 (0%) | 76.5% | 92.3% |
-| Form 6781 | Federal 2025 | 1 | 19 of 71 (27%) | 80.7% | 99.6% |
-| Form 7203 | Federal 2025 | 5 | 115 of 187 (61%) | 85.7% | 100.0% |
-| Form 8582-CR | Federal 2025 | 6 | 52 of 52 (100%) | 68.6% | 97.2% |
+| Form 8697 | Federal 2025 | 2 | 98 of 98 (100%) | 80.8% | 97.7% |
+| Form 8815 | Federal 2025 | 1 | 39 of 39 (100%) | 85.3% | 99.5% |
+| Form 8828 | Federal 2025 | 1 | 33 of 33 (100%) | 76.0% | 97.3% |
+| Form 8834 | Federal 2025 | 1 | 11 of 11 (100%) | 76.3% | 99.8% |
+| Form 8839 | Federal 2025 | 1 | 100 of 100 (100%) | 84.2% | 98.9% |
+| Form 8853 | Federal 2025 | 1 | 38 of 38 (100%) | 67.3% | 94.4% |
+| Form 8859 | Federal 2025 | 1 | 9 of 9 (100%) | 83.7% | 98.4% |
+| Form 8863 | Federal 2025 | 4 | 77 of 77 (100%) | 78.7% | 97.1% |
+| Form 8880 | Federal 2025 | 1 | 23 of 23 (100%) | 84.0% | 99.2% |
+| Form 8888 | Federal 2025 | 1 | 19 of 19 (100%) | 78.0% | 97.7% |
+| Form 8911 | Federal 2025 | 2 | 15 of 15 (100%) | 78.9% | 100.0% |
+| Form 8912 | Federal 2025 | 2 | 218 of 218 (100%) | 76.7% | 95.4% |
+| Form 8915-F | Federal 2025 | 2 | 95 of 95 (100%) | 79.9% | 97.6% |
+| Form 8919 | Federal 2025 | 2 | 39 of 39 (100%) | 81.0% | 98.8% |
+| Form 8933 | Federal 2025 | 2 | 141 of 141 (100%) | 77.1% | 97.4% |
+| Form 8936 | Federal 2025 | 3 | 31 of 31 (100%) | 83.9% | 99.7% |
+| Form 8938 | Federal 2025 | 1 | 131 of 131 (100%) | 81.0% | 97.9% |
+| Form 8978 | Federal 2025 | 2 | 91 of 91 (100%) | 80.1% | 98.5% |
+| Form 8992 | Federal 2025 | 0 | 0 of 14 (0%) | 75.0% | 95.0% |
+| Form 6781 | Federal 2025 | 1 | 19 of 71 (27%) | 80.0% | 99.7% |
+| Form 7203 | Federal 2025 | 5 | 115 of 187 (61%) | 85.0% | 100.0% |
+| Form 8582-CR | Federal 2025 | 6 | 52 of 52 (100%) | 68.7% | 97.3% |
 | Form 8824 | Federal 2025 | 3 | 63 of 63 (100%) | 76.8% | 96.5% |
-| Form 982 | Federal 2025 | 2 | 27 of 27 (100%) | 79.6% | 95.6% |
-| Form 8958 | Federal 2025 | 1 | 202 of 202 (100%) | 74.9% | 95.8% |
-| Form 8379 | Federal 2025 | 1 | 63 of 63 (100%) | 81.6% | 99.2% |
-| Form 172 | Federal 2025 | 2 | 104 of 109 (95%) | 74.7% | 97.5% |
-| Form 7206 | Federal 2025 | 1 | 16 of 16 (100%) | 76.1% | 90.3% |
-| Schedule J | Federal 2025 | 1 | 27 of 27 (100%) | 78.9% | 91.5% |
-| Form 2210-F | Federal 2025 | 2 | 20 of 20 (100%) | 76.3% | 98.3% |
-| Form 8332 | Federal 2025 | 1 | 11 of 11 (100%) | 78.1% | 94.9% |
-| Form 8833 | Federal 2025 | 1 | 41 of 41 (100%) | 75.7% | 97.1% |
-| Form 8862 | Federal 2025 | 3 | 109 of 109 (100%) | 86.9% | 99.4% |
-| Form 3468 | Federal 2025 | 1 | 305 of 305 (100%) | 68.2% | 76.1% |
-| Form 5884 | Federal 2025 | 2 | 13 of 13 (100%) | 82.9% | 98.1% |
-| Form 6765 | Federal 2025 | 2 | 270 of 270 (100%) | 82.8% | 97.7% |
-| Form 8586 | Federal 2025 | 3 | 14 of 14 (100%) | 78.0% | 96.5% |
-| Form 8609-A | Federal 2025 | 3 | 43 of 43 (100%) | 70.0% | 96.5% |
-| Form 8826 | Federal 2025 | 3 | 14 of 14 (100%) | 75.3% | 94.8% |
-| Form 8844 | Federal 2025 | 2 | 8 of 8 (100%) | 80.5% | 98.5% |
-| Form 8846 | Federal 2025 | 1 | 9 of 9 (100%) | 72.3% | 97.2% |
-| Form 8881 | Federal 2025 | 2 | 29 of 29 (100%) | 83.0% | 97.8% |
-| Form 8882 | Federal 2025 | 1 | 20 of 20 (100%) | 73.6% | 95.6% |
-| Form 6478 | Federal 2025 | 1 | 10 of 10 (100%) | 75.9% | 100.0% |
-| Form 7207 | Federal 2025 | 1 | 440 of 440 (100%) | 73.8% | 95.8% |
-| Form 7210 | Federal 2025 | 1 | 35 of 35 (100%) | 64.2% | 95.5% |
-| Form 7211 | Federal 2025 | 1 | 49 of 49 (100%) | 69.5% | 95.1% |
-| Form 7213 | Federal 2025 | 1 | 70 of 70 (100%) | 75.8% | 97.3% |
-| Form 7218 | Federal 2025 | 1 | 219 of 219 (100%) | 81.7% | 99.4% |
-| Form 8820 | Federal 2025 | 2 | 98 of 98 (100%) | 76.2% | 93.7% |
-| Form 8835 | Federal 2025 | 1 | 85 of 85 (100%) | 71.5% | 93.8% |
-| Form 8864 | Federal 2025 | 1 | 12 of 12 (100%) | 73.6% | 93.8% |
-| Form 8874 | Federal 2025 | 1 | 40 of 40 (100%) | 76.5% | 96.0% |
-| Form 8896 | Federal 2025 | 1 | 12 of 12 (100%) | 73.0% | 96.7% |
-| Form 8900 | Federal 2025 | 1 | 12 of 12 (100%) | 68.5% | 95.1% |
-| Form 8906 | Federal 2025 | 1 | 6 of 6 (100%) | 74.2% | 98.1% |
-| Form 8908 | Federal 2025 | 1 | 256 of 256 (100%) | 81.4% | 98.4% |
-| Form 8932 | Federal 2025 | 2 | 8 of 8 (100%) | 78.1% | 97.6% |
-| Form 8941 | Federal 2025 | 3 | 28 of 28 (100%) | 79.1% | 98.3% |
-| Form 8994 | Federal 2025 | 2 | 13 of 13 (100%) | 78.5% | 98.7% |
-| Schedule A (Form 8911) | Federal 2025 | 2 | 33 of 33 (100%) | 87.2% | 99.3% |
-| Schedule A (Form 8936) | Federal 2025 | 3 | 64 of 64 (100%) | 75.4% | 96.0% |
-| Schedule A (Form 8933) | Federal 2025 | 2 | 22 of 22 (100%) | 80.5% | 100.0% |
-| Schedule B (Form 8933) | Federal 2025 | 1 | 111 of 111 (100%) | 81.3% | 99.2% |
-| Schedule C (Form 8933) | Federal 2025 | 1 | 122 of 122 (100%) | 75.5% | 99.3% |
-| Schedule D (Form 8933) | Federal 2025 | 1 | 183 of 183 (100%) | 78.3% | 100.0% |
-| Schedule E (Form 8933) | Federal 2025 | 2 | 44 of 44 (100%) | 78.0% | 97.0% |
-| Schedule F (Form 8933) | Federal 2025 | 0 | 147 of 147 (100%) | 73.3% | 46.0% |
-| Schedule LEP (Form 1040) | Federal 2025 | 1 | 23 of 23 (100%) | 80.0% | 97.3% |
-| Schedule B (Form 1116) | Federal 2025 | 0 | 0 of 165 (0%) | 76.5% | 86.2% |
-| Schedule C (Form 1116) | Federal 2025 | 0 | 0 of 256 (0%) | 76.5% | 86.2% |
-| Form 1310 | Federal 2025 | 1 | 25 of 25 (100%) | 74.5% | 95.6% |
-| Form 2120 | Federal 2025 | 1 | 16 of 16 (100%) | 69.7% | 88.5% |
-| Form 4547 | Federal 2025 | 0 | 0 of 59 (0%) | 76.5% | 86.2% |
-| Form 7205 | Federal 2025 | 0 | 0 of 113 (0%) | 76.5% | 86.2% |
-| Form 7217 | Federal 2025 | 0 | 0 of 266 (0%) | 76.5% | 86.2% |
-| Form 8082 | Federal 2025 | 0 | 0 of 59 (0%) | 76.5% | 86.2% |
-| Form 8275 | Federal 2025 | 1 | 95 of 95 (100%) | 77.4% | 97.9% |
-| Form 8275-R | Federal 2025 | 1 | 102 of 102 (100%) | 80.1% | 90.7% |
-| Form 8594 | Federal 2025 | 0 | 0 of 69 (0%) | 76.5% | 86.2% |
-| Form 8867 | Federal 2025 | 1 | 57 of 57 (100%) | 76.8% | 98.7% |
-| Form 8886 | Federal 2025 | 1 | 98 of 98 (100%) | 79.7% | 94.8% |
-| Form 8990 | Federal 2025 | 0 | 0 of 134 (0%) | 76.5% | 86.2% |
-| Schedule A (Form 8995-A) | Federal 2025 | 0 | 0 of 49 (0%) | 76.5% | 86.2% |
-| Schedule B (Form 8995-A) | Federal 2025 | 0 | 0 of 27 (0%) | 76.5% | 86.2% |
-| Schedule D (Form 8995-A) | Federal 2025 | 0 | 0 of 23 (0%) | 76.5% | 86.2% |
-| Form 8997 | Federal 2025 | 0 | 0 of 143 (0%) | 76.5% | 86.2% |
-| Form 9000 | Federal 2025 | 1 | 14 of 14 (100%) | 73.7% | 99.5% |
-| Schedule D (540) | California 2025 | 5 | 125 of 125 (100%) | 78.5% | 98.8% |
-| FTB 3885A | California 2025 | 3 | 65 of 65 (100%) | 78.7% | 97.4% |
-| Schedule CA (540) | California 2025 | 71 | 165 of 253 (65%) | 82.2% | 98.1% |
-| FTB 3526 | California 2025 | 2 | 17 of 17 (100%) | 85.9% | 98.8% |
-| FTB 3805P | California 2025 | 2 | 19 of 27 (70%) | 76.1% | 94.0% |
-| FTB 3514 | California 2025 | 6 | 94 of 94 (100%) | 76.2% | 97.5% |
-| Form 540 | California 2025 | 75 | 104 of 169 (62%) | 88.6% | 99.4% |
-| Schedule P (540) | California 2025 | 20 | 79 of 131 (60%) | 89.5% | 99.3% |
-| FTB 5805 | California 2025 | 1 | 55 of 111 (50%) | 84.1% | 99.5% |
-| FTB 3532 | California 2025 | 3 | 16 of 16 (100%) | 72.0% | 93.2% |
-| Form 540NR | California 2025 | 5 | 102 of 169 (60%) | 87.1% | 99.4% |
-| Schedule CA (540NR) | California 2025 | 5 | 327 of 415 (79%) | 84.3% | 97.8% |
-| Schedule S | California 2025 | 11 | 25 of 25 (100%) | 82.1% | 97.3% |
-| FTB 3801 | California 2025 | 3 | 337 of 337 (100%) | 83.3% | 97.9% |
-| FTB 3510 | California 2025 | 3 | 40 of 40 (100%) | 78.6% | 99.5% |
-| FTB 3803 | California 2025 | 2 | 15 of 15 (100%) | 75.8% | 98.9% |
-| Schedule G-1 | California 2025 | 2 | 30 of 30 (100%) | 75.5% | 97.6% |
-| Schedule X | California 2025 | 0 | 0 of 28 (0%) | 76.5% | 92.3% |
-| FTB 3461 | California 2025 | 3 | 19 of 19 (100%) | 77.5% | 98.9% |
-| FTB 3506 | California 2025 | 1 | 95 of 95 (100%) | 77.6% | 92.3% |
-| FTB 3507 | California 2025 | 3 | 13 of 13 (100%) | 78.8% | 99.4% |
+| Form 982 | Federal 2025 | 2 | 27 of 27 (100%) | 79.4% | 95.7% |
+| Form 8958 | Federal 2025 | 1 | 202 of 202 (100%) | 74.7% | 95.9% |
+| Form 8379 | Federal 2025 | 1 | 63 of 63 (100%) | 81.3% | 99.2% |
+| Form 172 | Federal 2025 | 2 | 104 of 109 (95%) | 74.6% | 97.5% |
+| Form 7206 | Federal 2025 | 1 | 16 of 16 (100%) | 76.1% | 90.5% |
+| Schedule J | Federal 2025 | 1 | 27 of 27 (100%) | 78.6% | 91.7% |
+| Form 2210-F | Federal 2025 | 2 | 20 of 20 (100%) | 76.1% | 98.3% |
+| Form 8332 | Federal 2025 | 1 | 11 of 11 (100%) | 77.9% | 95.1% |
+| Form 8833 | Federal 2025 | 1 | 41 of 41 (100%) | 75.6% | 97.3% |
+| Form 8862 | Federal 2025 | 3 | 109 of 109 (100%) | 86.6% | 99.4% |
+| Form 3468 | Federal 2025 | 1 | 305 of 305 (100%) | 68.3% | 76.3% |
+| Form 5884 | Federal 2025 | 2 | 13 of 13 (100%) | 82.4% | 98.2% |
+| Form 6765 | Federal 2025 | 3 | 270 of 270 (100%) | 83.5% | 98.2% |
+| Form 8586 | Federal 2025 | 3 | 14 of 14 (100%) | 77.7% | 96.6% |
+| Form 8609-A | Federal 2025 | 3 | 43 of 43 (100%) | 70.4% | 96.5% |
+| Form 8826 | Federal 2025 | 3 | 14 of 14 (100%) | 75.1% | 95.0% |
+| Form 8844 | Federal 2025 | 2 | 8 of 8 (100%) | 80.0% | 98.6% |
+| Form 8846 | Federal 2025 | 1 | 9 of 9 (100%) | 72.3% | 97.3% |
+| Form 8881 | Federal 2025 | 2 | 29 of 29 (100%) | 82.6% | 97.9% |
+| Form 8882 | Federal 2025 | 1 | 20 of 20 (100%) | 73.6% | 95.7% |
+| Form 6478 | Federal 2025 | 1 | 10 of 10 (100%) | 75.6% | 100.0% |
+| Form 7207 | Federal 2025 | 1 | 440 of 440 (100%) | 73.9% | 95.9% |
+| Form 7210 | Federal 2025 | 1 | 35 of 35 (100%) | 64.7% | 95.6% |
+| Form 7211 | Federal 2025 | 1 | 49 of 49 (100%) | 69.7% | 95.3% |
+| Form 7213 | Federal 2025 | 1 | 70 of 70 (100%) | 75.7% | 97.3% |
+| Form 7218 | Federal 2025 | 1 | 219 of 219 (100%) | 81.4% | 99.4% |
+| Form 8820 | Federal 2025 | 2 | 98 of 98 (100%) | 76.2% | 93.8% |
+| Form 8835 | Federal 2025 | 1 | 85 of 85 (100%) | 71.6% | 93.9% |
+| Form 8864 | Federal 2025 | 1 | 12 of 12 (100%) | 73.5% | 93.9% |
+| Form 8874 | Federal 2025 | 1 | 40 of 40 (100%) | 76.2% | 96.2% |
+| Form 8896 | Federal 2025 | 1 | 12 of 12 (100%) | 73.0% | 96.8% |
+| Form 8900 | Federal 2025 | 1 | 12 of 12 (100%) | 68.6% | 95.3% |
+| Form 8906 | Federal 2025 | 1 | 6 of 6 (100%) | 74.0% | 98.2% |
+| Form 8908 | Federal 2025 | 1 | 256 of 256 (100%) | 81.1% | 98.5% |
+| Form 8932 | Federal 2025 | 2 | 8 of 8 (100%) | 77.8% | 97.7% |
+| Form 8941 | Federal 2025 | 3 | 28 of 28 (100%) | 78.9% | 98.3% |
+| Form 8994 | Federal 2025 | 2 | 13 of 13 (100%) | 78.2% | 98.7% |
+| Schedule A (Form 8911) | Federal 2025 | 2 | 33 of 33 (100%) | 86.6% | 99.3% |
+| Schedule A (Form 8936) | Federal 2025 | 3 | 64 of 64 (100%) | 75.4% | 96.1% |
+| Schedule A (Form 8933) | Federal 2025 | 2 | 22 of 22 (100%) | 79.6% | 100.0% |
+| Schedule B (Form 8933) | Federal 2025 | 1 | 111 of 111 (100%) | 80.4% | 99.3% |
+| Schedule C (Form 8933) | Federal 2025 | 1 | 122 of 122 (100%) | 75.4% | 99.4% |
+| Schedule D (Form 8933) | Federal 2025 | 1 | 183 of 183 (100%) | 77.9% | 100.0% |
+| Schedule E (Form 8933) | Federal 2025 | 2 | 44 of 44 (100%) | 77.6% | 97.3% |
+| Schedule F (Form 8933) | Federal 2025 | 0 | 147 of 147 (100%) | 73.7% | 50.0% |
+| Schedule LEP (Form 1040) | Federal 2025 | 1 | 23 of 23 (100%) | 79.4% | 97.6% |
+| Schedule B (Form 1116) | Federal 2025 | 2 | 165 of 165 (100%) | 83.6% | 96.5% |
+| Schedule C (Form 1116) | Federal 2025 | 1 | 256 of 256 (100%) | 83.5% | 98.4% |
+| Form 1310 | Federal 2025 | 1 | 25 of 25 (100%) | 74.5% | 95.8% |
+| Form 2120 | Federal 2025 | 1 | 16 of 16 (100%) | 70.1% | 89.0% |
+| Form 4547 | Federal 2025 | 1 | 52 of 59 (88%) | 78.8% | 98.3% |
+| Form 7205 | Federal 2025 | 1 | 113 of 113 (100%) | 80.7% | 97.6% |
+| Form 7217 | Federal 2025 | 1 | 266 of 266 (100%) | 80.7% | 98.6% |
+| Form 8082 | Federal 2025 | 1 | 59 of 59 (100%) | 68.1% | 96.8% |
+| Form 8275 | Federal 2025 | 1 | 95 of 95 (100%) | 77.5% | 98.2% |
+| Form 8275-R | Federal 2025 | 1 | 102 of 102 (100%) | 79.9% | 91.0% |
+| Form 8594 | Federal 2025 | 1 | 69 of 69 (100%) | 74.1% | 94.9% |
+| Form 8867 | Federal 2025 | 1 | 57 of 57 (100%) | 76.6% | 98.8% |
+| Form 8886 | Federal 2025 | 1 | 98 of 98 (100%) | 79.5% | 95.0% |
+| Form 8990 | Federal 2025 | 2 | 134 of 134 (100%) | 77.2% | 95.2% |
+| Schedule A (Form 8995-A) | Federal 2025 | 1 | 49 of 49 (100%) | 84.4% | 96.4% |
+| Schedule B (Form 8995-A) | Federal 2025 | 0 | 27 of 27 (100%) | 68.6% | 54.9% |
+| Schedule D (Form 8995-A) | Federal 2025 | 1 | 23 of 23 (100%) | 86.4% | 99.5% |
+| Form 8997 | Federal 2025 | 1 | 143 of 143 (100%) | 77.0% | 95.6% |
+| Form 9000 | Federal 2025 | 1 | 14 of 14 (100%) | 73.8% | 99.5% |
+| Schedule D (Form 1065) | Federal 2025 | 0 | 0 of 43 (0%) | 75.0% | 90.9% |
+| Form 3115 | Federal 2025 | 0 | 0 of 294 (0%) | 75.0% | 90.7% |
+| Form 5074 | Federal 2025 | 0 | 0 of 69 (0%) | 75.0% | 90.7% |
+| Form 7204 | Federal 2025 | 0 | 0 of 18 (0%) | 75.0% | 90.7% |
+| Form 8689 | Federal 2025 | 0 | 0 of 48 (0%) | 75.0% | 90.7% |
+| Form 8825 | Federal 2025 | 0 | 0 of 205 (0%) | 75.0% | 90.9% |
+| Form 8838 | Federal 2025 | 0 | 0 of 20 (0%) | 75.0% | 90.7% |
+| Form 8838-P | Federal 2025 | 0 | 0 of 27 (0%) | 75.0% | 90.7% |
+| Form 8840 | Federal 2025 | 0 | 0 of 62 (0%) | 75.0% | 90.7% |
+| Form 8843 | Federal 2025 | 0 | 0 of 48 (0%) | 75.0% | 90.7% |
+| Form 8854 | Federal 2025 | 0 | 0 of 207 (0%) | 75.0% | 90.7% |
+| Form 8866 | Federal 2025 | 0 | 0 of 57 (0%) | 75.0% | 90.7% |
+| Form 8873 | Federal 2025 | 0 | 0 of 152 (0%) | 75.0% | 90.7% |
+| Form 8883 | Federal 2025 | 0 | 0 of 77 (0%) | 75.0% | 90.7% |
+| Form 8925 | Federal 2025 | 0 | 0 of 11 (0%) | 75.0% | 90.7% |
+| Schedule A (Form 8978) | Federal 2025 | 0 | 0 of 154 (0%) | 75.0% | 90.7% |
+| Form 970 | Federal 2025 | 0 | 0 of 48 (0%) | 75.0% | 90.7% |
+| Form T (Timber) | Federal 2025 | 0 | 0 of 328 (0%) | 75.0% | 90.7% |
+| Schedule D (540) | California 2025 | 5 | 125 of 125 (100%) | 78.3% | 98.8% |
+| FTB 3885A | California 2025 | 3 | 65 of 65 (100%) | 78.9% | 97.6% |
+| Schedule CA (540) | California 2025 | 81 | 165 of 253 (65%) | 81.5% | 98.0% |
+| FTB 3526 | California 2025 | 2 | 17 of 17 (100%) | 84.6% | 98.9% |
+| FTB 3805P | California 2025 | 2 | 19 of 27 (70%) | 75.9% | 94.2% |
+| FTB 3514 | California 2025 | 6 | 94 of 94 (100%) | 76.1% | 97.5% |
+| Form 540 | California 2025 | 85 | 104 of 169 (62%) | 88.6% | 99.4% |
+| Schedule P (540) | California 2025 | 25 | 79 of 131 (60%) | 89.5% | 99.3% |
+| FTB 5805 | California 2025 | 1 | 55 of 111 (50%) | 83.5% | 99.5% |
+| FTB 3532 | California 2025 | 3 | 16 of 16 (100%) | 72.0% | 93.4% |
+| Form 540NR | California 2025 | 5 | 102 of 169 (60%) | 86.4% | 99.3% |
+| Schedule CA (540NR) | California 2025 | 5 | 327 of 415 (79%) | 84.0% | 97.9% |
+| Schedule S | California 2025 | 12 | 25 of 25 (100%) | 81.0% | 97.5% |
+| FTB 3801 | California 2025 | 3 | 337 of 337 (100%) | 83.1% | 97.9% |
+| FTB 3510 | California 2025 | 3 | 40 of 40 (100%) | 78.4% | 99.5% |
+| FTB 3803 | California 2025 | 2 | 15 of 15 (100%) | 75.7% | 98.9% |
+| Schedule G-1 | California 2025 | 2 | 30 of 30 (100%) | 75.3% | 97.7% |
+| Schedule X | California 2025 | 0 | 0 of 28 (0%) | 75.0% | 95.0% |
+| FTB 3461 | California 2025 | 3 | 19 of 19 (100%) | 77.3% | 98.9% |
+| FTB 3506 | California 2025 | 1 | 95 of 95 (100%) | 77.5% | 92.4% |
+| FTB 3507 | California 2025 | 3 | 13 of 13 (100%) | 78.5% | 99.4% |
 | FTB 3541 | California 2025 | 2 | 68 of 68 (100%) | 78.4% | 99.0% |
-| FTB 3800 | California 2025 | 1 | 24 of 24 (100%) | 76.8% | 94.6% |
-| FTB 3804-CR | California 2025 | 7 | 39 of 39 (100%) | 77.4% | 99.3% |
-| FTB 3805V | California 2025 | 1 | 222 of 222 (100%) | 77.7% | 97.0% |
-| FTB 3805Z | California 2025 | 2 | 54 of 54 (100%) | 81.6% | 99.8% |
-| FTB 3807 | California 2025 | 2 | 54 of 54 (100%) | 80.4% | 99.7% |
+| FTB 3800 | California 2025 | 1 | 24 of 24 (100%) | 76.6% | 94.7% |
+| FTB 3804-CR | California 2025 | 7 | 39 of 39 (100%) | 76.7% | 99.4% |
+| FTB 3805V | California 2025 | 1 | 222 of 222 (100%) | 77.6% | 97.0% |
+| FTB 3805Z | California 2025 | 2 | 54 of 54 (100%) | 81.4% | 99.8% |
+| FTB 3807 | California 2025 | 2 | 54 of 54 (100%) | 80.2% | 99.7% |
 | FTB 3809 | California 2025 | 2 | 55 of 55 (100%) | 74.9% | 99.8% |
-| FTB 3853 | California 2025 | 1 | 448 of 448 (100%) | 79.0% | 94.0% |
-| FTB 3913 | California 2025 | 2 | 9 of 9 (100%) | 80.4% | 94.8% |
-| FTB 5805F | California 2025 | 1 | 21 of 21 (100%) | 66.7% | 97.7% |
-| FTB 5870A | California 2025 | 2 | 225 of 225 (100%) | 74.9% | 98.5% |
-| FTB 3801-CR | California 2025 | 2 | 32 of 32 (100%) | 72.2% | 98.9% |
-| FTB 3805E | California 2025 | 2 | 41 of 41 (100%) | 78.2% | 96.2% |
-| FTB 3840 | California 2025 | 1 | 112 of 112 (100%) | 72.6% | 98.6% |
-| Schedule D-1 | California 2025 | 2 | 165 of 172 (96%) | 77.9% | 95.1% |
-| Schedule D (540NR) | California 2025 | 3 | 125 of 125 (100%) | 74.5% | 96.4% |
-| Schedule P (540NR) | California 2025 | 1 | 103 of 180 (57%) | 80.5% | 96.0% |
-| FTB 3503 | California 2025 | 1 | 20 of 20 (100%) | 72.1% | 97.4% |
-| FTB 3504 | California 2025 | 1 | 43 of 43 (100%) | 79.9% | 98.1% |
-| FTB 3521 | California 2025 | 0 | 0 of 57 (0%) | 76.5% | 93.1% |
-| FTB 3523 | California 2025 | 0 | 0 of 110 (0%) | 76.5% | 93.1% |
-| FTB 3531 | California 2025 | 0 | 0 of 59 (0%) | 76.5% | 93.1% |
-| FTB 3540 | California 2025 | 0 | 0 of 45 (0%) | 76.5% | 93.1% |
-| FTB 3547 | California 2025 | 2 | 14 of 14 (100%) | 80.0% | 100.0% |
-| FTB 3548 | California 2025 | 2 | 19 of 19 (100%) | 76.2% | 99.0% |
-| FTB 3554 | California 2025 | 0 | 0 of 41 (0%) | 76.5% | 93.3% |
-| FTB 3568 | California 2025 | 1 | 45 of 46 (98%) | 79.6% | 98.2% |
-| FTB 3592 | California 2025 | 2 | 18 of 18 (100%) | 78.7% | 99.7% |
-| FTB 3596 | California 2025 | 1 | 25 of 25 (100%) | 73.6% | 97.3% |
-| FTB 3808 | California 2025 | 0 | 0 of 35 (0%) | 76.5% | 92.9% |
-| FTB 3814 | California 2025 | 0 | 0 of 119 (0%) | 76.5% | 93.3% |
-| FTB 3820 | California 2025 | 0 | 0 of 22 (0%) | 76.5% | 93.1% |
-| FTB 3821 | California 2025 | 0 | 0 of 14 (0%) | 76.5% | 93.1% |
-| FTB 3831 | California 2025 | 0 | 0 of 78 (0%) | 76.5% | 93.1% |
-| FTB 3835 | California 2025 | 0 | 0 of 18 (0%) | 76.5% | 93.1% |
-| FTB 3870 | California 2025 | 0 | 0 of 36 (0%) | 76.5% | 93.1% |
-| FTB 3872 | California 2025 | 1 | 34 of 34 (100%) | 70.0% | 98.1% |
-| FTB 4197 | California 2025 | 1 | 59 of 59 (100%) | 77.4% | 93.2% |
+| FTB 3853 | California 2025 | 1 | 448 of 448 (100%) | 78.8% | 94.1% |
+| FTB 3913 | California 2025 | 2 | 9 of 9 (100%) | 79.8% | 95.0% |
+| FTB 5805F | California 2025 | 1 | 21 of 21 (100%) | 66.9% | 97.8% |
+| FTB 5870A | California 2025 | 2 | 225 of 225 (100%) | 74.8% | 98.5% |
+| FTB 3801-CR | California 2025 | 3 | 32 of 32 (100%) | 74.9% | 99.0% |
+| FTB 3805E | California 2025 | 2 | 41 of 41 (100%) | 78.1% | 96.3% |
+| FTB 3840 | California 2025 | 1 | 112 of 112 (100%) | 72.7% | 98.6% |
+| Schedule D-1 | California 2025 | 2 | 165 of 172 (96%) | 77.9% | 95.2% |
+| Schedule D (540NR) | California 2025 | 3 | 125 of 125 (100%) | 74.3% | 96.6% |
+| Schedule P (540NR) | California 2025 | 1 | 103 of 180 (57%) | 80.3% | 96.0% |
+| FTB 3503 | California 2025 | 2 | 20 of 20 (100%) | 75.2% | 98.3% |
+| FTB 3504 | California 2025 | 1 | 43 of 43 (100%) | 79.6% | 98.1% |
+| FTB 3521 | California 2025 | 2 | 57 of 57 (100%) | 76.3% | 98.4% |
+| FTB 3523 | California 2025 | 3 | 110 of 110 (100%) | 73.9% | 95.7% |
+| FTB 3531 | California 2025 | 0 | 0 of 59 (0%) | 75.0% | 95.3% |
+| FTB 3540 | California 2025 | 2 | 45 of 45 (100%) | 83.4% | 98.6% |
+| FTB 3547 | California 2025 | 2 | 14 of 14 (100%) | 78.6% | 100.0% |
+| FTB 3548 | California 2025 | 2 | 19 of 19 (100%) | 75.0% | 99.1% |
+| FTB 3554 | California 2025 | 1 | 41 of 41 (100%) | 73.5% | 96.7% |
+| FTB 3568 | California 2025 | 1 | 45 of 46 (98%) | 79.3% | 98.3% |
+| FTB 3592 | California 2025 | 3 | 18 of 18 (100%) | 79.1% | 99.7% |
+| FTB 3596 | California 2025 | 1 | 25 of 25 (100%) | 73.5% | 97.4% |
+| FTB 3808 | California 2025 | 0 | 0 of 35 (0%) | 75.0% | 95.2% |
+| FTB 3814 | California 2025 | 2 | 119 of 119 (100%) | 77.1% | 99.0% |
+| FTB 3820 | California 2025 | 0 | 0 of 22 (0%) | 75.0% | 95.3% |
+| FTB 3821 | California 2025 | 0 | 0 of 14 (0%) | 75.0% | 95.3% |
+| FTB 3831 | California 2025 | 0 | 0 of 78 (0%) | 75.0% | 95.3% |
+| FTB 3835 | California 2025 | 2 | 18 of 18 (100%) | 74.8% | 95.7% |
+| FTB 3870 | California 2025 | 0 | 0 of 36 (0%) | 75.0% | 95.3% |
+| FTB 3872 | California 2025 | 1 | 34 of 34 (100%) | 70.3% | 97.9% |
+| FTB 4197 | California 2025 | 1 | 59 of 59 (100%) | 77.3% | 93.4% |
 | Form 540 2EZ | California 2025 | 2 | 108 of 125 (86%) | 77.6% | 94.8% |
-| Schedule R (California) | California 2025 | 0 | 0 of 404 (0%) | 76.5% | 93.1% |
-| Code that forms share | — | — | — | 76.9% | 97.0% |
+| Schedule R (California) | California 2025 | 0 | 0 of 404 (0%) | 75.0% | 95.3% |
+| Code that forms share | — | — | — | 77.9% | 96.1% |
 
 For the lines and paths that did not run, run `npm run coverage`. It prints one row for each file with the line numbers, and writes a page for each file to `engine/coverage/index.html`.
 
