@@ -5,6 +5,7 @@
 
 import type { FormAccessor } from "../../defineForm.js";
 import { numberOrBlank, roundDollars } from "../../money.js";
+import { form5471DividendGap } from "../5471/receivers.js";
 import { withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
 import { roundedWithReceived, withReceived } from "../passThrough/receipts.js";
@@ -33,8 +34,12 @@ export function line3a(info: Form1040FilingInfo) {
  * plus line 9 (irs-1040-inst-2025::sec::line-3b::b01). Without Schedule B it
  * adds each PFIC's nonexcess distributions, a dividend "on Form 1040, line 3b"
  * (irs-8621-inst-2025::sec::line-15c::b01), cents kept until the total.
+ * MANUAL EDIT: a Form 5471 Schedule I with dividends on lines 5a to 5e makes
+ * the line a gap (federal/5471/receivers.ts); with none it is what it was.
  */
 export function line3b(form: Form, info: Form1040FilingInfo) {
+  const foreignCorporationDividends = form5471DividendGap(info.form5471);
+  if (foreignCorporationDividends) return foreignCorporationDividends;
   const scheduleB = numberOrBlank(form["schedule-b.0.line.6_total_ordinary_dividends"]);
   if (scheduleB !== undefined) return withForm8814(info.form8814Totals, scheduleB, () => 0);
   const own = withReceived(info.ordinaryDividends, info.passThroughOrdinaryDividends);

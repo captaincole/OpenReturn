@@ -5,6 +5,7 @@ import type { Form2106FilingInfo } from "../2106/filingInfo.js";
 import type { Form3903FilingInfo } from "../3903/filingInfo.js";
 import type { Form461FilingInfo } from "../461/filingInfo.js";
 import type { Form4797FilingInfo } from "../4797/filingInfo.js";
+import type { Form5471FilingInfo } from "../5471/filingInfo.js";
 import type { Form7206FilingInfo } from "../7206/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
@@ -13,7 +14,8 @@ import type { Form982FilingInfo } from "../982/filingInfo.js";
 /*
  * Line 12 reads Form 2106's totals (federal/2106/resolveInfo.ts). Line 14 reads
  * Form 3903's totals (federal/3903/resolveInfo.ts). Line 8z also reads Form
- * 8814's totals (line 12) and Form 8621's other income. Line 8p reads Form 461's gaps
+ * 8814's totals (line 12), Form 8621's other income and Form 5471's copies
+ * (with line 8n). Line 8p reads Form 461's gaps
  * (federal/461/resolveInfo.ts). Line 8a reads the NOL carryovers (federal/172/resolveInfo.ts).
  */
 export interface Schedule1FilingInfo
@@ -24,6 +26,7 @@ export interface Schedule1FilingInfo
     Pick<Form3903FilingInfo, "movingExpenseDeduction" | "movingTotalsGap">,
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
+    Pick<Form5471FilingInfo, "form5471">,
     Pick<Form4797FilingInfo, "form4797" | "form4797Gap" | "form4797SummaryGap">,
     Pick<Form461FilingInfo, "form461">,
     Pick<Form7206FilingInfo, "form7206Plans" | "form7206Line5" | "form2555Filers">,

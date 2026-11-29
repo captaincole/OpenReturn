@@ -8,6 +8,7 @@ import { formatDollars, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { files2555 } from "../2555/results.js";
 import { alimonyGap } from "../4563/receivers.js";
+import { form5471OtherIncome } from "../5471/receivers.js";
 import { form8621Amount, withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
 import { scheduleOneLine24d } from "../t-timber/receivers.js";
@@ -45,6 +46,19 @@ function form8621Item(info: Schedule1FilingInfo) {
 function withForm8621Income(info: Schedule1FilingInfo, own: number | Unsupported | undefined) {
   if (typeof own === "object") return own;
   return withForm8621(info.form8621Totals, own, (amounts) => amounts.otherIncome);
+}
+
+/* Line 8z's "Form 5471" item: Schedule I line 6 of every Form 5471 (irs-5471-inst-2025::sec::line-6::b01), when not 0. */
+function form5471Item(info: Schedule1FilingInfo) {
+  const amount = form5471OtherIncome(info.form5471);
+  return amount === undefined ? [] : [{ description: "Form 5471", amount }];
+}
+
+/* Line 8z with Form 5471's line 6 amount; with none the line is what it was. */
+function withForm5471Income(info: Schedule1FilingInfo, own: number | Unsupported | undefined) {
+  const amount = form5471OtherIncome(info.form5471);
+  if (amount === undefined || typeof own === "object") return own;
+  return sum(own, amount);
 }
 
 /* Lines 2b and 19c: the month and year of the agreement (irs-1040-inst-2025::sec::line-19c::b01). */
@@ -136,18 +150,21 @@ export function answerBindings(): Bindings {
         ? unsupported(
             "Form 1099-G box 5 (RTAA payments) belongs on line 8z, and the engine does not add it yet.",
           )
-        : // MANUAL EDIT: plus every Form 8814 line 12 (irs-8814-inst-2025::sec::line-12::b01) and Form 8621's other income.
-          withForm8621Income(
+        : // MANUAL EDIT: plus every Form 8814 line 12 (irs-8814-inst-2025::sec::line-12::b01), Form 8621's other income and Form 5471 Schedule I line 6.
+          withForm5471Income(
             info,
-            withForm8814(
-              info.form8814Totals,
-              roundDollars(
-                sumOrBlank(
-                  info.miscOtherIncome,
-                  ...(info.otherIncomeItems ?? []).map((item) => item.amount),
+            withForm8621Income(
+              info,
+              withForm8814(
+                info.form8814Totals,
+                roundDollars(
+                  sumOrBlank(
+                    info.miscOtherIncome,
+                    ...(info.otherIncomeItems ?? []).map((item) => item.amount),
+                  ),
                 ),
+                (figured) => figured.line12,
               ),
-              (figured) => figured.line12,
             ),
           ),
     /*
@@ -163,6 +180,7 @@ export function answerBindings(): Bindings {
         ...(info.otherIncomeItems ?? []),
         ...form8814Item(info),
         ...form8621Item(info),
+        ...form5471Item(info),
       ];
       if (items.length === 0) return undefined;
       if (items.length === 1) return items[0].description;
