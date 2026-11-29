@@ -1,0 +1,54 @@
+# Form 4547 — open questions
+
+Form 4547 (December 2025) is new. It has no amounts and no published example with numbers. No item below changes a dollar amount on the return: the $1,000 pilot program contribution is paid to the child's Trump account (26 U.S.C. 6434(b), `usc-26-2025::sec::s6434::b`), not to the filer.
+
+## Two texts conflict
+
+1. **Line 6 when the account is already open (decided, 4547-1).** "The authorized individual must check the boxes on Form 4547, lines 6 and 7" (`irs-4547-inst-2025::sec::authorized-individual::b04`) against "all of Part II must be completed ... (except for line 6)" (`irs-4547-inst-2025::sec::line-6::b01`). The engine leaves line 6 unchecked: the line's own instruction names the case. DECISION comment above `line6` in `lines.ts`.
+2. **Qualifying child: anticipated or actual (decided, 4547-2).** The face says the child "must be a qualifying child of the individual opening the Trump account" (`irs-4547-face-2025::sec::face-part-iii::b01`); the instructions say "Be anticipated to be a qualifying child" (`irs-4547-inst-2025::sec::part-iii-pilot-program-contribution::b01`). The engine takes the filer's stated anticipation (`anticipatedQualifyingChild`). DECISION comment above `statedPilotTests` in `lines.ts`.
+
+### The statute and the instructions
+
+For docs/law-findings.md: the statute defines the eligible child as "a qualifying child (as defined in section 152(c))" with "no prior election has been made under this section" (26 U.S.C. 6434(c), `usc-26-2025::sec::s6434::c`). The instructions say "Be anticipated to be a qualifying child" and "Have not had a prior pilot program contribution election processed for them" (`irs-4547-inst-2025::sec::part-iii-pilot-program-contribution::b01`), and the elections "may still be effective" when the child turns out not to be the qualifying child (`irs-4547-inst-2025::sec::authorized-individual::b03`). The engine follows the instructions.
+
+## Should we do this now
+
+1. **The year of the election.** Not now: the engine does not know the filing date. The age test reads "under age 18 at the end of the year in which the election was made" (`irs-4547-inst-2025::sec::account-beneficiary::b01`). Default: 2026, the year the 2025 return is filed ("file Form 4547 with your current-year e-filed tax return", `irs-4547-inst-2025::sec::where-to-file::b01`), which is also the instructions' example. A child born in 2008 is left off.
+2. **Middle name in Part I.** Not now: the identity facts hold only a middle initial, which Form 1040 prints. The box asks for the "Middle name" (`irs-4547-face-2025::sec::face-part-i::b01`). Default: the initial.
+3. **Middle name of a child.** Done: the election fact holds it (`middleName`), because the dependent fact has no middle name. Absent means the child has no middle name; line 1b stays blank.
+4. **The spouse's phone and email.** Not now: the engine holds one phone and one email for a joint return, as Form 1040 prints one. When the spouse is the elector, Part I prints them.
+5. **A valid SSN.** Done as far as the facts go. "A valid SSN for purposes of Form 4547 is one that is valid for employment and that is issued ... before the Trump account election is made" (`irs-4547-inst-2025::sec::account-beneficiary::b01`). The dependent fact's `ssn` is valid for employment (its documented meaning); a child with recorded details and only an ITIN or ATIN has no SSN, so the child is not eligible and is left off. An election fact with no dependent fact and no `child` details is different: the SSN is not known yet, so the form files and waits on the election fact. The engine cannot check the issue date.
+6. **A child with no election possible.** Done: a child whose two boxes both end unchecked (the filer is not authorized and no pilot contribution, the child is too old, or nothing is elected) is left off the form. The instructions say to file the form "For each child that is eligible and for whom you want to open a Trump account" (`irs-4547-face-2025::sec::face-header::b01`).
+7. **Who is authorized when both elections are made.** Done: opening only takes the priority list "legal guardian, parent, adult sibling, or grandparent" (`irs-4547-inst-2025::sec::authorized-individual::b01`); both elections take "an individual who anticipates that the child will be his or her qualifying child" (`::b03`). A checked line 7 also checks line 6, with no priority-list answer.
+8. **A foreign address for a child.** Done: lines 5d to 5f stay blank for a foreign address, and lines 5h and 5i print only when stated; some countries have no province or postal code ("Follow the country's practice", `irs-4547-inst-2025::sec::part-ii-child-s-information::b01`).
+9. **More than two children.** Done: each elector's children fill copies of two columns each ("attach as many copies of Form 4547 as are needed", `irs-4547-inst-2025::sec::part-ii-child-s-information::b01`), with the copies mechanism.
+
+## Pattern change
+
+1. **Preparer facts.** Before: no fact holds the paid preparer, so the preparer block (7 fields) is unsupported here and on Form 1040 ("the paid preparer may complete this section", `irs-4547-inst-2025::sec::paid-preparer-section::b01`). After: one fact kind for the preparer (name, PTIN, firm, EIN, address, phone, self-employed) fills this block and the same block on every form.
+2. **A foreign home address.** Before: the identity facts hold a U.S. address only, so the Part I foreign address boxes (3 fields) are unsupported without a U.S. state and blank with one. After: identity keys for a foreign country, province and postal code fill Part I here and the same boxes on Form 1040.
+
+## Proposals for a discussion
+
+- **Preparer facts.** One fact kind for the paid preparer would fill this block and the same block on Form 1040 and other forms. It changes how every form's signing block works, so it waits for a person.
+- **A foreign home address.** Identity keys for a foreign country, province and postal code would fill Part I here and the same boxes on Form 1040. It changes the identity facts, so it waits for a person.
+
+## Second opinions
+
+- Blind fill (14 cases, from the blank form and the instructions only): the copies and the line 6 and line 7 boxes match the engine in every case. Its doubts (joint filers file one form each, line 6 blank when only the pilot is elected, no form when nothing is left to elect) change no dollars and follow the rules above.
+- PolicyEngine-US 2.154.4 (commit 8769cc7): no Trump account election and no pilot program contribution. Its only section 530A item is an Arizona subtraction for a distribution, a bare input. Nothing to compare.
+- IRS Direct File (commit e365f9f): no Form 4547 and no Trump account; it covers tax year 2024, before the 2025 law. Nothing to compare.
+
+## Confidence by field group
+
+| Field group                                            | Confidence                                                        |
+| ------------------------------------------------------ | ----------------------------------------------------------------- |
+| Part I name, SSN, date of birth, address, phone, email | stated rule (the elector's identity facts)                        |
+| Part I middle name                                     | own reading (item 2 under "Should we do this now")                |
+| Part I foreign address                                 | stated rule for a U.S. address; unsupported otherwise             |
+| Part II lines 1a to 4                                  | stated rule (the dependent fact or the election fact)             |
+| Line 5 and 5a to 5i                                    | stated rule (stated answers)                                      |
+| Line 6                                                 | stated rule, with one decision (4547-1)                             |
+| Line 7                                                 | stated rule, with one decision (4547-2); the year comes from item 1 |
+| Copies (two children, one elector)                     | stated rule                                                       |
+| Paid preparer block                                    | unsupported                                                       |

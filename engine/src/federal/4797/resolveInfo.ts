@@ -17,6 +17,7 @@ import { resolve8582Info } from "../8582/resolveInfo.js";
 import { sellerSaleGap } from "../8594/figures.js";
 import { form4797Receipt, type Form4797Receipt } from "../8824/receivers.js";
 import { resolve8824Info } from "../8824/resolveInfo.js";
+import { qofSection1231GapOf } from "../8997/resolveInfo.js";
 import { describeItem, entityTitle, passThroughEntitiesOnReturn } from "../passThrough/items.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { NO_ACTIVITY, activityOf, form4797Activities, type LinkedExchange } from "./activities.js";
@@ -352,11 +353,13 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   const businessIds = new Set(
     businessesOnReturn(inputs.facts, joint).businesses.map((each) => each.key.split(".")[1] ?? ""),
   );
+  // A QOF deferral or inclusion of section 1231 gain is a line 2 row the engine does not print (8997).
   const summary =
     sellerGap ??
     summaryGap(inputs, joint, receipt.gap) ??
     installment.gap ??
-    passiveLossGap(inputs, placed);
+    passiveLossGap(inputs, placed) ??
+    qofSection1231GapOf(inputs);
   // A Form 6252 sale that waits is asked on Form 6252; line 8 is asked only for its own wait.
   const asksLine8 = lines.waitsForLine8 && !installment.amounts.waits;
   return {

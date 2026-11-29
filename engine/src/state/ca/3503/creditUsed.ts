@@ -23,6 +23,11 @@ import { enterpriseZoneCreditUsed, enterpriseZoneSectionB2Count } from "../3805z
 import type { Info as Form3805ZInfo } from "../3805z/figures.js";
 import { ttaCreditUsed, ttaSectionB2RowCount } from "../3809/creditUsed.js";
 import type { Info as Form3809Info } from "../3809/figures.js";
+import {
+  historicRehabCreditUsed,
+  historicRehabSectionB2RowCount,
+  type Info as Form3835Info,
+} from "../3835/creditUsed.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
 import {
   files3503,
@@ -38,7 +43,12 @@ import {
 } from "./lines.js";
 
 type ReadField = (fieldId: string) => unknown;
-type Info = FiguresInfo & Form3541FilingInfo & Form3805ZInfo & Form3809Info & Form3592FilingInfo;
+type Info = FiguresInfo &
+  Form3541FilingInfo &
+  Form3805ZInfo &
+  Form3809Info &
+  Form3592FilingInfo &
+  Form3835Info;
 
 export { files3503, NATURAL_HERITAGE_CREDIT_CODE, NATURAL_HERITAGE_CREDIT_NAME };
 
@@ -51,7 +61,7 @@ const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
   "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3503-form-2025::sec::credit-limitation::b01, ::line-7c::b01) can apply to the natural heritage preservation credit; the engine does not figure them.",
 );
 const TOO_MANY_B2_CREDITS = unsupported(
-  "The motion picture (FTB 3541), enterprise zone (FTB 3805Z), TTA (FTB 3809) and College Access (FTB 3592) credits fill Schedule P (540) lines 16 to 18, so the natural heritage preservation credit needs line 19, which the engine does not fill.",
+  "The motion picture (FTB 3541), enterprise zone (FTB 3805Z), TTA (FTB 3809), College Access (FTB 3592) and State Historic Rehabilitation (FTB 3835) credits fill Schedule P (540) lines 16 to 18, so the natural heritage preservation credit needs line 19, which the engine does not fill.",
 );
 
 /*
@@ -112,7 +122,11 @@ export function naturalHeritageScheduleLine(
   if (tta === undefined || isGap(tta)) return tta;
   const collegeAccess = collegeAccessSectionB2RowCount(read, info);
   if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
-  const line = SECTION_B2_FIRST_LINE + film.length + enterpriseZone + tta + collegeAccess;
+  // FTB 3835's credit (code 243) comes between them (the DECISION in 3835/creditUsed.ts).
+  const historicRehab = historicRehabSectionB2RowCount(read, info);
+  if (historicRehab === undefined || isGap(historicRehab)) return historicRehab;
+  const line =
+    SECTION_B2_FIRST_LINE + film.length + enterpriseZone + tta + collegeAccess + historicRehab;
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;
 }
 
@@ -144,7 +158,7 @@ export function naturalHeritageSectionB2RowCount(
  * FTB 3503 line 7a, the credit the return takes. With Schedule P (540), its
  * Section B2 line column (b) (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01).
  * Without it, line 6 up to the tax left after the credits before it (the
- * film, enterprise zone, TTA and College Access credits): the same column (b) rule
+ * film, enterprise zone, TTA, College Access and State Historic Rehabilitation credits): the same column (b) rule
  * (::column-a-through-column-d-instructions::b01). 0 with no FTB 3503.
  */
 export function naturalHeritageCreditUsed(
@@ -168,5 +182,7 @@ export function naturalHeritageCreditUsed(
   if (typeof tta !== "number") return tta;
   const collegeAccess = collegeAccessCreditUsed(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
-  return line7a(available, before - film - enterpriseZone - tta - collegeAccess);
+  const historicRehab = historicRehabCreditUsed(read, info);
+  if (typeof historicRehab !== "number") return historicRehab;
+  return line7a(available, before - film - enterpriseZone - tta - collegeAccess - historicRehab);
 }

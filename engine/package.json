@@ -18,6 +18,7 @@
     "test:inputs": "REQUIRED_INPUTS_FULL=1 vitest run tests/integration/requiredInputs",
     "coverage": "c8 tsx tests/golden/runAll.ts --pdf && tsx scripts/coverage/cli.ts",
     "form-graph": "tsx scripts/formGraph/cli.ts",
+    "decisions": "tsx scripts/decisions/cli.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {

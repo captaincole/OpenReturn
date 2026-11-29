@@ -35,8 +35,11 @@ function evaluate(opts: { wages: number; specifiedService?: boolean; reitDividen
     const field = scenario.forms.get(formId)?.fields.find((each) => each.fieldId === fieldId);
     return field?.result.ok ? field.result.value : undefined;
   };
+  const scheduleA = scenario.forms.get("form-8995-a-schedule-a");
   return {
     f8995a: (line: string) => value("form-8995-a", `form-8995-a.${line}`),
+    scheduleA: (line: string) => value("form-8995-a-schedule-a", `form-8995-a-schedule-a.${line}`),
+    scheduleAFiles: scheduleA?.mustFile.ok === true && scheduleA.mustFile.value,
     line13a: value("form-1040", "form-1040.line.13a"),
     line14: value("form-1040", "form-1040.line.14"),
   };
@@ -62,20 +65,34 @@ describe("Form 8995-A with a specified service trade or business", () => {
     expect(result.f8995a("1.line.39")).toBeUndefined();
   });
 
-  it("leaves line 2 blank for an SSTB in the phase-in range (Schedule A, not modeled)", () => {
+  /*
+   * Schedule A (Form 8995-A): 234,185 - 197,300 = 36,885; 36,885 / 50,000 = 0.7377;
+   * applicable percentage 26.23%. QBI 92,935 x 26.23% = 24,377 (line 11), and the
+   * business pays no W-2 wages, so line 12 is 0 and Part III takes the column:
+   * 4,875 less 73.77% of it (3,596) = 1,279.
+   */
+  it("takes line 2 from Schedule A for an SSTB in the phase-in range", () => {
     const result = evaluate({ wages: 80000, specifiedService: true });
     expect(result.f8995a("1.line.33")).toBe(234185);
     expect(result.f8995a("0.part1.business_a_name")).toBe("Rideshare");
     expect(result.f8995a("0.part1.business_a_specified_service")).toBe(true);
-    expect(result.f8995a("0.line.2_a")).toBeUndefined();
-    expect(result.f8995a("1.line.39")).toBeUndefined();
+    expect(result.scheduleA("0.line.2_qualified_business_income_col_a")).toBe(92935);
+    expect(result.scheduleA("0.line.10_applicable_percentage")).toBe("26.23");
+    expect(result.scheduleA("0.line.11_applicable_pct_qbi_col_a")).toBe(24377);
+    expect(result.f8995a("0.line.2_a")).toBe(24377);
+    expect(result.f8995a("0.line.4_a")).toBe(0);
+    expect(result.f8995a("1.line.25_a")).toBe(3596);
+    expect(result.f8995a("0.line.13_a")).toBe(1279);
+    expect(result.line13a).toBe(result.f8995a("1.line.39"));
   });
 
-  it("leaves 1040 line 14 blank while Form 8995-A line 39 is blank", () => {
-    const sstb = evaluate({ wages: 80000, specifiedService: true });
-    expect(sstb.f8995a("1.line.39")).toBeUndefined();
-    expect(sstb.line13a).toBeUndefined();
-    expect(sstb.line14).toBeUndefined();
+  it("files no Schedule A for an SSTB at or below the threshold", () => {
+    expect(evaluate({ wages: 30000, specifiedService: true }).scheduleAFiles).toBe(false);
+    expect(evaluate({ wages: 80000, specifiedService: false }).scheduleAFiles).toBe(false);
+    expect(evaluate({ wages: 80000, specifiedService: true }).scheduleAFiles).toBe(true);
+  });
+
+  it("leaves 1040 line 14 blank while the specified-service answer is missing", () => {
     const unanswered = evaluate({ wages: 80000 });
     expect(unanswered.f8995a("1.line.39")).toBeUndefined();
     expect(unanswered.line14).toBeUndefined();

@@ -34,7 +34,7 @@ const amountOf = (amounts: AssetClassAmounts, assetClass: AssetClass): number =>
   amounts[assetClass] ?? 0;
 
 /*
- * DECISION (2026-11-28, by the author): line 4's allocation column is the
+ * DECISION (2026-11-28, by the author, 8594-1): line 4's allocation column is the
  * residual method's result from line 3 and the stated class values, not an
  * allocation stated on its own. Text A, the instructions: "Use the residual
  * method under sections 1.338-6 and 1.338-7 ... for the allocation of the
@@ -47,7 +47,7 @@ const amountOf = (amounts: AssetClassAmounts, assetClass: AssetClass): number =>
  * engine follows text A, the form's own instructions: an agreement is recorded
  * as the class values it states, so one input gives line 4 and the purchaser's
  * Form 4562 basis, never two numbers. Section 1060(a) supports both texts
- * (usc-26-2025::sec::s1060::a). docs/rule-decisions.md row A184.
+ * (usc-26-2025::sec::s1060::a). docs/rule-decisions.md row 8594-1.
  *
  * The residual method (irs-8594-inst-2025::sec::when-to-file::b07, ::b08):
  * Class I takes its actual amount; Classes II to VI each take the remaining

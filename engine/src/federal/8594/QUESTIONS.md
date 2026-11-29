@@ -4,7 +4,7 @@ Each item names the text, the default the engine applies, and whether it changes
 
 ## Two texts conflict
 
-1. **The allocation column is computed, not stated.** Decided by the author: `docs/rule-decisions.md` row A184 and the `DECISION` comment in `lines.ts`. Changes dollars only when an agreement departs from the residual method.
+1. **The allocation column is computed, not stated.** Decided by the author: `docs/rule-decisions.md` row 8594-1 and the `DECISION` comment in `lines.ts`. Changes dollars only when an agreement departs from the residual method.
 
 ## Should we do this now
 

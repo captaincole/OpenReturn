@@ -92,6 +92,8 @@ export interface ActivityDepreciation {
 export interface ScopedDepreciation extends ActivityDepreciation {
   /* Another activity on the return also places personal property in service in 2025: the mid-quarter test spans them. */
   personalPropertyInOtherActivities?: boolean;
+  /* Why the activity's Form 7205 deduction or its basis reduction cannot be placed (federal/7205/figures.ts): its depreciation lines are a gap. */
+  section179dGap?: string;
   /* A Form 8594 purchase whose allocation the engine cannot carry to this activity's assets (federal/8594/figures.ts). */
   acquisitionGap?: string;
 }
