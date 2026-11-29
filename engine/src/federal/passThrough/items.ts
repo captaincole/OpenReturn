@@ -12,6 +12,7 @@ import {
   type AtRiskAmounts,
 } from "../../facts/kinds/atRisk.js";
 import { partnershipCarryforwardOf } from "../../facts/kinds/businessInterestLimit.js";
+import { k1sReportedDifferently } from "../../facts/kinds/inconsistentTreatment.js";
 import {
   makeK1HoldingFactKey,
   readK1HoldingFacts,
@@ -116,6 +117,8 @@ export interface PassThroughEntity {
   atRisk?: AtRiskAmounts;
   /* A partnership's excess business interest expense carried from last year (Form 8990 Schedule A column (d)). */
   excessBusinessInterestCarryforward?: number;
+  /* The Form 8082 items the owner reports differently from this K-1, as received (routing.ts). */
+  reportedDifferently?: number;
 }
 
 type CarriedBasisItem = {
@@ -299,6 +302,7 @@ export function passThroughEntitiesOnReturn(
   const { k1s, malformedKeys } = readK1Facts(facts);
   const { holdings, malformedKeys: malformedHoldings } = readK1HoldingFacts(facts);
   const { amounts: atRisk, malformedKeys: malformedAtRisk } = readAtRiskFacts(facts);
+  const different = k1sReportedDifferently(facts);
   const all = k1s.map(({ key, value }): PassThroughEntity => {
     const holdingKey = makeK1HoldingFactKey(k1EntityIdOf(key) ?? key);
     const holding = holdings.get(holdingKey);
@@ -314,6 +318,7 @@ export function passThroughEntitiesOnReturn(
       priorYearItems: priorYearItemsOf(key, holding, value.form),
       atRisk: atRisk.get(makeAtRiskFactKey(key)),
       excessBusinessInterestCarryforward: partnershipCarryforwardOf(facts, key),
+      reportedDifferently: different.get(key),
     };
   });
   const offReturn = (entity: PassThroughEntity) => !joint && entity.holding?.owner === "spouse";
