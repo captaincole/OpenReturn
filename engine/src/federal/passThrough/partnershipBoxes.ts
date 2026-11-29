@@ -139,7 +139,7 @@ const BOXES_12_AND_13: BoxTable = [
   // box-13-other-deductions::b09
   deduction("J", "Section 59(e)(2) expenditures", "section_59e_expenditures"),
   // box-13-other-deductions::b11
-  deduction("K", "Excess business interest expense (EBIE)", "excess_business_interest_expense"),
+  coded("13", "K", "excess_business_interest_expense", "Excess business interest expense (EBIE)"),
   // box-13-other-deductions::b11
   coded("13", "L", "portfolio_deduction", "Deductions—portfolio income (other)", "portfolio_other"),
   // box-13-other-deductions::b12
@@ -464,9 +464,9 @@ const BOXES_20_AND_21: BoxTable = [
   // part-xiii::b01
   info("AD", "Section 1(h)(6) unrecaptured section 1250 gain", "interest_sale_unrecaptured_1250"),
   // part-xiii::b02
-  info("AE", "Excess taxable income", "excess_taxable_income"),
+  coded("20", "AE", "excess_taxable_income", "Excess taxable income"),
   // part-xiii::b02
-  info("AF", "Excess business interest income", "excess_business_interest_income"),
+  coded("20", "AF", "excess_business_interest_income", "Excess business interest income"),
   // part-xiii::b02
   coded("20", "AG", "gross_receipts_448c", "Gross receipts for section 448(c)"),
   // part-xiii::b04

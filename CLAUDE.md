@@ -224,7 +224,7 @@ Every output form (1040, 540, 8949, Schedule D, …) is a collection of typed **
 
 TypeScript enforces both. Adding a field without declaring them is a compile error — the categorization layer (`engine/src/categorization/categorize.ts`) is automatically consistent because it reads `field.category` directly off each field.
 
-**When adding a new form**: follow the checklist in `engine/README.md` — form folder under the jurisdiction (`src/federal/<short>/` or `src/state/<st>/<short>/`, with its `catalog.json`), one `makeFormSpec` entry in that jurisdiction's `index.ts`, source documents in `sources/<year>/forms/<same subpath>/`. TypeScript will fail to compile until every field has its `category` and `valueType`.
+**When adding a new form**: follow the checklist in `engine/README.md` — form folder under the jurisdiction (`src/federal/<short>/` or `src/state/<st>/<short>/`, with its `catalog.json`), the form's `spec.ts` (its `makeFormSpec` entry with its resolver) listed once in that jurisdiction's `index.ts`, source documents in `sources/<year>/forms/<same subpath>/`. TypeScript will fail to compile until every field has its `category` and `valueType`.
 
 **Header fields** (top-of-form personal info, filing-status checkboxes) are modeled as FormFields too — text/single-select kinds that derive from identity facts / scope decisions. They sit in the same `EvaluatedForm.fields` array as the numeric lines. PDF renderers continue to read raw facts directly; the header fields exist for the Filing Status panel rollup.
 
@@ -233,7 +233,7 @@ TypeScript enforces both. Adding a field without declaring them is a compile err
 A binding (a form's `bindings.ts`) computes one field. It returns one of three results:
 
 - **A value**: the line's amount, text or box.
-- **`undefined`**: the line is blank. Either nothing applies to this taxpayer, or the line waits for an answer. A line that waits has the answer's key in the form's `missingInputs` (the form's resolver lists it), so Cade asks for it. A line never waits with nothing to ask: `engine/tests/integration/requiredInputs.test.ts` fails when a form reads an answer that it does not list. Its everyday run removes an answer that 20 or more scenarios share from a fixed sample of 10 of them (`engine/tests/helpers/sharedAnswers.ts`); `npm run test:inputs` is the full run.
+- **`undefined`**: the line is blank. Either nothing applies to this taxpayer, or the line waits for an answer. A line that waits has the answer's key in the form's `missingInputs` (the form's resolver lists it), so Cade asks for it. A line never waits with nothing to ask: `engine/tests/integration/requiredInputs.test.ts` fails when a form reads an answer that it does not list. An answer that may stay unstated goes, with its reason, in the form's file of `engine/tests/integration/optionalInputs/`. Its everyday run removes an answer that 20 or more scenarios share from a fixed sample of 10 of them (`engine/tests/helpers/sharedAnswers.ts`); `npm run test:inputs` is the full run.
 - **`unsupported(reason)`** (from `engine/src/types.ts`): the engine does not handle this case. The reason is one sentence that says what is missing. Use it for one case of a line the engine otherwise computes; a field the engine never computes is an entry in the form's `unsupported` list.
 
 Do not use `undefined` for an engine gap: a blank line looks like "nothing applies", and the return prints without it.
@@ -256,7 +256,9 @@ A form's resolver decides who files from facts and decisions, before any line is
 
 Every new form adds lines to Form 1040 or to California's Form 540, so their rules do not live in one file. `engine/src/federal/1040/bindings.ts` is the index: one entry for each field, in form order, that names an imported function, and the `unsupported` list. The function for a line is in the section file of the paper form (`header.ts`, `income.ts`, `adjustmentsAndDeductions.ts`, `taxAndCredits.ts`, `payments.ts`, `signing.ts`). A new or changed Form 1040 line is a function in its section file and one entry in the index. Form 540 (`engine/src/state/ca/540/`) has the same shape, with its own section files. Every other form keeps its rules in its own `bindings.ts`.
 
-`engine/src/filingInfo.ts`, the registry that joins every form's resolver, is at its 400-line lint limit, so a new form never goes in it. A form with no rules yet is in its jurisdiction's `formsWithNoRules.ts`. A form with rules is in a group file of related forms (`federal/creditForms.ts`, `federal/farmForms.ts` and others), and `federal/laterForms.ts` and `state/ca/laterForms.ts` join the groups, so the registry takes each jurisdiction's later forms as one entry.
+### A form declares itself in its own folder
+
+A pull request that solves one form edits only that form's folders, not a shared list. The form's `spec.ts` is its registry entry: the `makeFormSpec` call with its resolver (`resolveInfo`), its `register` and its `copies`. The jurisdiction's `index.ts` lists each spec and catalog once, when `register-form` adds the form. `engine/src/filingInfo.ts` names no form: `FilingInfo` is the join of the return types of the resolvers in the registries, and the resolvers run in registry order. Six resolvers that return a slot another resolver also returns run last, in a list in `filingInfo.ts`, so the order of the registry does not change a value. Each form's optional inputs are in its own file of `engine/tests/integration/optionalInputs/`. Git merges `engine/src/facts/index.ts` with its union driver (`.gitattributes`), so two new fact kinds do not conflict.
 
 ### Schedule K-1 income goes through five layers
 

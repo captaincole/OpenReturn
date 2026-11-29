@@ -10,6 +10,7 @@ import { unsupported } from "../../../types.js";
 import { agTransportDeductionReduction } from "../3547/deductionReduction.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { scheduleEAdjustment } from "../3801/worksheetBindings.js";
+import { freshFruitDeductionReduction } from "../3814/deductionReduction.js";
 import type { DepreciationAdjustment } from "./activities.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
@@ -73,8 +74,9 @@ function depreciationColumn(
  * total adjustment for line 5", ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b01).
  * Otherwise FTB 3885A line 8a/14a in column B, 8b/14b in column C
  * (ca-3885a-inst-2025::sec::line-8a-and-line-8b::b01). Column C also adds
- * FTB 3547 line 3, the K-1 credits that reduce the entity's deduction
- * (3547/deductionReduction.ts); with FTB 3801 filed that amount is a gap.
+ * FTB 3547 line 3 and FTB 3814 line 3, the K-1 credits that reduce the
+ * entity's deduction (each deductionReduction.ts); with FTB 3801 filed that
+ * amount is a gap.
  */
 /*
  * "Section 179D of the Internal Revenue Code, relating to energy efficient
@@ -88,6 +90,24 @@ const CA_SECTION_179D_GAP =
 
 const AG_TRANSPORT_WITH_3801_GAP =
   "FTB 3547 line 3 (a K-1 donated agricultural products transportation credit) reduces the entity's deduction for the same costs (ca-3547-form-2025::sec::d-definitions::b04), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
+const FRESH_FRUIT_WITH_3801_GAP =
+  "FTB 3814 line 3 (a K-1 new donated fresh fruits or vegetables credit) reduces the entity's deduction for the same costs (ca-3814-inst-2025::sec::line-1::b01), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
+
+/*
+ * Column C: the credits that reduce the deduction for the same costs, FTB
+ * 3547's and FTB 3814's (each deductionReduction.ts). Undefined while one
+ * waits; a gap passes through.
+ */
+function sameCostCredits(info: ScheduleCaFilingInfo, line: "line3" | "line5" | "line6") {
+  const agTransport = agTransportDeductionReduction(info, line);
+  const freshFruit = freshFruitDeductionReduction(info, line);
+  if (isUnsupportedResult(freshFruit)) return freshFruit;
+  if (agTransport === undefined || freshFruit === undefined) return undefined;
+  return { agTransport, freshFruit, total: agTransport + freshFruit };
+}
+
+/* Column B takes none of them. */
+const NO_CREDITS = { agTransport: 0, freshFruit: 0, total: 0 };
 
 export function line5Column(
   form: Record<string, unknown>,
@@ -95,15 +115,16 @@ export function line5Column(
   side: "subtraction" | "addition",
 ) {
   if (info.caSection179d?.rental) return unsupported(CA_SECTION_179D_GAP);
-  const agTransport = side === "addition" ? agTransportDeductionReduction(info, "line5") : 0;
-  if (agTransport === undefined) return undefined;
+  const credits = side === "addition" ? sameCostCredits(info, "line5") : NO_CREDITS;
+  if (credits === undefined || isUnsupportedResult(credits)) return credits;
   if (info.mustFile?.["form-3801"]?.value !== true) {
     const column = depreciationColumn(info.rentalDepreciationAdjustment, side);
-    if (agTransport === 0 || isUnsupportedResult(column)) return column;
+    if (credits.total === 0 || isUnsupportedResult(column)) return column;
     if (info.rentalDepreciationAdjustment?.waits) return undefined;
-    return (column ?? 0) + agTransport;
+    return (column ?? 0) + credits.total;
   }
-  if (agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
+  if (credits.agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
+  if (credits.freshFruit > 0) return unsupported(FRESH_FRUIT_WITH_3801_GAP);
   const adjustment = scheduleEAdjustment(form, info);
   if (adjustment === undefined || isUnsupportedResult(adjustment)) return adjustment;
   const amount = side === "subtraction" ? -adjustment : adjustment;
@@ -182,24 +203,57 @@ function disabledAccessColumn(info: ScheduleCaFilingInfo, side: "subtraction" | 
  * amount of research expenses to be reduced by the amount of the California
  * credit" (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05):
  * the federal expenses go in column C and the California expenses after the
- * California credit in column B (::b06). The California credit is figured on
- * FTB 3523, which the engine does not have, so line 3 is a gap.
+ * California credit in column B (::b06). The California credit is FTB 3523's
+ * (researchColumn); with no California research fact the credit is not
+ * known, so line 3 is a gap.
  */
 export const CA_RESEARCH_GAP =
   "The federal research credit (Form 6765 line 28) reduced the Schedule C research expenses, and California reduces them by its own research credit instead (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b05, ::b06); the California credit is figured on form FTB 3523, which the engine does not figure.";
 
 /*
+ * DECISION (2026-11-28, by the author): Schedule CA (540) line 3 shows the
+ * research difference as two credits, not as two expense amounts.
+ * - FTB Pub 1001: "Enter the amount of research expenses deducted on your
+ *   federal return on Schedule CA (540), Part I ... line 3 ... column C. Enter
+ *   the amount of California research expenses after reduction for
+ *   California research credit on ... column B"
+ *   (ftb-pub-1001-2025::sec::enter-on-schedule-ca-540-part-i-or-7::b06).
+ * - Schedule CA (540): the adjustments to federal business income "generally
+ *   are necessary because of the difference between California and federal
+ *   law relating to ... special credits"
+ *   (ca-540-sched-ca-inst-2025::sec::line-3-business-income-or-loss::b01).
+ * Column B gives back the federal credit that lowered the federal deduction
+ * (Form 6765 line 28 as placed, the same entry as the other federal credits,
+ * businessCreditColumn) and column C takes off FTB 3523 line 17a or 31a (the
+ * same entry as FTB 3548's credit, decision A149). California AGI is the
+ * same either way; the engine does not know the research expenses that are
+ * not QREs, which the gross entries would need.
+ */
+function researchColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
+  if (side === "subtraction") return info.caFederalResearchReduction ?? 0;
+  const credit = info.caResearchCreditReduction;
+  if (credit === undefined || typeof credit === "number") return credit ?? 0;
+  return "gap" in credit ? unsupported(credit.gap) : undefined;
+}
+
+/*
  * Line 3 column B or C: a California employee's profit or loss, plus the FTB
  * 3885A business difference, the Schedule D-1 Part IV difference and, in
  * column B, the expenses the federal business credits took off. Column C also
- * adds FTB 3547 line 2 when the costs it credits were deducted on Schedule C
- * (3547/deductionReduction.ts).
+ * adds FTB 3547 line 2 and FTB 3814 line 2 when the costs they credit were
+ * deducted on Schedule C (each deductionReduction.ts).
  */
 export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
-  if (info.caFederalResearchReduction !== undefined) return unsupported(CA_RESEARCH_GAP);
+  const californiaCredit = info.caResearchCreditReduction;
+  if (info.caFederalResearchReduction !== undefined && californiaCredit === undefined) {
+    return unsupported(CA_RESEARCH_GAP);
+  }
   if (info.caSection179d?.business) return unsupported(CA_SECTION_179D_GAP);
-  const agTransport = side === "addition" ? agTransportDeductionReduction(info, "line3") : 0;
-  if (agTransport === undefined) return undefined;
+  const research = researchColumn(info, side);
+  if (typeof research !== "number") return research;
+  const credits = side === "addition" ? sameCostCredits(info, "line3") : NO_CREDITS;
+  if (credits === undefined || isUnsupportedResult(credits)) return credits;
+  const sameCost = credits.total;
   const employee =
     side === "subtraction" ? info.caEmployeeAmounts?.netProfit : info.caEmployeeAmounts?.netLoss;
   const depreciation = depreciationColumn(info.businessDepreciationAdjustment, side);
@@ -215,7 +269,8 @@ export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
     (recapture ?? 0) +
     businessCreditColumn(info, side) +
     disabledAccess +
-    agTransport;
+    research +
+    sameCost;
   return positive(total);
 }
 
@@ -264,9 +319,10 @@ export function line6Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
     farms.some((farm) => (farm.value.smallEmployerHealthCredit ?? 0) > 0);
   if (otherCredits) return unsupported(FARM_WAGE_CREDIT_GAP);
   if (side === "subtraction") return positive(figured?.reduction);
-  // Column C: FTB 3547 line 2 when its costs were deducted on Schedule F (3547/deductionReduction.ts).
-  const agTransport = agTransportDeductionReduction(info, "line6");
-  return agTransport === undefined ? undefined : positive(agTransport);
+  // Column C: FTB 3547 and FTB 3814 line 2 when the costs were deducted on Schedule F (each deductionReduction.ts).
+  const credits = sameCostCredits(info, "line6");
+  if (credits === undefined || isUnsupportedResult(credits)) return credits;
+  return positive(credits.total);
 }
 
 export function answerLines(): Bindings {

@@ -10,6 +10,7 @@ are in `cade/tests/`; the corpus tests are in `canon/tests/`.
 | --- | --- | --- |
 | `unit/` | One module, its own small inputs. The same folders as `src/` and `scripts/`. | `npm run test:unit` |
 | `integration/` | The whole engine over every scenario. The required-inputs check removes an answer that 20 or more scenarios share from a sample of 10 of them (`helpers/sharedAnswers.ts`). | `npm run test:integration` |
+| `integration/optionalInputs/` | The answers the required-inputs check does not remove, with the reason: one file per form (`federal-<short>.ts`, `ca-<short>.ts`) and `general.ts`. The check reads every file of the folder. | — |
 | `integration/requiredInputs` in full | The same check with every answer removed from every scenario. Minutes, so it does not run before a commit: it runs on GitHub for each pull request. | `npm run test:inputs` |
 | `golden/` | Every scenario against its locked values. | `npm test` |
 | `golden/` with `--pdf` | The same, and each form filled and compared with the scenario's golden PDF, and the catalog-fill check of each form. Minutes, so it does not run before a commit: it runs on GitHub for each pull request. | `npm run test:pdf` |

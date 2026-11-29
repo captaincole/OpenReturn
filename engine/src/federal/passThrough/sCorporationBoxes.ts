@@ -427,9 +427,9 @@ const BOX_17: BoxTable = [
   // box-17-other-information::b11
   coded("17", "V", "section_199a_information", "Section 199A information"),
   // box-17-other-information::b15
-  info("AA", "Excess taxable income", "excess_taxable_income"),
+  coded("17", "AA", "excess_taxable_income", "Excess taxable income"),
   // box-17-other-information::b15
-  info("AB", "Excess business interest income", "excess_business_interest_income"),
+  coded("17", "AB", "excess_business_interest_income", "Excess business interest income"),
   // box-17-other-information::b15
   coded("17", "AC", "gross_receipts_448c", "Gross receipts for section 448(c)"),
   // box-17-other-information::b16

@@ -62,6 +62,8 @@ export interface ScheduleCaFilingInfo
   caBusinessCreditAddBack?: number;
   /** Line 3 columns B and C: the federal research credit (Form 6765 line 28) that reduced the Schedule C research expenses; undefined with none. */
   caFederalResearchReduction?: number;
+  /** Line 3 column C: FTB 3523 line 17a or 31a, the California credit that lowers the research deduction (0 with the reduced credit election); undefined with no California research fact. */
+  caResearchCreditReduction?: number | { gap: string } | { waits: true };
   /** Lines 3 and 5: the federal Form 7205 deduction is on a Schedule C business or a Schedule E rental; undefined with none. */
   caSection179d?: { business: boolean; rental: boolean };
   /** Line 3 column C: FTB 3548 line 4, the California credit that lowers the deduction for the same expenditures; undefined with none. */

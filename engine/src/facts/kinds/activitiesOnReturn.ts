@@ -24,6 +24,7 @@ import {
   energyEfficientHomeRentalReductions,
 } from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
+import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
 import { atLeast, sum } from "../../money.js";
 import {
   statedBusinessesOnReturn,
@@ -457,9 +458,10 @@ export function researchCreditDeductionReduction(
 
 /*
  * statedBusinessesOnReturn, with the return's depreciation scope, its Form 4797
- * Part IV recapture and its expenses less the credits that lower them.
+ * Part IV recapture and its expenses less the credits that lower them: what
+ * Form 8990's limit on business interest reads.
  */
-export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
+export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedBusinessesOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   const businesses = withRecapture(marked(result.businesses, shared), facts, joint);
@@ -519,6 +521,12 @@ function withBuildingDeductions<V extends BusinessFactValue | RentalFactValue>(
     const value = placed.deduction > 0 ? onSchedule(lowered, placed.deduction) : lowered;
     return { ...activity, value };
   });
+}
+
+/* businessesBeforeInterestLimit, with lines 16a and 16b after Form 8990's limit (federal/8990/reduction.ts). */
+export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  const result = businessesBeforeInterestLimit(facts, joint);
+  return { ...result, businesses: withBusinessInterestLimit(result.businesses, facts, joint) };
 }
 
 /*

@@ -20,6 +20,7 @@ import {
   num,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { caResearchDeductionReduction } from "../3523/figures.js";
 import { californiaDisabledAccessCredit } from "../3548/resolveInfo.js";
 import { form3801Scope } from "../3801/formScope.js";
 import type { Form3885AActivity } from "../3885a/filingInfo.js";
@@ -133,6 +134,7 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
     caEmployeeAmounts: amounts,
     caBusinessCreditAddBack: addBack > 0 ? addBack : undefined,
     caFederalResearchReduction: researchReduction > 0 ? researchReduction : undefined,
+    caResearchCreditReduction: files540 ? caResearchDeductionReduction(inputs) : undefined,
     caDisabledAccessCredit: californiaDisabledAccessCredit(inputs),
     caFarmLaborCredits: farmCredit.credit > 0 ? farmCredit : undefined,
     businessDepreciationAdjustment: adjustmentFor(inputs, "business"),

@@ -17,7 +17,11 @@ export const meta = {
       title: "Reconcile",
       detail: "compare engine and blind fill, cross-check other projects, fix",
     },
-    { title: "Review", detail: "find rule errors against the IRS or FTB text" },
+    {
+      title: "Review",
+      detail:
+        "find rule errors against the IRS or FTB text; runs at the same time as the blind fill and the reconcile stage",
+    },
     { title: "Fix", detail: "challenge each finding, fix what stands, final gates" },
   ],
 };
@@ -45,7 +49,7 @@ const ground = (f) =>
     "Work only in this git worktree: " + f.root,
     "Run every command from it (or its engine/ folder). Never cd to another checkout. Write files only inside it; scratch files go under its .scratch/ folder (gitignored).",
     "If a permission is denied, stop and report it; never work around it. Never push. Never git stash. Do not start subagents. Do not run npm run coverage or npm run form-graph.",
-    "THE REGISTRY: engine/src/filingInfo.ts is at its 400-line lint cap, so never add a form to it. When a federal form leaves engine/src/federal/formsWithNoRules.ts, put its FilingInfo type and resolver in a group file in engine/src/federal/ (an existing one that fits, such as creditForms.ts or farmForms.ts, or a new one shaped like them) and join a new group in engine/src/federal/laterForms.ts. A California form goes in engine/src/state/ca/laterForms.ts.",
+    "THE REGISTRY: the form is already registered. Its spec.ts (in its folder) names its resolver, and engine/src/filingInfo.ts takes the form's FilingInfo type from the resolver's return type, so add nothing to filingInfo.ts or to the jurisdiction's index.ts. A copies entry (one printed copy per item) goes in the form's spec.ts.",
     "CHECKS: judge a command by its exit code (run `echo $?` after it), never by output that went through tail, head or grep.",
     "MACHINE LOAD: several forms run at the same time on one machine. Set VITEST_MAX_FORKS=3 VITEST_MAX_THREADS=3 in the environment of every test command and of every commit (the commit hook runs the tests).",
     "Edit source and scenario files only with the Edit and Write tools: no sed -i, no heredoc or script that writes a source file, no --no-verify. Scratch files go under the worktree ROOT .scratch/ folder, never under engine/.scratch/ (the linter reads that folder and the commit hook fails).",
@@ -246,7 +250,7 @@ const rulesPrompt = (f) =>
       f.title +
       ". Engine form folder: " +
       f.folder +
-      " (catalog.json lists every field; bindings.ts has no rules yet; the form is listed in the formsWithNoRules.ts of its jurisdiction, with a resolver that reads only its must-file decision). Blank PDF and the instructions sidecar: " +
+      " (catalog.json lists every field; bindings.ts has no rules yet; its spec.ts names a resolver that reads only its must-file decision). Blank PDF and the instructions sidecar: " +
       f.sources +
       ". Likely corpus documents: " +
       f.docs +
@@ -259,8 +263,8 @@ const rulesPrompt = (f) =>
     "STEPS",
     "1. Evidence. Read the blank form (Read tool shows PDFs) and all of its instructions. Search the corpus for every published example with numbers for this form (instructions, Pubs). You may search the web (irs.gov prior-year publications, ftb.ca.gov) for a filled example; a prior-year example is valid only for logic that does not depend on yearly amounts. Write .scratch/evidence.md: each example with source, inputs and results.",
     "2. Inputs. Decide what facts the form needs. Reuse existing fact kinds (engine/src/facts/kinds/, engine/src/facts/index.ts). Add a new fact kind for each missing input, following the conventions there. If a fact comes from an input document the product does not read yet (a 1099 or 1098 box, a new statement), create the fact kind AND make that document for your scenario as a fake PDF from a committed generator, following .claude/skills/create-input-documents/SKILL.md and the existing generators it names (do the work yourself; teaching Cade to read it is out of scope). For the first document of a type, do the comparison with 2 or 3 real examples that the skill describes, and write it in the scenario README. List each document you made in newInputDocuments.",
-    "3. Must-file. Keep the explicit decision key working; add fact-based rules where the instructions say who must file. The form must list every answer it reads in missingInputs (engine/tests/integration/requiredInputs.test.ts enforces it; an answer that is optional by design needs an entry in that test with a reason).",
-    "4. Rules. Pure arithmetic in a lines.ts with named constants (2025 amounts, rates) and the corpus block id in a comment for each rule. Money math only through engine/src/money.ts (lint bans Math.round, ceil, floor, toFixed). No inline regex. No vague helper names. Lint caps: 400 lines per file, 50 lines per function. A binding returns a value, undefined (blank), or unsupported(reason); never undefined for an engine gap. Move the form out of formsWithNoRules.ts as the 6781 work did.",
+    "3. Must-file. Keep the explicit decision key working; add fact-based rules where the instructions say who must file. The form must list every answer it reads in missingInputs (engine/tests/integration/requiredInputs.test.ts enforces it; an answer that is optional by design needs an entry with a reason in the form's own file engine/tests/integration/optionalInputs/<federal|ca>-<short>.ts).",
+    "4. Rules. Pure arithmetic in a lines.ts with named constants (2025 amounts, rates) and the corpus block id in a comment for each rule. Money math only through engine/src/money.ts (lint bans Math.round, ceil, floor, toFixed). No inline regex. No vague helper names. Lint caps: 400 lines per file, 50 lines per function. A binding returns a value, undefined (blank), or unsupported(reason); never undefined for an engine gap. A copies entry goes in the form's spec.ts; nothing outside the form's folders lists the form.",
     "5. Lines of other forms that receive this form's results (Schedule 1, 2, 3, A, B, D, Form 540, Schedule CA and so on): bind them. With none of this form's facts present, every existing value must stay exactly the same. Form 1040 (engine/src/federal/1040/) and Form 540 (engine/src/state/ca/540/) keep bindings.ts as an index: one entry per field that names an imported function, and the function lives in the section file of the paper form (income.ts, taxAndCredits.ts, payments.ts, credits.ts and so on). A new or changed line there is a function in its section file plus one entry in the index; never put logic in that bindings.ts. Change those two forms only when no schedule already carries the amount, make the smallest change, and report changesForm1040Bindings true when any file under either folder changes. Never change the expected values or goldens of an existing scenario that has an answer key (tcb-*, alex, alejandro, marcus); if one would change, stop and report it in \"blocked\".",
     '6. Tests in engine/tests/unit/<jurisdiction path>/<form>/: each published example with numbers becomes a unit test named by its source; limit tests that need no source (a credit is never more than its limit, a total equals its parts, each threshold edge, phase-out ends); must-file tests; "no facts, nothing changes" tests.',
     "7. One synthetic scenario in engine/tests/scenarios/synthetic/" +
@@ -340,6 +344,7 @@ const fixPrompt = (f, findings) =>
     "",
     "THE FORM: " + f.title + ". Code: " + f.folder + ". Findings from the reviewer (JSON):",
     JSON.stringify(findings),
+    "The reviewer read the code while the reconcile stage was still at work, so a finding can describe a rule that the reconcile stage has changed since. Read the current code before you judge each finding.",
     "",
     "For each finding: fetch the quoted block and check the quote word for word; trace the code; decide refuted, out_of_scope (only an unusual input reaches it), stands_fixed, or stands_needs_person. Fix a finding that stands when the instructions are clear: change the rule, add a unit test with the failing input, keep every existing value the same when this form's facts are absent. If the fix would change an existing scenario with an answer key, or the text does not settle the rule, do not fix: verdict stands_needs_person, and add it to " +
       f.folder +
@@ -365,24 +370,23 @@ const results = await pipeline(
         rules,
         stopped: "rules not done: " + (rules ? rules.blocked || rules.summary : "agent failed"),
       };
+    /*
+     * The tax review reads the rules and the official text only, so it starts
+     * now and runs while the blind fill and the reconcile stage run. The fix
+     * stage gets its findings after both, and checks each one against the code
+     * as the reconcile stage left it.
+     */
+    const reviewing = agent(reviewPrompt(f), step("Review", "review:" + f.id, FINDINGS_SCHEMA));
     const blind = await agent(blindPrompt(f), {
       ...step("Blind", "blind:" + f.id, BLIND_SCHEMA),
       ...modelOf("blind"),
     });
-    return { rules, blind };
-  },
-  async (prev, f) => {
-    if (prev.stopped) return prev;
     const reconcile = await agent(
       reconcilePrompt(f),
       step("Reconcile", "reconcile:" + f.id, RECONCILE_SCHEMA),
     );
-    return { ...prev, reconcile };
-  },
-  async (prev, f) => {
-    if (prev.stopped) return prev;
-    const review = await agent(reviewPrompt(f), step("Review", "review:" + f.id, FINDINGS_SCHEMA));
-    return { ...prev, review };
+    const review = await reviewing;
+    return { rules, blind, reconcile, review };
   },
   async (prev, f) => {
     if (prev.stopped) return prev;
