@@ -1,0 +1,37 @@
+# jheran — section 721(c) property on Schedule G (Form 8865) (synthetic)
+
+Jheran Balisande is single and lives in Austin, Texas. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form and its instructions, then locked (`verification: "unverified"`).
+
+His own return is simple: one W-2 and the standard deduction. It is federal only: Texas has no income tax.
+
+**The partnership.** Jheran owns 70% of Tamarind Optics Partners LP, a made-up Singapore partnership that keeps its books in U.S. dollars. His mother, a nonresident alien, owns 25%. His brother, a U.S. citizen, owns 5%. Jheran contributed four properties with built-in gain and applies the gain deferral method of section 721(c), so he files Form 8865 as a Category 1 filer and Schedule G.
+
+| Property                                                | Contributed | Value      | Basis    | Event in 2025                       |
+| ------------------------------------------------------- | ----------- | ---------- | -------- | ----------------------------------- |
+| Customer relationships and goodwill (section 197(f)(9)) | 2023        | $2,400,000 | $0       | none                                |
+| Trademarks                                              | 2025        | $1,500,000 | $300,000 | partial acceleration, $150,000 gain |
+| Warehouse (effectively connected income property)       | 2024        | $900,000   | $450,000 | sale of part of an interest         |
+| Land                                                    | 2025        | $600,000   | $250,000 | section 367 transfer, $87,500 gain  |
+
+The facts list them out of order; the form lists them by value. Schedule G sends nothing to his own forms. The gains he recognized and his remedial income would reach Form 1040 through a sale fact and his Schedule K-1 fact. This scenario has neither: it tests Schedule G alone and is not a complete return. Form 8865 itself files and is not checked here (see bryne).
+
+Forms checked: Schedule G (Form 8865), Form 1040.
+
+## Hand check
+
+Column (b) is (a) less book over tax cost recovery, less (d) and (e) (decision 8865-schedule-g-1).
+
+| Line                      | Rule                                                            | Value                                               |
+| ------------------------- | --------------------------------------------------------------- | --------------------------------------------------- |
+| Filing year               | contributions in 2025 and earlier                               | both boxes                                          |
+| Part I 6(c), lines 1 to 4 | 6(a) − 6(b)                                                     | 2,400,000; 1,200,000; 450,000; 350,000              |
+| Part II line 1            | 2,080,000 − (160,000 − 0)                                       | (a) 2,080,000; (b) 1,920,000; (c) 64,000            |
+| Part II line 2            | 1,200,000 − (80,000 − 20,000) − 150,000                         | (a) 1,200,000; (b) 990,000; (c) 18,000; (d) 150,000 |
+| Part II line 3            | 440,385 − (23,077 − 11,538)                                     | (a) 440,385; (b) 428,846; (c) 3,462                 |
+| Part II line 4            | the method ends                                                 | (a) 350,000; (b) 0; (c) 0; (e) 87,500               |
+| Part II total             | sum of lines 1 to 4                                             | 4,070,385; 3,338,846; 85,462; 150,000; 87,500       |
+| Part III                  | stated, every line                                              | 70%, 5%, 25%                                        |
+| Part V                    | column 7 boxes; stated 6a to 7b                                 | 1 Yes, 2 No, 3 No, 4 Yes, 5 Yes, 6a to 7b Yes       |
+| Form 1040 line 15         | 192,000 − 15,750                                                | 176,250                                             |
+| Form 1040 line 16         | 2025 rates, single: 1,192.50 + 4,386 + 12,072.50 + 72,900 × 24% | 35,147                                              |
+| Form 1040 line 34         | 36,000 − 35,147                                                 | 853                                                 |
