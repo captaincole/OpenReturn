@@ -1757,6 +1757,11 @@ export const FEDERAL_FORMS: FormSpec[] = [
     displayName: "Form 8082",
     relativeDir: "federal/8082",
     register: registerForm8082,
+    // One Form 8082 for each entity, and one more for each four more items (federal/8082/filingInfo.ts).
+    copies: {
+      count: (info) => Math.max(1, info?.form8082Copies?.length ?? 1),
+      select: (info, index) => info && { ...info, form8082CopyIndex: index },
+    },
   }),
   makeFormSpec({
     formId: "form-8275",

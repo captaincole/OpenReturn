@@ -6,6 +6,7 @@
 
 import {
   k1EntityIdOf,
+  k1sReportedDifferently,
   makeAtRiskFactKey,
   makeK1HoldingFactKey,
   readAtRiskFacts,
@@ -107,6 +108,8 @@ export interface PassThroughEntity {
   priorYearItems: PassThroughItem[];
   /* Form 6198's amounts at risk (the fact at_risk.<key>); undefined until recorded. */
   atRisk?: AtRiskAmounts;
+  /* The Form 8082 items the owner reports differently from this K-1, as received (routing.ts). */
+  reportedDifferently?: number;
 }
 
 type CarriedBasisItem = {
@@ -290,6 +293,7 @@ export function passThroughEntitiesOnReturn(
   const { k1s, malformedKeys } = readK1Facts(facts);
   const { holdings, malformedKeys: malformedHoldings } = readK1HoldingFacts(facts);
   const { amounts: atRisk, malformedKeys: malformedAtRisk } = readAtRiskFacts(facts);
+  const different = k1sReportedDifferently(facts);
   const all = k1s.map(({ key, value }): PassThroughEntity => {
     const holdingKey = makeK1HoldingFactKey(k1EntityIdOf(key) ?? key);
     const holding = holdings.get(holdingKey);
@@ -304,6 +308,7 @@ export function passThroughEntitiesOnReturn(
       items: itemsOf(key, value),
       priorYearItems: priorYearItemsOf(key, holding, value.form),
       atRisk: atRisk.get(makeAtRiskFactKey(key)),
+      reportedDifferently: different.get(key),
     };
   });
   const offReturn = (entity: PassThroughEntity) => !joint && entity.holding?.owner === "spouse";

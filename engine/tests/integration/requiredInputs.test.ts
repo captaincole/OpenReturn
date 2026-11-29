@@ -227,6 +227,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "the fact again while an answer inside it (an item's columns or explanation) is missing",
   ],
   [
+    /^inconsistent_treatment\.[^.]+$/,
+    "each fact is one whole Form 8082 notice (one pass-through entity and the items reported " +
+      "differently from its schedule); whether the taxpayer reports an item differently is " +
+      "Cade's question. Form 8082 lists the fact again while an answer inside it is missing",
+  ],
+  [
     /^retirement\.qualified_disaster\.[^.]+$/,
     "each fact is a whole Form 8915-F (one person, one year in which the disasters began); " +
       "whether the taxpayer had a qualified disaster distribution, income spread from an earlier " +

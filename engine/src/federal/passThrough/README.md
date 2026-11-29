@@ -98,6 +98,13 @@ that do have a route still reach their lines. A test runs every row of the
 three tables through the limits and routes, and fails when a row is neither
 routed nor reported (`tests/unit/federal/passThrough/boxTables.test.ts`).
 
+**A K-1 reported differently stops.** A Form 8082 notice
+(`facts/kinds/inconsistentTreatment.ts`) that reports items of a received
+K-1 differently makes the K-1 unsupported with no item allowed: the engine
+has no override of a K-1 item, and the return must not use the printed
+amounts (`federal/8082/QUESTIONS.md`). With no K-1 by the due date, the K-1
+fact holds the owner's estimates and nothing stops.
+
 ## What this first step handles
 
 - One or more S corporation K-1s (four rows) with box 1 income and an owner

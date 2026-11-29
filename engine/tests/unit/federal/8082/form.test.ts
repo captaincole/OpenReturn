@@ -1,0 +1,275 @@
+/*
+ * Form 8082 on a whole return: who files, the copies, the K-1 a notice reads,
+ * the gaps, the stop on a K-1 reported differently, and that a return with
+ * no notice is unchanged. The synthetic urien scenario is the base.
+ */
+
+import { beforeEach, describe, expect, it } from "vitest";
+import { evaluateForm, type EvaluateFormSharedState } from "../../../../src/engine.js";
+import {
+  isInconsistentTreatmentFactKey,
+  makeInconsistentTreatmentFactKey,
+  type InconsistentTreatmentFactValue,
+} from "../../../../src/facts/index.js";
+import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
+import { catalog } from "../../../../src/registry.js";
+import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { urienScenario as base } from "../../../scenarios/synthetic/urien/index.js";
+
+/* Each case evaluates whole returns synchronously; yield to the event loop so the worker can report. */
+beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
+
+const JOINERY = makeInconsistentTreatmentFactKey("stedding-joinery");
+const ESTATE = makeInconsistentTreatmentFactKey("estate-of-marta-halvard");
+const otherFacts = base.facts.filter((fact) => !isInconsistentTreatmentFactKey(fact.key));
+const joinery = base.facts.find((fact) => fact.key === JOINERY)!;
+const joineryValue = joinery.value as InconsistentTreatmentFactValue;
+
+/* The base facts with one notice replaced (or added). */
+function withNotice(key: string, value: InconsistentTreatmentFactValue): TaxFactRow[] {
+  const row = { ...joinery, id: `f-${key}`, key, value };
+  const found = base.facts.some((fact) => fact.key === key);
+  return found ? base.facts.map((fact) => (fact.key === key ? row : fact)) : [...base.facts, row];
+}
+
+const withDecision = (key: string, value: unknown): AIDecisionRow[] => [
+  ...base.decisions.filter((each) => each.decisionKey !== key),
+  decisionRow({ userId: base.userId, taxYear: base.taxYear, key, decision: value, rationale: "t" }),
+];
+
+function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
+  const result = evaluateScenario({
+    filing: { id: "form-8082-test", taxYear: base.taxYear },
+    facts,
+    decisions,
+    authEmail: null,
+  });
+  const files = (formId: string) => {
+    const form = result.forms.get(formId);
+    return form?.mustFile.ok ? form.mustFile.value : undefined;
+  };
+  const field = (id: string, formId = "form-8082") =>
+    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+  const value = (id: string, formId = "form-8082") => {
+    const found = field(id, formId);
+    return found?.ok ? found.value : undefined;
+  };
+  return { result, files, field, value, pending: pendingInputs(result).pendingFacts };
+}
+
+/* Copy `index` of Form 8082, from a settled run. */
+function copy(run: ReturnType<typeof evaluate>, index: number) {
+  const ctx = run.result.ctx;
+  const shared: EvaluateFormSharedState = {
+    fieldResults: new Map(),
+    formMustFiles: new Map(),
+    settling: true,
+  };
+  for (const [formId, other] of run.result.forms) {
+    shared.formMustFiles.set(formId, other.mustFile);
+    if (formId === "form-8082") continue;
+    for (const each of other.fields) shared.fieldResults.set(each.fieldId, each.result);
+  }
+  const info = ctx.filingInfo && { ...ctx.filingInfo, form8082CopyIndex: index };
+  const evaluated = evaluateForm("form-8082", { ...ctx, filingInfo: info }, catalog, shared);
+  return (id: string) => {
+    const result = evaluated.fields.find((each) => each.fieldId === `form-8082.${id}`)?.result;
+    // A settling pass reports a blank line as blocked; a gap keeps its result.
+    if (result === undefined || result.ok) return result?.value;
+    return "unsupported" in result && result.unsupported ? result : undefined;
+  };
+}
+
+const UNSUPPORTED = { ok: false, unsupported: true };
+const COL = (line: number, column: string) => `0.line.${line}_${column}`;
+
+describe("Form 8082 who files (who-must-file::b01, ::b02)", () => {
+  it("files for a notice; a return with none files no form", () => {
+    expect(evaluate(base.facts).files("form-8082")).toBe(true);
+    expect(evaluate(otherFacts).files("form-8082")).toBe(false);
+  });
+
+  it("an explicit decision false wins over a notice", () => {
+    const run = evaluate(base.facts, withDecision("decisions.scope.must_file_8082", false));
+    expect(run.files("form-8082")).toBe(false);
+  });
+
+  it("an explicit decision true with no notice makes the content lines a gap", () => {
+    const run = evaluate(otherFacts, withDecision("decisions.scope.must_file_8082", true));
+    expect(run.files("form-8082")).toBe(true);
+    expect(run.field("0.line.1a_notice_inconsistent_treatment")).toMatchObject(UNSUPPORTED);
+    expect(run.field(COL(8, "amount_you_report_col_d"))).toMatchObject(UNSUPPORTED);
+    expect(run.value("0.header.taxpayer_name")).toBe("Urien Halvard");
+  });
+
+  it("the scenario's complete notices wait for nothing", () => {
+    expect(evaluate(base.facts).pending).toEqual([]);
+  });
+
+  it("a notice missing an answer is listed until it is answered", () => {
+    const facts = withNotice(JOINERY, { ...joineryValue, entityTaxYearEnd: "12/31/2025" });
+    const run = evaluate(facts);
+    expect(run.pending).toContain(JOINERY);
+    expect(run.value("0.line.6_entity_tax_year_end_month")).toBeUndefined();
+  });
+
+  it("a received schedule needs line 5 and each item's explanation", () => {
+    const received: InconsistentTreatmentFactValue = {
+      ...joineryValue,
+      k1Status: "received",
+      irsCenter: undefined,
+      items: [{ description: "Box 1", k1Box: { box: "1" }, amountWrong: true, amountReported: 1 }],
+    };
+    expect(evaluate(withNotice(JOINERY, received)).pending).toContain(JOINERY);
+  });
+
+  it("a notice that names a K-1 not recorded waits on that K-1", () => {
+    const facts = withNotice(JOINERY, { ...joineryValue, k1Key: "k1.s_corporation.not-yet" });
+    const run = evaluate(facts);
+    expect(run.pending).toContain("k1.s_corporation.not-yet");
+    expect(run.value(COL(8, "amount_you_report_col_d"))).toBeUndefined();
+  });
+});
+
+describe("Form 8082 copies", () => {
+  it("the second copy is the estate's notice: Part I and Part III only", () => {
+    const second = copy(evaluate(base.facts), 1);
+    expect(second("0.line.2b_estate")).toBe(true);
+    expect(second("0.line.2a_s_corporation")).toBe(false);
+    expect(second("0.line.3_pass_through_entity_ein")).toBe("000018082");
+    expect(second("0.line.5_irs_center_entity_filed")).toBe("Kansas City, MO 64999");
+    expect(
+      ["begin_month", "begin_day", "begin_year", "end_month", "end_day", "end_year"].map((box) =>
+        second(`0.line.6_entity_tax_year_${box}`),
+      ),
+    ).toEqual(["07", "01", "2024", "06", "30", "2025"]);
+    expect(second(COL(8, "item_description_col_a"))).toBeUndefined();
+    expect(second("1.part3.explanations")).toMatch(/^Schedule K-1 \(Form 1041\), item E/);
+  });
+
+  it("a fifth item goes on another copy for the same entity, at line 8", () => {
+    const fifth = { description: "Box 16 code D, distributions (estimated)", k1Box: { box: "1" } };
+    const facts = withNotice(JOINERY, { ...joineryValue, items: [...joineryValue.items, fifth] });
+    const run = evaluate(facts);
+    expect(run.result.ctx.filingInfo?.form8082Copies?.length).toBe(3);
+    const second = copy(run, 1);
+    expect(second("0.line.2a_s_corporation")).toBe(true);
+    expect(second(COL(8, "item_description_col_a"))).toContain("Box 16 code D");
+    expect(second(COL(9, "item_description_col_a"))).toBeUndefined();
+    expect(second("1.part3.explanations")).toBe("Line 8: Schedule K-1 not received.");
+  });
+});
+
+describe("Form 8082 on a schedule that arrived: the K-1 stops on the return", () => {
+  const received: InconsistentTreatmentFactValue = {
+    ...joineryValue,
+    k1Status: "received",
+    items: [
+      {
+        description: "Box 1, ordinary business income",
+        k1Box: { box: "1" },
+        amountWrong: true,
+        amountReported: 20000,
+        explanation: "The corporation left out a December invoice.",
+      },
+      {
+        description: "Box 4, interest income",
+        k1Box: { box: "4" },
+        treatmentWrong: true,
+        explanation: "Tax-exempt municipal bond interest.",
+      },
+    ],
+  };
+  const run = evaluate(withNotice(JOINERY, received));
+
+  it("column (c) reads the K-1, (d) is the owner's, (e) the difference", () => {
+    expect(run.value(COL(8, "amount_as_shown_col_c"))).toBe(18400);
+    expect(run.value(COL(8, "amount_you_report_col_d"))).toBe(20000);
+    expect(run.value(COL(8, "amount_of_change_col_e"))).toBe(1600);
+    expect(run.value(COL(8, "inconsistency_amount_col_b"))).toBe(true);
+    expect(run.value(COL(8, "inconsistency_treatment_col_b"))).toBe(false);
+  });
+
+  it("a treatment-only line leaves columns (d) and (e) blank (::b03)", () => {
+    expect(run.value(COL(9, "amount_as_shown_col_c"))).toBe(610);
+    expect(run.value(COL(9, "amount_you_report_col_d"))).toBeUndefined();
+    expect(run.value(COL(9, "amount_of_change_col_e"))).toBeUndefined();
+    expect(run.value(COL(9, "inconsistency_treatment_col_b"))).toBe(true);
+  });
+
+  it("the return does not use the K-1 as printed: its lines are gaps that name Form 8082", () => {
+    for (const [id, formId] of [
+      ["1.line.28_row_a_col_k_nonpassive_income", "schedule-e"],
+      ["1.line.41_total_income_or_loss", "schedule-e"],
+      ["line.2b", "form-1040"],
+    ]) {
+      const result = run.field(id, formId);
+      expect(result).toMatchObject(UNSUPPORTED);
+      expect(result && !result.ok && result.reason).toContain("Form 8082");
+    }
+    // AGI reads those gaps, so it holds no amount: the return cannot look finished.
+    expect(run.field("line.11a", "form-1040")?.ok).toBe(false);
+  });
+
+  it("a received schedule with only a Part III explanation changes nothing on the return", () => {
+    const note: InconsistentTreatmentFactValue = {
+      ...received,
+      items: [],
+      otherExplanations: ["Item G shows 40%; the stock ledger shows 45%."],
+    };
+    const noted = evaluate(withNotice(JOINERY, note));
+    expect(noted.value("line.11a", "form-1040")).toBe(118400);
+  });
+});
+
+describe("Form 8082 without a K-1 fact, and who may not file", () => {
+  const remic: InconsistentTreatmentFactValue = {
+    entityType: "remic",
+    k1Status: "received",
+    entityEin: "00-0038082",
+    entityNameAndAddress: "Two Rivers Mortgage REMIC Trust 2019-1\nNew York, NY 10005",
+    irsCenter: "Ogden, UT 84201",
+    entityTaxYearBegin: "2025-01-01",
+    entityTaxYearEnd: "2025-12-31",
+    items: [
+      {
+        description: "Schedule Q, line 1a, taxable income",
+        amountWrong: true,
+        amountShown: 1500,
+        amountReported: 1200,
+        explanation: "The REMIC counted a payment received in 2026.",
+      },
+    ],
+  };
+
+  it("a REMIC notice prints Part I and column (c); column (d) is a gap", () => {
+    const run = evaluate(withNotice(makeInconsistentTreatmentFactKey("remic"), remic));
+    const third = copy(run, 2);
+    expect(third("0.line.2d_remic")).toBe(true);
+    expect(third("0.line.3_pass_through_entity_ein")).toBe("000038082");
+    expect(third(COL(8, "amount_as_shown_col_c"))).toBe(1500);
+    expect(third(COL(8, "amount_you_report_col_d"))).toMatchObject(UNSUPPORTED);
+    expect(third(COL(8, "amount_of_change_col_e"))).toMatchObject(UNSUPPORTED);
+  });
+
+  it("a partnership that elected out of BBA makes the content lines a gap (who-may-not-file::b01)", () => {
+    const electedOut = { ...remic, entityType: "bba_partnership" as const, electedOutOfBba: true };
+    const run = evaluate(withNotice(makeInconsistentTreatmentFactKey("fund"), electedOut));
+    const third = copy(run, 2);
+    expect(third("0.line.2e_bba_partnership")).toMatchObject(UNSUPPORTED);
+    expect(third("0.header.taxpayer_name")).toBe("Urien Halvard");
+  });
+});
+
+describe("Form 8082 no notice, nothing changes", () => {
+  it("every other form's lines are the same with and without the notices", () => {
+    const withNotices = evaluate(base.facts).result;
+    const without = evaluate(otherFacts).result;
+    for (const formId of ["form-1040", "schedule-1", "schedule-b", "schedule-e"]) {
+      const before = without.forms.get(formId)!.fields.map((each) => each.result);
+      const after = withNotices.forms.get(formId)!.fields.map((each) => each.result);
+      expect(after).toEqual(before);
+    }
+  });
+});

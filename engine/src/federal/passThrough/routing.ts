@@ -245,6 +245,20 @@ function partIIILossReason(entity: PassThroughEntity): string | undefined {
   return `${entityTitle(entity)}: ${losses.map(describeItem).join(", ")}: a loss on Schedule E Part III is not modeled.`;
 }
 
+/*
+ * A Form 8082 notice reports items of this K-1 differently from the K-1 as
+ * received. The return must use the owner's amounts and treatment
+ * (irs-8082-inst-2025::sec::part-ii-inconsistent-or-administrative::b01:
+ * "prepare your return using the treatment or amounts you determine are
+ * correct"), and the engine has no override of a K-1 item, so the K-1 stops
+ * here rather than reach its lines as printed (federal/8082/QUESTIONS.md).
+ */
+function reportedDifferentlyReason(entity: PassThroughEntity): string | undefined {
+  const count = entity.reportedDifferently;
+  if (count === undefined) return undefined;
+  return `${entityTitle(entity)}: Form 8082 reports ${count} item(s) differently from the K-1, and the return would still use the K-1's amounts as printed: the engine has no override of a K-1 item yet.`;
+}
+
 /* A statement box listed without its statement: the K-1 fact is asked again. */
 function statementMissing(entity: PassThroughEntity, items: PassThroughItem[]): boolean {
   return (
@@ -267,9 +281,12 @@ export function routeEntities(
       headerReason(entity),
       statementReason(entity),
       partIIILossReason(entity),
+      reportedDifferentlyReason(entity),
     ]);
     if (limited.kind === "unsupported" || reasons.length > 0) {
-      return { entity, kind: "unsupported", reasons, allowed };
+      // A K-1 reported differently on Form 8082 sends no printed amount to a line.
+      const kept = entity.reportedDifferently === undefined ? allowed : [];
+      return { entity, kind: "unsupported", reasons, allowed: kept };
     }
     if (limited.kind === "waiting") {
       return { entity, kind: "waiting", factKeys: limited.factKeys };
