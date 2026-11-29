@@ -1,0 +1,192 @@
+/*
+ * Form 8594: one fact per sale or purchase of a group of assets that makes up
+ * a trade or business, when the buyer's basis is figured only from the amount
+ * paid (irs-8594-inst-2025::sec::general-instructions::b01). Both the purchaser
+ * and the seller file it; an individual who buys or sells a sole proprietorship
+ * is one of them. The taxpayer states the amounts from the purchase agreement
+ * and the closing papers. The engine figures the allocation of the
+ * consideration among the seven asset classes (federal/8594/lines.ts).
+ *
+ * A fact without `supplemental` is the original statement (Parts I and II),
+ * filed for the year of the sale. A fact with it is a supplemental statement
+ * (Parts I and III), filed for the year the consideration went up or down
+ * after the year of the sale (irs-8594-inst-2025::sec::when-to-file::b01,
+ * ::specific-instructions::b01).
+ *
+ * The purchaser's Classes VI and VII (section 197 intangibles and goodwill)
+ * become a Form 4562 line 42 amortized cost of the business the fact names
+ * (federal/8594/figures.ts): Cade does not state that cost again in the
+ * business's depreciation answers.
+ */
+
+import { isIsoDate } from "./depreciation.js";
+
+type FactRow = { key: string; value: unknown; category: string };
+
+/*
+ * The seven classes (irs-8594-inst-2025::sec::when-to-file::b03 to ::b07):
+ * I cash and deposit accounts; II certificates of deposit, government
+ * securities, foreign currency and actively traded property; III accounts
+ * receivable and other debt instruments; IV inventory; V every other asset
+ * (furniture, buildings, land, vehicles, equipment); VI section 197
+ * intangibles other than goodwill; VII goodwill and going concern value.
+ */
+export const ASSET_CLASSES = ["I", "II", "III", "IV", "V", "VI", "VII"] as const;
+export type AssetClass = (typeof ASSET_CLASSES)[number];
+
+/* An amount for each class; an absent class is 0. */
+export type AssetClassAmounts = Partial<Record<AssetClass, number>>;
+
+/* Line 1: the other party to the transaction (irs-8594-inst-2025::sec::line-1::b01). */
+export interface AssetAcquisitionOtherParty {
+  name: string;
+  /* An individual's or sole proprietor's SSN, or an entity's EIN, as printed: "000-00-0000" or "00-0000000". */
+  identifyingNumber: string;
+  /* Number, street, and room or suite no. */
+  address: string;
+  /* City or town, state, and ZIP code. */
+  cityStateZip: string;
+}
+
+/* Part III: an increase or decrease of the consideration after the year of the sale. */
+export interface AssetAcquisitionSupplemental {
+  /* Line 7: the tax year(s) and form of the original and earlier supplemental statements, "2023 Form 1040". */
+  originalReturns: string;
+  /* Line 8 column one: the allocation of each class as last reported, Classes VI and VII apart. */
+  previouslyReported: AssetClassAmounts;
+  /* The change of the consideration taken into account in 2025: above 0 an increase, below 0 a decrease. */
+  considerationChange: number;
+  /* Line 9: the reason(s) for the increase or decrease. */
+  reasons: string;
+}
+
+export interface AssetAcquisitionFactValue {
+  /* The header box: which party the taxpayer is. */
+  role: "purchaser" | "seller";
+  otherParty: AssetAcquisitionOtherParty;
+  /* Line 2: YYYY-MM-DD, the date of the sale (the purchase date). */
+  dateOfSale: string;
+  /*
+   * Line 3: the total consideration, the purchaser's cost or the seller's
+   * amount realized (irs-8594-inst-2025::sec::when-to-file::b02). An increase or
+   * decrease in the year of the sale is part of it (::b09).
+   */
+  totalConsideration: number;
+  /*
+   * Line 4: the aggregate fair market value of each class on the purchase
+   * date, gross of liabilities (::b02); for Class I, the actual amount. Class
+   * VII is the goodwill's value when the agreement or an appraisal states one;
+   * absent, the residual method's Class VII amount stands for it. A supplemental
+   * statement states the same purchase-date values: an increase is never
+   * allocated to a class above them (::b09).
+   */
+  fairMarketValues: AssetClassAmounts;
+  /* Line 5: the contract or another document signed by both parties provides an allocation. */
+  allocationInWrittenDocument?: boolean;
+  /* Line 5, asked when the answer above is yes: the line 4 values are the amounts agreed in it. */
+  fairMarketValuesAgreed?: boolean;
+  /*
+   * Line 6: the purchaser also bought a license or a covenant not to compete,
+   * or entered a lease, employment, management or similar agreement with the
+   * seller (or its managers, directors, owners or employees).
+   */
+  licenseOrAgreementWithSeller?: boolean;
+  /*
+   * The Schedule C business on this return (business.ts businessId) that bought
+   * the assets or sold them. A purchaser names it when Classes IV to VII hold an
+   * amount: the allocation sets the basis of that business's assets.
+   */
+  businessId?: string;
+  /* Part III; absent for the original statement. */
+  supplemental?: AssetAcquisitionSupplemental;
+}
+
+export interface AssetAcquisitionFact {
+  key: string;
+  value: AssetAcquisitionFactValue;
+}
+
+const ACQUISITION_CATEGORY = "other";
+const ACQUISITION_PREFIX = "asset_acquisition.";
+
+export function makeAssetAcquisitionFactKey(slug: string): string {
+  return `${ACQUISITION_PREFIX}${slug}`;
+}
+
+export function isAssetAcquisitionFactKey(key: string): boolean {
+  const parts = key.split(".");
+  return parts.length === 2 && `${parts[0]}.` === ACQUISITION_PREFIX && parts[1] !== "";
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const isAmount = (value: unknown): boolean =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+const isText = (value: unknown): boolean => typeof value === "string" && value.trim() !== "";
+
+const isOptionalBoolean = (value: unknown): boolean =>
+  value === undefined || typeof value === "boolean";
+
+function isClassAmounts(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const classes: readonly string[] = ASSET_CLASSES;
+  return Object.entries(value).every(
+    ([name, amount]) => classes.includes(name) && (amount === undefined || isAmount(amount)),
+  );
+}
+
+function isOtherParty(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isText(value.name) &&
+    isText(value.identifyingNumber) &&
+    isText(value.address) &&
+    isText(value.cityStateZip)
+  );
+}
+
+function isSupplemental(value: unknown): boolean {
+  if (value === undefined) return true;
+  return (
+    isRecord(value) &&
+    isText(value.originalReturns) &&
+    isClassAmounts(value.previouslyReported) &&
+    typeof value.considerationChange === "number" &&
+    Number.isFinite(value.considerationChange) &&
+    isText(value.reasons)
+  );
+}
+
+function isAcquisition(value: unknown): value is AssetAcquisitionFactValue {
+  if (!isRecord(value)) return false;
+  return (
+    (value.role === "purchaser" || value.role === "seller") &&
+    isOtherParty(value.otherParty) &&
+    isIsoDate(value.dateOfSale) &&
+    isAmount(value.totalConsideration) &&
+    isClassAmounts(value.fairMarketValues) &&
+    isOptionalBoolean(value.allocationInWrittenDocument) &&
+    isOptionalBoolean(value.fairMarketValuesAgreed) &&
+    isOptionalBoolean(value.licenseOrAgreementWithSeller) &&
+    (value.businessId === undefined || isText(value.businessId)) &&
+    isSupplemental(value.supplemental)
+  );
+}
+
+/* Each acquisition fact that is well formed, in the order recorded; a malformed one is listed. */
+export function readAssetAcquisitionFacts(facts: ReadonlyArray<FactRow>): {
+  acquisitions: AssetAcquisitionFact[];
+  malformedKeys: string[];
+} {
+  const rows = facts.filter(
+    (row) => row.category === ACQUISITION_CATEGORY && isAssetAcquisitionFactKey(row.key),
+  );
+  return {
+    acquisitions: rows
+      .filter((row) => isAcquisition(row.value))
+      .map((row) => ({ key: row.key, value: row.value as AssetAcquisitionFactValue })),
+    malformedKeys: rows.filter((row) => !isAcquisition(row.value)).map((row) => row.key),
+  };
+}
