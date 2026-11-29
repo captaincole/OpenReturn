@@ -13,6 +13,8 @@ import {
   type InternationalBoycottTaxEffectValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { form1116Set, isGap } from "../../../../src/federal/1116/copies.js";
+import { withoutBoycottReduction } from "../../../../src/federal/1116/credit.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { falionScenario as falion } from "../../../scenarios/synthetic/falion/index.js";
@@ -197,6 +199,26 @@ describe("Form 1116 and Schedule 3 line 1 take the reduction", () => {
       }),
     );
     expect(run.reason(SCHEDULE_3_LINE_1)).toContain("passive category taxes");
+  });
+
+  /* Form 5713 line 6a, "the foreign tax credit before adjustment" (irs-5713-inst-2025::sec::line-6a::b01): the join (QUESTIONS.md, "Links to join"). */
+  it("without the reduction, Form 1116 line 32 is the credit before line 12 takes the attributable taxes", () => {
+    const result = evaluateScenario({
+      filing: { id: "schedule-c-5713-test", taxYear: marillin.taxYear },
+      facts: marillin.facts,
+      decisions: marillin.decisions,
+      authEmail: null,
+    });
+    const values: Record<string, unknown> = {};
+    for (const form of result.forms.values()) {
+      for (const each of form.fields) if (each.result.ok) values[each.fieldId] = each.result.value;
+    }
+    const line32 = (info: typeof result.filingInfo) => {
+      const set = form1116Set(values, info);
+      return set === undefined || isGap(set) || isGap(set.partIV) ? undefined : set.partIV?.line32;
+    };
+    expect(line32(result.filingInfo)).toBe(1600);
+    expect(line32(withoutBoycottReduction(result.filingInfo))).toBe(4200);
   });
 });
 

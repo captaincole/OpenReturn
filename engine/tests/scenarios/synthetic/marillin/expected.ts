@@ -98,7 +98,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     engineFields: {
       // Line 1 — Individuals: Enter adjusted gross income from your tax return
       "form-5713.0.line.1_individual_agi": 138000,
-      // Line 6a — Foreign tax credit
+      // Line 6a — Foreign tax credit. KNOWN WRONG: 4,200 before the line 12 reduction; Form 5713 joins later (5713-schedule-c/QUESTIONS.md).
       "form-5713.0.line.6a_foreign_tax_credit": 1600,
       // Line 6b — Deferral of earnings of controlled foreign corporations
       "form-5713.0.line.6b_cfc_deferral": 15200,

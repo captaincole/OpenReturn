@@ -35,4 +35,4 @@ Forms that file: Form 1040, Schedule 3, Form 1116, Form 5713, Schedule C (Form 5
 | Schedule 3 lines 1, 8; 1040 lines 20, 21 | Form 1116 line 35 | 1,600 |
 | 1040 line 22, 24 | 22,187 − 1,600 | 20,587 |
 | 1040 line 34, 35a | 22,900 − 20,587 | 2,313 |
-| 5713 line 6a | Form 1116 line 32, now after line 12 (QUESTIONS.md, "Links to join") | 1,600 |
+| 5713 line 6a | Form 1116 line 32, now after line 12; the right amount is 4,200, before the reduction, once Form 5713 joins (5713-schedule-c QUESTIONS.md, "Links to join") | 1,600 |

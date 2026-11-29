@@ -34,9 +34,18 @@ export function foreignTaxCredit(form: Accessor, info: Form1116FilingInfo): Valu
  * (Form 5713) line 2a(1) read it ("Foreign tax credit before adjustment").
  */
 export function creditBeforeBoycott(form: Accessor, info: Form1116FilingInfo): Value {
+  return creditOf(form, withoutBoycottReduction(info));
+}
+
+/*
+ * The info with no Schedule C (Form 5713) reduction: Form 1116 figured with
+ * line 12 and line 34 at 0. Form 5713 line 6a needs line 32 this way
+ * (federal/5713-schedule-c/QUESTIONS.md, "Links to join").
+ */
+export function withoutBoycottReduction<T extends Form1116FilingInfo>(info: T): T {
   const foreignTax = info.foreignTax;
-  if (foreignTax?.boycottReduction === undefined) return creditOf(form, info);
-  return creditOf(form, { ...info, foreignTax: { ...foreignTax, boycottReduction: undefined } });
+  if (foreignTax?.boycottReduction === undefined) return info;
+  return { ...info, foreignTax: { ...foreignTax, boycottReduction: undefined } };
 }
 
 /*
