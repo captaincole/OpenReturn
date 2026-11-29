@@ -1,0 +1,116 @@
+# FTB 3821 — open questions
+
+Each item is a place where the form and its instructions do not settle a
+rule. It gives the source text, the default the engine applies, and whether
+the default changes a dollar amount.
+
+## Two texts conflict
+
+### 1. The order in Schedule P (540) Section A2 (decided, 3821-1)
+
+- Section A2 sets no order (`ca-540-sched-p-inst-2025::sec::section-a2-instructions::b01`);
+  Section B2 puts limited carryovers first (`::section-b2-instructions::b01`).
+- Default: code 247 (eight years) comes after the film, LAMBRA, 234 (five
+  years) and 238 (seven years) credits, and before codes 205 and 204 and the
+  FTB 3540 credits. DECISION in `creditUsed.ts`, row 3821-1 in `DECISIONS.md`.
+- Changes dollars: only when the tax over TMT cannot cover every Section A2 credit.
+- FTB 3820's High-Road Cannabis Tax Credit (code 246) is placed by its own
+  form; the join puts both by the same rule.
+
+### 2. Who qualifies: the instructions add the license period (for docs/law-findings.md)
+
+- Instructions: "The fee relief approval must be for the license period that
+  begins during the taxable year" (`ca-3821-inst-2025::sec::b-qualified-taxpayer::b01`).
+- Statute: a "qualified taxpayer" is an equity licensee "that has received
+  approval ... for the fee waiver and deferral program"
+  (`ca-rtc-2025::sec::s17053.82::b`); it names no license period.
+- Default: the form's instructions decide. The licensee fact asks whether the
+  approval is for the license period that begins in 2025
+  (`feeReliefApprovedForPeriod`).
+- Changes dollars: yes, $10,000, for a licensee approved only for an earlier period.
+
+## Defaults with no conflicting text
+
+### 3. Line 5a split among several forms
+
+- Source: "enter the sum of credit claimed on line 5a from all forms FTB 3821
+  on your current year tax return" (`ca-3821-inst-2025::sec::line-5a-credit-claimed::b01`).
+  No text says which form's credit is used first.
+- Default: the forms take the credit used in print order: the own form, then
+  one form per K-1 in the order the facts were recorded. Each takes up to its
+  line 4 (`claimedByForm` in `lines.ts`).
+- Changes dollars: no. The total claimed and the total carried over are the
+  same; only which form's line 6 holds the carryover differs.
+
+### 4. One own credit per return
+
+- Source: "Complete a separate form FTB 3821 for the credit generated"
+  (`ca-3821-inst-2025::sec::specific-line-instructions::b01`); "If you have
+  multiple cannabis licenses for which you received fee waivers, enter only
+  one" (`::part-i-licensee-information::b01`); "$10,000 per taxable year for
+  each qualified taxpayer" (`::line-1-credit-amount::b01`).
+- Default: one licensee fact per return, one line 1 of $10,000. Two spouses
+  on a joint return who each hold their own equity license are not modeled.
+- Changes dollars: possibly $10,000 for that joint return. No text says
+  whether a joint return holds one qualified taxpayer or two.
+
+### 5. A carryover with no license this year
+
+- Source: line 3 "Enter the credit amount from the 2024 form FTB 3821, line 6"
+  (`ca-3821-inst-2025::sec::line-3-credit-carryover-from-prior-year-s::b01`).
+- Default: a carryover above 0 files the own form with line 1 blank; Part I
+  then asks for the licensee fact (the name and number of the earlier license).
+- Changes dollars: no.
+
+### 6. FTB 4197 reads this form (one source)
+
+- FTB 4197's CBIS row column (c) adds FTB 3821 line 1 to the other credits
+  stated for the activity; column (d) is the own form's line 5a when no other
+  credit is stated. With another credit stated, column (d) stays FTB 4197's
+  gap: the other credit forms' amounts used are not in the engine.
+- The CBIS row exists only when the return states a cannabis activity
+  (`ca_cannabis_activity.<slug>`). An own FTB 3821 with no activity fact does
+  not put a row on FTB 4197.
+- FTB 4197 Part II (a K-1 from a cannabis entity) does not read this form's
+  K-1 forms: Part II column (d) is the entity schedule's total of credits,
+  stated on the FTB 4197 fact, and the two facts are not linked.
+- Changes dollars: no; FTB 4197 changes no tax.
+
+### 7. Rounding of a K-1 credit with cents
+
+- Default: each form rounds its own line 2 and line 3 to the nearest dollar
+  (one form per K-1, so no total is added across K-1s on one form).
+- Changes dollars: at most $1 per K-1.
+
+## Gaps (unsupported, with a reason)
+
+- A license held by a disregarded single member LLC: the credit is limited to
+  the tax with the LLC's income less the tax without it, and none is used in a
+  loss year (`ca-3821-inst-2025::sec::c-limitations::b02`). The engine does
+  not figure the tax twice.
+- Form 540 line 35 over $5,000,000: the business credit limitation and the
+  FTB 3870 election (line 5c).
+- Form 540NR: Schedule P (540NR) does not take this credit; lines 58 to 60 of
+  Form 540NR name FTB 3821 in their gap.
+- A fifth Section A2 credit: line 9 of Schedule P (540) is not filled.
+
+## Proposals for a discussion
+
+- Link FTB 4197 Part II to this form's K-1 forms: a `cannabisPassThroughKey`
+  on the K-1 credit fact would let Part II column (e) read the K-1 form's line
+  5a, as Part I column (d) reads the own form's.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header (name, SSN type and number, SOS blank) | stated rule |
+| Part I lines A and B | stated rule, stated answer |
+| Line 1 ($10,000) | stated rule (instructions and statute) |
+| Lines 2 and 3 | stated rule, stated answer |
+| Line 4 | stated rule (the form's arithmetic) |
+| Line 5a | stated rule (Schedule P column (b)); the split among forms is own reading |
+| Line 5b | stated rule ("If you are not a corporation, enter -0-") |
+| Line 5c | stated rule; unsupported above $5,000,000 of tax |
+| Line 6 | stated rule (the form's arithmetic) |
+| No published example with numbers | — |

@@ -4,7 +4,8 @@
  * (198; the DECISION in 3807/creditUsed.ts), then FTB 3554's New Employment
  * Credit (234; the DECISION in 3554/creditUsed.ts), then FTB 3814's new
  * donated fresh fruits or vegetables credit (238; the DECISION in
- * 3814/creditUsed.ts), then FTB 3548's disabled access credit (205) and FTB
+ * 3814/creditUsed.ts), then FTB 3821's cannabis equity tax credit (247; the
+ * DECISION in 3821/creditUsed.ts), then FTB 3548's disabled access credit (205) and FTB
  * 3547's donated agricultural products transportation credit (204; the
  * DECISIONs in 3548/creditUsed.ts and 3547/creditUsed.ts), then FTB 3540's
  * Section A2 credits (the DECISION in 3540/repealedCredits.ts).
@@ -40,6 +41,9 @@ import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { freshFruitCreditOffered } from "../3814/creditUsed.js";
 import type { Form3814FilingInfo } from "../3814/filingInfo.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
+import { cannabisEquityCreditOffered } from "../3821/creditUsed.js";
+import type { Form3821FilingInfo } from "../3821/filingInfo.js";
+import { CANNABIS_EQUITY_CREDIT_CODE, CANNABIS_EQUITY_CREDIT_NAME } from "../3821/lines.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import type { ScheduleP } from "./types.js";
 
@@ -50,6 +54,7 @@ type Info = SchedulePFilingInfo &
   Form3547FilingInfo &
   Form3554FilingInfo &
   Form3814FilingInfo &
+  Form3821FilingInfo &
   Form3540FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
@@ -71,7 +76,7 @@ const noCreditReason = (line: number) =>
 
 /* Four Section A2 credits: the engine fills lines 6 to 8 only. */
 const MORE_CREDITS_THAN_LINES =
-  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3548's, FTB 3547's and FTB 3540's); the engine does not fill line 9.";
+  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3821's, FTB 3548's, FTB 3547's and FTB 3540's); the engine does not fill line 9.";
 
 const BALANCES_BEFORE_A2: Array<keyof ScheduleP> = [
   "1.part3.5_child_dependent_care_credit_col_c",
@@ -90,7 +95,7 @@ function balanceBeforeA2(form: Form): number | undefined {
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
-/* The film credits of Section A2, then the LAMBRA credit, FTB 3554's, FTB 3814's, FTB 3548's and FTB 3547's credits when above 0. */
+/* The film credits of Section A2, then the LAMBRA credit, FTB 3554's, FTB 3814's, FTB 3821's, FTB 3548's and FTB 3547's credits when above 0. */
 function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const film = filmCreditsAvailable(info);
   if (film === undefined || isGap(film)) return film;
@@ -100,6 +105,8 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
   if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
   const freshFruit = freshFruitCreditOffered((fieldId) => form[fieldId], info);
   if (freshFruit === undefined || isGap(freshFruit)) return freshFruit;
+  const cannabisEquity = cannabisEquityCreditOffered((fieldId) => form[fieldId], info);
+  if (cannabisEquity === undefined || isGap(cannabisEquity)) return cannabisEquity;
   const disabledAccess = disabledAccessA2Credit(form, info);
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
   const agTransport = agTransportCreditOffered((fieldId) => form[fieldId], info);
@@ -129,6 +136,15 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
       : []),
     ...(freshFruit > 0
       ? [{ code: FRESH_FRUIT_CREDIT_CODE, name: FRESH_FRUIT_CREDIT_NAME, available: freshFruit }]
+      : []),
+    ...(cannabisEquity > 0
+      ? [
+          {
+            code: CANNABIS_EQUITY_CREDIT_CODE,
+            name: CANNABIS_EQUITY_CREDIT_NAME,
+            available: cannabisEquity,
+          },
+        ]
       : []),
     ...disabledAccess,
     ...(agTransport > 0

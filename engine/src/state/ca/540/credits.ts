@@ -55,6 +55,8 @@ import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { files3809, TTA_CREDIT_CODE, TTA_CREDIT_NAME, ttaCreditUsed } from "../3809/creditUsed.js";
 import { files3814, freshFruitCreditOnReturn } from "../3814/creditUsed.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
+import { cannabisEquityCreditOnReturn, files3821 } from "../3821/creditUsed.js";
+import { CANNABIS_EQUITY_CREDIT_CODE, CANNABIS_EQUITY_CREDIT_NAME } from "../3821/lines.js";
 import {
   files3835,
   HISTORIC_REHAB_CREDIT_CODE,
@@ -178,6 +180,8 @@ function otherCredits(
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  const cannabisEquity = cannabisEquityCreditOnReturn(read, info);
+  if (typeof cannabisEquity !== "number") return cannabisEquity;
   const agTransport = agTransportCreditOnReturn(read, info);
   if (typeof agTransport !== "number") return agTransport;
   const enterpriseZone = enterpriseZoneCreditUsed(read, info);
@@ -209,6 +213,12 @@ function otherCredits(
     { name: LAMBRA_CREDIT_NAME, code: LAMBRA_CREDIT_CODE, amount: lambra },
     { name: NEW_EMPLOYMENT_CREDIT_NAME, code: NEW_EMPLOYMENT_CREDIT_CODE, amount: newEmployment },
     { name: FRESH_FRUIT_CREDIT_NAME, code: FRESH_FRUIT_CREDIT_CODE, amount: freshFruit },
+    // FTB 3821 (code 247) after code 238 (the DECISION in 3821/creditUsed.ts).
+    {
+      name: CANNABIS_EQUITY_CREDIT_NAME,
+      code: CANNABIS_EQUITY_CREDIT_CODE,
+      amount: cannabisEquity,
+    },
     {
       name: DISABLED_ACCESS_CREDIT_NAME,
       code: DISABLED_ACCESS_CREDIT_CODE,
@@ -265,6 +275,7 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3592(info) ||
   files3523(info) ||
   files3814(info) ||
+  files3821(info) ||
   files3835(info) ||
   files3540(info);
 

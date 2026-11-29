@@ -72,9 +72,13 @@ export interface CaCannabisActivityFactValue {
   businessKey?: string;
   /* The farm fact (Schedule F) of the activity, when it is a farm. One of the two keys. */
   farmKey?: string;
-  /* Column (c): the California credits the activity generated this year, as each credit form figures them. */
+  /*
+   * Column (c): the California credits the activity generated this year, as
+   * each credit form figures them. FTB 3821's cannabis equity tax credit is
+   * not in it: FTB 4197 reads that credit from FTB 3821 (caCannabisEquity.ts).
+   */
   creditsGenerated?: number;
-  /* Column (d): the California credits from the activity claimed or used this year, as Schedule P (540) takes them. */
+  /* Column (d): the California credits from the activity claimed or used this year, as Schedule P (540) takes them; FTB 3821's credit is not in it either. */
   creditsClaimedUsed?: number;
 }
 

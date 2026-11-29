@@ -3,10 +3,11 @@
  * resolver (resolveInfo.ts); each field reads one column of one row.
  */
 
-import { defineForm, type BindingFn } from "../../../defineForm.js";
+import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
+import { cannabisEquityClaimedOwn } from "../3821/creditUsed.js";
 import type { Figure4197, Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
 import { isGap4197, itemOnCopy, ROWS_PER_PART } from "./lines.js";
 import type { Form4197 } from "./types.js";
@@ -26,13 +27,19 @@ const valueOf = (figure: Figure4197): number | Unsupported | undefined =>
 function rowField<R>(
   rows: (info: Info) => R[] | undefined,
   line: number,
-  read: (row: R) => Value,
-): (form: unknown, info: Info) => Value {
-  return (_, info) => {
+  read: (row: R, form: FormAccessor<Form4197>, info: Info) => Value,
+): (form: FormAccessor<Form4197>, info: Info) => Value {
+  return (form, info) => {
     const row = rows(info)?.[itemOnCopy(info.form4197CopyIndex ?? 0, line)];
-    return row === undefined ? undefined : read(row);
+    return row === undefined ? undefined : read(row, form, info);
   };
 }
+
+/* Column (d) of a Part I row: FTB 3821's own line 5a when the row says so, else the row's figure. */
+const claimedUsed = (row: PartIRow, form: FormAccessor<Form4197>, info: Info): Value =>
+  row.claimedIsCannabisEquity === true
+    ? cannabisEquityClaimedOwn((fieldId) => form[fieldId], info)
+    : valueOf(row.creditsClaimedUsed);
 
 const partI = (info: Info) => info.taxExpenditurePartI;
 const partII = (info: Info) => info.taxExpenditurePartII;
@@ -48,13 +55,12 @@ function partIBindings(): Record<string, unknown> {
   const bindings: Record<string, unknown> = {};
   for (let line = 1; line <= ROWS_PER_PART; line++) {
     const prefix = `0.part1.${line}`;
-    const field = (read: (row: PartIRow) => Value) => rowField(partI, line, read);
+    const field = (read: (row: PartIRow, form: FormAccessor<Form4197>, info: Info) => Value) =>
+      rowField(partI, line, read);
     bindings[`${prefix}_expenditure_code_col_a`] = field((row) => row.code);
     bindings[`${prefix}_deductions_claimed_col_b`] = field((row) => valueOf(row.deductions));
     bindings[`${prefix}_credits_generated_col_c`] = field((row) => valueOf(row.creditsGenerated));
-    bindings[`${prefix}_credits_claimed_used_col_d`] = field((row) =>
-      valueOf(row.creditsClaimedUsed),
-    );
+    bindings[`${prefix}_credits_claimed_used_col_d`] = field(claimedUsed);
     bindings[`${prefix}_exclusions_col_e`] = field((row) => valueOf(row.exclusion));
     bindings[`${prefix}_other_amount_col_g`] = field(() => undefined);
   }

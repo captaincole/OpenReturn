@@ -21,6 +21,7 @@ import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
 import { lambraCreditOnReturn } from "../3807/creditUsed.js";
 import { ttaCreditUsed } from "../3809/creditUsed.js";
 import { freshFruitCreditOnReturn } from "../3814/creditUsed.js";
+import { cannabisEquityCreditOnReturn } from "../3821/creditUsed.js";
 import { historicRehabCreditOnReturn } from "../3835/creditUsed.js";
 import type { OtherStateCreditInput, ScheduleSFilingInfo } from "./filingInfo.js";
 import { scheduleSLines, type ScheduleSLines } from "./lines.js";
@@ -92,6 +93,9 @@ export function californiaTaxLiability(
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  // FTB 3821's cannabis equity tax credit, after code 238 in Section A2.
+  const cannabisEquity = cannabisEquityCreditOnReturn(read, info);
+  if (typeof cannabisEquity !== "number") return cannabisEquity;
   const disabledAccess = disabledAccessCreditOnReturn(read, info);
   if (typeof disabledAccess !== "number") return disabledAccess;
   const agTransport = agTransportCreditOnReturn(read, info);
@@ -117,6 +121,7 @@ export function californiaTaxLiability(
     lambra,
     newEmployment,
     freshFruit,
+    cannabisEquity,
     disabledAccess,
     agTransport,
     enterpriseZone,

@@ -11,6 +11,7 @@ import {
 import { spousePropertiesOnReturn } from "../../../federal/rentals/passive.js";
 import { sum } from "../../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { cannabisEquityGenerated } from "../3821/resolveInfo.js";
 import { cannabisActivityDeductions } from "./cannabisActivities.js";
 import type { Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
 import {
@@ -41,7 +42,12 @@ function readExclusions(inputs: ResolverInputs) {
   };
 }
 
-/* The CBIS row: column (b) from the schedules, columns (c) and (d) as stated. */
+/*
+ * The CBIS row: column (b) from the schedules, columns (c) and (d) as stated,
+ * plus FTB 3821's credit for the taxpayer's own equity license: its line 1 in
+ * column (c), its line 5a in column (d) (one source; the activity fact states
+ * the other credits only).
+ */
 function cannabisRow(
   inputs: ResolverInputs,
   joint: boolean,
@@ -51,10 +57,13 @@ function cannabisRow(
   const figures = cannabisActivityDeductions(inputs, joint, activities);
   const generated = statedDollars(sum(...activities.map((each) => each.value.creditsGenerated)));
   const used = statedDollars(sum(...activities.map((each) => each.value.creditsClaimedUsed)));
+  const equity = cannabisEquityGenerated(inputs);
+  const onlyEquity = generated === 0 && used === 0 && equity > 0;
   const row: Omit<PartIRow, "code"> = {
     deductions: cannabisDeductionsTotal(figures.deductions),
-    creditsGenerated: generated,
-    creditsClaimedUsed: creditsClaimedUsed(generated, used),
+    creditsGenerated: generated + equity,
+    creditsClaimedUsed: onlyEquity ? undefined : creditsClaimedUsed(generated + equity, used),
+    ...(onlyEquity ? { claimedIsCannabisEquity: true } : {}),
   };
   return { row, unlinkedKeys: figures.unlinkedKeys };
 }
