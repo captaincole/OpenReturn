@@ -1,0 +1,49 @@
+# Schedule H (Form 5471): open questions
+
+Separate Schedule H reports a foreign corporation's current earnings and profits (E&P) for U.S. tax purposes. The engine prints one copy for each Form 5471 of a Category 4 or 5a filer. The filer states the adjustments and the split by category in `foreign_corporation.<slug>.schedule_h`; the engine reads line 1 from Schedule C and figures the totals, the general category, the average rate and line 5d.
+
+## Two texts conflict
+
+1. **5471-schedule-h-1: which average rate.** The form names the section 989(b)(3) average; the regulation defines it as the simple average of the daily rates. The engine averages the H.10 business days of the corporation's own tax year, not the IRS yearly average (`DECISIONS.md`, `averageRate.ts`).
+
+## Defaults and readings (no conflicting text)
+
+1. **Line 1 source.** "If the foreign corporation's books are maintained in functional currency in accordance with U.S. GAAP, enter on line 1 the functional currency GAAP income or (loss) from line 22 of Schedule C" (`irs-5471-inst-2025::sec::lines-2a-through-2i::b01`). With no stated foreign book income, the engine reads Schedule C line 22 from the corporation's fact. A stated `netIncomePerForeignBooks` replaces it. Changes dollars only when the filer states it.
+2. **Line 1 under DASTM.** "Enter on line 1 the dollar GAAP income or (loss) from line 22 of Schedule C" (`::schedule-h::b02`, `b03`). The engine reads the U.S. dollars column and ignores stated foreign book income. Stated rule.
+3. **One column per line.** The column heads are "Net Additions" and "Net Subtractions". The filer states one signed net per line; the engine puts it in one column. A net of 0 leaves both blank. No dollars.
+4. **The general category is the rest of line 5c.** "Schedule H is only prepared for the general, passive, and section 901(j) categories of income" (`::line-2i::b01`). So 5c(i) = 5c − 5c(ii) − 5c(iii). The filer states the passive and section 901(j) parts. Own reading of the form's arithmetic. No dollars beyond the split. A category line with 0 is blank: the lines are entered "as applicable" (`::line-5c-2::b01`). Lines 3, 4, 5a and 5c print 0. No dollars.
+5. **Line 5e for a dollar or DASTM corporation.** No translation is made: "If the foreign corporation uses DASTM, enter on line 5d the same amount entered on line 5c" (`::line-5d-2::b01`). The engine prints 1.0000 on line 5e. No text says what goes there. No dollars.
+6. **Four decimal places.** "rounded to at least four places" (`::other-reporting-requirements::b01`). The engine rounds to four and divides by the printed rate, as the yen example does. The note on more places "if failure to do so would materially distort" does not apply to the 20 supported currencies (the smallest, GBP near 0.76, keeps five significant digits). Under $1 on typical amounts.
+7. **A currency the engine does not support.** Lines 5d and 5e are gaps with a reason. Lines 1 to 5c still print. No dollars dropped silently.
+8. **More than four section 901(j) countries.** Row (D) is a gap: the rest go on an attached sheet (`irs-5471-inst-2025::sec::specific-instructions::b01`), as Form 5471 does for its tables.
+9. **Blocked income.** "The E&P ... must not be reduced by all or any part of such E&P that could not have been distributed" (`::line-5e-2::b01`). The engine takes the stated amounts as they are; the filer must not subtract blocked E&P. No rule to compute.
+10. **Category 5b.** The chart checks Schedule H for Categories 4 and 5a only, and "Category 5b filers are not required to file Schedule H for foreign-controlled CFCs" (`::schedule-h::b01`). A 5b filer files none. Stated rule.
+11. **Item F alternative information** (Rev. Proc. 2019-40) can change how the amounts are found, not which lines print. The engine prints the stated amounts.
+
+## Links to join
+
+| This form | Other form | Rule |
+| --- | --- | --- |
+| Line 1 | Form 5471 Schedule C line 22 | Read today: `corporations.ts` uses `incomeStatementTotals` of `federal/5471/lines.ts` |
+| Line 2g | Separate Schedule E, Part I, Section 1, line 6, column (m), and Part III, line 3, column (i) | The form says "see"; line 2g is the difference between book tax expense and E&P taxes (`::line-2g::b01`), stated today. A join could check it against Schedule E once Schedule E has rules |
+| Line 2i | Form 5471 Schedule G line 9b | The parent's QUESTIONS.md says the same amount goes on line 2i; line 2i holds every other adjustment too, so it stays stated |
+| Lines 5c(i), 5c(ii), 5c(iii)(A) to (D) | Separate Schedule J, Part I, line 3, column (a) | "Enter the current-year E&P (or deficit in E&P) amount from the applicable line 5c of Schedule H" (`::line-3-4::b01`). Exported: `form5471ScheduleHCopies(inputs)` in `corporations.ts`, each copy's `lines.generalCategory`, `lines.passiveCategory`, `lines.section901jCategory` |
+| Line 5d | Separate Schedule J and Schedule E (dollar E&P) | The dollar amount at the average rate; same export (`line5dDollars`, `rate`) |
+
+## Proposals for a discussion
+
+1. **One average-rate helper in `currency/rates.ts`.** Schedules E, H, J and P all translate at a corporation's average rate (section 986 and 989(b)). Today the average of the H.10 business days lives in this folder (`averageRate.ts`). A shared `averageRate(code, first, last)` beside `dailyRate` would give every schedule the same rule. It changes no value.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header | Stated rule (`::schedule-h::b01`, `b02`) |
+| Line 1 | Stated rule (`::lines-2a-through-2i::b01`, `::schedule-h::b03`) |
+| Lines 2a to 2i | Stated answers; the column choice is own reading |
+| Lines 3, 4, 5a, 5c | The form's arithmetic (`irs-5471-schh-face-2025::sec::face-page-1::b02`) |
+| Line 2g sign | Published example (`::line-2i::b02`, the $4 tax) |
+| Line 5b | Stated rule (`::line-5b-2::b01`) |
+| Lines 5c(i) to 5c(iii) | 5c(ii), 5c(iii) stated answers; 5c(i) own reading of the form's arithmetic |
+| Line 5d | Published example (the yen division, `::other-reporting-requirements::b02`); rate by decision 5471-schedule-h-1 |
+| Line 5e | Stated rule (four places, divide-by); 1.0000 for no translation is own reading |
