@@ -40,7 +40,9 @@ The engine holds a K-1 as printed (`facts/kinds/scheduleK1.ts`), and the K-1 ins
 ## Second opinions
 
 - **Published examples.** None with numbers for a notice of inconsistent treatment: the instructions' worked figures are the AAR's imputed underpayment. A web search for a filled-in form found only the blank forms of earlier years. Not compared.
-- **PolicyEngine-US.** It fills no forms and models no Form 8082. Not compared.
+- **PolicyEngine-US.** It fills no forms and models no Form 8082. A code search of the repository (main at `8769cc75bc`, 2026-11-28) for "8082" and "inconsistent treatment" found no variable or parameter for the form. Not compared.
+- **IRS Direct File.** No checkout in this worktree. Not compared.
+- **Blind fill (2026-11-28).** A preparer filled 14 cases from the blank form and the instructions only: amounts, the treatment-only items, an omitted item, no K-1, five items on two copies, a loss changed to income, and cents. Every cell matched the engine, so no line changed. The preparer's doubts are items 6 (treatment only: (c) filled, (d) and (e) blank) and 8 (cents) above; the others change no dollars.
 
 ## Confidence
 
