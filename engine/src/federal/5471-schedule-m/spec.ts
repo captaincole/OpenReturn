@@ -11,4 +11,9 @@ export const form5471ScheduleMSpec = makeFormSpec({
   relativeDir: "federal/5471-schedule-m",
   register,
   resolveInfo: resolve5471ScheduleMInfo,
+  // One Schedule M for each Form 5471 of a Category 4 filer (resolveInfo.ts), both pages each.
+  copies: {
+    count: (info) => info?.form5471ScheduleM?.length ?? 1,
+    select: (info, index) => info && { ...info, form5471ScheduleMCopyIndex: index },
+  },
 });
