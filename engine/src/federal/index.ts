@@ -270,10 +270,24 @@ import { form8846Spec } from "./8846/spec.js";
 import { form8853Spec } from "./8853/spec.js";
 import form8854CatalogJson from "./8854/catalog.json";
 import { form8854Spec } from "./8854/spec.js";
+import form8858ScheduleMCatalogJson from "./8858-schedule-m/catalog.json";
+import { form8858ScheduleMSpec } from "./8858-schedule-m/spec.js";
+import form8858CatalogJson from "./8858/catalog.json";
+import { form8858Spec } from "./8858/spec.js";
 import { form8859Spec } from "./8859/spec.js";
 import { form8862Spec } from "./8862/spec.js";
 import { form8863Spec } from "./8863/spec.js";
 import { form8864Spec } from "./8864/spec.js";
+import form8865ScheduleGCatalogJson from "./8865-schedule-g/catalog.json";
+import { form8865ScheduleGSpec } from "./8865-schedule-g/spec.js";
+import form8865ScheduleHCatalogJson from "./8865-schedule-h/catalog.json";
+import { form8865ScheduleHSpec } from "./8865-schedule-h/spec.js";
+import form8865ScheduleOCatalogJson from "./8865-schedule-o/catalog.json";
+import { form8865ScheduleOSpec } from "./8865-schedule-o/spec.js";
+import form8865SchedulePCatalogJson from "./8865-schedule-p/catalog.json";
+import { form8865SchedulePSpec } from "./8865-schedule-p/spec.js";
+import form8865CatalogJson from "./8865/catalog.json";
+import { form8865Spec } from "./8865/spec.js";
 import form8866CatalogJson from "./8866/catalog.json";
 import { form8866Spec } from "./8866/spec.js";
 import form8867CatalogJson from "./8867/catalog.json";
@@ -545,6 +559,13 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form5471ScheduleRCatalogJson),
   fixtureFileSchema.parse(form8992ScheduleACatalogJson),
   fixtureFileSchema.parse(form8993CatalogJson),
+  fixtureFileSchema.parse(form8858CatalogJson),
+  fixtureFileSchema.parse(form8858ScheduleMCatalogJson),
+  fixtureFileSchema.parse(form8865CatalogJson),
+  fixtureFileSchema.parse(form8865ScheduleGCatalogJson),
+  fixtureFileSchema.parse(form8865ScheduleHCatalogJson),
+  fixtureFileSchema.parse(form8865ScheduleOCatalogJson),
+  fixtureFileSchema.parse(form8865SchedulePCatalogJson),
 ];
 
 /* A tuple, so that each spec keeps its own type: filingInfo.ts reads FilingInfo from it. */
@@ -727,6 +748,13 @@ export const FEDERAL_SPECS = [
   form5471ScheduleRSpec,
   form8992ScheduleASpec,
   form8993Spec,
+  form8858Spec,
+  form8858ScheduleMSpec,
+  form8865Spec,
+  form8865ScheduleGSpec,
+  form8865ScheduleHSpec,
+  form8865ScheduleOSpec,
+  form8865SchedulePSpec,
 ] as const;
 
 export const FEDERAL_FORMS: FormSpec[] = [...FEDERAL_SPECS];
