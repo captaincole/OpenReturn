@@ -120,6 +120,8 @@ export * from "./kinds/farmerEstimatedTax.js";
 export * from "./kinds/farmerOrFisherman.js";
 export * from "./kinds/farmIncomeAveraging.js";
 export * from "./kinds/farmRental.js";
+export * from "./kinds/foreignCorporation.js";
+export * from "./kinds/foreignCorporationSchedules.js";
 export * from "./kinds/foreignCurrency.js";
 export * from "./kinds/foreignEarnedIncome.js";
 export * from "./kinds/foreignFinancialAsset.js";
