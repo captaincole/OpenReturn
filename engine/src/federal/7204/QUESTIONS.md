@@ -55,16 +55,26 @@ Each place where the form and its instructions do not settle a rule. The engine 
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header: names, SSNs, address | stated rule (`specific-instructions::b01`) |
-| Reason boxes | own reading (item 2) |
-| Line 1 | stated rule, 2025 original return only (item 1) |
-| Line 6a | stated answer; layout own reading (item 6) |
-| Line 6b | stated answer (item 3) |
-| Line 6c | stated rule (`line-6c::b01`), no published example with numbers |
-| Line 6d | stated answer (item 4) |
-| Line 6e | stated rule; layout own reading (item 5) |
+| Field group                  | Confidence                                                      |
+| ---------------------------- | --------------------------------------------------------------- |
+| Header: names, SSNs, address | stated rule (`specific-instructions::b01`)                      |
+| Reason boxes                 | own reading (item 2)                                            |
+| Line 1                       | stated rule, 2025 original return only (item 1)                 |
+| Line 6a                      | stated answer; layout own reading (item 6)                      |
+| Line 6b                      | stated answer (item 3)                                          |
+| Line 6c                      | stated rule (`line-6c::b01`), no published example with numbers |
+| Line 6d                      | stated answer (item 4)                                          |
+| Line 6e                      | stated rule; layout own reading (item 5)                        |
+
+## Blind fill
+
+- A blind preparer filled 12 cases from the blank form and the instructions only (2026-11-28). All lines match the engine except the street line of the two cases with a unit: the blind fill wrote "900 Pike St, Unit 12", the engine "900 Pike St Unit 12".
+- The face asks for "Number, street, and room or suite no." with no format. The engine joins the street and the unit with a space, as the other forms do (`state/ca/3504`, `federal/8886`). No dollars change.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc75bc, 2026-11-28): it does not model Form 7204, a contested foreign tax or the provisional credit election. `foreign_tax_credit_potential` is a bare input ("Foreign tax credit from Form 1116") with no formula, so nothing compares.
+- The repository names no other reference implementation that models Form 7204 or Form 1116. Not compared.
 
 ## Proposals for a discussion
 
