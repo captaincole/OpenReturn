@@ -28,6 +28,8 @@ Form T is Rev. December 2013; its instructions are `irs-t-timber-inst-2025` and 
 
 12. **Cost-sharing payments.** "If you have been reimbursed under any governmental reforestation cost-sharing program, you may not claim these expenses unless the amount reimbursed has been included in your income" (`line-4a::b02`). The stand fact states its expenditures net of any payment left out of income; the engine does not check it. Changes dollars when a payment is left in.
 
+13. **Notes at face value.** Part I line 4 is "Amount paid: ... b In interest-bearing notes c In non-interest-bearing notes" (`face-part-i::b01`), and Part III line 4 is "Amount received" with the same two rows (`face-part-iii::b01`). No text says whether a note without interest is entered at its face amount or at a discounted value. The engine prints the stated amount of each note, and lines 8 and 6 add them; the blind fill read the notes the same way. Changes dollars when a preparer discounts a note without interest.
+
 ## Where the results go
 
 The instructions send each result to another form; the engine binds one.
@@ -39,6 +41,13 @@ The instructions send each result to another form; the engine binds one.
 
 - **Link a timber account to its business.** A `business` slug on the account fact would let Schedule C line 12 or Schedule F take the depletion deduction from Form T. The deduction is not line 10: timber cut but not sold goes into closing inventory (`irs-pub-225-2025::sec::timber-depletion::b03`), and with a section 631(a) election the basis is part of the Form 4797 gain. The link needs the quantity sold and the inventory rule, a change to how Schedule C reads expenses.
 - **Feed Form 4797 from Part III and section 631(a).** A Part III sale or a 631(a) cutting would add a Form 4797 Part I row: price (or the FMV on the first day of the year), the Part II basis, the date acquired. That is a second source of Form 4797 rows next to the business property sale fact, a change to the structure of Form 4797.
+
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 14 cases (Parts I to V) from the blank form and the instructions only. All 74 values match the engine: no dollar difference and no blank-against-0 difference. The preparer's doubts are questions 3 and 13 here and decisions t-timber-1 and t-timber-3; each was read the same way as the engine.
+- **PolicyEngine-US 2.154.4 (commit 8769cc75bc).** It does not model timber: no depletion, no section 631, no section 194 reforestation deduction, and its list of above-the-line deductions has no line 24d. Nothing to compare.
+- **Other projects.** The repository names no other reference implementation that models Form T or section 194.
+- **The constants against the statute.** The $10,000 and $5,000 limits of lines 4a match section 194(b)(1)(B) (`usc-26-2025::sec::s194::b-1`).
 
 ## Confidence
 
