@@ -43,6 +43,14 @@ No text conflicts in these. "Done" means the engine applies the default.
 13. **Event dates.** Not now: a date outside the partnership's year is not checked; the taxpayer states the events of the year.
 14. **The partial regulatory allocation.** Done: the gain is the allocation, up to the remaining built-in gain (`cfr-26-2025::sec::s1.721(c)-5::d-2`), and the basis rises by the gain (`::d-1`).
 15. **The SSN prints without dashes.** Not now: the renderer prints digits only in every federal box typed `ssn`, as on Form 8838-P.
+16. **Part I column (f) with no gain.** Done (found by the blind fill): the box is checked only for a partial event with a gain above 0. "Check the box if there is a partial acceleration event and the U.S. transferor recognizes a partial gain" (`part-i-3::b03`). A section 734 distribution whose section 731(a) gain covers the adjustment is a partial event (`cfr-26-2025::sec::s1.721(c)-5::d-3`) with no gain, so its row prints with the box empty. No dollars.
+
+## Doubts from the blind fill
+
+The blind preparer filled 13 cases from the form and its instructions. Two of its readings change dollars; the engine keeps its own.
+
+- **Part I column (e) for a section 734 distribution (decision 8865-schedule-h-1).** The blind fill entered the gain recognized (adjustment $60,000 less section 731(a) gain $15,000: $45,000). The engine enters the section 734 adjustment, $60,000. The regulation rules out the blind reading: "the partnership will not increase its basis under § 1.721(c)-4(c)(2) by the amount of gain recognized by the U.S. transferor" (`cfr-26-2025::sec::s1.721(c)-5::d-3`). The only open choice is the decision's: the section 734 increase, or 0.
+- **Part V column (d), the share outside section 367.** The engine and the blind fill agree: the remaining built-in gain times the part of the property that no U.S. person is treated as transferring under section 367 ($800,000 × 25% = $200,000). The blind preparer names another reading, the whole $800,000. The instructions exclude "any gain or income recognized by the U.S. transferor pursuant to section 367 that is reported elsewhere on the return" (`irs-8865-inst-2025::sec::part-v-2::b03`), so the engine keeps the share.
 
 ## Proposals for a discussion
 
@@ -52,7 +60,7 @@ No text conflicts in these. "Done" means the engine applies the default.
 
 ## Second opinions
 
-- **PolicyEngine-US.** Not compared: it does not model section 721(c) or Form 8865.
+- **PolicyEngine-US.** Not compared: it does not model section 721(c) or Form 8865. Checked 2026-11-29 on version 2.155.1 (commit c44636b2b7): no variable or parameter under `gov/irs` names section 721(c), the gain deferral method or Form 8865.
 - **IRS Direct File.** Not compared: it supports no foreign partnership.
 
 ## Confidence by field group
@@ -65,7 +73,8 @@ No text conflicts in these. "Done" means the engine applies the default.
 | Part I (d), full and deemed | Stated rule (1.721(c)-4(c)(1), 4(b)(4)) |
 | Part I (d), partial | Stated rule (1.721(c)-5(d)(2), (d)(3)) |
 | Part I (e) | Stated rule; decision 8865-schedule-h-1 for a section 734 distribution |
-| Part I (f), Parts II and III | Stated answers with the stated citation rule |
+| Part I (f) | Stated rule (`part-i-3::b03`): a partial event with a gain above 0 (item 16) |
+| Parts II and III | Stated answers with the stated citation rule |
 | Part IV (c), (d) | Stated answers |
 | Part IV (e) | Own reading (decision 8865-schedule-h-3) of 1.704-3(a)(7) |
 | Part V (d) | Stated rule (1.721(c)-5(e)); the shape of 1.721(c)-7(b)(5), Example 5, which gives no dollar result |

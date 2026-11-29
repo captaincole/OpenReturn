@@ -71,9 +71,17 @@ export function basisAdjustment(event: AccelerationEvent): number {
   return accelerationGain(event);
 }
 
-/* Part I column (f): "Check the box if there is a partial acceleration event" (part-i-3::b03). */
+/*
+ * Part I column (f): "Check the box if there is a partial acceleration event
+ * and the U.S. transferor recognizes a partial gain for the section 721(c)
+ * property" (part-i-3::b03). Both conditions hold: a section 734 distribution
+ * whose section 731(a) gain covers the adjustment is still a partial event
+ * (cfr-26-2025::sec::s1.721(c)-5::d-3), but no gain is recognized, so the box
+ * stays empty.
+ */
 export const isPartialAcceleration = (event: AccelerationEvent): boolean =>
-  event.kind === "partial_regulatory_allocation" || event.kind === "partial_section_734";
+  (event.kind === "partial_regulatory_allocation" || event.kind === "partial_section_734") &&
+  accelerationGain(event) > 0;
 
 /*
  * Part I column (b): "including the citation in the case of a partial or

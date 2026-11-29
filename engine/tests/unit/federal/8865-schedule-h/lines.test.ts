@@ -111,6 +111,11 @@ describe("Part I, a partial acceleration event for a section 734 distribution (1
     expect(accelerationGain(distribution(10000, 15000))).toBe(0);
   });
 
+  it("checks column (f) only when the transferor recognizes a gain (part-i-3::b03)", () => {
+    expect(isPartialAcceleration(distribution(60000, 15000))).toBe(true);
+    expect(isPartialAcceleration(distribution(20000, 30000))).toBe(false);
+  });
+
   it("is never more than the remaining built-in gain", () => {
     expect(accelerationGain(distribution(500000, 0, 280000))).toBe(280000);
   });
