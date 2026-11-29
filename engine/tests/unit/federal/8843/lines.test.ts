@@ -149,8 +149,11 @@ describe("line 4b and the return the form goes with", () => {
     expect(residency2025(true, true, true)).toBe("dual_status");
   });
 
-  it("met with no residency in 2024: a dual-status year; the 2024 answer is needed first", () => {
-    expect(residency2025(true, false, false)).toBe("dual_status");
+  it("met with no residency in 2024: the residency starting date decides; the 2024 answer is needed first", () => {
+    expect(residency2025(true, false, false, false)).toBe("dual_status");
+    expect(residency2025(true, false, false, true)).toBe("resident_all_year");
+    expect(residency2025(true, false, false)).toBeUndefined();
+    expect(residency2025(true, false, true)).toBe("dual_status");
     expect(residency2025(true, undefined, false)).toBeUndefined();
   });
 });

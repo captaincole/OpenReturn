@@ -136,11 +136,45 @@ describe("Form 8843 the return it goes with", () => {
     expect(run.value("0.line.4b_days_excluded_2025")).toBe(214);
   });
 
-  it("met but not a resident in 2024, or residency ends in 2025: a dual-status gap", () => {
-    const first = evaluate([...otherFacts, claim({ residentDuring2024: false })]);
+  it("met but not a resident in 2024 from a later starting date, or residency ends in 2025: a dual-status gap", () => {
+    const first = evaluate([
+      ...otherFacts,
+      claim({ residentDuring2024: false, residencyStartingDate: "2025-03-16" }),
+    ]);
+    expect(first.missing).toEqual([]);
     expect(first.gap("0.header.address_united_states")).toContain("dual-status");
     const last = evaluate([...otherFacts, claim({ residencyEndsIn2025: true })]);
     expect(last.gap("0.header.address_united_states")).toContain("dual-status");
+  });
+
+  /*
+   * The review's case: H-1B from September 1, 2024 (122 days, not a resident in
+   * 2024), H-1B to June 30, 2025, then F-1 (184 days on line 4b). 181 + 122/3 is
+   * 221.7 days, and the first counted day of 2025 is January 1: a resident all
+   * year (irs-pub-519-2025::sec::first-year-of-residency::b01).
+   */
+  const FIRST_YEAR: Partial<ExemptIndividualFactValue> = {
+    daysPresent2025: 365,
+    daysExcluded2025: 184,
+    daysPresent2024: 122,
+    daysPresent2023: 0,
+    residentDuring2024: false,
+  };
+
+  it("a first year with a residency starting date of January 1: a resident all year, no gap", () => {
+    const run = evaluate([
+      ...otherFacts,
+      claim({ ...FIRST_YEAR, residencyStartingDate: "2025-01-01" }),
+    ]);
+    expect(run.missing).toEqual([]);
+    expect(run.gap("0.header.address_united_states")).toBeUndefined();
+    expect(run.gap("0.header.address_country_of_residence")).toBeUndefined();
+  });
+
+  it("a first year with no starting date: the claim is listed until it is given", () => {
+    const run = evaluate([...otherFacts, claim(FIRST_YEAR)]);
+    expect(run.missing).toEqual([TAXPAYER]);
+    expect(run.gap("0.header.address_united_states")).toBeUndefined();
   });
 
   it("met with no 2024 answer: the claim is listed until it is given", () => {

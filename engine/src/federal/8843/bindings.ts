@@ -27,7 +27,7 @@ type Answer<T> = (form: unknown, info: Form8843FilingInfo) => T | Unsupported | 
 const NONRESIDENT =
   "Without the days on line 4b this person does not meet the substantial presence test (irs-8843-form-2025::sec::substantial-presence-test::b01), so they are a nonresident alien for 2025. Their return is Form 1040-NR, or this form alone with no return (when-and-where-to-file::b01); the addresses depend on which. The engine prepares neither, and the Form 1040 of this return is not their return.";
 const DUAL_STATUS =
-  "This person meets the substantial presence test, but was not a U.S. resident during 2024 or stops being one in 2025, so 2025 is a dual-status year (irs-pub-519-2025::sec::first-year-of-residency::b01, dual-status-aliens::b01). The form goes with a dual-status return, which the engine does not prepare, and the Form 1040 of this return is not that return.";
+  "This person meets the substantial presence test, but stops being a U.S. resident in 2025, or was not one during 2024 and has a residency starting date after January 1, so 2025 is a dual-status year (irs-pub-519-2025::sec::first-year-of-residency::b01, dual-status-aliens::b01). The form goes with a dual-status return, which the engine does not prepare, and the Form 1040 of this return is not that return.";
 
 /* The person this copy prints; undefined on a copy with none. */
 const personOf = (info: Form8843FilingInfo): Form8843Person | undefined =>

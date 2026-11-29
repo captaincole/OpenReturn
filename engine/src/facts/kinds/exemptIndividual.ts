@@ -85,6 +85,14 @@ export interface ExemptIndividualFactValue {
    */
   residentDuring2024?: boolean;
   /*
+   * The residency starting date of a first year of residency, YYYY-MM-DD:
+   * "generally the first day you are present in the United States during that
+   * calendar year" (irs-pub-519-2025::sec::first-year-of-residency::b01).
+   * Needed only when the test is met and the person was not a resident during
+   * 2024; the engine reads only whether it is January 1.
+   */
+  residencyStartingDate?: string;
+  /*
    * Residency ends in 2025: the person leaves the United States and is not a
    * resident during any part of 2026 (Pub. 519, Last Year of Residency). Absent: no.
    */
@@ -203,6 +211,7 @@ function answersOf(row: Record<string, unknown>): Partial<ExemptIndividualFactVa
     daysNotCounted2023: daysOf(row.daysNotCounted2023),
     otherDaysNotCounted2025: daysOf(row.otherDaysNotCounted2025),
     residentDuring2024: flagOf(row.residentDuring2024),
+    residencyStartingDate: dateOf(row.residencyStartingDate),
     residencyEndsIn2025: flagOf(row.residencyEndsIn2025),
     institution: textOf(row.institution),
     programDirector: textOf(row.programDirector),

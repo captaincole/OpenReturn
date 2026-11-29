@@ -132,19 +132,31 @@ export const line4b = (claimed: number, mayExclude: boolean): number => (mayExcl
 
 export type Residency2025 = "resident_all_year" | "nonresident" | "dual_status";
 
+/* The residency starting date that makes a first year of residency a whole year. */
+export const FIRST_DAY_OF_TAX_YEAR = `${TAX_YEAR}-01-01`;
+
 /*
  * Which return the form goes with. Not met: a nonresident alien for 2025. Met:
- * a resident, from January 1 only when the person was a resident during 2024
- * (irs-pub-519-2025::sec::department-of-the-treasury-3::b02), and to December
- * 31 unless residency ends in 2025; else a dual-status year
- * (dual-status-aliens::b01). undefined: the 2024 answer is still needed.
+ * a resident to December 31 unless residency ends in 2025; else a dual-status
+ * year (dual-status-aliens::b01). The residency starts on January 1 when the
+ * person was a resident during 2024
+ * (irs-pub-519-2025::sec::department-of-the-treasury-3::b02); else on the
+ * residency starting date, "generally the first day you are present in the
+ * United States during that calendar year"
+ * (irs-pub-519-2025::sec::first-year-of-residency::b01), so a starting date of
+ * January 1 is a resident all year too. undefined: the 2024 answer, or for a
+ * first year the starting date, is still needed.
  */
 export function residency2025(
   met: boolean,
   residentDuring2024: boolean | undefined,
   residencyEndsIn2025: boolean,
+  startsJanuary1?: boolean,
 ): Residency2025 | undefined {
   if (!met) return "nonresident";
   if (residentDuring2024 === undefined) return undefined;
-  return residentDuring2024 && !residencyEndsIn2025 ? "resident_all_year" : "dual_status";
+  if (residencyEndsIn2025) return "dual_status";
+  if (residentDuring2024) return "resident_all_year";
+  if (startsJanuary1 === undefined) return undefined;
+  return startsJanuary1 ? "resident_all_year" : "dual_status";
 }

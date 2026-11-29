@@ -9,6 +9,7 @@ import type {
   ExemptIndividualOwner,
 } from "../../facts/index.js";
 import {
+  FIRST_DAY_OF_TAX_YEAR,
   line12Yes,
   line4b,
   line8Yes,
@@ -161,6 +162,27 @@ function presenceOf(
   });
 }
 
+/* The return the form goes with, and the residency answer it still needs (lines.ts residency2025). */
+function residencyOf(
+  value: Answers,
+  presence: SubstantialPresence | undefined,
+): { residency?: Residency2025; needed: string[] } {
+  if (presence === undefined) return { needed: [] };
+  const startDate = value.residencyStartingDate;
+  const residency = residency2025(
+    presence.met,
+    value.residentDuring2024,
+    value.residencyEndsIn2025 === true,
+    startDate === undefined ? undefined : startDate === FIRST_DAY_OF_TAX_YEAR,
+  );
+  if (residency !== undefined || !presence.met) return { residency, needed: [] };
+  return {
+    needed: [
+      value.residentDuring2024 === undefined ? "residentDuring2024" : "residencyStartingDate",
+    ],
+  };
+}
+
 export function form8843Person(fact: ExemptIndividualFact): Form8843Person {
   const { value } = fact;
   const mayExclude = mayExcludeOf(value);
@@ -172,10 +194,7 @@ export function form8843Person(fact: ExemptIndividualFact): Form8843Person {
     value.daysPresent2025 !== undefined &&
     printed4b > value.daysPresent2025;
   const presence = tooMany ? undefined : presenceOf(value, printed4b);
-  const residency =
-    presence &&
-    residency2025(presence.met, value.residentDuring2024, value.residencyEndsIn2025 === true);
-  const needs2024 = presence?.met === true && value.residentDuring2024 === undefined;
+  const { residency, needed: residencyAnswer } = residencyOf(value, presence);
   const missing = [...partIAnswers(value), ...partAnswers(value)]
     .filter(([, answer]) => answer === undefined)
     .map(([name]) => name);
@@ -184,11 +203,7 @@ export function form8843Person(fact: ExemptIndividualFact): Form8843Person {
     key: fact.key,
     owner: fact.owner,
     value,
-    missing: [
-      ...missing,
-      ...limitAnswer(value, mayExclude),
-      ...(needs2024 ? ["residentDuring2024"] : []),
-    ],
+    missing: [...missing, ...limitAnswer(value, mayExclude), ...residencyAnswer],
     mayExclude,
     line4b: printed4b,
     line8Yes: isTeacherOrTrainee(value) && years ? line8Yes(years) : undefined,
