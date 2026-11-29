@@ -11,4 +11,9 @@ export const form5471ScheduleESpec = makeFormSpec({
   relativeDir: "federal/5471-schedule-e",
   register,
   resolveInfo: resolve5471ScheduleEInfo,
+  // One Schedule E for each separate category of each foreign corporation, and a TOTAL one (copies.ts), all three pages each.
+  copies: {
+    count: (info) => info?.form5471ScheduleE?.copies.length ?? 1,
+    select: (info, index) => info && { ...info, form5471ScheduleECopyIndex: index },
+  },
 });
