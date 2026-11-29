@@ -36,6 +36,7 @@ import { line1Row } from "../6781/lines.js";
 import { form8621IncomeUpperBound } from "../8621/totals.js";
 import { form8814IncomeUpperBound } from "../8814/children.js";
 import { form8824GainUpperBound, form8824HasInvestmentIncome } from "../8824/upperBound.js";
+import { form8992IncomeUpperBound } from "../8992/receivers.js";
 import {
   passThroughHasInvestmentIncome,
   passThroughIncomeUpperBound,
@@ -135,6 +136,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     form8621IncomeUpperBound(inputs),
     // A CFC's Schedule I income reaches AGI through Schedule 1 lines 8n and 8z (Form 5471).
     form5471IncomeUpperBound(inputs),
+    // A GILTI inclusion reaches AGI through Schedule 1 line 8o (Form 8992).
+    form8992IncomeUpperBound(inputs),
     passThroughIncomeUpperBound(inputs.facts),
     // A positive beneficiary's adjustment increases MAGI (irs-8960-inst-2025::sec::line-13-modified-adjusted-gross-income-magi::b03).
     ...k1ItemsWithRoute(inputs, "form_8960_line_7").map((item) => atLeast(0, item.amount ?? 0)),

@@ -142,7 +142,7 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   ...sectionCBindings,
   // MANUAL EDIT: lines 8d and 24j from federal Form 2555 (foreignExclusion.ts).
   ...foreignExclusionBindings,
-  // MANUAL EDIT: line 8n from federal Schedule 1 line 8n, taken out in column B (sectionInclusion.ts).
+  // MANUAL EDIT: lines 8n and 8o from federal Schedule 1, taken out in column B (sectionInclusion.ts).
   ...sectionInclusionBindings,
   // MANUAL EDIT: line 4 from Form 4797 and Schedule D-1 (otherGains.ts).
   ...otherGainsBindings,
@@ -657,10 +657,6 @@ export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
     "Rental of personal property income (not a rental business) has no fact ingestion path yet — no scenario built for this income type.",
   "1.line.b8m_federal":
     "Olympic and Paralympic medal/USOC prize money income has no fact ingestion path — no athlete scenario built yet.",
-  "1.line.b8o_federal":
-    "IRC §951A(a) GILTI inclusion has no fact ingestion path — no GILTI/CFC scenario built yet.",
-  "1.line.b8o_subtractions":
-    "IRC §951A(a) GILTI CA subtraction adjustment requires CFC/GILTI fact ingestion — no scenario built yet.",
   "1.line.b8q_federal":
     "No fact ingestion path for ABLE account distributions; no scenario modeled yet.",
   "1.line.b8r_federal":
