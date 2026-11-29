@@ -55,6 +55,8 @@ import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { files3809, TTA_CREDIT_CODE, TTA_CREDIT_NAME, ttaCreditUsed } from "../3809/creditUsed.js";
 import { files3814, freshFruitCreditOnReturn } from "../3814/creditUsed.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
+import { files3820, highRoadCreditOnReturn } from "../3820/creditUsed.js";
+import { HIGH_ROAD_CREDIT_CODE, HIGH_ROAD_CREDIT_NAME } from "../3820/lines.js";
 import {
   files3835,
   HISTORIC_REHAB_CREDIT_CODE,
@@ -178,6 +180,8 @@ function otherCredits(
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  const highRoad = highRoadCreditOnReturn(read, info);
+  if (typeof highRoad !== "number") return highRoad;
   const agTransport = agTransportCreditOnReturn(read, info);
   if (typeof agTransport !== "number") return agTransport;
   const enterpriseZone = enterpriseZoneCreditUsed(read, info);
@@ -209,6 +213,8 @@ function otherCredits(
     { name: LAMBRA_CREDIT_NAME, code: LAMBRA_CREDIT_CODE, amount: lambra },
     { name: NEW_EMPLOYMENT_CREDIT_NAME, code: NEW_EMPLOYMENT_CREDIT_CODE, amount: newEmployment },
     { name: FRESH_FRUIT_CREDIT_NAME, code: FRESH_FRUIT_CREDIT_CODE, amount: freshFruit },
+    // FTB 3820 (code 246) after FTB 3814 in Section A2 (the DECISION in 3820/creditUsed.ts).
+    { name: HIGH_ROAD_CREDIT_NAME, code: HIGH_ROAD_CREDIT_CODE, amount: highRoad },
     {
       name: DISABLED_ACCESS_CREDIT_NAME,
       code: DISABLED_ACCESS_CREDIT_CODE,
@@ -265,6 +271,7 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3592(info) ||
   files3523(info) ||
   files3814(info) ||
+  files3820(info) ||
   files3835(info) ||
   files3540(info);
 

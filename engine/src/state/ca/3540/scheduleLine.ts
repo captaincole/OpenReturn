@@ -22,6 +22,7 @@ import { enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
 import { lambraCreditOffered } from "../3807/figures.js";
 import { ttaSectionB2RowCount } from "../3809/creditUsed.js";
 import { freshFruitCreditOffered } from "../3814/creditUsed.js";
+import { highRoadCreditOffered } from "../3820/creditUsed.js";
 import { historicRehabSectionB2RowCount } from "../3835/creditUsed.js";
 import type { RepealedCreditSection } from "./repealedCredits.js";
 
@@ -69,6 +70,7 @@ function rowsBefore(read: ReadField, info: BaseFilingInfo, section: RepealedCred
       rowOf(lambraCreditOffered(read, info)),
       rowOf(newEmploymentCreditOffered(read, info)),
       rowOf(freshFruitCreditOffered(read, info)),
+      rowOf(highRoadCreditOffered(read, info)),
       rowOf(disabledAccessCreditOffered(read, info)),
       rowOf(agTransportCreditOffered(read, info)),
     ]);

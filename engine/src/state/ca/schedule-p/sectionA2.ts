@@ -4,7 +4,8 @@
  * (198; the DECISION in 3807/creditUsed.ts), then FTB 3554's New Employment
  * Credit (234; the DECISION in 3554/creditUsed.ts), then FTB 3814's new
  * donated fresh fruits or vegetables credit (238; the DECISION in
- * 3814/creditUsed.ts), then FTB 3548's disabled access credit (205) and FTB
+ * 3814/creditUsed.ts), then FTB 3820's high-road cannabis credit (246; the
+ * DECISION in 3820/creditUsed.ts), then FTB 3548's disabled access credit (205) and FTB
  * 3547's donated agricultural products transportation credit (204; the
  * DECISIONs in 3548/creditUsed.ts and 3547/creditUsed.ts), then FTB 3540's
  * Section A2 credits (the DECISION in 3540/repealedCredits.ts).
@@ -40,6 +41,11 @@ import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { freshFruitCreditOffered } from "../3814/creditUsed.js";
 import type { Form3814FilingInfo } from "../3814/filingInfo.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
+import {
+  HIGH_ROAD_CREDIT_CODE,
+  HIGH_ROAD_CREDIT_NAME,
+  highRoadCreditOffered,
+} from "../3820/creditUsed.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import type { ScheduleP } from "./types.js";
 
@@ -90,7 +96,7 @@ function balanceBeforeA2(form: Form): number | undefined {
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
-/* The film credits of Section A2, then the LAMBRA credit, FTB 3554's, FTB 3814's, FTB 3548's and FTB 3547's credits when above 0. */
+/* The film credits of Section A2, then the LAMBRA credit, FTB 3554's, FTB 3814's, FTB 3820's, FTB 3548's and FTB 3547's credits when above 0. */
 function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const film = filmCreditsAvailable(info);
   if (film === undefined || isGap(film)) return film;
@@ -100,6 +106,9 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
   if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
   const freshFruit = freshFruitCreditOffered((fieldId) => form[fieldId], info);
   if (freshFruit === undefined || isGap(freshFruit)) return freshFruit;
+  // FTB 3820's credit (246) after FTB 3814's (the DECISION in 3820/creditUsed.ts).
+  const highRoad = highRoadCreditOffered((fieldId) => form[fieldId], info);
+  if (highRoad === undefined || isGap(highRoad)) return highRoad;
   const disabledAccess = disabledAccessA2Credit(form, info);
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
   const agTransport = agTransportCreditOffered((fieldId) => form[fieldId], info);
@@ -129,6 +138,9 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
       : []),
     ...(freshFruit > 0
       ? [{ code: FRESH_FRUIT_CREDIT_CODE, name: FRESH_FRUIT_CREDIT_NAME, available: freshFruit }]
+      : []),
+    ...(highRoad > 0
+      ? [{ code: HIGH_ROAD_CREDIT_CODE, name: HIGH_ROAD_CREDIT_NAME, available: highRoad }]
       : []),
     ...disabledAccess,
     ...(agTransport > 0
