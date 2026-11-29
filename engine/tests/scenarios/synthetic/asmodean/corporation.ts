@@ -1,0 +1,120 @@
+/*
+ * Brennholz Keramik GmbH's 2025 schedules, as Asmodean states them
+ * (README.md). Euro amounts are the books, kept in U.S. GAAP; the U.S. dollar
+ * amounts of Schedules C and F are his adviser's GAAP translation (federal/5471
+ * decision 5471-1). Schedule H is his adviser's E&P work. Made up.
+ */
+
+import type {
+  ForeignCorporationBalanceSheet,
+  ForeignCorporationEarningsAndProfitsValue,
+  ForeignCorporationIncomeStatement,
+  ForeignCorporationOtherInformation,
+  ForeignCorporationShareholderIncome,
+} from "../../../../src/facts/index.js";
+
+const both = (functionalCurrency: number, usDollars: number) => ({ functionalCurrency, usDollars });
+
+// Schedule C. Lines 6a, 12b, 15, 20 and 23b have no amount. Line 22 is EUR 96,500.
+export const BRENNHOLZ_INCOME_STATEMENT: ForeignCorporationIncomeStatement = {
+  grossReceipts: both(820000, 926600),
+  returnsAndAllowances: both(12000, 13560),
+  costOfGoodsSold: both(498000, 562740),
+  dividends: both(1500, 1695),
+  interest: both(4200, 4746),
+  grossRoyalties: both(6000, 6780),
+  capitalAssetGainOrLoss: both(9500, 10735),
+  currencyGainUnrealized: both(1200, 1356),
+  currencyGainRealized: both(-700, -791),
+  otherIncome: both(2300, 2599),
+  compensation: both(118000, 133340),
+  rentsPaid: both(36000, 40680),
+  interestPaid: both(5400, 6102),
+  depreciation: both(22000, 24860),
+  taxes: both(3100, 3503),
+  otherDeductions: both(17500, 19775),
+  incomeTaxCurrent: both(33000, 37290),
+  incomeTaxDeferred: both(2500, 2825),
+  // The translation adjustment exists only in dollars.
+  translationAdjustments: both(0, 5400),
+};
+
+const balance = (beginning: number, end: number) => ({ beginning, end });
+
+// Schedule F, in U.S. dollars. Both columns balance.
+export const BRENNHOLZ_BALANCE_SHEET: ForeignCorporationBalanceSheet = {
+  cash: balance(185000, 241900),
+  tradeReceivables: balance(142000, 150500),
+  badDebtAllowance: balance(4000, 4500),
+  inventories: balance(210000, 221000),
+  otherCurrentAssets: balance(9000, 9500),
+  depreciableAssets: balance(380000, 402000),
+  accumulatedDepreciation: balance(150000, 174860),
+  depletableAssets: balance(40000, 40000),
+  accumulatedDepletion: balance(6000, 6800),
+  land: balance(95000, 95000),
+  otherAssets: balance(4000, 4100),
+  accountsPayable: balance(96000, 102000),
+  otherCurrentLiabilities: balance(41000, 44600),
+  otherLiabilities: balance(28000, 26000),
+  commonStock: balance(50000, 50000),
+  paidInCapital: balance(200000, 200000),
+  retainedEarnings: balance(490000, 555240),
+};
+
+// Schedule G: every answer "No".
+export const BRENNHOLZ_OTHER_INFORMATION: ForeignCorporationOtherInformation = {
+  ownsForeignPartnershipInterest: false,
+  ownsTrustInterest: false,
+  ownsDisregardedEntitiesOrBranches: false,
+  hasQbuWithOtherCurrency: false,
+  baseErosionPaymentOrBenefit: false,
+  section267ADisallowed: false,
+  costSharingArrangement: false,
+  triangularReorganizationStock: false,
+  section367dIntangibles: false,
+  expatriatedForeignSubsidiary: false,
+  reportableTransaction: false,
+  section901mDisqualifiedTax: false,
+  section909Taxes: false,
+  line14Yes: false,
+  section163jDisallowed: false,
+  section163jCarryforward: false,
+  extraordinaryReduction: false,
+  safeHavenLoanWithinRange: false,
+  safeHavenLoanOutsideRange: false,
+  topUpTaxPaid: false,
+  section304Transaction: false,
+};
+
+// Schedule I, from his adviser's Worksheet A line 53: the passive income is foreign personal holding company income.
+export const BRENNHOLZ_SHAREHOLDER_INCOME: ForeignCorporationShareholderIncome = {
+  foreignPersonalHoldingCompanyIncome: 9520,
+  incomeBlocked: false,
+  incomeUnblocked: false,
+  hasExtraordinaryDispositionAccount: false,
+};
+
+/*
+ * Separate Schedule H. The books are kept in U.S. GAAP, so line 1 is Schedule
+ * C line 22 (no foreign book income stated). Each adjustment is the net of
+ * its line: above 0 adds, below 0 subtracts.
+ */
+export const BRENNHOLZ_EARNINGS_AND_PROFITS: ForeignCorporationEarningsAndProfitsValue = {
+  adjustments: {
+    capitalGains: -2800, // the E&P basis of the sold kiln is higher than the book basis
+    depreciation: 4600, // book depreciation above the E&P straight-line amount
+    depletion: 450, // the clay pit: cost depletion below the book charge
+    investmentAllowance: 3000, // a German investment allowance taken in the books
+    statutoryReserves: 5000, // a charge to the statutory reserve
+    inventory: -1900, // section 263A costs kept in inventory
+    incomeTaxes: 2500, // the deferred tax expense of Schedule C line 21b
+    currencyGains: -1200, // the unrealized gain of Schedule C line 8a
+    other: 750, // a stock compensation accrual (attached statement)
+  },
+  passiveCategory: 8400,
+  section901jCategory: [
+    { countryCode: "SY", amount: 1300 },
+    { countryCode: "IR", amount: 650 },
+  ],
+};
