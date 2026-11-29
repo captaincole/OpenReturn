@@ -135,6 +135,7 @@ export * from "./kinds/isoExercise.js";
 export * from "./kinds/itemizedOther.js";
 export * from "./kinds/k1Holding.js";
 export * from "./kinds/languagePreference.js";
+export * from "./kinds/lifoElection.js";
 export * from "./kinds/likeKindExchange.js";
 export * from "./kinds/lookBackInterest.js";
 export * from "./kinds/lowIncomeHousingBuilding.js";

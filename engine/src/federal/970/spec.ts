@@ -11,4 +11,9 @@ export const form970Spec = makeFormSpec({
   relativeDir: "federal/970",
   register,
   resolveInfo: resolve970Info,
+  // One Form 970 for each LIFO election (federal/970/filingInfo.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form970Elections?.length ?? 1),
+    select: (info, index) => info && { ...info, form970CopyIndex: index },
+  },
 });
