@@ -167,7 +167,8 @@ work together:
 - **Refund**: 8379, 1310 (8888 splits the refund).
 - **Disclosure**: 8275, 8275-R, 8886. **Treaty**: 8833. **Territory**: 4563.
   **Preference** (how the IRS writes to a person): Schedule LEP, 9000.
-- **Debt and loss**: 982 (Schedule 1 and Schedule CA read it), 172.
+- **Debt and loss**: 982 (Schedule 1 and Schedule CA read it), 172, 8990 (the
+  limit on business interest; Schedule C reads it).
 - **Others**: 8958 (community property), 8697 (long-term contracts), 965-A
   (foreign corporations), 8859 (D.C. homebuyer credit).
 

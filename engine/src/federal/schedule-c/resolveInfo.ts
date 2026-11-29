@@ -1,4 +1,5 @@
 import {
+  BUSINESS_INTEREST_LIMIT_KEY,
   businessesOnReturn,
   type BusinessFactValue,
   type HomeOfficeSimplified,
@@ -78,6 +79,13 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 ),
             )
             .map((business) => [business.key, undefined]),
+          // MANUAL EDIT: lines 16a, 16b and 28 to 31 wait on Form 8990's answers (federal/8990/reduction.ts).
+          ...businesses
+            .filter(
+              ({ value }) =>
+                value.interestLimitHold?.kind === "waits" && value.interestLimitHold.answer,
+            )
+            .map(() => [BUSINESS_INTEREST_LIMIT_KEY, undefined]),
         ]),
       ),
     },

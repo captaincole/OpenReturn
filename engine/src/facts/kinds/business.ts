@@ -162,7 +162,17 @@ export interface BusinessFactValue {
   w2WagesPaid?: number;
   /* Form 8995-A line 7: UBIA (unadjusted basis immediately after acquisition) of qualified property. */
   qualifiedPropertyUbia?: number;
+  /*
+   * Never stated: Form 8990's limit holds lines 16a and 16b and every line that
+   * adds them, while the limit waits on an answer or cannot be figured
+   * (federal/8990/reduction.ts sets it in businessesOnReturn).
+   */
+  interestLimitHold?: BusinessInterestHold;
 }
+
+/* answer: the Form 8990 answers (business_interest.limit) are what is missing. */
+export type BusinessInterestHold =
+  { kind: "waits"; answer: boolean } | { kind: "gap"; reason: string };
 
 const BUSINESS_CATEGORY = "self_employment";
 

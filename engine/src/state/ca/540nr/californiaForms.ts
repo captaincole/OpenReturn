@@ -17,6 +17,7 @@ import { resolve3507Info } from "../3507/resolveInfo.js";
 import { resolve3510Info } from "../3510/resolveInfo.js";
 import { resolve3514Info } from "../3514/resolveInfo.js";
 import { resolve3526Info } from "../3526/resolveInfo.js";
+import { resolve3540Info } from "../3540/resolveInfo.js";
 import { resolve3541Info } from "../3541/resolveInfo.js";
 import { resolve3547Info } from "../3547/resolveInfo.js";
 import { resolve3554Info } from "../3554/resolveInfo.js";
@@ -57,6 +58,8 @@ export const FORMS_ONLY_WITH_540: ReadonlyArray<FormOnlyWith540> = [
   { formId: "form-3547", name: "FTB 3547", resolve: resolve3547Info },
   { formId: "form-3554", name: "FTB 3554", resolve: resolve3554Info },
   { formId: "form-3814", name: "FTB 3814", resolve: resolve3814Info },
+  // Its credits on lines 58 to 60 and its recapture on line 73.
+  { formId: "form-3540", name: "FTB 3540", resolve: resolve3540Info },
   { formId: "form-3800-ca", name: "FTB 3800", resolve: resolve3800CaInfo },
   { formId: "form-3803", name: "FTB 3803", resolve: resolve3803Info },
   { formId: "schedule-g-1", name: "Schedule G-1", resolve: resolveScheduleG1Info },

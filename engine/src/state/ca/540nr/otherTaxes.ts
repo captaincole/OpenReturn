@@ -46,18 +46,21 @@ export const line72BehavioralHealthServicesTax: Form540NRLine<
 /*
  * Line 73: the additional tax on an early distribution from FTB 3805P, and
  * the other taxes the line lists (::line-73-other-taxes-and-credit-recapture::b01).
- * FTB 3805P is figured for Form 540 only: a named gap when needed. NQDC tax
- * and IRC 453A interest have no facts, as on Form 540 line 63. Credit
- * recapture: FTB 3835 line 7, "Include the additional tax for credit
- * recapture, if any, on line 73" (::b02; ca-3835-inst-2025::sec::line-7-credit-recapture::b02
- * names "Form 540NR ... line 73"). Blank when no form has an amount.
+ * FTB 3805P and FTB 3540 (its Part II recapture) are figured for Form 540
+ * only: a named gap when needed. NQDC tax and IRC 453A interest have no
+ * facts, as on Form 540 line 63. Credit recapture: FTB 3835 line 7, "Include
+ * the additional tax for credit recapture, if any, on line 73" (::b02;
+ * ca-3835-inst-2025::sec::line-7-credit-recapture::b02 names "Form 540NR ...
+ * line 73"). Blank when no form has an amount.
  */
 export const line73OtherTaxes: Form540NRLine<"2.line.73_other_taxes_credit_recapture"> = (
   form,
   info,
-) => gapFor(info, "form-3805p") ?? sumOrBlank(form["form-3835.0.line.7_credit_recapture"]);
+) =>
+  gapFor(info, "form-3805p", "form-3540") ??
+  sumOrBlank(form["form-3835.0.line.7_credit_recapture"]);
 
-const OTHER_TAX_FORMS = ["form-5870a", "form-3805p"];
+const OTHER_TAX_FORMS = ["form-5870a", "form-3805p", "form-3540"];
 
 /* FTB 3835 files with a recapture event whose answers are not complete: the total waits for it. */
 const historicRehabRecaptureWaits = (info: Form540NRFilingInfo) =>
