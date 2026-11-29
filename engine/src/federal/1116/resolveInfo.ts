@@ -22,6 +22,11 @@ import {
 import { scheduleBCarryover } from "../1116-schedule-b/carryover.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve4563Info } from "../4563/resolveInfo.js";
+import {
+  boycottCreditReductionOf,
+  type BoycottCreditReduction,
+  type CreditCategory,
+} from "../5713-schedule-c/family.js";
 import { receivedOnReturn } from "../passThrough/receipts.js";
 import type { ForeignTaxInfo, Form1116CategoryInfo, Form1116FilingInfo } from "./filingInfo.js";
 import { electionLimit } from "./lines.js";
@@ -162,24 +167,74 @@ function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm
     line12Gap: excluded ? EXCLUDED_INCOME_GAP : undefined,
     line16Gap: lossAccounts ? LOSS_ACCOUNT_GAP : undefined,
     line22Gap: decidedToFile(inputs, "5471") ? FORM_5471_GAP : undefined,
-    boycottGap: boycottAgreementGap(inputs),
   };
 }
 
 /*
- * Line 34: "if you agree to participate in, or cooperate with, an international
- * boycott ... you must reduce either the total taxes available for credit or
- * the credit otherwise allowable" (irs-1116-inst-2025::sec::line-12-2::b04),
- * by the international boycott factor of Schedule A (Form 5713) or the taxes
- * Schedule B identifies (b05). Schedules A, B and C (Form 5713) have no rules
- * yet, so a boycott agreement makes the reduced credit a gap.
+ * Lines 12 and 34: "if you agree to participate in, or cooperate with, an
+ * international boycott ... you must reduce either the total taxes available
+ * for credit or the credit otherwise allowable" (irs-1116-inst-2025::sec::line-12-2::b04),
+ * by the taxes specifically attributable to the boycott operations on line 12,
+ * or by the international boycott factor on line 34 (b05). Schedules A or B
+ * and C (Form 5713) figure it (federal/5713-schedule-c/family.ts); while their
+ * answers wait, a boycott agreement makes the reduced credit a gap that names them.
  */
-const BOYCOTT_GAP =
-  "The international boycott report (Form 5713 line 12) shows a boycott agreement, so the foreign tax credit must be reduced by the international boycott factor or by the taxes attributable to the boycott (irs-1116-inst-2025::sec::line-12-2::b04, b05), figured on Schedules A or B and C (Form 5713), which the engine does not fill yet.";
+const BOYCOTT_GAP = (waitingFor: readonly string[]) =>
+  `The international boycott report (Form 5713 line 12) shows a boycott agreement, so the foreign tax credit must be reduced by the international boycott factor or by the taxes attributable to the boycott (irs-1116-inst-2025::sec::line-12-2::b04, b05), figured on Schedules A or B and C (Form 5713), and they wait for ${waitingFor.length > 0 ? waitingFor.join(", ") : "their answers"}.`;
 
-function boycottAgreementGap(inputs: ResolverInputs): string | undefined {
+const attributableGap = (category: string) =>
+  `Schedule B (Form 5713) attributes ${category} category foreign taxes to the boycott that are more than the ${category} category foreign taxes the return claims, so line 12 cannot take them (irs-5713-schc-form-2025::sec::line-2b::b01).`;
+
+/* The attributable taxes of each category fit within that category's taxes (with the election, all of them). */
+function misplacedCategory(
+  reduction: BoycottCreditReduction,
+  sources: ForeignTaxSource[],
+  filesForm: boolean,
+): string | undefined {
+  if (reduction.method !== "specific_attribution") return undefined;
+  const taxesOf = (category?: string) =>
+    sum(
+      ...sources
+        .filter((source) => category === undefined || source.category === category)
+        .map((source) => source.foreignTaxPaid),
+    );
+  if (!filesForm) {
+    const total = reduction.taxes.passive + reduction.taxes.general;
+    return total > taxesOf() ? "passive" : undefined;
+  }
+  return (["passive", "general"] as const).find(
+    (category) => reduction.taxes[category] > taxesOf(category),
+  );
+}
+
+/* A filed Form 1116 asks for the Form 5713 schedules' answers while line 34 waits for them. */
+const boycottAnswers = (foreignTax: ForeignTaxInfo): string[] => foreignTax.boycottWaitingFor ?? [];
+
+/* The categories whose taxes the credit claims: the election's are passive. */
+function claimedCategories(sources: ForeignTaxSource[], filesForm: boolean): CreditCategory[] {
+  if (!filesForm) return ["passive"];
+  const taxed = sources.filter((source) => source.foreignTaxPaid > 0);
+  return (["passive", "general"] as const).filter((category) =>
+    taxed.some((source) => source.category === category),
+  );
+}
+
+function boycottOf(
+  inputs: ResolverInputs,
+  sources: ForeignTaxSource[],
+  filesForm: boolean,
+): Pick<ForeignTaxInfo, "boycottGap" | "boycottReduction" | "boycottWaitingFor"> {
   const { report } = readInternationalBoycottReport(inputs.facts);
-  return report !== undefined && agreesToBoycott(report.value) ? BOYCOTT_GAP : undefined;
+  if (report === undefined || !agreesToBoycott(report.value)) return {};
+  const outcome = boycottCreditReductionOf(inputs, claimedCategories(sources, filesForm));
+  if ("gap" in outcome) return { boycottGap: outcome.gap };
+  if ("waitingFor" in outcome) {
+    return { boycottGap: BOYCOTT_GAP(outcome.waitingFor), boycottWaitingFor: outcome.waitingFor };
+  }
+  const misplaced = misplacedCategory(outcome.reduction, sources, filesForm);
+  return misplaced === undefined
+    ? { boycottReduction: outcome.reduction }
+    : { boycottGap: attributableGap(misplaced) };
 }
 
 /*
@@ -216,10 +271,15 @@ export function resolve1116Info(inputs: ResolverInputs): Form1116FilingInfo {
     taxesWaiting: k1.waiting || foreignIncomeWaits(inputs),
     currencyGap: foreignIncomeGap(inputs),
     ...formGaps(inputs, sources, filesForm),
+    ...boycottOf(inputs, sources, filesForm),
   };
   return {
     mustFile: { "form-1116": mustFile },
-    missingInputs: { "form-1116": filesForm ? requiredAnswers(categories, inputs) : [] },
+    missingInputs: {
+      "form-1116": filesForm
+        ? [...requiredAnswers(categories, inputs), ...boycottAnswers(foreignTax)]
+        : [],
+    },
     foreignTax,
   };
 }

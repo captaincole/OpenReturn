@@ -1,0 +1,207 @@
+/*
+ * Schedule J (Form 1118) on a whole return: who files it, what it waits for,
+ * the cases it cannot compute, every field with a rule, and nothing else on
+ * the return changes. The synthetic mandelain scenario is the base.
+ */
+
+import { describe, expect, it } from "vitest";
+import {
+  FORM_1118_FILER_KEY,
+  FORM_1118_SCHEDULE_J_KEY,
+  getForm1118CategoryFacts,
+  makeForm1118CategoryFactKey,
+  type Form1118ScheduleJValue,
+} from "../../../../src/facts/index.js";
+import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import catalogJson from "../../../../src/federal/1118-schedule-j/catalog.json";
+import { parenthesizedFields } from "../../../../src/federal/1118-schedule-j/cells.js";
+import { scheduleJNumeratorOf } from "../../../../src/federal/1118-schedule-j/figures.js";
+import type { Form1118ScheduleJFilingInfo } from "../../../../src/federal/1118-schedule-j/filingInfo.js";
+import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
+import { SCHEDULE_J } from "../../../scenarios/synthetic/mandelain/form1118.js";
+import { mandelainScenario as base } from "../../../scenarios/synthetic/mandelain/index.js";
+import { narishmaScenario } from "../../../scenarios/synthetic/narishma/index.js";
+import { tigraineScenario } from "../../../scenarios/synthetic/tigraine/index.js";
+
+const FORM = "form-1118-schedule-j";
+const MUST_FILE = "decisions.scope.must_file_1118_schedule_j";
+const MUST_FILE_1118 = "decisions.scope.must_file_1118";
+const PREFIX = `${FORM}.`;
+
+const replacing = (key: string, value: unknown) =>
+  base.facts.map((fact) => (fact.key === key ? { ...fact, value } : fact));
+const withAnswers = (answers: Partial<Form1118ScheduleJValue>) =>
+  replacing(FORM_1118_SCHEDULE_J_KEY, { ...SCHEDULE_J, ...answers });
+const decided = (key: string, value: boolean): AIDecisionRow[] => [
+  ...base.decisions.filter((row) => row.decisionKey !== key),
+  { ...base.decisions[0], id: `dec-${key}`, decisionKey: key, decision: value },
+];
+
+function evaluate(facts: TaxFactRow[] = base.facts, decisions: AIDecisionRow[] = base.decisions) {
+  const result = evaluateScenario({
+    filing: { id: "schedule-j-test", taxYear: base.taxYear },
+    facts,
+    decisions,
+    authEmail: null,
+  });
+  const form = result.forms.get(FORM);
+  const field = (key: string) => form?.fields.find((each) => each.fieldId === PREFIX + key)?.result;
+  const value = (key: string) => {
+    const found = field(key);
+    return found?.ok ? found.value : undefined;
+  };
+  const files = form?.mustFile.ok === true && form.mustFile.value === true;
+  return { result, form, field, value, files, pending: pendingInputs(result) };
+}
+
+describe("who files Schedule J (Form 1118)", () => {
+  it("files when Form 1118 files and the Schedule J fact is stated", () => {
+    expect(evaluate().files).toBe(true);
+  });
+
+  it("does not file without its fact, and no other form changes", () => {
+    const without = evaluate(base.facts.filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY));
+    expect(without.files).toBe(false);
+    const withIt = evaluate();
+    const otherForms = (run: ReturnType<typeof evaluate>) =>
+      JSON.stringify(
+        [...run.result.forms]
+          .filter(([formId]) => formId !== FORM)
+          .map(([formId, form]) => [
+            formId,
+            form.mustFile,
+            form.fields.map((field) => field.result),
+          ]),
+      );
+    expect(otherForms(without)).toBe(otherForms(withIt));
+  });
+
+  it("does not file when Form 1118 does not file", () => {
+    expect(evaluate(base.facts, decided(MUST_FILE_1118, false)).files).toBe(false);
+  });
+
+  it("its own decision wins either way", () => {
+    expect(evaluate(base.facts, decided(MUST_FILE, false)).files).toBe(false);
+    const withoutFact = base.facts.filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY);
+    const run = evaluate(withoutFact, decided(MUST_FILE, true));
+    expect(run.files).toBe(true);
+    expect(run.pending.pendingFacts).toContain(FORM_1118_SCHEDULE_J_KEY);
+    expect(run.value("0.part1.1_col_i")).toBeUndefined();
+  });
+});
+
+describe("what Schedule J waits for", () => {
+  it("waits for Form 1118's filer", () => {
+    const run = evaluate(base.facts.filter((fact) => fact.key !== FORM_1118_FILER_KEY));
+    expect(run.files).toBe(true);
+    expect(run.pending.pendingFacts).toContain(FORM_1118_FILER_KEY);
+  });
+
+  it("waits for a category when none is stated", () => {
+    const run = evaluate(
+      base.facts.filter((fact) => !fact.key.startsWith("corporate_ftc.category.")),
+    );
+    expect(run.pending.pendingFacts).toContain("corporate_ftc.category");
+  });
+
+  it("waits for its fact when an election is out of range", () => {
+    const run = evaluate(withAnswers({ electedForeignLossRecapturePercentage: 40 }));
+    expect(run.pending.pendingFacts).toContain(FORM_1118_SCHEDULE_J_KEY);
+    expect(run.value("0.part1.7_col_vi")).toBeUndefined();
+  });
+
+  it("waits for its fact when a balance is negative", () => {
+    const run = evaluate(
+      withAnswers({ overallForeignLossAccounts: { general: { beginning: -5 } } }),
+    );
+    expect(run.pending.pendingFacts).toContain(FORM_1118_SCHEDULE_J_KEY);
+  });
+});
+
+describe("cases the engine does not compute", () => {
+  const isGap = (run: ReturnType<typeof evaluate>, key: string) => {
+    return (run.field(key) as { unsupported?: boolean } | undefined)?.unsupported === true;
+  };
+
+  it("a section 904(f)(3) disposition makes every amount unsupported, the header prints", () => {
+    const run = evaluate(withAnswers({ section904f3Disposition: true }));
+    expect(isGap(run, "0.part1.1_col_i")).toBe(true);
+    expect(isGap(run, "1.part4.6_col_v")).toBe(true);
+    expect(run.value("0.header.name_of_corporation")).toBe("Corvane Basin Fabrication Inc");
+  });
+
+  it("the section 904(g)(5) election over later losses is unsupported", () => {
+    const election = { percentage: 100, onlyPre2018Losses: false };
+    expect(
+      isGap(
+        evaluate(withAnswers({ electedDomesticLossRecapture: election })),
+        "0.part1.11_col_iii",
+      ),
+    ).toBe(true);
+  });
+
+  it("two categories in column (v) need a computer-generated schedule", () => {
+    const template = base.facts.find((fact) => fact.key.endsWith(".italy-treaty"))!;
+    const second = {
+      ...template,
+      id: "f-syria",
+      key: makeForm1118CategoryFactKey("sanctioned"),
+      value: { code: "901j", country: "SY", rows: [{ country: "SY", services: 1_000 }] },
+    };
+    expect(isGap(evaluate([...base.facts, second]), "0.part1.1_col_v")).toBe(true);
+  });
+});
+
+describe("the elections", () => {
+  it("an elected 100% recaptures each overall domestic loss account in full", () => {
+    const run = evaluate(
+      withAnswers({ electedDomesticLossRecapture: { percentage: 100, onlyPre2018Losses: true } }),
+    );
+    expect(run.value("0.part1.10_col_vi")).toBe(690_000);
+    expect(run.value("1.part4.6_col_iii")).toBe(0);
+  });
+
+  it("an elected 80% of line 6 income raises the foreign loss recapture to the accounts' maximum", () => {
+    const run = evaluate(withAnswers({ electedForeignLossRecapturePercentage: 80 }));
+    // 80% of 940,000 is 752,000; the accounts can take 610,000.
+    expect(run.value("0.part1.7_col_vi")).toBe(610_000);
+    expect(run.value("0.part1.7_col_iv")).toBe(376_000);
+  });
+});
+
+describe("every field and the link to Form 1118", () => {
+  it("every catalog field has a rule, and no field is unsupported in the scenario", () => {
+    const run = evaluate();
+    expect(run.form?.fields.length).toBe(catalogJson.fields.length);
+    const gaps = run.form?.fields.filter(
+      (field) => (field.result as { unsupported?: boolean }).unsupported === true,
+    );
+    expect(gaps).toEqual([]);
+  });
+
+  it("every box in parentheses is a field of the catalog", () => {
+    const ids = new Set(catalogJson.fields.map((field) => field.fieldId.slice(PREFIX.length)));
+    expect(parenthesizedFields().filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it.each([base, narishmaScenario, tigraineScenario])(
+    "each category's stated Form 1118 line 7 is the schedule's line 11 ($name)",
+    (scenario) => {
+      const run = evaluate(scenario.facts, scenario.decisions);
+      const info = run.result.filingInfo as Form1118ScheduleJFilingInfo;
+      for (const { key, value } of getForm1118CategoryFacts(scenario.facts)) {
+        expect(scheduleJNumeratorOf(info.form1118ScheduleJ, key)).toBe(value.scheduleJIncome);
+      }
+    },
+  );
+
+  it("line 11 and U.S. income after recapture add up to Form 1118 line 8c", () => {
+    const run = evaluate();
+    const line11 = ["i", "ii", "iii", "iv", "v"].map(
+      (column) => run.value(`0.part1.11_col_${column}`) as number,
+    );
+    const us =
+      (run.value("0.part1.8_col_vi") as number) - (run.value("0.part1.10_col_vi") as number);
+    expect(line11.reduce((total, amount) => total + amount, 0) + us).toBe(2_000_000);
+  });
+});

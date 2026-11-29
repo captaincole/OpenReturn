@@ -101,9 +101,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   },
   /*
    * Line 1 is a named gap: the boycott agreements (Form 5713 line 12) reduce
-   * the $42 credit (irs-1116-inst-2025::sec::line-12-2::b04, b05), and
-   * Schedules A and C (Form 5713) have no rules yet. Lines 1 and 8, and Form
-   * 1040 lines 20 to 24 and 37, wait for them, so none is locked.
+   * the $42 credit (irs-1116-inst-2025::sec::line-12-2::b04, b05), and she
+   * states no method for Schedules A or B and C (Form 5713). Lines 1 and 8,
+   * and Form 1040 lines 20 to 24 and 37, wait for it, so none is locked.
    */
   "schedule-3": {
     engineFields: {},

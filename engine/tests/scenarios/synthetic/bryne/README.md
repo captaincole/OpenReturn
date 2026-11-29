@@ -8,14 +8,16 @@ His own return is simple: one W-2 and the standard deduction. It is federal only
 
 His Form 8865 prints the partnership's answers and its statements (Schedules B, K, L, M, M-1, M-2 and N), translated from euros at the IRS 2025 yearly average, 0.886 euro for one dollar (decision 8865-1). Nothing on Form 8865 reaches his own forms. His share of the partnership's income reaches Form 1040 only through a Schedule K-1 fact. This scenario has none, so his Form 1040 leaves out his 60% share (about $206,000 of the $343,264 of ordinary business income, and more on other lines): it tests Form 8865 alone and is not a complete return. The engine does not ask for the K-1 yet (`federal/8865/QUESTIONS.md`, "Pattern change"). The published examples that check the categories are unit tests (`tests/unit/federal/8865/`).
 
-Forms that file: Form 1040, Form 8865.
+The purchase of 15% is his section 6046A event, so he also files Schedule P (Form 8865). Its one Part I row is the purchase: 255,000 euros at the day's rate (decision 8865-schedule-p-1), his direct interest from 45% to 60%. The contribution of the building is reported under Category 3, not on Schedule P (`exceptions-to-filing::b06`).
+
+Forms that file: Form 1040, Form 8865, Schedule P (Form 8865).
 
 ## Inputs
 
 | Input                          | Amounts                                                                                                                                       |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | W-2, Castellane Imports Inc.   | box 1 $185,000, box 2 $32,400                                                                                                                 |
-| His interest                   | 60% direct, 80% with his brother's; contribution of $150,000; a purchase of 15%                                                               |
+| His interest                   | 60% direct, 80% with his brother's; contribution of $150,000; a purchase of 15% for 255,000 euros on 09/12/2025                               |
 | Line C, in euros               | nonrecourse 84,000; qualified nonrecourse 351,000; other 178,200                                                                              |
 | Item H5, in euros              | 3,500 of disallowed interest                                                                                                                  |
 | Schedule B, in euros           | gross receipts 1,240,000; returns 18,500; cost of goods sold 512,300; lines 4 to 7: 34,000, 26,400, 7,250, 3,180; deductions on lines 9 to 20 |
@@ -48,6 +50,7 @@ Each euro amount is divided by 0.886 and rounded to the dollar on its line; tota
 | M-2 8, 9           | 169,300 + 4,628 + 4,063; 2,542,742 − 177,991            | 177,991; 2,364,751           |
 | N 9 (b)            | 349,887 + 8,465                                         | 358,352                      |
 | N 19 (a), (c)      | 67,720 + 101,580 + 1,806; 27,088 + 21,106               | 171,106; 48,194              |
+| Schedule P, Part I | 255,000 euros × 1.1714 (H.10, 09/12/2025); 45% to 60%   | 298,707                      |
 | 1040 line 11a      | W-2 box 1                                               | 185,000                      |
 | 1040 line 15       | 185,000 − 15,750                                        | 169,250                      |
 | 1040 line 16       | the 2025 rate schedule, single                          | 33,467                       |

@@ -1,5 +1,6 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form461FilingInfo } from "../461/filingInfo.js";
+import type { BoycottCreditReduction } from "../5713-schedule-c/family.js";
 import type { Form8978FilingInfo } from "../8978/filingInfo.js";
 import type { ForeignTaxSource } from "./sources.js";
 
@@ -40,6 +41,14 @@ export interface ForeignTaxInfo {
   line22Gap?: string;
   /* Why line 34 cannot be figured (a boycott agreement, Form 5713): line 34, line 35 and Schedule 3 line 1 are gaps. */
   boycottGap?: string;
+  /* The answers the boycott reduction waits for, while boycottGap names them. */
+  boycottWaitingFor?: string[];
+  /*
+   * A boycott agreement with Schedule A or B (Form 5713) complete: the factor
+   * reduces line 34, or the attributable taxes reduce each category's line 12
+   * (federal/5713-schedule-c/family.ts). Absent with no agreement, or with boycottGap.
+   */
+  boycottReduction?: BoycottCreditReduction;
   /* Line h: the country of residence; undefined with no home address. */
   residentOf?: string;
 }
