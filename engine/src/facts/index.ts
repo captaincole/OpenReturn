@@ -78,6 +78,7 @@ export * from "./kinds/caTargetedTaxArea.js";
 export * from "./kinds/caTaxExpenditure.js";
 export * from "./kinds/caTribalMember.js";
 export * from "./kinds/caWorkMove.js";
+export * from "./kinds/cfcTestedItem.js";
 export * from "./kinds/childcareCredit.js";
 export * from "./kinds/childInvestmentIncome.js";
 export * from "./kinds/childUnearnedIncome.js";
