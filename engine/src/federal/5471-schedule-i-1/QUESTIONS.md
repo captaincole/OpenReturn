@@ -23,6 +23,9 @@ Both are in `DECISIONS.md`, with a `DECISION` comment in `conversion.ts`.
 10. **Rounding.** Each stated amount rounds to whole units, and the figured lines use the printed lines. Each dollar line divides its printed functional line by the rate. Small dollars.
 11. **The explicit decision with no requiring category.** A "yes" files a Schedule I-1 for every Form 5471 copy. An explicit "no" to Form 5471 files none. No dollars.
 12. **The aeldra scenario now files Schedule I-1.** Its filer is in Categories 4 and 5a, so the chart requires it. It waits for its part fact; no value of aeldra changes.
+13. **Category 5c files Schedule I-1.** The corpus text of the chart lost its check marks (`irs-5471-inst-2025::sec::schedule-a::b01`), and footnote 2 ("Related constructive U.S. shareholder only need to complete Schedule E") reads as if 5c files Schedule E only. The printed page 8 checks the row "Separate Schedule I-1" for Categories 4, 5a, 5b and 5c; footnote 2 is on the Schedule E row only. The engine prints a copy for a 5c filer. The blind fill left it out. Dollars: the whole schedule of a 5c-only filer.
+14. **A short year's QBAI divides by four, not by the number of quarters.** The instructions say only "the average of the CFC's aggregate adjusted bases, as of the close of each quarter of its tax year" (`::line-8-2::b01`, `b02`). The regulation they restate has the same words in (b) and a special rule for a short year: the full quarters' bases "divided by four", plus each short quarter's bases times its days over 365 (`cfr-26-2025::sec::s1.951a-3::f-3`, example `::f-4-ii-B`). The instructions do not address a short year, so the engine follows the regulation. Dollars: a corporation formed April 1 with closes of 80,000, 90,000 and 100,000 has QBAI 67,500, not 90,000 (the blind fill's plain average).
+15. **Line 9c of a tested loss CFC is 10% of its would-be QBAI, partnership property included.** "Enter the CFC's tested loss QBAI amount, as defined in Regulations section 1.951A-4(b)(1)(iv)" (`::line-9c::b01`); the regulation: "10 percent of the amount that would be the qualified business asset investment of the tested loss CFC ... if the tested loss CFC were a tested income CFC" (`cfr-26-2025::sec::s1.951a-4::b-1-iv`). The blind fill had no law library and entered 0. Dollars: quarter closes of 100,000 and a partnership share of 20,000 give line 9c 12,000, so line 9d falls from 15,000 to 3,000.
 
 ## Links to join
 
@@ -42,7 +45,13 @@ Both are in `DECISIONS.md`, with a `DECISION` comment in `conversion.ts`.
 
 ## Law findings
 
-None. The regulations that the instructions name agree with them. No row for `docs/law-findings.md`.
+None. The regulations that the instructions name agree with them. No row for `docs/law-findings.md`. The short year rule (doubt 14) fills a case the instructions do not address; it does not contradict them.
+
+## Second opinions
+
+- **Blind fill (15 cases, 2026-11-29).** Every difference was checked against the text; the engine stands on each. Line 9c and 9d (cases 2, 3, 11): the regulation defines 9c (doubt 15). Line 6 of exactly 0 (case 3): a tested loss CFC by `cfr-26-2025::sec::s1.951a-2::b`, and "A tested loss CFC has no qualified business asset investment" (`::s1.951a-3::b`), so line 8 is 0 (doubt 1). Short year (case 6): doubt 14. Category 5c (case 11): doubt 13. A year that ends November 30 (case 8): the blind fill used the calendar 2025 rate, which is not the average "for the year of the CFC" (`::line-6-5::b01`); the engine keeps decision 5471-schedule-i-1-2. Cents (case 13): both rounded each line first.
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7).** It does not model section 951A, Form 5471 or Form 8992: no variable or parameter for tested income, QBAI or tested interest. Nothing to compare.
+- **IRS Direct File.** It does not cover Form 5471. Nothing to compare.
 
 ## Confidence by field group
 
