@@ -56,6 +56,11 @@ export interface Form4547Child {
   firstName?: string;
   middleName?: string;
   lastName?: string;
+  /*
+   * True when a dependent fact or the election's `child` holds the child's
+   * details. Only then does a missing SSN mean the child has none.
+   */
+  detailsRecorded: boolean;
   ssn?: SSN;
   /* MM/DD/YYYY, as the dependent fact holds it. */
   dob?: string;
@@ -77,12 +82,25 @@ export function birthYear(dob: string | undefined): number | undefined {
  * social security number issued before the election is made"
  * (irs-4547-inst-2025::sec::account-beneficiary::b01). The dependent's SSN is
  * one valid for employment (facts/kinds/dependents.ts). Undefined while the
- * date of birth is missing.
+ * date of birth or the child's details are missing.
  */
 export function accountEligible(child: Form4547Child): boolean | undefined {
-  if (child.ssn === undefined) return false;
+  const ssn = hasSsn(child);
+  if (ssn === false) return false;
   const age = ageAtYearEnd(child.dob, ELECTION_YEAR);
-  return age === undefined ? undefined : age < ACCOUNT_AGE_LIMIT;
+  if (age === undefined) return undefined;
+  if (age >= ACCOUNT_AGE_LIMIT) return false;
+  return ssn;
+}
+
+/*
+ * "Has a valid social security number issued before the election is made"
+ * (irs-4547-inst-2025::sec::account-beneficiary::b01). Recorded details with no
+ * SSN mean no SSN; no details yet means the answer is not known, so it waits.
+ */
+function hasSsn(child: Form4547Child): boolean | undefined {
+  if (child.ssn !== undefined) return true;
+  return child.detailsRecorded ? false : undefined;
 }
 
 /*
@@ -134,6 +152,16 @@ function bornInPilotYears(dob: string | undefined): boolean | undefined {
  * contribution election processed for them", "Be a U.S. citizen"
  * (irs-4547-inst-2025::sec::part-iii-pilot-program-contribution::b01). A
  * dependent recorded as neither a citizen nor a resident is not a citizen.
+ *
+ * DECISION (2026-11-28, by the author): the face says the child "must be a
+ * qualifying child of the individual opening the Trump account"
+ * (irs-4547-face-2025::sec::face-part-iii::b01); the instructions say "Be
+ * anticipated to be a qualifying child of the authorized individual"
+ * (irs-4547-inst-2025::sec::part-iii-pilot-program-contribution::b01), and the
+ * elections "may still be effective" if the child turns out not to be one
+ * (irs-4547-inst-2025::sec::authorized-individual::b03). The engine follows the
+ * instructions and reads the filer's stated anticipation: the face line ends
+ * "See instructions", and a form's own instructions decide how it is filled.
  */
 function statedPilotTests(child: Form4547Child): Box[] {
   const { usCitizen, anticipatedQualifyingChild, priorPilotElection } = child.election;
@@ -155,8 +183,7 @@ function statedPilotTests(child: Form4547Child): Box[] {
 export function line7(child: Form4547Child): Box {
   const wants = child.election.pilotContribution;
   if (wants !== true) return wants;
-  if (child.ssn === undefined) return false;
-  const tests = [bornInPilotYears(child.dob), ...statedPilotTests(child)];
+  const tests = [hasSsn(child), bornInPilotYears(child.dob), ...statedPilotTests(child)];
   if (tests.includes(false)) return false;
   return tests.includes(undefined) ? undefined : true;
 }

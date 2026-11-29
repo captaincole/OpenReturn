@@ -119,6 +119,19 @@ describe("Form 4547 who files", () => {
     expect(run.value("form-4547", "0.line.7_pilot_program_contribution_col_a")).toBeUndefined();
   });
 
+  it("an election recorded before the child's details files the form and waits for them", () => {
+    const facts = withElection(noElections, CORIN_KEY, {
+      openAccount: true,
+      authorizedToOpen: true,
+      pilotContribution: false,
+      livesWithYou: true,
+    });
+    const run = evaluate(facts);
+    expect(run.files("form-4547")).toBe(true);
+    expect(run.info.missingInputs?.["form-4547"]).toEqual([CORIN_KEY]);
+    expect(run.value("form-4547", "0.line.6_authorized_to_open_account_col_a")).toBeUndefined();
+  });
+
   it("Part I waits for the county", () => {
     const run = evaluate(without(taimFacts, "identity.address.county"));
     expect(run.info.missingInputs?.["form-4547"]).toEqual(["identity.address.county"]);

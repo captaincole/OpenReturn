@@ -39,6 +39,7 @@ const child = (
   elector: "taxpayer",
   firstName: "Kit",
   lastName: "Vale",
+  detailsRecorded: true,
   ssn: ssn("400-00-1111"),
   dob: "06/01/2025",
   relationship: "Son",
@@ -56,6 +57,29 @@ describe("the account: under 18 at the end of the election year, with an SSN", (
   it("no SSN: no account; no date of birth: it waits", () => {
     expect(accountEligible(child({}, { ssn: undefined }))).toBe(false);
     expect(accountEligible(child({}, { dob: undefined }))).toBeUndefined();
+  });
+
+  it("no details recorded yet: the SSN is not known, so both boxes wait and the column waits", () => {
+    const unknown = {
+      detailsRecorded: false,
+      ssn: undefined,
+      dob: undefined,
+      firstName: undefined,
+      lastName: undefined,
+      relationship: undefined,
+      dependentKey: undefined,
+    };
+    const opening = { openAccount: true, authorizedToOpen: true, pilotContribution: false };
+    expect(accountEligible(child(opening, unknown))).toBeUndefined();
+    expect(line6(child(opening, unknown))).toBeUndefined();
+    expect(line7(child(PILOT, unknown))).toBeUndefined();
+    expect(childIsOnForm(child(opening, unknown))).toBe(true);
+    expect(childMissingKeys(child(opening, unknown))).toEqual(["trump_account.election.kid"]);
+  });
+
+  it("too old wins over an unknown SSN", () => {
+    const known = { detailsRecorded: false, ssn: undefined, dob: "01/01/2000" };
+    expect(accountEligible(child({}, known))).toBe(false);
   });
 
   it("reads the year of birth from MM/DD/YYYY", () => {

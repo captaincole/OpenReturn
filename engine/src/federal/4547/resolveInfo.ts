@@ -36,6 +36,7 @@ function childOf(election: TrumpAccountElectionFact, dependents: DependentFact[]
     firstName: person?.firstName,
     middleName: election.value.middleName,
     lastName: person?.lastName,
+    detailsRecorded: person !== undefined,
     ssn: ssnOf(person?.ssn),
     dob: person?.dob,
     relationship: person?.relationship,
