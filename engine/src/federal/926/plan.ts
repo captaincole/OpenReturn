@@ -146,15 +146,22 @@ function sectionC(transfer: CompleteTransfer, section: CategoryLayout<SectionCRo
   };
 }
 
-/* The Supplemental rows, or a gap on each when the text needs more than nine rows. */
+/*
+ * The Supplemental rows. "Complete all entry spaces in the section and attach
+ * the remaining information on additional sheets" (specific-instructions::b01):
+ * text that needs more rows than the form has fills the rows before the last,
+ * and the last row is a gap that names the sheet the engine does not write.
+ */
 function supplemental(entries: string[]): Values {
-  const laid = supplementalRowsOf(entries);
+  const rows = supplementalRowsOf(entries);
+  const lastIndex = SUPPLEMENTAL_FIELDS.length - 1;
+  const fits = rows.length <= SUPPLEMENTAL_FIELDS.length;
   const valueOf = (index: number): Printed =>
-    laid.kind === "overflow"
-      ? unsupported(
-          `The Supplemental Part III information needs ${laid.rowsNeeded} rows and the form has ${SUPPLEMENTAL_FIELDS.length}; the engine writes no additional sheets.`,
-        )
-      : laid.rows[index];
+    fits || index < lastIndex
+      ? rows[index]
+      : unsupported(
+          `The Supplemental Part III information needs ${rows.length} rows and the form has ${SUPPLEMENTAL_FIELDS.length}; rows ${SUPPLEMENTAL_FIELDS.length} to ${rows.length} go on an additional sheet, which the engine does not write.`,
+        );
   return Object.fromEntries(SUPPLEMENTAL_FIELDS.map((id, index) => [id, valueOf(index)]));
 }
 

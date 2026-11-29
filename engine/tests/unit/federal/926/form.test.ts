@@ -150,10 +150,29 @@ describe("Form 926 lines", () => {
     expect(run.value("2.part4.16b_interest_after")).toBe("12");
   });
 
-  it("Supplemental text over nine rows makes each row a gap", () => {
+  it("Supplemental text over nine rows fills rows 1 to 8; row 9 is a gap for the sheet (specific-instructions::b01)", () => {
+    const intangibles = baseValue.intangibles ?? [];
+    const third = {
+      ...intangibles[0],
+      description: "Coating line software",
+      incomeInclusion: 5000,
+    };
+    const run = evaluate([...otherFacts, transfer("l", { intangibles: [...intangibles, third] })]);
+    expect(run.value("2.part3.supplemental_row_1")).toMatch(/^Description of the transfer: /);
+    expect(run.value("2.part3.supplemental_row_2")).toMatch(/^Consideration received: /);
+    expect(run.value("2.part3.supplemental_row_8")).toMatch(
+      /^Section C, column \(d\), Coating line software/,
+    );
+    expect(run.field("2.part3.supplemental_row_9")).toMatchObject(UNSUPPORTED);
+    expect(run.value("1.part3_section_c.total_col_f")).toBe(37000);
+  });
+
+  it("one long entry fills the first eight rows before the gap", () => {
     const long = { transferDescription: "word ".repeat(400) };
-    const run = evaluate([...otherFacts, transfer("l", long)]);
-    expect(run.field("2.part3.supplemental_row_1")).toMatchObject(UNSUPPORTED);
+    const run = evaluate([...otherFacts, transfer("w", long)]);
+    expect(run.value("2.part3.supplemental_row_1")).toMatch(/^Description of the transfer: word/);
+    expect(run.value("2.part3.supplemental_row_8")).toMatch(/^word/);
+    expect(run.field("2.part3.supplemental_row_9")).toMatchObject(UNSUPPORTED);
     expect(run.value("1.part3_section_b.total_col_e")).toBe(72000);
   });
 

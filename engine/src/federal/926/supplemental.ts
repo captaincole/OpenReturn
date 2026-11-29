@@ -109,8 +109,14 @@ export function supplementalEntries(
   ];
 }
 
-/* The entries over the nine rows, each entry from a new row; more rows than nine is an overflow. */
-export function supplementalRowsOf(entries: string[]): ItemRows {
-  const widths = Array.from({ length: SUPPLEMENTAL_ROW_COUNT }, () => SUPPLEMENTAL_ROW_CHARACTERS);
-  return itemRowsOf(entries.join("\n"), widths);
+/*
+ * Every row the entries need, each entry from a new row, past the nine rows
+ * too. Each row holds at least one character, so the text never needs more
+ * rows than it has characters.
+ */
+export function supplementalRowsOf(entries: string[]): string[] {
+  const text = entries.join("\n");
+  const widths = Array.from({ length: text.length + 1 }, () => SUPPLEMENTAL_ROW_CHARACTERS);
+  const laid: ItemRows = itemRowsOf(text, widths);
+  return laid.kind === "rows" ? laid.rows : [];
 }
