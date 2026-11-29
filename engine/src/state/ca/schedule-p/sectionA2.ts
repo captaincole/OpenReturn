@@ -1,7 +1,8 @@
 /*
  * Schedule P (540) Part III, Section A2 lines 6 to 8: FTB 3541's original
  * (223) and new (237) motion picture credits, then FTB 3807's LAMBRA credit
- * (198; the DECISION in 3807/creditUsed.ts), then FTB 3554's New Employment
+ * (198; the DECISION in 3807/creditUsed.ts), then FTB 3831's Homeless Hiring
+ * Tax Credit (244; the DECISION in 3831/creditUsed.ts), then FTB 3554's New Employment
  * Credit (234; the DECISION in 3554/creditUsed.ts), then FTB 3814's new
  * donated fresh fruits or vegetables credit (238; the DECISION in
  * 3814/creditUsed.ts), then FTB 3548's disabled access credit (205) and FTB
@@ -40,6 +41,8 @@ import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { freshFruitCreditOffered } from "../3814/creditUsed.js";
 import type { Form3814FilingInfo } from "../3814/filingInfo.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
+import { homelessHiringCreditOffered } from "../3831/creditUsed.js";
+import { HOMELESS_HIRING_CREDIT_CODE, HOMELESS_HIRING_CREDIT_NAME } from "../3831/lines.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import type { ScheduleP } from "./types.js";
 
@@ -71,7 +74,7 @@ const noCreditReason = (line: number) =>
 
 /* Four Section A2 credits: the engine fills lines 6 to 8 only. */
 const MORE_CREDITS_THAN_LINES =
-  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3548's, FTB 3547's and FTB 3540's); the engine does not fill line 9.";
+  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3831's, FTB 3554's, FTB 3814's, FTB 3548's, FTB 3547's and FTB 3540's); the engine does not fill line 9.";
 
 const BALANCES_BEFORE_A2: Array<keyof ScheduleP> = [
   "1.part3.5_child_dependent_care_credit_col_c",
@@ -90,12 +93,14 @@ function balanceBeforeA2(form: Form): number | undefined {
 const isGap = (value: unknown): value is Unsupported =>
   typeof value === "object" && value !== null && "unsupported" in value;
 
-/* The film credits of Section A2, then the LAMBRA credit, FTB 3554's, FTB 3814's, FTB 3548's and FTB 3547's credits when above 0. */
+/* The film credits of Section A2, then the LAMBRA credit, FTB 3831's, FTB 3554's, FTB 3814's, FTB 3548's and FTB 3547's credits when above 0. */
 function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const film = filmCreditsAvailable(info);
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOffered((fieldId) => form[fieldId], info);
   if (lambra === undefined || isGap(lambra)) return lambra;
+  const homelessHiring = homelessHiringCreditOffered((fieldId) => form[fieldId], info);
+  if (homelessHiring === undefined || isGap(homelessHiring)) return homelessHiring;
   const newEmployment = newEmploymentCreditOffered((fieldId) => form[fieldId], info);
   if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
   const freshFruit = freshFruitCreditOffered((fieldId) => form[fieldId], info);
@@ -117,6 +122,15 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
       })),
     ...(lambra > 0
       ? [{ code: LAMBRA_CREDIT_CODE, name: LAMBRA_CREDIT_NAME, available: lambra }]
+      : []),
+    ...(homelessHiring > 0
+      ? [
+          {
+            code: HOMELESS_HIRING_CREDIT_CODE,
+            name: HOMELESS_HIRING_CREDIT_NAME,
+            available: homelessHiring,
+          },
+        ]
       : []),
     ...(newEmployment > 0
       ? [

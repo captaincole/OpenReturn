@@ -17,6 +17,7 @@ import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
 import { freshFruitA2Count } from "../3814/creditUsed.js";
+import { homelessHiringA2Count } from "../3831/creditUsed.js";
 import type { Form3547FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line2, line3, line4, line5, line6 } from "./lines.js";
 
@@ -161,10 +162,14 @@ export function agTransportScheduleLine(
   if (typeof freshFruit !== "number") return freshFruit;
   const disabledAccess = disabledAccessCreditOffered(read, info);
   if (disabledAccess === undefined || isGap(disabledAccess)) return disabledAccess;
+  // FTB 3831's credit (244) too (the DECISION in 3831/creditUsed.ts).
+  const homelessHiring = homelessHiringA2Count(read, info);
+  if (typeof homelessHiring !== "number") return homelessHiring;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
   const before =
     filmA2 +
     (lambra > 0 ? 1 : 0) +
+    homelessHiring +
     (newEmployment > 0 ? 1 : 0) +
     freshFruit +
     (disabledAccess > 0 ? 1 : 0);

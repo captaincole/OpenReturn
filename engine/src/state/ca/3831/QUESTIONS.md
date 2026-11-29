@@ -1,0 +1,56 @@
+# FTB 3831 — open questions
+
+The 2025 form and its instructions (`ca-3831-form-2025`) and R&TC 17053.80 decide most lines. These are the places they do not settle.
+
+## The dates and the 2025 amounts
+
+The credit is for "taxable years beginning on or after January 1, 2022, and before January 1, 2027" (`ca-3831-form-2025::sec::homeless-hiring-tax-credit::b01`; `ca-rtc-2025::sec::s17053.80::a-1`). 2025 is inside it. The chart (`::credit-amount::b01`) and the $30,000 limit (the form, line 1) are fixed by the statute, not indexed. The carryover lasts three years (`::h-carryover::b01`).
+
+## Two texts conflict
+
+Each is decided by the author, with a `DECISION` comment and a row in this folder's `DECISIONS.md`.
+
+1. **The order in Schedule P (540) Section A2 (3831-1).** Code 244 (three years) comes after the film and LAMBRA credits and before code 234 (`creditUsed.ts`). FTB 3554, 3814, 3548, 3547 and 3540 count it before their own line.
+2. **The $30,000 limit and the K-1 credits (3831-2).** Only line 1 is limited; line 2 adds in full (`ownCredit.ts`).
+
+## Doubts with no conflicting text
+
+1. **Worksheet 1 is filled.** "Do not attach to form FTB 3831. Keep for your records" (Worksheet 1). The worksheet is on page 3 of the form PDF, so the engine fills it for the preparer's record: the name, the hours and the chart's credit of each claimed individual, and line 2. No dollars: line 1 is the same either way. A person who files only page 1 drops pages 2 and 3.
+2. **More than 20 individuals.** Worksheet 1 has 20 rows. Line 1 and Worksheet 1 line 2 add every row; row 20 is a named gap when there are more. No dollars.
+3. **Fractional hours.** The chart prints whole hours ("500 - 999"). The engine uses "at least" each band's first hour, as 17053.80(a)(2) words it ("at least 500 hours, but fewer than 1,000 hours", `ca-rtc-2025::sec::s17053.80::a-2`). 999.5 hours is $2,500. The same as the chart for whole hours.
+4. **An individual with no reservation.** "If you do not have a tentative credit reservation for an eligible individual, you cannot claim the credit for that individual" (`::line-1::b01`). The engine leaves that individual off Worksheet 1 and answers Question A for the ones claimed: "Yes" with at least one reservation, "No" (and the form stops) with none. Changes dollars only against a reading that stops the whole form for one missing reservation.
+5. **Question A with no business.** "Investors of pass-through entities, check the 'No' box for Question A and start on line 2" (`::question-a::b01`). A taxpayer with only a carryover is not named; the engine checks "No" too. No dollars.
+6. **The taxpayer generating the credit.** With several K-1 credits, or only a carryover, no one entity generated it, and the engine names the taxpayer (the spouse when the spouse owns the business), as FTB 3554 does. With one K-1 credit and no business, it names the entity with its FEIN. No dollars.
+7. **The 120% wage test.** A qualified taxpayer "pays wages equal to or greater than 120% of minimum wage" (`::page-2-ftb-3831-instructions::b01`), $19.80 an hour at the 2025 minimum wage of $16.50. No fact asks; the engine takes the stated individuals as covered by the FTB's reservation. Changes dollars if the employer paid less.
+8. **The certificate's year.** The HHTC certificate "shall expire one year after date of issuance" (`::d-hhtc-certificate::b01`). The hours are stated for 2025; the engine does not cut hours worked after a certificate expired. Changes dollars if they cross a band.
+9. **The wage deduction.** "The qualified taxpayer must reduce any wage deduction claimed on their income tax returns by the amount of the HHTC allowed for the taxable year, including any credit carried forward to future years" (`::f-limitations::b01`); 17053.80(f), "by the amount of the credit allowed by this section" (`ca-rtc-2025::sec::s17053.80::f`). The two texts agree: the reduction is line 1, used or carried, never line 5a. The engine puts it in Schedule CA (540) column C: line 3 for Schedule C wages, line 6 for Schedule F labor (`deductionReduction.ts`). The carryover (line 3) reduced the wages of the year it was allowed, so it reduces nothing now.
+10. **A K-1 credit and the wage deduction.** The entity is the qualified taxpayer and reduces its own wage deduction, so the California K-1 income is higher than the federal one. The engine adds line 2 to Schedule CA (540) line 5 column C, as FTB 3814 and FTB 3547 do for their K-1 credits. With FTB 3801 filed (a passive activity) the line is a named gap. Changes dollars if the K-1 already reports the California income without the wages.
+11. **Wages for this credit and another California hiring credit.** Neither FTB 3831 nor 17053.80 bars wages that count for another credit, and FTB 3554 (17053.73) has no bar either: an employee can count for both, with this credit's wage reduction alone. The bar sits in the Main Street hiring credit, 17053.71(b)(2)(B): a qualified employee "shall not include an employee whose qualified wages are included in calculating any other credit allowed under this part" (`ca-rtc-2025::sec::s17053.71::b-2`). That credit has no 2025 hires (only FTB 3540 carryovers), so no 2025 wages meet both. No dollars today.
+12. **Line 3 and the three-year carryover.** The carryover is stated: "Enter the credit amount from the 2024 form FTB 3831, line 6" (`::line-3::b01`). The engine does not age it; that needs each year's credit, which no fact holds. Line 6 follows the form's arithmetic, so a 2022 credit not used in 2025 stays in it.
+13. **S corporations' one third.** "S corporations may claim only 1/3 of the credit against the 1.5% entity level tax" (`::f-limitations::b01`). Entity returns are out of scope; a shareholder's K-1 credit is stated in full ("S corporations can pass through 100% of the credit").
+14. **One business.** The fact holds one business. A joint return where each spouse employs eligible individuals in a separate business would need two FTB 3831s; a second business is a new fact and a second copy.
+15. **Form 540NR.** A named gap, as for FTB 3554: the Form 540NR credit chain has no Section A2 model yet.
+16. **Lines 5b and 5c.** 5b is 0 for an individual ("If you are not a corporation, enter -0-"). 5c is 0 with Form 540 line 35 at $5,000,000 or less; above it the line is a named gap.
+
+## Proposals for a discussion
+
+None. The form uses the existing Schedule P (540) Section A2 chain, the Schedule CA (540) column C entries of FTB 3814 and FTB 3547, and stated-answer facts.
+
+## Pattern change
+
+None.
+
+## Confidence
+
+| Field group | Confidence |
+| --- | --- |
+| Worksheet 1 columns (a) to (c), line 2; Part I line 1 | Published example with numbers (Jane Smith, 580 hours, $2,500) |
+| Chart bands and the $30,000 limit | Stated rule |
+| Question A | Stated rule; the per-individual reading is own reading (doubt 4) |
+| Lines 2 to 4, 5b, 6 | Stated rule; the limit on line 2 is decision 3831-2 |
+| Line 5a (Schedule P Section A2, order) | Stated rule; the order is decision 3831-1 |
+| Line 5c | Stated rule; above $5,000,000 of tax: unsupported |
+| Header, taxpayer generating the credit | Own reading (doubt 6) |
+| Schedule CA (540) lines 3, 5 and 6 column C | Stated rule for lines 3 and 6; line 5 is own reading (doubt 10) |
+| Worksheet 1 row 20 with more than 20 individuals | Unsupported (doubt 2) |
+| Schedule S line 2 | Stated rule; unit test with vanin and an other-state tax |

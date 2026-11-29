@@ -2,7 +2,7 @@
  * The Schedule P (540) line of each FTB 3540 credit. The credits take their
  * lines after the credits the engine already places in the same section
  * (the DECISION in repealedCredits.ts): in Section A2 FTB 3541's original
- * and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3548's and FTB
+ * and new credits, FTB 3807's, FTB 3831's, FTB 3554's, FTB 3814's, FTB 3548's and FTB
  * 3547's (schedule-p/sectionA2.ts); in Section B2 FTB 3541's program 3.0,
  * soundstage and program 4.0 credits, FTB 3805Z's, FTB 3809's, FTB 3592's,
  * FTB 3835's and FTB 3503's (schedule-p/sectionB2.ts).
@@ -22,6 +22,7 @@ import { enterpriseZoneSectionB2Count } from "../3805z/creditUsed.js";
 import { lambraCreditOffered } from "../3807/figures.js";
 import { ttaSectionB2RowCount } from "../3809/creditUsed.js";
 import { freshFruitCreditOffered } from "../3814/creditUsed.js";
+import { homelessHiringA2Count } from "../3831/creditUsed.js";
 import { historicRehabSectionB2RowCount } from "../3835/creditUsed.js";
 import type { RepealedCreditSection } from "./repealedCredits.js";
 
@@ -67,6 +68,7 @@ function rowsBefore(read: ReadField, info: BaseFilingInfo, section: RepealedCred
     return total([
       film.filter((credit) => credit.program.section === "A2").length,
       rowOf(lambraCreditOffered(read, info)),
+      homelessHiringA2Count(read, info),
       rowOf(newEmploymentCreditOffered(read, info)),
       rowOf(freshFruitCreditOffered(read, info)),
       rowOf(disabledAccessCreditOffered(read, info)),

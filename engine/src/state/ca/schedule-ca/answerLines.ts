@@ -11,6 +11,7 @@ import { agTransportDeductionReduction } from "../3547/deductionReduction.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { scheduleEAdjustment } from "../3801/worksheetBindings.js";
 import { freshFruitDeductionReduction } from "../3814/deductionReduction.js";
+import { homelessHiringDeductionReduction } from "../3831/deductionReduction.js";
 import type { DepreciationAdjustment } from "./activities.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
@@ -74,7 +75,7 @@ function depreciationColumn(
  * total adjustment for line 5", ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b01).
  * Otherwise FTB 3885A line 8a/14a in column B, 8b/14b in column C
  * (ca-3885a-inst-2025::sec::line-8a-and-line-8b::b01). Column C also adds
- * FTB 3547 line 3 and FTB 3814 line 3, the K-1 credits that reduce the
+ * FTB 3547 line 3, FTB 3814 line 3 and FTB 3831 line 2, the K-1 credits that reduce the
  * entity's deduction (each deductionReduction.ts); with FTB 3801 filed that
  * amount is a gap.
  */
@@ -93,21 +94,29 @@ const AG_TRANSPORT_WITH_3801_GAP =
 const FRESH_FRUIT_WITH_3801_GAP =
   "FTB 3814 line 3 (a K-1 new donated fresh fruits or vegetables credit) reduces the entity's deduction for the same costs (ca-3814-inst-2025::sec::line-1::b01), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
 
+const HOMELESS_HIRING_WITH_3801_GAP =
+  "FTB 3831 line 2 (a K-1 Homeless Hiring Tax Credit) reduces the entity's wage deduction (ca-3831-form-2025::sec::f-limitations::b01), and with FTB 3801 filed the K-1's California difference goes through FTB 3801's Schedule E worksheet, which does not take it.";
+
 /*
  * Column C: the credits that reduce the deduction for the same costs, FTB
- * 3547's and FTB 3814's (each deductionReduction.ts). Undefined while one
+ * 3547's, FTB 3814's and FTB 3831's (each deductionReduction.ts). Undefined while one
  * waits; a gap passes through.
  */
 function sameCostCredits(info: ScheduleCaFilingInfo, line: "line3" | "line5" | "line6") {
   const agTransport = agTransportDeductionReduction(info, line);
   const freshFruit = freshFruitDeductionReduction(info, line);
+  // FTB 3831: the wages paid to the eligible individuals (3831/deductionReduction.ts).
+  const homelessHiring = homelessHiringDeductionReduction(info, line);
   if (isUnsupportedResult(freshFruit)) return freshFruit;
-  if (agTransport === undefined || freshFruit === undefined) return undefined;
-  return { agTransport, freshFruit, total: agTransport + freshFruit };
+  if (agTransport === undefined || freshFruit === undefined || homelessHiring === undefined) {
+    return undefined;
+  }
+  const total = agTransport + freshFruit + homelessHiring;
+  return { agTransport, freshFruit, homelessHiring, total };
 }
 
 /* Column B takes none of them. */
-const NO_CREDITS = { agTransport: 0, freshFruit: 0, total: 0 };
+const NO_CREDITS = { agTransport: 0, freshFruit: 0, homelessHiring: 0, total: 0 };
 
 export function line5Column(
   form: Record<string, unknown>,
@@ -125,6 +134,7 @@ export function line5Column(
   }
   if (credits.agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
   if (credits.freshFruit > 0) return unsupported(FRESH_FRUIT_WITH_3801_GAP);
+  if (credits.homelessHiring > 0) return unsupported(HOMELESS_HIRING_WITH_3801_GAP);
   const adjustment = scheduleEAdjustment(form, info);
   if (adjustment === undefined || isUnsupportedResult(adjustment)) return adjustment;
   const amount = side === "subtraction" ? -adjustment : adjustment;
@@ -241,7 +251,8 @@ function researchColumn(info: ScheduleCaFilingInfo, side: "subtraction" | "addit
  * 3885A business difference, the Schedule D-1 Part IV difference and, in
  * column B, the expenses the federal business credits took off. Column C also
  * adds FTB 3547 line 2 and FTB 3814 line 2 when the costs they credit were
- * deducted on Schedule C (each deductionReduction.ts).
+ * deducted on Schedule C, and FTB 3831 line 1 when the wages were (each
+ * deductionReduction.ts).
  */
 export function line3Column(info: ScheduleCaFilingInfo, side: "subtraction" | "addition") {
   const californiaCredit = info.caResearchCreditReduction;
@@ -319,7 +330,7 @@ export function line6Column(info: ScheduleCaFilingInfo, side: "subtraction" | "a
     farms.some((farm) => (farm.value.smallEmployerHealthCredit ?? 0) > 0);
   if (otherCredits) return unsupported(FARM_WAGE_CREDIT_GAP);
   if (side === "subtraction") return positive(figured?.reduction);
-  // Column C: FTB 3547 and FTB 3814 line 2 when the costs were deducted on Schedule F (each deductionReduction.ts).
+  // Column C: FTB 3547 and FTB 3814 line 2, FTB 3831 line 1, when deducted on Schedule F (each deductionReduction.ts).
   const credits = sameCostCredits(info, "line6");
   if (credits === undefined || isUnsupportedResult(credits)) return credits;
   return positive(credits.total);

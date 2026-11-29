@@ -4,7 +4,8 @@
  * inmate labor credit (FTB 3507), the credit for prior year AMT (FTB 3510), the passive credits (FTB 3801-CR,
  * with FTB 3521's low-income housing credit),
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
- * TTA credit carryovers (FTB 3809), the New Employment Credit (FTB 3554), the
+ * TTA credit carryovers (FTB 3809), the Homeless Hiring Tax Credit (FTB
+ * 3831), the New Employment Credit (FTB 3554), the
  * new donated fresh fruits or vegetables credit (FTB 3814), the disabled
  * access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
@@ -55,6 +56,8 @@ import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
 import { files3809, TTA_CREDIT_CODE, TTA_CREDIT_NAME, ttaCreditUsed } from "../3809/creditUsed.js";
 import { files3814, freshFruitCreditOnReturn } from "../3814/creditUsed.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
+import { files3831, homelessHiringCreditOnReturn } from "../3831/creditUsed.js";
+import { HOMELESS_HIRING_CREDIT_CODE, HOMELESS_HIRING_CREDIT_NAME } from "../3831/lines.js";
 import {
   files3835,
   HISTORIC_REHAB_CREDIT_CODE,
@@ -127,7 +130,8 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * completed (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01),
  * in Part III order: line 4 (prison inmate labor, FTB 3507), lines 6 and 7
  * (FTB 3541's original and new credits), the next Section A2 line (the LAMBRA
- * credit, FTB 3807), the next line (FTB 3554's New Employment Credit, code 234,
+ * credit, FTB 3807), the next line (FTB 3831's Homeless Hiring Tax Credit,
+ * code 244, the DECISION in 3831/creditUsed.ts), the next line (FTB 3554's New Employment Credit, code 234,
  * the DECISION in 3554/creditUsed.ts), the next line (FTB 3814's new donated
  * fresh fruits or vegetables credit, code 238; the DECISION in
  * 3814/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
@@ -174,6 +178,8 @@ function otherCredits(
   if (film === undefined || isGap(film)) return film;
   const lambra = lambraCreditOnReturn(read, info);
   if (typeof lambra !== "number") return lambra;
+  const homelessHiring = homelessHiringCreditOnReturn(read, info);
+  if (typeof homelessHiring !== "number") return homelessHiring;
   const newEmployment = newEmploymentCreditOnReturn(read, info);
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
@@ -207,6 +213,11 @@ function otherCredits(
     { name: PRISON_LABOR_CREDIT_NAME, code: PRISON_LABOR_CREDIT_CODE, amount: prisonLabor },
     ...filmIn("A2"),
     { name: LAMBRA_CREDIT_NAME, code: LAMBRA_CREDIT_CODE, amount: lambra },
+    {
+      name: HOMELESS_HIRING_CREDIT_NAME,
+      code: HOMELESS_HIRING_CREDIT_CODE,
+      amount: homelessHiring,
+    },
     { name: NEW_EMPLOYMENT_CREDIT_NAME, code: NEW_EMPLOYMENT_CREDIT_CODE, amount: newEmployment },
     { name: FRESH_FRUIT_CREDIT_NAME, code: FRESH_FRUIT_CREDIT_CODE, amount: freshFruit },
     {
@@ -265,6 +276,7 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3592(info) ||
   files3523(info) ||
   files3814(info) ||
+  files3831(info) ||
   files3835(info) ||
   files3540(info);
 
