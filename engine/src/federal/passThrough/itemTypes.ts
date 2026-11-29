@@ -104,6 +104,15 @@ export const ITEM_TYPES = {
   net_investment_income: kind("net investment income information", "information"),
   section_199a_information: kind("section 199A information", "information"),
   gross_receipts_448c: kind("gross receipts for section 448(c)", "information"),
+  /*
+   * Form 8990 Schedule A and Schedule B (irs-1065k1-inst-2025::sec::box-13-other-deductions::b11,
+   * ::part-xiii::b02; irs-1120sk1-inst-2025::sec::box-17-other-information::b15).
+   * Excess business interest expense lowers the partner's basis but is not a
+   * deduction this year, so its role is basis.
+   */
+  excess_business_interest_expense: kind("excess business interest expense", "basis"),
+  excess_taxable_income: kind("excess taxable income", "information"),
+  excess_business_interest_income: kind("excess business interest income", "information"),
   other_information: kind("other information", "information"),
   not_modeled: kind("a box or code the engine does not know", "unknown"),
 } as const satisfies Record<string, TypeInfo>;
