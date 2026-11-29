@@ -11,4 +11,9 @@ export const form7204Spec = makeFormSpec({
   relativeDir: "federal/7204",
   register,
   resolveInfo: resolve7204Info,
+  // One Form 7204 for each contested foreign tax (federal/7204/filingInfo.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form7204Contests?.length ?? 1),
+    select: (info, index) => info && { ...info, form7204CopyIndex: index },
+  },
 });

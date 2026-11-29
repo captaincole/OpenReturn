@@ -11,4 +11,9 @@ export const form8843Spec = makeFormSpec({
   relativeDir: "federal/8843",
   register,
   resolveInfo: resolve8843Info,
+  // One Form 8843 for each person who files one (federal/8843/filingInfo.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form8843People?.length ?? 1),
+    select: (info, index) => info && { ...info, form8843CopyIndex: index },
+  },
 });

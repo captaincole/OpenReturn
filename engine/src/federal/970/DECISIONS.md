@@ -1,0 +1,5 @@
+# Decisions: Form 970
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 970-1 | 2026-11-28 | Form 970 | Form 970 is how a taxpayer elects the last-in, first-out (LIFO) inventory method. The instructions allow the same election as a statement instead of the form. Which does the engine file? | "If you prefer, you can file an election statement that gives the same information requested on Form 970" (`irs-970-form-2025::sec::purpose-of-form::b01`). | "File Form 970 (or a similar statement) with your tax return for the first tax year you intend to use the LIFO method" (`irs-970-form-2025::sec::when-to-file::b01`). | Form 970, always. The engine writes no statements, and the form holds every answer it asks. A text that does not fit a box is a gap, not a statement. | None: the form computes no amount. | `federal/970/resolveInfo.ts` | Not checked: the choice of form or statement is in the instructions; section 472 is the election itself. |

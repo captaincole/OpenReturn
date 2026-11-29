@@ -1,0 +1,5 @@
+# Decisions: Form 8825
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8825-1 | 2026-11-28 | Form 8825 | Line 1 lists each rental property of a partnership or S corporation, with a type code in column (b) and codes for acquisitions and dispositions in column (c). Where does the description that some codes need go: on the form or on a separate statement? | The face, code 8: "include description with the code on Form 8825" (`irs-8825-face-2025::sec::face-page-2::b02`; `irs-8825-inst-2025::sec::line-1::b02`). For codes A–I: "include relevant supplementary description on Form 8825" (`face-page-2::b02`). | The same sentences allow the other place: "or on a separate statement". | Text A: the description prints in the box, after its code ("8 Parking garage", "B Section 1031 exchange"). The engine writes no statements, so the form is the one place it can print. | None: no amount changes. | `federal/8825/lines.ts` | Not checked: a filing-format question, not a rule of the statute. |
