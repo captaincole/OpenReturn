@@ -1,0 +1,2366 @@
+{
+  "form": {
+    "formId": "form-8873",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Extraterritorial Income Exclusion"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8873.0.header.name",
+      "label": "Name(s) as shown on return",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.header.identifying_number",
+      "label": "Identifying number.",
+      "labelSource": "tu",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "ssn",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8873.0.line.1_elect_942a3_exclude_receipts",
+      "label": "Line 1 — Check the box if you are electing under section 942(a)(3) to exclude a portion of your gross receipts from foreign trading gross receipts on line 15",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 563.599,
+        "y": 649.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.2_elect_fsc_transactions",
+      "label": "Line 2 — Check the box if you are electing to apply the extraterritorial income exclusion provisions to certain transactions involving a FSC",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 563.599,
+        "y": 625.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.3_foreign_corp_treated_domestic",
+      "label": "Line 3 — Check the box if the taxpayer is a foreign corporation electing to be treated as a domestic corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 563.599,
+        "y": 613.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.4a_foreign_economic_process_excepted",
+      "label": "Line 4a — Are you excepted from the foreign economic process requirements because your foreign trading gross receipts are $5 million or less? (Yes or No box)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 589.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.4b_1_50_percent_direct_cost_test",
+      "label": "Line 4b(1) — You met the 50% foreign direct cost test",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 81.199,
+        "y": 565.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.4b_2_85_percent_direct_cost_test",
+      "label": "Line 4b(2) — You met the alternative 85% foreign direct cost test",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 81.199,
+        "y": 553.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.5a_business_activity_code",
+      "label": "Line 5a — Business activity code",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 155.163,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.5b_product_or_product_line",
+      "label": "Line 5b — Product or product line",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 416.324,
+        "y": 515.919
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.5c_1_a_aggregate_on_form",
+      "label": "Line 5c(1)(a) — Transaction-by-transaction: Aggregate on Form 8873",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 110.835,
+        "y": 481.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.5c_1_b_aggregate_tabular",
+      "label": "Line 5c(1)(b) — Transaction-by-transaction: Aggregate on tabular schedule",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 262.035,
+        "y": 481.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.5c_1_c_tabular_schedule",
+      "label": "Line 5c(1)(c) — Transaction-by-transaction: Tabular schedule of transactions",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 434.835,
+        "y": 481.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.5c_2_group_of_transactions",
+      "label": "Line 5c(2) — Group of transactions",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 89.235,
+        "y": 469.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.6_sale_ftp_col_a_dollars",
+      "label": "Line 6, column (a) — Sale, exchange, or other disposition of qualifying foreign trade property: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.6_sale_ftp_col_a_cents",
+      "label": "Line 6, column (a) — Sale, exchange, or other disposition of qualifying foreign trade property: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 419.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.7_leased_property_sale_col_b_dollars",
+      "label": "Line 7, column (b) — Amount from line 6, column (a), attributable to the sale of property formerly leased or rented for use by the lessee outside the United States: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.7_leased_property_sale_col_b_cents",
+      "label": "Line 7, column (b) — Amount from line 6, column (a), attributable to the sale of property formerly leased or rented for use by the lessee outside the United States: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 395.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.8_lease_rental_col_a_dollars",
+      "label": "Line 8, column (a) — Lease or rental of qualifying foreign trade property for use by the lessee outside the United States: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.8_lease_rental_col_a_cents",
+      "label": "Line 8, column (a) — Lease or rental of qualifying foreign trade property for use by the lessee outside the United States: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 371.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.8_lease_rental_col_b_dollars",
+      "label": "Line 8, column (b) — Lease or rental of qualifying foreign trade property for use by the lessee outside the United States: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 371.967
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.8_lease_rental_col_b_cents",
+      "label": "Line 8, column (b) — Lease or rental of qualifying foreign trade property for use by the lessee outside the United States: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 371.967
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.9_related_services_col_a_dollars",
+      "label": "Line 9, column (a) — Services related and subsidiary to the sale, exchange, or other disposition of qualifying foreign trade property: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.9_related_services_col_a_cents",
+      "label": "Line 9, column (a) — Services related and subsidiary to the sale, exchange, or other disposition of qualifying foreign trade property: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 347.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.10_leased_services_col_b_dollars",
+      "label": "Line 10, column (b) — Amount from line 9, column (a), attributable to the sale of property formerly leased or rented for use by the lessee outside the United States: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.10_leased_services_col_b_cents",
+      "label": "Line 10, column (b) — Amount from line 9, column (a), attributable to the sale of property formerly leased or rented for use by the lessee outside the United States: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 323.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.11_lease_services_col_a_dollars",
+      "label": "Line 11, column (a) — Services related and subsidiary to the lease of qualifying foreign trade property for use by the lessee outside the United States: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 299.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.11_lease_services_col_a_cents",
+      "label": "Line 11, column (a) — Services related and subsidiary to the lease of qualifying foreign trade property for use by the lessee outside the United States: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 299.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.11_lease_services_col_b_dollars",
+      "label": "Line 11, column (b) — Services related and subsidiary to the lease of qualifying foreign trade property for use by the lessee outside the United States: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 299.967
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.11_lease_services_col_b_cents",
+      "label": "Line 11, column (b) — Services related and subsidiary to the lease of qualifying foreign trade property for use by the lessee outside the United States: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_20_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 299.967
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.12_engineering_services_col_a_dollars",
+      "label": "Line 12, column (a) — Engineering or architectural services for construction projects outside the United States: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_21_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 287.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.12_engineering_services_col_a_cents",
+      "label": "Line 12, column (a) — Engineering or architectural services for construction projects outside the United States: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_22_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 287.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.13_managerial_services_col_a_dollars",
+      "label": "Line 13, column (a) — Managerial services provided to unrelated persons: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_23_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 275.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.13_managerial_services_col_a_cents",
+      "label": "Line 13, column (a) — Managerial services provided to unrelated persons: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_24_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 275.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.14_foreign_economic_processes_col_b_dollars",
+      "label": "Line 14, column (b) — Sum of the amounts from lines 6, 9, 12, and 13 of column (a) attributable to foreign economic processes (do not include amounts already on lines 7, 8, 10, or 11 in column (b)): Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_25_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.14_foreign_economic_processes_col_b_cents",
+      "label": "Line 14, column (b) — Sum of the amounts from lines 6, 9, 12, and 13 of column (a) attributable to foreign economic processes (do not include amounts already on lines 7, 8, 10, or 11 in column (b)): Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_26_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 239.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.15_foreign_trading_gross_receipts_col_a_dollars",
+      "label": "Line 15, column (a) — Foreign trading gross receipts. Add lines 6 through 13 in column (a) (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_27_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.15_foreign_trading_gross_receipts_col_a_cents",
+      "label": "Line 15, column (a) — Foreign trading gross receipts. Add lines 6 through 13 in column (a) (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_28_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 227.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.16_add_lines_7_to_14_col_b_dollars",
+      "label": "Line 16, column (b) — Add lines 7 through 14 in column (b) (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_29_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 215.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.16_add_lines_7_to_14_col_b_cents",
+      "label": "Line 16, column (b) — Add lines 7 through 14 in column (b) (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_30_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 215.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17a_inventory_beginning_col_a_dollars",
+      "label": "Line 17a, column (a) — Cost of goods sold: Inventory at beginning of year: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_31_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17a_inventory_beginning_col_a_cents",
+      "label": "Line 17a, column (a) — Cost of goods sold: Inventory at beginning of year: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_32_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 191.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17a_inventory_beginning_col_b_dollars",
+      "label": "Line 17a, column (b) — Cost of goods sold: Inventory at beginning of year: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_33_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 191.967
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17a_inventory_beginning_col_b_cents",
+      "label": "Line 17a, column (b) — Cost of goods sold: Inventory at beginning of year: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_34_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 191.967
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17b_purchases_col_a_dollars",
+      "label": "Line 17b, column (a) — Cost of goods sold: Purchases: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_35_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17b_purchases_col_a_cents",
+      "label": "Line 17b, column (a) — Cost of goods sold: Purchases: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_36_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 179.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17b_purchases_col_b_dollars",
+      "label": "Line 17b, column (b) — Cost of goods sold: Purchases: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_37_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17b_purchases_col_b_cents",
+      "label": "Line 17b, column (b) — Cost of goods sold: Purchases: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_38_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 179.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17c_cost_of_labor_col_a_dollars",
+      "label": "Line 17c, column (a) — Cost of goods sold: Cost of labor: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_39_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17c_cost_of_labor_col_a_cents",
+      "label": "Line 17c, column (a) — Cost of goods sold: Cost of labor: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_40_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 167.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17c_cost_of_labor_col_b_dollars",
+      "label": "Line 17c, column (b) — Cost of goods sold: Cost of labor: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_41_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 167.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17c_cost_of_labor_col_b_cents",
+      "label": "Line 17c, column (b) — Cost of goods sold: Cost of labor: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_42_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 167.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17d_section_263a_costs_col_a_dollars",
+      "label": "Line 17d, column (a) — Cost of goods sold: Additional section 263A costs: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_43_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 155.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17d_section_263a_costs_col_a_cents",
+      "label": "Line 17d, column (a) — Cost of goods sold: Additional section 263A costs: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_44_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 155.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17d_section_263a_costs_col_b_dollars",
+      "label": "Line 17d, column (b) — Cost of goods sold: Additional section 263A costs: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_45_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 155.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17d_section_263a_costs_col_b_cents",
+      "label": "Line 17d, column (b) — Cost of goods sold: Additional section 263A costs: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_46_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 155.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17e_other_costs_col_a_dollars",
+      "label": "Line 17e, column (a) — Cost of goods sold: Other costs: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_47_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 143.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17e_other_costs_col_a_cents",
+      "label": "Line 17e, column (a) — Cost of goods sold: Other costs: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_48_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 143.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17e_other_costs_col_b_dollars",
+      "label": "Line 17e, column (b) — Cost of goods sold: Other costs: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_49_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 143.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17e_other_costs_col_b_cents",
+      "label": "Line 17e, column (b) — Cost of goods sold: Other costs: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_50_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 143.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17f_total_col_a_dollars",
+      "label": "Line 17f, column (a) — Cost of goods sold: Total. Add lines 17a through 17e: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_51_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 131.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17f_total_col_a_cents",
+      "label": "Line 17f, column (a) — Cost of goods sold: Total. Add lines 17a through 17e: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_52_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 131.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17f_total_col_b_dollars",
+      "label": "Line 17f, column (b) — Cost of goods sold: Total. Add lines 17a through 17e: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_53_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 131.969
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17f_total_col_b_cents",
+      "label": "Line 17f, column (b) — Cost of goods sold: Total. Add lines 17a through 17e: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_54_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 131.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17g_inventory_end_col_a_dollars",
+      "label": "Line 17g, column (a) — Cost of goods sold: Inventory at end of year: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_55_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 119.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17g_inventory_end_col_a_cents",
+      "label": "Line 17g, column (a) — Cost of goods sold: Inventory at end of year: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_56_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 119.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17g_inventory_end_col_b_dollars",
+      "label": "Line 17g, column (b) — Cost of goods sold: Inventory at end of year: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_57_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 119.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17g_inventory_end_col_b_cents",
+      "label": "Line 17g, column (b) — Cost of goods sold: Inventory at end of year: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_58_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 119.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17h_subtract_17g_col_a_dollars",
+      "label": "Line 17h, column (a) — Cost of goods sold: Subtract line 17g from line 17f: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_59_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 107.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17h_subtract_17g_col_a_cents",
+      "label": "Line 17h, column (a) — Cost of goods sold: Subtract line 17g from line 17f: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_60_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 107.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.17h_subtract_17g_col_b_dollars",
+      "label": "Line 17h, column (b) — Cost of goods sold: Subtract line 17g from line 17f: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_61_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 107.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.17h_subtract_17g_col_b_cents",
+      "label": "Line 17h, column (b) — Cost of goods sold: Subtract line 17g from line 17f: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_62_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 107.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.18_gross_income_col_a_dollars",
+      "label": "Line 18, column (a) — Subtract line 17h from line 15: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_63_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 83.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.18_gross_income_col_a_cents",
+      "label": "Line 18, column (a) — Subtract line 17h from line 15: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_64_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 83.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.18_gross_income_col_b_dollars",
+      "label": "Line 18, column (b) — Subtract line 17h from line 16: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_65_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 83.967
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.18_gross_income_col_b_cents",
+      "label": "Line 18, column (b) — Subtract line 17h from line 16: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_66_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 83.967
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.19_other_expenses_col_a_dollars",
+      "label": "Line 19, column (a) — Other expenses and deductions: Foreign Trade Income (dollars)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_67_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 71.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.19_other_expenses_col_a_cents",
+      "label": "Line 19, column (a) — Other expenses and deductions: Foreign Trade Income (cents)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_68_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 71.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.19_other_expenses_col_b_dollars",
+      "label": "Line 19, column (b) — Other expenses and deductions: Foreign Sale and Leasing Income (dollars)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_69_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 71.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.19_other_expenses_col_b_cents",
+      "label": "Line 19, column (b) — Other expenses and deductions: Foreign Sale and Leasing Income (cents)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_70_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 71.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.20_foreign_trade_income_col_a_dollars",
+      "label": "Line 20, column (a) — Foreign trade income. Subtract line 19 from line 18 (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_71_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 47.97
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.20_foreign_trade_income_col_a_cents",
+      "label": "Line 20, column (a) — Foreign trade income. Subtract line 19 from line 18 (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_72_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 47.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.0.line.21_foreign_sale_leasing_income_col_b_dollars",
+      "label": "Line 21, column (b) — Foreign sale and leasing income. Subtract line 19 from line 18 (dollars)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_73_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 35.968
+      }
+    },
+    {
+      "fieldId": "form-8873.0.line.21_foreign_sale_leasing_income_col_b_cents",
+      "label": "Line 21, column (b) — Foreign sale and leasing income. Subtract line 19 from line 18 (cents)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_74_0_[0]",
+      "position": {
+        "page": 0,
+        "x": 554.4,
+        "y": 35.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.22_foreign_trading_gross_receipts_dollars",
+      "label": "Line 22 — Foreign trading gross receipts. Enter the amount from line 15 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 707.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.22_foreign_trading_gross_receipts_cents",
+      "label": "Line 22 — Foreign trading gross receipts (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 707.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.23a_direct_material_cost_dollars",
+      "label": "Line 23a — Cost of direct material attributable to property sold (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.23a_direct_material_cost_cents",
+      "label": "Line 23a — Cost of direct material attributable to property sold (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_4_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 683.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.23b_direct_labor_cost_dollars",
+      "label": "Line 23b — Cost of direct labor attributable to property sold (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_5_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 671.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.23b_direct_labor_cost_cents",
+      "label": "Line 23b — Cost of direct labor attributable to property sold (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_6_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 671.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.23c_add_23a_23b_dollars",
+      "label": "Line 23c — Add lines 23a and 23b (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_7_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.23c_add_23a_23b_cents",
+      "label": "Line 23c — Add lines 23a and 23b (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_8_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 659.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.24_subtract_23c_from_22_dollars",
+      "label": "Line 24 — Subtract line 23c from line 22 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_9_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 647.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.24_subtract_23c_from_22_cents",
+      "label": "Line 24 — Subtract line 23c from line 22 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_10_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 647.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.25_worldwide_gross_receipts_dollars",
+      "label": "Line 25 — Worldwide gross receipts from sales of the product or product line (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_11_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.25_worldwide_gross_receipts_cents",
+      "label": "Line 25 — Worldwide gross receipts from sales of the product or product line (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_12_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 635.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.26a_cost_of_goods_sold_dollars",
+      "label": "Line 26a — Cost of goods sold attributable to property sold (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_13_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 611.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.26a_cost_of_goods_sold_cents",
+      "label": "Line 26a — Cost of goods sold attributable to property sold (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_14_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 611.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.26b_other_expenses_dollars",
+      "label": "Line 26b — Other expenses and deductions attributable to gross income (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_15_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 599.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.26b_other_expenses_cents",
+      "label": "Line 26b — Other expenses and deductions attributable to gross income (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_16_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 599.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.26c_add_26a_26b_dollars",
+      "label": "Line 26c — Add lines 26a and 26b (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_17_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 587.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.26c_add_26a_26b_cents",
+      "label": "Line 26c — Add lines 26a and 26b (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_18_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 587.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.27_subtract_26c_from_25_dollars",
+      "label": "Line 27 — Subtract line 26c from line 25 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_19_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.27_subtract_26c_from_25_cents",
+      "label": "Line 27 — Subtract line 26c from line 25 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_20_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 563.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.28_overall_profit_percentage",
+      "label": "Line 28 — Overall profit percentage. Divide line 27 by line 25 (to at least three decimal places)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_21_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.29_profit_percentage_limitation_dollars",
+      "label": "Line 29 — Overall profit percentage limitation. Multiply line 22 by line 28 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_22_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.29_profit_percentage_limitation_cents",
+      "label": "Line 29 — Overall profit percentage limitation (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_23_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 539.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.30_fti_marginal_costing_dollars",
+      "label": "Line 30 — Foreign trade income using marginal costing. Enter the smaller of line 24 or line 29 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_24_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.30_fti_marginal_costing_cents",
+      "label": "Line 30 — Foreign trade income using marginal costing (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_25_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 527.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.31_line_30_times_15_percent_dollars",
+      "label": "Line 31 — Multiply line 30 by 15% (.15) (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_26_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.31_line_30_times_15_percent_cents",
+      "label": "Line 31 — Multiply line 30 by 15% (.15) (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_27_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 503.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.32_fti_full_costing_dollars",
+      "label": "Line 32 — Foreign trade income using full costing. Enter the amount from line 20 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_28_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 491.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.32_fti_full_costing_cents",
+      "label": "Line 32 — Foreign trade income using full costing (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_29_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 491.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.33_smaller_of_31_or_32_dollars",
+      "label": "Line 33 — Enter the smaller of line 31 or line 32 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_30_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 479.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.33_smaller_of_31_or_32_cents",
+      "label": "Line 33 — Enter the smaller of line 31 or line 32 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_31_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 479.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.34_line_22_times_1_2_percent_dollars",
+      "label": "Line 34 — Multiply line 22 by 1.2% (.012) (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_33_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 455.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.34_line_22_times_1_2_percent_cents",
+      "label": "Line 34 — Multiply line 22 by 1.2% (.012) (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_34_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 455.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.35_line_30_times_30_percent_dollars",
+      "label": "Line 35 — Multiply line 30 by 30% (.30) (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_35_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 443.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.35_line_30_times_30_percent_cents",
+      "label": "Line 35 — Multiply line 30 by 30% (.30) (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_36_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 443.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.36_smallest_of_32_34_35_dollars",
+      "label": "Line 36 — Enter the smallest of lines 32, 34, or 35 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_37_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.36_smallest_of_32_34_35_cents",
+      "label": "Line 36 — Enter the smallest of lines 32, 34, or 35 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_38_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 431.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.37_foreign_trade_income_dollars",
+      "label": "Line 37 — Enter your foreign trade income from line 20 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_39_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.37_foreign_trade_income_cents",
+      "label": "Line 37 — Enter your foreign trade income from line 20 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_40_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 407.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.38_line_37_times_15_percent_dollars",
+      "label": "Line 38 — Multiply line 37 by 15% (.15) (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_41_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 395.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.38_line_37_times_15_percent_cents",
+      "label": "Line 38 — Multiply line 37 by 15% (.15) (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_42_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 395.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.39_foreign_trading_gross_receipts_dollars",
+      "label": "Line 39 — Enter your foreign trading gross receipts from line 15 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_43_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 383.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.39_foreign_trading_gross_receipts_cents",
+      "label": "Line 39 — Enter your foreign trading gross receipts from line 15 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_44_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 383.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.40_line_39_times_1_2_percent_dollars",
+      "label": "Line 40 — Multiply line 39 by 1.2% (.012) (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_45_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 371.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.40_line_39_times_1_2_percent_cents",
+      "label": "Line 40 — Multiply line 39 by 1.2% (.012) (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_46_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 371.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.41_line_38_times_2_dollars",
+      "label": "Line 41 — Multiply line 38 by 2.0 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_47_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 359.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.41_line_38_times_2_cents",
+      "label": "Line 41 — Multiply line 38 by 2.0 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_48_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 359.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.42_smaller_of_40_or_41_dollars",
+      "label": "Line 42 — Enter the smaller of line 40 or line 41 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_49_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 347.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.42_smaller_of_40_or_41_cents",
+      "label": "Line 42 — Enter the smaller of line 40 or line 41 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_50_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 347.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.43_foreign_sale_leasing_income_dollars",
+      "label": "Line 43 — Enter your foreign sale and leasing income from line 21 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_51_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.43_foreign_sale_leasing_income_cents",
+      "label": "Line 43 — Enter your foreign sale and leasing income from line 21 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_52_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 335.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.44_line_43_times_30_percent_dollars",
+      "label": "Line 44 — Multiply line 43 by 30% (.30) (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_53_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.44_line_43_times_30_percent_cents",
+      "label": "Line 44 — Multiply line 43 by 30% (.30) (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_54_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 323.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.45_greatest_of_33_36_38_42_44_dollars",
+      "label": "Line 45 — Enter the greatest of lines 33, 36, 38, 42, or 44 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_55_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 299.967
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.45_greatest_of_33_36_38_42_44_cents",
+      "label": "Line 45 — Enter the greatest of lines 33, 36, 38, 42, or 44 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_56_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 299.967
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.46_ratio_line_45_to_43_or_37",
+      "label": "Line 46 — If line 44 equals line 45, divide line 45 by line 43; otherwise divide line 45 by line 37 (to at least three decimal places)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_57_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.47_amount_from_line_19_dollars",
+      "label": "Line 47 — Amount from line 19, column (b) if line 44 equals line 45, otherwise column (a) (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_58_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 367.2,
+        "y": 215.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.47_amount_from_line_19_cents",
+      "label": "Line 47 — Amount from line 19, column (b) if line 44 equals line 45, otherwise column (a) (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_59_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 215.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.48_line_46_times_47_dollars",
+      "label": "Line 48 — Multiply line 46 by line 47 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_60_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 203.969
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.48_line_46_times_47_cents",
+      "label": "Line 48 — Multiply line 46 by line 47 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_61_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 203.969
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.49_add_45_and_48_dollars",
+      "label": "Line 49 — Add lines 45 and 48 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_62_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.49_add_45_and_48_cents",
+      "label": "Line 49 — Add lines 45 and 48 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_63_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 191.97
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.50_boycott_bribes_reduction_dollars",
+      "label": "Line 50 — Reduction for international boycott operations, illegal bribes, kickbacks, etc. (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_64_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 179.968
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.50_boycott_bribes_reduction_cents",
+      "label": "Line 50 — Reduction for international boycott operations, illegal bribes, kickbacks, etc. (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_65_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 179.968
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.51_qualifying_foreign_trade_income_dollars",
+      "label": "Line 51 — Qualifying foreign trade income. Subtract line 50 from line 49 (dollars)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_66_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 155.967
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.51_qualifying_foreign_trade_income_cents",
+      "label": "Line 51 — Qualifying foreign trade income. Subtract line 50 from line 49 (cents)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_67_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 155.967
+      },
+      "maxLength": 3
+    },
+    {
+      "fieldId": "form-8873.1.line.52_extraterritorial_income_exclusion_dollars",
+      "label": "Line 52 — Extraterritorial income exclusion (net of disallowed deductions). Subtract line 48 from line 51 (dollars)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_68_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 119.967
+      }
+    },
+    {
+      "fieldId": "form-8873.1.line.52_extraterritorial_income_exclusion_cents",
+      "label": "Line 52 — Extraterritorial income exclusion (net of disallowed deductions). Subtract line 48 from line 51 (cents)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_69_0_[0]",
+      "position": {
+        "page": 1,
+        "x": 554.4,
+        "y": 119.967
+      },
+      "maxLength": 3
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8873/blank.pdf",
+    "ingestedAt": "2026-11-28T22:51:49.894Z",
+    "totalFields": 152,
+    "skipped": 0,
+    "catalogEntries": 152
+  }
+}

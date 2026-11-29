@@ -78,6 +78,13 @@ const FORM_SECTIONS: Record<Exclude<Section, "other">, string[]> = {
     "form-8594",
     "form-8990",
     "form-8997",
+    "form-1065-schedule-d",
+    "form-3115",
+    "form-8825",
+    "form-8873",
+    "form-8883",
+    "form-970",
+    "form-t-timber",
   ],
   deductions: [
     "schedule-a",
@@ -124,6 +131,9 @@ const FORM_SECTIONS: Record<Exclude<Section, "other">, string[]> = {
     "form-8978",
     "schedule-p-540nr",
     "schedule-j",
+    "form-8854",
+    "form-8866",
+    "form-8978-schedule-a",
   ],
   credits: [
     "schedule-3",
@@ -220,6 +230,7 @@ const FORM_SECTIONS: Record<Exclude<Section, "other">, string[]> = {
     "form-2120",
     "form-4547",
     "form-8867",
+    "form-7204",
   ],
   /* Payments and penalties. */
   payments: [
@@ -236,6 +247,13 @@ const FORM_SECTIONS: Record<Exclude<Section, "other">, string[]> = {
     "form-8275-r",
     "form-8886",
     "form-9000",
+    "form-5074",
+    "form-8689",
+    "form-8838",
+    "form-8838-p",
+    "form-8840",
+    "form-8843",
+    "form-8925",
   ],
 };
 
