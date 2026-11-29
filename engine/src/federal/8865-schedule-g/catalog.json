@@ -1,0 +1,3038 @@
+{
+  "form": {
+    "formId": "form-8865-schedule-g",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule G (Form 8865), Statement of Application of the Gain Deferral Method Under Section 721(c)"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8865-schedule-g.0.header.name_of_filer",
+      "label": "Name of person filing Form 8865",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 491.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.filer_identification_number",
+      "label": "Filer's identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 612,
+        "y": 491.998
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.successor_partnership",
+      "label": "Successor partnership",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 455,
+        "y": 479.501
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.partnership_name",
+      "label": "Name of partnership",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.partnership_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 468
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.reference_id_number",
+      "label": "Reference ID number (see instructions)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 612,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.successor_us_transferor",
+      "label": "Successor U.S. transferor",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 455,
+        "y": 455.5
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.filing_year_tax_year_of_contribution",
+      "label": "Filing year — Tax year of gain deferral contribution",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].FilingYear[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 447.75
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.filing_year_annual_reporting",
+      "label": "Filing year — Annual reporting",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].FilingYear[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 674.8,
+        "y": 447.75
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.header.us_transferor_name",
+      "label": "Name of U.S. transferor (see instructions)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 443.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_4",
+      "label": "Line 1, column (4) — Section 197(f)(9) property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 255.2,
+        "y": 344
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_5",
+      "label": "Line 1, column (5) — Effectively connected income property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 298.4,
+        "y": 344
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_7a",
+      "label": "Line 1, column (7)(a) — Event: Acceleration (including partial acceleration event)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 344
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_7b",
+      "label": "Line 1, column (7)(b) — Event: Termination",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 600.8,
+        "y": 344
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_7c",
+      "label": "Line 1, column (7)(c) — Event: Successor",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 644,
+        "y": 344
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_7d",
+      "label": "Line 1, column (7)(d) — Event: Tax disposition of a portion of partnership interest",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 687.2,
+        "y": 344
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_7e",
+      "label": "Line 1, column (7)(e) — Event: Section 367 transfer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 730.4,
+        "y": 344
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_1",
+      "label": "Line 1, column (1) — Tax year of contribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 335.999
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_2",
+      "label": "Line 1, column (2) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 94.35,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_3",
+      "label": "Line 1, column (3) — Recovery period",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 194.4,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_6a",
+      "label": "Line 1, column (6)(a) — Fair market value on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_6b",
+      "label": "Line 1, column (6)(b) — Basis on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.1_col_6c",
+      "label": "Line 1, column (6)(c) — Built-in gain on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_4",
+      "label": "Line 2, column (4) — Section 197(f)(9) property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 255.2,
+        "y": 319.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_5",
+      "label": "Line 2, column (5) — Effectively connected income property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].c1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 298.4,
+        "y": 319.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_7a",
+      "label": "Line 2, column (7)(a) — Event: Acceleration (including partial acceleration event)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].c1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 319.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_7b",
+      "label": "Line 2, column (7)(b) — Event: Termination",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].c1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 600.8,
+        "y": 319.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_7c",
+      "label": "Line 2, column (7)(c) — Event: Successor",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].c1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 644,
+        "y": 319.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_7d",
+      "label": "Line 2, column (7)(d) — Event: Tax disposition of a portion of partnership interest",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].c1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 687.2,
+        "y": 319.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_7e",
+      "label": "Line 2, column (7)(e) — Event: Section 367 transfer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].c1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 730.4,
+        "y": 319.999
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_1",
+      "label": "Line 2, column (1) — Tax year of contribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 311.998
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_2",
+      "label": "Line 2, column (2) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 94.35,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_3",
+      "label": "Line 2, column (3) — Recovery period",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 194.4,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_6a",
+      "label": "Line 2, column (6)(a) — Fair market value on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_6b",
+      "label": "Line 2, column (6)(b) — Basis on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.2_col_6c",
+      "label": "Line 2, column (6)(c) — Built-in gain on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row2[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_4",
+      "label": "Line 3, column (4) — Section 197(f)(9) property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].c1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 255.2,
+        "y": 295.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_5",
+      "label": "Line 3, column (5) — Effectively connected income property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].c1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 298.4,
+        "y": 295.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_7a",
+      "label": "Line 3, column (7)(a) — Event: Acceleration (including partial acceleration event)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].c1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 295.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_7b",
+      "label": "Line 3, column (7)(b) — Event: Termination",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].c1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 600.8,
+        "y": 295.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_7c",
+      "label": "Line 3, column (7)(c) — Event: Successor",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].c1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 644,
+        "y": 295.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_7d",
+      "label": "Line 3, column (7)(d) — Event: Tax disposition of a portion of partnership interest",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].c1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 687.2,
+        "y": 295.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_7e",
+      "label": "Line 3, column (7)(e) — Event: Section 367 transfer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].c1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 730.4,
+        "y": 295.998
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_1",
+      "label": "Line 3, column (1) — Tax year of contribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 287.997
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_2",
+      "label": "Line 3, column (2) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 94.35,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_3",
+      "label": "Line 3, column (3) — Recovery period",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 194.4,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_6a",
+      "label": "Line 3, column (6)(a) — Fair market value on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_6b",
+      "label": "Line 3, column (6)(b) — Basis on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.3_col_6c",
+      "label": "Line 3, column (6)(c) — Built-in gain on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row3[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_4",
+      "label": "Line 4, column (4) — Section 197(f)(9) property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].c1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 255.2,
+        "y": 271.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_5",
+      "label": "Line 4, column (5) — Effectively connected income property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].c1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 298.4,
+        "y": 271.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_7a",
+      "label": "Line 4, column (7)(a) — Event: Acceleration (including partial acceleration event)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].c1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 271.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_7b",
+      "label": "Line 4, column (7)(b) — Event: Termination",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].c1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 600.8,
+        "y": 271.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_7c",
+      "label": "Line 4, column (7)(c) — Event: Successor",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].c1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 644,
+        "y": 271.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_7d",
+      "label": "Line 4, column (7)(d) — Event: Tax disposition of a portion of partnership interest",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].c1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 687.2,
+        "y": 271.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_7e",
+      "label": "Line 4, column (7)(e) — Event: Section 367 transfer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].c1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 730.4,
+        "y": 271.997
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_1",
+      "label": "Line 4, column (1) — Tax year of contribution",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 263.996
+      },
+      "maxLength": 4
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_2",
+      "label": "Line 4, column (2) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 94.35,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_3",
+      "label": "Line 4, column (3) — Recovery period",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 194.4,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_6a",
+      "label": "Line 4, column (6)(a) — Fair market value on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_6b",
+      "label": "Line 4, column (6)(b) — Basis on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4_col_6c",
+      "label": "Line 4, column (6)(c) — Built-in gain on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row4[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_4",
+      "label": "Line 4a, column (4) — Section 197(f)(9) property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].c1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 255.2,
+        "y": 241.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_5",
+      "label": "Line 4a, column (5) — Effectively connected income property",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].c1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 298.4,
+        "y": 241.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_7a",
+      "label": "Line 4a, column (7)(a) — Event: Acceleration (including partial acceleration event)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].c1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 557.6,
+        "y": 241.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_7b",
+      "label": "Line 4a, column (7)(b) — Event: Termination",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].c1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 600.8,
+        "y": 241.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_7c",
+      "label": "Line 4a, column (7)(c) — Event: Successor",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].c1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 644,
+        "y": 241.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_7d",
+      "label": "Line 4a, column (7)(d) — Event: Tax disposition of a portion of partnership interest",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].c1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 687.2,
+        "y": 241.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_7e",
+      "label": "Line 4a, column (7)(e) — Event: Section 367 transfer",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].c1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 730.4,
+        "y": 241.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_2",
+      "label": "Line 4a, column (2) — Description of property (from Part I additional statement(s), if any)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 94.35,
+        "y": 227.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_6a",
+      "label": "Line 4a, column (6)(a) — Fair market value on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 227.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_6b",
+      "label": "Line 4a, column (6)(b) — Basis on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 396,
+        "y": 227.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.4a_col_6c",
+      "label": "Line 4a, column (6)(c) — Built-in gain on the date of contribution",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].Row5[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 468,
+        "y": 227.996
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.tiered_partnership_rules_yes",
+      "label": "Do the tiered partnership rules of Regulations section 1.721(c)-3(d) apply to this partnership? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 684,
+        "y": 206.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part1.tiered_partnership_rules_no",
+      "label": "Do the tiered partnership rules of Regulations section 1.721(c)-3(d) apply to this partnership? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_38[1]",
+      "position": {
+        "page": 0,
+        "x": 727.2,
+        "y": 206.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.1_col_a",
+      "label": "Part I line 1, column (a) — Remaining built-in gain at beginning of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow1[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.1_col_b",
+      "label": "Part I line 1, column (b) — Remaining built-in gain at end of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow1[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.1_col_c",
+      "label": "Part I line 1, column (c) — Remedial income allocated to U.S. transferor",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow1[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.1_col_d",
+      "label": "Part I line 1, column (d) — Gain recognized due to acceleration event",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow1[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.1_col_e",
+      "label": "Part I line 1, column (e) — Gain recognized due to section 367 transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow1[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.2_col_a",
+      "label": "Part I line 2, column (a) — Remaining built-in gain at beginning of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow2[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.2_col_b",
+      "label": "Part I line 2, column (b) — Remaining built-in gain at end of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow2[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.2_col_c",
+      "label": "Part I line 2, column (c) — Remedial income allocated to U.S. transferor",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow2[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.2_col_d",
+      "label": "Part I line 2, column (d) — Gain recognized due to acceleration event",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow2[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.2_col_e",
+      "label": "Part I line 2, column (e) — Gain recognized due to section 367 transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow2[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.3_col_a",
+      "label": "Part I line 3, column (a) — Remaining built-in gain at beginning of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow3[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 120.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.3_col_b",
+      "label": "Part I line 3, column (b) — Remaining built-in gain at end of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow3[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 120.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.3_col_c",
+      "label": "Part I line 3, column (c) — Remedial income allocated to U.S. transferor",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow3[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 120.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.3_col_d",
+      "label": "Part I line 3, column (d) — Gain recognized due to acceleration event",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow3[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 120.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.3_col_e",
+      "label": "Part I line 3, column (e) — Gain recognized due to section 367 transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow3[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 120.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.4_col_a",
+      "label": "Part I line 4, column (a) — Remaining built-in gain at beginning of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow4[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 108.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.4_col_b",
+      "label": "Part I line 4, column (b) — Remaining built-in gain at end of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow4[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 108.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.4_col_c",
+      "label": "Part I line 4, column (c) — Remedial income allocated to U.S. transferor",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow4[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 108.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.4_col_d",
+      "label": "Part I line 4, column (d) — Gain recognized due to acceleration event",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow4[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 108.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.4_col_e",
+      "label": "Part I line 4, column (e) — Gain recognized due to section 367 transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow4[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 108.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.total_col_a",
+      "label": "Total row, column (a) — Remaining built-in gain at beginning of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow6[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 72,
+        "y": 96.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.total_col_b",
+      "label": "Total row, column (b) — Remaining built-in gain at end of tax year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow6[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 208.8,
+        "y": 96.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.total_col_c",
+      "label": "Total row, column (c) — Remedial income allocated to U.S. transferor",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow6[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 96.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.total_col_d",
+      "label": "Total row, column (d) — Gain recognized due to acceleration event",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow6[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 96.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.0.part2.total_col_e",
+      "label": "Total row, column (e) — Gain recognized due to section 367 transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow6[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 619.2,
+        "y": 96.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_1a",
+      "label": "Part I line 1, column 1(a) — Income: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_1b",
+      "label": "Part I line 1, column 1(b) — Income: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 122.4,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_1c",
+      "label": "Part I line 1, column 1(c) — Income: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 180,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_2a",
+      "label": "Part I line 1, column 2(a) — Gain: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_2b",
+      "label": "Part I line 1, column 2(b) — Gain: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_2c",
+      "label": "Part I line 1, column 2(c) — Gain: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 352.8,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_3a",
+      "label": "Part I line 1, column 3(a) — Deduction: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_3b",
+      "label": "Part I line 1, column 3(b) — Deduction: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_3c",
+      "label": "Part I line 1, column 3(c) — Deduction: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 525.6,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_4a",
+      "label": "Part I line 1, column 4(a) — Loss: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_4b",
+      "label": "Part I line 1, column 4(b) — Loss: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 640.8,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.1_col_4c",
+      "label": "Part I line 1, column 4(c) — Loss: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row1[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 492.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_1a",
+      "label": "Part I line 2, column 1(a) — Income: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_1b",
+      "label": "Part I line 2, column 1(b) — Income: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 122.4,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_1c",
+      "label": "Part I line 2, column 1(c) — Income: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 180,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_2a",
+      "label": "Part I line 2, column 2(a) — Gain: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_2b",
+      "label": "Part I line 2, column 2(b) — Gain: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_2c",
+      "label": "Part I line 2, column 2(c) — Gain: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 352.8,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_3a",
+      "label": "Part I line 2, column 3(a) — Deduction: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_3b",
+      "label": "Part I line 2, column 3(b) — Deduction: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_3c",
+      "label": "Part I line 2, column 3(c) — Deduction: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 525.6,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_4a",
+      "label": "Part I line 2, column 4(a) — Loss: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_4b",
+      "label": "Part I line 2, column 4(b) — Loss: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 640.8,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.2_col_4c",
+      "label": "Part I line 2, column 4(c) — Loss: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row2[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_1a",
+      "label": "Part I line 3, column 1(a) — Income: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_1b",
+      "label": "Part I line 3, column 1(b) — Income: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 122.4,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_1c",
+      "label": "Part I line 3, column 1(c) — Income: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 180,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_2a",
+      "label": "Part I line 3, column 2(a) — Gain: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_2b",
+      "label": "Part I line 3, column 2(b) — Gain: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_2c",
+      "label": "Part I line 3, column 2(c) — Gain: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 352.8,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_3a",
+      "label": "Part I line 3, column 3(a) — Deduction: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_3b",
+      "label": "Part I line 3, column 3(b) — Deduction: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_3c",
+      "label": "Part I line 3, column 3(c) — Deduction: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 525.6,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_4a",
+      "label": "Part I line 3, column 4(a) — Loss: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_4b",
+      "label": "Part I line 3, column 4(b) — Loss: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 640.8,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.3_col_4c",
+      "label": "Part I line 3, column 4(c) — Loss: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row3[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 468.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_1a",
+      "label": "Part I line 4, column 1(a) — Income: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_1b",
+      "label": "Part I line 4, column 1(b) — Income: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 122.4,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_1c",
+      "label": "Part I line 4, column 1(c) — Income: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 180,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_2a",
+      "label": "Part I line 4, column 2(a) — Gain: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_2b",
+      "label": "Part I line 4, column 2(b) — Gain: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_2c",
+      "label": "Part I line 4, column 2(c) — Gain: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 352.8,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_3a",
+      "label": "Part I line 4, column 3(a) — Deduction: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_3b",
+      "label": "Part I line 4, column 3(b) — Deduction: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 468,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_3c",
+      "label": "Part I line 4, column 3(c) — Deduction: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 525.6,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_4a",
+      "label": "Part I line 4, column 4(a) — Loss: U.S. transferor allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_4b",
+      "label": "Part I line 4, column 4(b) — Loss: Related domestic partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 640.8,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part3.4_col_4c",
+      "label": "Part I line 4, column 4(c) — Loss: Related foreign partners allocation percentage",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part3[0].Row4[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 456.004
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.1_col_1a",
+      "label": "Part I line 1, column 1(a) — Income: Book amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow1[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.1_col_1b",
+      "label": "Part I line 1, column 1(b) — Income: Tax amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow1[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 151.2,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.1_col_2a",
+      "label": "Part I line 1, column 2(a) — Gain: Book amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow1[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.1_col_2b",
+      "label": "Part I line 1, column 2(b) — Gain: Tax amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow1[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.1_col_3a",
+      "label": "Part I line 1, column 3(a) — Deduction: Book amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow1[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.1_col_3b",
+      "label": "Part I line 1, column 3(b) — Deduction: Tax amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow1[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.1_col_4a",
+      "label": "Part I line 1, column 4(a) — Loss: Book amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow1[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.1_col_4b",
+      "label": "Part I line 1, column 4(b) — Loss: Tax amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow1[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 669.6,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.2_col_1a",
+      "label": "Part I line 2, column 1(a) — Income: Book amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow2[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.2_col_1b",
+      "label": "Part I line 2, column 1(b) — Income: Tax amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow2[0].f2_70[0]",
+      "position": {
+        "page": 1,
+        "x": 151.2,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.2_col_2a",
+      "label": "Part I line 2, column 2(a) — Gain: Book amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow2[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.2_col_2b",
+      "label": "Part I line 2, column 2(b) — Gain: Tax amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow2[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.2_col_3a",
+      "label": "Part I line 2, column 3(a) — Deduction: Book amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow2[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.2_col_3b",
+      "label": "Part I line 2, column 3(b) — Deduction: Tax amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow2[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.2_col_4a",
+      "label": "Part I line 2, column 4(a) — Loss: Book amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow2[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.2_col_4b",
+      "label": "Part I line 2, column 4(b) — Loss: Tax amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow2[0].f2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 669.6,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.3_col_1a",
+      "label": "Part I line 3, column 1(a) — Income: Book amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow3[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.3_col_1b",
+      "label": "Part I line 3, column 1(b) — Income: Tax amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow3[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 151.2,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.3_col_2a",
+      "label": "Part I line 3, column 2(a) — Gain: Book amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow3[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.3_col_2b",
+      "label": "Part I line 3, column 2(b) — Gain: Tax amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow3[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.3_col_3a",
+      "label": "Part I line 3, column 3(a) — Deduction: Book amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow3[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.3_col_3b",
+      "label": "Part I line 3, column 3(b) — Deduction: Tax amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow3[0].f2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.3_col_4a",
+      "label": "Part I line 3, column 4(a) — Loss: Book amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow3[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.3_col_4b",
+      "label": "Part I line 3, column 4(b) — Loss: Tax amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow3[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 669.6,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.4_col_1a",
+      "label": "Part I line 4, column 1(a) — Income: Book amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow4[0].f2_85[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.4_col_1b",
+      "label": "Part I line 4, column 1(b) — Income: Tax amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow4[0].f2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 151.2,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.4_col_2a",
+      "label": "Part I line 4, column 2(a) — Gain: Book amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow4[0].f2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 237.6,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.4_col_2b",
+      "label": "Part I line 4, column 2(b) — Gain: Tax amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow4[0].f2_88[0]",
+      "position": {
+        "page": 1,
+        "x": 324,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.4_col_3a",
+      "label": "Part I line 4, column 3(a) — Deduction: Book amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow4[0].f2_89[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.4_col_3b",
+      "label": "Part I line 4, column 3(b) — Deduction: Tax amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow4[0].f2_90[0]",
+      "position": {
+        "page": 1,
+        "x": 496.8,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.4_col_4a",
+      "label": "Part I line 4, column 4(a) — Loss: Book amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow4[0].f2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 583.2,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part4.4_col_4b",
+      "label": "Part I line 4, column 4(b) — Loss: Tax amount",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Part4[0].BodyRow4[0].f2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 669.6,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.1_acceleration_event_yes",
+      "label": "Line 1 — During the tax year, did an acceleration event or partial acceleration event occur with respect to one or more section 721(c) properties? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.1_acceleration_event_no",
+      "label": "Line 1 — During the tax year, did an acceleration event or partial acceleration event occur with respect to one or more section 721(c) properties? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.2_termination_event_yes",
+      "label": "Line 2 — During the tax year, did a termination event occur with respect to one or more section 721(c) properties? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.2_termination_event_no",
+      "label": "Line 2 — During the tax year, did a termination event occur with respect to one or more section 721(c) properties? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.3_successor_event_yes",
+      "label": "Line 3 — During the tax year, did a successor event occur with respect to one or more section 721(c) properties? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.3_successor_event_no",
+      "label": "Line 3 — During the tax year, did a successor event occur with respect to one or more section 721(c) properties? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.4_tax_disposition_yes",
+      "label": "Line 4 — During the tax year, was there a tax disposition of a portion of an interest in the partnership? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.4_tax_disposition_no",
+      "label": "Line 4 — During the tax year, was there a tax disposition of a portion of an interest in the partnership? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.5_section_367_transfer_yes",
+      "label": "Line 5 — During the tax year, was there a direct or indirect transfer of section 721(c) property to a foreign corporation subject to section 367? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.5_section_367_transfer_no",
+      "label": "Line 5 — During the tax year, was there a direct or indirect transfer of section 721(c) property to a foreign corporation subject to section 367? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.6a_additional_721c_property_yes",
+      "label": "Line 6a — Was any additional section 721(c) property contributed to the section 721(c) partnership during the tax year? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.6a_additional_721c_property_no",
+      "label": "Line 6a — Was any additional section 721(c) property contributed to the section 721(c) partnership during the tax year? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.6b_gain_deferral_method_yes",
+      "label": "Line 6b — Is the gain deferral method applied with respect to one or more of such additional section 721(c) property contributed? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.6b_gain_deferral_method_no",
+      "label": "Line 6b — Is the gain deferral method applied with respect to one or more of such additional section 721(c) property contributed? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_7[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.7a_treaty_waiver_filed_yes",
+      "label": "Line 7a — Was a copy of the waiver of treaty benefits filed with respect to each section 721(c) property contribution to the section 721(c) partnership? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.7a_treaty_waiver_filed_no",
+      "label": "Line 7a — Was a copy of the waiver of treaty benefits filed with respect to each section 721(c) property contribution to the section 721(c) partnership? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_8[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.7b_effectively_connected_income_yes",
+      "label": "Line 7b — With respect to each section 721(c) property for which a waiver of treaty benefits was filed, has the U.S. transferor determined that all income from section 721(c) property allocated to the partners remained subject to U.S. taxation as effectively connected income, with no income tax convention claim? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 718.4,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part5.7b_effectively_connected_income_no",
+      "label": "Line 7b — With respect to each section 721(c) property for which a waiver of treaty benefits was filed, has the U.S. transferor determined that all income from section 721(c) property allocated to the partners remained subject to U.S. taxation as effectively connected income, with no income tax convention claim? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_9[1]",
+      "position": {
+        "page": 1,
+        "x": 740,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part6.row_1_supplemental_information",
+      "label": "Part VI, row 1 — Supplemental information",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_101[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 96.001
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part6.row_2_supplemental_information",
+      "label": "Part VI, row 2 — Supplemental information",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_102[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 72
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-g.1.part6.row_3_supplemental_information",
+      "label": "Part VI, row 3 — Supplemental information",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_103[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 48.002
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8865-schedule-g/blank.pdf",
+    "ingestedAt": "2026-11-29T11:39:26.979Z",
+    "totalFields": 201,
+    "skipped": 0,
+    "catalogEntries": 201
+  }
+}

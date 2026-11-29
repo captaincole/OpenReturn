@@ -1,0 +1,407 @@
+{
+  "form": {
+    "formId": "form-5713-schedule-c",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule C (Form 5713), Tax Effect of the International Boycott Provisions"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5713-schedule-c.0.header.name",
+      "label": "Name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 684.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 684.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.1a_boycott_factor_method",
+      "label": "Line 1a — Method used to compute loss of tax benefits: International boycott factor from Schedule A (Form 5713)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 562.599,
+        "y": 662.01
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.1b_specifically_attributable_method",
+      "label": "Line 1b — Method used to compute loss of tax benefits: Identification of specifically attributable taxes and income from Schedule B (Form 5713)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_01[1]",
+      "position": {
+        "page": 0,
+        "x": 562.599,
+        "y": 638.009
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2a1_foreign_tax_credit_before_adjustment",
+      "label": "Line 2a(1) — Foreign tax credit before adjustment from Form 1116 or 1118",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 588.01
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2a2_boycott_factor",
+      "label": "Line 2a(2) — International boycott factor from Schedule A (Form 5713), line 3",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 576.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2a3_foreign_tax_credit_reduction",
+      "label": "Line 2a(3) — Reduction of foreign tax credit (line 2a(1) times line 2a(2))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 552.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2a4_adjusted_foreign_tax_credit",
+      "label": "Line 2a(4) — Adjusted foreign tax credit (line 2a(1) minus line 2a(3))",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 540.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.2b_specifically_attributable_amount",
+      "label": "Line 2b — Specifically attributable taxes and income: amount from line o, column (4), Schedule B (Form 5713)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 504.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a1_prorated_cfc_total_income",
+      "label": "Line 3a(1) — Prorated share of total income of controlled foreign corporations",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 444.01
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a2_prorated_cfc_included_income",
+      "label": "Line 3a(2) — Prorated share of income attributable to earnings and profits of controlled foreign corporations included in income under sections 951(a)(1)(A), 951(a)(1)(B), 952(a)(1), 952(a)(2), 952(a)(4), 952(a)(5), and 952(b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 408.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a3_line_3a1_minus_3a2",
+      "label": "Line 3a(3) — Subtract line 3a(2) from line 3a(1)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 396.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a4_boycott_factor",
+      "label": "Line 3a(4) — International boycott factor from Schedule A (Form 5713), line 3",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 384.009
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3a5_subpart_f_boycott_income",
+      "label": "Line 3a(5) — Prorated share of subpart F international boycott income (line 3a(3) times line 3a(4))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 360.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.3b_specifically_attributable_amount",
+      "label": "Line 3b — Specifically attributable taxes and income: amount from line o, column (5), Schedule B (Form 5713)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 324.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.4a1_prorated_section_995_amount",
+      "label": "Line 4a(1) — Prorated share of section 995(b)(1)(F)(i) amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 276.009
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.4a2_boycott_factor",
+      "label": "Line 4a(2) — International boycott factor from Schedule A (Form 5713), line 3",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 264.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.4a3_ic_disc_boycott_income",
+      "label": "Line 4a(3) — Prorated share of IC-DISC international boycott income (line 4a(1) times line 4a(2))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 240.009
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.4b_specifically_attributable_amount",
+      "label": "Line 4b — Specifically attributable taxes and income: amount from line o, column (6), Schedule B (Form 5713)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 204.009
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.5a1_fsc_income_amounts",
+      "label": "Line 5a(1) — Add amounts from columns (a) and (b), line 10, Schedule B (Form 1120-FSC)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.5a2_boycott_factor",
+      "label": "Line 5a(2) — International boycott factor from Schedule A (Form 5713), line 3",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 144.008
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.5a3_exempt_fsc_boycott_income",
+      "label": "Line 5a(3) — Exempt foreign trade income of a FSC attributable to international boycott operations (line 5a(1) times line 5a(2))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 120.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.0.line.5b_specifically_attributable_amount",
+      "label": "Line 5b — Specifically attributable taxes and income: amount from line o, column (7), Schedule B (Form 5713)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 482.4,
+        "y": 84.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.1.line.6a_form_8873_line_49_amount",
+      "label": "Line 6a — Enter amount from line 49 of Form 8873",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 708.009
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.1.line.6b_boycott_factor",
+      "label": "Line 6b — International boycott factor from Schedule A (Form 5713), line 3",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 696.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-c.1.line.6c_qualifying_foreign_trade_income_reduction",
+      "label": "Line 6c — Reduction of qualifying foreign trade income. Multiply line 6a by 6b. Enter here and on Form 8873, line 50",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 672.009
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5713-schedule-c/blank.pdf",
+    "ingestedAt": "2026-11-29T11:42:00.829Z",
+    "totalFields": 26,
+    "skipped": 0,
+    "catalogEntries": 26
+  }
+}

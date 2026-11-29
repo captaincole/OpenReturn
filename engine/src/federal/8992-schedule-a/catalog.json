@@ -1,0 +1,4237 @@
+{
+  "form": {
+    "formId": "form-8992-schedule-a",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule A (Form 8992), Schedule of Controlled Foreign Corporation (CFC) Information To Compute Global Intangible Low-Taxed Income (GILTI)"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8992-schedule-a.0.header.name_person_filing",
+      "label": "Name of person filing this schedule",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.header.a_identifying_number",
+      "label": "A — Identifying number (of person filing this schedule)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 568.8,
+        "y": 504
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.header.name_us_shareholder",
+      "label": "Name of U.S. shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 479.999
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.header.b_identifying_number",
+      "label": "B — Identifying number (of U.S. shareholder)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 568.8,
+        "y": 479.999
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_a",
+      "label": "Row 1, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 335.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_b",
+      "label": "Row 1, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_c",
+      "label": "Row 1, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_d",
+      "label": "Row 1, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 335.999
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_e",
+      "label": "Row 1, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f2_9[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_f",
+      "label": "Row 1, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 335.999
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_g",
+      "label": "Row 1, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_h",
+      "label": "Row 1, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_i",
+      "label": "Row 1, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_j",
+      "label": "Row 1, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_k",
+      "label": "Row 1, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_1_col_l",
+      "label": "Row 1, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_a",
+      "label": "Row 2, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 311.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_b",
+      "label": "Row 2, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_c",
+      "label": "Row 2, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_d",
+      "label": "Row 2, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 311.998
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_e",
+      "label": "Row 2, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_f",
+      "label": "Row 2, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 311.998
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_g",
+      "label": "Row 2, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_h",
+      "label": "Row 2, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_i",
+      "label": "Row 2, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_j",
+      "label": "Row 2, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_k",
+      "label": "Row 2, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_2_col_l",
+      "label": "Row 2, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row2[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_a",
+      "label": "Row 3, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 287.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_b",
+      "label": "Row 3, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_c",
+      "label": "Row 3, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_d",
+      "label": "Row 3, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 287.997
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_e",
+      "label": "Row 3, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_f",
+      "label": "Row 3, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 287.997
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_g",
+      "label": "Row 3, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_h",
+      "label": "Row 3, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_i",
+      "label": "Row 3, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_j",
+      "label": "Row 3, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_k",
+      "label": "Row 3, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_3_col_l",
+      "label": "Row 3, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row3[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_a",
+      "label": "Row 4, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 263.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_b",
+      "label": "Row 4, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_c",
+      "label": "Row 4, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_d",
+      "label": "Row 4, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 263.996
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_e",
+      "label": "Row 4, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_f",
+      "label": "Row 4, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 263.996
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_g",
+      "label": "Row 4, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_h",
+      "label": "Row 4, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_i",
+      "label": "Row 4, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_j",
+      "label": "Row 4, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_k",
+      "label": "Row 4, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_4_col_l",
+      "label": "Row 4, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row4[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_a",
+      "label": "Row 5, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 239.995
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_b",
+      "label": "Row 5, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 239.995
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_c",
+      "label": "Row 5, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_d",
+      "label": "Row 5, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 239.995
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_e",
+      "label": "Row 5, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_f",
+      "label": "Row 5, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 239.995
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_g",
+      "label": "Row 5, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_h",
+      "label": "Row 5, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_i",
+      "label": "Row 5, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_j",
+      "label": "Row 5, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_k",
+      "label": "Row 5, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 239.995
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_5_col_l",
+      "label": "Row 5, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row5[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 239.995
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_a",
+      "label": "Row 6, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 215.994
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_b",
+      "label": "Row 6, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 215.994
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_c",
+      "label": "Row 6, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_d",
+      "label": "Row 6, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 215.994
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_e",
+      "label": "Row 6, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_f",
+      "label": "Row 6, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 215.994
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_g",
+      "label": "Row 6, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_h",
+      "label": "Row 6, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_i",
+      "label": "Row 6, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_j",
+      "label": "Row 6, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_k",
+      "label": "Row 6, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 215.994
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_6_col_l",
+      "label": "Row 6, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row6[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 215.994
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_a",
+      "label": "Row 7, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 191.993
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_b",
+      "label": "Row 7, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 191.993
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_c",
+      "label": "Row 7, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_d",
+      "label": "Row 7, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 191.993
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_e",
+      "label": "Row 7, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_f",
+      "label": "Row 7, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 191.993
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_g",
+      "label": "Row 7, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_h",
+      "label": "Row 7, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_i",
+      "label": "Row 7, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_j",
+      "label": "Row 7, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_k",
+      "label": "Row 7, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 191.993
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_7_col_l",
+      "label": "Row 7, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row7[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 191.993
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_a",
+      "label": "Row 8, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 167.992
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_b",
+      "label": "Row 8, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 167.992
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_c",
+      "label": "Row 8, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_d",
+      "label": "Row 8, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 167.992
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_e",
+      "label": "Row 8, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_f",
+      "label": "Row 8, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 167.992
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_g",
+      "label": "Row 8, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_h",
+      "label": "Row 8, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_i",
+      "label": "Row 8, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_j",
+      "label": "Row 8, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_k",
+      "label": "Row 8, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 167.992
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_8_col_l",
+      "label": "Row 8, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row8[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 167.992
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_a",
+      "label": "Row 9, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_101[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 143.991
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_b",
+      "label": "Row 9, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 143.991
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_c",
+      "label": "Row 9, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_d",
+      "label": "Row 9, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_104[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 143.991
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_e",
+      "label": "Row 9, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_105[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_f",
+      "label": "Row 9, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_106[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 143.991
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_g",
+      "label": "Row 9, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_107[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_h",
+      "label": "Row 9, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_108[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_i",
+      "label": "Row 9, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_109[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_j",
+      "label": "Row 9, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_110[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_k",
+      "label": "Row 9, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_111[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 143.991
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_9_col_l",
+      "label": "Row 9, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row9[0].f1_112[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 143.991
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_a",
+      "label": "Row 10, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_113[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 119.99
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_b",
+      "label": "Row 10, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_114[0]",
+      "position": {
+        "page": 0,
+        "x": 115.2,
+        "y": 119.99
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_c",
+      "label": "Row 10, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_115[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 119.99
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_d",
+      "label": "Row 10, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_116[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 119.99
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_e",
+      "label": "Row 10, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_117[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 119.99
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_f",
+      "label": "Row 10, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_118[0]",
+      "position": {
+        "page": 0,
+        "x": 356.3,
+        "y": 119.99
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_g",
+      "label": "Row 10, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_119[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 119.99
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_h",
+      "label": "Row 10, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_120[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 119.99
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_i",
+      "label": "Row 10, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_121[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 119.99
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_j",
+      "label": "Row 10, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_122[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 119.99
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_k",
+      "label": "Row 10, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_123[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 119.99
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.row_10_col_l",
+      "label": "Row 10, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_SchA[0].Row10[0].f1_124[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 119.99
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_c",
+      "label": "Line 1, column (c) — Totals: Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_125[0]",
+      "position": {
+        "page": 0,
+        "x": 165.6,
+        "y": 95.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_d",
+      "label": "Line 1, column (d) — Totals: Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_126[0]",
+      "position": {
+        "page": 0,
+        "x": 226.7,
+        "y": 95.998
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_e",
+      "label": "Line 1, column (e) — Totals: Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_127[0]",
+      "position": {
+        "page": 0,
+        "x": 295.2,
+        "y": 95.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_f",
+      "label": "Line 1, column (f) — Totals: Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_128[0]",
+      "position": {
+        "page": 0,
+        "x": 356.8,
+        "y": 95.998
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_g",
+      "label": "Line 1, column (g) — Totals: Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_129[0]",
+      "position": {
+        "page": 0,
+        "x": 424.8,
+        "y": 95.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_h",
+      "label": "Line 1, column (h) — Totals: Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_130[0]",
+      "position": {
+        "page": 0,
+        "x": 485.9,
+        "y": 95.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_i",
+      "label": "Line 1, column (i) — Totals: Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_131[0]",
+      "position": {
+        "page": 0,
+        "x": 547.2,
+        "y": 95.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_j",
+      "label": "Line 1, column (j) — Totals: Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_132[0]",
+      "position": {
+        "page": 0,
+        "x": 604.8,
+        "y": 95.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_k",
+      "label": "Line 1, column (k) — Totals: GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_133[0]",
+      "position": {
+        "page": 0,
+        "x": 662.4,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.0.line.total_col_l",
+      "label": "Line 1, column (l) — Totals: GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Total[0].f1_134[0]",
+      "position": {
+        "page": 0,
+        "x": 698.4,
+        "y": 95.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.header.name_person_filing",
+      "label": "Name of person filing this form",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 527.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.header.a_identifying_number",
+      "label": "A — Identifying number (of person filing this form)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 568.8,
+        "y": 527.998
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.header.name_us_shareholder",
+      "label": "Name of U.S. shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 504
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.header.b_identifying_number",
+      "label": "B — Identifying number (of U.S. shareholder)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 568.8,
+        "y": 504
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_a",
+      "label": "Row 1, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 360
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_b",
+      "label": "Row 1, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_c",
+      "label": "Row 1, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 360
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_d",
+      "label": "Row 1, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 360
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_e",
+      "label": "Row 1, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 360
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_f",
+      "label": "Row 1, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 360
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_g",
+      "label": "Row 1, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 360
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_h",
+      "label": "Row 1, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 360
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_i",
+      "label": "Row 1, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 360
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_j",
+      "label": "Row 1, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 360
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_k",
+      "label": "Row 1, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_1_col_l",
+      "label": "Row 1, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row1[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_a",
+      "label": "Row 2, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 335.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_b",
+      "label": "Row 2, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_c",
+      "label": "Row 2, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_d",
+      "label": "Row 2, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 335.999
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_e",
+      "label": "Row 2, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_f",
+      "label": "Row 2, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 335.999
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_g",
+      "label": "Row 2, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_h",
+      "label": "Row 2, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_i",
+      "label": "Row 2, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_j",
+      "label": "Row 2, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 335.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_k",
+      "label": "Row 2, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_2_col_l",
+      "label": "Row 2, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row2[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 335.999
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_a",
+      "label": "Row 3, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 311.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_b",
+      "label": "Row 3, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_c",
+      "label": "Row 3, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_d",
+      "label": "Row 3, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 311.998
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_e",
+      "label": "Row 3, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_f",
+      "label": "Row 3, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 311.998
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_g",
+      "label": "Row 3, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_h",
+      "label": "Row 3, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_i",
+      "label": "Row 3, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_j",
+      "label": "Row 3, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 311.998
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_k",
+      "label": "Row 3, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_3_col_l",
+      "label": "Row 3, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row3[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 311.998
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_a",
+      "label": "Row 4, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 287.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_b",
+      "label": "Row 4, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_c",
+      "label": "Row 4, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_d",
+      "label": "Row 4, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 287.997
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_e",
+      "label": "Row 4, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_f",
+      "label": "Row 4, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 287.997
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_g",
+      "label": "Row 4, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_h",
+      "label": "Row 4, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_i",
+      "label": "Row 4, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_j",
+      "label": "Row 4, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 287.997
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_k",
+      "label": "Row 4, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_4_col_l",
+      "label": "Row 4, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row4[0].f2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 287.997
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_a",
+      "label": "Row 5, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 263.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_b",
+      "label": "Row 5, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_c",
+      "label": "Row 5, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_d",
+      "label": "Row 5, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 263.996
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_e",
+      "label": "Row 5, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_f",
+      "label": "Row 5, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 263.996
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_g",
+      "label": "Row 5, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_h",
+      "label": "Row 5, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_i",
+      "label": "Row 5, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_j",
+      "label": "Row 5, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 263.996
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_k",
+      "label": "Row 5, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_5_col_l",
+      "label": "Row 5, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row5[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 263.996
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_a",
+      "label": "Row 6, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 239.995
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_b",
+      "label": "Row 6, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 239.995
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_c",
+      "label": "Row 6, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_d",
+      "label": "Row 6, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 239.995
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_e",
+      "label": "Row 6, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_f",
+      "label": "Row 6, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_70[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 239.995
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_g",
+      "label": "Row 6, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_h",
+      "label": "Row 6, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_i",
+      "label": "Row 6, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_j",
+      "label": "Row 6, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 239.995
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_k",
+      "label": "Row 6, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 239.995
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_6_col_l",
+      "label": "Row 6, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row6[0].f2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 239.995
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_a",
+      "label": "Row 7, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 215.994
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_b",
+      "label": "Row 7, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 215.994
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_c",
+      "label": "Row 7, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_d",
+      "label": "Row 7, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 215.994
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_e",
+      "label": "Row 7, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_f",
+      "label": "Row 7, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 215.994
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_g",
+      "label": "Row 7, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_h",
+      "label": "Row 7, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_i",
+      "label": "Row 7, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_85[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_j",
+      "label": "Row 7, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 215.994
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_k",
+      "label": "Row 7, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 215.994
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_7_col_l",
+      "label": "Row 7, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row7[0].f2_88[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 215.994
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_a",
+      "label": "Row 8, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_89[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 191.993
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_b",
+      "label": "Row 8, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_90[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 191.993
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_c",
+      "label": "Row 8, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_d",
+      "label": "Row 8, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 191.993
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_e",
+      "label": "Row 8, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_93[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_f",
+      "label": "Row 8, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_94[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 191.993
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_g",
+      "label": "Row 8, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_95[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_h",
+      "label": "Row 8, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_96[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_i",
+      "label": "Row 8, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_j",
+      "label": "Row 8, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_98[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 191.993
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_k",
+      "label": "Row 8, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_99[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 191.993
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_8_col_l",
+      "label": "Row 8, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row8[0].f2_100[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 191.993
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_a",
+      "label": "Row 9, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_101[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 167.992
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_b",
+      "label": "Row 9, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_102[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 167.992
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_c",
+      "label": "Row 9, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_103[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_d",
+      "label": "Row 9, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_104[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 167.992
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_e",
+      "label": "Row 9, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_105[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_f",
+      "label": "Row 9, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_106[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 167.992
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_g",
+      "label": "Row 9, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_107[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_h",
+      "label": "Row 9, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_108[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_i",
+      "label": "Row 9, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_109[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_j",
+      "label": "Row 9, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_110[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 167.992
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_k",
+      "label": "Row 9, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_111[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 167.992
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_9_col_l",
+      "label": "Row 9, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row9[0].f2_112[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 167.992
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_a",
+      "label": "Row 10, column (a) — Name of CFC",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_113[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 143.991
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_b",
+      "label": "Row 10, column (b) — EIN or Reference ID",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_114[0]",
+      "position": {
+        "page": 1,
+        "x": 115.2,
+        "y": 143.991
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_c",
+      "label": "Row 10, column (c) — Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_115[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_d",
+      "label": "Row 10, column (d) — Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_116[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 143.991
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_e",
+      "label": "Row 10, column (e) — Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_117[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_f",
+      "label": "Row 10, column (f) — Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_118[0]",
+      "position": {
+        "page": 1,
+        "x": 356.3,
+        "y": 143.991
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_g",
+      "label": "Row 10, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_119[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_h",
+      "label": "Row 10, column (h) — Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_120[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_i",
+      "label": "Row 10, column (i) — Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_121[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_j",
+      "label": "Row 10, column (j) — Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_122[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 143.991
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_k",
+      "label": "Row 10, column (k) — GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_123[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 143.991
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.row_10_col_l",
+      "label": "Row 10, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_SchAContinuation[0].Row10[0].f2_124[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 143.991
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_c",
+      "label": "Line 1, column (c) — Totals: Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_125[0]",
+      "position": {
+        "page": 1,
+        "x": 165.6,
+        "y": 119.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_d",
+      "label": "Line 1, column (d) — Totals: Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_126[0]",
+      "position": {
+        "page": 1,
+        "x": 226.7,
+        "y": 119.999
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_e",
+      "label": "Line 1, column (e) — Totals: Pro Rata Share of Tested Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_127[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 119.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_f",
+      "label": "Line 1, column (f) — Totals: Pro Rata Share of Tested Loss",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_128[0]",
+      "position": {
+        "page": 1,
+        "x": 356.8,
+        "y": 119.999
+      },
+      "maxLength": 14
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_g",
+      "label": "Line 1, column (g) — Totals: Pro Rata Share of Qualified Business Asset Investment (QBAI)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_129[0]",
+      "position": {
+        "page": 1,
+        "x": 424.8,
+        "y": 119.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_h",
+      "label": "Line 1, column (h) — Totals: Pro Rata Share of Tested Loss QBAI Amount",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_130[0]",
+      "position": {
+        "page": 1,
+        "x": 485.9,
+        "y": 119.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_i",
+      "label": "Line 1, column (i) — Totals: Pro Rata Share of Tested Interest Income",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_131[0]",
+      "position": {
+        "page": 1,
+        "x": 547.2,
+        "y": 119.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_j",
+      "label": "Line 1, column (j) — Totals: Pro Rata Share of Tested Interest Expense",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_132[0]",
+      "position": {
+        "page": 1,
+        "x": 604.8,
+        "y": 119.999
+      },
+      "maxLength": 12
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_k",
+      "label": "Line 1, column (k) — Totals: GILTI Allocation Ratio (Divide Col. (e) by Col. (e), Line 1 Total)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_133[0]",
+      "position": {
+        "page": 1,
+        "x": 662.4,
+        "y": 119.999
+      }
+    },
+    {
+      "fieldId": "form-8992-schedule-a.1.line.total_col_l",
+      "label": "Line 1, column (l) — Totals: GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Line 5, by Col. (k))",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Totals[0].f2_134[0]",
+      "position": {
+        "page": 1,
+        "x": 698.4,
+        "y": 119.999
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8992-schedule-a/blank.pdf",
+    "ingestedAt": "2026-11-29T11:43:00.512Z",
+    "totalFields": 268,
+    "skipped": 0,
+    "catalogEntries": 268
+  }
+}

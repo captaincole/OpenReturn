@@ -1,0 +1,2690 @@
+{
+  "form": {
+    "formId": "form-5471-schedule-m",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule M (Form 5471), Transactions Between Controlled Foreign Corporation and Shareholders or Other Related Persons"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5471-schedule-m.0.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.foreign_corporation_name",
+      "label": "Name of foreign corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.foreign_corporation_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 659.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.reference_id_number",
+      "label": "Reference ID number (see instructions)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.header.functional_currency_exchange_rate",
+      "label": "Relevant functional currency and the exchange rate used throughout this schedule",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 375.258,
+        "y": 612.468
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_b",
+      "label": "Line 1, column (b) — Sales of stock in trade (inventory) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_c",
+      "label": "Line 1, column (c) — Sales of stock in trade (inventory) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_d",
+      "label": "Line 1, column (d) — Sales of stock in trade (inventory) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_e",
+      "label": "Line 1, column (e) — Sales of stock in trade (inventory) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.1_col_f",
+      "label": "Line 1, column (f) — Sales of stock in trade (inventory) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_b",
+      "label": "Line 2, column (b) — Sales of tangible property other than stock in trade — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_c",
+      "label": "Line 2, column (c) — Sales of tangible property other than stock in trade — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_d",
+      "label": "Line 2, column (d) — Sales of tangible property other than stock in trade — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_e",
+      "label": "Line 2, column (e) — Sales of tangible property other than stock in trade — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.2_col_f",
+      "label": "Line 2, column (f) — Sales of tangible property other than stock in trade — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow2[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_b",
+      "label": "Line 3, column (b) — Sales of property rights (patents, trademarks, etc.) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_c",
+      "label": "Line 3, column (c) — Sales of property rights (patents, trademarks, etc.) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_d",
+      "label": "Line 3, column (d) — Sales of property rights (patents, trademarks, etc.) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_e",
+      "label": "Line 3, column (e) — Sales of property rights (patents, trademarks, etc.) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.3_col_f",
+      "label": "Line 3, column (f) — Sales of property rights (patents, trademarks, etc.) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow3[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_b",
+      "label": "Line 4, column (b) — Platform contribution transaction payments received — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 479.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_c",
+      "label": "Line 4, column (c) — Platform contribution transaction payments received — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 479.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_d",
+      "label": "Line 4, column (d) — Platform contribution transaction payments received — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 479.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_e",
+      "label": "Line 4, column (e) — Platform contribution transaction payments received — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 479.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.4_col_f",
+      "label": "Line 4, column (f) — Platform contribution transaction payments received — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow4[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 479.967
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_b",
+      "label": "Line 5, column (b) — Cost sharing transaction payments received — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_c",
+      "label": "Line 5, column (c) — Cost sharing transaction payments received — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_d",
+      "label": "Line 5, column (d) — Cost sharing transaction payments received — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_e",
+      "label": "Line 5, column (e) — Cost sharing transaction payments received — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.5_col_f",
+      "label": "Line 5, column (f) — Cost sharing transaction payments received — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow5[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 467.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_b",
+      "label": "Line 6, column (b) — Compensation received for technical, managerial, engineering, construction, or like services — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_c",
+      "label": "Line 6, column (c) — Compensation received for technical, managerial, engineering, construction, or like services — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_d",
+      "label": "Line 6, column (d) — Compensation received for technical, managerial, engineering, construction, or like services — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_e",
+      "label": "Line 6, column (e) — Compensation received for technical, managerial, engineering, construction, or like services — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.6_col_f",
+      "label": "Line 6, column (f) — Compensation received for technical, managerial, engineering, construction, or like services — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow6[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 431.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_b",
+      "label": "Line 7, column (b) — Commissions received — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_c",
+      "label": "Line 7, column (c) — Commissions received — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_d",
+      "label": "Line 7, column (d) — Commissions received — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_e",
+      "label": "Line 7, column (e) — Commissions received — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.7_col_f",
+      "label": "Line 7, column (f) — Commissions received — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow7[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_b",
+      "label": "Line 8, column (b) — Rents, royalties, and license fees received — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_c",
+      "label": "Line 8, column (c) — Rents, royalties, and license fees received — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_d",
+      "label": "Line 8, column (d) — Rents, royalties, and license fees received — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_e",
+      "label": "Line 8, column (e) — Rents, royalties, and license fees received — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.8_col_f",
+      "label": "Line 8, column (f) — Rents, royalties, and license fees received — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow8[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_b",
+      "label": "Line 9, column (b) — Hybrid dividends received (see instructions) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 395.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_c",
+      "label": "Line 9, column (c) — Hybrid dividends received (see instructions) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 395.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_d",
+      "label": "Line 9, column (d) — Hybrid dividends received (see instructions) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 395.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_e",
+      "label": "Line 9, column (e) — Hybrid dividends received (see instructions) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 395.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.9_col_f",
+      "label": "Line 9, column (f) — Hybrid dividends received (see instructions) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow9[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 395.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_b",
+      "label": "Line 10, column (b) — Dividends received (exclude hybrid dividends, deemed distributions under subpart F, and distributions of previously taxed income) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_c",
+      "label": "Line 10, column (c) — Dividends received (exclude hybrid dividends, deemed distributions under subpart F, and distributions of previously taxed income) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_d",
+      "label": "Line 10, column (d) — Dividends received (exclude hybrid dividends, deemed distributions under subpart F, and distributions of previously taxed income) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_e",
+      "label": "Line 10, column (e) — Dividends received (exclude hybrid dividends, deemed distributions under subpart F, and distributions of previously taxed income) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.10_col_f",
+      "label": "Line 10, column (f) — Dividends received (exclude hybrid dividends, deemed distributions under subpart F, and distributions of previously taxed income) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow10[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 359.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_b",
+      "label": "Line 11, column (b) — Interest received — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_c",
+      "label": "Line 11, column (c) — Interest received — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_d",
+      "label": "Line 11, column (d) — Interest received — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_e",
+      "label": "Line 11, column (e) — Interest received — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.11_col_f",
+      "label": "Line 11, column (f) — Interest received — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow11[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 347.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_b",
+      "label": "Line 12, column (b) — Premiums received for insurance or reinsurance — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_c",
+      "label": "Line 12, column (c) — Premiums received for insurance or reinsurance — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_d",
+      "label": "Line 12, column (d) — Premiums received for insurance or reinsurance — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_e",
+      "label": "Line 12, column (e) — Premiums received for insurance or reinsurance — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.12_col_f",
+      "label": "Line 12, column (f) — Premiums received for insurance or reinsurance — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow12[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_b",
+      "label": "Line 13, column (b) — Loan guarantee fees received — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_c",
+      "label": "Line 13, column (c) — Loan guarantee fees received — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_d",
+      "label": "Line 13, column (d) — Loan guarantee fees received — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_e",
+      "label": "Line 13, column (e) — Loan guarantee fees received — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.13_col_f",
+      "label": "Line 13, column (f) — Loan guarantee fees received — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow13[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_b",
+      "label": "Line 14, column (b) — Other amounts received (attach statement) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 299.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_c",
+      "label": "Line 14, column (c) — Other amounts received (attach statement) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 299.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_d",
+      "label": "Line 14, column (d) — Other amounts received (attach statement) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 299.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_e",
+      "label": "Line 14, column (e) — Other amounts received (attach statement) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 299.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.14_col_f",
+      "label": "Line 14, column (f) — Other amounts received (attach statement) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow14[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 299.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_b",
+      "label": "Line 15, column (b) — Add lines 1 through 14 — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 287.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_c",
+      "label": "Line 15, column (c) — Add lines 1 through 14 — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 287.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_d",
+      "label": "Line 15, column (d) — Add lines 1 through 14 — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 287.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_e",
+      "label": "Line 15, column (e) — Add lines 1 through 14 — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 287.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.15_col_f",
+      "label": "Line 15, column (f) — Add lines 1 through 14 — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow15[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 287.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_b",
+      "label": "Line 16, column (b) — Purchases of stock in trade (inventory) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 275.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_c",
+      "label": "Line 16, column (c) — Purchases of stock in trade (inventory) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 275.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_d",
+      "label": "Line 16, column (d) — Purchases of stock in trade (inventory) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 275.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_e",
+      "label": "Line 16, column (e) — Purchases of stock in trade (inventory) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 275.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.16_col_f",
+      "label": "Line 16, column (f) — Purchases of stock in trade (inventory) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow16[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 275.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_b",
+      "label": "Line 17, column (b) — Purchases of tangible property other than stock in trade — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 251.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_c",
+      "label": "Line 17, column (c) — Purchases of tangible property other than stock in trade — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 251.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_d",
+      "label": "Line 17, column (d) — Purchases of tangible property other than stock in trade — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 251.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_e",
+      "label": "Line 17, column (e) — Purchases of tangible property other than stock in trade — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 251.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.17_col_f",
+      "label": "Line 17, column (f) — Purchases of tangible property other than stock in trade — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow17[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 251.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_b",
+      "label": "Line 18, column (b) — Purchases of property rights (patents, trademarks, etc.) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 227.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_c",
+      "label": "Line 18, column (c) — Purchases of property rights (patents, trademarks, etc.) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 227.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_d",
+      "label": "Line 18, column (d) — Purchases of property rights (patents, trademarks, etc.) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 227.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_e",
+      "label": "Line 18, column (e) — Purchases of property rights (patents, trademarks, etc.) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 227.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.18_col_f",
+      "label": "Line 18, column (f) — Purchases of property rights (patents, trademarks, etc.) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow18[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 227.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_b",
+      "label": "Line 19, column (b) — Platform contribution transaction payments paid — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 203.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_c",
+      "label": "Line 19, column (c) — Platform contribution transaction payments paid — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 203.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_d",
+      "label": "Line 19, column (d) — Platform contribution transaction payments paid — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 203.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_e",
+      "label": "Line 19, column (e) — Platform contribution transaction payments paid — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 203.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.19_col_f",
+      "label": "Line 19, column (f) — Platform contribution transaction payments paid — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow19[0].f1_101[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 203.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_b",
+      "label": "Line 20, column (b) — Cost sharing transaction payments paid — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 191.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_c",
+      "label": "Line 20, column (c) — Cost sharing transaction payments paid — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 191.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_d",
+      "label": "Line 20, column (d) — Cost sharing transaction payments paid — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_104[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 191.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_e",
+      "label": "Line 20, column (e) — Cost sharing transaction payments paid — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_105[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 191.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.20_col_f",
+      "label": "Line 20, column (f) — Cost sharing transaction payments paid — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow20[0].f1_106[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 191.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_b",
+      "label": "Line 21, column (b) — Compensation paid for technical, managerial, engineering, construction, or like services — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_107[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_c",
+      "label": "Line 21, column (c) — Compensation paid for technical, managerial, engineering, construction, or like services — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_108[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_d",
+      "label": "Line 21, column (d) — Compensation paid for technical, managerial, engineering, construction, or like services — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_109[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_e",
+      "label": "Line 21, column (e) — Compensation paid for technical, managerial, engineering, construction, or like services — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_110[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.21_col_f",
+      "label": "Line 21, column (f) — Compensation paid for technical, managerial, engineering, construction, or like services — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow21[0].f1_111[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_b",
+      "label": "Line 22, column (b) — Commissions paid — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_112[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_c",
+      "label": "Line 22, column (c) — Commissions paid — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_113[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_d",
+      "label": "Line 22, column (d) — Commissions paid — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_114[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_e",
+      "label": "Line 22, column (e) — Commissions paid — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_115[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.22_col_f",
+      "label": "Line 22, column (f) — Commissions paid — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow22[0].f1_116[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_b",
+      "label": "Line 23, column (b) — Rents, royalties, and license fees paid — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_117[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_c",
+      "label": "Line 23, column (c) — Rents, royalties, and license fees paid — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_118[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_d",
+      "label": "Line 23, column (d) — Rents, royalties, and license fees paid — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_119[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_e",
+      "label": "Line 23, column (e) — Rents, royalties, and license fees paid — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_120[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.23_col_f",
+      "label": "Line 23, column (f) — Rents, royalties, and license fees paid — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow23[0].f1_121[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_b",
+      "label": "Line 24, column (b) — Hybrid dividends paid (see instructions) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_122[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_c",
+      "label": "Line 24, column (c) — Hybrid dividends paid (see instructions) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_123[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_d",
+      "label": "Line 24, column (d) — Hybrid dividends paid (see instructions) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_125[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_e",
+      "label": "Line 24, column (e) — Hybrid dividends paid (see instructions) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_126[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.24_col_f",
+      "label": "Line 24, column (f) — Hybrid dividends paid (see instructions) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow24[0].f1_127[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_b",
+      "label": "Line 25, column (b) — Dividends paid (exclude hybrid dividends paid) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_128[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_c",
+      "label": "Line 25, column (c) — Dividends paid (exclude hybrid dividends paid) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_129[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_d",
+      "label": "Line 25, column (d) — Dividends paid (exclude hybrid dividends paid) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_130[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_e",
+      "label": "Line 25, column (e) — Dividends paid (exclude hybrid dividends paid) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_131[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.25_col_f",
+      "label": "Line 25, column (f) — Dividends paid (exclude hybrid dividends paid) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow25[0].f1_132[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_b",
+      "label": "Line 26, column (b) — Interest paid — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_133[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_c",
+      "label": "Line 26, column (c) — Interest paid — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_134[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_d",
+      "label": "Line 26, column (d) — Interest paid — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_135[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_e",
+      "label": "Line 26, column (e) — Interest paid — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_136[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.26_col_f",
+      "label": "Line 26, column (f) — Interest paid — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow26[0].f1_137[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_b",
+      "label": "Line 27, column (b) — Premiums paid for insurance or reinsurance — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_138[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_c",
+      "label": "Line 27, column (c) — Premiums paid for insurance or reinsurance — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_139[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_d",
+      "label": "Line 27, column (d) — Premiums paid for insurance or reinsurance — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_140[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_e",
+      "label": "Line 27, column (e) — Premiums paid for insurance or reinsurance — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_141[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.27_col_f",
+      "label": "Line 27, column (f) — Premiums paid for insurance or reinsurance — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow27[0].f1_142[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_b",
+      "label": "Line 28, column (b) — Loan guarantee fees paid — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_143[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 83.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_c",
+      "label": "Line 28, column (c) — Loan guarantee fees paid — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_144[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 83.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_d",
+      "label": "Line 28, column (d) — Loan guarantee fees paid — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_145[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 83.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_e",
+      "label": "Line 28, column (e) — Loan guarantee fees paid — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_146[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 83.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.28_col_f",
+      "label": "Line 28, column (f) — Loan guarantee fees paid — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow28[0].f1_147[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 83.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_b",
+      "label": "Line 29, column (b) — Other amounts paid (attach statement) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_148[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 71.98
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_c",
+      "label": "Line 29, column (c) — Other amounts paid (attach statement) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_149[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 71.98
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_d",
+      "label": "Line 29, column (d) — Other amounts paid (attach statement) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_150[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 71.98
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_e",
+      "label": "Line 29, column (e) — Other amounts paid (attach statement) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_151[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 71.98
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.29_col_f",
+      "label": "Line 29, column (f) — Other amounts paid (attach statement) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow29[0].f1_152[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 71.98
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_b",
+      "label": "Line 30, column (b) — Add lines 16 through 29 — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_153[0]",
+      "position": {
+        "page": 0,
+        "x": 216,
+        "y": 47.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_c",
+      "label": "Line 30, column (c) — Add lines 16 through 29 — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_154[0]",
+      "position": {
+        "page": 0,
+        "x": 288,
+        "y": 47.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_d",
+      "label": "Line 30, column (d) — Add lines 16 through 29 — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_155[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 47.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_e",
+      "label": "Line 30, column (e) — Add lines 16 through 29 — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_156[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 47.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.0.line.30_col_f",
+      "label": "Line 30, column (f) — Add lines 16 through 29 — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRow30[0].f1_157[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 47.979
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.header.filer_name",
+      "label": "Name of person filing Form 5471",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 36,
+        "y": 719.968
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.header.filer_identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 446.4,
+        "y": 719.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_b",
+      "label": "Line 31, column (b) — Accounts Payable — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 216,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_c",
+      "label": "Line 31, column (c) — Accounts Payable — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_d",
+      "label": "Line 31, column (d) — Accounts Payable — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_e",
+      "label": "Line 31, column (e) — Accounts Payable — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.31_col_f",
+      "label": "Line 31, column (f) — Accounts Payable — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow31[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 659.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_b",
+      "label": "Line 32, column (b) — Amounts borrowed (enter the maximum loan balance during the year) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 216,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_c",
+      "label": "Line 32, column (c) — Amounts borrowed (enter the maximum loan balance during the year) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_d",
+      "label": "Line 32, column (d) — Amounts borrowed (enter the maximum loan balance during the year) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_e",
+      "label": "Line 32, column (e) — Amounts borrowed (enter the maximum loan balance during the year) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.32_col_f",
+      "label": "Line 32, column (f) — Amounts borrowed (enter the maximum loan balance during the year) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow32[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_b",
+      "label": "Line 33, column (b) — Accounts Receivable — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 216,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_c",
+      "label": "Line 33, column (c) — Accounts Receivable — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_d",
+      "label": "Line 33, column (d) — Accounts Receivable — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_e",
+      "label": "Line 33, column (e) — Accounts Receivable — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.33_col_f",
+      "label": "Line 33, column (f) — Accounts Receivable — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow33[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 623.97
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_b",
+      "label": "Line 34, column (b) — Amounts loaned (enter the maximum loan balance during the year) — U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 216,
+        "y": 599.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_c",
+      "label": "Line 34, column (c) — Amounts loaned (enter the maximum loan balance during the year) — Any domestic corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 288,
+        "y": 599.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_d",
+      "label": "Line 34, column (d) — Amounts loaned (enter the maximum loan balance during the year) — Any other foreign corporation or partnership controlled by U.S. person filing this return",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 599.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_e",
+      "label": "Line 34, column (e) — Amounts loaned (enter the maximum loan balance during the year) — 10% or more U.S. shareholder of controlled foreign corporation (other than the U.S. person filing this return)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 432,
+        "y": 599.969
+      }
+    },
+    {
+      "fieldId": "form-5471-schedule-m.1.line.34_col_f",
+      "label": "Line 34, column (f) — Amounts loaned (enter the maximum loan balance during the year) — 10% or more U.S. shareholder of any corporation controlling the foreign corporation",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table[0].BodyRow34[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 599.969
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5471-schedule-m/blank.pdf",
+    "ingestedAt": "2026-11-29T11:28:57.456Z",
+    "totalFields": 178,
+    "skipped": 0,
+    "catalogEntries": 178
+  }
+}

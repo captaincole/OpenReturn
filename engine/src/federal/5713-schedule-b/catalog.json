@@ -1,0 +1,1665 @@
+{
+  "form": {
+    "formId": "form-5713-schedule-b",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule B (Form 5713), Specifically Attributable Taxes and Income (Section 999(c)(2))"
+  },
+  "fields": [
+    {
+      "fieldId": "form-5713-schedule-b.0.header.name",
+      "label": "Name",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 660.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.header.identifying_number",
+      "label": "Identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 447.4,
+        "y": 660.007
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.header.boycott_country_israel",
+      "label": "Name of country being boycotted: Israel",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 638.509
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.header.boycott_country_other",
+      "label": "Name of country being boycotted: Other (identify)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 331.2,
+        "y": 638.509
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.header.boycott_country_other_name",
+      "label": "Name of country being boycotted: Other (identify) — country name",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 636.009
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.a_col_1",
+      "label": "Line a, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowA[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 492.006
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.a_col_2",
+      "label": "Line a, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowA[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 492.006
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.a_col_3",
+      "label": "Line a, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowA[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 492.006
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.a_col_4",
+      "label": "Line a, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowA[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 492.006
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.a_col_5",
+      "label": "Line a, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowA[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 492.006
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.a_col_6",
+      "label": "Line a, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowA[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 492.006
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.a_col_7",
+      "label": "Line a, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowA[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 492.006
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.b_col_1",
+      "label": "Line b, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowB[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 468.005
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.b_col_2",
+      "label": "Line b, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowB[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 468.005
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.b_col_3",
+      "label": "Line b, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowB[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 468.005
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.b_col_4",
+      "label": "Line b, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowB[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 468.005
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.b_col_5",
+      "label": "Line b, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowB[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 468.005
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.b_col_6",
+      "label": "Line b, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowB[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 468.005
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.b_col_7",
+      "label": "Line b, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowB[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 468.005
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.c_col_1",
+      "label": "Line c, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowC[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 444.004
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.c_col_2",
+      "label": "Line c, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowC[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 444.004
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.c_col_3",
+      "label": "Line c, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowC[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 444.004
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.c_col_4",
+      "label": "Line c, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowC[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 444.004
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.c_col_5",
+      "label": "Line c, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowC[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 444.004
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.c_col_6",
+      "label": "Line c, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowC[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 444.004
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.c_col_7",
+      "label": "Line c, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowC[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 444.004
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.d_col_1",
+      "label": "Line d, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowD[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 420.003
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.d_col_2",
+      "label": "Line d, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowD[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 420.003
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.d_col_3",
+      "label": "Line d, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowD[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 420.003
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.d_col_4",
+      "label": "Line d, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowD[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 420.003
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.d_col_5",
+      "label": "Line d, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowD[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 420.003
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.d_col_6",
+      "label": "Line d, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowD[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 420.003
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.d_col_7",
+      "label": "Line d, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowD[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 420.003
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.e_col_1",
+      "label": "Line e, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowE[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 396.002
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.e_col_2",
+      "label": "Line e, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowE[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 396.002
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.e_col_3",
+      "label": "Line e, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowE[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 396.002
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.e_col_4",
+      "label": "Line e, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowE[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 396.002
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.e_col_5",
+      "label": "Line e, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowE[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 396.002
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.e_col_6",
+      "label": "Line e, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowE[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 396.002
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.e_col_7",
+      "label": "Line e, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowE[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 396.002
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.f_col_1",
+      "label": "Line f, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowF[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 372.001
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.f_col_2",
+      "label": "Line f, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowF[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 372.001
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.f_col_3",
+      "label": "Line f, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowF[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 372.001
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.f_col_4",
+      "label": "Line f, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowF[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 372.001
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.f_col_5",
+      "label": "Line f, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowF[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 372.001
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.f_col_6",
+      "label": "Line f, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowF[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 372.001
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.f_col_7",
+      "label": "Line f, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowF[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 372.001
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.g_col_1",
+      "label": "Line g, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowG[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 348
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.g_col_2",
+      "label": "Line g, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowG[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 348
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.g_col_3",
+      "label": "Line g, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowG[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 348
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.g_col_4",
+      "label": "Line g, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowG[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 348
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.g_col_5",
+      "label": "Line g, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowG[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 348
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.g_col_6",
+      "label": "Line g, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowG[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 348
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.g_col_7",
+      "label": "Line g, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowG[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 348
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.h_col_1",
+      "label": "Line h, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowH[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 323.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.h_col_2",
+      "label": "Line h, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowH[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 323.999
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.h_col_3",
+      "label": "Line h, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowH[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 323.999
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.h_col_4",
+      "label": "Line h, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowH[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 323.999
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.h_col_5",
+      "label": "Line h, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowH[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 323.999
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.h_col_6",
+      "label": "Line h, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowH[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 323.999
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.h_col_7",
+      "label": "Line h, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowH[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 323.999
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.i_col_1",
+      "label": "Line i, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowI[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 299.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.i_col_2",
+      "label": "Line i, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowI[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 299.998
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.i_col_3",
+      "label": "Line i, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowI[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 299.998
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.i_col_4",
+      "label": "Line i, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowI[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 299.998
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.i_col_5",
+      "label": "Line i, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowI[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 299.998
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.i_col_6",
+      "label": "Line i, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowI[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 299.998
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.i_col_7",
+      "label": "Line i, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowI[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 299.998
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.j_col_1",
+      "label": "Line j, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowJ[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 275.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.j_col_2",
+      "label": "Line j, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowJ[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 275.997
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.j_col_3",
+      "label": "Line j, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowJ[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 275.997
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.j_col_4",
+      "label": "Line j, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowJ[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 275.997
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.j_col_5",
+      "label": "Line j, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowJ[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 275.997
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.j_col_6",
+      "label": "Line j, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowJ[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 275.997
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.j_col_7",
+      "label": "Line j, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowJ[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 275.997
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.k_col_1",
+      "label": "Line k, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowK[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 251.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.k_col_2",
+      "label": "Line k, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowK[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 251.996
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.k_col_3",
+      "label": "Line k, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowK[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 251.996
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.k_col_4",
+      "label": "Line k, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowK[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 251.996
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.k_col_5",
+      "label": "Line k, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowK[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 251.996
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.k_col_6",
+      "label": "Line k, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowK[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 251.996
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.k_col_7",
+      "label": "Line k, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowK[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 251.996
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.l_col_1",
+      "label": "Line l, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowL[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 227.995
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.l_col_2",
+      "label": "Line l, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowL[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 227.995
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.l_col_3",
+      "label": "Line l, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowL[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 227.995
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.l_col_4",
+      "label": "Line l, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowL[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 227.995
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.l_col_5",
+      "label": "Line l, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowL[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 227.995
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.l_col_6",
+      "label": "Line l, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowL[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 227.995
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.l_col_7",
+      "label": "Line l, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowL[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 227.995
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.m_col_1",
+      "label": "Line m, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowM[0].f1_88[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 203.994
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.m_col_2",
+      "label": "Line m, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowM[0].f1_89[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 203.994
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.m_col_3",
+      "label": "Line m, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowM[0].f1_90[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 203.994
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.m_col_4",
+      "label": "Line m, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowM[0].f1_91[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 203.994
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.m_col_5",
+      "label": "Line m, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowM[0].f1_92[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 203.994
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.m_col_6",
+      "label": "Line m, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowM[0].f1_93[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 203.994
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.m_col_7",
+      "label": "Line m, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowM[0].f1_94[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 203.994
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.n_col_1",
+      "label": "Line n, column (1) — Name of country",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowN[0].f1_95[0]",
+      "position": {
+        "page": 0,
+        "x": 50.4,
+        "y": 179.993
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.n_col_2",
+      "label": "Line n, column (2) — Principal business activity, code",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowN[0].f1_96[0]",
+      "position": {
+        "page": 0,
+        "x": 159.15,
+        "y": 179.993
+      },
+      "maxLength": 6
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.n_col_3",
+      "label": "Line n, column (3) — Principal business activity, description",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowN[0].f1_97[0]",
+      "position": {
+        "page": 0,
+        "x": 195.4,
+        "y": 179.993
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.n_col_4",
+      "label": "Line n, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowN[0].f1_98[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 179.993
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.n_col_5",
+      "label": "Line n, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowN[0].f1_99[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 179.993
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.n_col_6",
+      "label": "Line n, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowN[0].f1_100[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 179.993
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.n_col_7",
+      "label": "Line n, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table[0].BodyRowN[0].f1_101[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 179.993
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.o_col_4",
+      "label": "Line o, Total, column (4) — Foreign taxes attributable to boycott operations (foreign tax credit)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LineO[0].f1_102[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.o_col_5",
+      "label": "Line o, Total, column (5) — Prorated share of international boycott income (Subpart F income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LineO[0].f1_103[0]",
+      "position": {
+        "page": 0,
+        "x": 381.6,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.o_col_6",
+      "label": "Line o, Total, column (6) — Taxable income attributable to boycott operations (IC-DISC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LineO[0].f1_104[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-5713-schedule-b.0.line.o_col_7",
+      "label": "Line o, Total, column (7) — Taxable income attributable to boycott operations (FSC income)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].LineO[0].f1_105[0]",
+      "position": {
+        "page": 0,
+        "x": 511.2,
+        "y": 156.007
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/5713-schedule-b/blank.pdf",
+    "ingestedAt": "2026-11-29T11:41:41.550Z",
+    "totalFields": 107,
+    "skipped": 0,
+    "catalogEntries": 107
+  }
+}

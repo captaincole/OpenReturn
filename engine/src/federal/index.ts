@@ -146,6 +146,16 @@ import { form1116ScheduleBSpec } from "./1116-schedule-b/spec.js";
 import form1116ScheduleCCatalogJson from "./1116-schedule-c/catalog.json";
 import { form1116ScheduleCSpec } from "./1116-schedule-c/spec.js";
 import { form1116Spec } from "./1116/spec.js";
+import form1118ScheduleICatalogJson from "./1118-schedule-i/catalog.json";
+import { form1118ScheduleISpec } from "./1118-schedule-i/spec.js";
+import form1118ScheduleJCatalogJson from "./1118-schedule-j/catalog.json";
+import { form1118ScheduleJSpec } from "./1118-schedule-j/spec.js";
+import form1118ScheduleKCatalogJson from "./1118-schedule-k/catalog.json";
+import { form1118ScheduleKSpec } from "./1118-schedule-k/spec.js";
+import form1118ScheduleLCatalogJson from "./1118-schedule-l/catalog.json";
+import { form1118ScheduleLSpec } from "./1118-schedule-l/spec.js";
+import form1118CatalogJson from "./1118/catalog.json";
+import { form1118Spec } from "./1118/spec.js";
 import form1310CatalogJson from "./1310/catalog.json";
 import { form1310Spec } from "./1310/spec.js";
 import { form172Spec } from "./172/spec.js";
@@ -178,8 +188,36 @@ import { form4972Spec } from "./4972/spec.js";
 import form5074CatalogJson from "./5074/catalog.json";
 import { form5074Spec } from "./5074/spec.js";
 import { form5329Spec } from "./5329/spec.js";
+import form5471ScheduleECatalogJson from "./5471-schedule-e/catalog.json";
+import { form5471ScheduleESpec } from "./5471-schedule-e/spec.js";
+import form5471ScheduleG1CatalogJson from "./5471-schedule-g-1/catalog.json";
+import { form5471ScheduleG1Spec } from "./5471-schedule-g-1/spec.js";
+import form5471ScheduleHCatalogJson from "./5471-schedule-h/catalog.json";
+import { form5471ScheduleHSpec } from "./5471-schedule-h/spec.js";
+import form5471ScheduleI1CatalogJson from "./5471-schedule-i-1/catalog.json";
+import { form5471ScheduleI1Spec } from "./5471-schedule-i-1/spec.js";
+import form5471ScheduleJCatalogJson from "./5471-schedule-j/catalog.json";
+import { form5471ScheduleJSpec } from "./5471-schedule-j/spec.js";
+import form5471ScheduleMCatalogJson from "./5471-schedule-m/catalog.json";
+import { form5471ScheduleMSpec } from "./5471-schedule-m/spec.js";
+import form5471ScheduleOCatalogJson from "./5471-schedule-o/catalog.json";
+import { form5471ScheduleOSpec } from "./5471-schedule-o/spec.js";
+import form5471SchedulePCatalogJson from "./5471-schedule-p/catalog.json";
+import { form5471SchedulePSpec } from "./5471-schedule-p/spec.js";
+import form5471ScheduleQCatalogJson from "./5471-schedule-q/catalog.json";
+import { form5471ScheduleQSpec } from "./5471-schedule-q/spec.js";
+import form5471ScheduleRCatalogJson from "./5471-schedule-r/catalog.json";
+import { form5471ScheduleRSpec } from "./5471-schedule-r/spec.js";
 import { form5471Spec } from "./5471/spec.js";
 import { form5695Spec } from "./5695/spec.js";
+import form5713ScheduleACatalogJson from "./5713-schedule-a/catalog.json";
+import { form5713ScheduleASpec } from "./5713-schedule-a/spec.js";
+import form5713ScheduleBCatalogJson from "./5713-schedule-b/catalog.json";
+import { form5713ScheduleBSpec } from "./5713-schedule-b/spec.js";
+import form5713ScheduleCCatalogJson from "./5713-schedule-c/catalog.json";
+import { form5713ScheduleCSpec } from "./5713-schedule-c/spec.js";
+import form5713CatalogJson from "./5713/catalog.json";
+import { form5713Spec } from "./5713/spec.js";
 import { form5884Spec } from "./5884/spec.js";
 import { form6198Spec } from "./6198/spec.js";
 import { form6251Spec } from "./6251/spec.js";
@@ -250,10 +288,24 @@ import { form8846Spec } from "./8846/spec.js";
 import { form8853Spec } from "./8853/spec.js";
 import form8854CatalogJson from "./8854/catalog.json";
 import { form8854Spec } from "./8854/spec.js";
+import form8858ScheduleMCatalogJson from "./8858-schedule-m/catalog.json";
+import { form8858ScheduleMSpec } from "./8858-schedule-m/spec.js";
+import form8858CatalogJson from "./8858/catalog.json";
+import { form8858Spec } from "./8858/spec.js";
 import { form8859Spec } from "./8859/spec.js";
 import { form8862Spec } from "./8862/spec.js";
 import { form8863Spec } from "./8863/spec.js";
 import { form8864Spec } from "./8864/spec.js";
+import form8865ScheduleGCatalogJson from "./8865-schedule-g/catalog.json";
+import { form8865ScheduleGSpec } from "./8865-schedule-g/spec.js";
+import form8865ScheduleHCatalogJson from "./8865-schedule-h/catalog.json";
+import { form8865ScheduleHSpec } from "./8865-schedule-h/spec.js";
+import form8865ScheduleOCatalogJson from "./8865-schedule-o/catalog.json";
+import { form8865ScheduleOSpec } from "./8865-schedule-o/spec.js";
+import form8865SchedulePCatalogJson from "./8865-schedule-p/catalog.json";
+import { form8865SchedulePSpec } from "./8865-schedule-p/spec.js";
+import form8865CatalogJson from "./8865/catalog.json";
+import { form8865Spec } from "./8865/spec.js";
 import form8866CatalogJson from "./8866/catalog.json";
 import { form8866Spec } from "./8866/spec.js";
 import form8867CatalogJson from "./8867/catalog.json";
@@ -303,7 +355,11 @@ import { form8978ScheduleASpec } from "./8978-schedule-a/spec.js";
 import { form8978Spec } from "./8978/spec.js";
 import form8990CatalogJson from "./8990/catalog.json";
 import { form8990Spec } from "./8990/spec.js";
+import form8992ScheduleACatalogJson from "./8992-schedule-a/catalog.json";
+import { form8992ScheduleASpec } from "./8992-schedule-a/spec.js";
 import { form8992Spec } from "./8992/spec.js";
+import form8993CatalogJson from "./8993/catalog.json";
+import { form8993Spec } from "./8993/spec.js";
 import { form8994Spec } from "./8994/spec.js";
 import form8995AScheduleACatalogJson from "./8995-a-schedule-a/catalog.json";
 import { form8995AScheduleASpec } from "./8995-a-schedule-a/spec.js";
@@ -318,6 +374,8 @@ import form8997CatalogJson from "./8997/catalog.json";
 import { form8997Spec } from "./8997/spec.js";
 import form9000CatalogJson from "./9000/catalog.json";
 import { form9000Spec } from "./9000/spec.js";
+import form926CatalogJson from "./926/catalog.json";
+import { form926Spec } from "./926/spec.js";
 import { form965ASpec } from "./965-a/spec.js";
 import form970CatalogJson from "./970/catalog.json";
 import { form970Spec } from "./970/spec.js";
@@ -509,6 +567,35 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form8978ScheduleACatalogJson),
   fixtureFileSchema.parse(form970CatalogJson),
   fixtureFileSchema.parse(formTTimberCatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleECatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleG1CatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleHCatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleI1CatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleJCatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleMCatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleOCatalogJson),
+  fixtureFileSchema.parse(form5471SchedulePCatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleQCatalogJson),
+  fixtureFileSchema.parse(form5471ScheduleRCatalogJson),
+  fixtureFileSchema.parse(form8992ScheduleACatalogJson),
+  fixtureFileSchema.parse(form8993CatalogJson),
+  fixtureFileSchema.parse(form8858CatalogJson),
+  fixtureFileSchema.parse(form8858ScheduleMCatalogJson),
+  fixtureFileSchema.parse(form8865CatalogJson),
+  fixtureFileSchema.parse(form8865ScheduleGCatalogJson),
+  fixtureFileSchema.parse(form8865ScheduleHCatalogJson),
+  fixtureFileSchema.parse(form8865ScheduleOCatalogJson),
+  fixtureFileSchema.parse(form8865SchedulePCatalogJson),
+  fixtureFileSchema.parse(form926CatalogJson),
+  fixtureFileSchema.parse(form5713CatalogJson),
+  fixtureFileSchema.parse(form5713ScheduleACatalogJson),
+  fixtureFileSchema.parse(form5713ScheduleBCatalogJson),
+  fixtureFileSchema.parse(form5713ScheduleCCatalogJson),
+  fixtureFileSchema.parse(form1118CatalogJson),
+  fixtureFileSchema.parse(form1118ScheduleICatalogJson),
+  fixtureFileSchema.parse(form1118ScheduleJCatalogJson),
+  fixtureFileSchema.parse(form1118ScheduleKCatalogJson),
+  fixtureFileSchema.parse(form1118ScheduleLCatalogJson),
 ];
 
 /* A tuple, so that each spec keeps its own type: filingInfo.ts reads FilingInfo from it. */
@@ -679,6 +766,35 @@ export const FEDERAL_SPECS = [
   form8978ScheduleASpec,
   form970Spec,
   formTTimberSpec,
+  form5471ScheduleESpec,
+  form5471ScheduleG1Spec,
+  form5471ScheduleHSpec,
+  form5471ScheduleI1Spec,
+  form5471ScheduleJSpec,
+  form5471ScheduleMSpec,
+  form5471ScheduleOSpec,
+  form5471SchedulePSpec,
+  form5471ScheduleQSpec,
+  form5471ScheduleRSpec,
+  form8992ScheduleASpec,
+  form8993Spec,
+  form8858Spec,
+  form8858ScheduleMSpec,
+  form8865Spec,
+  form8865ScheduleGSpec,
+  form8865ScheduleHSpec,
+  form8865ScheduleOSpec,
+  form8865SchedulePSpec,
+  form926Spec,
+  form5713Spec,
+  form5713ScheduleASpec,
+  form5713ScheduleBSpec,
+  form5713ScheduleCSpec,
+  form1118Spec,
+  form1118ScheduleISpec,
+  form1118ScheduleJSpec,
+  form1118ScheduleKSpec,
+  form1118ScheduleLSpec,
 ] as const;
 
 export const FEDERAL_FORMS: FormSpec[] = [...FEDERAL_SPECS];

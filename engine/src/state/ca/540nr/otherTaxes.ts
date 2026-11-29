@@ -1,6 +1,7 @@
 /* Form 540NR other taxes: lines 71 to 74. */
 
 import { numberOrBlank, sum, sumOrBlank } from "../../../money.js";
+import { competesRecaptureWaits } from "../3531/creditUsed.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { gapFor, type Form540NRLine } from "./form540NRBinding.js";
@@ -51,14 +52,19 @@ export const line72BehavioralHealthServicesTax: Form540NRLine<
  * facts, as on Form 540 line 63. Credit recapture: FTB 3835 line 7, "Include
  * the additional tax for credit recapture, if any, on line 73" (::b02;
  * ca-3835-inst-2025::sec::line-7-credit-recapture::b02 names "Form 540NR ...
- * line 73"). Blank when no form has an amount.
+ * line 73"), and FTB 3531 line 10b ("Form 540NR ... line 73",
+ * ca-3531-inst-2025::sec::line-10b-amount-of-previously-used-recaptured-credit::b01).
+ * Blank when no form has an amount.
  */
 export const line73OtherTaxes: Form540NRLine<"2.line.73_other_taxes_credit_recapture"> = (
   form,
   info,
 ) =>
   gapFor(info, "form-3805p", "form-3540") ??
-  sumOrBlank(form["form-3835.0.line.7_credit_recapture"]);
+  sumOrBlank(
+    form["form-3835.0.line.7_credit_recapture"],
+    form["form-3531.0.line.10b_previously_used_recaptured_credit"],
+  );
 
 const OTHER_TAX_FORMS = ["form-5870a", "form-3805p", "form-3540"];
 
@@ -71,7 +77,7 @@ const historicRehabRecaptureWaits = (info: Form540NRFilingInfo) =>
 export const line74TotalTax: Form540NRLine<"2.line.74_total_tax"> = (form, info) => {
   const gap = gapFor(info, ...OTHER_TAX_FORMS);
   if (gap) return gap;
-  if (historicRehabRecaptureWaits(info)) return undefined;
+  if (historicRehabRecaptureWaits(info) || competesRecaptureWaits(info)) return undefined;
   const tax = form["2.line.63_tax_after_credits"];
   if (typeof tax !== "number") return undefined;
   // With Schedule P (540NR) filed, line 71 always holds an amount: no total without it.
