@@ -18,7 +18,7 @@ Schedule H (Rev. November 2018) reports the events of the year for property unde
 
 Each is decided by the author, with a `DECISION` comment and a row in `DECISIONS.md`.
 
-1. **8865-schedule-h-1, Part I column (e) for a section 734 distribution.** The section 734 increase, not 0 (`lines.ts`).
+1. **8865-schedule-h-1, Part I column (e) for a section 734 distribution.** The section 734 increase, not 0 (`lines.ts`). The blind fill entered a third reading, the gain recognized (adjustment $60,000 less section 731(a) gain $15,000: $45,000), and the engine enters $60,000. The regulation rules the blind reading out: "the partnership will not increase its basis under § 1.721(c)-4(c)(2) by the amount of gain recognized by the U.S. transferor" (`cfr-26-2025::sec::s1.721(c)-5::d-3`). The open choice stays the decision's: the section 734 increase, or 0.
 2. **8865-schedule-h-2, "separately in Part IV".** Successor events stay in Part III and section 367 transfers in Part V (`copy.ts`).
 3. **8865-schedule-h-3, the base of Part IV's percentages.** Both are shares of the partnership (`lines.ts`).
 
@@ -44,19 +44,14 @@ No text conflicts in these. "Done" means the engine applies the default.
 14. **The partial regulatory allocation.** Done: the gain is the allocation, up to the remaining built-in gain (`cfr-26-2025::sec::s1.721(c)-5::d-2`), and the basis rises by the gain (`::d-1`).
 15. **The SSN prints without dashes.** Not now: the renderer prints digits only in every federal box typed `ssn`, as on Form 8838-P.
 16. **Part I column (f) with no gain.** Done (found by the blind fill): the box is checked only for a partial event with a gain above 0. "Check the box if there is a partial acceleration event and the U.S. transferor recognizes a partial gain" (`part-i-3::b03`). A section 734 distribution whose section 731(a) gain covers the adjustment is a partial event (`cfr-26-2025::sec::s1.721(c)-5::d-3`) with no gain, so its row prints with the box empty. No dollars.
+17. **Part V column (d), the share outside section 367.** Done (the blind fill agrees): the remaining built-in gain times the part of the property that no U.S. person is treated as transferring under section 367 ($800,000 × 25% = $200,000). The blind preparer named the whole $800,000 as another reading, but the instructions exclude "any gain or income recognized by the U.S. transferor pursuant to section 367 that is reported elsewhere on the return" (`irs-8865-inst-2025::sec::part-v-2::b03`), so no text supports it.
+18. **Bruan's other forms.** Not now: a filer in his place would also file Schedule G and Schedule O (Form 8865), Form 8838-P and a Schedule K-1 (Form 8865). The two schedules have no rules yet, and the scenario states no Form 8838-P contribution and no K-1, so it tests Schedule H and Form 8865 alone (`tests/scenarios/synthetic/bruan/README.md`).
 
-## Doubts from the blind fill
+## Pattern change: proposals for a discussion
 
-The blind preparer filled 13 cases from the form and its instructions. Two of its readings change dollars; the engine keeps its own.
-
-- **Part I column (e) for a section 734 distribution (decision 8865-schedule-h-1).** The blind fill entered the gain recognized (adjustment $60,000 less section 731(a) gain $15,000: $45,000). The engine enters the section 734 adjustment, $60,000. The regulation rules out the blind reading: "the partnership will not increase its basis under § 1.721(c)-4(c)(2) by the amount of gain recognized by the U.S. transferor" (`cfr-26-2025::sec::s1.721(c)-5::d-3`). The only open choice is the decision's: the section 734 increase, or 0.
-- **Part V column (d), the share outside section 367.** The engine and the blind fill agree: the remaining built-in gain times the part of the property that no U.S. person is treated as transferring under section 367 ($800,000 × 25% = $200,000). The blind preparer names another reading, the whole $800,000. The instructions exclude "any gain or income recognized by the U.S. transferor pursuant to section 367 that is reported elsewhere on the return" (`irs-8865-inst-2025::sec::part-v-2::b03`), so the engine keeps the share.
-
-## Proposals for a discussion
-
-- **Column (a) from Schedule G.** Before: each event states its Schedule G line. After: once Schedule G has a property fact, an event names the property and the engine takes the line from the property's place on Schedule G (descending value at contribution, `general-instructions-2::b01`). It changes the structure of another form's fact, so it waits for Schedule G to merge.
-- **Attached statements.** Before: Part VI past three rows is a gap. After: a statement page prints the rest, a mechanism every form could use (the same proposal as Form 8865 and Form 8838-P).
-- **The gain on the filer's return.** Before: the gain of Part I and Part V reaches Form 1040 only through a separately stated sale. After: Schedule H could list its gains as a pending check against the sale facts. It would be a new link between facts, so a person decides.
+- **Column (a) from Schedule G.** Before: each event states its Schedule G line, and nothing checks it against Schedule G. After: once Schedule G has a property fact, an event names the property and the engine takes the line from the property's place on Schedule G (descending value at contribution, `general-instructions-2::b01`); it waits for Schedule G to merge.
+- **Attached statements.** Before: Part VI past three rows is a named gap, because the engine writes no attached statement for any form. After: a statement page prints the rest, a mechanism every form could use (the same proposal as Form 8865 and Form 8838-P).
+- **The gain on the filer's return.** Before: the gain of Part I and Part V reaches Form 1040 only through a separately stated sale, and nothing asks for that sale. After: Schedule H lists its gains as a pending check against the sale facts, a new link between facts that a person decides.
 
 ## Second opinions
 

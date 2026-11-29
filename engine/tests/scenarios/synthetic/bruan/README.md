@@ -6,9 +6,9 @@ His own return is simple: one W-2 of $248,000 and the standard deduction. Wages 
 
 **The partnership.** Bruan owns 60% of Halvren Optics KG, a made-up German partnership; his brother Kaelen, a nonresident alien, owns 40%. Bruan contributed patents and other property under the gain deferral method of section 721(c) in 2023 and in 2025, so both filing-year boxes are checked. Halvren is a successor section 721(c) partnership. In 2025 it had events of every kind Schedule H reports, three of each, on properties that are lines 1 to 16 of his Schedule G. Every row of Parts I to VI prints.
 
-The gains on Part I and Part V are his income, but this scenario states no sale fact for them, so his Form 1040 does not carry them (`federal/8865-schedule-h/QUESTIONS.md`). It tests Schedule H alone. Form 8865 files too, from the partnership's fact and a short statement of its books; its values are not locked here.
+The gains on Part I and Part V are his income, but this scenario states no sale fact for them, so his Form 1040 does not carry them (`federal/8865-schedule-h/QUESTIONS.md`). It also states no Schedule K-1 (Form 8865), so his share of Halvren's income is not on his Form 1040 either (`federal/8865/QUESTIONS.md`). It tests Schedule H alone. Form 8865 files too, from the partnership's fact and a short statement of its books in euros. A real filer in his place would also file Schedule G and Schedule O (Form 8865) and Form 8838-P; the engine has no rules for the two schedules yet, and the scenario states no Form 8838-P contribution.
 
-Forms checked: Schedule H (Form 8865), Form 1040, Schedule 2, Form 8959.
+Forms checked: Schedule H (Form 8865), Form 8865, Form 1040, Schedule 2, Form 8959.
 
 ## Inputs
 
@@ -38,6 +38,7 @@ Forms checked: Schedule H (Form 8865), Form 1040, Schedule 2, Form 8959.
 | Part IV row 3 (e) | 1,138,000 × 48 / 50 | 1,092,480 |
 | Part V (d) | 300,000 × 40%; 75,000.50 × 40%; 52,345 × 40% | 120,000; 30,000; 20,938 |
 | Part VI rows 1 to 3 | Part IV's supporting schedule, one row each | 810,000 / 405,000 / 108,000; 731,481 / 366,204 / 93,750; 672,000 / 336,000 / 84,480 |
+| Form 8865 Schedule B line 22 | (3,600,000 − 1,450,000 − 820,000 − 210,000) euros at 0.8860 per dollar, each line rounded | 4,063,205 − 1,636,569 − 925,508 − 237,020 = 1,264,108 |
 | Form 1040 line 15 | 248,000 − 15,750 | 232,250 |
 | Form 1040 line 16 | the 2025 single rate schedule | 51,383 |
 | Form 8959 line 7 | (248,000 − 200,000) × 0.9% | 432 |

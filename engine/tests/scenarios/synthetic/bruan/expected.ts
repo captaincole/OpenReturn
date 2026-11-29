@@ -70,6 +70,57 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-h.0.part1.row_3_col_f",
     ],
   },
+  /*
+   * Form 8865 from Halvren's fact and its statement in euros, at the engine's
+   * 2025 rate of 0.8860 euro per dollar: 3,600,000 / 0.886 = 4,063,205;
+   * 1,450,000 / 0.886 = 1,636,569; 820,000 / 0.886 = 925,508; 210,000 / 0.886 = 237,020.
+   * Category 1 (60% at the start of the year) and Category 3 (the 2025 contribution).
+   */
+  "form-8865": {
+    engineFields: {
+      // Line H8a — Number of Forms 8858 attached
+      "form-8865.0.line.h8a_forms_8858_count": 0,
+      // Line 13 — Number of foreign partners subject to section 864(c)(8)
+      "form-8865.1.line.13_foreign_partners_864c8": 0,
+      // Schedule B, line 1a — Gross receipts or sales
+      "form-8865.2.sched_b.1a_gross_receipts_sales": 4063205,
+      // Schedule B, line 1c — Gross receipts or sales less returns and allowances
+      "form-8865.2.sched_b.1c_net_receipts": 4063205,
+      // Schedule B, line 2 — Cost of goods sold
+      "form-8865.2.sched_b.2_cost_of_goods_sold": 1636569,
+      // Schedule B, line 3 — Gross profit. Subtract line 2 from line 1c
+      "form-8865.2.sched_b.3_gross_profit": 2426636,
+      // Schedule B, line 8 — Total income (loss). Combine lines 3 through 7
+      "form-8865.2.sched_b.8_total_income": 2426636,
+      // Schedule B, line 9 — Salaries and wages (other than to partners)
+      "form-8865.2.sched_b.9_salaries_wages": 925508,
+      // Schedule B, line 20 — Other deductions
+      "form-8865.2.sched_b.20_other_deductions": 237020,
+      // Schedule B, line 21 — Total deductions
+      "form-8865.2.sched_b.21_total_deductions": 1162528,
+      // Schedule B, line 22 — Ordinary business income (loss)
+      "form-8865.2.sched_b.22_ordinary_business_income": 1264108,
+      // Schedule K, line 1 — Ordinary business income (loss) (Schedule B, line 22)
+      "form-8865.2.sched_k.1_ordinary_business_income": 1264108,
+    },
+    renderedText: {
+      "form-8865.0.header.filer_name": "Bruan Vessant",
+      "form-8865.0.line.g1_partnership_name_address":
+        "Halvren Optics KG, Carl-Zeiss-Ring 12, Jena, Thuringia, Germany",
+      "form-8865.0.line.g2a_partnership_ein": "00-0008875",
+      "form-8865.0.line.g2b_partnership_reference_id": "HALVREN2023",
+      "form-8865.0.line.g8a_functional_currency": "Euro (EUR)",
+      "form-8865.0.line.g8b_exchange_rate": "0.8860",
+      "form-8865.1.sched_a2.row_1_col_foreign_partner_name": "Kaelen Vessant",
+    },
+    renderedBlank: ["form-8865.0.header.filer_address_street", "form-8865.0.line.a_category_2"],
+    renderedChecked: [
+      "form-8865.0.line.a_category_1",
+      "form-8865.0.line.a_category_3",
+      "form-8865.0.line.h6_721c_partnership_yes",
+      "form-8865.1.sched_a2.row_1_col_related_transferor",
+    ],
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1
