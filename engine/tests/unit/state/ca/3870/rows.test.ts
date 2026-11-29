@@ -168,7 +168,7 @@ describe("FTB 3870 rows: gaps and waits", () => {
   });
 
   it("a code the limit does not apply to cannot be elected", () => {
-    for (const code of ["172", "242", "188", "232", "999"]) {
+    for (const code of ["172", "242", "188", "187", "232", "999"]) {
       const rows = electedCreditRows(reader(TAX), infoOf([], [stated(code, 1_000)]));
       expect(reasonOf(rows)).toContain(`Credit code ${code} is not a business credit`);
     }

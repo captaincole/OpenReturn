@@ -17,6 +17,18 @@
  * credits, and the renter's credit, which has no code
  * (ca-540-sched-p-inst-2025::sec::how-to-compute-the-limitation::b01), and the
  * prior year AMT credit (188) (ca-3870-inst-2025::sec::general-information::b01).
+ *
+ * Also left out: the other state tax credit (187). "The limitation only
+ * applies to business credits" (::how-to-compute-the-limitation::b01), and
+ * FTB 3870's "Qualified credits mean credits subject to the $5,000,000
+ * credit limitation under R&TC Sections 17039.4 and 23036.4"
+ * (ca-3870-inst-2025::sec::b-definitions::b02). Section 17039.4 limits only
+ * credits "allowable under any provision of Chapter 2 (commencing with
+ * Section 17041)" (ca-rtc-2025::sec::s17039.4::c), and the other state tax
+ * credit is section 18001 (ca-rtc-2025::sec::s18001::a), outside that
+ * chapter. Schedule P applies it in Section B3, after the business credits of
+ * Section B2 (ca-540-sched-p-inst-2025::sec::section-b3-instructions::b01),
+ * and the engine's Schedule S applies no $5,000,000 limit to it.
  */
 
 export const QUALIFIED_CREDIT_NAMES: Readonly<Record<string, string>> = {
@@ -36,7 +48,6 @@ export const QUALIFIED_CREDIT_NAMES: Readonly<Record<string, string>> = {
   "184": "Political Contributions",
   "185": "Orphan Drug",
   "186": "Residential Rental & Farm Sales",
-  "187": "Other State Tax",
   "189": "Employer Child Care Program",
   "190": "Employer Child Care Contribution",
   "191": "Employer Ridesharing (Large)",
