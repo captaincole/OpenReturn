@@ -119,7 +119,7 @@ function hasSsn(child: Form4547Child): boolean | undefined {
  * individual who anticipates that the child will be his or her qualifying
  * child" (::b03), the line 7 test, so a checked line 7 authorizes line 6.
  *
- * DECISION (2026-11-28, by the author): the line 6 instruction wins over
+ * DECISION (2026-11-28, by the author, 4547-1): the line 6 instruction wins over
  * "The authorized individual must check the boxes on Form 4547, lines 6 and 7"
  * (irs-4547-inst-2025::sec::authorized-individual::b04) for a child whose
  * account is already open: the line's own instruction names that case, and the
@@ -153,7 +153,7 @@ function bornInPilotYears(dob: string | undefined): boolean | undefined {
  * (irs-4547-inst-2025::sec::part-iii-pilot-program-contribution::b01). A
  * dependent recorded as neither a citizen nor a resident is not a citizen.
  *
- * DECISION (2026-11-28, by the author): the face says the child "must be a
+ * DECISION (2026-11-28, by the author, 4547-2): the face says the child "must be a
  * qualifying child of the individual opening the Trump account"
  * (irs-4547-face-2025::sec::face-part-iii::b01); the instructions say "Be
  * anticipated to be a qualifying child of the authorized individual"

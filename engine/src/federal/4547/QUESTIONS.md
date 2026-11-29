@@ -4,8 +4,8 @@ Form 4547 (December 2025) is new. It has no amounts and no published example wit
 
 ## Two texts conflict
 
-1. **Line 6 when the account is already open (decided, A184).** "The authorized individual must check the boxes on Form 4547, lines 6 and 7" (`irs-4547-inst-2025::sec::authorized-individual::b04`) against "all of Part II must be completed ... (except for line 6)" (`irs-4547-inst-2025::sec::line-6::b01`). The engine leaves line 6 unchecked: the line's own instruction names the case. DECISION comment above `line6` in `lines.ts`.
-2. **Qualifying child: anticipated or actual (decided, A185).** The face says the child "must be a qualifying child of the individual opening the Trump account" (`irs-4547-face-2025::sec::face-part-iii::b01`); the instructions say "Be anticipated to be a qualifying child" (`irs-4547-inst-2025::sec::part-iii-pilot-program-contribution::b01`). The engine takes the filer's stated anticipation (`anticipatedQualifyingChild`). DECISION comment above `statedPilotTests` in `lines.ts`.
+1. **Line 6 when the account is already open (decided, 4547-1).** "The authorized individual must check the boxes on Form 4547, lines 6 and 7" (`irs-4547-inst-2025::sec::authorized-individual::b04`) against "all of Part II must be completed ... (except for line 6)" (`irs-4547-inst-2025::sec::line-6::b01`). The engine leaves line 6 unchecked: the line's own instruction names the case. DECISION comment above `line6` in `lines.ts`.
+2. **Qualifying child: anticipated or actual (decided, 4547-2).** The face says the child "must be a qualifying child of the individual opening the Trump account" (`irs-4547-face-2025::sec::face-part-iii::b01`); the instructions say "Be anticipated to be a qualifying child" (`irs-4547-inst-2025::sec::part-iii-pilot-program-contribution::b01`). The engine takes the filer's stated anticipation (`anticipatedQualifyingChild`). DECISION comment above `statedPilotTests` in `lines.ts`.
 
 ### The statute and the instructions
 
@@ -48,7 +48,7 @@ For docs/law-findings.md: the statute defines the eligible child as "a qualifyin
 | Part I foreign address                                 | stated rule for a U.S. address; unsupported otherwise             |
 | Part II lines 1a to 4                                  | stated rule (the dependent fact or the election fact)             |
 | Line 5 and 5a to 5i                                    | stated rule (stated answers)                                      |
-| Line 6                                                 | stated rule, with one decision (A184)                             |
-| Line 7                                                 | stated rule, with one decision (A185); the year comes from item 1 |
+| Line 6                                                 | stated rule, with one decision (4547-1)                             |
+| Line 7                                                 | stated rule, with one decision (4547-2); the year comes from item 1 |
 | Copies (two children, one elector)                     | stated rule                                                       |
 | Paid preparer block                                    | unsupported                                                       |
