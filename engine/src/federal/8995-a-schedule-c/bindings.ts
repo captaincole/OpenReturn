@@ -6,6 +6,7 @@ import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import { needsScheduleA, partIBusinesses } from "../8995-a/lines.js";
+import { scheduleAAmount } from "../8995-a/schedules.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import { namesOnReturn } from "../returnNames.js";
@@ -21,9 +22,13 @@ type Info = Form8995AScheduleCFilingInfo;
 const ROWS = ["a", "b", "c"] as const;
 type Row = (typeof ROWS)[number];
 
-// Column (a), the QBI before netting, in whole dollars (qbiOf: a business or a rental).
+/*
+ * Column (a), the QBI before netting, in whole dollars (qbiOf: a business or a
+ * rental). An SSTB in the phase-in range takes Schedule A (Form 8995-A) line 11
+ * (irs-8995a-scha-face-2025::sec::face-part-i::b01).
+ */
 function qbiBeforeNetting(form: Read, info: Info, business: QbiBusiness): number | undefined {
-  if (needsScheduleA(form, info, business)) return undefined;
+  if (needsScheduleA(form, info, business)) return scheduleAAmount(form, info, business, "qbi");
   return roundDollars(qbiOf(form, info, business));
 }
 

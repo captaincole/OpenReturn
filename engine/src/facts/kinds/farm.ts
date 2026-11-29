@@ -122,6 +122,22 @@ export interface FarmFactValue {
    * amount; 0 when no form shows box 7.
    */
   cooperativeQualifiedPayments?: number;
+  /*
+   * Schedule D (Form 8995-A) line 2, asked when cooperativeQualifiedPayments is
+   * above 0: the farm's QBI properly allocable to those qualified payments,
+   * signed (irs-8995a-inst-2025::sec::line-2-2::b01). The farmer allocates by a
+   * reasonable method (26 CFR 1.199A-7(f)(2)).
+   */
+  qbiAllocableToQualifiedPayments?: number;
+  /* Schedule D (Form 8995-A) line 4: the farm's W-2 wages allocable to the qualified payments (::line-4-2::b01). */
+  w2WagesAllocableToQualifiedPayments?: number;
+  /*
+   * Form 1099-PATR box 6 on the forms that show box 7: the section 199A(g)
+   * deduction the cooperative passes through, for Form 8995-A line 38
+   * (irs-8995a-face-2025::sec::face-part-iv::b01). Asked when
+   * cooperativeQualifiedPayments is above 0; 0 when no form shows box 6.
+   */
+  cooperativeSection199AgDeduction?: number;
   /* Line 4a / 39a: agricultural program payments, market gain included. */
   agriculturalProgramPayments?: number;
   /* The market gain in line 4a (Form 1099-G box 9, CCC-1099-G): not taxable under the CCC loan election. */
@@ -222,6 +238,8 @@ const AMOUNT_FIELDS = [
   "section263ACapitalized",
   "w2WagesPaid",
   "qualifiedPropertyUbia",
+  "w2WagesAllocableToQualifiedPayments",
+  "cooperativeSection199AgDeduction",
 ] as const;
 
 const BOOLEAN_FIELDS = [
@@ -274,6 +292,7 @@ function isFarm(value: unknown): value is FarmFactValue {
     AMOUNT_FIELDS.every((field) => isAmount(value[field])) &&
     BOOLEAN_FIELDS.every((field) => isOptionalBoolean(value[field])) &&
     isSigned(value.otherIncome) &&
+    isSigned(value.qbiAllocableToQualifiedPayments) &&
     isRecord(expenses) &&
     Object.values(expenses).every(isAmount) &&
     isInventory(value.inventory) &&
