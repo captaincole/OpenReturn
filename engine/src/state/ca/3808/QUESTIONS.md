@@ -13,8 +13,7 @@ does, and whether it changes dollars.
   years" (`::expired-mea::b01`).
 - A credit could still arise after 2012 for an employee hired by then: "for
   wages paid or incurred within the 60-month period of the MEA hiring credit"
-  (`::line-1a-hiring-credit-carryover::b01`). So a credit could arise until
-  2017.
+  (`::line-1a-hiring-credit-carryover::b01`). So a credit could arise until 2017.
 - The carryover period: "The portion of any MEA hiring credit remaining for
   carryover to taxable years beginning on or after January 1, 2014, shall be
   carried over only to the succeeding 10 taxable years", and "Any hiring
@@ -38,7 +37,11 @@ folder's `DECISIONS.md`.
    cannot cover every Section A2 credit.
 2. **Schedule P (540) column (a) (3808-2, `lines.ts`).** Column (a) holds the
    carryover limited by Schedule Z line 5, as for FTB 3807 and FTB 3809.
-   Dollars: no tax changes; Schedule P columns (a) and (d) only.
+   Dollars: no tax changes; Schedule P columns (a) and (d) only. The blind
+   fill of 2026-11-28 put the whole carryover in column (a). Its own case 10
+   shows the problem: column (a) $4,000 and $3,100 of tax left give column (b)
+   $3,100, but line 6A column (f), and so line 1a, is $2,897 (line 5). Column
+   (b) must equal line 1a, so the engine keeps the limited amount.
 
 ## Doubts with no conflicting text
 
@@ -67,12 +70,21 @@ folder's `DECISIONS.md`.
    is a negative amount, you do not have any business income attributable to
    the former MEA"; a positive amount goes on lines 1 and 3
    (`::section-a-income-apportionment-2::b06`). Lines 1, 3, 4a and 5 are 0,
-   and the whole carryover goes forward. Dollars: none.
+   and the whole carryover goes forward. Line 4b still prints Form 540 line
+   35, and with line 5 at 0 Schedule P (540) has no code 211 line. The blind
+   fill left Part I (lines 1 to 5) blank instead; the text does not say which.
+   Dollars: none.
 7. **Decimal places of line 2.** No text sets them. The combined report
    example prints 800,000 ÷ 1,200,000 as 66.66% and the average as 73.33%, and
    gets $183,325 from $250,000 (`::corporations-filing-a-combined-report::b03`).
    Each factor and the average are cut to four places (FTB 3807's function).
-   Dollars: under $1 for each $10,000 of income.
+   The example rounds no average, so it does not settle the last step. The
+   blind fill rounded the average to the nearest place: property 1/3 and
+   payroll 2/3 give 0.3333 + 0.6666 = 0.9999, then 0.4999 in the engine and
+   0.5000 in the blind fill; on $90,000 that is $44,991 against $45,000 on
+   Schedule Z lines 1 and 3 (the same $1,235 of tax from the table). The
+   engine keeps one rule with FTB 3807. Dollars: under $1 for each $10,000 of
+   income, more tax only when the lines fall in different table rows.
 8. **The SIC code is printed, not checked.** "Only taxpayers with
    establishments in these industry codes qualify for the MEA hiring credit"
    (SIC 0211 to 0291, 0723, 2011 to 3999,
@@ -112,19 +124,22 @@ folder's `DECISIONS.md`.
 ## Second opinions
 
 - **PolicyEngine-US**: no California enterprise zone, LAMBRA, TTA or MEA
-  credit is modeled (FTB 3807's check of 2026-11-26). Nothing to compare.
+  credit is modeled (FTB 3807's check of 2026-11-26). Checked again on
+  2026-11-28 at commit 8769cc75: `policyengine_us/variables/gov/states/ca/tax/income/credits`
+  has only the dependent care, earned income, foster youth, renter and young
+  child credits. Nothing to compare.
 - **IRS Direct File**: federal only. Nothing to compare.
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Header, SIC code, items A to D | stated rule |
-| Items E to H | stated rule (operators only, item 9) |
-| Line 2 (Worksheet I, Section A) | published example with numbers |
-| Schedule Z lines 1 and 3 (Worksheet I, Section B) | published example with numbers |
-| Schedule Z lines 4a, 4b, 5 | stated rule; line 4a own reading (item 5) |
-| Schedule Z Part II, line 1a | published example with numbers (`::example-part-ii::b01`) |
-| Line 1b | own reading (item 4); unsupported above $5,000,000 |
-| Schedule Z line 2, line 6B column (c), Parts III and IV | stated rule (blank for an individual) |
-| Schedule P (540) code 211 row, Form 540 lines 43 to 45 | own reading (decisions 3808-1, 3808-2) |
+| Field group                                             | Confidence                                                |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| Header, SIC code, items A to D                          | stated rule                                               |
+| Items E to H                                            | stated rule (operators only, item 9)                      |
+| Line 2 (Worksheet I, Section A)                         | published example with numbers                            |
+| Schedule Z lines 1 and 3 (Worksheet I, Section B)       | published example with numbers                            |
+| Schedule Z lines 4a, 4b, 5                              | stated rule; line 4a own reading (item 5)                 |
+| Schedule Z Part II, line 1a                             | published example with numbers (`::example-part-ii::b01`) |
+| Line 1b                                                 | own reading (item 4); unsupported above $5,000,000        |
+| Schedule Z line 2, line 6B column (c), Parts III and IV | stated rule (blank for an individual)                     |
+| Schedule P (540) code 211 row, Form 540 lines 43 to 45  | own reading (decisions 3808-1, 3808-2)                    |
