@@ -1,0 +1,4431 @@
+{
+  "form": {
+    "formId": "form-3115",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Application for Change in Accounting Method"
+  },
+  "fields": [
+    {
+      "fieldId": "form-3115.0.header.filer_identification_number",
+      "label": "Identification number of filer",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 684
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-3115.0.header.filer_name",
+      "label": "Name of filer (name of parent corporation if a consolidated group)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 660.002
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-3115.0.header.principal_business_activity_code",
+      "label": "Principal business activity code number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 659.999
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.tax_year_change_begins",
+      "label": "Tax year of change begins (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 496.8,
+        "y": 648
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-3115.0.header.filer_street_address",
+      "label": "Number, street, and room or suite no. (filer address)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 635.998
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.tax_year_change_ends",
+      "label": "Tax year of change ends (MM/DD/YYYY)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 636.001
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-3115.0.header.filer_city_state_zip",
+      "label": "City or town, state, and ZIP code",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 612
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.contact_person_name",
+      "label": "Name of contact person",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 353.8,
+        "y": 612
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_name_and_ids",
+      "label": "Name of applicant(s) (if different than filer) and identification number(s)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 587.999
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.contact_person_phone",
+      "label": "Contact person's telephone number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "phone",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 587.999
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.receive_ruling_by_fax_yes",
+      "label": "Does the filer want to receive a copy of the change in method of accounting letter ruling or other correspondence by fax or encrypted email attachment? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 501.8,
+        "y": 566.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.receive_ruling_by_fax_no",
+      "label": "Does the filer want to receive a copy of the change in method of accounting letter ruling or other correspondence by fax or encrypted email attachment? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 545,
+        "y": 566.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.consolidated_group_member",
+      "label": "If the applicant is a member of a consolidated group, check this box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 566,
+        "y": 554.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.form_2848_attached",
+      "label": "If Form 2848, Power of Attorney and Declaration of Representative, is attached, check this box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 566,
+        "y": 530.999
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_individual",
+      "label": "Type of applicant: Individual",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 38.4,
+        "y": 506
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_cooperative",
+      "label": "Type of applicant: Cooperative (Sec. 1381)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[6]",
+      "position": {
+        "page": 0,
+        "x": 211.2,
+        "y": 506
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_corporation",
+      "label": "Type of applicant: Corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[1]",
+      "position": {
+        "page": 0,
+        "x": 38.4,
+        "y": 494.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_partnership",
+      "label": "Type of applicant: Partnership",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[7]",
+      "position": {
+        "page": 0,
+        "x": 211.2,
+        "y": 494.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_controlled_foreign_corp",
+      "label": "Type of applicant: Controlled foreign corporation (Sec. 957)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[2]",
+      "position": {
+        "page": 0,
+        "x": 38.4,
+        "y": 482.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_s_corporation",
+      "label": "Type of applicant: S corporation",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[8]",
+      "position": {
+        "page": 0,
+        "x": 211.2,
+        "y": 482.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_type_depreciation_amortization",
+      "label": "Type of accounting method change requested: Depreciation or Amortization",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 347.6,
+        "y": 482.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_ten_fifty_corp",
+      "label": "Type of applicant: 10/50 corporation (Sec. 904(d)(2)(E))",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[3]",
+      "position": {
+        "page": 0,
+        "x": 38.4,
+        "y": 470
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_insurance_816a",
+      "label": "Type of applicant: Insurance co. (Sec. 816(a))",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[9]",
+      "position": {
+        "page": 0,
+        "x": 211.2,
+        "y": 470.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_type_financial_products",
+      "label": "Type of accounting method change requested: Financial Products and/or Financial Activities of Financial Institutions",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+      "position": {
+        "page": 0,
+        "x": 347.6,
+        "y": 470
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_qualified_personal_service_corp",
+      "label": "Type of applicant: Qualified personal service corporation (Sec. 448(d)(2))",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[4]",
+      "position": {
+        "page": 0,
+        "x": 38.4,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_insurance_831",
+      "label": "Type of applicant: Insurance co. (Sec. 831)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[10]",
+      "position": {
+        "page": 0,
+        "x": 211.2,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_other",
+      "label": "Type of applicant: Other (specify)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[11]",
+      "position": {
+        "page": 0,
+        "x": 211.2,
+        "y": 446.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_other_specify",
+      "label": "Type of applicant, Other (specify)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 284.723,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_type_other",
+      "label": "Type of accounting method change requested: Other (specify)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[2]",
+      "position": {
+        "page": 0,
+        "x": 347.6,
+        "y": 446.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_other_specify",
+      "label": "Type of accounting method change, Other (specify)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 424.788,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_exempt_organization",
+      "label": "Type of applicant: Exempt organization",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].c1_4[5]",
+      "position": {
+        "page": 0,
+        "x": 38.4,
+        "y": 434.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_other_specify_2",
+      "label": "Type of applicant, Other (specify), continued",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_other_specify_2",
+      "label": "Type of accounting method change, Other (specify), continued",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.exempt_org_code_section",
+      "label": "Exempt organization. Enter Code section",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 108,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.applicant_type_other_specify_3",
+      "label": "Type of applicant, Other (specify), continued",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].TypeOfApplicant[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 223.2,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.header.method_change_other_specify_3",
+      "label": "Type of accounting method change, Other (specify), continued",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 420.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_1",
+      "label": "Line 1a — (1) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 100.8,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_2",
+      "label": "Line 1a — (2) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 172.8,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_3",
+      "label": "Line 1a — (3) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_4",
+      "label": "Line 1a — (4) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_5",
+      "label": "Line 1a — (5) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_6",
+      "label": "Line 1a — (6) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_7",
+      "label": "Line 1a — (7) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 100.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_8",
+      "label": "Line 1a — (8) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 172.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_9",
+      "label": "Line 1a — (9) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_10",
+      "label": "Line 1a — (10) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 316.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_11",
+      "label": "Line 1a — (11) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 388.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1a_dcn_12",
+      "label": "Line 1a — (12) DCN (designated automatic accounting method change number)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 460.8,
+        "y": 288
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1b_other_checkbox",
+      "label": "Line 1b — Other (the requested change has no DCN)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 91.276,
+        "y": 277.499
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.1b_other_description",
+      "label": "Line 1b — Other: description of the change and citation of the IRS guidance",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 158,
+        "y": 276.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.2_eligibility_rules_restrict_yes",
+      "label": "Line 2 — Do any of the eligibility rules restrict the applicant from filing the requested change using the automatic change procedures? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 539.4,
+        "y": 254.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.2_eligibility_rules_restrict_no",
+      "label": "Line 2 — Do any of the eligibility rules restrict the applicant from filing the requested change using the automatic change procedures? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+      "position": {
+        "page": 0,
+        "x": 561,
+        "y": 254.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.3_information_provided_yes",
+      "label": "Line 3 — Has the filer provided all the information and statements required on this form and by the List of Automatic Changes? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 539.4,
+        "y": 230
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.3_information_provided_no",
+      "label": "Line 3 — Has the filer provided all the information and statements required on this form and by the List of Automatic Changes? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+      "position": {
+        "page": 0,
+        "x": 561,
+        "y": 230
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.4_cease_trade_or_terminate_yes",
+      "label": "Line 4 — During the tax year of change, did or will the applicant cease to engage in the trade or business to which the requested change relates, or terminate its existence? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 539.4,
+        "y": 182.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.4_cease_trade_or_terminate_no",
+      "label": "Line 4 — During the tax year of change, did or will the applicant cease to engage in the trade or business to which the requested change relates, or terminate its existence? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[1]",
+      "position": {
+        "page": 0,
+        "x": 561,
+        "y": 182.001
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.5_principal_method_change_yes",
+      "label": "Line 5 — Is the applicant requesting to change to the principal method in the tax year of change under Regulations section 1.381(c)(4)-1(d)(1) or 1.381(c)(5)-1(d)(1)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 539.4,
+        "y": 158
+      }
+    },
+    {
+      "fieldId": "form-3115.0.line.5_principal_method_change_no",
+      "label": "Line 5 — Is the applicant requesting to change to the principal method in the tax year of change under Regulations section 1.381(c)(4)-1(d)(1) or 1.381(c)(5)-1(d)(1)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_10[1]",
+      "position": {
+        "page": 0,
+        "x": 561,
+        "y": 158
+      }
+    },
+    {
+      "fieldId": "form-3115.0.signing.name_and_title",
+      "label": "Name and title (print or type)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 389.8,
+        "y": 83.999
+      }
+    },
+    {
+      "fieldId": "form-3115.0.signing.preparer_name",
+      "label": "Preparer's print/type name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 59.998
+      }
+    },
+    {
+      "fieldId": "form-3115.0.signing.preparer_firm_name",
+      "label": "Preparer's firm's name",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 132.846,
+        "y": 48.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6a_under_examination_yes",
+      "label": "Line 6a — Does the applicant (or any present or former consolidated group in which the applicant was a member during the applicable tax year(s)) have any federal income tax return(s) under examination? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 710.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6a_under_examination_no",
+      "label": "Line 6a — Does the applicant (or any present or former consolidated group in which the applicant was a member during the applicable tax year(s)) have any federal income tax return(s) under examination? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 710.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6b_issue_under_consideration_yes",
+      "label": "Line 6b — Is the method of accounting the applicant is requesting to change an issue under consideration? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 668
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6b_issue_under_consideration_no",
+      "label": "Line 6b — Is the method of accounting the applicant is requesting to change an issue under consideration? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 668
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6c_examining_agent_name",
+      "label": "Line 6c — Name of the examining agent",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 91.688,
+        "y": 636.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6c_examining_agent_phone",
+      "label": "Line 6c — Telephone number of the examining agent",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "phone",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 353.864,
+        "y": 636.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6c_tax_years_under_exam",
+      "label": "Line 6c — Tax year(s) under examination",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 479.678,
+        "y": 636.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6d_copy_to_agent_yes",
+      "label": "Line 6d — Has a copy of this Form 3115 been provided to the examining agent identified on line 6c? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 626.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.6d_copy_to_agent_no",
+      "label": "Line 6d — Has a copy of this Form 3115 been provided to the examining agent identified on line 6c? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 626.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7a_audit_protection_yes",
+      "label": "Line 7a — Does audit protection apply to the applicant's requested change in method of accounting? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 614
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7a_audit_protection_no",
+      "label": "Line 7a — Does audit protection apply to the applicant's requested change in method of accounting? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 614
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_not_under_exam",
+      "label": "Line 7b — Not under exam",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 67.2,
+        "y": 578
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_3_month_window",
+      "label": "Line 7b — 3-month window",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[3]",
+      "position": {
+        "page": 1,
+        "x": 211.2,
+        "y": 578
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_120_day",
+      "label": "Line 7b — 120 day",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[6]",
+      "position": {
+        "page": 1,
+        "x": 319.2,
+        "y": 578
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_120_day_exam_ended_date",
+      "label": "Line 7b — 120 day: Date examination ended",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 576
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_method_not_before_director",
+      "label": "Line 7b — Method not before director",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+      "position": {
+        "page": 1,
+        "x": 67.2,
+        "y": 566.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_negative_adjustment",
+      "label": "Line 7b — Negative adjustment",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[4]",
+      "position": {
+        "page": 1,
+        "x": 211.2,
+        "y": 566.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_cap",
+      "label": "Line 7b — CAP",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[7]",
+      "position": {
+        "page": 1,
+        "x": 319.2,
+        "y": 566.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_cap_member_joined_date",
+      "label": "Line 7b — CAP: Date member joined group",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 465.256,
+        "y": 564.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_audit_protection_end_of_exam",
+      "label": "Line 7b — Audit protection at end of exam",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[2]",
+      "position": {
+        "page": 1,
+        "x": 67.2,
+        "y": 554.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.7b_other",
+      "label": "Line 7b — Other",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[5]",
+      "position": {
+        "page": 1,
+        "x": 211.2,
+        "y": 554.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8a_before_appeals_yes",
+      "label": "Line 8a — Does the applicant (or any present or former consolidated group in which the applicant was a member during the applicable tax year(s)) have any federal income tax return(s) before Appeals and/or a federal court? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 530.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8a_before_appeals_no",
+      "label": "Line 8a — Does the applicant (or any present or former consolidated group in which the applicant was a member during the applicable tax year(s)) have any federal income tax return(s) before Appeals and/or a federal court? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 530.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8b_issue_before_appeals_yes",
+      "label": "Line 8b — Is the method of accounting the applicant is requesting to change an issue under consideration by Appeals and/or a federal court? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 482.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8b_issue_before_appeals_no",
+      "label": "Line 8b — Is the method of accounting the applicant is requesting to change an issue under consideration by Appeals and/or a federal court? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_10[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 482.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_appeals_officer",
+      "label": "Line 8c — Appeals officer (check the box)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 261.6,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_counsel_for_government",
+      "label": "Line 8c — Counsel for the government (check the box)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 376.8,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_contact_name",
+      "label": "Line 8c — Name of the Appeals officer and/or counsel for the government",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 91.288,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_contact_phone",
+      "label": "Line 8c — Telephone number of the Appeals officer and/or counsel",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "phone",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 360.664,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8c_tax_years_before_appeals",
+      "label": "Line 8c — Tax year(s) before Appeals and/or a federal court",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 485.246,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8d_copy_to_appeals_yes",
+      "label": "Line 8d — Has a copy of this Form 3115 been provided to the Appeals officer and/or counsel for the government identified on line 8c? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 410.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.8d_copy_to_appeals_no",
+      "label": "Line 8d — Has a copy of this Form 3115 been provided to the Appeals officer and/or counsel for the government identified on line 8c? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_9[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 410.002
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.10_pass_through_issue_yes",
+      "label": "Line 10 — If the applicant is an entity treated as a partnership or an S corporation, is it requesting a change from a method of accounting that is an issue under consideration with respect to a federal income tax return of a partner, member, or shareholder of that entity? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 314.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.10_pass_through_issue_no",
+      "label": "Line 10 — If the applicant is an entity treated as a partnership or an S corporation, is it requesting a change from a method of accounting that is an issue under consideration with respect to a federal income tax return of a partner, member, or shareholder of that entity? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_11[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 314.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.11a_prior_change_requested_yes",
+      "label": "Line 11a — Has the applicant, its predecessor, or a related party requested or made a change in method of accounting within any of the 5 tax years ending with the tax year of change? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 278.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.11a_prior_change_requested_no",
+      "label": "Line 11a — Has the applicant, its predecessor, or a related party requested or made a change in method of accounting within any of the 5 tax years ending with the tax year of change? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_12[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 278.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.12_pending_request_yes",
+      "label": "Line 12 — Does the applicant, its predecessor, or a related party currently have pending any request for a private letter ruling, change in method of accounting, or technical advice? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 182
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.12_pending_request_no",
+      "label": "Line 12 — Does the applicant, its predecessor, or a related party currently have pending any request for a private letter ruling, change in method of accounting, or technical advice? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_13[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 182
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.13_overall_method_change_yes",
+      "label": "Line 13 — Is the applicant requesting to change its overall method of accounting? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 539.4,
+        "y": 134.001
+      }
+    },
+    {
+      "fieldId": "form-3115.1.line.13_overall_method_change_no",
+      "label": "Line 13 — Is the applicant requesting to change its overall method of accounting? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_14[1]",
+      "position": {
+        "page": 1,
+        "x": 561,
+        "y": 134.001
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.17_books_records_yes",
+      "label": "Line 17 — Will the proposed method of accounting be used for the applicant's books and records and financial statements? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 539.4,
+        "y": 470
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.17_books_records_no",
+      "label": "Line 17 — Will the proposed method of accounting be used for the applicant's books and records and financial statements? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_1[1]",
+      "position": {
+        "page": 2,
+        "x": 561,
+        "y": 470
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.18_national_office_conference_yes",
+      "label": "Line 18 — Does the applicant request a conference with the IRS National Office if the IRS National Office proposes an adverse response? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 539.4,
+        "y": 434
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.18_national_office_conference_no",
+      "label": "Line 18 — Does the applicant request a conference with the IRS National Office if the IRS National Office proposes an adverse response? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_2[1]",
+      "position": {
+        "page": 2,
+        "x": 561,
+        "y": 434
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_1st_preceding_year_month",
+      "label": "Line 19a — 1st preceding year ended: month",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 130.205,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_1st_preceding_year_year",
+      "label": "Line 19a — 1st preceding year ended: year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 194.123,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_2nd_preceding_year_month",
+      "label": "Line 19a — 2nd preceding year ended: month",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 281.405,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_2nd_preceding_year_year",
+      "label": "Line 19a — 2nd preceding year ended: year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 345.323,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_3rd_preceding_year_month",
+      "label": "Line 19a — 3rd preceding year ended: month",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_5[0]",
+      "position": {
+        "page": 2,
+        "x": 439.805,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_3rd_preceding_year_year",
+      "label": "Line 19a — 3rd preceding year ended: year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_6[0]",
+      "position": {
+        "page": 2,
+        "x": 503.723,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_1st_preceding_gross_receipts",
+      "label": "Line 19a — Gross receipts for the 1st preceding year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_7[0]",
+      "position": {
+        "page": 2,
+        "x": 79.2,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_2nd_preceding_gross_receipts",
+      "label": "Line 19a — Gross receipts for the 2nd preceding year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_8[0]",
+      "position": {
+        "page": 2,
+        "x": 230.4,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19a_3rd_preceding_gross_receipts",
+      "label": "Line 19a — Gross receipts for the 3rd preceding year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_9[0]",
+      "position": {
+        "page": 2,
+        "x": 381.6,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19b_4th_preceding_year_month",
+      "label": "Line 19b — 4th preceding year ended: month",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_10[0]",
+      "position": {
+        "page": 2,
+        "x": 187.2,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19b_4th_preceding_year_year",
+      "label": "Line 19b — 4th preceding year ended: year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "count",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_11[0]",
+      "position": {
+        "page": 2,
+        "x": 252,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.19b_4th_preceding_gross_receipts",
+      "label": "Line 19b — Gross receipts for the 4th preceding year",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_12[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 312.001
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.20_automatic_change_yes",
+      "label": "Line 20 — Is the applicant's requested change described in any revenue procedure, revenue ruling, notice, regulation, or other published guidance as an automatic change request? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 539.4,
+        "y": 266.002
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.20_automatic_change_no",
+      "label": "Line 20 — Is the applicant's requested change described in any revenue procedure, revenue ruling, notice, regulation, or other published guidance as an automatic change request? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_3[1]",
+      "position": {
+        "page": 2,
+        "x": 561,
+        "y": 266.002
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.23_consolidated_group_same_method_yes",
+      "label": "Line 23 — If the applicant is a member of a consolidated group for the year of change, do all other members of the consolidated group use the proposed method of accounting for the item being changed? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 539.4,
+        "y": 194.002
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.23_consolidated_group_same_method_no",
+      "label": "Line 23 — If the applicant is a member of a consolidated group for the year of change, do all other members of the consolidated group use the proposed method of accounting for the item being changed? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_4[1]",
+      "position": {
+        "page": 2,
+        "x": 561,
+        "y": 194.002
+      }
+    },
+    {
+      "fieldId": "form-3115.2.line.24a_user_fee",
+      "label": "Line 24a — Enter the amount of user fee attached to this application",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_13[0]",
+      "position": {
+        "page": 2,
+        "x": 443.428,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.25_cut_off_basis_yes",
+      "label": "Line 25 — Does published guidance require the applicant (or permit the applicant and the applicant is electing) to implement the requested change in method of accounting on a cut-off basis? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_0[0]",
+      "position": {
+        "page": 3,
+        "x": 539.4,
+        "y": 710.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.25_cut_off_basis_no",
+      "label": "Line 25 — Does published guidance require the applicant (or permit the applicant and the applicant is electing) to implement the requested change in method of accounting on a cut-off basis? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_0[1]",
+      "position": {
+        "page": 3,
+        "x": 561,
+        "y": 710.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.26_section_481a_adjustment",
+      "label": "Line 26 — Enter the section 481(a) adjustment (indicate increase (+) or decrease (-) in income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_1[0]",
+      "position": {
+        "page": 3,
+        "x": 109.294,
+        "y": 668.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.27_remaining_prior_adjustment_amount",
+      "label": "Line 27 — Remaining portion of a section 481(a) adjustment from a prior change: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_2[0]",
+      "position": {
+        "page": 3,
+        "x": 391.301,
+        "y": 588.002
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.27_remaining_prior_adjustment_yes",
+      "label": "Line 27 — Is the applicant required to take into account in the year of change any remaining portion of a section 481(a) adjustment from a prior change? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_1[0]",
+      "position": {
+        "page": 3,
+        "x": 539.4,
+        "y": 590.002
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.27_remaining_prior_adjustment_no",
+      "label": "Line 27 — Is the applicant required to take into account in the year of change any remaining portion of a section 481(a) adjustment from a prior change? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_1[1]",
+      "position": {
+        "page": 3,
+        "x": 561,
+        "y": 590.002
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.28_entire_adjustment_election_yes",
+      "label": "Line 28 — Is the applicant making an election to take the entire amount of the adjustment into account in the tax year of change? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_2[0]",
+      "position": {
+        "page": 3,
+        "x": 539.4,
+        "y": 578.003
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.28_entire_adjustment_election_no",
+      "label": "Line 28 — Is the applicant making an election to take the entire amount of the adjustment into account in the tax year of change? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_2[1]",
+      "position": {
+        "page": 3,
+        "x": 561,
+        "y": 578.003
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.28_de_minimis_election",
+      "label": "Line 28 — $50,000 de minimis election",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_3[0]",
+      "position": {
+        "page": 3,
+        "x": 66.8,
+        "y": 553.502
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.28_eligible_acquisition_election",
+      "label": "Line 28 — Eligible acquisition transaction election",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_3[1]",
+      "position": {
+        "page": 3,
+        "x": 218,
+        "y": 553.502
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.29_affiliated_transactions_yes",
+      "label": "Line 29 — Is any part of the section 481(a) adjustment attributable to transactions between members of an affiliated group, a consolidated group, a controlled group, or other related parties? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_4[0]",
+      "position": {
+        "page": 3,
+        "x": 539.4,
+        "y": 530.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.line.29_affiliated_transactions_no",
+      "label": "Line 29 — Is any part of the section 481(a) adjustment attributable to transactions between members of an affiliated group, a consolidated group, a controlled group, or other related parties? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_4[1]",
+      "position": {
+        "page": 3,
+        "x": 561,
+        "y": 530.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_present_method_cash",
+      "label": "Line 1 — Present method: Cash",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_5[0]",
+      "position": {
+        "page": 3,
+        "x": 203.6,
+        "y": 457.501
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_present_method_accrual",
+      "label": "Line 1 — Present method: Accrual",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_5[1]",
+      "position": {
+        "page": 3,
+        "x": 290,
+        "y": 457.501
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_present_method_hybrid",
+      "label": "Line 1 — Present method: Hybrid (attach description)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_5[2]",
+      "position": {
+        "page": 3,
+        "x": 383.6,
+        "y": 457.501
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_proposed_method_cash",
+      "label": "Line 1 — Proposed method: Cash",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_6[0]",
+      "position": {
+        "page": 3,
+        "x": 203.6,
+        "y": 445.502
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_proposed_method_accrual",
+      "label": "Line 1 — Proposed method: Accrual",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_6[1]",
+      "position": {
+        "page": 3,
+        "x": 290,
+        "y": 445.502
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.1_proposed_method_hybrid",
+      "label": "Line 1 — Proposed method: Hybrid (attach description)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_6[2]",
+      "position": {
+        "page": 3,
+        "x": 383.6,
+        "y": 445.502
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2a_income_accrued_not_received",
+      "label": "Line 2a — Income accrued but not received (such as accounts receivable)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_3[0]",
+      "position": {
+        "page": 3,
+        "x": 504,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2b_income_received_before_earned",
+      "label": "Line 2b — Income received or reported before it was earned (such as advanced payments)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_4[0]",
+      "position": {
+        "page": 3,
+        "x": 496.8,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2c_expenses_accrued_not_paid",
+      "label": "Line 2c — Expenses accrued but not paid (such as accounts payable)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_5[0]",
+      "position": {
+        "page": 3,
+        "x": 496.8,
+        "y": 360
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2d_prepaid_expenses_deducted",
+      "label": "Line 2d — Prepaid expenses previously deducted",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_6[0]",
+      "position": {
+        "page": 3,
+        "x": 496.8,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2e_supplies_on_hand",
+      "label": "Line 2e — Supplies on hand previously deducted and/or not previously reported",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_7[0]",
+      "position": {
+        "page": 3,
+        "x": 496.8,
+        "y": 336.002
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2f_inventory_on_hand",
+      "label": "Line 2f — Inventory on hand previously deducted and/or not previously reported",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_8[0]",
+      "position": {
+        "page": 3,
+        "x": 496.8,
+        "y": 324
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2g_other_amounts_description",
+      "label": "Line 2g — Other amounts (specify)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_9[0]",
+      "position": {
+        "page": 3,
+        "x": 244.8,
+        "y": 300.005
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2g_other_amounts",
+      "label": "Line 2g — Other amounts: amount",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_10[0]",
+      "position": {
+        "page": 3,
+        "x": 496.8,
+        "y": 300.002
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.2h_net_section_481a_adjustment",
+      "label": "Line 2h — Net section 481(a) adjustment (combine lines 2a–2g; increase (+) or decrease (-) in income)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].f4_11[0]",
+      "position": {
+        "page": 3,
+        "x": 503.484,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.3_recurring_item_exception_yes",
+      "label": "Line 3 — Is the applicant also requesting the recurring item exception under section 461(h)(3)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_7[0]",
+      "position": {
+        "page": 3,
+        "x": 498.8,
+        "y": 242.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.3_recurring_item_exception_no",
+      "label": "Line 3 — Is the applicant also requesting the recurring item exception under section 461(h)(3)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_7[1]",
+      "position": {
+        "page": 3,
+        "x": 542,
+        "y": 242.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.5_cash_method_change_yes",
+      "label": "Line 5 — Is the applicant making a change to the overall cash method or to a method in which a taxpayer uses an accrual method for purchases and sales of inventory and uses the cash method for computing all other items of income and expense? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_8[0]",
+      "position": {
+        "page": 3,
+        "x": 498.8,
+        "y": 134.001
+      }
+    },
+    {
+      "fieldId": "form-3115.3.scheda_part1.5_cash_method_change_no",
+      "label": "Line 5 — Is the applicant making a change to the overall cash method or to a method in which a taxpayer uses an accrual method for purchases and sales of inventory and uses the cash method for computing all other items of income and expense? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page4[0].c4_8[1]",
+      "position": {
+        "page": 3,
+        "x": 542,
+        "y": 134.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2a_long_term_contracts_yes",
+      "label": "Line 2a — Are the applicant's contracts long-term contracts as defined in section 460(f)(1)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_1[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 662.002
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2a_long_term_contracts_no",
+      "label": "Line 2a — Are the applicant's contracts long-term contracts as defined in section 460(f)(1)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_1[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 662.002
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2b_all_qualify_460e_yes",
+      "label": "Line 2b — If \"Yes,\" do all the contracts qualify for the exception under section 460(e)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_2[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 650
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2b_all_qualify_460e_no",
+      "label": "Line 2b — If \"Yes,\" do all the contracts qualify for the exception under section 460(e)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_2[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 650
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2c_percentage_completion_yes",
+      "label": "Line 2c — Is the applicant requesting to use the percentage-of-completion method using cost-to-cost under Regulations section 1.460-4(b)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_3[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 614
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2c_percentage_completion_no",
+      "label": "Line 2c — Is the applicant requesting to use the percentage-of-completion method using cost-to-cost under Regulations section 1.460-4(b)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_3[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 614
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2d_simplified_cost_to_cost_yes",
+      "label": "Line 2d — If line 2c is \"Yes,\" will the applicant use the simplified cost-to-cost method described in Regulations section 1.460-5(c)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_4[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 590.002
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2d_simplified_cost_to_cost_no",
+      "label": "Line 2d — If line 2c is \"Yes,\" will the applicant use the simplified cost-to-cost method described in Regulations section 1.460-5(c)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_4[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 590.002
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2e_exempt_contract_method_yes",
+      "label": "Line 2e — If line 2c is \"No,\" is the applicant requesting to use the exempt-contract percentage-of-completion method under Regulations section 1.460-4(c)(2)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_5[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 566.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.2e_exempt_contract_method_no",
+      "label": "Line 2e — If line 2c is \"No,\" is the applicant requesting to use the exempt-contract percentage-of-completion method under Regulations section 1.460-4(c)(2)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_5[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 566.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.3a_manufacturing_contracts_yes",
+      "label": "Line 3a — Does the applicant have long-term manufacturing contracts as defined in section 460(f)(2)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_6[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 518.002
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.3a_manufacturing_contracts_no",
+      "label": "Line 3a — Does the applicant have long-term manufacturing contracts as defined in section 460(f)(2)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_6[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 518.002
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.4a_cost_plus_contracts_yes",
+      "label": "Line 4a — Does the applicant enter into cost-plus long-term contracts? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_7[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 481.999
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.4a_cost_plus_contracts_no",
+      "label": "Line 4a — Does the applicant enter into cost-plus long-term contracts? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_7[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 481.999
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.4b_federal_contracts_yes",
+      "label": "Line 4b — Does the applicant enter into federal long-term contracts? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_8[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 470
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part1.4b_federal_contracts_no",
+      "label": "Line 4b — Does the applicant enter into federal long-term contracts? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_8[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 470
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.3a_subject_to_263a_yes",
+      "label": "Line 3a — Is the applicant subject to section 263A? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_9[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 422.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.3a_subject_to_263a_no",
+      "label": "Line 3a — Is the applicant subject to section 263A? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_9[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 422.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.3b_present_method_263a_compliant_yes",
+      "label": "Line 3b — Is the applicant's present inventory valuation method in compliance with section 263A? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_10[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 398
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.3b_present_method_263a_compliant_no",
+      "label": "Line 3b — Is the applicant's present inventory valuation method in compliance with section 263A? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_10[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 398
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_specific_id_present_col_a",
+      "label": "Line 4a — Specific identification, inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row1[0].c6_11[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 350.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_specific_id_proposed_col_b",
+      "label": "Line 4a — Specific identification, inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row1[0].c6_12[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 350.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_specific_id_not_changed_col_c",
+      "label": "Line 4a — Specific identification, inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row1[0].c6_13[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 350.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_fifo_present_col_a",
+      "label": "Line 4a — FIFO, inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row2[0].c6_14[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 337.999
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_fifo_proposed_col_b",
+      "label": "Line 4a — FIFO, inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row2[0].c6_15[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 337.999
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_fifo_not_changed_col_c",
+      "label": "Line 4a — FIFO, inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row2[0].c6_16[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 337.999
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_lifo_present_col_a",
+      "label": "Line 4a — LIFO, inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row3[0].c6_17[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 326
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_lifo_proposed_col_b",
+      "label": "Line 4a — LIFO, inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row3[0].c6_18[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 326
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_lifo_not_changed_col_c",
+      "label": "Line 4a — LIFO, inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row3[0].c6_19[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 326
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_id_present_col_a",
+      "label": "Line 4a — Other identification method (attach explanation), inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row4[0].c6_20[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 314.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_id_proposed_col_b",
+      "label": "Line 4a — Other identification method (attach explanation), inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row4[0].c6_21[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 314.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_id_not_changed_col_c",
+      "label": "Line 4a — Other identification method (attach explanation), inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row4[0].c6_22[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 314.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_present_col_a",
+      "label": "Line 4a — Cost valuation, inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row5[0].c6_23[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 290
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_proposed_col_b",
+      "label": "Line 4a — Cost valuation, inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row5[0].c6_24[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 290
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_not_changed_col_c",
+      "label": "Line 4a — Cost valuation, inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row5[0].c6_25[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 290
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_or_market_present_col_a",
+      "label": "Line 4a — Cost or market, whichever is lower, inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row6[0].c6_26[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 278.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_or_market_proposed_col_b",
+      "label": "Line 4a — Cost or market, whichever is lower, inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row6[0].c6_27[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 278.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_cost_or_market_not_changed_col_c",
+      "label": "Line 4a — Cost or market, whichever is lower, inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row6[0].c6_28[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 278.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_cost_present_col_a",
+      "label": "Line 4a — Retail cost, inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row7[0].c6_29[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 265.999
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_cost_proposed_col_b",
+      "label": "Line 4a — Retail cost, inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row7[0].c6_30[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 265.999
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_cost_not_changed_col_c",
+      "label": "Line 4a — Retail cost, inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row7[0].c6_31[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 265.999
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_lcm_present_col_a",
+      "label": "Line 4a — Retail, lower of cost or market, inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row8[0].c6_32[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 254
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_lcm_proposed_col_b",
+      "label": "Line 4a — Retail, lower of cost or market, inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row8[0].c6_33[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 254
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_retail_lcm_not_changed_col_c",
+      "label": "Line 4a — Retail, lower of cost or market, inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row8[0].c6_34[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 254
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_valuation_present_col_a",
+      "label": "Line 4a — Other valuation method (attach explanation), inventory method being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row9[0].c6_35[0]",
+      "position": {
+        "page": 5,
+        "x": 392,
+        "y": 242.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_valuation_proposed_col_b",
+      "label": "Line 4a — Other valuation method (attach explanation), inventory method being changed, proposed method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row9[0].c6_36[0]",
+      "position": {
+        "page": 5,
+        "x": 464,
+        "y": 242.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4a_other_valuation_not_changed_col_c",
+      "label": "Line 4a — Other valuation method (attach explanation), inventory method not being changed, present method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].Pg6Table[0].Row9[0].c6_37[0]",
+      "position": {
+        "page": 5,
+        "x": 536,
+        "y": 242.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4b_ending_value_present_col_a",
+      "label": "Line 4b — Enter the value at the end of the tax year preceding the year of change, present method",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].f6_1[0]",
+      "position": {
+        "page": 5,
+        "x": 366.684,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.4b_ending_value_proposed_col_b",
+      "label": "Line 4b — Enter the value at the end of the tax year preceding the year of change, proposed method",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].f6_2[0]",
+      "position": {
+        "page": 5,
+        "x": 438.684,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.6_afs_cost_offset_yes",
+      "label": "Line 6 — Is the applicant presently using the AFS cost offset method or the advance payment cost offset method, or changing to such methods for the same year of change? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_11[0]",
+      "position": {
+        "page": 5,
+        "x": 501.8,
+        "y": 98.001
+      }
+    },
+    {
+      "fieldId": "form-3115.5.schedd_part2.6_afs_cost_offset_no",
+      "label": "Line 6 — Is the applicant presently using the AFS cost offset method or the advance payment cost offset method, or changing to such methods for the same year of change? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page6[0].c6_11[1]",
+      "position": {
+        "page": 5,
+        "x": 545,
+        "y": 98.001
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.1_direct_material_present",
+      "label": "Line 1 — Direct material (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow1[0].f7_1[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.1_direct_material_proposed",
+      "label": "Line 1 — Direct material (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow1[0].f7_2[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.2_direct_labor_present",
+      "label": "Line 2 — Direct labor (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow2[0].f7_3[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 432.003
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.2_direct_labor_proposed",
+      "label": "Line 2 — Direct labor (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow2[0].f7_4[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 432.003
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.3_indirect_labor_present",
+      "label": "Line 3 — Indirect labor (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow3[0].f7_5[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 420.004
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.3_indirect_labor_proposed",
+      "label": "Line 3 — Indirect labor (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow3[0].f7_6[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 420.004
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.4_officers_compensation_present",
+      "label": "Line 4 — Officers’ compensation (not including selling activities) (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow4[0].f7_7[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 408.005
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.4_officers_compensation_proposed",
+      "label": "Line 4 — Officers’ compensation (not including selling activities) (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow4[0].f7_8[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 408.005
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.5_pension_related_costs_present",
+      "label": "Line 5 — Pension and other related costs (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow5[0].f7_9[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 396.006
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.5_pension_related_costs_proposed",
+      "label": "Line 5 — Pension and other related costs (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow5[0].f7_10[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 396.006
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.6_employee_benefits_present",
+      "label": "Line 6 — Employee benefits (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow6[0].f7_11[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 384.007
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.6_employee_benefits_proposed",
+      "label": "Line 6 — Employee benefits (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow6[0].f7_12[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 384.007
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.7_indirect_materials_supplies_present",
+      "label": "Line 7 — Indirect materials and supplies (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow7[0].f7_13[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 372.008
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.7_indirect_materials_supplies_proposed",
+      "label": "Line 7 — Indirect materials and supplies (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow7[0].f7_14[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 372.008
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.8_purchasing_costs_present",
+      "label": "Line 8 — Purchasing costs (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow8[0].f7_15[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 360.009
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.8_purchasing_costs_proposed",
+      "label": "Line 8 — Purchasing costs (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow8[0].f7_16[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 360.009
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.9_handling_processing_assembly_present",
+      "label": "Line 9 — Handling, processing, assembly, and repackaging costs (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow9[0].f7_17[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 348.01
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.9_handling_processing_assembly_proposed",
+      "label": "Line 9 — Handling, processing, assembly, and repackaging costs (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow9[0].f7_18[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 348.01
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.10_offsite_storage_present",
+      "label": "Line 10 — Offsite storage and warehousing costs (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow10[0].f7_19[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 336.011
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.10_offsite_storage_proposed",
+      "label": "Line 10 — Offsite storage and warehousing costs (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow10[0].f7_20[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 336.011
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.11_depreciation_amortization_present",
+      "label": "Line 11 — Depreciation, amortization, and cost recovery allowance for equipment and facilities placed in service and not temporarily idle (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow11[0].f7_21[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.11_depreciation_amortization_proposed",
+      "label": "Line 11 — Depreciation, amortization, and cost recovery allowance for equipment and facilities placed in service and not temporarily idle (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow11[0].f7_22[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 312.01
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.12_depletion_present",
+      "label": "Line 12 — Depletion (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow12[0].f7_23[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 300.011
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.12_depletion_proposed",
+      "label": "Line 12 — Depletion (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow12[0].f7_24[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 300.011
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.13_rent_present",
+      "label": "Line 13 — Rent (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow13[0].f7_25[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.13_rent_proposed",
+      "label": "Line 13 — Rent (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow13[0].f7_26[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 288.012
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.14_other_taxes_present",
+      "label": "Line 14 — Taxes other than state, local, and foreign income taxes (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow14[0].f7_27[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.14_other_taxes_proposed",
+      "label": "Line 14 — Taxes other than state, local, and foreign income taxes (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow14[0].f7_28[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 276.013
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.15_insurance_present",
+      "label": "Line 15 — Insurance (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow15[0].f7_29[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.15_insurance_proposed",
+      "label": "Line 15 — Insurance (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow15[0].f7_30[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 264.014
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.16_utilities_present",
+      "label": "Line 16 — Utilities (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow16[0].f7_31[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 252.015
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.16_utilities_proposed",
+      "label": "Line 16 — Utilities (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow16[0].f7_32[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 252.015
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.17_maintenance_repairs_present",
+      "label": "Line 17 — Maintenance and repairs that relate to a production, resale, or long-term contract activity (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow17[0].f7_33[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 240.016
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.17_maintenance_repairs_proposed",
+      "label": "Line 17 — Maintenance and repairs that relate to a production, resale, or long-term contract activity (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow17[0].f7_34[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 240.016
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.18_engineering_design_present",
+      "label": "Line 18 — Engineering and design costs (not including section 174 research and experimental expenses) (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow18[0].f7_35[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 216.015
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.18_engineering_design_proposed",
+      "label": "Line 18 — Engineering and design costs (not including section 174 research and experimental expenses) (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow18[0].f7_36[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 216.015
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.19_rework_scrap_spoilage_present",
+      "label": "Line 19 — Rework labor, scrap, and spoilage (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow19[0].f7_37[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 204.016
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.19_rework_scrap_spoilage_proposed",
+      "label": "Line 19 — Rework labor, scrap, and spoilage (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow19[0].f7_38[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 204.016
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.20_tools_equipment_present",
+      "label": "Line 20 — Tools and equipment (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow20[0].f7_39[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 192.017
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.20_tools_equipment_proposed",
+      "label": "Line 20 — Tools and equipment (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow20[0].f7_40[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 192.017
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.21_quality_control_present",
+      "label": "Line 21 — Quality control and inspection (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow21[0].f7_41[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 180.018
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.21_quality_control_proposed",
+      "label": "Line 21 — Quality control and inspection (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow21[0].f7_42[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 180.018
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.22_bidding_expenses_present",
+      "label": "Line 22 — Bidding expenses incurred in the solicitation of contracts awarded to the applicant (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow22[0].f7_43[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 168.019
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.22_bidding_expenses_proposed",
+      "label": "Line 22 — Bidding expenses incurred in the solicitation of contracts awarded to the applicant (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow22[0].f7_44[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 168.019
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.23_licensing_franchise_present",
+      "label": "Line 23 — Licensing and franchise costs (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow23[0].f7_45[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 156.02
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.23_licensing_franchise_proposed",
+      "label": "Line 23 — Licensing and franchise costs (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow23[0].f7_46[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 156.02
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.24_service_costs_present",
+      "label": "Line 24 — Capitalizable service costs (including mixed service costs) (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow24[0].f7_47[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 144.021
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.24_service_costs_proposed",
+      "label": "Line 24 — Capitalizable service costs (including mixed service costs) (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow24[0].f7_48[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 144.021
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.25_administrative_costs_present",
+      "label": "Line 25 — Administrative costs (not including any costs of selling or any return on capital) (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow25[0].f7_49[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 132.022
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.25_administrative_costs_proposed",
+      "label": "Line 25 — Administrative costs (not including any costs of selling or any return on capital) (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow25[0].f7_50[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 132.022
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.26_research_experimental_present",
+      "label": "Line 26 — Research and experimental expenses attributable to long-term contracts (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow26[0].f7_51[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 120.023
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.26_research_experimental_proposed",
+      "label": "Line 26 — Research and experimental expenses attributable to long-term contracts (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow26[0].f7_52[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 120.023
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.27_interest_present",
+      "label": "Line 27 — Interest (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow27[0].f7_53[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 108.024
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.27_interest_proposed",
+      "label": "Line 27 — Interest (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow27[0].f7_54[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 108.024
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.28_other_costs_present",
+      "label": "Line 28 — Other costs (Attach a list of these costs.) (Present method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow28[0].f7_55[0]",
+      "position": {
+        "page": 6,
+        "x": 432,
+        "y": 96.025
+      }
+    },
+    {
+      "fieldId": "form-3115.6.schedd_part3_secb.28_other_costs_proposed",
+      "label": "Line 28 — Other costs (Attach a list of these costs.) (Proposed method; check the box or mark N/A)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page7[0].Pg7Table[0].BodyRow28[0].f7_56[0]",
+      "position": {
+        "page": 6,
+        "x": 504,
+        "y": 96.025
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.1_marketing_selling_advertising_present",
+      "label": "Part III, Section C, Line 1 — Marketing, selling, advertising, and distribution expenses (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow1[0].f8_1[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 684.003
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.1_marketing_selling_advertising_proposed",
+      "label": "Part III, Section C, Line 1 — Marketing, selling, advertising, and distribution expenses (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow1[0].f8_2[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 684.003
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.2_research_experimental_present",
+      "label": "Part III, Section C, Line 2 — Research and experimental expenses not included in Section B, line 26 (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow2[0].f8_3[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 672.004
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.2_research_experimental_proposed",
+      "label": "Part III, Section C, Line 2 — Research and experimental expenses not included in Section B, line 26 (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow2[0].f8_4[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 672.004
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.3_bidding_expenses_present",
+      "label": "Part III, Section C, Line 3 — Bidding expenses not included in Section B, line 22 (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow3[0].f8_5[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 660.005
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.3_bidding_expenses_proposed",
+      "label": "Part III, Section C, Line 3 — Bidding expenses not included in Section B, line 22 (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow3[0].f8_6[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 660.005
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.4_general_administrative_present",
+      "label": "Part III, Section C, Line 4 — General and administrative costs not included in Section B (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow4[0].f8_7[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 648.006
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.4_general_administrative_proposed",
+      "label": "Part III, Section C, Line 4 — General and administrative costs not included in Section B (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow4[0].f8_8[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 648.006
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.5_income_taxes_present",
+      "label": "Part III, Section C, Line 5 — Income taxes (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow5[0].f8_9[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 636.007
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.5_income_taxes_proposed",
+      "label": "Part III, Section C, Line 5 — Income taxes (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow5[0].f8_10[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 636.007
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.6_cost_of_strikes_present",
+      "label": "Part III, Section C, Line 6 — Cost of strikes (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow6[0].f8_11[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 624.008
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.6_cost_of_strikes_proposed",
+      "label": "Part III, Section C, Line 6 — Cost of strikes (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow6[0].f8_12[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 624.008
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.7_warranty_product_liability_present",
+      "label": "Part III, Section C, Line 7 — Warranty and product liability costs (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow7[0].f8_13[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 612.009
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.7_warranty_product_liability_proposed",
+      "label": "Part III, Section C, Line 7 — Warranty and product liability costs (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow7[0].f8_14[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 612.009
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.8_section_179_costs_present",
+      "label": "Part III, Section C, Line 8 — Section 179 costs (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow8[0].f8_15[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 600.01
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.8_section_179_costs_proposed",
+      "label": "Part III, Section C, Line 8 — Section 179 costs (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow8[0].f8_16[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 600.01
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.9_on_site_storage_present",
+      "label": "Part III, Section C, Line 9 — On-site storage (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow9[0].f8_17[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 588.011
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.9_on_site_storage_proposed",
+      "label": "Part III, Section C, Line 9 — On-site storage (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow9[0].f8_18[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 588.011
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.10_depreciation_amortization_present",
+      "label": "Part III, Section C, Line 10 — Depreciation, amortization, and cost recovery allowance not included in Section B, line 11 (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow10[0].f8_19[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 564.01
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.10_depreciation_amortization_proposed",
+      "label": "Part III, Section C, Line 10 — Depreciation, amortization, and cost recovery allowance not included in Section B, line 11 (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow10[0].f8_20[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 564.01
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.11_other_costs_present",
+      "label": "Part III, Section C, Line 11 — Other costs (Present method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow11[0].f8_21[0]",
+      "position": {
+        "page": 7,
+        "x": 432,
+        "y": 552.011
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schedd_part3_secc.11_other_costs_proposed",
+      "label": "Part III, Section C, Line 11 — Other costs (Proposed method)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].Pg8Table[0].BodyRow11[0].f8_22[0]",
+      "position": {
+        "page": 7,
+        "x": 504,
+        "y": 552.011
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.1_cladr_depreciation_yes",
+      "label": "Line 1 — Is depreciation for the property determined under Regulations section 1.167(a)-11 (CLADR)? (Yes)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_1[0]",
+      "position": {
+        "page": 7,
+        "x": 501.8,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.1_cladr_depreciation_no",
+      "label": "Line 1 — Is depreciation for the property determined under Regulations section 1.167(a)-11 (CLADR)? (No)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_1[1]",
+      "position": {
+        "page": 7,
+        "x": 545,
+        "y": 458.001
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.2_capitalized_263a_yes",
+      "label": "Line 2 — Is any of the depreciation or amortization required to be capitalized under any Code section, such as section 263A? (Yes)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_2[0]",
+      "position": {
+        "page": 7,
+        "x": 501.8,
+        "y": 422.001
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.2_capitalized_263a_no",
+      "label": "Line 2 — Is any of the depreciation or amortization required to be capitalized under any Code section, such as section 263A? (No)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_2[1]",
+      "position": {
+        "page": 7,
+        "x": 545,
+        "y": 422.001
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.2_capitalized_section",
+      "label": "Line 2 — If \"Yes,\" enter the applicable section",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].f8_23[0]",
+      "position": {
+        "page": 7,
+        "x": 213.933,
+        "y": 408.002
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.3_election_made_yes",
+      "label": "Line 3 — Has a depreciation, amortization, expense, or disposition election been made for the property? (Yes)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_3[0]",
+      "position": {
+        "page": 7,
+        "x": 501.8,
+        "y": 385.999
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.3_election_made_no",
+      "label": "Line 3 — Has a depreciation, amortization, expense, or disposition election been made for the property? (No)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_3[1]",
+      "position": {
+        "page": 7,
+        "x": 545,
+        "y": 385.999
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.3_election_made_description",
+      "label": "Line 3 — If \"Yes,\" state the election made",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].f8_24[0]",
+      "position": {
+        "page": 7,
+        "x": 200.073,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.4b_lived_before_renting_yes",
+      "label": "Line 4b — If the property is residential rental property, did the applicant live in the property before renting it? (Yes)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_4[0]",
+      "position": {
+        "page": 7,
+        "x": 501.8,
+        "y": 314.001
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.4b_lived_before_renting_no",
+      "label": "Line 4b — If the property is residential rental property, did the applicant live in the property before renting it? (No)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_4[1]",
+      "position": {
+        "page": 7,
+        "x": 545,
+        "y": 314.001
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.4c_public_utility_yes",
+      "label": "Line 4c — Is the property public utility property? (Yes)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_5[0]",
+      "position": {
+        "page": 7,
+        "x": 501.8,
+        "y": 302.002
+      }
+    },
+    {
+      "fieldId": "form-3115.7.schede.4c_public_utility_no",
+      "label": "Line 4c — Is the property public utility property? (No)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page8[0].c8_5[1]",
+      "position": {
+        "page": 7,
+        "x": 545,
+        "y": 302.002
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/3115/blank.pdf",
+    "ingestedAt": "2026-11-28T23:08:33.171Z",
+    "totalFields": 294,
+    "skipped": 0,
+    "catalogEntries": 294
+  }
+}

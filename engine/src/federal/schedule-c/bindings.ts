@@ -8,6 +8,7 @@ import { SSN } from "../../values.js";
 import { accrualCreditGap } from "../4136/receivers.js";
 import { homeOfficeActualGap, sharedHomeGap } from "../8829/lines.js";
 import { biodieselIncomeGap } from "../8864/receivers.js";
+import { businessInterestGap } from "../8990/receivers.js";
 import { figureBusinessForm6198 } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
@@ -74,6 +75,21 @@ function expense(info: ScheduleCFilingInfo, key: keyof BusinessExpenses) {
   return business?.sellsGoods === false ? roundDollars(business.expenses?.[key]) : undefined;
 }
 
+// MANUAL EDIT: lines 16a and 16b wait on, or carry the gap of, Form 8990's limit.
+function interest(info: ScheduleCFilingInfo, key: "mortgageInterest" | "otherInterest") {
+  return heldByInterestLimit(info, () => expense(info, key));
+}
+
+// MANUAL EDIT: lines 16a, 16b and 28 to 31 wait while Form 8990's limit waits, and carry its gap.
+function heldByInterestLimit<T>(
+  info: ScheduleCFilingInfo,
+  line: () => T,
+): T | Unsupported | undefined {
+  const limit = businessInterestGap(businessOf(info));
+  if (limit === "waits") return undefined;
+  return limit ?? line();
+}
+
 // MANUAL EDIT: a computed Part II line (lines.ts). Part III can capitalize these, so it waits for "sells goods".
 function partII(
   info: ScheduleCFilingInfo,
@@ -99,8 +115,10 @@ function line31(info: ScheduleCFilingInfo) {
   return (
     attachmentUnsupported(business, onReturn) ??
     homeOfficeUnsupported(business, info) ??
-    notAtRiskLoss(business, onReturn) ??
-    netProfit(business, onReturn)
+    heldByInterestLimit(
+      info,
+      () => notAtRiskLoss(business, onReturn) ?? netProfit(business, onReturn),
+    )
   );
 }
 
@@ -166,7 +184,7 @@ function line30(info: ScheduleCFilingInfo) {
   return (
     attachmentUnsupported(business, info.businesses ?? []) ??
     homeOfficeUnsupported(business, info) ??
-    homeOfficeExpenses(business, info.businesses ?? [])
+    heldByInterestLimit(info, () => homeOfficeExpenses(business, info.businesses ?? []))
   );
 }
 
@@ -297,8 +315,9 @@ export function register(): void {
         }),
       "0.line.14": (_, info) => expense(info, "employeeBenefitPrograms"),
       "0.line.15": (_, info) => expense(info, "insurance"),
-      "0.line.16a": (_, info) => expense(info, "mortgageInterest"),
-      "0.line.16b": (_, info) => expense(info, "otherInterest"),
+      // MANUAL EDIT: the interest after Form 8990's limit, or its gap (federal/8990/receivers.ts).
+      "0.line.16a": (_, info) => interest(info, "mortgageInterest"),
+      "0.line.16b": (_, info) => interest(info, "otherInterest"),
       "0.line.17": (_, info) => expense(info, "legalAndProfessional"),
       "0.line.18": (_, info) => expense(info, "office"),
       "0.line.19": (_, info) => expense(info, "pensionAndProfitSharing"),
@@ -313,8 +332,10 @@ export function register(): void {
       "0.line.26": (_, info) => expense(info, "wages"),
       "0.line.27a": (_, info) => expense(info, "energyEfficientBuildings"),
       "0.line.27b": (_, info) => partII(info, otherExpensesTotal),
-      "0.line.28": (_, info) => afterDepreciation(info, totalExpenses),
-      "0.line.29": (_, info) => afterDepreciation(info, tentativeProfit),
+      "0.line.28": (_, info) =>
+        heldByInterestLimit(info, () => afterDepreciation(info, totalExpenses)),
+      "0.line.29": (_, info) =>
+        heldByInterestLimit(info, () => afterDepreciation(info, tentativeProfit)),
       "0.line.30_home_sq_ft": (_, info) => squareFeet(info, "homeSquareFeet"),
       "0.line.30_business_sq_ft": (_, info) => squareFeet(info, "businessSquareFeet"),
       "0.line.30": (_, info) => line30(info),

@@ -13,13 +13,13 @@ A dash means that there is nothing to measure: the form has a field list and no 
 
 ## Summary
 
-The golden suite ran 210 scenarios. A jurisdiction's code is its forms and the code that they share.
+The golden suite ran 222 scenarios. A jurisdiction's code is its forms and the code that they share.
 
 | Jurisdiction | Forms | Fields supported | Branches | Lines |
 | --- | --- | --- | --- | --- |
-| Federal 2025 | 148 | 10,325 of 14,428 (72%) | 79.0% (25,321 of 32,052) | 96.5% (95,466 of 98,913) |
+| Federal 2025 | 148 | 11,629 of 14,428 (81%) | 79.1% (26,879 of 34,001) | 96.5% (102,450 of 106,153) |
 | California 2025 | 61 | 3,924 of 5,516 (71%) | 79.3% (10,155 of 12,807) | 97.6% (38,064 of 38,997) |
-| All | 209 | 14,249 of 19,944 (71%) | 79.1% (35,484 of 44,869) | 96.8% (133,543 of 137,923) |
+| All | 209 | 15,553 of 19,944 (78%) | 79.1% (37,042 of 46,818) | 96.8% (140,527 of 145,163) |
 
 ## By form
 
@@ -27,19 +27,19 @@ The golden suite ran 210 scenarios. A jurisdiction's code is its forms and the c
 | --- | --- | --- | --- | --- | --- |
 | Form 8949 | Federal 2025 | 17 | 154 of 200 (77%) | 82.6% | 99.7% |
 | Schedule D | Federal 2025 | 38 | 38 of 53 (72%) | 79.5% | 93.9% |
-| Form 1040 | Federal 2025 | 210 | 139 of 199 (70%) | 87.6% | 98.9% |
+| Form 1040 | Federal 2025 | 222 | 146 of 199 (73%) | 87.8% | 98.9% |
 | Schedule A | Federal 2025 | 18 | 30 of 32 (94%) | 80.8% | 97.9% |
 | Schedule B | Federal 2025 | 33 | 72 of 72 (100%) | 81.8% | 99.4% |
 | Form 4562 | Federal 2025 | 4 | 88 of 240 (37%) | 81.1% | 95.7% |
 | Form 8829 | Federal 2025 | 1 | 51 of 58 (88%) | 74.0% | 99.7% |
-| Schedule C | Federal 2025 | 64 | 87 of 105 (83%) | 79.8% | 100.0% |
-| Schedule SE | Federal 2025 | 73 | 18 of 25 (72%) | 81.6% | 98.4% |
+| Schedule C | Federal 2025 | 69 | 87 of 105 (83%) | 79.8% | 100.0% |
+| Schedule SE | Federal 2025 | 78 | 18 of 25 (72%) | 81.6% | 98.4% |
 | Form 8582 | Federal 2025 | 9 | 173 of 198 (87%) | 86.0% | 96.5% |
-| Schedule E | Federal 2025 | 50 | 170 of 176 (97%) | 82.6% | 97.4% |
-| Schedule 1 | Federal 2025 | 125 | 49 of 72 (68%) | 82.1% | 95.5% |
+| Schedule E | Federal 2025 | 52 | 170 of 176 (97%) | 82.6% | 97.4% |
+| Schedule 1 | Federal 2025 | 131 | 49 of 72 (68%) | 82.1% | 95.5% |
 | Schedule 1-A | Federal 2025 | 12 | 17 of 54 (31%) | 88.6% | 99.6% |
-| Schedule 2 | Federal 2025 | 127 | 47 of 62 (76%) | 91.1% | 99.5% |
-| Schedule 3 | Federal 2025 | 69 | 26 of 37 (70%) | 83.8% | 97.8% |
+| Schedule 2 | Federal 2025 | 132 | 47 of 62 (76%) | 91.4% | 99.5% |
+| Schedule 3 | Federal 2025 | 74 | 26 of 37 (70%) | 83.8% | 97.8% |
 | Form 2441 | Federal 2025 | 3 | 72 of 72 (100%) | 82.4% | 97.2% |
 | Schedule R | Federal 2025 | 2 | 27 of 27 (100%) | 80.3% | 97.0% |
 | Schedule H | Federal 2025 | 1 | 19 of 72 (26%) | 76.4% | 97.4% |
@@ -47,16 +47,16 @@ The golden suite ran 210 scenarios. A jurisdiction's code is its forms and the c
 | Form 8606 | Federal 2025 | 3 | 32 of 45 (71%) | 80.8% | 93.3% |
 | Form 8889 | Federal 2025 | 3 | 20 of 27 (74%) | 79.5% | 96.5% |
 | Form 4952 | Federal 2025 | 5 | 17 of 17 (100%) | 87.1% | 99.6% |
-| Schedule 8812 | Federal 2025 | 28 | 39 of 40 (98%) | 85.5% | 97.4% |
-| Form 8959 | Federal 2025 | 54 | 24 of 26 (92%) | 80.2% | 97.0% |
+| Schedule 8812 | Federal 2025 | 30 | 39 of 40 (98%) | 85.5% | 97.4% |
+| Form 8959 | Federal 2025 | 56 | 24 of 26 (92%) | 80.2% | 97.0% |
 | Form 8960 | Federal 2025 | 28 | 24 of 38 (63%) | 78.6% | 96.9% |
-| Form 8995-A | Federal 2025 | 31 | 81 of 94 (86%) | 88.8% | 97.8% |
-| Form 8995 | Federal 2025 | 55 | 32 of 33 (97%) | 91.7% | 99.5% |
-| Form 6251 | Federal 2025 | 34 | 46 of 62 (74%) | 85.7% | 98.2% |
+| Form 8995-A | Federal 2025 | 33 | 81 of 94 (86%) | 88.8% | 97.8% |
+| Form 8995 | Federal 2025 | 58 | 32 of 33 (97%) | 91.7% | 99.5% |
+| Form 6251 | Federal 2025 | 38 | 46 of 62 (74%) | 85.7% | 98.2% |
 | Schedule C (Form 8995-A) | Federal 2025 | 2 | 18 of 19 (95%) | 84.4% | 99.5% |
 | Form 8962 | Federal 2025 | 1 | 141 of 141 (100%) | 69.2% | 93.7% |
 | Form 4684 | Federal 2025 | 1 | 62 of 162 (38%) | 76.5% | 96.5% |
-| Schedule EIC | Federal 2025 | 10 | 38 of 38 (100%) | 80.1% | 98.3% |
+| Schedule EIC | Federal 2025 | 11 | 38 of 38 (100%) | 80.1% | 98.3% |
 | Form 8283 | Federal 2025 | 2 | 44 of 117 (38%) | 75.8% | 97.7% |
 | Form 1116 | Federal 2025 | 3 | 118 of 118 (100%) | 82.0% | 98.8% |
 | Form 2210 | Federal 2025 | 2 | 167 of 167 (100%) | 80.0% | 97.8% |
@@ -67,11 +67,11 @@ The golden suite ran 210 scenarios. A jurisdiction's code is its forms and the c
 | Form 965-A | Federal 2025 | 1 | 391 of 391 (100%) | 83.5% | 99.6% |
 | Form 2106 | Federal 2025 | 2 | 82 of 82 (100%) | 69.6% | 93.4% |
 | Form 2555 | Federal 2025 | 2 | 160 of 160 (100%) | 75.4% | 96.9% |
-| Form 3800 | Federal 2025 | 42 | 1,635 of 1,635 (100%) | 82.2% | 97.6% |
+| Form 3800 | Federal 2025 | 46 | 1,635 of 1,635 (100%) | 82.7% | 97.8% |
 | Form 3903 | Federal 2025 | 2 | 10 of 10 (100%) | 80.2% | 100.0% |
 | Form 4136 | Federal 2025 | 2 | 276 of 276 (100%) | 81.3% | 97.8% |
 | Form 4137 | Federal 2025 | 1 | 33 of 33 (100%) | 83.4% | 99.3% |
-| Form 4255 | Federal 2025 | 1 | 483 of 483 (100%) | 81.5% | 99.0% |
+| Form 4255 | Federal 2025 | 2 | 483 of 483 (100%) | 83.0% | 99.0% |
 | Form 4563 | Federal 2025 | 1 | 45 of 45 (100%) | 80.4% | 99.0% |
 | Form 4797 | Federal 2025 | 7 | 179 of 182 (98%) | 81.1% | 96.4% |
 | Form 4835 | Federal 2025 | 2 | 62 of 62 (100%) | 66.8% | 92.0% |
@@ -92,15 +92,15 @@ The golden suite ran 210 scenarios. A jurisdiction's code is its forms and the c
 | Form 8839 | Federal 2025 | 1 | 100 of 100 (100%) | 84.4% | 98.8% |
 | Form 8853 | Federal 2025 | 1 | 38 of 38 (100%) | 67.2% | 94.4% |
 | Form 8859 | Federal 2025 | 1 | 9 of 9 (100%) | 84.5% | 98.4% |
-| Form 8863 | Federal 2025 | 3 | 77 of 77 (100%) | 78.8% | 97.0% |
+| Form 8863 | Federal 2025 | 4 | 77 of 77 (100%) | 78.8% | 97.0% |
 | Form 8880 | Federal 2025 | 1 | 23 of 23 (100%) | 84.4% | 99.2% |
 | Form 8888 | Federal 2025 | 1 | 19 of 19 (100%) | 78.3% | 97.6% |
-| Form 8911 | Federal 2025 | 1 | 15 of 15 (100%) | 74.9% | 99.5% |
+| Form 8911 | Federal 2025 | 2 | 15 of 15 (100%) | 79.1% | 100.0% |
 | Form 8912 | Federal 2025 | 2 | 218 of 218 (100%) | 76.7% | 95.3% |
 | Form 8915-F | Federal 2025 | 2 | 95 of 95 (100%) | 80.0% | 97.6% |
 | Form 8919 | Federal 2025 | 2 | 39 of 39 (100%) | 81.4% | 98.7% |
-| Form 8933 | Federal 2025 | 0 | 0 of 141 (0%) | 76.5% | 92.3% |
-| Form 8936 | Federal 2025 | 2 | 31 of 31 (100%) | 78.7% | 90.6% |
+| Form 8933 | Federal 2025 | 2 | 141 of 141 (100%) | 77.1% | 97.3% |
+| Form 8936 | Federal 2025 | 3 | 31 of 31 (100%) | 84.3% | 99.7% |
 | Form 8938 | Federal 2025 | 1 | 131 of 131 (100%) | 81.1% | 97.9% |
 | Form 8978 | Federal 2025 | 2 | 91 of 91 (100%) | 80.2% | 98.4% |
 | Form 8992 | Federal 2025 | 0 | 0 of 14 (0%) | 76.5% | 92.3% |
@@ -111,13 +111,13 @@ The golden suite ran 210 scenarios. A jurisdiction's code is its forms and the c
 | Form 982 | Federal 2025 | 2 | 27 of 27 (100%) | 79.6% | 95.6% |
 | Form 8958 | Federal 2025 | 1 | 202 of 202 (100%) | 74.9% | 95.8% |
 | Form 8379 | Federal 2025 | 1 | 63 of 63 (100%) | 81.6% | 99.2% |
-| Form 172 | Federal 2025 | 1 | 104 of 109 (95%) | 73.2% | 97.5% |
+| Form 172 | Federal 2025 | 2 | 104 of 109 (95%) | 74.7% | 97.5% |
 | Form 7206 | Federal 2025 | 1 | 16 of 16 (100%) | 76.1% | 90.3% |
 | Schedule J | Federal 2025 | 1 | 27 of 27 (100%) | 78.9% | 91.5% |
 | Form 2210-F | Federal 2025 | 2 | 20 of 20 (100%) | 76.3% | 98.3% |
 | Form 8332 | Federal 2025 | 1 | 11 of 11 (100%) | 78.1% | 94.9% |
 | Form 8833 | Federal 2025 | 1 | 41 of 41 (100%) | 75.7% | 97.1% |
-| Form 8862 | Federal 2025 | 2 | 109 of 109 (100%) | 86.9% | 99.4% |
+| Form 8862 | Federal 2025 | 3 | 109 of 109 (100%) | 86.9% | 99.4% |
 | Form 3468 | Federal 2025 | 1 | 305 of 305 (100%) | 68.2% | 76.1% |
 | Form 5884 | Federal 2025 | 2 | 13 of 13 (100%) | 82.9% | 98.1% |
 | Form 6765 | Federal 2025 | 2 | 270 of 270 (100%) | 82.8% | 97.7% |
@@ -145,34 +145,34 @@ The golden suite ran 210 scenarios. A jurisdiction's code is its forms and the c
 | Form 8932 | Federal 2025 | 2 | 8 of 8 (100%) | 78.1% | 97.6% |
 | Form 8941 | Federal 2025 | 3 | 28 of 28 (100%) | 79.1% | 98.3% |
 | Form 8994 | Federal 2025 | 2 | 13 of 13 (100%) | 78.5% | 98.7% |
-| Schedule A (Form 8911) | Federal 2025 | 0 | 0 of 33 (0%) | 76.5% | 86.2% |
-| Schedule A (Form 8936) | Federal 2025 | 0 | 0 of 64 (0%) | 76.5% | 86.2% |
-| Schedule A (Form 8933) | Federal 2025 | 0 | 0 of 22 (0%) | 76.5% | 86.2% |
-| Schedule B (Form 8933) | Federal 2025 | 0 | 0 of 111 (0%) | 76.5% | 86.2% |
-| Schedule C (Form 8933) | Federal 2025 | 0 | 0 of 122 (0%) | 76.5% | 86.2% |
-| Schedule D (Form 8933) | Federal 2025 | 0 | 0 of 183 (0%) | 76.5% | 86.2% |
-| Schedule E (Form 8933) | Federal 2025 | 0 | 0 of 44 (0%) | 76.5% | 86.2% |
-| Schedule F (Form 8933) | Federal 2025 | 0 | 0 of 147 (0%) | 76.5% | 86.2% |
-| Schedule LEP (Form 1040) | Federal 2025 | 0 | 0 of 23 (0%) | 76.5% | 86.2% |
+| Schedule A (Form 8911) | Federal 2025 | 2 | 33 of 33 (100%) | 87.2% | 99.3% |
+| Schedule A (Form 8936) | Federal 2025 | 3 | 64 of 64 (100%) | 75.4% | 96.0% |
+| Schedule A (Form 8933) | Federal 2025 | 2 | 22 of 22 (100%) | 80.5% | 100.0% |
+| Schedule B (Form 8933) | Federal 2025 | 1 | 111 of 111 (100%) | 81.3% | 99.2% |
+| Schedule C (Form 8933) | Federal 2025 | 1 | 122 of 122 (100%) | 75.5% | 99.3% |
+| Schedule D (Form 8933) | Federal 2025 | 1 | 183 of 183 (100%) | 78.3% | 100.0% |
+| Schedule E (Form 8933) | Federal 2025 | 2 | 44 of 44 (100%) | 78.0% | 97.0% |
+| Schedule F (Form 8933) | Federal 2025 | 0 | 147 of 147 (100%) | 73.3% | 46.0% |
+| Schedule LEP (Form 1040) | Federal 2025 | 1 | 23 of 23 (100%) | 80.0% | 97.3% |
 | Schedule B (Form 1116) | Federal 2025 | 0 | 0 of 165 (0%) | 76.5% | 86.2% |
 | Schedule C (Form 1116) | Federal 2025 | 0 | 0 of 256 (0%) | 76.5% | 86.2% |
-| Form 1310 | Federal 2025 | 0 | 0 of 25 (0%) | 76.5% | 86.2% |
-| Form 2120 | Federal 2025 | 0 | 0 of 16 (0%) | 76.5% | 86.2% |
+| Form 1310 | Federal 2025 | 1 | 25 of 25 (100%) | 74.5% | 95.6% |
+| Form 2120 | Federal 2025 | 1 | 16 of 16 (100%) | 69.7% | 88.5% |
 | Form 4547 | Federal 2025 | 0 | 0 of 59 (0%) | 76.5% | 86.2% |
 | Form 7205 | Federal 2025 | 0 | 0 of 113 (0%) | 76.5% | 86.2% |
 | Form 7217 | Federal 2025 | 0 | 0 of 266 (0%) | 76.5% | 86.2% |
 | Form 8082 | Federal 2025 | 0 | 0 of 59 (0%) | 76.5% | 86.2% |
-| Form 8275 | Federal 2025 | 0 | 0 of 95 (0%) | 76.5% | 86.2% |
-| Form 8275-R | Federal 2025 | 0 | 0 of 102 (0%) | 76.5% | 86.2% |
+| Form 8275 | Federal 2025 | 1 | 95 of 95 (100%) | 77.4% | 97.9% |
+| Form 8275-R | Federal 2025 | 1 | 102 of 102 (100%) | 80.1% | 90.7% |
 | Form 8594 | Federal 2025 | 0 | 0 of 69 (0%) | 76.5% | 86.2% |
-| Form 8867 | Federal 2025 | 0 | 0 of 57 (0%) | 76.5% | 86.2% |
-| Form 8886 | Federal 2025 | 0 | 0 of 98 (0%) | 76.5% | 86.2% |
+| Form 8867 | Federal 2025 | 1 | 57 of 57 (100%) | 76.8% | 98.7% |
+| Form 8886 | Federal 2025 | 1 | 98 of 98 (100%) | 79.7% | 94.8% |
 | Form 8990 | Federal 2025 | 0 | 0 of 134 (0%) | 76.5% | 86.2% |
 | Schedule A (Form 8995-A) | Federal 2025 | 0 | 0 of 49 (0%) | 76.5% | 86.2% |
 | Schedule B (Form 8995-A) | Federal 2025 | 0 | 0 of 27 (0%) | 76.5% | 86.2% |
 | Schedule D (Form 8995-A) | Federal 2025 | 0 | 0 of 23 (0%) | 76.5% | 86.2% |
 | Form 8997 | Federal 2025 | 0 | 0 of 143 (0%) | 76.5% | 86.2% |
-| Form 9000 | Federal 2025 | 0 | 0 of 14 (0%) | 76.5% | 86.2% |
+| Form 9000 | Federal 2025 | 1 | 14 of 14 (100%) | 73.7% | 99.5% |
 | Schedule D (540) | California 2025 | 5 | 125 of 125 (100%) | 78.5% | 98.8% |
 | FTB 3885A | California 2025 | 3 | 65 of 65 (100%) | 78.7% | 97.4% |
 | Schedule CA (540) | California 2025 | 71 | 165 of 253 (65%) | 82.2% | 98.1% |
@@ -234,7 +234,7 @@ The golden suite ran 210 scenarios. A jurisdiction's code is its forms and the c
 | FTB 4197 | California 2025 | 1 | 59 of 59 (100%) | 77.4% | 93.2% |
 | Form 540 2EZ | California 2025 | 2 | 108 of 125 (86%) | 77.6% | 94.8% |
 | Schedule R (California) | California 2025 | 0 | 0 of 404 (0%) | 76.5% | 93.1% |
-| Code that forms share | — | — | — | 77.0% | 96.9% |
+| Code that forms share | — | — | — | 76.9% | 97.0% |
 
 For the lines and paths that did not run, run `npm run coverage`. It prints one row for each file with the line numbers, and writes a page for each file to `engine/coverage/index.html`.
 

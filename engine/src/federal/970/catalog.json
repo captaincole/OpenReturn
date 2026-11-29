@@ -1,0 +1,738 @@
+{
+  "form": {
+    "formId": "form-970",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Application To Use LIFO Inventory Method"
+  },
+  "fields": [
+    {
+      "fieldId": "form-970.0.header.filer_name",
+      "label": "Name of filer (name of parent corporation if a consolidated group)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 684.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.header.filer_identification_number",
+      "label": "Filer's identification number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 368.2,
+        "y": 684.008
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-970.0.header.applicant_name_and_id",
+      "label": "Name of applicant(s) (if different from filer) and identification number(s)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 660.007
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.1_tax_year_ending_1",
+      "label": "Line 1 — Tax year ending for which the applicant elects to use the LIFO inventory method (enter month, day, year), first box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 489.6,
+        "y": 624.01
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.1_tax_year_ending_2",
+      "label": "Line 1 — Tax year ending for which the applicant elects to use the LIFO inventory method (enter month, day, year), second box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 612.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.1_lifo_goods",
+      "label": "Line 1 — Goods for which the applicant elects to use the LIFO inventory method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 338.4,
+        "y": 612.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.3a_already_using_lifo_yes",
+      "label": "Line 3a — Is the applicant already using the LIFO inventory method for any other goods? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 542.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.3a_already_using_lifo_no",
+      "label": "Line 3a — Is the applicant already using the LIFO inventory method for any other goods? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 542.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.4a_ever_used_lifo_yes",
+      "label": "Line 4a — Has the applicant ever used the LIFO inventory method for the goods covered by this election? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 506.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.4a_ever_used_lifo_no",
+      "label": "Line 4a — Has the applicant ever used the LIFO inventory method for the goods covered by this election? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 506.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.5_excluded_goods_1",
+      "label": "Line 5 — Goods for which the applicant will not use the LIFO inventory method, first box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 478.8,
+        "y": 456.009
+      }
+    },
+    {
+      "fieldId": "form-970.0.part1.5_excluded_goods_2",
+      "label": "Line 5 — Goods for which the applicant will not use the LIFO inventory method, second box",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 64.8,
+        "y": 444.01
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.6a_closing_inventories_at_cost_yes",
+      "label": "Line 6a — Did the applicant value the closing inventories of goods covered by this election at cost for the tax year immediately preceding the tax year specified on line 1? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 398.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.6a_closing_inventories_at_cost_no",
+      "label": "Line 6a — Did the applicant value the closing inventories of goods covered by this election at cost for the tax year immediately preceding the tax year specified on line 1? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 398.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.6b_beginning_inventories_at_cost_yes",
+      "label": "Line 6b — If \"No\" to line 6a, did the applicant value the beginning inventories of goods covered by this election at cost for the tax year specified on line 1 as required by section 472(d)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 374.01
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.6b_beginning_inventories_at_cost_no",
+      "label": "Line 6b — If \"No\" to line 6a, did the applicant value the beginning inventories of goods covered by this election at cost for the tax year specified on line 1 as required by section 472(d)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 374.01
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.6c_adjustment_over_3_years_yes",
+      "label": "Line 6c — If \"Yes\" to line 6b, will the applicant account for the adjustment required by section 472(d) over a 3-year period? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 350.009
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.6c_adjustment_over_3_years_no",
+      "label": "Line 6c — If \"Yes\" to line 6b, will the applicant account for the adjustment required by section 472(d) over a 3-year period? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 350.009
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.7a_goods_unit_cost_average_yes",
+      "label": "Line 7a — When determining the beginning inventories of goods covered by this election, did the applicant treat those goods as being acquired for a unit cost equal to the total cost divided by the total number of units on hand? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 290.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.7a_goods_unit_cost_average_no",
+      "label": "Line 7a — When determining the beginning inventories of goods covered by this election, did the applicant treat those goods as being acquired for a unit cost equal to the total cost divided by the total number of units on hand? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 290.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.8a_credit_statements_issued_yes",
+      "label": "Line 8a — Did the applicant (or any member of the same group of financially related corporations as defined in section 472(g)) issue credit statements or reports to shareholders, partners, other proprietors, or beneficiaries covering the tax year specified on line 1? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 230.01
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.8a_credit_statements_issued_no",
+      "label": "Line 8a — Did the applicant (or any member of the same group of financially related corporations as defined in section 472(g)) issue credit statements or reports to shareholders, partners, other proprietors, or beneficiaries covering the tax year specified on line 1? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 230.01
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.9a_inventories_at_cost_yes",
+      "label": "Line 9a — Will the applicant determine beginning and ending inventories at cost regardless of market value? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 182.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.9a_inventories_at_cost_no",
+      "label": "Line 9a — Will the applicant determine beginning and ending inventories at cost regardless of market value? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 182.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.10a_agree_to_adjustments_yes",
+      "label": "Line 10a — Does the applicant agree to make any adjustments incident to the change to, the change from, or the use of, the LIFO inventory method that the IRS determines are necessary to clearly reflect income (Regulations section 1.472-4)? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 540.4,
+        "y": 110.008
+      }
+    },
+    {
+      "fieldId": "form-970.0.part2.10a_agree_to_adjustments_no",
+      "label": "Line 10a — Does the applicant agree to make any adjustments incident to the change to, the change from, or the use of, the LIFO inventory method that the IRS determines are necessary to clearly reflect income (Regulations section 1.472-4)? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[1]",
+      "position": {
+        "page": 0,
+        "x": 562,
+        "y": 110.008
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.12_closing_cost_most_recent",
+      "label": "Line 12 — Method for cost of goods in closing inventories in excess of opening inventories: Actual cost of goods most recently purchased or produced",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 698.01
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.12_closing_cost_average",
+      "label": "Line 12 — Method for cost of goods in closing inventories in excess of opening inventories: Average cost of goods purchased or produced during the tax year",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 686.008
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.12_closing_cost_order_acquired",
+      "label": "Line 12 — Method for cost of goods in closing inventories in excess of opening inventories: Actual cost of goods purchased or produced in the order of acquisition",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[2]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 674.009
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.12_closing_cost_other",
+      "label": "Line 12 — Method for cost of goods in closing inventories in excess of opening inventories: Other (attach explanation)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[3]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 662.01
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.14a_below_market_yes",
+      "label": "Line 14a — Did the applicant acquire any of the goods covered by this election at below-market prices? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 602.009
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.14a_below_market_no",
+      "label": "Line 14a — Did the applicant acquire any of the goods covered by this election at below-market prices? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+      "position": {
+        "page": 1,
+        "x": 543,
+        "y": 602.009
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.16_lifo_value_method_1",
+      "label": "Line 16 — Method the applicant will use to compute the LIFO value of each dollar-value pool (first line, continued)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 492.009
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.16_lifo_value_method_2",
+      "label": "Line 16 — Method the applicant will use to compute the LIFO value of each dollar-value pool (for example, double-extension, link-chain or index method)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 64.8,
+        "y": 480.01
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.17_current_year_cost_most_recent",
+      "label": "Line 17 — Method to determine the current-year cost of goods in closing inventories and value LIFO increments: Actual cost of goods most recently purchased or produced",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 422.009
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.17_current_year_cost_average",
+      "label": "Line 17 — Method to determine the current-year cost of goods in closing inventories and value LIFO increments: Average cost of goods purchased or produced during the tax year",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 410.01
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.17_current_year_cost_order_acquired",
+      "label": "Line 17 — Method to determine the current-year cost of goods in closing inventories and value LIFO increments: Actual cost of goods purchased or produced in the order of acquisition",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[2]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 398.008
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.17_current_year_cost_other",
+      "label": "Line 17 — Method to determine the current-year cost of goods in closing inventories and value LIFO increments: Other (attach explanation)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[3]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 386.009
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.18_ipic_double_extension",
+      "label": "Line 18 — IPIC method to compute the LIFO value of each dollar-value pool: Double-extension IPIC method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 326.008
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.18_ipic_link_chain",
+      "label": "Line 18 — IPIC method to compute the LIFO value of each dollar-value pool: Link-chain IPIC method",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 314.009
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.19_bls_table_cpi_3",
+      "label": "Line 19 — Table from which the applicant will select BLS price indexes: Table 3 of the Consumer Price Index (CPI) Report",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 266.01
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.19_bls_table_ppi_6",
+      "label": "Line 19 — Table from which the applicant will select BLS price indexes: Table 6 of the Producer Price Index (PPI) Detailed Report",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 254.008
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.19_bls_table_ppi_other",
+      "label": "Line 19 — Table from which the applicant will select BLS price indexes: Other table of the PPI Detailed Report",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[2]",
+      "position": {
+        "page": 1,
+        "x": 66.799,
+        "y": 242.009
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.20_ten_percent_method_yes",
+      "label": "Line 20 — Will the applicant use the 10 percent method? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 194.01
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.20_ten_percent_method_no",
+      "label": "Line 20 — Will the applicant use the 10 percent method? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+      "position": {
+        "page": 1,
+        "x": 543,
+        "y": 194.01
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.21_representative_month",
+      "label": "Line 21 — Representative month elected for each dollar-value pool for selecting BLS price indexes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 156.007
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.23_irs_consent_yes",
+      "label": "Line 23 — Did the applicant receive IRS consent to change the method of valuing inventories for the tax year specified on line 1? Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 86.51
+      }
+    },
+    {
+      "fieldId": "form-970.1.line.23_irs_consent_no",
+      "label": "Line 23 — Did the applicant receive IRS consent to change the method of valuing inventories for the tax year specified on line 1? No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_7[1]",
+      "position": {
+        "page": 1,
+        "x": 543,
+        "y": 86.51
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/970/blank.pdf",
+    "ingestedAt": "2026-11-28T22:54:44.444Z",
+    "totalFields": 48,
+    "skipped": 0,
+    "catalogEntries": 48
+  }
+}
