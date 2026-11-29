@@ -28,16 +28,22 @@ For docs/law-findings.md: the statute defines the eligible child as "a qualifyin
 - **Preparer facts.** One fact kind for the paid preparer (name, PTIN, firm, EIN, address, phone, self-employed) would fill this block and the same block on Form 1040 and other forms. It changes how every form's signing block works, so it waits for a person.
 - **A foreign home address.** Identity keys for a foreign country, province and postal code would fill Part I here and the same boxes on Form 1040. It changes the identity facts, so it waits for a person.
 
+## Second opinions
+
+- Blind fill (14 cases, from the blank form and the instructions only): the copies and the line 6 and line 7 boxes match the engine in every case. Its doubts (joint filers file one form each, line 6 blank when only the pilot is elected, no form when nothing is left to elect) change no dollars and follow the rules above.
+- PolicyEngine-US 2.154.4 (commit 8769cc7): no Trump account election and no pilot program contribution. Its only section 530A item is an Arizona subtraction for a distribution, a bare input. Nothing to compare.
+- IRS Direct File (commit e365f9f): no Form 4547 and no Trump account; it covers tax year 2024, before the 2025 law. Nothing to compare.
+
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Part I name, SSN, date of birth, address, phone, email | stated rule (the elector's identity facts) |
-| Part I middle name | own reading (doubt 2) |
-| Part I foreign address | stated rule for a U.S. address; unsupported otherwise |
-| Part II lines 1a to 4 | stated rule (the dependent fact or the election fact) |
-| Line 5 and 5a to 5i | stated rule (stated answers) |
-| Line 6 | stated rule, with one decision (A184) and doubt 7 |
-| Line 7 | stated rule; the dates come from the instructions' example (doubt 1) |
-| Copies (two children, one elector) | stated rule |
-| Paid preparer block | unsupported |
+| Field group                                            | Confidence                                                           |
+| ------------------------------------------------------ | -------------------------------------------------------------------- |
+| Part I name, SSN, date of birth, address, phone, email | stated rule (the elector's identity facts)                           |
+| Part I middle name                                     | own reading (doubt 2)                                                |
+| Part I foreign address                                 | stated rule for a U.S. address; unsupported otherwise                |
+| Part II lines 1a to 4                                  | stated rule (the dependent fact or the election fact)                |
+| Line 5 and 5a to 5i                                    | stated rule (stated answers)                                         |
+| Line 6                                                 | stated rule, with one decision (A184) and doubt 7                    |
+| Line 7                                                 | stated rule; the dates come from the instructions' example (doubt 1) |
+| Copies (two children, one elector)                     | stated rule                                                          |
+| Paid preparer block                                    | unsupported                                                          |
