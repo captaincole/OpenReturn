@@ -21,6 +21,10 @@ Schedule J reports a controlled foreign corporation's accumulated earnings and p
 11. **Only a required Schedule J prints.** The chart requires Schedule J of Categories 1a, 4 and 5a (`::schedule-a::b01`). A Schedule J fact for a corporation whose Form 5471 copy is Category 3 only, or a dormant corporation's summary filing, prints nothing. No dollars.
 12. **The check box is one answer per corporation.** It prints on every copy of that corporation, the TOTAL copy too. No dollars.
 13. **Two categories with the same code are not checked.** The filer states each category once. No dollars.
+14. **Each stated cell rounds to whole units before the lines add.** The Form 5471 instructions give no rounding rule. The engine rounds each stated cell to the nearest unit (50 hundredths up), and lines 1c, 7, 14 and column (f) add the printed cells (CLAUDE.md, "Lines that the form defines as arithmetic on other lines use those lines' rounded values"). Blind case 15: line 3 of 1,234.50 prints 1,235 and line 6 of -0.40 prints 0, so line 14 is 1,235; adding the cents first gives 1,234. One unit on line 14.
+15. **Line 2b outside column (d) is a stated answer.** Line 2b's instruction names only column (d): "This line of column (d) accounts for foreign income taxes that are suspended in the current tax year. Report such amounts as negative numbers" (`::line-2b-3::b01`). It does not say where the disallowed deduction for those taxes goes. The engine reads a stated line 2b amount in columns (a), (b), (c) or (e) with no sign check, and figures nothing there. Blind case 4: a stated 2,500 in column (a) raises line 7 column (a) from 44,000 to 46,500.
+
+The blind fill (2026-11-29, 15 cases) matched the engine on every amount. Its only other difference was case 12, line 7 column (f): the blind fill printed 0 and the engine leaves it blank (doubt 7: line 14 column (f) is the one zero amount).
 
 ## Links to join
 
@@ -35,6 +39,11 @@ Each line below is a stated answer today. When the named schedule has rules, a j
 | Line 1a, every column | Last year's Schedule J line 14 (`::line-1a-4::b01`) |
 | Part II line 1 | Last year's Part II line 4 |
 | Part II lines 2 and 3 | Form 5471 Schedule I and Worksheet A: the recapture is "income that is recaptured as subpart F income in the current-year" (`::line-2-4::b01`, separate Schedule Q line 2) |
+
+## Second opinions
+
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7)** does not model Schedule J. Its `variables/gov/irs` and `parameters/gov/irs` have no controlled foreign corporation, earnings and profits, subpart F, section 951A or previously taxed earnings concept. Nothing to compare.
+- **IRS Direct File** does not cover Form 5471, and the repo has no checkout of its tax logic. Nothing to compare.
 
 ## Proposals for a discussion
 
