@@ -1,0 +1,54 @@
+# Form 8866 — doubts and defaults
+
+The form is Rev. December 2025 (`irs-8866-face-2025`); its instructions are `irs-8866-inst-2025`. They have no example with numbers. Their rate table, Table 1 (`line-10::b01`), is a unit test (`tests/unit/federal/8866/lines.test.ts`). The statute was read for the interest rule: 167(g)(2)(C) uses "the adjusted overpayment rate (as defined in section 460(b)(7)), compounded daily" (`usc-26-2025::sec::s167::g-2-C`), as the instructions say.
+
+Form 8866 follows Form 8697 Part I exactly. It uses the same interest function (`federal/8697/interest.ts`), the same rate table, the same totals and net lines (`federal/8697/lines.ts`), the same gaps, the same copies, and the same receiver: net interest owed goes to Schedule 2 line 17n, and interest to be refunded is claimed on the form itself, filed separately.
+
+## Two texts conflict
+
+- **Line 2, column (c) (row 8866-1).** The heading adds columns (a) and (b). The line 2 instruction says the sum of all line 2 amounts, zero, shows in 2(c) (`line-2::b01`). The engine adds (a) and (b), as Form 8697 does (row A70).
+
+## Defaults with no conflicting text
+
+1. **Table 1 agrees with the quarterly rulings.** Unlike Form 8697's Table 1 (row A69), every row of Form 8866's Table 1 agrees with the engine's section 6621 table, including 6% from January 1, 2019 and 4% from April 1, 2022. Changes dollars: no.
+2. **Leap years.** Table 1 names "1/1/24 12/31/24 8% 69 623", a 366-day table. The engine uses 366 days for 2024, as for Form 8697. Changes dollars: no.
+3. **The due date of each return.** "from the due date (not including extensions) of the return for the prior year" (`lines-7-and-8::b01`). The engine uses April 15 after each calendar year. It does not move the date for a weekend or a disaster postponement (Form 8697 QUESTIONS.md, item 1). Changes dollars: yes, a few days of interest.
+4. **The end date.** "until the earlier of: The due date ... of the return for the recomputation year, or The date the return for the recomputation year is filed and any income tax due for that year has been fully paid" (`lines-7-and-8::b01`). The fact may state the filed-and-paid date; without it, April 15, 2026. Changes dollars: yes, less interest for an early return.
+5. **Calendar years only.** Each "Year ended" is month 12; the top line prints 01/01/2025 and 12/31/2025. Changes dollars: no.
+6. **The recomputation-year column.** Line 1 is Form 1040 line 15 ("Enter the month and year for the recomputation year listed at the top", `identifying-number::b01`); the taxpayer states lines 2 and 4. No line reads this column. Changes dollars: no.
+7. **Later forms.** "On the additional Forms 8866, enter your name, identifying number, and tax year. Complete lines 1 through 8 (as applicable), but do not enter totals in column (c)" (`identifying-number::b01`). A later copy prints the next columns, the name, the SSN and the top line. It leaves the recomputation-year column, items B and C, the address, column (c) and lines 9 and 10 blank. Changes dollars: no.
+8. **Equal totals, no change.** Lines 9a and 10 each take "the excess"; equal totals leave both blank. A column with line 6 of 0 has neither line 7 nor line 8. Changes dollars: no.
+9. **Schedule 2 line 17n with neither form.** Line 17n was unsupported before with no Form 8697, because Form 8866 had no rules. It stays unsupported when neither form files, as lines 17e and 17f do after Form 8853 got rules, so no scenario's result changes. Its reason now names both forms (`NO_LOOK_BACK_FORM`). Changes dollars: no.
+10. **The address.** "Enter your address only if you are filing this form separately" (`specific-instructions::b01`). The form files separately only with interest to be refunded (`interest-to-be-refunded-to-you::b01`), so the address prints only with an amount on line 9a. Changes dollars: no.
+11. **Item A.** "If you are an individual, enter your social security number. Other filers must use their EIN" (`identifying-number::b01`). The engine prepares an individual return: the primary taxpayer's SSN, also on a joint return. Changes dollars: no.
+12. **Item B.** Individual is checked on the first copy; the entity boxes stay unchecked. Changes dollars: no.
+13. **Item C's EIN.** The fact states the entity's EIN; it prints as 9 digits with the dash. A stated EIN that is not 9 digits is a gap on that box only. Changes dollars: no.
+14. **The signature section.** "Complete this section only if this form is being filed separately" (the form face); "You do not have to sign Form 8866 and the paid preparer section does not have to be completed" with the return (`change-of-taxpayer::b02`). The paid-preparer fields are blank: the engine prepares the taxpayer's own return, as on Form 8697. Changes dollars: no.
+15. **Rounding.** Each stated amount rounds to the nearest dollar. Each column's interest keeps its cents until it prints; the totals keep the cents and round once (`CLAUDE.md`, a total of computed rows). Changes dollars: $1 at most.
+16. **Carrybacks and carryovers.** Source: `line-3::b01` (a negative line 3 is a look-back NOL) and the exceptions of `lines-7-and-8::b01` and `b02`. When line 1 or line 3 of a prior year is below 0, or the fact marks a carryover, lines 7, 8, column (c), 9a, 10 and Schedule 2 line 17n are unsupported. Lines 1 to 6 still print. Changes dollars: the engine stops.
+17. **The rate before 1999.** The engine's table has the underpayment rate only before 1999, when an individual's overpayment rate was lower. Property placed in service after September 13, 1995 can have such a year. The interest is then unsupported. Changes dollars: the engine stops.
+18. **The exceptions to the look-back.** The $100,000 basis exception (`who-must-file::b01`), the 10% exception (`recomputation-year::b01`), and discounting of later costs (`additional-costs::b01`) are settled before the fact is recorded: the taxpayer states line 2 after them. Changes dollars: no.
+19. **The pass-through entity rule of line 6.** "Pass-through entities. Multiply the amount on line 2 by the applicable regular tax rate" (`line-6::b01`, `b02`), and "Pass-through entities: Skip lines 1, 3, 4, and 5" (the form face). These are for an entity's own Form 8866. The engine prepares an individual's return: an owner fills lines 1 to 6 with the line 2 amounts from the entity's statement (`line-2::b02`). Changes dollars: no.
+20. **Interest on the refund later.** "Report the amount on line 9a ... as interest income on your income tax return for the tax year in which it is received" (`line-9a::b01`). That is a later return. Changes dollars: no.
+21. **Line 10 is not deductible for an individual** (`line-10::b01`). Nothing goes to Schedule A or C. Changes dollars: no.
+
+## Proposals for a discussion
+
+- **The K-1 look-back statement as an input document.** Today the taxpayer states the line 2 amounts a pass-through entity sends with Schedule K-1 (`pass-through-entities::b01`, `line-2::b02`). The statement has no official form, so its shape is a person's decision (the same proposal as Form 8697's).
+- **Statements the engine writes.** Item C with more than one entity, and the line 2 schedule of each property (`line-2::b01`), need an attached statement. The engine writes none today.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header: recomputation year, name, SSN, item B | Stated rule |
+| Header: address, item C | Stated rule |
+| Lines 1–6, columns (a) and (b) | Stated rule (stated amounts) |
+| Recomputation-year column, lines 1–4 | Stated rule; line 1 from Form 1040 line 15 is own reading (item 6) |
+| Lines 7 and 8 (interest) | Stated rule (daily compounding, accrual periods, Table 1 rates); the accrual-period example is Form 8697's (`irs-8697-inst-2025::sec::line-11::b03`) |
+| Column (c): lines 2, 7, 8 | Stated rule; 2(c) decided (8866-1) |
+| Lines 9a and 10 | Stated rule |
+| Lines 9b–9d | Stated rule |
+| Paid preparer | Own reading (blank, item 14) |
+| Interest with a carryback or carryover | Unsupported |
+| Item C with more than one entity | Unsupported |

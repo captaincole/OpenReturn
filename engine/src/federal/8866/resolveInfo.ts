@@ -1,18 +1,37 @@
+import {
+  getIncomeForecastLookBackFact,
+  INCOME_FORECAST_LOOK_BACK_FACT_KEY,
+} from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form8866FilingInfo } from "./filingInfo.js";
+import { planForm8866 } from "./plan.js";
 
 /*
- * Who files: a taxpayer who depreciates property placed in service after September 13, 1995, under the income forecast method, to figure look-back interest under section 167(g)(2) in a recomputation year.
- * The instructions are the Instructions for Form 8866 (Rev. December 2025), whose sidecar is irs-8866-inst-2025, which is not in the corpus yet.
- * The form has no rules yet, and the engine has no fact for the income forecast method, so no fact turns it on: only the decision does.
+ * Who files: "You generally must file Form 8866 to figure interest under the
+ * look-back method for each recomputation year for property placed in service
+ * after September 13, 1995, that you depreciate under the income forecast
+ * method" (irs-8866-inst-2025::sec::who-must-file::b01); an owner of a
+ * pass-through entity files for the year that ends with or includes the end of
+ * the entity's recomputation year (::pass-through-entities::b01). The income
+ * forecast look-back fact says 2025 is such a year; the explicit decision still
+ * wins. A decision to file with no fact waits for the fact, so Cade asks for it.
+ * Form 8697 (federal/8697/resolveInfo.ts) files the same way.
  */
 export function resolve8866Info(inputs: ResolverInputs): Form8866FilingInfo {
-  return {
-    mustFile: {
-      "form-8866": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_8866",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
-    },
-  };
+  const fact = getIncomeForecastLookBackFact(inputs.facts);
+  const mustFile = resolveMustFile(inputs.decisionByKey, {
+    explicitKey: "decisions.scope.must_file_8866",
+    fallbacks: [
+      {
+        rule: "fallback: an income forecast look-back fact for a 2025 recomputation year",
+        value: fact !== undefined,
+        triggeredByFactKeys: fact === undefined ? [] : [fact.key],
+      },
+    ],
+  });
+  const filed = { mustFile: { "form-8866": mustFile } };
+  if (mustFile.value !== true) return filed;
+  if (fact === undefined)
+    return { ...filed, missingInputs: { "form-8866": [INCOME_FORECAST_LOOK_BACK_FACT_KEY] } };
+  return { ...filed, form8866: planForm8866(fact.value) };
 }

@@ -125,6 +125,7 @@ export * from "./kinds/homeEnergy.js";
 export * from "./kinds/householdEmployment.js";
 export * from "./kinds/hsaCoverage.js";
 export * from "./kinds/hsaDistribution.js";
+export * from "./kinds/incomeForecastLookBack.js";
 export * from "./kinds/inconsistentTreatment.js";
 export * from "./kinds/injuredSpouse.js";
 export * from "./kinds/installmentSale.js";
