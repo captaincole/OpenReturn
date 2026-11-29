@@ -7,6 +7,7 @@
  */
 
 import {
+  CA_RESEARCH_CREDIT_KEYS,
   makeCaPassiveCarryoverKey,
   makeCaPassiveCreditFactKey,
   makeRentalFactKey,
@@ -126,6 +127,7 @@ export const leoninFacts: TaxFactRow[] = [
   fact("rental", makeCaPassiveCarryoverKey(HOUSE), 0, "Verbal: no 2024 FTB 3801 carryover."),
   fact("health_coverage", "health_coverage.full_year_mec", true, "Verbal: employer plan all year."),
   fact("use_tax", "use_tax.owed_amount", 0, "Verbal: no out-of-state purchases."),
+  fact("other", CA_RESEARCH_CREDIT_KEYS.carryover, 0, "Verbal: no 2024 FTB 3523 carryover."),
   ...CREDITS.map(([slug, value, source]) =>
     fact("other", makeCaPassiveCreditFactKey(slug), value, source),
   ),

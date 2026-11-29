@@ -8,12 +8,13 @@
  * no line 5 yet.
  */
 
+// The fact kind itself, not the facts index: the facts layer reads these lines (federal/8990/limit.ts).
 import {
   ownerOf,
   type BusinessExpenses,
   type BusinessFactValue,
   type HomeOfficeSimplified,
-} from "../../facts/index.js";
+} from "../../facts/kinds/business.js";
 import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { form8829Figures, homeOfficeActualGap, sharedHomeGap } from "../8829/lines.js";
 import { allowedBusinessLoss } from "./atRisk.js";
@@ -63,7 +64,8 @@ export function totalExpenses(business: BusinessFactValue): number | undefined {
     ([key]) => !FIGURED_LINES.includes(key as keyof BusinessExpenses),
   );
   const line13 = line13Depreciation(business);
-  if (line13.kind !== "amount") return undefined;
+  // MANUAL EDIT: lines 16a and 16b held by Form 8990's limit hold the total too.
+  if (line13.kind !== "amount" || business.interestLimitHold !== undefined) return undefined;
   return sumOrBlank(
     ...partII.map(([, amount]) => roundDollars(amount)),
     carAndTruckExpenses(business),
@@ -92,6 +94,7 @@ export function grossIncome(business: BusinessFactValue): number | undefined {
 export function tentativeProfit(business: BusinessFactValue): number | undefined {
   const line7 = grossIncome(business);
   if (line7 === undefined || line13Depreciation(business).kind !== "amount") return undefined;
+  if (business.interestLimitHold !== undefined) return undefined;
   return line7 - (totalExpenses(business) ?? 0);
 }
 

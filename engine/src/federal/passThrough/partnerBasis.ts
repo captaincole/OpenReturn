@@ -153,7 +153,7 @@ const CASH_DISTRIBUTION = "cash_and_marketable_securities";
 function unknownEffect(item: PassThroughItem): boolean {
   if (item.type === "distribution") return item.detail !== CASH_DISTRIBUTION;
   if (item.type === "other_information") return item.detail === "business_interest_expense";
-  if (item.type === "other_deduction") return item.detail === "excess_business_interest_expense";
+  if (item.type === "excess_business_interest_expense") return true;
   return roleOf(item.type) === "unknown";
 }
 

@@ -133,8 +133,9 @@ numbers is in the corpus; the published examples are in
     takes the deduction to Form 8995-A (the same result at or below the
     threshold); the farm asks for its qualified payments
     (`cooperativeQualifiedPayments`, Form 1099-PATR box 7); 0 keeps line 14
-    blank; an amount above 0 makes the farm's QBI a gap (`qbi/farms.ts`).
-    Dollars: no while the answer is 0. Done; the reduction itself waits for P1.
+    blank; an amount above 0 files Schedule D (Form 8995-A), which asks for the
+    QBI and W-2 wages allocable to the payments and gives line 14 (`qbi/farms.ts`).
+    Dollars: no while the answer is 0. Done.
 18. **Patronage dividends in QBI.** Amounts on Form 1099-PATR "aren't
     automatically included in your QBI", only "to the extent they are ...
     reported to you by the cooperative as qualified income items"

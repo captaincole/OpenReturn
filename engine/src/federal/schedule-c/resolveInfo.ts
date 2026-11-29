@@ -1,4 +1,5 @@
 import {
+  BUSINESS_INTEREST_LIMIT_KEY,
   businessesOnReturn,
   type BusinessFactValue,
   type HomeOfficeSimplified,
@@ -12,6 +13,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { homeOfficeActualOpen } from "../8829/lines.js";
 import { businessNeedsForm6198, figureBusinessForm6198 } from "./atRisk.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
@@ -36,10 +38,11 @@ const MUST_FILE_KEY = "decisions.scope.must_file_schedule_c";
  */
 export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInfo {
   const status = filingStatusOf(inputs);
-  const { businesses, malformedKeys } = businessesOnReturn(
-    inputs.facts,
-    status === undefined || status === "married_filing_jointly",
-  );
+  const joint = status === undefined || status === "married_filing_jointly";
+  const onReturn = businessesOnReturn(inputs.facts, joint);
+  // MANUAL EDIT: a Form 7205 deduction the decision keeps off the return is a gap (7205/declined.ts).
+  const businesses = withDeclinedBuildingGap(onReturn.businesses, inputs, joint);
+  const { malformedKeys } = onReturn;
   const unlinkedKeys = [
     ...unlinkedPaymentTransactionsKeys(inputs.facts),
     ...unlinkedNonemployeeCompensationKeys(inputs.facts),
@@ -78,6 +81,13 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 ),
             )
             .map((business) => [business.key, undefined]),
+          // MANUAL EDIT: lines 16a, 16b and 28 to 31 wait on Form 8990's answers (federal/8990/reduction.ts).
+          ...businesses
+            .filter(
+              ({ value }) =>
+                value.interestLimitHold?.kind === "waits" && value.interestLimitHold.answer,
+            )
+            .map(() => [BUSINESS_INTEREST_LIMIT_KEY, undefined]),
         ]),
       ),
     },

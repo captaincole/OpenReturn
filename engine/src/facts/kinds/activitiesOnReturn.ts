@@ -10,6 +10,7 @@
 import { deductionReductionOf } from "../../federal/6765/figures.js";
 import { paidByCategory } from "../../federal/6765/qualifiedExpenses.js";
 import { placeReduction, REDUCTION_ORDER } from "../../federal/6765/reduction.js";
+import { buildingDeductionsByActivity } from "../../federal/7205/figures.js";
 import { clinicalAndResearchOverlapGap } from "../../federal/8820/coordination.js";
 import { orphanDrugFigures, orphanDrugReductions } from "../../federal/8820/figures.js";
 import { disabledAccessReductions } from "../../federal/8826/figures.js";
@@ -23,6 +24,7 @@ import {
   energyEfficientHomeRentalReductions,
 } from "../../federal/8908/figures.js";
 import { healthCreditReductions } from "../../federal/8941/figures.js";
+import { withBusinessInterestLimit } from "../../federal/8990/reduction.js";
 import { atLeast, sum } from "../../money.js";
 import {
   statedBusinessesOnReturn,
@@ -456,13 +458,75 @@ export function researchCreditDeductionReduction(
 
 /*
  * statedBusinessesOnReturn, with the return's depreciation scope, its Form 4797
- * Part IV recapture and its expenses less the credits that lower them.
+ * Part IV recapture and its expenses less the credits that lower them: what
+ * Form 8990's limit on business interest reads.
  */
-export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
+export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedBusinessesOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   const businesses = withRecapture(marked(result.businesses, shared), facts, joint);
-  return { ...result, businesses: withCredits(businesses, facts, joint).businesses };
+  const credited = withCredits(businesses, facts, joint).businesses;
+  return { ...result, businesses: withBuildingDeductions(credited, facts, joint, onLine27a) };
+}
+
+/* Schedule E line 19 lists the deduction by this name next to the property's other expenses. */
+export const BUILDING_DEDUCTION_DESCRIPTION =
+  "Energy efficient commercial buildings deduction (Form 7205)";
+
+/* Schedule C line 27a holds the business's Form 7205 deduction (figures.ts checks it states none). */
+const onLine27a = (value: BusinessFactValue, amount: number): BusinessFactValue => ({
+  ...value,
+  expenses: { ...value.expenses, energyEfficientBuildings: amount },
+});
+
+/* Schedule E line 19, other expenses, adds the property's Form 7205 deduction to its stated ones. */
+function onLine19(value: RentalFactValue, amount: number): RentalFactValue {
+  const stated = value.expenses;
+  const statesOther = (stated?.other ?? 0) > 0;
+  const otherDescription = !statesOther
+    ? BUILDING_DEDUCTION_DESCRIPTION
+    : stated?.otherDescription && `${stated.otherDescription}; ${BUILDING_DEDUCTION_DESCRIPTION}`;
+  return { ...value, expenses: { ...stated, other: sum(stated?.other, amount), otherDescription } };
+}
+
+/*
+ * Form 7205 line 3 goes on the schedule of the activity each building fact
+ * names (federal/7205/figures.ts), and an owner's EECBP cost goes down by it:
+ * the 2025 asset the fact names, its basis for depreciation on Form 4562. A
+ * gap marks the activity's depreciation (section179dGap), so every line that
+ * reads it is unsupported and nothing is deducted twice or dropped.
+ */
+function withBuildingDeductions<V extends BusinessFactValue | RentalFactValue>(
+  activities: Array<{ key: string; value: V }>,
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+  onSchedule: (value: V, amount: number) => V,
+): Array<{ key: string; value: V }> {
+  const byActivity = buildingDeductionsByActivity(facts, joint);
+  if (byActivity.size === 0) return activities;
+  return activities.map((activity) => {
+    const placed = byActivity.get(activity.key);
+    if (placed === undefined) return activity;
+    if (placed.gap !== undefined) {
+      const depreciation = {
+        ...activity.value.depreciation,
+        section179dGap: placed.gap,
+      } satisfies ScopedDepreciation;
+      return { ...activity, value: { ...activity.value, depreciation } };
+    }
+    const lowered = placed.assets.reduce(
+      (value, reduction) => lessOnAsset(value, reduction).value,
+      activity.value,
+    );
+    const value = placed.deduction > 0 ? onSchedule(lowered, placed.deduction) : lowered;
+    return { ...activity, value };
+  });
+}
+
+/* businessesBeforeInterestLimit, with lines 16a and 16b after Form 8990's limit (federal/8990/reduction.ts). */
+export function businessesOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
+  const result = businessesBeforeInterestLimit(facts, joint);
+  return { ...result, businesses: withBusinessInterestLimit(result.businesses, facts, joint) };
 }
 
 /*
@@ -489,5 +553,6 @@ function withHomeCredits<T extends { key: string; value: RentalFactValue }>(
 export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
-  return { ...result, properties: withHomeCredits(marked(result.properties, shared), facts) };
+  const credited = withHomeCredits(marked(result.properties, shared), facts);
+  return { ...result, properties: withBuildingDeductions(credited, facts, joint, onLine19) };
 }

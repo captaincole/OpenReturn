@@ -1,0 +1,159 @@
+/*
+ * FTB 3814, the new donated fresh fruits or vegetables credit: 15% of the
+ * qualified value of fresh fruits, vegetables or other qualified donation
+ * items that a grower or processor donates to a California food bank
+ * (ca-3814-inst-2025::sec::b-description::b01). The food bank gives the donor
+ * a certificate, which the donor keeps and shows the FTB "only upon request"
+ * (ca-3814-inst-2025::sec::c-qualifications::b02), so no document comes with
+ * it: the taxpayer states each donation from the certificate and the month's
+ * sales records.
+ *
+ * Four inputs: one fact per donation (Part I, one row each), where the
+ * federal return deducted the cost of the donated items (the deduction the
+ * credit reduces), one fact per entity that passed a credit through on a
+ * Schedule K-1 (100S, 541, 565 or 568) (Part II line 3), and last year's
+ * carryover (Part II line 4). The California K-1 itself is not in the engine:
+ * the credit is stated as the K-1 prints it.
+ */
+
+type FactRow = { key: string; value: unknown; category: string };
+
+/*
+ * "The qualified value is calculated by using the weighted average wholesale
+ * price based on the qualified taxpayer's total like grade wholesale sales of
+ * the donated item sold within the calendar month of the qualified taxpayer's
+ * donation. If no wholesale sales of the donated item have occurred in the
+ * calendar month ..., the qualified value will be equal to the nearest
+ * regional wholesale market price for the calendar month of the donation
+ * based on the same grade products as published by the United States
+ * Department of Agriculture's Agricultural Marketing Service"
+ * (ca-3814-inst-2025::sec::c-qualifications::b01). The certificate carries
+ * "the qualified value of the donated products ... as initially provided by
+ * the taxpayer" (::c-qualifications::b02), so a value already on the
+ * certificate can be stated as it is.
+ */
+export type CaFreshFruitValuation =
+  | {
+      method: "own_wholesale_sales";
+      /* The month's like grade wholesale sales of the item, in dollars. */
+      wholesaleSalesDollars: number;
+      /* The same sales in the unit of the quantity donated (pounds, cases, dozens). */
+      wholesaleSalesUnits: number;
+    }
+  | {
+      method: "usda_market_price";
+      /* The nearest regional wholesale market price for the month, per unit of the quantity. */
+      marketPricePerUnit: number;
+    }
+  | {
+      method: "certificate";
+      /* The qualified value as the food bank's certificate prints it. */
+      qualifiedValue: number;
+    };
+
+/* One donation: one row of Part I (ca-3814-inst-2025::sec::specific-line-instructions::b01). */
+export interface CaFreshFruitDonationFactValue {
+  /* Column (a): the date of the donation, YYYY-MM-DD. */
+  date: string;
+  /* Column (b): the type of product, as the certificate names it ("Navel oranges"). */
+  productType: string;
+  /* Column (c): the quantity donated, in `unit`. */
+  quantity: number;
+  /* The unit of the quantity, as the certificate gives it ("lbs", "cases"). */
+  unit: string;
+  /*
+   * Column (d): "the county in which the products originated"
+   * (::specific-line-instructions::b01), the name without the word County.
+   */
+  county: string;
+  valuation: CaFreshFruitValuation;
+}
+
+/*
+ * Where the federal return deducted the cost of the donated items: "Any
+ * deduction allowed for these same costs must be reduced by the amount of
+ * credit figured for the current taxable year" (ca-3814-inst-2025::sec::line-1::b01).
+ * A farm's costs of growing on Schedule F, a processor's costs on Schedule C,
+ * a charitable deduction for the food on Schedule A, or no deduction at all.
+ */
+export type CaFreshFruitDeductedOn = "schedule_f" | "schedule_c" | "schedule_a" | "not_deducted";
+
+export interface CaFreshFruitDeductionFactValue {
+  deductedOn: CaFreshFruitDeductedOn;
+  /*
+   * The items were grown or processed by a single member LLC that is
+   * disregarded for tax purposes. The credit's use is then limited to the tax
+   * on that LLC's income (ca-3814-inst-2025::sec::d-limitations::b03), which
+   * the engine does not figure. Absent: the taxpayer donated them directly.
+   */
+  throughDisregardedSmllc?: boolean;
+}
+
+/* Part II line 3: one entity's pass-through credit (ca-3814-inst-2025::sec::line-3::b01). */
+export interface CaFreshFruitPassThroughFactValue {
+  /* The entity's name. */
+  entityName: string;
+  /* The entity's identification number. */
+  entityId: string;
+  /* The credit as the Schedule K-1 (100S, 541, 565 or 568) reports it. */
+  credit: number;
+}
+
+export interface CaFreshFruitDonationFact {
+  key: string;
+  value: CaFreshFruitDonationFactValue;
+}
+
+export interface CaFreshFruitPassThroughFact {
+  key: string;
+  value: CaFreshFruitPassThroughFactValue;
+}
+
+export const CA_FRESH_FRUIT_KEYS = {
+  /* Where the cost of the donated items was deducted: a CaFreshFruitDeductionFactValue. */
+  deduction: "ca_fresh_fruit.deduction",
+  /* Part II line 4: the 2024 FTB 3814 line 7, "Credit carryover from prior year" (the form). A number; 0 when none. */
+  carryover: "prior_year.ca_fresh_fruit_credit_carryover",
+} as const;
+
+const DONATION_CATEGORY = "self_employment";
+const DONATION_PREFIX = "ca_fresh_fruit_donation.";
+const PASS_THROUGH_CATEGORY = "state_local_tax";
+const PASS_THROUGH_PREFIX = "ca_fresh_fruit_pass_through.";
+
+const hasPrefix = (key: string, prefix: string): boolean => {
+  const parts = key.split(".");
+  return parts.length === 2 && `${parts[0]}.` === prefix && parts[1] !== "";
+};
+
+export const makeCaFreshFruitDonationFactKey = (slug: string): string =>
+  `${DONATION_PREFIX}${slug}`;
+
+export const makeCaFreshFruitPassThroughFactKey = (slug: string): string =>
+  `${PASS_THROUGH_PREFIX}${slug}`;
+
+export const isCaFreshFruitDonationFactKey = (key: string): boolean =>
+  hasPrefix(key, DONATION_PREFIX);
+
+export const isCaFreshFruitPassThroughFactKey = (key: string): boolean =>
+  hasPrefix(key, PASS_THROUGH_PREFIX);
+
+/* Every donation fact, in the order recorded. */
+export function getCaFreshFruitDonationFacts(
+  facts: ReadonlyArray<FactRow>,
+): CaFreshFruitDonationFact[] {
+  return facts
+    .filter((row) => row.category === DONATION_CATEGORY && isCaFreshFruitDonationFactKey(row.key))
+    .map((row) => ({ key: row.key, value: row.value as CaFreshFruitDonationFactValue }));
+}
+
+/* Every pass-through credit fact, in the order recorded. */
+export function getCaFreshFruitPassThroughFacts(
+  facts: ReadonlyArray<FactRow>,
+): CaFreshFruitPassThroughFact[] {
+  return facts
+    .filter(
+      (row) => row.category === PASS_THROUGH_CATEGORY && isCaFreshFruitPassThroughFactKey(row.key),
+    )
+    .map((row) => ({ key: row.key, value: row.value as CaFreshFruitPassThroughFactValue }));
+}
