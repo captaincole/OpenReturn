@@ -10,6 +10,7 @@ export * from "./kinds/alternativeMinimumTax.js";
 export * from "./kinds/americanSamoaExclusion.js";
 export * from "./kinds/archerMsa.js";
 export * from "./kinds/armedForcesMove.js";
+export * from "./kinds/assetAcquisition.js";
 export * from "./kinds/atRisk.js";
 export * from "./kinds/blindness.js";
 export * from "./kinds/business.js";

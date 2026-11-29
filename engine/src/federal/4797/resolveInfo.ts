@@ -14,6 +14,7 @@ import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../..
 import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { sendsToForm4797, type Destination } from "../6252/totals.js";
 import { resolve8582Info } from "../8582/resolveInfo.js";
+import { sellerSaleGap } from "../8594/figures.js";
 import { form4797Receipt, type Form4797Receipt } from "../8824/receivers.js";
 import { resolve8824Info } from "../8824/resolveInfo.js";
 import { qofSection1231GapOf } from "../8997/resolveInfo.js";
@@ -169,10 +170,13 @@ function partIVGaps(recaptures: Section179RecaptureFact[], businessIds: Set<stri
  * a recapture when business use drops to 50% or less
  * (irs-4797-inst-2025::sec::general-instructions::b01,
  * ::where-to-make-first-entry-for-certain-items::b04), a Form 6252 amount for
- * line 4, 10 or 15 (installmentFeeds), or a Form 8824 amount for line 5 or 16
- * (8824/receivers.ts). The explicit decision still wins.
+ * line 4, 10 or 15 (installmentFeeds), a Form 8824 amount for line 5 or 16
+ * (8824/receivers.ts), or the seller's Form 8594 of a business's assets
+ * (8594/figures.ts). The explicit decision still wins.
  */
 function mustFile4797(inputs: ResolverInputs, joint: boolean, exchangeKeys: string[]) {
+  const seller = sellerSaleGap(inputs.facts);
+  const sellerKeys = seller?.keys ?? [];
   const sales = readBusinessPropertySaleFacts(inputs.facts);
   const recaptures = readSection179RecaptureFacts(inputs.facts);
   const k1Keys = section1231K1s(inputs, joint).map(({ entity }) => entity.key);
@@ -198,10 +202,17 @@ function mustFile4797(inputs: ResolverInputs, joint: boolean, exchangeKeys: stri
         value: exchangeKeys.length > 0,
         triggeredByFactKeys: exchangeKeys,
       },
+      {
+        rule: `fallback: ${sellerKeys.length} sale(s) of a business's assets as the seller (Form 8594)`,
+        value: sellerKeys.length > 0,
+        triggeredByFactKeys: sellerKeys,
+      },
     ],
   });
   const factCount = keys.length + exchangeKeys.length;
-  return { resolution, sales, recaptures, installment, factCount };
+  // The seller's Form 8594 has no amount of its own here: it is the gap of the lines that take the sale.
+  const noFacts = seller?.gap ?? NO_FACTS;
+  return { resolution, sales, recaptures, installment, factCount, noFacts, sellerGap: seller?.gap };
 }
 
 const NO_FACTS =
@@ -303,11 +314,8 @@ function section1250Properties(placed: PlacedProperty[]) {
 export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   const receipt = form4797Receipt(resolve8824Info(inputs).form8824Totals);
-  const { resolution, sales, recaptures, installment, factCount } = mustFile4797(
-    inputs,
-    joint,
-    receipt.keys,
-  );
+  const { resolution, sales, recaptures, installment, factCount, noFacts, sellerGap } =
+    mustFile4797(inputs, joint, receipt.keys);
   const filed: Form4797FilingInfo = { mustFile: { "form-4797": resolution } };
   if (resolution.value !== true) return filed;
   const { activities, unanswered: unansweredSales } = saleActivities(inputs, joint, sales.sales);
@@ -319,7 +327,7 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   const forms = getForm1099SFacts(inputs.facts);
   const shared = sharedForms(sales.sales);
   const gap =
-    (factCount === 0 ? NO_FACTS : undefined) ??
+    (factCount === 0 ? noFacts : undefined) ??
     (malformed.length > 0 ? `Malformed Form 4797 fact(s): ${malformed.join(", ")}.` : undefined) ??
     sharedFormGap(sales.sales, shared) ??
     sales.sales.map((sale) => saleGap(sale.value, priceOf(sale, forms, shared))).find(Boolean);
@@ -347,6 +355,7 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   );
   // A QOF deferral or inclusion of section 1231 gain is a line 2 row the engine does not print (8997).
   const summary =
+    sellerGap ??
     summaryGap(inputs, joint, receipt.gap) ??
     installment.gap ??
     passiveLossGap(inputs, placed) ??
