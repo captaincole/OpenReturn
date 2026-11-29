@@ -10,6 +10,7 @@ import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
 import { prisonLaborCreditOnReturn } from "../3507/creditUsed.js";
 import { PRIOR_YEAR_AMT_CREDIT_USED, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
+import { competesCreditOnReturn } from "../3531/creditUsed.js";
 import { repealedCreditsUsedTotal } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn } from "../3547/creditUsed.js";
@@ -83,7 +84,8 @@ export function californiaTaxLiability(
    * FTB 3554's New Employment Credit, FTB 3814's new donated fresh fruits or
    * vegetables credit, FTB 3808's MEA hiring credit, FTB 3548's disabled access credit and FTB 3547's
    * credit (Section A2), then
-   * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3592's College Access,
+   * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3531's California
+   * Competes, FTB 3592's College Access,
    * FTB 3835's State Historic Rehabilitation and FTB 3503's natural heritage
    * preservation credits (Section B2).
    */
@@ -103,6 +105,8 @@ export function californiaTaxLiability(
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  const competes = competesCreditOnReturn(read, info);
+  if (typeof competes !== "number") return competes;
   const collegeAccess = collegeAccessCreditOnReturn(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
   const historicRehab = historicRehabCreditOnReturn(read, info);
@@ -125,6 +129,7 @@ export function californiaTaxLiability(
     agTransport,
     enterpriseZone,
     tta,
+    competes,
     collegeAccess,
     historicRehab,
     heritage,

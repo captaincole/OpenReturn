@@ -4,7 +4,7 @@
  * (the DECISION in repealedCredits.ts): in Section A2 FTB 3541's original
  * and new credits, FTB 3807's, FTB 3554's, FTB 3814's, FTB 3808's, FTB 3548's and FTB
  * 3547's (schedule-p/sectionA2.ts); in Section B2 FTB 3541's program 3.0,
- * soundstage and program 4.0 credits, FTB 3805Z's, FTB 3809's, FTB 3592's,
+ * soundstage and program 4.0 credits, FTB 3805Z's, FTB 3809's, FTB 3531's, FTB 3592's,
  * FTB 3835's and FTB 3503's (schedule-p/sectionB2.ts).
  * The engine fills lines 6 to 8 and 16 to 18.
  */
@@ -13,6 +13,7 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageSectionB2RowCount } from "../3503/creditUsed.js";
+import { competesSectionB2RowCount } from "../3531/creditUsed.js";
 import { filmCreditsAvailable, filmSectionB2Credits } from "../3541/creditUsed.js";
 import { agTransportCreditOffered } from "../3547/creditUsed.js";
 import { disabledAccessCreditOffered } from "../3548/creditUsed.js";
@@ -81,6 +82,7 @@ function rowsBefore(read: ReadField, info: BaseFilingInfo, section: RepealedCred
     film.length,
     enterpriseZoneSectionB2Count(read, info),
     ttaSectionB2RowCount(read, info),
+    competesSectionB2RowCount(read, info),
     collegeAccessSectionB2RowCount(read, info),
     historicRehabSectionB2RowCount(read, info),
     naturalHeritageSectionB2RowCount(read, info),
