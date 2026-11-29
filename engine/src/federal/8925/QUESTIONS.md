@@ -65,6 +65,19 @@ Each place where the form and its instructions do not settle a rule. Short answe
 - Default: a related person files a Form 8925 with its own return. The engine counts only the policyholders stated on this return.
 - Changes dollars: no.
 
+## 11. A consent given before a material change to the contract
+
+- Source: "any material increase in the death benefit or other material change to the contract will cause it to be treated as a new contract" (form-8925-rev-9-2017-page-2::b01). "The written consent is not valid unless the related employer-owned life insurance contract is issued ... within a year after the consent was executed" (line-4a::b01).
+- Default: the fact states the count without a valid consent, so the taxpayer decides. The text does not say whether the new contract needs a new consent; it points to Notice 2009-48, Q&A-14, which the corpus does not hold.
+- Found by: the blind fill (a 2003 contract exchanged and increased in 2020, with the consent stated valid).
+- Changes dollars: no on this form (lines 4a and 4b only). It can change whether a later death benefit is income (question 1).
+
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc75bc, 2026-11-28): no variable or parameter for Form 8925, employer-owned life insurance or section 101(j). Not modeled, so nothing compared.
+- The repository names no other reference implementation for this form. Nothing else compared.
+- The blind fill (14 cases, from the blank form and its instructions only) matched the engine on every line.
+
 ## Confidence
 
 | Field group | Confidence |
