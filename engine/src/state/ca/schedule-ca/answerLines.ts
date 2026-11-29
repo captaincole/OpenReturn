@@ -11,6 +11,7 @@ import { agTransportDeductionReduction } from "../3547/deductionReduction.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { scheduleEAdjustment } from "../3801/worksheetBindings.js";
 import { freshFruitDeductionReduction } from "../3814/deductionReduction.js";
+import { highRoadDeductionReduction, highRoadWith3801Gap } from "../3820/deductionReduction.js";
 import { homelessHiringDeductionReduction } from "../3831/deductionReduction.js";
 import type { DepreciationAdjustment } from "./activities.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
@@ -99,8 +100,8 @@ const HOMELESS_HIRING_WITH_3801_GAP =
 
 /*
  * Column C: the credits that reduce the deduction for the same costs, FTB
- * 3547's, FTB 3814's and FTB 3831's (each deductionReduction.ts). Undefined while one
- * waits; a gap passes through.
+ * 3547's, FTB 3814's, FTB 3831's and FTB 3820's (each deductionReduction.ts).
+ * Undefined while one waits; a gap passes through.
  */
 function sameCostCredits(info: ScheduleCaFilingInfo, line: "line3" | "line5" | "line6") {
   const agTransport = agTransportDeductionReduction(info, line);
@@ -108,15 +109,22 @@ function sameCostCredits(info: ScheduleCaFilingInfo, line: "line3" | "line5" | "
   // FTB 3831: the wages paid to the eligible individuals (3831/deductionReduction.ts).
   const homelessHiring = homelessHiringDeductionReduction(info, line);
   if (isUnsupportedResult(freshFruit)) return freshFruit;
-  if (agTransport === undefined || freshFruit === undefined || homelessHiring === undefined) {
+  const highRoad = highRoadDeductionReduction(info, line);
+  if (isUnsupportedResult(highRoad)) return highRoad;
+  if (
+    agTransport === undefined ||
+    freshFruit === undefined ||
+    homelessHiring === undefined ||
+    highRoad === undefined
+  ) {
     return undefined;
   }
-  const total = agTransport + freshFruit + homelessHiring;
-  return { agTransport, freshFruit, homelessHiring, total };
+  const total = agTransport + freshFruit + homelessHiring + highRoad;
+  return { agTransport, freshFruit, homelessHiring, highRoad, total };
 }
 
 /* Column B takes none of them. */
-const NO_CREDITS = { agTransport: 0, freshFruit: 0, homelessHiring: 0, total: 0 };
+const NO_CREDITS = { agTransport: 0, freshFruit: 0, homelessHiring: 0, highRoad: 0, total: 0 };
 
 export function line5Column(
   form: Record<string, unknown>,
@@ -135,6 +143,7 @@ export function line5Column(
   if (credits.agTransport > 0) return unsupported(AG_TRANSPORT_WITH_3801_GAP);
   if (credits.freshFruit > 0) return unsupported(FRESH_FRUIT_WITH_3801_GAP);
   if (credits.homelessHiring > 0) return unsupported(HOMELESS_HIRING_WITH_3801_GAP);
+  if (credits.highRoad > 0) return highRoadWith3801Gap();
   const adjustment = scheduleEAdjustment(form, info);
   if (adjustment === undefined || isUnsupportedResult(adjustment)) return adjustment;
   const amount = side === "subtraction" ? -adjustment : adjustment;

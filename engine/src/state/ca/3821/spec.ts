@@ -11,4 +11,13 @@ export const form3821Spec = makeFormSpec({
   relativeDir: "state/ca/3821",
   register,
   resolveInfo: resolve3821Info,
+  /*
+   * "Complete a separate form FTB 3821 for the credit generated and for each
+   * Schedule K-1 with credit received from a PTE"
+   * (ca-3821-inst-2025::sec::specific-line-instructions::b01): one copy per form.
+   */
+  copies: {
+    count: (info) => Math.max(1, info?.cannabisEquityForms?.length ?? 1),
+    select: (info, index) => info && { ...info, form3821CopyIndex: index },
+  },
 });

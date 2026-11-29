@@ -128,8 +128,9 @@ export function homelessHiringA2Count(read: ReadField, info: BaseFilingInfo) {
  * DECISION (2026-11-28, by the author, 3831-1): in Schedule P (540) Section
  * A2 the Homeless Hiring Tax Credit takes the line after FTB 3541's original
  * and new motion picture credits and FTB 3807's LAMBRA credit, and before
- * FTB 3554's New Employment Credit (234), FTB 3814's credit (238), FTB 3548's
- * (205), FTB 3547's (204) and FTB 3540's credits.
+ * FTB 3554's New Employment Credit (234), FTB 3814's credit (238), FTB 3821's
+ * (247), FTB 3820's (246), FTB 3808's (211), FTB 3548's (205), FTB 3547's
+ * (204) and FTB 3540's credits.
  * - Schedule P (540) Section A2: "Follow the Credit Table Instructions to find
  *   out in which section to claim your credit. Then complete column (a)
  *   through column (d) for each credit in each section before going to the

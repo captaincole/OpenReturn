@@ -7,14 +7,17 @@
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank } from "../../../money.js";
+import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { filmCreditsAvailable, SECTION_A2_FILM_LINES } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
+import { meaA2Count } from "../3808/figures.js";
 import { freshFruitA2Count } from "../3814/creditUsed.js";
+import { highRoadA2Count } from "../3820/creditUsed.js";
+import { cannabisEquityA2Count } from "../3821/creditUsed.js";
 import { homelessHiringA2Count } from "../3831/creditUsed.js";
 import type { Form3548FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line5Of, line6Of, line7Of, line8Of } from "./lines.js";
@@ -48,7 +51,7 @@ const NO_SCHEDULE_P = unsupported(
   "The disabled access credit cannot reduce regular tax below tentative minimum tax (ca-3548-form-2025::sec::f-limitations::b03), which Schedule P (540) Section A2 figures (ca-540-sched-p-inst-2025::sec::credit-table::b01); the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (::b-who-must-file::b01).",
 );
 const NO_A2_LINE = unsupported(
-  "Schedule P (540) Section A2 lines 6 to 8 already hold the credits that come before it (the motion picture, LAMBRA, New Employment and FTB 3814 credits), so the disabled access credit would take line 9, which the engine does not fill.",
+  "Schedule P (540) Section A2 lines 6 to 8 already hold the credits that come before it (the motion picture, LAMBRA, FTB 3831, New Employment, FTB 3814, FTB 3821, FTB 3820 and FTB 3808 credits), so the disabled access credit would take line 9, which the engine does not fill.",
 );
 
 /* Lines 1 to 8; lines 1 to 4 are undefined with no expenditures of the taxpayer's own business. */
@@ -158,9 +161,26 @@ export function disabledAccessScheduleLine(
   // FTB 3831's credit (244) too (the DECISION in 3831/creditUsed.ts).
   const homelessHiring = homelessHiringA2Count(read, info);
   if (typeof homelessHiring !== "number") return homelessHiring;
+  // FTB 3821's credit (247) comes before it too (the DECISION in 3821/creditUsed.ts).
+  const cannabisEquity = cannabisEquityA2Count(read, info);
+  if (typeof cannabisEquity !== "number") return cannabisEquity;
+  // FTB 3820's credit (246) comes before it too (the DECISION in 3820/creditUsed.ts).
+  const highRoad = highRoadA2Count(read, info);
+  if (typeof highRoad !== "number") return highRoad;
+  // FTB 3808's MEA credit (211) too (the DECISION in 3808/creditUsed.ts).
+  const mea = meaA2Count(read, info);
+  if (typeof mea !== "number") return mea;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
-  const before =
-    filmA2 + (lambra > 0 ? 1 : 0) + homelessHiring + (newEmployment > 0 ? 1 : 0) + freshFruit;
+  const before = sum(
+    filmA2,
+    lambra > 0 ? 1 : 0,
+    homelessHiring,
+    newEmployment > 0 ? 1 : 0,
+    freshFruit,
+    cannabisEquity,
+    highRoad,
+    mea,
+  );
   const line = SECTION_A2_FILM_LINES[0] + before;
   return line > LAST_FILLED_A2_LINE ? NO_A2_LINE : line;
 }

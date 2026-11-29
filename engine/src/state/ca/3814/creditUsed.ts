@@ -44,7 +44,7 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3814-inst-2025::sec::d-limitations::b03), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit and FTB 3554's New Employment Credit fill Schedule P (540) Section A2 lines 6 to 8, so code 238 goes on line 9, which the engine does not fill.",
+  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit and FTB 3554's New Employment Credit fill Schedule P (540) Section A2 lines 6 to 8, so code 238 goes on line 9, which the engine does not fill.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
