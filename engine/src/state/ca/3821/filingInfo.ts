@@ -18,6 +18,8 @@ export interface CannabisEquityForm {
   licenseNumber?: string;
   /* The own form: the DCC approved the fee relief for the license period that begins in 2025. */
   qualified: boolean;
+  /* The own form: the licensee fact does not answer the approval yet, so lines 1 to 6 wait. */
+  approvalPending?: boolean;
   /* The K-1 form: line 2 as stated, with cents. */
   passThroughCredit?: number;
   /* Line 3 as stated, with cents. */

@@ -30,21 +30,26 @@ function licenseeOf(
 /*
  * The own form: the taxpayer's license, or last year's carryover of the own
  * form. Undefined when neither puts an amount on it: a license with no fee
- * relief this year and a carryover of 0 (an unstated carryover counts, so it
- * is asked).
+ * relief this year and a carryover of 0. An answer not stated yet counts, so
+ * it is asked: the carryover, or the approval that decides line 1 ("A
+ * qualified taxpayer ... means an equity licensee that has received
+ * approval", ca-3821-inst-2025::sec::b-qualified-taxpayer::b01).
  */
 function ownFormOf(inputs: ResolverInputs): CannabisEquityForm | undefined {
   const licensee = licenseeOf(inputs);
   const carryover = num(inputs, CA_CANNABIS_EQUITY_KEYS.carryover);
   const qualified = licensee?.feeReliefApprovedForPeriod === true;
+  const approvalPending =
+    licensee !== undefined && typeof licensee.feeReliefApprovedForPeriod !== "boolean";
   const carries = carryover === undefined ? licensee !== undefined : carryover > 0;
-  if (!qualified && !carries) return undefined;
+  if (!qualified && !carries && !approvalPending) return undefined;
   return {
     kind: "own",
     factKey: CA_CANNABIS_EQUITY_KEYS.licensee,
     licenseeName: filled(licensee?.licenseeName),
     licenseNumber: filled(licensee?.licenseNumber),
     qualified,
+    ...(approvalPending ? { approvalPending } : {}),
     carryover: carryover === undefined ? undefined : atLeast(0, carryover),
   };
 }
@@ -95,9 +100,8 @@ function missingOf(form: CannabisEquityForm, inputs: ResolverInputs): string[] {
   if (form.kind === "pass_through") {
     return partI || form.passThroughCredit === undefined ? [form.factKey] : [];
   }
-  const approval = licenseeOf(inputs)?.feeReliefApprovedForPeriod;
   return [
-    ...(partI || typeof approval !== "boolean" ? [form.factKey] : []),
+    ...(partI || form.approvalPending === true ? [form.factKey] : []),
     ...(form.carryover === undefined ? [CA_CANNABIS_EQUITY_KEYS.carryover] : []),
   ];
 }
@@ -156,6 +160,10 @@ export function resolve3821Info(inputs: ResolverInputs): Form3821FilingInfo {
   };
 }
 
+/* The own form on the return, else undefined (FTB 3821 does not file, or no own form). */
+const ownFormFiled = (inputs: ResolverInputs) =>
+  resolve3821Info(inputs).cannabisEquityForms?.find((form) => form.kind === "own");
+
 /*
  * FTB 4197's CBIS row, column (c): the credit the taxpayer's own license
  * generated this year, FTB 3821 line 1 (ca-4197-inst-2025::sec::column-a::b02:
@@ -163,7 +171,15 @@ export function resolve3821Info(inputs: ResolverInputs): Form3821FilingInfo {
  * activity"). 0 while FTB 3821 does not file or no own credit is generated.
  */
 export function cannabisEquityGenerated(inputs: ResolverInputs): number {
-  const own = resolve3821Info(inputs).cannabisEquityForms?.find((form) => form.kind === "own");
+  const own = ownFormFiled(inputs);
   if (own === undefined) return 0;
   return formLines({ qualified: own.qualified, carryover: 0 }).line1 ?? 0;
 }
+
+/*
+ * The own FTB 3821 files, so FTB 4197's CBIS column (d) holds its line 5a,
+ * a carryover used this year included ("the total credits claimed/used this
+ * year from the trade or business activity", ca-4197-inst-2025::sec::column-a::b03).
+ */
+export const cannabisEquityOwnFormFiles = (inputs: ResolverInputs): boolean =>
+  ownFormFiled(inputs) !== undefined;

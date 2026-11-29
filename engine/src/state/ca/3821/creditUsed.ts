@@ -51,9 +51,9 @@ const NO_SECTION_A2_LINE = unsupported(
   "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3554's New Employment Credit and FTB 3814's credit fill Schedule P (540) Section A2 lines 6 to 8, so code 247 goes on line 9, which the engine does not fill.",
 );
 
-/* Lines 1 to 4 of one form; undefined while its credit or carryover waits. */
+/* Lines 1 to 4 of one form; undefined while its credit, carryover or approval waits. */
 export function linesOfForm(form: CannabisEquityForm): FormLines | undefined {
-  if (form.carryover === undefined) return undefined;
+  if (form.carryover === undefined || form.approvalPending === true) return undefined;
   if (form.kind === "pass_through" && form.passThroughCredit === undefined) return undefined;
   return formLines({
     qualified: form.qualified,

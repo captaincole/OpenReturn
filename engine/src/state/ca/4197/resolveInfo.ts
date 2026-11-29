@@ -11,7 +11,7 @@ import {
 import { spousePropertiesOnReturn } from "../../../federal/rentals/passive.js";
 import { sum } from "../../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
-import { cannabisEquityGenerated } from "../3821/resolveInfo.js";
+import { cannabisEquityGenerated, cannabisEquityOwnFormFiles } from "../3821/resolveInfo.js";
 import { cannabisActivityDeductions } from "./cannabisActivities.js";
 import type { Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
 import {
@@ -58,7 +58,7 @@ function cannabisRow(
   const generated = statedDollars(sum(...activities.map((each) => each.value.creditsGenerated)));
   const used = statedDollars(sum(...activities.map((each) => each.value.creditsClaimedUsed)));
   const equity = cannabisEquityGenerated(inputs);
-  const onlyEquity = generated === 0 && used === 0 && equity > 0;
+  const onlyEquity = generated === 0 && used === 0 && cannabisEquityOwnFormFiles(inputs);
   const row: Omit<PartIRow, "code"> = {
     deductions: cannabisDeductionsTotal(figures.deductions),
     creditsGenerated: generated + equity,

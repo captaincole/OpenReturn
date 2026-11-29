@@ -12,6 +12,7 @@ import {
   isCaCannabisEquityPassThroughFactKey,
   makeCaCannabisActivityFactKey,
   makeCaCannabisEquityPassThroughFactKey,
+  makeOtherStateTaxFactKey,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
@@ -160,6 +161,21 @@ describe("FTB 3821 asks", () => {
     const run = evaluate(replaced(LICENSEE, { ...licensee, feeReliefApprovedForPeriod: "yes" }));
     expect(run.missing).toEqual([LICENSEE]);
   });
+
+  it("a license with no approval answer and a carryover of 0 still files, asks, and the credit waits", () => {
+    const facts = [
+      ...without(TIDE, CARRYOVER, LICENSEE),
+      row("state_local_tax", LICENSEE, { ...licensee, feeReliefApprovedForPeriod: undefined }),
+      row("other", CARRYOVER, 0),
+    ];
+    const run = evaluate(facts);
+    expect(run.files("form-3821")).toBe(true);
+    expect(run.missing).toEqual([LICENSEE]);
+    expect(run.line("1_credit_amount")).toBeUndefined();
+    expect(run.line("4_total_available_credit")).toBeUndefined();
+    expect(run.value("form-540", "line.43_credit_amount")).toBeUndefined();
+    expect(run.value("form-540", "line.48_tax_after_credits")).toBeUndefined();
+  });
 });
 
 describe("FTB 3821 lines and copies", () => {
@@ -241,5 +257,43 @@ describe("FTB 4197 reads FTB 3821", () => {
     const run = evaluate(replaced(key, { businessKey: EVENTS_KEY, creditsGenerated: 500 }));
     expect(run.value("form-4197", "0.part1.1_credits_generated_col_c")).toBe(10500);
     expect(isGap(run.field("form-4197", "0.part1.1_credits_claimed_used_col_d"))).toBe(true);
+  });
+
+  it("an own form with only a carryover: column (c) 0, column (d) the carryover used (::column-a::b03)", () => {
+    const facts = [
+      ...without(TIDE, LICENSEE),
+      row("state_local_tax", LICENSEE, { ...licensee, feeReliefApprovedForPeriod: false }),
+    ];
+    const run = evaluate(facts);
+    expect(run.line("5a_credit_claimed")).toBe(1800);
+    expect(run.value("form-4197", "0.part1.1_credits_generated_col_c")).toBe(0);
+    expect(run.value("form-4197", "0.part1.1_credits_claimed_used_col_d")).toBe(1800);
+  });
+});
+
+describe("Schedule S line 2 with FTB 3821", () => {
+  const otherState = row("state_local_tax", makeOtherStateTaxFactKey("ny"), {
+    state: "NY",
+    items: [
+      { description: "Wages earned in New York", californiaAmount: 6000, otherStateAmount: 6000 },
+    ],
+    taxPaid: 300,
+    otherStateAdjustedGrossIncome: 6000,
+  });
+
+  it("is Form 540 line 35 less the code 247 credit used (ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b01)", () => {
+    const run = evaluate([...base.facts, otherState]);
+    expect(run.files("schedule-s")).toBe(true);
+    const line35 = run.value("form-540", "line.35_total_tax_after_credits") as number;
+    const used = run.value("form-3821", "0.line.5a_credit_claimed") as number;
+    expect(used).toBeGreaterThan(0);
+    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(line35 - used);
+  });
+
+  it("without FTB 3821 facts it is Form 540 line 35", () => {
+    const run = evaluate([...withoutEquity, otherState]);
+    expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(
+      run.value("form-540", "line.35_total_tax_after_credits"),
+    );
   });
 });
