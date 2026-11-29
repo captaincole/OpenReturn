@@ -41,6 +41,10 @@ describe("Form 7204 line 6c (irs-7204-inst-2025::sec::line-6c::b01)", () => {
     expect(referenceIdOf("GM", 12)).toBe("202512GM0012");
   });
 
+  it("skips a counter whose reference ID is stated on another contested tax", () => {
+    expect(referenceCounters(["GM", "GM", "JA"], new Set(["202512GM0001"]))).toEqual([2, 3, 1]);
+  });
+
   it("no contested tax gives no counter", () => {
     expect(referenceCounters([])).toEqual([]);
   });

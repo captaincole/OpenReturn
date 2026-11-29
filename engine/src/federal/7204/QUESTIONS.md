@@ -34,14 +34,14 @@ Each place where the form and its instructions do not settle a rule. Form 7204 c
 ### 6. Line 6d, the country code — done (a stated answer)
 
 - Text: "the code of the country or U.S. territory ... using the two-letter codes provided at IRS.gov/CountryCodes" (`line-6d::b01`).
-- The code is a stated answer of the contested tax fact (two capital letters, else the fact is listed as missing). The engine checks that the named stated foreign taxes have one country, but not that the code matches the name. A table of the codes is item 12.
+- The code is a stated answer of the contested tax fact, its `country` (two capital letters, else the fact is listed as missing). Schedule C (Form 1116) Part V column 4 reads the same answer. The engine checks that the named stated foreign taxes have one country, but not that the code matches the name. A table of the codes is item 12.
 
 ### 7. Line 6e, the amount and the dates — done
 
 - Text: "the amount of contested foreign income tax remitted, in local currency, and the date(s) of the remittance(s)" (`line-6e::b01`), dates as mm/dd/yyyy (`irs-7204-face-2025::sec::face-page-1::b06`).
 - Each remittance is a stated foreign tax that Form 1116 reads, and the contested tax names them. The first box prints the total with the currency code ("EUR 10,000.00"). The one continuation row prints "Remitted" and each date, with each amount when there is more than one and they fit in 100 characters; else the dates alone; more than seven dates make the row a gap. Cents print. The currency code is a stated answer.
 - A remittance whose date is not mm/dd/yyyy (Form 1116 column (l) allows "Various") makes the dates row a gap: each payment needs its own stated foreign tax.
-- A later payment of tax on income already on line 1a states grossIncome 0, so Form 1116 counts the income once (facts/kinds/contestedForeignTax.ts).
+- A later payment of tax on income already on line 1a states grossIncome 0, so Form 1116 counts the income once (the contested tax fact, `facts/kinds/foreignTaxRedetermination.ts`).
 
 ### 8. Line 6a, two rows — done
 
@@ -51,7 +51,13 @@ Each place where the form and its instructions do not settle a rule. Form 7204 c
 ### 9. The annual notice in later years — not a 2025 line
 
 - Text: "Taxpayers that make the provisional credit election must, for each subsequent tax year up to and including the tax year in which the contest is resolved, file annually Schedule C (Form 1116)" (`how-to-file::b01`); item 2 of the form is the agreement to do so (`irs-7204-face-2025::sec::face-page-1::b03`).
-- The notice goes on Schedule C (Form 1116) Part V of 2026 and later returns (`irs-1116-schc-inst-2025::sec::purpose-of-schedule::b03`). The engine records nothing for it. Line 6c's reference ID must stay the same on those returns (`line-6c::b02`).
+- The notice goes on Schedule C (Form 1116) Part V of 2026 and later returns (`irs-1116-schc-inst-2025::sec::purpose-of-schedule::b03`; the regulation agrees, `cfr-26-2025::sec::s1.905-1::d-4-iv`). Line 6c's reference ID must stay the same on those returns (`line-6c::b02`).
+- Done: one fact for both forms. Form 7204 and Schedule C read the same contested tax fact. Its column 1, `relationBackYearEnd`, is line 1: a contest of 2025 is this return's Form 7204, and a contest of an earlier year is in this return's Part V, never on a Form 7204 (`facts electedOnEarlierReturn`). Lines 6b, 6c and 6d are Part V columns 2, 3 and 4. Part V's own answers (the category, column 5 in dollars, columns 6 to 10) are optional for Form 7204, and its own answers (the named stated foreign taxes, the currency, line 6a, the payor's number) are optional for Schedule C. `tests/unit/federal/7204/withScheduleC.test.ts` checks that the 2026 Part V row of a 2025 contest repeats its Form 7204 lines.
+
+### 9a. Line 6c when the fact states a reference ID — done
+
+- Text: "The taxpayer must create and use a reference ID number that uniquely identifies each contested foreign income tax" (`line-6c::b01`); "The same reference ID number must be used consistently from tax year to tax year" (`line-6c::b02`).
+- A stated `referenceId` prints on line 6c as stated, so Schedule C Part V of the later years prints the same ID. With none stated, the engine builds one, and the counter skips a number that a stated ID of the same year, month and country uses. The engine does not check a stated ID against the format. No dollars change.
 
 ### 10. Signatures and attachments — not fields
 

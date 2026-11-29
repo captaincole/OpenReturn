@@ -145,9 +145,11 @@ const GERMAN_MARCH = makeStatedForeignTaxKey("germany-assessment-march");
 const GERMAN_SEPTEMBER = makeStatedForeignTaxKey("germany-assessment-september");
 const JAPAN_REASSESSMENT = makeStatedForeignTaxKey("japan-reassessment");
 
+/* Cash basis: line 1 is the year the tax was remitted, 2025. */
 export const germanContest: ContestedForeignTaxValue = {
+  relationBackYearEnd: "12/31/2025",
   foreignTaxKeys: [GERMAN_MARCH, GERMAN_SEPTEMBER],
-  countryCode: "GM",
+  country: "GM",
   currency: "EUR",
   description:
     "Foreign initiated audit of 2024 wages for services in Munich; German individual income tax " +
@@ -157,8 +159,9 @@ export const germanContest: ContestedForeignTaxValue = {
 };
 
 export const japanContest: ContestedForeignTaxValue = {
+  relationBackYearEnd: "12/31/2025",
   foreignTaxKeys: [JAPAN_REASSESSMENT],
-  countryCode: "JA",
+  country: "JA",
   currency: "JPY",
   description:
     "Reassessment of the 2025 Tokyo project wages; Japanese income tax on a nonresident; request for reinvestigation at the National Tax Tribunal.",

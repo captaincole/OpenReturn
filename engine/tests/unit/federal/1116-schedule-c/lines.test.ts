@@ -6,7 +6,6 @@
 
 import { describe, expect, it } from "vitest";
 import type {
-  ContestedForeignTaxFact,
   ForeignTaxRedeterminationFact,
   ForeignTaxRedeterminationValue,
 } from "../../../../src/facts/index.js";
@@ -27,6 +26,7 @@ import {
   scheduleCCopies,
   yearBlocks,
   type PartIIIRow,
+  type PartVContestFact,
   type PartVRow,
   type PlanInputs,
   type YearBlock,
@@ -240,9 +240,7 @@ describe("what each part prints", () => {
   });
 });
 
-const contest = (
-  value: Partial<ContestedForeignTaxFact["value"]> = {},
-): ContestedForeignTaxFact => ({
+const contest = (value: Partial<PartVContestFact["value"]> = {}): PartVContestFact => ({
   key: `contested_foreign_tax.c-${(next += 1)}`,
   value: {
     category: "general",
@@ -287,6 +285,13 @@ describe("Part V", () => {
     expect(reportsContest(contest({ resolved: true, dateResolved: "11/30/2024" }), 2025)).toBe(
       false,
     );
+  });
+
+  it("starts the year after the Form 7204 election: a contest of this year is not reported", () => {
+    // purpose-of-schedule::b03: "For each tax year following the year in which a provisional foreign tax credit election is made".
+    expect(reportsContest(contest({ relationBackYearEnd: "12/31/2025" }), 2025)).toBe(false);
+    expect(reportsContest(contest({ relationBackYearEnd: "12/31/2025" }), 2026)).toBe(true);
+    expect(reportsContest(contest({ relationBackYearEnd: "2024" }), 2025)).toBe(false);
   });
 
   it("six contested taxes are a gap: the form prints five", () => {

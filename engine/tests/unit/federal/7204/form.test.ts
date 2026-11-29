@@ -155,7 +155,7 @@ describe("Form 7204 who files (irs-7204-inst-2025::sec::who-must-file::b01)", ()
 
 describe("Form 7204 waits on its answers", () => {
   it("a missing answer inside the fact lists the fact and blanks only its line", () => {
-    const incomplete = { ...germanContest, payorName: " ", countryCode: "Germany" };
+    const incomplete = { ...germanContest, payorName: " ", country: "Germany" };
     const run = evaluate(replaced(GERMAN_KEY, incomplete));
     expect(run.pending).toEqual([GERMAN_KEY]);
     expect(run.value("0.line.6b_payor_name")).toBeUndefined();
@@ -184,7 +184,10 @@ describe("Form 7204 gaps", () => {
 
   it("remittances paid to two countries", () => {
     const run = withGerman({
-      foreignTaxKeys: [...germanContest.foreignTaxKeys, makeStatedForeignTaxKey("japan-wage-tax")],
+      foreignTaxKeys: [
+        ...(germanContest.foreignTaxKeys ?? []),
+        makeStatedForeignTaxKey("japan-wage-tax"),
+      ],
     });
     expect(run.field("0.line.6d_country_code")).toMatchObject(UNSUPPORTED);
   });

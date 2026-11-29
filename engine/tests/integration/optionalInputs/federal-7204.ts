@@ -1,10 +1,9 @@
 /* Inputs the required-inputs check does not remove, and why: requiredInputs.test.ts reads every file here. */
 
-export const OPTIONAL: Array<[RegExp, string]> = [
-  [
-    /^contested_foreign_tax\.[^.]+$/,
-    "each fact is one whole contested foreign tax (one Form 7204); whether the taxpayer contests " +
-      "a foreign tax is Cade's question. Form 7204 lists the fact again while an answer inside it " +
-      "(lines 6a to 6e) is missing, and lists its election until it is answered",
-  ],
-];
+/*
+ * None of Form 7204's own. The contested tax fact (contested_foreign_tax.<slug>)
+ * is one fact for Form 7204 and Schedule C (Form 1116): its entry is in
+ * federal-1116-schedule-c.ts, next to the fact kind's first form. The election
+ * is not optional: Form 7204 lists it until it is answered.
+ */
+export const OPTIONAL: Array<[RegExp, string]> = [];

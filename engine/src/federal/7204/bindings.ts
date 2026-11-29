@@ -128,13 +128,13 @@ function itemSixBindings(): Record<string, Answer<unknown>> {
       (contest) => contest.value.payorIdNumber,
       ["payorIdNumber"],
     ),
-    // Line 6c (line-6c::b01): year and month of line 1, country code, counter (lines.ts).
+    // Line 6c (line-6c::b01): the stated reference ID, else year and month of line 1, country code, counter (lines.ts).
     "0.line.6c_contested_tax_reference_id": contestLine(
       (contest) => contest.referenceId,
-      ["countryCode"],
+      ["country"],
     ),
     // Line 6d (line-6d::b01): the two-letter code from IRS.gov/CountryCodes, stated.
-    "0.line.6d_country_code": contestLine((contest) => contest.value.countryCode, ["countryCode"]),
+    "0.line.6d_country_code": contestLine((contest) => contest.value.country, ["country"]),
     "0.line.6e_amount_remitted_local_currency": line6e((currency, contest) =>
       line6eTotal(currency, contest.remittances),
     ),

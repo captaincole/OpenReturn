@@ -16,13 +16,13 @@ export interface Form7204Remittance {
 export interface Form7204Contest {
   key: string;
   value: Partial<ContestedForeignTaxValue>;
-  /* The fields of the fact that are not answered yet (contestedForeignTax.ts missingContestAnswers). */
+  /* The fields of the fact that Form 7204 needs and that are not answered yet (lines.ts missingContestAnswers). */
   missing: string[];
   /* The named stated foreign taxes that are on file, in the order named. */
   remittances: Form7204Remittance[];
   /* A named stated foreign tax is not recorded yet: line 6e waits. */
   remittanceWaiting: boolean;
-  /* Line 6c; undefined while the country code is not answered. */
+  /* Line 6c: the stated one, else built; undefined while neither it nor the country code is answered. */
   referenceId?: string;
   /* Why the content lines of this copy are gaps. */
   gap?: string;

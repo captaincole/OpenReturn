@@ -1,17 +1,22 @@
 import {
   FOREIGN_TAX_CREDIT_KEYS,
+  electedOnEarlierReturn,
   getContestedForeignTaxFacts,
   getStatedForeignTaxFacts,
   isStatedForeignTaxKey,
   isTwoLetterCode,
   makeProvisionalCreditElectionKey,
-  type ContestedForeignTaxFact,
   type StatedForeignTaxFact,
 } from "../../facts/index.js";
 import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { resolve1116Info } from "../1116/resolveInfo.js";
 import type { Form7204Contest, Form7204FilingInfo, Form7204Remittance } from "./filingInfo.js";
-import { referenceCounters, referenceIdOf } from "./lines.js";
+import { TAX_YEAR_END, missingContestAnswers, referenceCounters, referenceIdOf } from "./lines.js";
+
+/* One contested tax that this return's Form 7204 prints, with the answers it still needs. */
+type Contest = Pick<Form7204Contest, "key" | "value" | "missing">;
+
+const TAX_YEAR = Number(TAX_YEAR_END.year);
 
 const NO_CONTEST =
   "Form 7204 files by decision, but no contested foreign tax fact states the tax it makes the election for.";
@@ -30,7 +35,7 @@ const TWO_COUNTRIES =
 
 /* Why one contest's content lines are gaps, if they are. */
 function contestGap(
-  fact: ContestedForeignTaxFact,
+  fact: Contest,
   remittances: Form7204Remittance[],
   namedEarlier: ReadonlySet<string>,
 ): string | undefined {
@@ -43,7 +48,7 @@ function contestGap(
   return countries.size > 1 ? TWO_COUNTRIES : undefined;
 }
 
-function remittancesOf(fact: ContestedForeignTaxFact, stated: StatedForeignTaxFact[]) {
+function remittancesOf(fact: Contest, stated: StatedForeignTaxFact[]) {
   const keys = fact.value.foreignTaxKeys ?? [];
   const found = keys
     .map((key) => stated.find((each) => each.key === key))
@@ -57,8 +62,18 @@ function remittancesOf(fact: ContestedForeignTaxFact, stated: StatedForeignTaxFa
   return { remittances, waiting: found.length < keys.length };
 }
 
-/* The printed contests, each with its remittances, its gap and its line 6c reference ID. */
-function contestsOf(facts: ContestedForeignTaxFact[], inputs: ResolverInputs): Form7204Contest[] {
+const statedReferenceId = (contest: Contest): string | undefined => {
+  const id = contest.value.referenceId?.trim();
+  return id === undefined || id === "" ? undefined : id;
+};
+
+/*
+ * The printed contests, each with its remittances, its gap and its line 6c
+ * reference ID: the stated one, which Schedule C (Form 1116) Part V prints on
+ * the later returns ("The same reference ID number must be used consistently",
+ * irs-7204-inst-2025::sec::line-6c::b02), else one built from line 1 and line 6d.
+ */
+function contestsOf(facts: Contest[], inputs: ResolverInputs): Form7204Contest[] {
   const stated = getStatedForeignTaxFacts(inputs.facts);
   const named = new Set<string>();
   const contests = facts.map((fact) => {
@@ -67,14 +82,20 @@ function contestsOf(facts: ContestedForeignTaxFact[], inputs: ResolverInputs): F
     for (const key of fact.value.foreignTaxKeys ?? []) named.add(key);
     return { ...fact, remittances, remittanceWaiting: waiting, gap };
   });
-  const coded = contests.filter((contest) => isTwoLetterCode(contest.value.countryCode));
-  const counters = referenceCounters(coded.map((contest) => contest.value.countryCode as string));
+  const taken = new Set(contests.flatMap((contest) => statedReferenceId(contest) ?? []));
+  const built = contests.filter(
+    (contest) => statedReferenceId(contest) === undefined && isTwoLetterCode(contest.value.country),
+  );
+  const counters = referenceCounters(
+    built.map((contest) => contest.value.country as string),
+    taken,
+  );
   return contests.map((contest) => {
-    const index = coded.indexOf(contest);
-    const code = contest.value.countryCode as string;
-    return index === -1
-      ? contest
-      : { ...contest, referenceId: referenceIdOf(code, counters[index]) };
+    const index = built.indexOf(contest);
+    const referenceId =
+      statedReferenceId(contest) ??
+      (index === -1 ? undefined : referenceIdOf(contest.value.country as string, counters[index]));
+    return referenceId === undefined ? contest : { ...contest, referenceId };
   });
 }
 
@@ -83,10 +104,7 @@ function contestsOf(facts: ContestedForeignTaxFact[], inputs: ResolverInputs): F
  * inside it is missing or a named key is no stated foreign tax key, and each
  * named stated foreign tax that is not recorded.
  */
-function waitsOn(
-  contest: ContestedForeignTaxFact,
-  inputs: ResolverInputs,
-): Record<string, unknown> {
+function waitsOn(contest: Contest, inputs: ResolverInputs): Record<string, unknown> {
   const electionKey = makeProvisionalCreditElectionKey(contest.key);
   const keys = contest.value.foreignTaxKeys ?? [];
   const absent = keys.filter((key) => isStatedForeignTaxKey(key) && !inputs.factByKey.has(key));
@@ -102,7 +120,9 @@ function waitsOn(
  * Regulations section 1.905-1(c)(3) or 1.905-1(d)(4)"
  * (irs-7204-inst-2025::sec::who-must-file::b01). Each contested tax files one
  * form when the election is true, and while it is not answered yet (the form
- * lists it); false files none. The decision still wins, both ways.
+ * lists it); false files none. The decision still wins, both ways. A contested
+ * tax whose line 1 year is earlier was elected on that year's return: Schedule
+ * C (Form 1116) Part V reports it now (how-to-file::b01), and no Form 7204 files.
  *
  * DECISION (2026-11-28, by the author, 7204-1): one Form 7204 for each
  * contested tax, not one for each contest. The form face says "If you have
@@ -117,9 +137,13 @@ function waitsOn(
  * filled, and lines 6c to 6e hold one tax's reference ID, country and amount.
  */
 export function resolve7204Info(inputs: ResolverInputs): Form7204FilingInfo {
-  const elected = getContestedForeignTaxFacts(inputs.facts).filter(
-    (fact) => inputs.factByKey.get(makeProvisionalCreditElectionKey(fact.key)) !== false,
-  );
+  const elected: Contest[] = getContestedForeignTaxFacts(inputs.facts)
+    .filter(
+      (fact) =>
+        !electedOnEarlierReturn(fact.value, TAX_YEAR) &&
+        inputs.factByKey.get(makeProvisionalCreditElectionKey(fact.key)) !== false,
+    )
+    .map((fact) => ({ ...fact, missing: missingContestAnswers(fact.value) }));
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_7204",
     fallbacks: [

@@ -1,10 +1,11 @@
 /*
  * What Form 7204 prints where. The form has no arithmetic: line 6c is built
  * from line 1 and line 6d, line 6e adds the remittances in local currency, and
- * the rest is the return's identity or a stated answer
- * (facts/kinds/contestedForeignTax.ts).
+ * the rest is the return's identity or a stated answer (the contested tax
+ * fact, facts/kinds/foreignTaxRedetermination.ts).
  */
 
+import { isTwoLetterCode, type ContestedForeignTaxValue } from "../../facts/index.js";
 import { formatDollars, roundDollars, sum, wholePart } from "../../money.js";
 
 /*
@@ -15,6 +16,9 @@ import { formatDollars, roundDollars, sum, wholePart } from "../../money.js";
  * December 31, 2025 (QUESTIONS.md item 1).
  */
 export const TAX_YEAR_END = { month: "12", day: "31", year: "2025" } as const;
+
+/* Line 1 as the contested tax fact states it (relationBackYearEnd, Schedule C Part V column 1). */
+export const LINE_1_DATE = `${TAX_YEAR_END.month}/${TAX_YEAR_END.day}/${TAX_YEAR_END.year}`;
 
 /* Line 6c, characters 1 to 6: the year and month of line 1 (irs-7204-inst-2025::sec::line-6c::b01). */
 export const REFERENCE_YEAR_MONTH = `${TAX_YEAR_END.year}${TAX_YEAR_END.month}`;
@@ -31,14 +35,43 @@ export function referenceIdOf(countryCode: string, counter: number): string {
   return `${REFERENCE_YEAR_MONTH}${countryCode}${String(counter).padStart(REFERENCE_COUNTER_DIGITS, "0")}`;
 }
 
-/* The counter of each contested tax, in order: 1 for the first of its country, then 2, and so on. */
-export function referenceCounters(countryCodes: readonly string[]): number[] {
+/*
+ * The counter of each contested tax, in order: 1 for the first of its country,
+ * then 2, and so on. A counter whose reference ID is in `taken` (a stated one)
+ * is skipped: "a reference ID number that uniquely identifies each contested
+ * foreign income tax" (irs-7204-inst-2025::sec::line-6c::b01).
+ */
+export function referenceCounters(
+  countryCodes: readonly string[],
+  taken: ReadonlySet<string> = new Set(),
+): number[] {
   const seen = new Map<string, number>();
   return countryCodes.map((code) => {
-    const next = (seen.get(code) ?? 0) + 1;
+    let next = (seen.get(code) ?? 0) + 1;
+    while (taken.has(referenceIdOf(code, next))) next += 1;
     seen.set(code, next);
     return next;
   });
+}
+
+const blank = (text: string | undefined): boolean => text === undefined || text.trim() === "";
+
+/*
+ * The answers of the contested tax fact that Form 7204 needs and that are not
+ * given yet, by field name. Line 1 is this return's year end: a contest of an
+ * earlier year is Schedule C's (facts electedOnEarlierReturn).
+ */
+export function missingContestAnswers(value: Partial<ContestedForeignTaxValue>): string[] {
+  const needed: Array<[string, boolean]> = [
+    ["relationBackYearEnd", value.relationBackYearEnd !== LINE_1_DATE],
+    ["foreignTaxKeys", (value.foreignTaxKeys ?? []).length === 0],
+    ["country", !isTwoLetterCode(value.country)],
+    ["currency", blank(value.currency)],
+    ["description", blank(value.description)],
+    ["payorName", blank(value.payorName)],
+    ["payorIdNumber", blank(value.payorIdNumber)],
+  ];
+  return needed.filter(([, isMissing]) => isMissing).map(([name]) => name);
 }
 
 /*
