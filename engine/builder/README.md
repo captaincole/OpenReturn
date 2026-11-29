@@ -30,6 +30,9 @@ blank.pdf ──extract-widgets──► widgets.json + tiles ──labels.json�
 - **`workFiles.ts`**, **`formTarget.ts`** — where a form's files are: the work
   files in `.scratch/forms/<year>/<subpath>/`, the blank PDF, the catalog.
 - **`formStatus.ts`** — which steps of a form are done.
+- **`cutPages.ts`** — `blank.pdf` from the pages of a publication that print a
+  form (Schedule RDP is in FTB Pub. 737), as `blank.cut.json` names them. The
+  fields still fill.
 - **`tables/`** — parsers for official rate/tax tables (IRS HTML, FTB PDF)
   into the JSON the engine's `data/` modules load.
 
@@ -40,6 +43,7 @@ npm run form-engine -- form-status federal/8959     # which steps of a form are 
 npm run form-engine -- extract-widgets federal/8959 # PDF → .scratch/forms/…/widgets.json + numbered overlay tiles
 npm run form-engine -- seed-labels federal/8959     # catalog.json → labels.json; lists the widgets left to label
 npm run form-engine -- write-catalog federal/8959   # widgets.json + labels.json → catalog.json, every widget checked
+npm run form-engine -- cut-blank state/ca/schedule-rdp --from=<pdf>  # blank.pdf from the publication pages in blank.cut.json
 npm run form-engine -- ingest-federal-tax-table     # refresh the federal tax table JSON
 npm run form-engine -- ingest-exchange-rates        # refresh the H.10, IRS yearly average and Treasury rate tables (engine/src/data/exchange-rates/)
 ```
