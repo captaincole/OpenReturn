@@ -48,7 +48,12 @@ const balance = (beginning: number, end: number) => ({ beginning, end });
 export const RIBEIRA: ForeignCorporationFactValue = {
   owner: "taxpayer",
   categories: ["2", "3"],
-  votingStockPercentage: 12.73,
+  /*
+   * Item C counts direct, indirect and constructive stock
+   * (irs-5471-inst-2025::sec::item-c-percentage-of-voting-stock-owned::b01):
+   * 140,000 direct + 8,000 through Brenwick Holdings Inc. = 148,000 of 1,100,000.
+   */
+  votingStockPercentage: 13.45,
   periodBeginning: "2025-01-01",
   periodEnding: "2025-12-31",
   name: "Ribeira Azulejaria Lda",

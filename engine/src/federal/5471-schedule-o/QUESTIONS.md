@@ -4,41 +4,43 @@ Schedule O reports the organization or reorganization of a foreign corporation a
 
 ## Two texts conflict
 
-1. **5471-schedule-o-1: the rate for a foreign-currency price.** The instructions name no method for Schedule O. The engine takes the H.10 rate of the row's date (`lines.ts`), as `docs/rule-decisions.md` row 10 does for any dated amount.
+1. **5471-schedule-o-1: the rate for a foreign-currency price.** The instructions name no method for Schedule O. The engine takes the H.10 rate of the row's date (`lines.ts`), as `docs/rule-decisions.md` row 10 does for any dated amount. The row is in `DECISIONS.md`.
 
-## Doubts with no conflicting text
+## Should we do this now
 
-1. **Dates print as MM/DD/YYYY.** The Section D example enters "July 1, 2025" (`::section-d-disposition-of-stock::b02`). The date boxes of Sections C and D hold 10 characters, so the engine prints "07/01/2025", as Form 5471 line 1d does. No dollars.
-2. **Column (f) is in U.S. dollars.** Neither the form nor the instructions name the currency. Form 5471 reports in U.S. dollars elsewhere ("Report all information in U.S. dollars", `::schedule-f::b01`). Own reading. No dollars on the return.
-3. **A zero in column (f) prints "-0-".** The example: "Enters '-0-' in column (f) because the disposition was by gift" (`::section-d-disposition-of-stock::b02`). The engine prints a zero the same way in Section C (a gift or bequest received). No dollars.
-4. **Section E column (d)(3) is always U.S. dollars.** It is asked only "if transferor was U.S. person", and a U.S. person's basis is in dollars. A row's currency converts column (d)(2) only. No dollars.
-5. **The 4 years of Section F item (b) end with the corporation's annual accounting period.** "During the last 4 years" names no end date (`::section-f-additional-information::b01`). The engine counts back 4 years from the period end on page 1 of Form 5471: for a period ending 2025-12-31, dates from 2022-01-01 through 2025-12-31. No dollars.
-6. **"A date for which information was reported in Section E" is a Section E date of transfer.** The engine drops a reorganization date equal to any column (c) date and lists the most recent date left. A later reorganization not in Section E prints, because it is the most recent. No dollars.
-7. **Part II needs every section stated.** Sections A to E are each a stated list; an empty list says that nothing applies. Until all five are stated, the part fact stays a missing input and Part II is blank. Section F item (b) defaults to none when no dates are stated. No dollars.
-8. **A person named "filer" takes the return's identity.** The name and SSN are those Form 5471 prints (the spouse's on a joint return when the spouse owns the stock), and the address is the home address. No dollars.
-9. **Rows past the form's space.** Part I prints 4 rows, each Part II section 3. With more, the last row of the table is a gap: the instructions want every row filled and the rest on an attached sheet (`::specific-instructions::b01`), and the engine writes no sheets. The same rule as Form 5471 (its question 13). No dollars.
-10. **The Section B identifying number may print without dashes.** The PDF box for the SSN is narrower than "400-00-6046", so the renderer drops the separators. No dollars.
-11. **A sale of the stock is also on the filer's own return.** Section D only reports the disposition. When the filer sells, the gain or loss is on Form 8949 and Schedule D from the filer's own trade facts. Schedule O adds no second source of the sale, and nothing on it reaches the return.
-12. **Shares held through a U.S. corporation are constructive, not indirect.** Column (e)(2) is for shares held through a foreign entity under section 958(a)(2); column (e)(3) is for constructive ownership under section 958(b) (`::section-c-acquisition-of-stock::b01`). The engine prints the column the filer states, so a stated answer decides it. No dollars.
+Each item is a doubt with no conflicting text, or a gap. Each says whether it is done, or why not now.
+
+1. **Dates print as MM/DD/YYYY.** Done. The Section D example enters "July 1, 2025" (`::section-d-disposition-of-stock::b02`). The date boxes of Sections C and D hold 10 characters, so the engine prints "07/01/2025", as Form 5471 line 1d does. No dollars.
+2. **Column (f) is in U.S. dollars.** Done. Neither the form nor the instructions name the currency. Form 5471 reports in U.S. dollars elsewhere ("Report all information in U.S. dollars", `::schedule-f::b01`). Own reading. No dollars on the return.
+3. **A zero in column (f) prints "-0-".** Done. The example: "Enters '-0-' in column (f) because the disposition was by gift" (`::section-d-disposition-of-stock::b02`). The engine prints a zero the same way in Section C (a gift or bequest received). No dollars.
+4. **Section E column (d)(3) is always U.S. dollars.** Done. It is asked only "if transferor was U.S. person", and a U.S. person's basis is in dollars. A row's currency converts column (d)(2) only. No dollars.
+5. **The 4 years of Section F item (b) end with the corporation's annual accounting period.** Done. "During the last 4 years" names no end date (`::section-f-additional-information::b01`). The engine counts back 4 years from the period end on page 1 of Form 5471: for a period ending 2025-12-31, dates from 2022-01-01 through 2025-12-31. No dollars.
+6. **"A date for which information was reported in Section E" is a Section E date of transfer.** Done. The engine drops a reorganization date equal to any column (c) date and lists the most recent date left. A later reorganization not in Section E prints, because it is the most recent. No dollars.
+7. **Part II needs every section stated.** Done. Sections A to E are each a stated list; an empty list says that nothing applies. Until all five are stated, the part fact stays a missing input; a section already stated prints its rows, and a section not stated stays blank. Section F item (b) defaults to none when no dates are stated, and stays blank while Section E is not stated. No dollars.
+8. **A person named "filer" takes the return's identity.** Done. The name and SSN are those Form 5471 prints (the spouse's on a joint return when the spouse owns the stock), and the address is the home address. No dollars.
+9. **Rows past the form's space.** Done as a named gap. Part I prints 4 rows, each Part II section 3. With more, the last row of the table is a gap: the instructions want every row filled and the rest on an attached sheet (`::specific-instructions::b01`), and the engine writes no sheets. The copies mechanism does not fit: a second Schedule O for the same corporation would repeat the header and the other sections. The same rule as Form 5471 (its question 13). No dollars.
+10. **The Section B identifying number may print without dashes.** Not now: the PDF box for the SSN is narrower than "400-00-6046", so the renderer drops the separators, and the number is still complete. No dollars.
+11. **A sale of the stock is also on the filer's own return.** Not now, and no second source. Section D only reports the disposition. When the filer sells, the gain or loss is on Form 8949 and Schedule D from the filer's own trade facts. Schedule O adds no second source of the sale, and nothing on it reaches the return; no check compares the two statements.
+12. **Shares held through a U.S. corporation are constructive, not indirect.** Done. Column (e)(2) is for shares held through a foreign entity under section 958(a)(2); column (e)(3) is for constructive ownership under section 958(b) (`::section-c-acquisition-of-stock::b01`). The engine prints the column the filer states, so a stated answer decides it. Form 5471 item C counts the same constructive shares ("directly, indirectly, or constructively", `::item-c-percentage-of-voting-stock-owned::b01`), and the tallanvor scenario states it so. No dollars.
+13. **Four attachments with no entry space.** Not now: the engine writes no attachments, and no field can carry the gap (see "Pattern change"). The four:
+    - Part II note: a list of the shareholders who became U.S. persons, with the date of each (`irs-5471-scho-face-2025::sec::face-part-ii::b01`).
+    - Section F item (a): a statement of a U.S. income tax return the corporation filed for any of the last 3 years.
+    - Section F item (c): a chart of the chain of ownership; the Lyons example (`::section-f-additional-information::b01`, `::b02`).
+    - The Category 3 statement of the corporation's debts with related persons and its subscribers (`::additional-information-for-category-3-filers::b01`); this one belongs to Form 5471.
+
+## Pattern change
+
+1. **Required attachments.** Before: a form lists only the answers it waits for (`missingInputs`), so an attachment the filer must add (a chart, a statement, a list) is in no list. After: a form also lists the statements and charts its filer must attach, each with a reason, and the return is not ready until each is in.
+
+## Proposals for a discussion
+
+1. **Required attachments as a list on the evaluated form.** A form could list the statements and charts its filer must attach, each with a reason, the way `missingInputs` lists answers. Cade would ask for them and the return would not be ready without them. This changes how forms are evaluated, so it is not done here.
 
 ## Second opinions
 
 - **Blind fill (2026-11-29).** A preparer filled 14 cases from the blank form and the instructions only. All 51 values match the engine: no dollar difference and no blank-against-0 difference. The preparer's one doubt that changes dollars is the rate of column (f) (decision 5471-schedule-o-1): the 2025 yearly average gives $94,808 for 84,000 euros, where the H.10 rate of the date gives $91,325.
 - **PolicyEngine-US 2.155.1 (commit c44636b2b7).** It does not model Form 5471 or any of its schedules: no variable or parameter names Form 5471, a controlled foreign corporation or Subpart F. Nothing to compare.
 - **IRS Direct File.** The repository names no checkout of it, and Direct File does not cover Form 5471. Nothing to compare.
-
-## Attachments the engine does not write
-
-Schedule O asks for four attachments with no entry space. The engine prints none, and no field can carry the gap:
-
-- Part II note: a list of the shareholders who became U.S. persons, with the date of each (irs-5471-scho-face-2025::sec::face-part-ii::b01).
-- Section F item (a): a statement of a U.S. income tax return the corporation filed for any of the last 3 years.
-- Section F item (c): a chart of the chain of ownership; the Lyons example (`::section-f-additional-information::b01`, `::b02`).
-- The Category 3 statement of the corporation's debts with related persons and its subscribers (`::additional-information-for-category-3-filers::b01`); this one belongs to Form 5471.
-
-## Proposals for a discussion
-
-1. **Required attachments as a list on the evaluated form.** A form could list the statements and charts its filer must attach, each with a reason, the way `missingInputs` lists answers. Cade would ask for them and the return would not be ready without them. This changes how forms are evaluated, so it is not done here.
 
 ## Links to join
 

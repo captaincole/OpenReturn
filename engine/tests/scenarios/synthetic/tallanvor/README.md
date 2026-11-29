@@ -46,6 +46,7 @@ Forms that file: Form 1040, Form 5471, Schedule O (Form 5471).
 | Sch O Section E row 1 (d)(2) | 450,000 × 1.1189 (H.10, 2025-05-15) = 503,505 | 503,505 |
 | Sch O Section E row 2 (d)(2), (d)(3) | stated dollars | 14,000; 14,000 |
 | Sch O Section F (b) | most recent in 4 years, not in Section E | 02/01/2023 |
+| 5471 item C | direct, indirect and constructive voting stock: (140,000 + 8,000) / 1,100,000 | 13.45% |
 | 5471 Sch C 22 (EUR; USD) | 1a − 2 + 5 − 11 − 14 − 17 − 21a | 175,000; 189,350 |
 | 5471 Sch F 14 = 24 (a); (b) | the balance sheet | 1,850,000; 2,399,910 |
 | 1040 line 1a, 9, 11a | W-2 box 1 | 148,000 |
