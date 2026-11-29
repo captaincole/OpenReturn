@@ -143,6 +143,32 @@ describe("Form 5074 stated parts and line 29 (line-29::b01)", () => {
     expect(line24(RETURN, both, "cnmi")).toMatchObject(UNSUPPORTED);
   });
 
+  /*
+   * The return's line keeps the cents while adding and rounds only the total
+   * (irs-1040-inst-2025::sec::rounding-off-to-whole::b01): 640.50 + 210.50 =
+   * 851, while the columns round on their own to 641 and 211.
+   */
+  describe("two parts that round up", () => {
+    const line2 = partOfReturnLine((column) => column.partI.line2, "form-1040.line.2b");
+    const interest = info({ interest: 640.5 }, { interest: 210.5 });
+
+    it("stand when they add to $1 more than the rounded line", () => {
+      const all = { "form-1040.line.2b": 851 };
+      expect(line2(all, interest, "guam")).toBe(641);
+      expect(line2(all, interest, "cnmi")).toBe(211);
+    });
+
+    it("are still a gap at $2 more than the line", () => {
+      const less = { "form-1040.line.2b": 850 };
+      expect(line2(less, interest, "guam")).toMatchObject(UNSUPPORTED);
+    });
+
+    it("one column alone has no allowance", () => {
+      const one = info({ interest: 852 }, undefined);
+      expect(line2({ "form-1040.line.2b": 851 }, one, "guam")).toMatchObject(UNSUPPORTED);
+    });
+  });
+
   it("line 29 adds lines 17 to 26 and the other deductions", () => {
     expect(line29Amount(RETURN, BERA, "guam")).toBe(35 + 1365);
     expect(line29Amount(RETURN, BERA, "cnmi")).toBe(735 + 1200 + 960 + 503);

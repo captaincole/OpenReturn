@@ -58,7 +58,15 @@ const columnOf = (info: Form5074Info, territory: GuamCnmiTerritory) => info.form
  * A stated part of one of the return's lines. Both columns together cannot be
  * more than the line: a territory's part of an amount is never more than the
  * amount. A blank line counts as 0.
+ *
+ * Each column rounds its own part, and the return's line keeps the cents
+ * while adding and rounds only the total (irs-1040-inst-2025::sec::rounding-off-to-whole::b01).
+ * So two parts with 50 cents or more can add to $1 more than the line on a
+ * return that is right: $640.50 + $210.50 is 641 + 211 = 852 against a line
+ * of 851. One rounded part is never more than its rounded whole.
  */
+export const ROUNDING_ALLOWANCE = 1;
+
 export function partOfReturnLine(
   pick: (column: Form5074Column) => number | undefined,
   returnLine: string,
@@ -67,9 +75,11 @@ export function partOfReturnLine(
     const column = columnOf(info, territory);
     const own = column && pick(column);
     if (own === undefined) return undefined;
-    const second = columnOf(info, other(territory));
-    const both = sum(own, second && pick(second));
-    if (both <= sum(form[returnLine])) return own;
+    const secondColumn = columnOf(info, other(territory));
+    const second = secondColumn && pick(secondColumn);
+    const both = sum(own, second);
+    const allowance = second === undefined ? 0 : ROUNDING_ALLOWANCE;
+    if (both <= sum(form[returnLine]) + allowance) return own;
     return unsupported(
       `This line of both columns adds to ${both}, more than ${returnLine} of the return; a territory's part of an amount cannot be more than the amount.`,
     );

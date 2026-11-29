@@ -185,6 +185,27 @@ describe("Form 5074 waits and gaps", () => {
     expect(run.field("0.line.29_total_adjustments_col_b")).toMatchObject(UNSUPPORTED);
   });
 
+  it("two interest amounts that round up stand against Form 1040 line 2b", () => {
+    // 640.50 + 210.50 = 851 on line 2b; the columns round to 641 and 211.
+    const cents = new Map([
+      ["bank-of-hagatna", 640.5],
+      ["saipan-savings", 210.5],
+    ]);
+    const facts = withAllocation({
+      guam: { ...beraAllocation.guam, interest: 640.5 },
+      cnmi: { ...beraAllocation.cnmi, interest: 210.5 },
+    }).map((fact) => {
+      const payer = [...cents.keys()].find((slug) => fact.key.endsWith(slug));
+      if (payer === undefined) return fact;
+      return { ...fact, value: { ...(fact.value as object), box1: cents.get(payer) } };
+    });
+    const run = evaluate(facts);
+    expect(run.value("0.line.2_taxable_interest_col_a")).toBe(641);
+    expect(run.value("0.line.2_taxable_interest_col_b")).toBe(211);
+    expect(run.value("0.line.16_total_income_col_a")).toBe(23721);
+    expect(run.value("0.line.30_adjusted_gross_income_col_b")).toBe(7963);
+  });
+
   it("a stated adjustment with no amount on its Schedule 1 line is a gap", () => {
     const guam = { ...beraAllocation.guam, educatorExpenses: 300 };
     const run = evaluate(withAllocation({ guam }));
