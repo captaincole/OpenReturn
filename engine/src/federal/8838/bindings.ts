@@ -77,10 +77,12 @@ function headerBindings(): Record<string, Answer<unknown>> {
   };
 }
 
-/* One box of line 1: a date part, or the gap that keeps both dates off. */
-function line1Box(
-  pick: (dates: { taxYearEnded: PrintedDate; expiration: PrintedDate }) => string,
-): Answer<string> {
+/*
+ * One box of line 1: a part of one of its two dates, or a gap. A transfer in
+ * another year keeps both dates off; a stated expiration date before the
+ * minimum keeps only the expiration date off.
+ */
+function line1Box(date: "taxYearEnded" | "expiration", part: keyof PrintedDate): Answer<string> {
   return answer((value) => {
     if (value.transferDate === undefined) return undefined;
     const line1 = line1Of(value.transferDate, value.agreedExpirationDate);
@@ -89,24 +91,25 @@ function line1Box(
         `The transfer is in ${line1.transferYear}, not 2025: a new or successor gain recognition agreement (Regulations section 1.367(a)-8(f)(2), (k)), whose dates the engine does not figure.`,
       );
     }
+    if (date === "taxYearEnded") return line1.taxYearEnded[part];
     if (line1.kind === "before_minimum") {
       const { month, day, year } = line1.minimum;
       return unsupported(
         `The stated expiration date is before ${month} ${day}, ${year}, the close of the eighth tax year after the transfer that the instructions require (line-1::b01).`,
       );
     }
-    return pick(line1);
+    return line1.expiration[part];
   });
 }
 
 function line1Bindings(): Record<string, Answer<unknown>> {
   return {
-    "0.line.1_tax_year_ended_month": line1Box((dates) => dates.taxYearEnded.month),
-    "0.line.1_tax_year_ended_day": line1Box((dates) => dates.taxYearEnded.day),
-    "0.line.1_tax_year_ended_year": line1Box((dates) => dates.taxYearEnded.year),
-    "0.line.1_assess_by_month": line1Box((dates) => dates.expiration.month),
-    "0.line.1_assess_by_day": line1Box((dates) => dates.expiration.day),
-    "0.line.1_assess_by_year": line1Box((dates) => dates.expiration.year),
+    "0.line.1_tax_year_ended_month": line1Box("taxYearEnded", "month"),
+    "0.line.1_tax_year_ended_day": line1Box("taxYearEnded", "day"),
+    "0.line.1_tax_year_ended_year": line1Box("taxYearEnded", "year"),
+    "0.line.1_assess_by_month": line1Box("expiration", "month"),
+    "0.line.1_assess_by_day": line1Box("expiration", "day"),
+    "0.line.1_assess_by_year": line1Box("expiration", "year"),
   };
 }
 

@@ -78,12 +78,13 @@ export function minimumExpirationOf(transferDate: string): CalendarDate {
  * Line 1: the dates, or why the engine cannot print them. A transfer in
  * another year than the return's is a new or successor agreement (Regulations
  * section 1.367(a)-8(f)(2), (k)), which the engine does not handle. A stated
- * expiration date before the minimum would not meet the instructions.
+ * expiration date before the minimum would not meet the instructions; the tax
+ * year ended still prints, because it comes from the transfer alone.
  */
 export type Line1 =
   | { kind: "dates"; taxYearEnded: PrintedDate; expiration: PrintedDate }
   | { kind: "other_year"; transferYear: number }
-  | { kind: "before_minimum"; minimum: PrintedDate };
+  | { kind: "before_minimum"; taxYearEnded: PrintedDate; minimum: PrintedDate };
 
 /*
  * DECISION (2026-11-28, by the author, 8838-1): the expiration date on line 1
@@ -101,12 +102,11 @@ export function line1Of(transferDate: string, agreedExpirationDate?: string): Li
   const minimum = minimumExpirationOf(transferDate);
   const agreed =
     agreedExpirationDate === undefined ? minimum : calendarDateOf(agreedExpirationDate);
-  if (isBefore(agreed, minimum)) return { kind: "before_minimum", minimum: printed(minimum) };
-  return {
-    kind: "dates",
-    taxYearEnded: printed(taxYearEndedOf(transferDate)),
-    expiration: printed(agreed),
-  };
+  const taxYearEnded = printed(taxYearEndedOf(transferDate));
+  if (isBefore(agreed, minimum)) {
+    return { kind: "before_minimum", taxYearEnded, minimum: printed(minimum) };
+  }
+  return { kind: "dates", taxYearEnded, expiration: printed(agreed) };
 }
 
 /* Item 5a: the date as MM/DD/YYYY. */

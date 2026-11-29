@@ -49,9 +49,10 @@ describe("Form 8838 line 1", () => {
     });
   });
 
-  it("a stated date one day short of the minimum is refused", () => {
+  it("a stated date one day short of the minimum is refused; the tax year ended stays", () => {
     expect(line1Of("2025-03-14", "2033-12-30")).toEqual({
       kind: "before_minimum",
+      taxYearEnded: DECEMBER_31("2025"),
       minimum: DECEMBER_31("2033"),
     });
     expect(line1Of("2025-03-14", "2030-12-31").kind).toBe("before_minimum");

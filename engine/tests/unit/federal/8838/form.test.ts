@@ -166,7 +166,12 @@ describe("Form 8838 lines", () => {
     expect(later.value("0.line.1_assess_by_year")).toBe("2035");
     expect(later.value("0.line.1_tax_year_ended_year")).toBe("2025");
     const early = evaluate([...otherFacts, agreement("p", { agreedExpirationDate: "2032-12-31" })]);
-    for (const id of LINE_1) expect(early.field(id)).toMatchObject(UNSUPPORTED);
+    for (const id of LINE_1.slice(3)) expect(early.field(id)).toMatchObject(UNSUPPORTED);
+  });
+
+  it("an expiration date before the minimum keeps the tax year ended: it comes from the transfer", () => {
+    const early = evaluate([...otherFacts, agreement("p", { agreedExpirationDate: "2032-12-31" })]);
+    expect(LINE_1.slice(0, 3).map((id) => early.value(id))).toEqual(["December", "31", "2025"]);
   });
 
   it("a transfer in another year makes line 1 a gap; item 5 still prints", () => {
