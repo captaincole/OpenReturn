@@ -8,6 +8,7 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
+import { competesCreditOnReturn } from "../3531/creditUsed.js";
 import { repealedCreditsUsedTotal } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
@@ -99,7 +100,9 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
-  // FTB 3592's College Access credit, FTB 3835's credit, then FTB 3503's credit: Section B2 after the TTA credit.
+  // FTB 3531's, FTB 3592's, FTB 3835's, then FTB 3503's credit: Section B2 after the TTA credit.
+  const competes = competesCreditOnReturn(read, info);
+  if (typeof competes !== "number") return competes;
   const collegeAccess = collegeAccessCreditOnReturn(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
   const historicRehab = historicRehabCreditOnReturn(read, info);
@@ -114,6 +117,7 @@ export function taxBeforePteCredit(read: ReadField, info: Info): number | Unsupp
     film,
     enterpriseZone,
     tta,
+    competes,
     collegeAccess,
     historicRehab,
     heritage,

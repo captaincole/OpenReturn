@@ -11,8 +11,10 @@ import {
 import { spousePropertiesOnReturn } from "../../../federal/rentals/passive.js";
 import { sum } from "../../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { cannabisEquityGenerated, cannabisEquityOwnFormFiles } from "../3821/resolveInfo.js";
 import { cannabisActivityDeductions } from "./cannabisActivities.js";
 import type { Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
+import { deductionsLessHighRoad, highRoadGenerated, withHighRoad } from "./highRoadCredit.js";
 import {
   cannabisDeductionsTotal,
   creditsClaimedUsed,
@@ -41,7 +43,12 @@ function readExclusions(inputs: ResolverInputs) {
   };
 }
 
-/* The CBIS row: column (b) from the schedules, columns (c) and (d) as stated. */
+/*
+ * The CBIS row: column (b) from the schedules, columns (c) and (d) as stated,
+ * plus FTB 3821's credit for the taxpayer's own equity license: its line 1 in
+ * column (c), its line 5a in column (d) (one source; the activity fact states
+ * the other credits only), and FTB 3820's own credit (highRoadCredit.ts).
+ */
 function cannabisRow(
   inputs: ResolverInputs,
   joint: boolean,
@@ -51,10 +58,16 @@ function cannabisRow(
   const figures = cannabisActivityDeductions(inputs, joint, activities);
   const generated = statedDollars(sum(...activities.map((each) => each.value.creditsGenerated)));
   const used = statedDollars(sum(...activities.map((each) => each.value.creditsClaimedUsed)));
+  const equity = cannabisEquityGenerated(inputs);
+  /*
+   * FTB 3820's own credit is this activity's too (highRoadCredit.ts); the binding adds
+   * its line 10a, and FTB 3821's line 5a when the own FTB 3821 files.
+   */
   const row: Omit<PartIRow, "code"> = {
-    deductions: cannabisDeductionsTotal(figures.deductions),
-    creditsGenerated: generated,
+    deductions: deductionsLessHighRoad(cannabisDeductionsTotal(figures.deductions), inputs),
+    creditsGenerated: withHighRoad(generated + equity, highRoadGenerated(inputs)),
     creditsClaimedUsed: creditsClaimedUsed(generated, used),
+    ...(cannabisEquityOwnFormFiles(inputs) ? { claimedIsCannabisEquity: true } : {}),
   };
   return { row, unlinkedKeys: figures.unlinkedKeys };
 }
