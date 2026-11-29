@@ -6,7 +6,7 @@
  */
 
 import type { CaAmendedReturnFactValue } from "../../../facts/index.js";
-import { roundDollars, sum } from "../../../money.js";
+import { atLeast, roundDollars, sum } from "../../../money.js";
 
 /*
  * Part II line 2 holds "approximately 600 characters" (the field's own label
@@ -53,15 +53,18 @@ export function excessOf(more: number, less: number): number | undefined {
  * tax, also include the amount" (ca-540-sched-x-inst-2025::sec::line-2-overpaid-tax::b01).
  * The engine follows the instructions: line 4 is the corrected return's
  * refund, also net of contributions and penalties, so both sides net the same.
+ *
+ * The face's "or as previously adjusted by the FTB" works both ways: an FTB
+ * change that lowered the overpayment before it was refunded takes that
+ * amount off, down to 0 (ftbOverpaymentReduction).
  */
 export function line2(original: CaAmendedReturnFactValue): number {
-  return roundDollars(
-    sum(
-      original.originalRefund,
-      original.originalAppliedToEstimatedTax,
-      original.ftbAdditionalOverpayment,
-    ),
+  const asFiled = sum(
+    original.originalRefund,
+    original.originalAppliedToEstimatedTax,
+    original.ftbAdditionalOverpayment,
   );
+  return roundDollars(atLeast(0, asFiled - sum(original.ftbOverpaymentReduction)));
 }
 
 /*
@@ -89,7 +92,7 @@ export function line10(line9: number | undefined, stated: number | undefined): n
  * Lines 1 to 11. Line 3 adds lines 1 and 2, line 6 adds lines 4 and 5; line
  * 7 is the amount owed when line 3 is more, line 9 the refund subtotal when
  * line 6 is more (the form face). Line 11, the refund, is line 9 less line 10
- * (QUESTIONS.md 2: the 2025 form prints no arithmetic for it).
+ * (QUESTIONS.md item 3: the 2025 form prints no arithmetic for it).
  */
 export function figurePartI(corrected: CorrectedResult, original: CaAmendedReturnFactValue): PartI {
   const line1 = corrected.amountOwed;

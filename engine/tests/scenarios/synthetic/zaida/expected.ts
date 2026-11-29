@@ -135,6 +135,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     renderedText: {
       "schedule-x.0.header.name": "Zaida Fenmarsh",
       "schedule-x.0.header.ssn_or_itin": "400-00-0581",
+      "schedule-x.0.part2.2_explanation_of_changes":
+        "Form 540 line 71, California income tax withheld: the original return entered $3,100. " +
+        "The Form W-2 from Delta River Regional Library shows $3,900 in box 17. " +
+        "Corrected line 71 to $3,900. A copy of the Form W-2 is attached.",
     },
     renderedBlank: [
       "schedule-x.0.part1.1_amount_owed_amended_return",

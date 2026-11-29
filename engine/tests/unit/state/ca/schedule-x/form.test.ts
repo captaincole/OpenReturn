@@ -164,6 +164,14 @@ describe("Schedule X Part I on Form 540", () => {
     expect(lineX(run, "0.part1.4_refund_amended_return")).toBeUndefined();
   });
 
+  it("line 2 is the overpayment as the FTB lowered it, not as the original return claimed it", () => {
+    // The FTB disallowed the $60 renter's credit before it paid: $465 refunded, $100 applied.
+    const run = evaluate(withOriginal({ paidAfterFiling: 0, ftbOverpaymentReduction: 60 }));
+    expect(lineX(run, "0.part1.2_overpaid_tax_original_return")).toBe(565);
+    expect(lineX(run, "0.part1.9_refund_subtotal")).toBe(800);
+    expect(lineX(run, "0.part1.11_refund")).toBe(600);
+  });
+
   it("stated penalties are a gap (the attached statement), and line 8c with them", () => {
     const run = evaluate(
       factsWith({
@@ -195,24 +203,48 @@ describe("Schedule X Part I on Form 540", () => {
 });
 
 describe("Schedule X on Form 540 2EZ", () => {
+  // Form 540 2EZ asks two more answers: no one can claim her, and she paid no rent.
+  const answer = (key: string, value: unknown): TaxFactRow => ({
+    ...factOf(W2_KEY),
+    id: `f-${key}`,
+    category: "other",
+    key,
+    value,
+  });
+  const on2ez = (facts: TaxFactRow[]) =>
+    evaluate(
+      [
+        ...facts,
+        answer(CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer, false),
+        answer(CA_RENTERS_CREDIT_KEY, { paidRentHalfYear: false }),
+      ],
+      [decision("decisions.scope.must_file_540_2ez", true)],
+    );
+
   it("line 4 is Form 540 2EZ line 36", () => {
-    // Form 540 2EZ asks two more answers: no one can claim her, and she paid no rent.
-    const answer = (key: string, value: unknown): TaxFactRow => ({
-      ...factOf(W2_KEY),
-      id: `f-${key}`,
-      category: "other",
-      key,
-      value,
-    });
-    const facts = [
-      ...base.facts,
-      answer(CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer, false),
-      answer(CA_RENTERS_CREDIT_KEY, { paidRentHalfYear: false }),
-    ];
-    const run = evaluate(facts, [decision("decisions.scope.must_file_540_2ez", true)]);
+    const run = on2ez(base.facts);
     const refund = run.value("form-540-2ez", "3.line.36_refund_or_no_amount_due");
     expect(typeof refund).toBe("number");
     expect(lineX(run, "0.part1.4_refund_amended_return")).toBe(refund);
+  });
+
+  it("line 1 is Form 540 2EZ line 35, and line 7 with no original refund", () => {
+    // Withholding of $2,000: the corrected Form 540 2EZ owes; nothing was paid or refunded before.
+    const run = on2ez(
+      factsWith({
+        [W2_KEY]: { ...w2, box17: 2000 },
+        [CA_AMENDED_RETURN_KEY]: {
+          ...original,
+          originalRefund: 0,
+          originalAppliedToEstimatedTax: 0,
+          paidAfterFiling: 0,
+        },
+      }),
+    );
+    const owed = run.value("form-540-2ez", "3.line.35_amount_you_owe");
+    expect(owed).toBeGreaterThan(0);
+    expect(lineX(run, "0.part1.1_amount_owed_amended_return")).toBe(owed);
+    expect(lineX(run, "0.part1.7_amount_you_owe")).toBe(owed);
   });
 });
 

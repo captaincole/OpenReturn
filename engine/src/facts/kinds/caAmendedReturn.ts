@@ -39,7 +39,7 @@ export interface CaAmendedReturnFactValue {
    * any) from your original tax return" (ca-540-sched-x-inst-2025::sec::line-2-overpaid-tax::b01).
    * The refund the original return claimed (Form 540 line 115, Form 540NR line
    * 125, Form 540 2EZ line 36); 0 when it claimed none. Never the interest
-   * received on a refund.
+   * received on a refund. An FTB change to it is stated on its own, below.
    */
   originalRefund: number;
   /* Line 2: the original return's amount applied to 2026 estimated tax (Form 540 line 98). Absent: none. */
@@ -50,6 +50,15 @@ export interface CaAmendedReturnFactValue {
    * Absent: none.
    */
   ftbAdditionalOverpayment?: number;
+  /*
+   * Line 2 is the overpaid tax "as shown on original tax return or as
+   * previously adjusted by the FTB" (the form face,
+   * ca-540-sched-x-face-2025::sec::face-part-i::b01): the amount by which the
+   * FTB lowered the original overpayment before it refunded or applied it (a
+   * credit it disallowed). Line 2 is never below 0. A bill the FTB sent and
+   * the taxpayer paid is a payment after filing (line 5), not this. Absent: none.
+   */
+  ftbOverpaymentReduction?: number;
   /*
    * Line 5: "the amount actually paid with your original tax return"
    * (::line-5-tax-paid-with-original-tax-return::b01); 0 when nothing was paid.

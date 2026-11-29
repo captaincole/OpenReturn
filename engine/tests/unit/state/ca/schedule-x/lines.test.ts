@@ -33,6 +33,19 @@ describe("Schedule X line 2 and line 5", () => {
     ).toBe(665);
   });
 
+  it("line 2 takes off an overpayment the FTB lowered, as previously adjusted by the FTB", () => {
+    // Claimed $525 refunded and $100 applied; the FTB disallowed a $60 credit and refunded $465.
+    expect(
+      line2({
+        ...ORIGINAL,
+        originalRefund: 525,
+        originalAppliedToEstimatedTax: 100,
+        ftbOverpaymentReduction: 60,
+      }),
+    ).toBe(565);
+    expect(line2({ ...ORIGINAL, originalRefund: 50, ftbOverpaymentReduction: 80 })).toBe(0);
+  });
+
   it("line 5 adds the payment with the return and the payments after it", () => {
     expect(line5({ ...ORIGINAL, paidWithOriginalReturn: 300, paidAfterFiling: 75 })).toBe(375);
   });
