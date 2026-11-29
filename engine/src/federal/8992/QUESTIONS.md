@@ -24,6 +24,17 @@ Form: Form 8992 (Rev. December 2022), for 2025 returns. Instructions: Instructio
 9. **Law library.** The federal law file is not installed in this worktree, so no statute was read. Schedule A doubt 10 notes that the library holds section 951A as amended for years after 2025 (no net DTIR). For `docs/law-findings.md`: same point.
 10. **Two decisions that disagree.** Schedule A decided on and Form 8992 decided off: Schedule A's lines are unsupported (the inclusion would have no form). Form 8992 on and Schedule A off: Form 8992's lines are unsupported (no Schedule B).
 
+11. **Rounding of the Schedule A totals that Form 8992 copies.** Line 1 and Part II line 2 take a total of stated amounts with cents. Default: the total keeps the cents and rounds once (CLAUDE.md, whole-dollar rounding; Schedule A doubt 9). Two CFCs with 175,000.60 and 224,999.60 give line 1 $400,000; rounding each row first gives $400,001. Line 2 is 10% of the column (g) total, rounded half up: 10% of 1,234,565 is $123,457. The blind fill used the same reading. A few dollars per return.
+
+## Blind fill (2026-11-29)
+
+A preparer filled 13 cases from the blank form and the instructions only. No dollar difference. The 22 other differences are blank against 0: the blind fill wrote 0 on line 2 with no tested loss, on line 1 with only a tested loss, on lines 2, 3a and 3b with no amount in columns (g), (j) or (i), and on Schedule 1 line 8o for a line 5 of 0. The engine leaves those boxes blank (doubts 2 and 3). In the cases where line 3 is 0 or less, both left Part II blank (doubt 1). Both counted a tested loss CFC's interest in lines 3a and 3b: columns (i) and (j) are "for each CFC" (`irs-8992-inst-2025::sec::schedule-a::b05`).
+
+## Second opinions
+
+- **PolicyEngine-US 2.155.1** (commit c44636b2, 2026-11-29): no GILTI, tested income, QBAI, net deemed tangible income return or Form 8992 variable or parameter under `variables/gov/irs` or `parameters/gov/irs`. Its `niit_magi` says that the CFC adjustments of Regulations section 1.1411-10(e) are not modeled. Nothing to compare.
+- **IRS Direct File** (issue #140): no checkout in this worktree, and Direct File does not cover CFC income. Not compared.
+
 ## Proposals for a discussion
 
 - **One Form 8992 for each spouse** (the same as Schedule A's proposal). Today both spouses owning CFC stock makes every line unsupported.
@@ -31,12 +42,12 @@ Form: Form 8992 (Rev. December 2022), for 2025 returns. Instructions: Instructio
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header: names, items A and B | stated rule; own reading for item B on a joint return (doubt 5) |
-| Part I lines 1 to 3 | stated rule (the face); regulation examples with numbers (1.951A-5(b)(2)(ii)) |
-| Part II lines 1, 2, 4, 5 | stated rule (the face) |
-| Part II lines 3a to 3c | stated rule; regulation examples with numbers (1.951A-4(c)) |
-| Schedule 1 line 8o | stated rule (`part-ii::b01`, `line-8o::b01`) |
-| Schedule CA line 8o | stated rule (`line-8-other-income::b03`) |
-| Section 962 election, two shareholders | not handled (doubt 6, proposals) |
+| Field group                            | Confidence                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| Header: names, items A and B           | stated rule; own reading for item B on a joint return (doubt 5)               |
+| Part I lines 1 to 3                    | stated rule (the face); regulation examples with numbers (1.951A-5(b)(2)(ii)) |
+| Part II lines 1, 2, 4, 5               | stated rule (the face)                                                        |
+| Part II lines 3a to 3c                 | stated rule; regulation examples with numbers (1.951A-4(c))                   |
+| Schedule 1 line 8o                     | stated rule (`part-ii::b01`, `line-8o::b01`)                                  |
+| Schedule CA line 8o                    | stated rule (`line-8-other-income::b03`)                                      |
+| Section 962 election, two shareholders | not handled (doubt 6, proposals)                                              |
