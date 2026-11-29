@@ -127,6 +127,7 @@ export * from "./kinds/farmRental.js";
 export * from "./kinds/foreignCorporation.js";
 export * from "./kinds/foreignCorporationCostSharing.js";
 export * from "./kinds/foreignCorporationEarningsAndProfits.js";
+export * from "./kinds/foreignCorporationScheduleO.js";
 export * from "./kinds/foreignCorporationSchedules.js";
 export * from "./kinds/foreignCorporationTestedIncome.js";
 export * from "./kinds/foreignCorporationTransactions.js";
