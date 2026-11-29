@@ -537,6 +537,12 @@ const OPTIONAL: Array<[RegExp, string]> = [
       "whether one was given is Cade's question. Form 8332 lists the fact again while an answer " +
       "inside it is missing",
   ],
+  [
+    /^trump_account\.election\.[^.]+$/,
+    "each fact is one child's whole Trump account election (Form 4547), which the form makes " +
+      "only when asked; whether to elect is Cade's question. Form 4547 lists the fact again " +
+      "while an answer inside it is missing",
+  ],
   [/^identity\.email$/, "Cade records the login email at doc-gen time"],
   [/^identity\.(spouse\.)?name\.middle_initial$/, "printed when stated; not every name has one"],
   [
