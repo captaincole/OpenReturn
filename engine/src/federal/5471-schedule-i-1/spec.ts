@@ -11,4 +11,9 @@ export const form5471ScheduleI1Spec = makeFormSpec({
   relativeDir: "federal/5471-schedule-i-1",
   register,
   resolveInfo: resolve5471ScheduleI1Info,
+  // One Schedule I-1 for each Form 5471 copy whose filer categories complete it (copies.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form5471ScheduleI1?.length ?? 1),
+    select: (info, index) => info && { ...info, form5471ScheduleI1CopyIndex: index },
+  },
 });
