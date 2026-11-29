@@ -114,6 +114,7 @@ export * from "./kinds/foreignTax.js";
 export * from "./kinds/form1099S.js";
 export * from "./kinds/form8332.js";
 export * from "./kinds/fuelTaxCredit.js";
+export * from "./kinds/gainRecognitionAgreement.js";
 export * from "./kinds/gamblingWinnings.js";
 export * from "./kinds/generalBusinessCredit.js";
 export * from "./kinds/governmentPayments.js";

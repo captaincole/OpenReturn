@@ -1,0 +1,5 @@
+# Form 8838 decisions
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8838-1 | 2026-11-28 | Form 8838 | Line 1 is the date until which the IRS may still assess tax on the gain that a gain recognition agreement defers. Which date does the engine print when the taxpayer states none? | Form 8838 instructions: extend "for at least 8 tax years following the tax year of the transfer" (`irs-8838-form-2025::sec::line-1::b01`). Any later date is allowed. | Regulations: "through the close of the eighth full taxable year following the taxable year during which the initial transfer occurs" (`cfr-26-2025::sec::s1.367(a)-8::f-1`). | The minimum that both texts name: December 31 of the transfer year plus 8 (a 2025 transfer prints December 31, 2033). A later date the taxpayer states prints instead; an earlier one is a gap. | None: the form computes no tax. | `federal/8838/lines.ts` | 6501(c)(4)(A): an extension "agreed upon in writing" before the period ends; silent on the length. The regulation sets it. |
