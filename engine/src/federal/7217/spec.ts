@@ -11,4 +11,9 @@ export const form7217Spec = makeFormSpec({
   relativeDir: "federal/7217",
   register,
   resolveInfo: resolve7217Info,
+  /* One copy for each date a partnership distributed property (irs-7217-inst-2025::sec::who-must-file::b01). */
+  copies: {
+    count: (info) => info?.form7217Copies?.length ?? 1,
+    select: (info, index) => info && { ...info, form7217CopyIndex: index },
+  },
 });
