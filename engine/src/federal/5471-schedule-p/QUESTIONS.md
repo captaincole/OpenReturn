@@ -18,6 +18,8 @@ Schedule P is the U.S. shareholder's own account of a foreign corporation's prev
 12. **The order of a distribution.** IRC 959(c) takes a distribution first out of section 959(c)(1) PTEP, then (c)(2) (`usc-26-2025::sec::s959::c`). The filer states which group each distribution draws on; the engine does not check the order. Changes dollars only when a stated group is wrong.
 13. **The joint filers exception.** "Any person that qualifies as a Category 1a, 1b, 4, 5a, or 5b filer, but who is not filing Form 5471 pursuant to the joint filers exception, must complete Schedule P and attach it to the statement" (`::schedule-p::b01`). A corporation with no category files no Form 5471 copy, so no Schedule P prints for it; Form 5471's proposal 4 covers the statement. No dollars on this form.
 14. **Line 1a against last year's line 12.** "These balances should equal the amounts reported as the ending balances" of last year (`::line-1a-4::b01`, for Schedule J). The engine has no prior-year return; line 1a is stated.
+15. **A gain of 0 or a blank when only section 965(b) PTEP is distributed.** "If previously taxed E&P (PTEP) were distributed, enter the amount of foreign currency gain or (loss) ... Do not include any foreign currency gain or loss with respect to PTEP within ... the section 965(b) PTEP group" (`::line-6::b01`). PTEP was distributed, so the engine exports a gain of 0; the blind fill left it blank. No dollars.
+16. **Line 8 with several distributions of one group.** The engine adds the distributions with their cents and rounds the group's total once (two of 10.40 euros print as -21), by the document-sum rule of the 1040 instructions. Rounding each distribution first prints -20. The blind fill agrees with the engine. Changes $1 a line.
 
 ## Links to join
 
@@ -34,6 +36,12 @@ Schedule P is the U.S. shareholder's own account of a foreign corporation's prev
 ## Proposals for a discussion
 
 1. **One list of distributions for Schedules P and R.** Today Schedule P's fact lists each distribution of PTEP (day, group, amount, basis), and separate Schedule R lists the corporation's distributions in its own fact. A design could keep one list of distributions on the corporation, which Schedule R prints by row and Schedule P adds by group, so the two never disagree.
+
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 15 cases from the blank form and the instructions only. Every amount matches the engine, the section 965(a) share of case 9 too (44). The one difference is blank against 0 (doubt 15).
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7).** It does not model Form 5471, PTEP, subpart F or section 986(c): no variable or parameter names them. Nothing to compare.
+- **IRS Direct File.** Its scope has no foreign corporations; not compared.
 
 ## Confidence by field group
 
