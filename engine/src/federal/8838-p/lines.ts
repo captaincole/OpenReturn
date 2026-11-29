@@ -135,7 +135,9 @@ export const gainDeferralExtension = (contribution: Section721cDate): Extension 
  * taxable year that includes the date of the gain deferral contribution",
  * and it includes "On Form 8838-P, an extension of the period of limitations
  * ... as described in paragraph (b)(5)(ii)"
- * (cfr-26-2025::sec::s1.721(c)-6::b-3, b-3-ii).
+ * (cfr-26-2025::sec::s1.721(c)-6::b-3, b-3-ii). Example: a contribution on
+ * August 15, 2025 to a partnership whose year ends June 30 prints nothing here
+ * on the 2025 form, and 12/31/2026 and 12/31/2032 on the 2026 form.
  */
 export function allocationExtension(
   contribution: Section721cDate,

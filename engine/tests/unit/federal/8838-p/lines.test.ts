@@ -144,6 +144,15 @@ describe("Form 8838-P which extensions a year's form holds (how-to-file::b01)", 
     expect(line?.allocation).toBeUndefined();
   });
 
+  it("DECISION 8838-p-1: a contribution after a June 30 year end prints the allocation on next year's form", () => {
+    // The partnership year July 2025 to June 2026 ends within the transferor's 2026 (cfr b-5-ii, b-3).
+    const value = contribution({ contributionDate: "2025-08-15", partnershipYearEnd: "06-30" });
+    expect(lineOne(value, 2025)?.allocation).toBeUndefined();
+    const nextYear = lineOne(value, 2026);
+    expect(nextYear?.allocation).toEqual({ taxYearEnded: DEC_31(2026), assessBy: DEC_31(2032) });
+    expect(nextYear?.gainDeferral).toEqual({ taxYearEnded: DEC_31(2025), assessBy: DEC_31(2033) });
+  });
+
   it("a contribution with both kinds of property holds line 1a and line 1b", () => {
     const line = lineOne(
       contribution({
