@@ -176,6 +176,7 @@ export * from "./kinds/paidFamilyLeave.js";
 export * from "./kinds/paidPreparerDueDiligence.js";
 export * from "./kinds/partnerAdjustmentYear.js";
 export * from "./kinds/partnershipAdjustment.js";
+export * from "./kinds/partnershipCapitalGains.js";
 export * from "./kinds/paymentTransactions.js";
 export * from "./kinds/pficFund.js";
 export * from "./kinds/priorYear.js";
