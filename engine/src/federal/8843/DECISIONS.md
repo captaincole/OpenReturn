@@ -1,0 +1,7 @@
+# Form 8843 decisions
+
+`npm run decisions` copies these rows into `docs/rule-decisions.md`. Never renumber a row.
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8843-1 | 2026-11-28 | Form 8843 | A student on an F, J, M or Q visa leaves the days as a student out of the residency test for a limited number of years; line 12 asks whether that limit is passed. Does the count of "more than 5 calendar years" include 2025? | Line 12: "Were you exempt as a teacher, trainee, or student for any part of more than 5 calendar years?" (`irs-8843-form-2025::sec::face-part-iii::b01`), with no "preceding"; read with earlier years only, the 6th year is still No. | Line 8 names "the preceding 6 calendar years (2019 through 2024)" (`face-part-ii::b01`), and line 12 does not; the statute stops the exemption "For any calendar year after the 5th calendar year for which an individual was an exempt individual" (`usc-26-2025::sec::s7701::b-5-E`). | Text B: the count is the earlier exempt years plus 2025, so a student's 6th year is Yes, and the days count unless the student establishes no intent to reside permanently. | Yes, through residency: a 6th-year student with 214 student days can become a resident, which changes the return from Form 1040-NR to Form 1040. | `federal/8843/lines.ts` | 7701(b)(5)(E)(ii): supports. |

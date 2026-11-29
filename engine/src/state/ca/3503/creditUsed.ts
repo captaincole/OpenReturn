@@ -9,8 +9,9 @@
 
 import { isGap } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank } from "../../../money.js";
+import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { competesCreditOnReturn, competesSectionB2RowCount } from "../3531/creditUsed.js";
 import {
   filmCreditsUsedTotal,
   filmSectionB2Credits,
@@ -120,13 +121,17 @@ export function naturalHeritageScheduleLine(
   if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
   const tta = ttaSectionB2RowCount(read, info);
   if (tta === undefined || isGap(tta)) return tta;
+  // FTB 3531's credit (code 233) before College Access (the DECISION 3531-2 in 3531/creditUsed.ts).
+  const competes = competesSectionB2RowCount(read, info);
+  if (competes === undefined || isGap(competes)) return competes;
   const collegeAccess = collegeAccessSectionB2RowCount(read, info);
   if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
   // FTB 3835's credit (code 243) comes between them (the DECISION in 3835/creditUsed.ts).
   const historicRehab = historicRehabSectionB2RowCount(read, info);
   if (historicRehab === undefined || isGap(historicRehab)) return historicRehab;
   const line =
-    SECTION_B2_FIRST_LINE + film.length + enterpriseZone + tta + collegeAccess + historicRehab;
+    SECTION_B2_FIRST_LINE +
+    sum(film.length, enterpriseZone, tta, competes, collegeAccess, historicRehab);
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;
 }
 
@@ -180,9 +185,12 @@ export function naturalHeritageCreditUsed(
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  const competes = competesCreditOnReturn(read, info);
+  if (typeof competes !== "number") return competes;
   const collegeAccess = collegeAccessCreditUsed(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
   const historicRehab = historicRehabCreditUsed(read, info);
   if (typeof historicRehab !== "number") return historicRehab;
-  return line7a(available, before - film - enterpriseZone - tta - collegeAccess - historicRehab);
+  const creditsBefore = sum(film, enterpriseZone, tta, competes, collegeAccess, historicRehab);
+  return line7a(available, before - creditsBefore);
 }

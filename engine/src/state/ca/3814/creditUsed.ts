@@ -14,6 +14,7 @@ import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { newEmploymentCreditOffered } from "../3554/creditUsed.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
 import { lambraCreditOffered, type Info as Form3807Info } from "../3807/figures.js";
+import { homelessHiringA2Count } from "../3831/creditUsed.js";
 import type { Form3814FilingInfo } from "./filingInfo.js";
 import { BUSINESS_CREDIT_LIMIT, line2, line3, line4, line5, partILine2 } from "./lines.js";
 
@@ -43,7 +44,7 @@ const NO_SCHEDULE_P = unsupported(
   "The credit cannot reduce regular tax below tentative minimum tax (ca-3814-inst-2025::sec::d-limitations::b03), which Schedule P (540) Section A2 figures; the decision says Schedule P (540) does not file, though a Section A2 credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
 );
 const NO_SECTION_A2_LINE = unsupported(
-  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit and FTB 3554's New Employment Credit fill Schedule P (540) Section A2 lines 6 to 8, so code 238 goes on line 9, which the engine does not fill.",
+  "FTB 3541's original and new credits, FTB 3807's LAMBRA credit, FTB 3831's Homeless Hiring Tax Credit and FTB 3554's New Employment Credit fill Schedule P (540) Section A2 lines 6 to 8, so code 238 goes on line 9, which the engine does not fill.",
 );
 
 const isGap = (value: unknown): value is Unsupported =>
@@ -166,9 +167,16 @@ export function freshFruitScheduleLine(
   if (lambra === undefined || isGap(lambra)) return lambra;
   const newEmployment = newEmploymentCreditOffered(read, info);
   if (newEmployment === undefined || isGap(newEmployment)) return newEmployment;
+  // FTB 3831's credit (244) comes before it too (the DECISION in 3831/creditUsed.ts).
+  const homelessHiring = homelessHiringA2Count(read, info);
+  if (typeof homelessHiring !== "number") return homelessHiring;
   const filmA2 = film.filter((credit) => credit.program.section === "A2").length;
   const line =
-    SECTION_A2_FILM_LINES[0] + filmA2 + (lambra > 0 ? 1 : 0) + (newEmployment > 0 ? 1 : 0);
+    SECTION_A2_FILM_LINES[0] +
+    filmA2 +
+    (lambra > 0 ? 1 : 0) +
+    homelessHiring +
+    (newEmployment > 0 ? 1 : 0);
   return line > LAST_SECTION_A2_LINE ? NO_SECTION_A2_LINE : line;
 }
 

@@ -1,0 +1,180 @@
+/*
+ * Each Form 8873 from its fact (facts/kinds/extraterritorialIncome.ts): its
+ * lines (lines.ts, exclusion.ts), why a line cannot be figured, and the
+ * schedule line 52 goes to. This file reads only facts, so the facts layer
+ * (facts/kinds/activitiesOnReturn.ts) can call it.
+ */
+
+import { statedBusinessesOnReturn } from "../../facts/kinds/business.js";
+import {
+  readExtraterritorialIncomeFacts,
+  type ExtraterritorialIncomeFact,
+} from "../../facts/kinds/extraterritorialIncome.js";
+import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
+import { sum, wholePart } from "../../money.js";
+import { exclusionAmount, partIVLines, type PartIVLines } from "./exclusion.js";
+import {
+  partIIILines,
+  partIILines,
+  receiptLines,
+  type PartIIILines,
+  type PartIILines,
+} from "./lines.js";
+
+type FactRow = { key: string; value: unknown; category: string };
+
+/* "The foreign economic process requirements do not apply to taxpayers whose foreign trading gross receipts for the tax year are $5 million or less" (foreign-economic::b03). */
+export const ECONOMIC_PROCESS_EXCEPTION_LIMIT = 5_000_000;
+/* Managerial services count only when "at least 50% of its foreign trading gross receipts" come from items 1, 2 and 3 (foreign-trading::b02). */
+export const MANAGERIAL_SHARE_MINIMUM = 0.5;
+
+export interface Form8873Copy {
+  key: string;
+  fact: ExtraterritorialIncomeFact["value"];
+  /* Line 4a: the receipts of the return and its related persons are $5 million or less. */
+  excepted: boolean;
+  /* Lines 6–21; undefined while line 4b waits or with a gap. */
+  part2?: PartIILines;
+  /* Lines 22–36: only with marginal costing stated and line 20 above 0. */
+  part3?: PartIIILines;
+  /* Lines 37–52: only with line 20 above 0. */
+  part4?: PartIVLines;
+  /* Why the amount lines are unsupported. */
+  gap?: string;
+  /* Why lines 45–52 are unsupported (the alternative line is not figured). */
+  part4Gap?: string;
+  /* Why line 52 has no schedule to go to. */
+  placementGap?: string;
+  /* Line 4b waits for the foreign direct cost test. */
+  waits: boolean;
+}
+
+const NOT_BEFORE_2005 = (key: string) =>
+  `${key} does not certify that its transactions were entered into before 2005: the exclusion was repealed "for transactions after 2004" (irs-8873-inst-2025::sec::eti-repeal::b01), and the binding contract exception ended "for tax years beginning after May 17, 2006" (binding-contract-exception::b01), so nothing on this form can qualify in 2025.`;
+const PART_OF_LINE = (key: string, part: number, whole: number) =>
+  `${key} states more on line ${part} than on line ${whole}: line ${part} is "the amount from line ${whole}, column (a), attributable to the sale of property formerly leased" (irs-8873-face-2025::sec::face-part-ii::b01).`;
+const LINE_14_OVER = (key: string) =>
+  `${key} states more on line 14 than lines 6, 9, 12 and 13 hold after lines 7 and 10: "Do not include any amounts already included on lines 7, 8, 10, or 11 in column (b)" (irs-8873-face-2025::sec::face-part-ii::b02).`;
+const MANAGERIAL_SHARE = (share: number) =>
+  `Managerial services (line 13) count only when at least 50% of the year's foreign trading gross receipts come from sales, leases and their related services (irs-8873-inst-2025::sec::foreign-trading::b02); this return's share is ${share}%. Record the forms without the managerial receipts and their costs.`;
+const GROUP_OVER_LIMIT =
+  'A grouping election files a tabular schedule; "If your foreign trading gross receipts are $5 million or less for the tax year, you may file a separate Form 8873 for each group" (irs-8873-inst-2025::sec::line-5c::b04). These receipts are over $5 million, and the engine writes no tabular schedule.';
+const GROUP_LEASING = (key: string) =>
+  `${key} groups its transactions and states column (b) amounts: "you may not report foreign sale and leasing income in column (b) of Part II of the form on the basis of groups" (irs-8873-inst-2025::sec::reporting-of-transactions::b01).`;
+const UNPLACED = (key: string, activity: string) =>
+  `${key} names ${activity}, which is not on this return: line 52 goes on the "Other" expense line of that activity's Schedule C or Schedule E (irs-8873-inst-2025::sec::line-52::b01).`;
+
+/* The facts that claim receipts this year: certified as transactions before 2005. */
+function certified(forms: ReadonlyArray<ExtraterritorialIncomeFact>) {
+  return forms.filter((form) => form.value.transactionsBefore2005);
+}
+
+/* The return's totals for the tests that read the whole tax year. */
+function yearTotals(forms: ReadonlyArray<ExtraterritorialIncomeFact>) {
+  const lines = certified(forms).map((form) => receiptLines(form.value.receipts));
+  const receipts = sum(...lines.map((line) => line.line15));
+  const fromProperty = sum(
+    ...lines.map((line) => sum(line.line6, line.line8, line.line9, line.line11)),
+  );
+  const related = Math.max(0, ...forms.map((form) => form.value.relatedPersonsReceipts ?? 0));
+  return { receipts, fromProperty, related };
+}
+
+/* Why one form's stated receipts break the form's own lines; undefined when they fit. */
+function receiptsGap(form: ExtraterritorialIncomeFact): string | undefined {
+  const lines = receiptLines(form.value.receipts);
+  if (sum(lines.line7) > sum(lines.line6)) return PART_OF_LINE(form.key, 7, 6);
+  if (sum(lines.line10) > sum(lines.line9)) return PART_OF_LINE(form.key, 10, 9);
+  const room =
+    sum(lines.line6) -
+    sum(lines.line7) +
+    sum(lines.line9) -
+    sum(lines.line10) +
+    sum(lines.line12, lines.line13);
+  return sum(lines.line14) > room ? LINE_14_OVER(form.key) : undefined;
+}
+
+function groupGap(form: ExtraterritorialIncomeFact, receipts: number): string | undefined {
+  if (form.value.reportingBasis !== "group_of_transactions") return undefined;
+  if (receiptLines(form.value.receipts).line16 !== undefined) return GROUP_LEASING(form.key);
+  return receipts > ECONOMIC_PROCESS_EXCEPTION_LIMIT ? GROUP_OVER_LIMIT : undefined;
+}
+
+function managerialGap(form: ExtraterritorialIncomeFact, totals: ReturnType<typeof yearTotals>) {
+  if (!(sum(form.value.receipts.managerial) > 0) || totals.receipts === 0) return undefined;
+  const share = totals.fromProperty / totals.receipts;
+  return share < MANAGERIAL_SHARE_MINIMUM ? MANAGERIAL_SHARE(wholePart(share * 100)) : undefined;
+}
+
+/* Lines 6–52 of one form, its gaps set aside. */
+function figured(form: ExtraterritorialIncomeFact) {
+  const { value } = form;
+  const part2 = partIILines({
+    receipts: value.receipts,
+    costA: value.costOfGoodsSold?.foreignTrade,
+    costB: value.costOfGoodsSold?.foreignSaleAndLeasing,
+    otherA: value.otherExpenses?.foreignTrade,
+    otherB: value.otherExpenses?.foreignSaleAndLeasing,
+  });
+  if (part2.line20 <= 0) return { part2 };
+  const part3 = value.marginalCosting ? partIIILines(part2, value.marginalCosting) : undefined;
+  const part4 = partIVLines(part2, part3, {
+    alternativeLine: value.alternativeLine,
+    reduction: value.boycottAndBribesReduction,
+  });
+  return typeof part4 === "string" ? { part2, part3, part4Gap: part4 } : { part2, part3, part4 };
+}
+
+function placementGapOf(
+  form: ExtraterritorialIncomeFact,
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+) {
+  const { activity } = form.value;
+  const keys =
+    activity.kind === "business"
+      ? statedBusinessesOnReturn(facts, joint).businesses.map((each) => each.key)
+      : statedRentalsOnReturn(facts, joint).properties.map((each) => each.key);
+  const named = activity.kind === "business" ? activity.businessKey : activity.rentalKey;
+  return keys.includes(named) ? undefined : UNPLACED(form.key, named);
+}
+
+/* One copy of Form 8873 for each fact, in the order recorded, and the keys Cade must record again. */
+export function form8873Copies(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+): { copies: Form8873Copy[]; malformedKeys: string[] } {
+  const { forms, malformedKeys } = readExtraterritorialIncomeFacts(facts);
+  const totals = yearTotals(forms);
+  const excepted = totals.receipts + totals.related <= ECONOMIC_PROCESS_EXCEPTION_LIMIT;
+  const copies = forms.map((form): Form8873Copy => {
+    const base = { key: form.key, fact: form.value, excepted, waits: false };
+    const gap =
+      (form.value.transactionsBefore2005 ? undefined : NOT_BEFORE_2005(form.key)) ??
+      receiptsGap(form) ??
+      groupGap(form, totals.receipts) ??
+      managerialGap(form, totals);
+    if (gap !== undefined) return { ...base, gap };
+    if (!excepted && form.value.foreignDirectCostTest === undefined)
+      return { ...base, waits: true };
+    return { ...base, ...figured(form), placementGap: placementGapOf(form, facts, joint) };
+  });
+  return { copies, malformedKeys };
+}
+
+/* The line 52 exclusion that reaches each activity's schedule, by its fact key; a copy with a gap places nothing. */
+export function exclusionsByActivity(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+): Map<string, number> {
+  const placed = new Map<string, number>();
+  for (const copy of form8873Copies(facts, joint).copies) {
+    if (copy.gap || copy.part4Gap || copy.placementGap || copy.waits) continue;
+    const amount = exclusionAmount(copy.part4);
+    if (amount <= 0) continue;
+    const { activity } = copy.fact;
+    const key = activity.kind === "business" ? activity.businessKey : activity.rentalKey;
+    placed.set(key, sum(placed.get(key), amount));
+  }
+  return placed;
+}

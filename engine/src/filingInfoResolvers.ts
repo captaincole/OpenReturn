@@ -21,19 +21,24 @@ import { form6252TotalsOf } from "./federal/6252/resolveInfo.js";
 import { resolve8611Info } from "./federal/8611/resolveInfo.js";
 import { form8611ReachesSchedule2 } from "./federal/8611/results.js";
 import { form8621Feeds } from "./federal/8621/totals.js";
+import { form8697ReachesSchedule2, resolve8697Info } from "./federal/8697/resolveInfo.js";
 import { sendsToScheduleD } from "./federal/8824/receivers.js";
 import { resolve8824Info } from "./federal/8824/resolveInfo.js";
 import { resolve8828Info } from "./federal/8828/resolveInfo.js";
 import { resolve8853Info } from "./federal/8853/resolveInfo.js";
 import { SCHEDULE_2_LINES, form8853Reaches } from "./federal/8853/results.js";
+import { form8866ReachesSchedule2, resolve8866Info } from "./federal/8866/resolveInfo.js";
 import { resolve8919Info } from "./federal/8919/resolveInfo.js";
 import { cleanVehicleSchedules } from "./federal/8936/resolveInfo.js";
 import { planForm8949Copies, totalsByBox } from "./federal/8949/copyPlan.js";
 import type { Form8949FilingInfo } from "./federal/8949/filingInfo.js";
 import type { Form8960FilingInfo } from "./federal/8960/filingInfo.js";
-import { installmentSalesWithoutTradeOrBusinessAnswer } from "./federal/8960/line5b.js";
-import { NIIT_THRESHOLDS, rentalsWithoutTradeOrBusinessAnswer } from "./federal/8960/lines.js";
-import { investmentSignals, magiUpperBound } from "./federal/8960/mustFile.js";
+import { NIIT_THRESHOLDS } from "./federal/8960/lines.js";
+import {
+  investmentSignals,
+  magiUpperBound,
+  tradeOrBusinessAnswersMissing,
+} from "./federal/8960/mustFile.js";
 import { resolve8962Info } from "./federal/8962/resolveInfo.js";
 import { form965AReachesSchedule2 } from "./federal/965-a/receivers.js";
 import {
@@ -367,17 +372,6 @@ const SCHEDULE_D_ROUTES: Route[] = [
  * MAGI is an upper bound from facts (magiUpperBound), so a missed 8960 needs income
  * with no facts; set decisions.scope.must_file_8960 for that case.
  */
-/* Line 4b's rental answers, and line 5b's Form 6252 business sale answers (worksheet line 2(d)). */
-function tradeOrBusinessAnswersMissing(
-  inputs: ResolverInputs,
-  rentalProperties: Form8960FilingInfo["rentalProperties"],
-): string[] {
-  return [
-    ...rentalsWithoutTradeOrBusinessAnswer(rentalProperties ?? []),
-    ...installmentSalesWithoutTradeOrBusinessAnswer(form6252TotalsOf(inputs)?.forms ?? []),
-  ];
-}
-
 export function resolve8960Info(inputs: ResolverInputs): Form8960FilingInfo {
   const status = filingStatusOf(inputs);
   const threshold = status ? NIIT_THRESHOLDS[status] : undefined;
@@ -434,7 +428,8 @@ export function resolve8960Info(inputs: ResolverInputs): Form8960FilingInfo {
  * Default: required when Schedule SE (line 4), Form 4137 (line 5), Form 8919
  * (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2) or
  * Form 8962 (line 1a) is filed, an early distribution owes the additional tax
- * (line 8), Form 8853 has an additional tax for lines 17e and 17f, or Form
+ * (line 8), Form 8853 has an additional tax for lines 17e and 17f, Form 8697
+ * or Form 8866 has look-back interest owed (line 17n), or Form
  * 4255 files (its line 3 columns (q) and (r) go on the return,
  * irs-4255-inst-2025::sec::lines-1-and-2::b02). While
  * none is filed and one is still undecided, Schedule 2 is undecided too. KNOWN
@@ -462,6 +457,9 @@ export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInf
     form8621Feeds(inputs).scheduleTwo,
     // Form 4970 line 28 (line 17l).
     form4970ReachesSchedule2(resolve4970Info(inputs)),
+    // Form 8697 and Form 8866 net look-back interest owed, or a gap (line 17n).
+    form8697ReachesSchedule2(resolve8697Info(inputs)),
+    form8866ReachesSchedule2(resolve8866Info(inputs)),
     // Form 8828 line 23 (line 17b), when its facts allow a tax above 0.
     resolve8828Info(inputs).form8828ReachesSchedule2 === true,
     // Form 8611 line 14 (line 16), when a copy has a tax above 0, waits or has a gap.
@@ -479,7 +477,7 @@ export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInf
       ? []
       : [
           {
-            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20)",
+            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 8697 or Form 8866 has look-back interest owed (line 17n), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20)",
             value: required,
           },
         ],
