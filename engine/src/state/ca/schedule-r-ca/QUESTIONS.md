@@ -40,6 +40,16 @@ Three decisions, in `DECISIONS.md`:
 | Side 1 lines 1a to 16 and 19a to 27, Side 2, Schedules R-3 to R-7, the fiscal year dates | Stated rule: blank for an individual |
 | Schedule CA (540NR) line 3 column E check | Own reading (decision schedule-r-ca-3) |
 
+## Blind fill
+
+A preparer filled 13 cases by hand from the blank form and the instructions (2026-11-29): nine single-sales factor cases (services, goods, a loss, a unitary partnership's share, rents, licenses, sales shipped from California) and four three-factor cases (a ranch, a farm with no payroll, a mine, a nursery with no sales). Every line of every case equals the engine's value. The preparer's doubts that change dollars are the decisions above: Part B for a farm or a mine (schedule-r-ca-1), the divisor of line 5 (schedule-r-ca-2), and the rounding of column (c) and line 18a (doubts 1 to 3).
+
+## Second opinions
+
+- **PolicyEngine-US 2.154.4** (commit 8769cc7): its California income tax has no apportionment, no Schedule R and no nonresident return. Nothing to compare.
+- **IRS Direct File**: federal only. No California schedule.
+- No other reference implementation that the repository names models Schedule R.
+
 ## Proposals for a discussion
 
 None.
