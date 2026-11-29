@@ -15,6 +15,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { NO_LOOK_BACK_FORM } from "../../../../src/federal/8697/results.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { alexScenario as wagesOnly } from "../../../scenarios/alex/index.js";
 import { dagdaraLookBack } from "../../../scenarios/synthetic/dagdara/facts.js";
 import { isamScenario as base } from "../../../scenarios/synthetic/isam/index.js";
 
@@ -67,8 +68,8 @@ describe("Form 8866 who files", () => {
   it("files for an income forecast look-back fact, and its line 10 is Schedule 2 line 17n", () => {
     const run = evaluate(base.facts);
     expect(run.files("form-8866")).toBe(true);
-    expect(run.value("form-8866", LINE_10)).toBe(1_204);
-    expect(run.value("schedule-2", LINE_17N)).toBe(1_204);
+    expect(run.value("form-8866", LINE_10)).toBe(1_233);
+    expect(run.value("schedule-2", LINE_17N)).toBe(1_233);
   });
 
   it("the explicit decision turns it off; line 17n keeps its reason", () => {
@@ -115,7 +116,7 @@ describe("with no income forecast fact, nothing changes", () => {
   it("with the fact, line 23 rises by line 17n exactly", () => {
     const withFact = evaluate(base.facts);
     expect(withFact.value("form-1040", "line.23")).toBe(
-      (without.value("form-1040", "line.23") as number) + 1_204,
+      (without.value("form-1040", "line.23") as number) + 1_233,
     );
   });
 });
@@ -129,11 +130,11 @@ describe("Schedule 2 line 17n adds Form 8697 and Form 8866", () => {
     value: dagdaraLookBack,
   };
 
-  it("both forms file: line 17n is 1,291 (Form 8697 line 10) + 1,204 (Form 8866 line 10)", () => {
+  it("both forms file: line 17n is 1,291 (Form 8697 line 10) + 1,233 (Form 8866 line 10)", () => {
     const run = evaluate([...base.facts, contracts]);
     expect(run.value("form-8697", "0.part1.10_net_interest_owed")).toBe(1_291);
-    expect(run.value("form-8866", LINE_10)).toBe(1_204);
-    expect(run.value("schedule-2", LINE_17N)).toBe(2_495);
+    expect(run.value("form-8866", LINE_10)).toBe(1_233);
+    expect(run.value("schedule-2", LINE_17N)).toBe(2_524);
   });
 
   it("Form 8697 alone: line 17n is Form 8697's amount, as before", () => {
@@ -145,6 +146,71 @@ describe("Schedule 2 line 17n adds Form 8697 and Form 8866", () => {
     expect(evaluate([...otherFacts, gap, contracts]).field("schedule-2", LINE_17N)).toMatchObject(
       UNSUPPORTED,
     );
+  });
+});
+
+describe("Schedule 2 files for look-back interest alone", () => {
+  // A W-2 return with no other Schedule 2 tax: only line 17n can make it file.
+  const onWages = (fact: TaxFactRow) =>
+    evaluateScenario({
+      filing: { id: "form-8866-wages", taxYear: wagesOnly.taxYear },
+      facts: [
+        ...wagesOnly.facts,
+        { ...fact, userId: wagesOnly.userId, taxYear: wagesOnly.taxYear },
+      ],
+      decisions: wagesOnly.decisions,
+      authEmail: null,
+    });
+  const valueOf = (result: ReturnType<typeof onWages>, formId: string, id: string) => {
+    const found = result.forms
+      .get(formId)
+      ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+    return found?.ok ? found.value : undefined;
+  };
+  const filesSchedule2 = (result: ReturnType<typeof onWages>) => {
+    const form = result.forms.get("schedule-2");
+    return form?.mustFile.ok ? form.mustFile.value : undefined;
+  };
+  const before = evaluateScenario({
+    filing: { id: "form-8866-wages", taxYear: wagesOnly.taxYear },
+    facts: wagesOnly.facts,
+    decisions: wagesOnly.decisions,
+    authEmail: null,
+  });
+
+  it("Form 8866 interest owed files Schedule 2 and reaches Form 1040 lines 23 and 24", () => {
+    const run = onWages(template);
+    expect(filesSchedule2(before)).toBe(false);
+    expect(filesSchedule2(run)).toBe(true);
+    expect(valueOf(run, "schedule-2", LINE_17N)).toBe(1_233);
+    expect(valueOf(run, "schedule-2", "1.line.21_total_other_taxes")).toBe(1_233);
+    expect(valueOf(run, "form-1040", "line.23")).toBe(1_233);
+    expect(valueOf(run, "form-1040", "line.24")).toBe(
+      (valueOf(before, "form-1040", "line.24") as number) + 1_233,
+    );
+  });
+
+  it("Form 8697 interest owed files Schedule 2 the same way", () => {
+    const run = onWages({
+      ...template,
+      id: "f-contracts",
+      category: LOOK_BACK_CATEGORY,
+      key: LOOK_BACK_FACT_KEY,
+      value: dagdaraLookBack,
+    });
+    expect(filesSchedule2(run)).toBe(true);
+    expect(valueOf(run, "schedule-2", LINE_17N)).toBe(1_291);
+    expect(valueOf(run, "form-1040", "line.23")).toBe(1_291);
+  });
+
+  it("interest to be refunded alone does not file Schedule 2", () => {
+    const refund = lookBack({
+      priorYears: baseValue.priorYears.map((year) => ({
+        ...year,
+        taxOnAdjustedIncome: year.taxAsReported - 2_000,
+      })),
+    });
+    expect(filesSchedule2(onWages(refund))).toBe(false);
   });
 });
 
@@ -177,7 +243,7 @@ describe("the header", () => {
       }),
     ]);
     expect(two.field("form-8866", "0.header.pass_through_entity_name")).toMatchObject(UNSUPPORTED);
-    expect(two.value("form-8866", LINE_10)).toBe(1_204);
+    expect(two.value("form-8866", LINE_10)).toBe(1_233);
   });
 
   it("an EIN that is not 9 digits is a gap on its box only", () => {
@@ -240,7 +306,7 @@ describe("gaps on the return", () => {
       ...otherFacts,
       lookBack({ priorYears: [{ ...baseValue.priorYears[0], taxableIncome: -50_000 }] }),
     ]);
-    expect(run.value("form-8866", "0.line.6_increase_or_decrease_in_tax_col_a")).toBe(7_200);
+    expect(run.value("form-8866", "0.line.6_increase_or_decrease_in_tax_col_a")).toBe(7_319);
     expect(run.field("form-8866", "0.line.7_interest_due_col_a")).toMatchObject(UNSUPPORTED);
     expect(run.field("form-8866", LINE_10)).toMatchObject(UNSUPPORTED);
     expect(run.field("schedule-2", LINE_17N)).toMatchObject(UNSUPPORTED);

@@ -61,10 +61,10 @@ describe("Form 8866 with three prior years (isam)", () => {
     expect(first.get(field("0.line.2_income_forecast_adjustment_col_c"))).toBe(
       30_000 - 20_000 + 12_000,
     );
-    // 1,771 (2022) + 208.80 (2024), the cents kept, rounded once.
-    expect(first.get(field("0.line.7_interest_due_col_c"))).toBe(1_980);
+    // 1,800.66 (2022) + 208.80 (2024), the cents kept, rounded once.
+    expect(first.get(field("0.line.7_interest_due_col_c"))).toBe(2_009);
     expect(first.get(field("0.line.8_interest_refunded_col_c"))).toBe(776);
-    expect(first.get(field("0.line.10_net_interest_owed"))).toBe(1_204);
+    expect(first.get(field("0.line.10_net_interest_owed"))).toBe(1_233);
   });
 
   it("the second form prints 2024 in column (a), nothing in (b), and no totals or net line", () => {

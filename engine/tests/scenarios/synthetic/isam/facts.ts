@@ -78,7 +78,7 @@ export const isamLookBack: IncomeForecastLookBackFactValue = {
       taxableIncome: 95000,
       incomeAdjustment: 30000,
       taxOnAdjustedIncome: 23836,
-      taxAsReported: 16636,
+      taxAsReported: 16517,
     },
     {
       taxYear: 2023,

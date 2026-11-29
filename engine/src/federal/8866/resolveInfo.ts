@@ -35,3 +35,18 @@ export function resolve8866Info(inputs: ResolverInputs): Form8866FilingInfo {
     return { ...filed, missingInputs: { "form-8866": [INCOME_FORECAST_LOOK_BACK_FACT_KEY] } };
   return { ...filed, form8866: planForm8866(fact.value) };
 }
+
+/*
+ * Whether Schedule 2 files for line 17n: "include any interest due in the
+ * appropriate line on your return (for example, 2025 Schedule 2 (Form 1040),
+ * Part II, line 17n ...)" (irs-8866-inst-2025::sec::change-of-taxpayer::b02).
+ * Net interest owed above 0 or a gap puts a line there; undefined while the
+ * form waits for its fact; false when the form does not file or owes none.
+ */
+export function form8866ReachesSchedule2(info: Form8866FilingInfo): boolean | undefined {
+  if (info.mustFile?.["form-8866"]?.value !== true) return false;
+  const plan = info.form8866;
+  if (plan === undefined) return undefined;
+  if (plan.gap !== undefined || plan.interestGap !== undefined) return true;
+  return (plan.totals?.net.owed ?? 0) > 0;
+}

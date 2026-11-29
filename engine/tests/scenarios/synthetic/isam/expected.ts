@@ -136,23 +136,23 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 4 — Income tax liability on line 3 amount using tax rates in effect for the prior yea
       "form-8866.0.line.4_income_tax_liability_col_b": 17400,
       // Line 5 — Income tax liability shown on return (or as previously adjusted) for the prior ye
-      "form-8866.0.line.5_income_tax_liability_shown_col_a": 16636,
+      "form-8866.0.line.5_income_tax_liability_shown_col_a": 16517,
       // Line 5 — Income tax liability shown on return (or as previously adjusted) for the prior ye
       "form-8866.0.line.5_income_tax_liability_shown_col_b": 22200,
       // Line 6 — Increase (or decrease) in tax for the prior years on which interest is due (or is
-      "form-8866.0.line.6_increase_or_decrease_in_tax_col_a": 7200,
+      "form-8866.0.line.6_increase_or_decrease_in_tax_col_a": 7319,
       // Line 6 — Increase (or decrease) in tax for the prior years on which interest is due (or is
       "form-8866.0.line.6_increase_or_decrease_in_tax_col_b": -4800,
       // Line 7 — Interest due on increase, if any, shown on line 6 — column (a)
-      "form-8866.0.line.7_interest_due_col_a": 1771,
+      "form-8866.0.line.7_interest_due_col_a": 1801,
       // Line 7 — Interest due on increase, if any, shown on line 6 — column (c) Totals
-      "form-8866.0.line.7_interest_due_col_c": 1980,
+      "form-8866.0.line.7_interest_due_col_c": 2009,
       // Line 8 — Interest to be refunded on decrease, if any, shown on line 6 — column (b)
       "form-8866.0.line.8_interest_refunded_col_b": 776,
       // Line 8 — Interest to be refunded on decrease, if any, shown on line 6 — column (c) Totals
       "form-8866.0.line.8_interest_refunded_col_c": 776,
       // Line 10 — Net interest you owe. If line 7, column (c), is greater than line 8, column (c),
-      "form-8866.0.line.10_net_interest_owed": 1204,
+      "form-8866.0.line.10_net_interest_owed": 1233,
     },
   },
   "schedule-2": {
@@ -160,11 +160,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 4 — Self-employment tax. Attach Schedule SE
       "schedule-2.0.line.4_self_employment_tax": 24727,
       // Line 17n — Look-back interest under section 167(g) or 460(b) from Form 8697 or 8866
-      "schedule-2.1.line.17n_lookback_interest_section_167g_460b": 1204,
+      "schedule-2.1.line.17n_lookback_interest_section_167g_460b": 1233,
       // Line 18 — Total additional taxes. Add lines 17a through 17z
-      "schedule-2.1.line.18_total_additional_taxes": 1204,
+      "schedule-2.1.line.18_total_additional_taxes": 1233,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
-      "schedule-2.1.line.21_total_other_taxes": 25931,
+      "schedule-2.1.line.21_total_other_taxes": 25960,
     },
   },
   "form-1040": {
@@ -194,11 +194,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
       "form-1040.line.22": 21049,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
-      "form-1040.line.23": 25931,
+      "form-1040.line.23": 25960,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 46980,
+      "form-1040.line.24": 47009,
       // Line 37 — Amount you owe
-      "form-1040.line.37": 46980,
+      "form-1040.line.37": 47009,
     },
   },
 };
