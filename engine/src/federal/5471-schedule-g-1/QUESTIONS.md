@@ -28,6 +28,12 @@ Schedule G-1 reports one cost sharing arrangement (CSA) of a foreign corporation
 | Line 5b, 7a, 7b amounts | The arrangement's cost sharing records; no other schedule holds them |
 | Cost sharing payments | Separate Schedule M lines 5 and 20 report the cost sharing transaction payments (`irs-5471-inst-2025::sec::lines-5-and-20::b01`); a join could check them against line 7b |
 
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 14 cases from the blank form and the instructions only: lines 4, 5b, 6a, 7a and 7b of 10 arrangements (one share all year, shares updated during the year, half-dollar rounding, platform contributions from an earlier year, a filer's stock-based compensation deductions), and the number of copies for 4 filers (three arrangements, question 7 "No", a Category 5b filer only, two corporations). Every value matched the engine, with no blank-against-zero differences. Its doubts are decision 5471-schedule-g-1-1 and doubts 1, 2 and 3 above.
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7).** It does not model Form 5471, cost sharing arrangements or controlled foreign corporations, so it checks no line of this schedule. No disagreement on a constant or a formula.
+- **IRS Direct File.** Not compared: Direct File's scope is simple returns, and it has no Form 5471 logic.
+
 ## Confidence by field group
 
 | Field group | Confidence |
