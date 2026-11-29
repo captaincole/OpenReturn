@@ -31,6 +31,7 @@ The items keep their numbers, so other notes can name them.
 14. **A 2-year rule date after 2025.** A deemed refund of a relation back year that ends after 12/31/2023 falls after 2025, so it is not a 2025 redetermination. The engine prints the stated row and does not check. No dollars on a correct fact.
 15. **Part V for an earlier contest.** As Schedule C (Form 1116): reported "for each subsequent tax year up to and including the tax year in which the contest is resolved" (`irs-1118-inst-2025::sec::election-to-claim-a-provisional-credit-for::b01`, `b03`). A contest whose column 1 year is 2025 is this year's Form 7204, not Part V, and one resolved before 2025 is not reported. Columns 8 to 10 print for a resolved contest only; an amount of 0 is blank.
 16. **Rounding.** The schedule states no rounding rule. The engine rounds by the project's 1040 rule; a half dollar rounds up. Foreign amounts round to whole units.
+17. **Part V column 9 for a contest still ongoing.** Found by the blind fill. The instructions group the columns: "Columns 8, 9, and 10. Enter in column 8 the date the contest was resolved. Enter in column 9 the amount of tax refunded, if any" (`part-v::b01`). They do not say whether a refund received while the contest goes on belongs in column 9. The next sentence says any refunded portion "results in a foreign tax redetermination that must be reported on Schedule L" (`part-v::b02`), so that refund is a Part II row either way. Default, as Schedule C (Form 1116): columns 8 to 10 print for a resolved contest only, so an ongoing contest's refund prints in Part II, not in column 9. The blind fill printed it in column 9 too. Dollars: column 9 only (for example $1,000 printed or blank); no total and no U.S. tax changes.
 
 ## Gaps (unsupported)
 
@@ -57,7 +58,8 @@ These lines take amounts from other forms. Each is a stated answer now; join it 
 
 ## Second opinions
 
-- **PolicyEngine-US**: not modeled. Its foreign tax credit is Form 1116's, with no redetermination, no Form 1118 and no Schedule L. Nothing to compare (as for Schedule C (Form 1116)).
+- **PolicyEngine-US** (2.155.1, commit c44636b2b7, 2026-11-29): not modeled. A search of its IRS variables and parameters for redeterminations, section 905(c), Form 1118, section 962 and contested taxes finds nothing. Its foreign tax credit is Form 1116's, with no redetermination, no Form 1118 and no Schedule L. Nothing to compare (as for Schedule C (Form 1116)).
+- **Blind fill** (2026-11-29): 14 cases from the blank form and the instructions. Every amount matches the engine but one: Part V column 9 for a contest still ongoing (item 17).
 - **IRS Direct File**: not compared; its scope does not reach Form 1118.
 - **Web search** (2026-11-29): no filled Schedule L example; the IRS pages give the form and its instructions only.
 
