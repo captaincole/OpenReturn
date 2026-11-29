@@ -1,5 +1,6 @@
 /* Fact catalog. Add a new fact kind as a module under ./kinds/ and re-export it here. */
 
+export * from "./kinds/accountingMethodChange.js";
 export * from "./kinds/activitiesOnReturn.js";
 export * from "./kinds/adjustments.js";
 export * from "./kinds/adoption.js";
@@ -19,6 +20,7 @@ export * from "./kinds/businessLossLimit.js";
 export * from "./kinds/businessPropertySale.js";
 export * from "./kinds/caAgTransport.js";
 export * from "./kinds/caAmtCaliforniaAmounts.js";
+export * from "./kinds/caApportioningBusiness.js";
 export * from "./kinds/caCaliforniaAmounts.js";
 export * from "./kinds/caCannabisEquity.js";
 export * from "./kinds/caChildUnearnedIncome.js";
@@ -120,7 +122,11 @@ export * from "./kinds/farmerEstimatedTax.js";
 export * from "./kinds/farmerOrFisherman.js";
 export * from "./kinds/farmIncomeAveraging.js";
 export * from "./kinds/farmRental.js";
+export * from "./kinds/foreignCorporation.js";
+export * from "./kinds/foreignCorporationSchedules.js";
 export * from "./kinds/foreignCurrency.js";
+export * from "./kinds/foreignDisregardedEntity.js";
+export * from "./kinds/foreignDisregardedEntitySchedules.js";
 export * from "./kinds/foreignEarnedIncome.js";
 export * from "./kinds/foreignFinancialAsset.js";
 export * from "./kinds/foreignPartnership.js";
@@ -146,6 +152,7 @@ export * from "./kinds/inconsistentTreatment.js";
 export * from "./kinds/injuredSpouse.js";
 export * from "./kinds/installmentSale.js";
 export * from "./kinds/interest.js";
+export * from "./kinds/internationalBoycott.js";
 export * from "./kinds/investmentCredit.js";
 export * from "./kinds/investmentInterest.js";
 export * from "./kinds/isoExercise.js";
