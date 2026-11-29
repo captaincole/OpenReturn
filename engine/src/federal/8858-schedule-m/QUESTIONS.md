@@ -9,11 +9,12 @@ The schedule sends no amount to another form. It reports transactions of an enti
 ## Two texts conflict
 
 1. **A Schedule M with each Form 8858 of an entity (decided, 8858-schedule-m-1).** The instructions file Schedule M "with each Form 8858" (`schedule-m-form::b01`), and an entity formed and disposed of in one year has two (`initial-form-or-final-form-8858::b01`). The face says "a separate Schedule M for each FDE or FB" with the year's totals (`irs-8858-schm-face-2025::sec::face-page-1::b02`). The engine prints one with each Form 8858, the same answer on both. The first draft printed one; the blind fill read the instructions as two, and the reconcile changed the engine. No dollars on the return. DECISION comment above `candidatesOf` in `copies.ts`.
-2. **The amounts on the two copies (open, from the blind fill).** With two Forms 8858 for one entity, does each Schedule M carry the year's totals, or only the transactions of its own event? The instructions say each Form 8858 reports "information for the period that the tax owner owns the FDE" (`initial-form-or-final-form-8858::b01`): the same period on both copies, and no split. Default: both copies print the same totals from the one answer. A split would change the dollars printed on each copy (not on the return), and it would need two answers for one entity.
 
-## Defaults with no conflicting text
+## Should we do this now
 
-Each item is a reading the instructions do not settle. None changes a dollar on the return.
+Each item is a reading the instructions do not settle, with no second text against it. None changes a dollar on the return. "Done" means the engine follows the reading today; "Not now" says why it waits.
+
+**The amounts on the two copies (from the blind fill). Not now:** the text gives one period to both copies, so a split has no rule to follow. With two Forms 8858 for one entity, each one reports "information for the period that the tax owner owns the FDE" (`initial-form-or-final-form-8858::b01`): the same period on both, and no split. Both copies print the same totals from the one answer. A split would need two answers for one entity.
 
 1. **Who completes it.** Categories 1 and 2, a category 4 filer of Form 5471, and category 1 and 2 filers of Form 8865 (`who-must-file::b01`, `b03`). Not a category 5 filer of Form 5471 (`b03`) or a category 5 filer (`b04`). Read from Form 8858's own category (`federal/8858/scope.ts`).
 2. **No transactions.** The schedule files only "if the FDE or FB entered into any transaction with the filer ... or other related entities" (`schedule-m-form::b01`). Default: the answer `noTransactions` turns it off. With no answer, the schedule files with blank lines and its key is a missing input, so Cade asks. An FDE that deals only with its U.S. tax owner has nothing a column reports: column (b) is blank for the tax owner (`schedule-m-form::b04`), and column (c) leaves out "transactions between the FDE or FB with its direct U.S. tax owner that are treated as disregarded" (`b04`). Default: such an entity answers "no transactions" (the `asne` scenario).
@@ -26,6 +27,12 @@ Each item is a reading the instructions do not settle. None changes a dollar on 
 9. **An accounting period that is not the calendar year.** A CFC or CFP tax owner can have one. The engine has only the IRS calendar-year average (decision 8858-1), so the amount cells and the rate are a gap.
 10. **A Schedule M answer with no entity fact.** It is not read: no Form 8858 files for it, so no Schedule M can attach.
 11. **Negative amounts.** Every line is a total of transactions or a balance. Default: an amount below 0 waits as an answer to correct.
+
+Items 1 to 8, 10 and 11 are done: the engine follows each reading, and the unit tests check it. Item 9 is not now: an average rate for a period other than the calendar year needs a rate source that Form 8858 has not chosen (decision 8858-1), so the cells stay a named gap.
+
+## Pattern change
+
+None. The answer is one fact attached to the entity's own fact (`foreign_disregarded_entity.<slug>.schedule_m`), as Form 8858's other schedules attach. The copies use the existing `copies` entry of `spec.ts`.
 
 ### Proposals for a discussion
 
