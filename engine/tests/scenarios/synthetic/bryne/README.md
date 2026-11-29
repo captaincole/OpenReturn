@@ -1,0 +1,56 @@
+# bryne — a controlled foreign partnership on Form 8865 (synthetic)
+
+Bryne Castellane is single and lives in Las Vegas, Nevada. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form and its instructions, then locked (`verification: "unverified"`).
+
+His own return is simple: one W-2 and the standard deduction. It is federal only: Nevada has no income tax.
+
+**The partnership.** Bryne owns 60% of Montebrisa Vineyards S.a.s., a made-up Italian winery that keeps its books in euros. His brother, a nonresident alien, owns 20%, which counts as Bryne's by family attribution, so Bryne controls it with 80%. In 2025 he contributed a building worth $150,000 under the gain deferral method of section 721(c), and he bought 15% from a partner who left. That makes him a Category 1, 3 and 4 filer.
+
+His Form 8865 prints the partnership's answers and its statements (Schedules B, K, L, M, M-1, M-2 and N), translated from euros at the IRS 2025 yearly average, 0.886 euro for one dollar (decision 8865-1). Nothing on Form 8865 reaches his own forms. His share of the partnership's income reaches Form 1040 only through a Schedule K-1 fact. This scenario has none, so his Form 1040 leaves out his 60% share (about $206,000 of the $343,264 of ordinary business income, and more on other lines): it tests Form 8865 alone and is not a complete return. The engine does not ask for the K-1 yet (`federal/8865/QUESTIONS.md`, "Pattern change"). The published examples that check the categories are unit tests (`tests/unit/federal/8865/`).
+
+Forms that file: Form 1040, Form 8865.
+
+## Inputs
+
+| Input                          | Amounts                                                                                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| W-2, Castellane Imports Inc.   | box 1 $185,000, box 2 $32,400                                                                                                                 |
+| His interest                   | 60% direct, 80% with his brother's; contribution of $150,000; a purchase of 15%                                                               |
+| Line C, in euros               | nonrecourse 84,000; qualified nonrecourse 351,000; other 178,200                                                                              |
+| Item H5, in euros              | 3,500 of disallowed interest                                                                                                                  |
+| Schedule B, in euros           | gross receipts 1,240,000; returns 18,500; cost of goods sold 512,300; lines 4 to 7: 34,000, 26,400, 7,250, 3,180; deductions on lines 9 to 20 |
+| Schedules K, L, M, M-1, M-2, N | in euros, in `statements.ts`                                                                                                                  |
+
+## Hand check
+
+Each euro amount is divided by 0.886 and rounded to the dollar on its line; totals add the rounded lines.
+
+| Line               | Rule                                                    | Value                        |
+| ------------------ | ------------------------------------------------------- | ---------------------------- |
+| A                  | 80% > 50%; contribution $150,000 > $100,000; a purchase | boxes 1, 3 and 4             |
+| G8a, G8b           | functional currency; the IRS average, four places       | Euro (EUR); 0.8860           |
+| C                  | 84,000, 351,000, 178,200 ÷ 0.886                        | 94,808; 396,163; 201,129     |
+| H5                 | 3,500 ÷ 0.886                                           | Yes; 3,950                   |
+| H8a, H10a, 11, 12a | Category 1; an individual; receipts over $250,000       | 0; No; No; No                |
+| Schedule A-3       | 42,000 and −8,000 ÷ 0.886                               | 47,404; −9,029               |
+| B 1a, 1b, 1c       | 1,399,549 − 20,880                                      | 1,399,549; 20,880; 1,378,669 |
+| B 3                | 1,378,669 − 578,217                                     | 800,452                      |
+| B 8                | 800,452 + 38,375 + 29,797 + 8,183 + 3,589               | 880,396                      |
+| B 16c              | 54,853 − 6,885                                          | 47,968                       |
+| B 21               | lines 9 to 15, 16c, 17 to 20                            | 537,132                      |
+| B 22, K 1          | 880,396 − 537,132                                       | 343,264                      |
+| K 3c, 4c           | 9,255 − 3,273; 67,720 + 5,643                           | 5,982; 73,363                |
+| L 14 (b), (d)      | the net assets added                                    | 3,236,569; 3,518,250         |
+| L 22 (b), (d)      | lines 15 to 21 added                                    | 3,236,569; 3,518,251         |
+| M-1 4, 5           | 3,612 + 3,160 + 1,242; 334,278 + 248 + 73,363 + 8,014   | 8,014; 415,903               |
+| M-1 8, 9           | 2,506 + 9,593; 415,903 − 12,099                         | 12,099; 403,804              |
+| M-2 5              | 2,032,054 + 22,573 + 150,000 + 334,278 + 3,837          | 2,542,742                    |
+| M-2 8, 9           | 169,300 + 4,628 + 4,063; 2,542,742 − 177,991            | 177,991; 2,364,751           |
+| N 9 (b)            | 349,887 + 8,465                                         | 358,352                      |
+| N 19 (a), (c)      | 67,720 + 101,580 + 1,806; 27,088 + 21,106               | 171,106; 48,194              |
+| 1040 line 11a      | W-2 box 1                                               | 185,000                      |
+| 1040 line 15       | 185,000 − 15,750                                        | 169,250                      |
+| 1040 line 16       | the 2025 rate schedule, single                          | 33,467                       |
+| 1040 line 37       | 33,467 − 32,400                                         | 1,067                        |
+
+Line 22 of Schedule L is one dollar more than line 14, and Schedule M-2 line 9 one dollar less than Schedule L line 21: each line rounds on its own (`QUESTIONS.md`, doubt 11).
