@@ -7,7 +7,7 @@ Each place where the form and its instructions do not settle a rule, or where th
 ### 9. The sign of line 5
 
 - Text: the instructions say "For the 10th preceding tax year (column (i)), combine lines 3 and 4 and enter the result on line 5, column (i)" (`irs-1116-schb-inst-2025::sec::line-5::b01`). The form face prints line 5 "(enter as a negative number)" (`irs-1116-schb-face-2025::sec::face-page-1::b02`), and line 8 says "Combine lines 3 through 7" (`irs-1116-schb-face-2025::sec::face-page-2::b02`).
-- Decided: line 5 is the amount the instructions give, entered as a negative number. Line 8 column (i) is then 0, as the 10th year must leave nothing to carry. A positive line 5 would carry twice the expired amount on line 8. The form's arithmetic wins (`DECISION` comment in `lines.ts`; row A166 of `docs/rule-decisions.md`).
+- Decided: line 5 is the amount the instructions give, entered as a negative number. Line 8 column (i) is then 0, as the 10th year must leave nothing to carry. A positive line 5 would carry twice the expired amount on line 8. The form's arithmetic wins (`DECISION` comment in `lines.ts`; row 1116-schedule-b-1 of `docs/rule-decisions.md`).
 - Dollars: yes, on line 8, if the sign were read the other way (jesse: $5,583 against $6,483). The blind fill read it the same way.
 
 ## Should we do this now
