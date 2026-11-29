@@ -19,6 +19,13 @@ Schedule O reports the organization or reorganization of a foreign corporation a
 9. **Rows past the form's space.** Part I prints 4 rows, each Part II section 3. With more, the last row of the table is a gap: the instructions want every row filled and the rest on an attached sheet (`::specific-instructions::b01`), and the engine writes no sheets. The same rule as Form 5471 (its question 13). No dollars.
 10. **The Section B identifying number may print without dashes.** The PDF box for the SSN is narrower than "400-00-6046", so the renderer drops the separators. No dollars.
 11. **A sale of the stock is also on the filer's own return.** Section D only reports the disposition. When the filer sells, the gain or loss is on Form 8949 and Schedule D from the filer's own trade facts. Schedule O adds no second source of the sale, and nothing on it reaches the return.
+12. **Shares held through a U.S. corporation are constructive, not indirect.** Column (e)(2) is for shares held through a foreign entity under section 958(a)(2); column (e)(3) is for constructive ownership under section 958(b) (`::section-c-acquisition-of-stock::b01`). The engine prints the column the filer states, so a stated answer decides it. No dollars.
+
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 14 cases from the blank form and the instructions only. All 51 values match the engine: no dollar difference and no blank-against-0 difference. The preparer's one doubt that changes dollars is the rate of column (f) (decision 5471-schedule-o-1): the 2025 yearly average gives $94,808 for 84,000 euros, where the H.10 rate of the date gives $91,325.
+- **PolicyEngine-US 2.155.1 (commit c44636b2b7).** It does not model Form 5471 or any of its schedules: no variable or parameter names Form 5471, a controlled foreign corporation or Subpart F. Nothing to compare.
+- **IRS Direct File.** The repository names no checkout of it, and Direct File does not cover Form 5471. Nothing to compare.
 
 ## Attachments the engine does not write
 
