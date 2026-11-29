@@ -40,7 +40,7 @@ export function creditBeforeBoycott(form: Accessor, info: Form1116FilingInfo): V
 /*
  * The info with no Schedule C (Form 5713) reduction: Form 1116 figured with
  * line 12 and line 34 at 0. Form 5713 line 6a needs line 32 this way
- * (federal/5713-schedule-c/QUESTIONS.md, "Links to join").
+ * ("the foreign tax credit before adjustment", federal/5713/bindings.ts).
  */
 export function withoutBoycottReduction<T extends Form1116FilingInfo>(info: T): T {
   const foreignTax = info.foreignTax;
@@ -60,7 +60,7 @@ export function withoutBoycottReduction<T extends Form1116FilingInfo>(info: T): 
 function electionCreditAfterBoycott(foreignTax: ForeignTaxInfo, regularTax: number): number {
   const reduction = foreignTax.boycottReduction;
   const taxes = foreignTax.sources.map((source) => source.foreignTaxPaid);
-  if (reduction?.method === "specifically_attributable") {
+  if (reduction?.method === "specific_attribution") {
     const attributable = reduction.taxes.passive + reduction.taxes.general;
     return electionCredit([...taxes, -attributable], regularTax);
   }

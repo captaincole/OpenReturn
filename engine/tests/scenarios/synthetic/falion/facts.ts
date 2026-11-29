@@ -1,16 +1,19 @@
 /*
  * A made-up taxpayer (README.md): every name, number, country item and amount
  * is invented. No input documents: the facts are the boxes as the W-2 would
- * print them, and her stated answers (the foreign tax, the boycott report and
- * the tax effect of the boycott, Schedule C (Form 5713)).
+ * print them, and her stated answers (the foreign tax, the boycott report, the
+ * method, the Schedule A (Form 5713) amounts and the Schedule C line 3a shares).
  */
 
 import {
+  INTERNATIONAL_BOYCOTT_FACTOR_KEY,
+  INTERNATIONAL_BOYCOTT_METHOD_KEY,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
   INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
   PRIOR_YEAR_KEYS,
   makeStatedForeignTaxKey,
   makeW2FactKey,
+  type InternationalBoycottFactorValue,
   type InternationalBoycottReportValue,
   type InternationalBoycottTaxEffectValue,
   type StatedForeignTaxValue,
@@ -130,13 +133,30 @@ export const falionReport: InternationalBoycottReportValue = {
 };
 
 /*
- * Schedule C (Form 5713): the factor method. The factor is her Schedule A line
- * 3, and the CFC income shares are her Form 5471 figures, stated until those
- * forms have rules.
+ * Schedule A (Form 5713): Gulfstar's purchases, sales and payroll in Qatar and
+ * Kuwait (her share), and everything abroad. Line 1 is 21,250 and line 2d
+ * 100,000, so the factor on line 3 is 0.2125.
+ */
+export const falionFactor: InternationalBoycottFactorValue = {
+  schedules: [
+    {
+      boycottedCountry: "Israel",
+      operations: [
+        { operationId: "gulfstar-qa-sales", purchases: 2000, sales: 12000, payroll: 1250 },
+        { operationId: "gulfstar-kw-sales", purchases: 0, sales: 6000, payroll: 0 },
+      ],
+    },
+  ],
+  foreignPurchases: 10000,
+  foreignSales: 80000,
+  foreignPayroll: 10000,
+};
+
+/*
+ * Schedule C (Form 5713) line 3a: the CFC income shares are her Form 5471
+ * figures, stated until that form has rules.
  */
 export const falionTaxEffect: InternationalBoycottTaxEffectValue = {
-  method: "boycott_factor",
-  boycottFactor: 0.2125,
   cfcTotalIncomeShare: 31800.4,
   cfcIncludedIncomeShare: 9300,
 };
@@ -174,8 +194,20 @@ export const falionFacts: TaxFactRow[] = [
   ),
   fact(
     "foreign",
+    INTERNATIONAL_BOYCOTT_METHOD_KEY,
+    "boycott_factor",
+    "Stated by Falion: she figures the loss of tax benefits with the international boycott factor (Schedule A).",
+  ),
+  fact(
+    "foreign",
+    INTERNATIONAL_BOYCOTT_FACTOR_KEY,
+    falionFactor,
+    "Stated by Falion: Gulfstar's purchases, sales and payroll by operation (her share), and her totals abroad.",
+  ),
+  fact(
+    "foreign",
     INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
     falionTaxEffect,
-    "Stated by Falion: the factor method; Schedule A line 3 and her Form 5471 shares.",
+    "Stated by Falion: her Form 5471 shares of Gulfstar's income.",
   ),
 ];

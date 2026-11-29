@@ -1,18 +1,19 @@
 /*
  * A made-up taxpayer (README.md): every name, number, country item and amount
  * is invented. No input documents: the facts are the boxes as the W-2 would
- * print them, and his stated answers (the foreign tax, the boycott report and
- * the tax effect of the boycott, Schedule C (Form 5713)).
+ * print them, and his stated answers (the foreign tax, the boycott report, the
+ * method and the Schedule B (Form 5713) amounts of each operation).
  */
 
 import {
+  INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY,
+  INTERNATIONAL_BOYCOTT_METHOD_KEY,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
-  INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
   PRIOR_YEAR_KEYS,
   makeStatedForeignTaxKey,
   makeW2FactKey,
+  type InternationalBoycottAttributedValue,
   type InternationalBoycottReportValue,
-  type InternationalBoycottTaxEffectValue,
   type StatedForeignTaxValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
@@ -153,14 +154,22 @@ export const marillinReport: InternationalBoycottReportValue = {
 };
 
 /*
- * Schedule C (Form 5713): specifically attributable taxes and income. The
- * amounts are his Schedule B line o totals, stated until Schedule B has rules.
+ * Schedule B (Form 5713): the taxes and income of each boycott operation. His
+ * Iraqi tax on the engineering work is $2,600 of the $4,200 (general
+ * category); Tigris's boycott income is his $7,400 share; the IC-DISC's
+ * taxable income from the pump sales is $5,000, less $397.60 of Schedule J
+ * line 7, at his 25% share: $1,150.60.
  */
-export const marillinTaxEffect: InternationalBoycottTaxEffectValue = {
-  method: "specifically_attributable",
-  attributableForeignTaxes: { general: 2600 },
-  attributableSubpartFIncome: 7400,
-  attributableIcDiscIncome: 1150.6,
+export const marillinAttributed: InternationalBoycottAttributedValue = {
+  operations: [
+    { operationId: "own-iq-service", boycottOperation: true, foreignTaxes: 2600 },
+    {
+      operationId: "tigris-iq-sales",
+      boycottOperation: true,
+      subpartFIncome: 7400,
+      icDisc: { taxableIncome: 5000, scheduleJLine7Portion: 397.6, proRataShare: 0.25 },
+    },
+  ],
 };
 
 const idFact = (suffix: string, value: string) =>
@@ -196,8 +205,14 @@ export const marillinFacts: TaxFactRow[] = [
   ),
   fact(
     "foreign",
-    INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
-    marillinTaxEffect,
-    "Stated by Marillin: specific attribution; his Schedule B line o totals.",
+    INTERNATIONAL_BOYCOTT_METHOD_KEY,
+    "specific_attribution",
+    "Stated by Marillin: he specifically attributes taxes and income to the boycott operations (Schedule B).",
+  ),
+  fact(
+    "foreign",
+    INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY,
+    marillinAttributed,
+    "Stated by Marillin: the foreign taxes and income of each boycott operation, from his records and the entities' statements.",
   ),
 ];

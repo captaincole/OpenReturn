@@ -45,6 +45,22 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-5713-schedule-b.0.line.o_col_7",
     ],
   },
+  /* Schedule C (Form 5713): the attributable method; no foreign tax credit (Form 5713 line 7d No), so line 2b is blank. */
+  "form-5713-schedule-c": {
+    engineFields: {
+      // Line 3b — line o, column (5), both schedules: 23,500 + 6,821
+      "form-5713-schedule-c.0.line.3b_specifically_attributable_amount": 30321,
+      // Line 4b — line o, column (6)
+      "form-5713-schedule-c.0.line.4b_specifically_attributable_amount": 10400,
+    },
+    renderedChecked: ["form-5713-schedule-c.0.line.1b_specifically_attributable_method"],
+    renderedBlank: [
+      "form-5713-schedule-c.0.line.1a_boycott_factor_method",
+      "form-5713-schedule-c.0.line.2a1_foreign_tax_credit_before_adjustment",
+      "form-5713-schedule-c.0.line.2b_specifically_attributable_amount",
+      "form-5713-schedule-c.0.line.5b_specifically_attributable_amount",
+    ],
+  },
   "form-5713": {
     engineFields: {
       // Line 1 — Individuals: Enter adjusted gross income from your tax return

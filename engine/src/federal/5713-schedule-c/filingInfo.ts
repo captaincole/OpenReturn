@@ -1,5 +1,7 @@
+import type { InternationalBoycottMethod } from "../../facts/kinds/internationalBoycottMethod.js";
 import type { InternationalBoycottTaxEffectValue } from "../../facts/kinds/internationalBoycottTaxEffect.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { ScheduleBColumnTotals } from "../5713-schedule-b/totals.js";
 
 /*
  * The tax benefits a boycott can cost an individual, each the Form 5713 line 7
@@ -18,15 +20,22 @@ export interface BoycottBenefits {
   extraterritorial: boolean | string | undefined;
 }
 
+/* What the lines read: the family's results (family.ts), the stated answers and the benefits. */
 export interface Form5713ScheduleCAnswers {
-  key: string;
-  value: InternationalBoycottTaxEffectValue;
+  /* Line 1: the method fact, international_boycott.loss_method. */
+  method?: InternationalBoycottMethod;
+  /* Schedule A line 3, every copy added; a string is the gap's reason; undefined while it waits. */
+  factor: number | string | undefined;
+  /* Schedule B line o, every copy added; a string is the gap's reason; undefined while it waits. */
+  totals: ScheduleBColumnTotals | string | undefined;
+  /* The tax-effect fact: the line 3a shares and the split by category; empty when not recorded. */
+  taxEffect: InternationalBoycottTaxEffectValue;
   benefits: BoycottBenefits;
 }
 
 export interface Form5713ScheduleCFilingInfo extends BaseFilingInfo {
-  /* Set when the schedule files with a well-formed fact and a Form 5713 report. */
+  /* Set when the schedule files with a Form 5713 report that shows an agreement. */
   form5713ScheduleC?: Form5713ScheduleCAnswers;
-  /* Why no line can be filled: no fact, a malformed fact, or no Form 5713 report. */
+  /* Why no line can be filled: no Form 5713 report, no agreement, or a malformed tax-effect fact. */
   form5713ScheduleCGap?: string;
 }

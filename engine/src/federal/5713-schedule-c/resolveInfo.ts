@@ -1,24 +1,27 @@
 import {
+  INTERNATIONAL_BOYCOTT_REPORT_KEY,
   agreesToBoycott,
   type InternationalBoycottReportValue,
 } from "../../facts/kinds/internationalBoycott.js";
+import { INTERNATIONAL_BOYCOTT_METHOD_KEY } from "../../facts/kinds/internationalBoycottMethod.js";
 import {
   INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
   readInternationalBoycottTaxEffect,
   type InternationalBoycottTaxEffectValue,
 } from "../../facts/kinds/internationalBoycottTaxEffect.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import type { Form1116FilingInfo } from "../1116/filingInfo.js";
 import { resolve1116Info } from "../1116/resolveInfo.js";
 import { anyControlledForeignCorporation, excludesExtraterritorialIncome } from "../5713/lines.js";
 import { resolve5713Info } from "../5713/resolveInfo.js";
 import { resolve8873Info } from "../8873/resolveInfo.js";
+import { boycottSchedulesOf, type BoycottSchedules } from "./family.js";
 import type { BoycottBenefits, Form5713ScheduleCFilingInfo } from "./filingInfo.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_5713_schedule_c";
 const FORM_ID = "form-5713-schedule-c";
 
-const NO_FACT = `Schedule C (Form 5713) files by decision, but no ${INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY} fact states the method and its amounts.`;
-const MALFORMED = `The ${INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY} fact is malformed: record it again with the method, a factor from 0 to 1 and amounts of 0 or more.`;
+const MALFORMED = `The ${INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY} fact is malformed: record it again with the line 3a shares and the parts by category, each 0 or more.`;
 const NO_REPORT =
   "Schedule C (Form 5713) files by decision, but Form 5713 has no report it can read: Schedule C is attached to Form 5713 (irs-5713-schc-form-2025::sec::face-page-1::b01).";
 const NO_AGREEMENT =
@@ -28,8 +31,8 @@ const NO_AGREEMENT =
 function benefitsOf(
   inputs: ResolverInputs,
   report: InternationalBoycottReportValue,
+  foreignTax: Form1116FilingInfo,
 ): BoycottBenefits {
-  const foreignTax = resolve1116Info(inputs);
   const copies = resolve8873Info(inputs).form8873Copies ?? [];
   return {
     foreignTaxCredit:
@@ -43,69 +46,86 @@ function benefitsOf(
 }
 
 /*
- * The answers the schedule still needs, so Cade asks for the fact again: the
- * method when line 2, 3 or 4 applies; the factor for the factor method and for
- * line 6, which always uses it (irs-5713-schc-form-2025::sec::other-requirements::b01);
- * the line 3a shares; and the Schedule B totals of the other method.
+ * The answers the schedule still needs: the method and what Schedules A and B
+ * wait for (family.ts), the line 3a shares with a CFC and the factor method
+ * (the Form 5471 work), and the split of the attributable taxes by category
+ * when the credit claims both (Form 1116's reduction names it). Asked here as
+ * well as on Form 1116, so the election, which has no Form 1116, asks too.
  */
-function unanswered(value: InternationalBoycottTaxEffectValue, benefits: BoycottBenefits): boolean {
-  const cfc = benefits.controlledForeignCorporation === true;
-  const icDisc = benefits.icDisc === true;
-  const needsMethod = benefits.foreignTaxCredit || cfc || icDisc;
-  const byFactor = value.method === "boycott_factor";
-  const bySchedule = value.method === "specifically_attributable";
-  const needsFactor = (byFactor && needsMethod) || benefits.extraterritorial === true;
-  return (
-    (needsMethod && value.method === undefined) ||
-    (needsFactor && value.boycottFactor === undefined) ||
-    (byFactor &&
-      cfc &&
-      (value.cfcTotalIncomeShare === undefined || value.cfcIncludedIncomeShare === undefined)) ||
-    (bySchedule && benefits.foreignTaxCredit && value.attributableForeignTaxes === undefined) ||
-    (bySchedule && cfc && value.attributableSubpartFIncome === undefined) ||
-    (bySchedule && icDisc && value.attributableIcDiscIncome === undefined)
-  );
+function unanswered(
+  schedules: BoycottSchedules,
+  taxEffect: InternationalBoycottTaxEffectValue,
+  benefits: BoycottBenefits,
+  foreignTax: Form1116FilingInfo,
+): string[] {
+  const shares =
+    schedules.method === "boycott_factor" &&
+    benefits.controlledForeignCorporation === true &&
+    (taxEffect.cfcTotalIncomeShare === undefined || taxEffect.cfcIncludedIncomeShare === undefined);
+  const reduction = benefits.foreignTaxCredit
+    ? (foreignTax.foreignTax?.boycottWaitingFor ?? [])
+    : [];
+  return [
+    ...new Set([
+      ...schedules.waitingFor,
+      ...(shares ? [INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY] : []),
+      ...reduction,
+    ]),
+  ];
 }
 
 /*
  * Who files: "Complete Schedule C (Form 5713) if you completed either Schedule
  * A or Schedule B of Form 5713" (irs-5713-schc-form-2025::sec::who-must-file::b01),
  * which figure "the loss of tax benefits attributable to participation in or
- * cooperation with an international boycott" (purpose-of-form::b01). An
- * agreement on the Form 5713 report is that participation (its line 12;
- * agreesToBoycott), and the tax-effect fact holds the answers the schedule
- * prints. So the fact files the schedule beside a report with an agreement.
- * Without the fact, the reduced foreign tax credit stays a named gap that
- * names it, and a filed Form 1116 asks for it (federal/1116/resolveInfo.ts).
- * The explicit decision still wins.
+ * cooperation with an international boycott" (purpose-of-form::b01). So the
+ * schedule files when Schedule A or Schedule B files: each needs an agreement
+ * on the Form 5713 report, and Schedule B files while the method is not
+ * stated. The explicit decision still wins.
  */
 export function resolve5713ScheduleCInfo(inputs: ResolverInputs): Form5713ScheduleCFilingInfo {
-  const { taxEffect, malformedKey } = readInternationalBoycottTaxEffect(inputs.facts);
-  const report = resolve5713Info(inputs).form5713?.value;
-  const participates = report !== undefined && agreesToBoycott(report);
-  const present = taxEffect?.key ?? malformedKey;
+  const schedules = boycottSchedulesOf(inputs);
+  const files = schedules.scheduleAFiles || schedules.scheduleBFiles;
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: `fallback: ${present === undefined ? "no" : "a"} boycott tax-effect fact, ${participates ? "a" : "no"} boycott agreement on Form 5713`,
-        value: participates && present !== undefined,
-        triggeredByFactKeys: present === undefined ? [] : [present],
+        rule: `fallback: ${files ? "Schedule A or B (Form 5713) files" : "neither Schedule A nor B (Form 5713) files"}`,
+        value: files,
+        triggeredByFactKeys: files
+          ? [
+              INTERNATIONAL_BOYCOTT_REPORT_KEY,
+              ...(schedules.method === undefined ? [] : [INTERNATIONAL_BOYCOTT_METHOD_KEY]),
+            ]
+          : [],
       },
     ],
   });
   const filed: Form5713ScheduleCFilingInfo = { mustFile: { [FORM_ID]: resolution } };
   if (resolution.value !== true) return filed;
-  const asks = { missingInputs: { [FORM_ID]: [INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY] } };
+  const report = resolve5713Info(inputs).form5713?.value;
   if (report === undefined) return { ...filed, form5713ScheduleCGap: NO_REPORT };
-  if (!participates) return { ...filed, form5713ScheduleCGap: NO_AGREEMENT };
-  if (taxEffect === undefined) {
-    return { ...filed, ...asks, form5713ScheduleCGap: malformedKey ? MALFORMED : NO_FACT };
+  if (!agreesToBoycott(report)) return { ...filed, form5713ScheduleCGap: NO_AGREEMENT };
+  const { taxEffect, malformedKey } = readInternationalBoycottTaxEffect(inputs.facts);
+  if (malformedKey !== undefined) {
+    return {
+      ...filed,
+      missingInputs: { [FORM_ID]: [malformedKey] },
+      form5713ScheduleCGap: MALFORMED,
+    };
   }
-  const benefits = benefitsOf(inputs, report);
+  const foreignTax = resolve1116Info(inputs);
+  const benefits = benefitsOf(inputs, report, foreignTax);
+  const value = taxEffect?.value ?? {};
   return {
     ...filed,
-    form5713ScheduleC: { key: taxEffect.key, value: taxEffect.value, benefits },
-    missingInputs: { [FORM_ID]: unanswered(taxEffect.value, benefits) ? [taxEffect.key] : [] },
+    form5713ScheduleC: {
+      method: schedules.method,
+      factor: schedules.factor,
+      totals: schedules.totals,
+      taxEffect: value,
+      benefits,
+    },
+    missingInputs: { [FORM_ID]: unanswered(schedules, value, benefits, foreignTax) },
   };
 }

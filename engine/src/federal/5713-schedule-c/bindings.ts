@@ -1,28 +1,32 @@
 /*
  * Schedule C (Form 5713), Tax Effect of the International Boycott Provisions,
- * for an individual. The arithmetic is in lines.ts; the answers come from the
- * tax-effect fact, the Form 5713 report and the forms the benefits sit on
- * (Form 1116, Form 8873). Line 2 reaches Form 1116 lines 12 and 34 and
- * Schedule 3 line 1 (federal/1116/copies.ts, credit.ts).
+ * for an individual. The arithmetic is in lines.ts; the method, the factor and
+ * the Schedule B totals come from the family (family.ts), the line 3a shares
+ * from the tax-effect fact, and the benefits from the Form 5713 report and the
+ * forms they sit on (Form 1116, Form 8873). Line 2 reaches Form 1116 lines 12
+ * and 34 and Schedule 3 line 1 (federal/1116/copies.ts, credit.ts).
  * MANUAL EDIT: hand-written.
  */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.js";
-import type { InternationalBoycottTaxEffectValue } from "../../facts/kinds/internationalBoycottTaxEffect.js";
 import { roundDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { creditBeforeBoycott } from "../1116/credit.js";
 import type { Form1116FilingInfo } from "../1116/filingInfo.js";
+import { factorText } from "../5713-schedule-a/lines.js";
+import type { ScheduleBColumnTotals } from "../5713-schedule-b/totals.js";
 import { line6eFromCopies } from "../5713/lines.js";
 import type { Form8873FilingInfo } from "../8873/filingInfo.js";
 import { namesOnReturn } from "../returnNames.js";
-import type { BoycottBenefits, Form5713ScheduleCFilingInfo } from "./filingInfo.js";
+import type {
+  BoycottBenefits,
+  Form5713ScheduleCAnswers,
+  Form5713ScheduleCFilingInfo,
+} from "./filingInfo.js";
 import {
-  attributableTaxesTotal,
   creditReductionLines,
   extraterritorialLines,
-  factorText,
   icDiscLines,
   subpartFLines,
   type CreditReductionLines,
@@ -33,7 +37,7 @@ import type { Form5713ScheduleC } from "./types.js";
 type Info = Form5713ScheduleCFilingInfo & Form1116FilingInfo & Form8873FilingInfo;
 type Rule = (form: FormAccessor<unknown>, info: Info) => unknown;
 type Bindings = Partial<{ [K in keyof Form5713ScheduleC]: BindingFn<Form5713ScheduleC, Info, K> }>;
-type Answers = { value: InternationalBoycottTaxEffectValue; benefits: BoycottBenefits };
+type Answers = Form5713ScheduleCAnswers;
 
 /* A line the answers fill: the form-wide gap, else the answers' own rule. */
 function answered(
@@ -46,8 +50,25 @@ function answered(
   };
 }
 
-const byFactor = (answers: Answers) => answers.value.method === "boycott_factor";
-const bySchedule = (answers: Answers) => answers.value.method === "specifically_attributable";
+const byFactor = (answers: Answers) => answers.method === "boycott_factor";
+const bySchedule = (answers: Answers) => answers.method === "specific_attribution";
+
+/* Schedule A line 3, every copy added (family.ts): a gap's reason as a gap, a wait as blank. */
+function withFactor<T>(answers: Answers, use: (factor: number) => T): T | Unsupported | undefined {
+  const { factor } = answers;
+  if (typeof factor === "string") return unsupported(factor);
+  return factor === undefined ? undefined : use(factor);
+}
+
+/* Schedule B line o, every copy added (federal/5713-schedule-b/totals.ts). */
+function withTotals<T>(
+  answers: Answers,
+  use: (totals: ScheduleBColumnTotals) => T,
+): T | Unsupported | undefined {
+  const { totals } = answers;
+  if (typeof totals === "string") return unsupported(totals);
+  return totals === undefined ? undefined : use(totals);
+}
 
 /*
  * Line 2a: "Complete if you checked box 1a above and answered 'Yes' to the
@@ -68,10 +89,9 @@ const bySchedule = (answers: Answers) => answers.value.method === "specifically_
  */
 function factorCredit(answers: Answers, form: FormAccessor<unknown>, info: Info) {
   if (!byFactor(answers) || !answers.benefits.foreignTaxCredit) return undefined;
-  const factor = answers.value.boycottFactor;
   const credit = creditBeforeBoycott(form, info);
   if (typeof credit !== "number") return credit;
-  return factor === undefined ? undefined : creditReductionLines(credit, factor);
+  return withFactor(answers, (factor) => creditReductionLines(credit, factor));
 }
 
 const creditLine = (pick: (lines: CreditReductionLines) => number): Rule =>
@@ -79,18 +99,12 @@ const creditLine = (pick: (lines: CreditReductionLines) => number): Rule =>
 
 /* The factor on a line the factor method fills, once that line applies. */
 const factorWhen = (applies: (answers: Answers) => boolean): Rule =>
-  answered((answers) => {
-    const factor = answers.value.boycottFactor;
-    return applies(answers) && factor !== undefined ? factorText(factor) : undefined;
-  });
+  answered((answers) => (applies(answers) ? withFactor(answers, factorText) : undefined));
 
-/* Line 2b, by category: the part each Form 1116 line 12 takes (federal/1116/copies.ts). */
-function attributableTaxes(answers: Answers): number | undefined {
+/* Line 2b: line o, column (4); Form 1116 line 12 takes each category's part (federal/1116/copies.ts). */
+function attributableTaxes(answers: Answers) {
   if (!bySchedule(answers) || !answers.benefits.foreignTaxCredit) return undefined;
-  const taxes = answers.value.attributableForeignTaxes;
-  return taxes === undefined
-    ? undefined
-    : attributableTaxesTotal(taxes.passive ?? 0, taxes.general ?? 0);
+  return withTotals(answers, (totals) => roundDollars(totals.foreignTaxes));
 }
 
 /* Line 3a: line 7b Yes, the factor method; the shares are stated (Form 5471's work). */
@@ -98,10 +112,12 @@ const cfcByFactor = (answers: Answers) =>
   byFactor(answers) && answers.benefits.controlledForeignCorporation === true;
 
 function subpartF(answers: Answers) {
-  const { cfcTotalIncomeShare, cfcIncludedIncomeShare, boycottFactor } = answers.value;
-  if (!cfcByFactor(answers) || boycottFactor === undefined) return undefined;
+  const { cfcTotalIncomeShare, cfcIncludedIncomeShare } = answers.taxEffect;
+  if (!cfcByFactor(answers)) return undefined;
   if (cfcTotalIncomeShare === undefined || cfcIncludedIncomeShare === undefined) return undefined;
-  return subpartFLines(cfcTotalIncomeShare, cfcIncludedIncomeShare, boycottFactor);
+  return withFactor(answers, (factor) =>
+    subpartFLines(cfcTotalIncomeShare, cfcIncludedIncomeShare, factor),
+  );
 }
 
 /* Line 4a: line 7c Yes, the factor method; line 4a(1) is Form 5713 line 6c's stated share. */
@@ -109,22 +125,20 @@ const icDiscByFactor = (answers: Answers) => byFactor(answers) && answers.benefi
 
 function icDisc(answers: Answers) {
   const share = answers.benefits.icDiscDeferralShare;
-  const factor = answers.value.boycottFactor;
-  if (!icDiscByFactor(answers) || share === undefined || factor === undefined) return undefined;
-  return icDiscLines(share, factor);
+  if (!icDiscByFactor(answers) || share === undefined) return undefined;
+  return withFactor(answers, (factor) => icDiscLines(share, factor));
 }
 
-/* A stated Schedule B total on line 3b or 4b, rounded, when its benefit applies. */
+/* A Schedule B total on line 3b or 4b, rounded, when its benefit applies. */
 const scheduleBTotal = (
   applies: (benefits: BoycottBenefits) => boolean,
-  pick: (value: InternationalBoycottTaxEffectValue) => number | undefined,
+  pick: (totals: ScheduleBColumnTotals) => number | undefined,
 ): Rule =>
-  answered((answers) => {
-    const amount = pick(answers.value);
-    return bySchedule(answers) && applies(answers.benefits) && amount !== undefined
-      ? roundDollars(amount)
-      : undefined;
-  });
+  answered((answers) =>
+    bySchedule(answers) && applies(answers.benefits)
+      ? withTotals(answers, (totals) => roundDollars(pick(totals)))
+      : undefined,
+  );
 
 /* Line 6: line 7j Yes; always the factor (other-requirements::b01). Form 8873's gap is a gap here. */
 const extraterritorialApplies = (answers: Answers) => answers.benefits.extraterritorial === true;
@@ -132,11 +146,11 @@ const extraterritorialApplies = (answers: Answers) => answers.benefits.extraterr
 function extraterritorial(answers: Answers, info: Info) {
   const answer = answers.benefits.extraterritorial;
   if (typeof answer === "string") return unsupported(answer);
-  const factor = answers.value.boycottFactor;
-  if (answer !== true || factor === undefined) return undefined;
+  if (answer !== true) return undefined;
   const line49 = line6eFromCopies(info.form8873Copies ?? []);
   if (typeof line49 === "string") return unsupported(line49);
-  return line49 === undefined ? undefined : extraterritorialLines(line49, factor);
+  if (line49 === undefined) return undefined;
+  return withFactor(answers, (factor) => extraterritorialLines(line49, factor));
 }
 
 /* A line of a group: the group's gap or wait, else the picked number. */
@@ -157,7 +171,7 @@ const bindings: Record<string, Rule> = {
   "0.header.name": (_, info) => namesOnReturn(info),
   "0.header.identifying_number": (_, info) =>
     info.taxpayerSSN === undefined ? undefined : SSN.format(info.taxpayerSSN),
-  // Line 1 (face-page-1::b01): the stated method, one for every operation (other-requirements::b01).
+  // Line 1 (face-page-1::b01): the method fact, one for every operation (other-requirements::b01).
   "0.line.1a_boycott_factor_method": answered((answers) => byFactor(answers) || undefined),
   "0.line.1b_specifically_attributable_method": answered(
     (answers) => bySchedule(answers) || undefined,
@@ -169,21 +183,33 @@ const bindings: Record<string, Rule> = {
   "0.line.2a3_foreign_tax_credit_reduction": creditLine((lines) => lines.line2a3),
   "0.line.2a4_adjusted_foreign_tax_credit": creditLine((lines) => lines.line2a4),
   "0.line.2b_specifically_attributable_amount": answered(attributableTaxes),
-  "0.line.3a1_prorated_cfc_total_income": answered((answers) => subpartF(answers)?.line3a1),
-  "0.line.3a2_prorated_cfc_included_income": answered((answers) => subpartF(answers)?.line3a2),
-  "0.line.3a3_line_3a1_minus_3a2": answered((answers) => subpartF(answers)?.line3a3),
+  "0.line.3a1_prorated_cfc_total_income": answered((answers) =>
+    pickFrom(subpartF(answers), (lines) => lines.line3a1),
+  ),
+  "0.line.3a2_prorated_cfc_included_income": answered((answers) =>
+    pickFrom(subpartF(answers), (lines) => lines.line3a2),
+  ),
+  "0.line.3a3_line_3a1_minus_3a2": answered((answers) =>
+    pickFrom(subpartF(answers), (lines) => lines.line3a3),
+  ),
   "0.line.3a4_boycott_factor": factorWhen(cfcByFactor),
-  "0.line.3a5_subpart_f_boycott_income": answered((answers) => subpartF(answers)?.line3a5),
+  "0.line.3a5_subpart_f_boycott_income": answered((answers) =>
+    pickFrom(subpartF(answers), (lines) => lines.line3a5),
+  ),
   "0.line.3b_specifically_attributable_amount": scheduleBTotal(
     (benefits) => benefits.controlledForeignCorporation === true,
-    (value) => value.attributableSubpartFIncome,
+    (totals) => totals.subpartFIncome,
   ),
-  "0.line.4a1_prorated_section_995_amount": answered((answers) => icDisc(answers)?.line4a1),
+  "0.line.4a1_prorated_section_995_amount": answered((answers) =>
+    pickFrom(icDisc(answers), (lines) => lines.line4a1),
+  ),
   "0.line.4a2_boycott_factor": factorWhen(icDiscByFactor),
-  "0.line.4a3_ic_disc_boycott_income": answered((answers) => icDisc(answers)?.line4a3),
+  "0.line.4a3_ic_disc_boycott_income": answered((answers) =>
+    pickFrom(icDisc(answers), (lines) => lines.line4a3),
+  ),
   "0.line.4b_specifically_attributable_amount": scheduleBTotal(
     (benefits) => benefits.icDisc === true,
-    (value) => value.attributableIcDiscIncome,
+    (totals) => totals.icDiscIncome,
   ),
   // Line 5 needs "Yes" on Form 5713 line 7i, a foreign sales corporation; an individual is not one (section 922(a)).
   "0.line.5a1_fsc_income_amounts": blank,

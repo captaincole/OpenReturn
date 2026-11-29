@@ -13,6 +13,40 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  /* One schedule, the boycott of Israel: Qatar and Kuwait (Form 5713 line 8). */
+  "form-5713-schedule-a": {
+    engineFields: {
+      // Row a, columns (2) to (4) — Qatar: boycott purchases, sales and payroll
+      "form-5713-schedule-a.0.line.a_col_2": 2000,
+      "form-5713-schedule-a.0.line.a_col_3": 12000,
+      "form-5713-schedule-a.0.line.a_col_4": 1250,
+      // Row b, column (3) — Kuwait: boycott sales
+      "form-5713-schedule-a.0.line.b_col_3": 6000,
+      // Total row, columns (2) to (4)
+      "form-5713-schedule-a.0.line.total_col_2": 2000,
+      "form-5713-schedule-a.0.line.total_col_3": 18000,
+      "form-5713-schedule-a.0.line.total_col_4": 1250,
+      // Line 1 — 2,000 + 18,000 + 1,250
+      "form-5713-schedule-a.0.line.1_numerator_boycott_factor": 21250,
+      // Lines 2a to 2d — stated; 10,000 + 80,000 + 10,000
+      "form-5713-schedule-a.0.line.2a_total_purchases_non_us": 10000,
+      "form-5713-schedule-a.0.line.2b_total_sales_non_us": 80000,
+      "form-5713-schedule-a.0.line.2c_total_payroll_non_us": 10000,
+      "form-5713-schedule-a.0.line.2d_total_lines_2a_2b_2c": 100000,
+    },
+    renderedText: {
+      "form-5713-schedule-a.0.header.name": "Falion Teskar",
+      "form-5713-schedule-a.0.line.a_col_1": "Qatar",
+      "form-5713-schedule-a.0.line.b_col_1": "Kuwait",
+      // Line 3 — 21,250 / 100,000
+      "form-5713-schedule-a.0.line.3_international_boycott_factor": "0.2125",
+    },
+    renderedChecked: ["form-5713-schedule-a.0.header.country_israel"],
+    renderedBlank: [
+      "form-5713-schedule-a.0.header.country_other",
+      "form-5713-schedule-a.0.line.c_col_1",
+    ],
+  },
   "form-5713-schedule-c": {
     engineFields: {
       // Line 2a(1) — Foreign tax credit before adjustment from Form 1116 or 1118
@@ -35,7 +69,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-5713-schedule-c.0.line.4a3_ic_disc_boycott_income": 774,
     },
     renderedText: {
-      // Lines 2a(2), 3a(4), 4a(2) — the factor of Schedule A line 3, as stated
+      // Lines 2a(2), 3a(4), 4a(2) — the factor of Schedule A line 3: 21,250 / 100,000
       "form-5713-schedule-c.0.line.2a2_boycott_factor": "0.2125",
       "form-5713-schedule-c.0.line.3a4_boycott_factor": "0.2125",
       "form-5713-schedule-c.0.line.4a2_boycott_factor": "0.2125",

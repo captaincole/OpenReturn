@@ -37,11 +37,10 @@ None. The two new fact kinds (`international_boycott.loss_method` and `internati
 
 ## Links to join
 
-- **Schedule C (Form 5713)** reads the factor from `internationalBoycottFactors(info)` in `federal/5713-schedule-a/factor.ts`: one `{ boycottedCountry, factor }` per Schedule A, in copy order. Each factor is Schedule A line 3, a number to four places, or a gap. The function returns undefined while Schedule A does not file or waits. It feeds Schedule C lines 2a(2), 3a(4), 4a(2), 5a(2) and 6b (`irs-5713-scha-form-2025::sec::line-3::b01`). How Schedule C applies two boycotts' factors is Schedule C's rule.
-- **The method fact** `international_boycott.loss_method` (`facts/kinds/internationalBoycottMethod.ts`, `readInternationalBoycottMethod`) is the choice between Schedules A and B. Schedule B and Schedule C line 1 (box 1a or 1b) should read the same fact, not one of their own.
-- **Form 1116's boycott gap** (`ForeignTaxInfo.boycottGap`) stays until Schedule C closes it. This branch does not edit Form 1116.
+Joined: Schedule C (Form 5713) reads the factor from `internationalBoycottFactors(info)` and adds the factors of every copy (decision 5713-schedule-c-2, `federal/5713-schedule-c/family.ts`); Schedules A, B and C read the one method fact; Form 1116's boycott gap closes once the answers are in. Open:
+
 - **Form 5713's operation table and the Treasury list.** The report's `listed_israel` table (Form 5713 line 8) takes the country as stated, and no code checks it against the list in `irs-5713-inst-2025::sec::form-8873-extraterritorial-income::b01`. A check there (a listed table with a country not on the list is a gap) would also keep a wrong row off Schedule A (item 17). This branch does not edit Form 5713.
-- **The Form 5713 test** `tests/unit/federal/5713/form.test.ts` now expects the method key pending for the laras scenario, whose agreements ask for it.
+- **Schedule C (Form 5713) line 6c → Form 8873 line 50.** Line 6b takes this schedule's factor; Form 8873 line 50 is still a stated amount (`federal/5713-schedule-c/QUESTIONS.md`, "Links to join").
 
 ## Second opinions
 

@@ -8,10 +8,8 @@
 import { describe, expect, it } from "vitest";
 import { partIIIValues, partIVLines } from "../../../../src/federal/1116/lines.js";
 import {
-  attributableTaxesTotal,
   creditReductionLines,
   extraterritorialLines,
-  factorText,
   icDiscLines,
   subpartFLines,
   timesBoycottFactor,
@@ -46,18 +44,6 @@ describe("Schedule C (Form 5713) line 2a", () => {
   it("a factor of 0 takes nothing, a factor of 1 takes the whole credit", () => {
     expect(creditReductionLines(6400, 0).line2a3).toBe(0);
     expect(creditReductionLines(6400, 1).line2a4).toBe(0);
-  });
-
-  it("prints the factor as stated", () => {
-    expect(factorText(0.2125)).toBe("0.2125");
-    expect(factorText(1)).toBe("1");
-  });
-});
-
-describe("Schedule C (Form 5713) line 2b", () => {
-  it("adds the categories with the cents kept and rounds the total", () => {
-    expect(attributableTaxesTotal(1200.4, 300.4)).toBe(1501);
-    expect(attributableTaxesTotal(0, 2600)).toBe(2600);
   });
 });
 

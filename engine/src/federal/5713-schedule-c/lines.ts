@@ -4,7 +4,7 @@
  * too, so line 2a(3) and the reduction on Form 1116 are one number.
  */
 
-import { atLeast, roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars } from "../../money.js";
 
 /*
  * A line that multiplies an amount by the international boycott factor of
@@ -15,9 +15,6 @@ import { atLeast, roundDollars, sum } from "../../money.js";
  */
 export const timesBoycottFactor = (amount: number, factor: number): number =>
   roundDollars(amount * factor);
-
-/* Lines 2a(2), 3a(4), 4a(2), 5a(2) and 6b print the factor as Schedule A line 3 states it. */
-export const factorText = (factor: number): string => String(factor);
 
 export interface CreditReductionLines {
   line2a1: number;
@@ -34,14 +31,6 @@ export function creditReductionLines(creditBefore: number, factor: number): Cred
   const line2a3 = timesBoycottFactor(creditBefore, factor);
   return { line2a1: creditBefore, line2a3, line2a4: creditBefore - line2a3 };
 }
-
-/*
- * Line 2b: "Enter the amount from line o, column (4), Schedule B (Form 5713)"
- * (irs-5713-schc-form-2025::sec::face-page-1::b02), stated by category. A
- * document sum: the cents kept, the total rounded.
- */
-export const attributableTaxesTotal = (passive: number, general: number): number =>
-  roundDollars(sum(passive, general));
 
 export interface SubpartFLines {
   line3a1: number;

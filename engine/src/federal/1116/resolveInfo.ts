@@ -10,12 +10,6 @@ import {
   agreesToBoycott,
   readInternationalBoycottReport,
 } from "../../facts/kinds/internationalBoycott.js";
-import {
-  INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
-  boycottCreditReduction,
-  readInternationalBoycottTaxEffect,
-  type BoycottCreditReduction,
-} from "../../facts/kinds/internationalBoycottTaxEffect.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
 import { sum } from "../../money.js";
 import {
@@ -28,6 +22,11 @@ import {
 import { scheduleBCarryover } from "../1116-schedule-b/carryover.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve4563Info } from "../4563/resolveInfo.js";
+import {
+  boycottCreditReductionOf,
+  type BoycottCreditReduction,
+  type CreditCategory,
+} from "../5713-schedule-c/family.js";
 import { receivedOnReturn } from "../passThrough/receipts.js";
 import type { ForeignTaxInfo, Form1116CategoryInfo, Form1116FilingInfo } from "./filingInfo.js";
 import { electionLimit } from "./lines.js";
@@ -176,14 +175,15 @@ function formGaps(inputs: ResolverInputs, sources: ForeignTaxSource[], filesForm
  * international boycott ... you must reduce either the total taxes available
  * for credit or the credit otherwise allowable" (irs-1116-inst-2025::sec::line-12-2::b04),
  * by the taxes specifically attributable to the boycott operations on line 12,
- * or by the international boycott factor on line 34 (b05). Schedule C (Form
- * 5713) states the method and the amount; until its fact has them, a boycott
- * agreement makes the reduced credit a gap.
+ * or by the international boycott factor on line 34 (b05). Schedules A or B
+ * and C (Form 5713) figure it (federal/5713-schedule-c/family.ts); while their
+ * answers wait, a boycott agreement makes the reduced credit a gap that names them.
  */
-const BOYCOTT_GAP = `The international boycott report (Form 5713 line 12) shows a boycott agreement, so the foreign tax credit must be reduced by the international boycott factor or by the taxes attributable to the boycott (irs-1116-inst-2025::sec::line-12-2::b04, b05), figured on Schedules A or B and C (Form 5713), and the ${INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY} fact does not state the method with its factor or its attributable taxes.`;
+const BOYCOTT_GAP = (waitingFor: readonly string[]) =>
+  `The international boycott report (Form 5713 line 12) shows a boycott agreement, so the foreign tax credit must be reduced by the international boycott factor or by the taxes attributable to the boycott (irs-1116-inst-2025::sec::line-12-2::b04, b05), figured on Schedules A or B and C (Form 5713), and they wait for ${waitingFor.length > 0 ? waitingFor.join(", ") : "their answers"}.`;
 
 const attributableGap = (category: string) =>
-  `The ${INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY} fact states ${category} category taxes attributable to the boycott that are more than the ${category} category foreign taxes the return claims, so line 12 cannot take them (irs-5713-schc-form-2025::sec::line-2b::b01).`;
+  `Schedule B (Form 5713) attributes ${category} category foreign taxes to the boycott that are more than the ${category} category foreign taxes the return claims, so line 12 cannot take them (irs-5713-schc-form-2025::sec::line-2b::b01).`;
 
 /* The attributable taxes of each category fit within that category's taxes (with the election, all of them). */
 function misplacedCategory(
@@ -191,7 +191,7 @@ function misplacedCategory(
   sources: ForeignTaxSource[],
   filesForm: boolean,
 ): string | undefined {
-  if (reduction.method !== "specifically_attributable") return undefined;
+  if (reduction.method !== "specific_attribution") return undefined;
   const taxesOf = (category?: string) =>
     sum(
       ...sources
@@ -207,23 +207,33 @@ function misplacedCategory(
   );
 }
 
-/* A filed Form 1116 asks for the Schedule C (Form 5713) answers while line 34 waits for them. */
-const boycottAnswers = (foreignTax: ForeignTaxInfo): string[] =>
-  foreignTax.boycottGap === BOYCOTT_GAP ? [INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY] : [];
+/* A filed Form 1116 asks for the Form 5713 schedules' answers while line 34 waits for them. */
+const boycottAnswers = (foreignTax: ForeignTaxInfo): string[] => foreignTax.boycottWaitingFor ?? [];
+
+/* The categories whose taxes the credit claims: the election's are passive. */
+function claimedCategories(sources: ForeignTaxSource[], filesForm: boolean): CreditCategory[] {
+  if (!filesForm) return ["passive"];
+  const taxed = sources.filter((source) => source.foreignTaxPaid > 0);
+  return (["passive", "general"] as const).filter((category) =>
+    taxed.some((source) => source.category === category),
+  );
+}
 
 function boycottOf(
   inputs: ResolverInputs,
   sources: ForeignTaxSource[],
   filesForm: boolean,
-): Pick<ForeignTaxInfo, "boycottGap" | "boycottReduction"> {
+): Pick<ForeignTaxInfo, "boycottGap" | "boycottReduction" | "boycottWaitingFor"> {
   const { report } = readInternationalBoycottReport(inputs.facts);
   if (report === undefined || !agreesToBoycott(report.value)) return {};
-  const { taxEffect } = readInternationalBoycottTaxEffect(inputs.facts);
-  const reduction = taxEffect === undefined ? undefined : boycottCreditReduction(taxEffect.value);
-  if (reduction === undefined) return { boycottGap: BOYCOTT_GAP };
-  const misplaced = misplacedCategory(reduction, sources, filesForm);
+  const outcome = boycottCreditReductionOf(inputs, claimedCategories(sources, filesForm));
+  if ("gap" in outcome) return { boycottGap: outcome.gap };
+  if ("waitingFor" in outcome) {
+    return { boycottGap: BOYCOTT_GAP(outcome.waitingFor), boycottWaitingFor: outcome.waitingFor };
+  }
+  const misplaced = misplacedCategory(outcome.reduction, sources, filesForm);
   return misplaced === undefined
-    ? { boycottReduction: reduction }
+    ? { boycottReduction: outcome.reduction }
     : { boycottGap: attributableGap(misplaced) };
 }
 

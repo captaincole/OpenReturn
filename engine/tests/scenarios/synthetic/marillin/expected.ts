@@ -13,6 +13,33 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  /* One schedule, the boycott of Israel: his engineering work and Tigris's pump sales, both in Iraq. */
+  "form-5713-schedule-b": {
+    engineFields: {
+      // Line a, column (4) — his Iraqi tax on the engineering work
+      "form-5713-schedule-b.0.line.a_col_4": 2600,
+      // Line b, column (5) — his share of Tigris's boycott income
+      "form-5713-schedule-b.0.line.b_col_5": 7400,
+      // Line b, column (6) — the IC-DISC: (5,000 − 397.60) × 0.25 = 1,150.60
+      "form-5713-schedule-b.0.line.b_col_6": 1151,
+      // Line o, columns (4) to (6) — Schedule C lines 2b, 3b and 4b
+      "form-5713-schedule-b.0.line.o_col_4": 2600,
+      "form-5713-schedule-b.0.line.o_col_5": 7400,
+      "form-5713-schedule-b.0.line.o_col_6": 1151,
+    },
+    renderedText: {
+      "form-5713-schedule-b.0.header.name": "Marillin Ostrava",
+      "form-5713-schedule-b.0.line.a_col_1": "Iraq",
+      "form-5713-schedule-b.0.line.a_col_2": "541330",
+      "form-5713-schedule-b.0.line.b_col_2": "423830",
+    },
+    renderedChecked: ["form-5713-schedule-b.0.header.boycott_country_israel"],
+    renderedBlank: [
+      "form-5713-schedule-b.0.header.boycott_country_other",
+      "form-5713-schedule-b.0.line.c_col_1",
+      "form-5713-schedule-b.0.line.o_col_7",
+    ],
+  },
   "form-5713-schedule-c": {
     engineFields: {
       // Line 2b — Specifically attributable taxes and income: amount from line o, column (4), Sche
@@ -98,8 +125,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     engineFields: {
       // Line 1 — Individuals: Enter adjusted gross income from your tax return
       "form-5713.0.line.1_individual_agi": 138000,
-      // Line 6a — Foreign tax credit. KNOWN WRONG: 4,200 before the line 12 reduction; Form 5713 joins later (5713-schedule-c/QUESTIONS.md).
-      "form-5713.0.line.6a_foreign_tax_credit": 1600,
+      // Line 6a — Foreign tax credit before the boycott reduction: Form 1116 line 32 without line 12's $2,600
+      "form-5713.0.line.6a_foreign_tax_credit": 4200,
       // Line 6b — Deferral of earnings of controlled foreign corporations
       "form-5713.0.line.6b_cfc_deferral": 15200,
       // Line 6c — Deferral of IC-DISC income

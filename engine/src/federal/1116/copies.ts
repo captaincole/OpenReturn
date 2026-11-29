@@ -92,7 +92,7 @@ const gapOr = (reason: string | undefined, value: Value): Value =>
  */
 function boycottTaxesOf(foreignTax: ForeignTaxInfo, category: Form1116Category): number {
   const reduction = foreignTax.boycottReduction;
-  if (reduction?.method !== "specifically_attributable") return 0;
+  if (reduction?.method !== "specific_attribution") return 0;
   return roundDollars(reduction.taxes[category]);
 }
 
