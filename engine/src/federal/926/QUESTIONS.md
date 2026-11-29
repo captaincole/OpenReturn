@@ -5,6 +5,8 @@ Form 926 reports property a U.S. person gives to a foreign corporation in an exc
 ## Defaults
 
 - **The stock exception.** Exception 3 lets a transferor of stock skip the form in several cases (`irs-926-inst-2025::sec::exceptions-to-filing::b02`, `b03`). The engine applies only the first: under 5% after the transfer, no gain recognized, no gain recognition agreement. A taxable transfer "properly reported", a tax-exempt transferor and the Regulations section 1.83-6(d)(1) case still file the form. Filing a form that was not required costs nothing; missing one costs 10% of the value. No dollars on the return.
+  - The blind fill found the case: stock worth $60,000 with a basis of $20,000, 7% after the transfer, no agreement, the whole $40,000 gain recognized. Exception 3b reads: "The U.S. transferor owned 5% or more ... and: ... The transfer was taxable to the U.S. transferor and such person properly reported the income from the transfer on its timely filed return" (`exceptions-to-filing::b02`, `b03`). The blind fill skipped the form; the engine files it, with Section B totals of $60,000, $20,000 and $40,000. The engine keeps filing: "properly reported ... on its timely filed return" is a fact about the taxpayer's Form 8949 or Schedule D, which reads its own stated sale, and no fact links that sale to this transfer. When the sale is stated and the return is filed on time, Cade records `decisions.scope.must_file_926` = false and the form drops. A later change could add a stated answer ("the gain is reported on this return") to the transfer fact and apply exception 3b from it.
+- **Column (e) and cents.** "Enter the gain recognized on the transfer of each property" (`section-b::b03`) gives no rule for cents. The engine figures the gain from the printed columns (c) and (d), each rounded to the dollar, as Schedule D and Form 4797 figure the gain from their own rounded price and basis, so the gain on Form 926 is the gain the return reports. The blind fill figured it from the unrounded amounts. Inventory worth $18,000.60 with a basis of $12,500.40 prints a gain of $5,501 in the engine ($18,001 − $12,500) and $5,500 in the blind fill ($5,500.20). The difference is at most $1 a row, on an information return.
 - **Exceptions 1 and 2.** An exchange under section 354 or 356 in a recapitalization or an asset reorganization (exception 1) is not read from the facts: Cade records `decisions.scope.must_file_926` = false. Exception 2 is for a domestic corporation. No dollars.
 - **The 10% test for cash.** The instructions count what the person holds "directly or indirectly" (`special-rules::b01`). The engine reads line 16(b), the stated interest after the transfer. A person who holds 10% only through others states it there. No dollars.
 - **Line 10 with no cash.** "Was cash the only property transferred?" prints "No" when no cash was transferred. No dollars.
@@ -44,6 +46,12 @@ The regulation for cash is broader than the instructions on two points. The inst
 
 The fact's `twelveMonthTotal` is the stated total; a taxpayer whose related persons also gave cash can state their part in it.
 
+## Second opinions
+
+- **PolicyEngine-US** (GitHub code search of `PolicyEngine/policyengine-us`, 2026-11-29, main branch): no variable or parameter names Form 926, section 6038B or section 367(d). It models no transfer to a foreign corporation, so it has no constant or formula to compare.
+- **IRS Direct File** (`IRS-Public/direct-file`, code search the same day): no rule names a foreign corporation or Form 926. Its scope leaves out foreign entities.
+- **The blind fill** (14 cases from the blank form and instructions) agreed on every line but two: the cents of column (e) and the stock exception 3b, both above under "Defaults".
+
 ## Proposals for a discussion
 
 None.
@@ -57,10 +65,10 @@ None.
 | Lines 2a to 2d, 12c, 12d, 20b, 20c (blank for an individual) | stated rule |
 | Line 3 (a transferring partnership) | stated rule |
 | Section A, line 10 | stated rule |
-| Section B rows, column (e) for property other than stock, totals | stated rule; own reading for the built-in loss category (926-1) |
+| Section B rows, column (e) for property other than stock, totals | stated rule; own reading for the built-in loss category (926-1) and for cents in column (e) |
 | Section B column (e) for stock | stated answer |
 | Lines 11, 12a, 12b, 13 | stated rule; own reading for the match with Form 8838 |
 | Section C rows and totals, lines 14a to 15 | stated rule; own reading for 14a and an indefinite life |
 | Supplemental rows | own reading (order and labels) |
 | Part IV | stated rule |
-| Who files | stated rule (cash, the GRA rule, the first stock exception); other exceptions by decision |
+| Who files | stated rule (cash, the GRA rule, the first stock exception); other exceptions, 3b among them, by decision |
