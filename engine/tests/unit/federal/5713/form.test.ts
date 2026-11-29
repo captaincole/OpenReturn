@@ -77,7 +77,7 @@ describe("Form 5713 who files (irs-5713-inst-2025::sec::who-must-file::b01)", ()
     expect(run.files(FORM)).toBe(true);
     expect(run.value("0.header.filer_type_individual")).toBe(true);
     expect(run.value("0.header.filer_type_corporation")).toBeUndefined();
-    // Laras's agreements need Schedule A or B (Form 5713): the method is the one answer still asked.
+    // Form 5713 asks nothing more; its agreements ask Schedule A (Form 5713) for the method (factor or Schedule B).
     expect(run.pending).toEqual([INTERNATIONAL_BOYCOTT_METHOD_KEY]);
   });
 

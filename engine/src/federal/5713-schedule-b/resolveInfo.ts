@@ -22,7 +22,7 @@ const MUST_FILE_KEY = "decisions.scope.must_file_5713_schedule_b";
 
 const NO_REPORT = `Schedule B (Form 5713) files by decision, but no ${INTERNATIONAL_BOYCOTT_REPORT_KEY} fact lists the operations it attributes taxes and income to.`;
 const MALFORMED_REPORT = `The ${INTERNATIONAL_BOYCOTT_REPORT_KEY} fact is malformed: record it again with its entities, operations and requests.`;
-const MALFORMED_METHOD = `The ${INTERNATIONAL_BOYCOTT_METHOD_KEY} fact is malformed: record "boycott_factor" (Schedule A) or "specifically_attributable" (Schedule B).`;
+const MALFORMED_METHOD = `The ${INTERNATIONAL_BOYCOTT_METHOD_KEY} fact is malformed: record "boycott_factor" (Schedule A) or "specific_attribution" (Schedule B).`;
 const FACTOR_METHOD = `Schedule B (Form 5713) files by decision, but the ${INTERNATIONAL_BOYCOTT_METHOD_KEY} fact chooses the international boycott factor: "If you do not specifically attribute taxes and income for this purpose, you must compute the international boycott factor on Schedule A" (irs-5713-schb-form-2025::sec::who-must-file::b01).`;
 const MALFORMED_AMOUNTS = `The ${INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY} fact is malformed: record it again with one entry for each operation id of the boycott report, and no amount on an entry that is not a boycott operation.`;
 const UNKNOWN_IDS = (ids: string[]) =>

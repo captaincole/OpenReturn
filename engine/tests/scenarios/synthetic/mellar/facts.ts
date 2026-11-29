@@ -171,7 +171,7 @@ export const mellarReport: InternationalBoycottReportValue = {
 };
 
 /* He figures the loss of tax benefits by specifically attributing taxes and income. */
-const method: BoycottLossMethod = "specifically_attributable";
+const method: BoycottLossMethod = "specific_attribution";
 
 /*
  * The taxes and income of each operation. The Qatar service operation is

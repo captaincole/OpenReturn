@@ -35,7 +35,7 @@ const factOf = (key: string, value: unknown): TaxFactRow => ({ ...template(key),
 
 const reportFact = (value: Partial<InternationalBoycottReportValue> = {}) =>
   factOf(INTERNATIONAL_BOYCOTT_REPORT_KEY, { ...mellarReport, ...value });
-const methodFact = (value: unknown = "specifically_attributable") =>
+const methodFact = (value: unknown = "specific_attribution") =>
   factOf(INTERNATIONAL_BOYCOTT_METHOD_KEY, value);
 const amountsFact = (operations: unknown = mellarAttributed.operations) =>
   factOf(INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY, { operations });

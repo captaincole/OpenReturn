@@ -18,14 +18,18 @@
  * so it never restates the country, the person or the activity.
  */
 
+import {
+  INTERNATIONAL_BOYCOTT_METHOD_KEY,
+  INTERNATIONAL_BOYCOTT_METHODS,
+  type InternationalBoycottMethod,
+} from "./internationalBoycottMethod.js";
+
 type FactRow = { key: string; value: unknown; category: string };
 
 const BOYCOTT_CATEGORY = "foreign";
 
-/* The method: Schedule A's boycott factor, or Schedule B's specifically attributable taxes and income. */
-export const INTERNATIONAL_BOYCOTT_METHOD_KEY = "international_boycott.loss_method";
-export const BOYCOTT_LOSS_METHODS = ["boycott_factor", "specifically_attributable"] as const;
-export type BoycottLossMethod = (typeof BOYCOTT_LOSS_METHODS)[number];
+/* The method is the one fact of internationalBoycottMethod.ts, which Schedules A, B and C read. */
+export type BoycottLossMethod = InternationalBoycottMethod;
 
 /* The amounts of Schedule B (Form 5713), one entry for each operation of the report. */
 export const INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY = "international_boycott.attributed_amounts";
@@ -149,7 +153,7 @@ export function readBoycottLossMethod(facts: ReadonlyArray<FactRow>): {
   const row = findRow(facts, INTERNATIONAL_BOYCOTT_METHOD_KEY);
   if (row === undefined) return {};
   const value = row.value;
-  const known = BOYCOTT_LOSS_METHODS.find((method) => method === value);
+  const known = INTERNATIONAL_BOYCOTT_METHODS.find((method) => method === value);
   return known === undefined ? { malformedKey: row.key } : { method: known };
 }
 
