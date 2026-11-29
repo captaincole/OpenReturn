@@ -11,6 +11,7 @@
  * not on it (irs-8978-inst-2025::sec::line-17::b02).
  */
 
+import type { LineAmount } from "../../lineAmount.js";
 import { formatDollars, numberOrBlank, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Form8978FilingInfo } from "./filingInfo.js";
@@ -36,15 +37,13 @@ export function reportingYearTax(info: Form8978FilingInfo): ReportingYearTax {
 /* The text after Form 1040 line 16 box 3 (::line-16::b02). */
 export const FORM_8978_BOX_TEXT = "Form 8978";
 
-/* Form 1040 line 16 with a positive line 14 added; the tax as it was otherwise. */
-export function line16WithForm8978(
-  info: Form8978FilingInfo,
-  tax: number,
-): number | Unsupported | undefined {
+/* Form 1040 line 16's part: line 14 when it is above 0, and 0 otherwise (a decrease is a credit). */
+export function form8978Tax(info: Form8978FilingInfo): LineAmount {
   const total = reportingYearTax(info);
   if (total.kind === "gap") return unsupported(total.reason);
   if (total.kind === "waits") return undefined;
-  return total.kind === "amount" && total.value > 0 ? tax + total.value : tax;
+  if (total.kind === "none") return 0;
+  return total.value > 0 ? total.value : 0;
 }
 
 /* The box 3 entry for Form 8978: "Form 8978" and the amount; undefined with none above 0. */

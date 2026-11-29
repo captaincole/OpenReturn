@@ -227,6 +227,8 @@ TypeScript enforces both. Adding a field without declaring them is a compile err
 
 **When adding a new form**: follow the checklist in `engine/README.md` — form folder under the jurisdiction (`src/federal/<short>/` or `src/state/<st>/<short>/`, with its `catalog.json`), the form's `spec.ts` (its `makeFormSpec` entry with its resolver) listed once in that jurisdiction's `index.ts`, source documents in `sources/<year>/forms/<same subpath>/`. TypeScript will fail to compile until every field has its `category` and `valueType`.
 
+**A form with no PDF of its own** is cut from the publication that prints it. California's Schedule RDP is pages 9 and 10 of FTB Publication 737: `blank.cut.json` next to the form's `blank.pdf` names the publication, its sha256 and the pages, and `npm run form-engine -- cut-blank <form> --from=<publication PDF>` rebuilds the file with its fill-in fields. The pages are never redrawn. Its instructions stay in the corpus as the publication's own document.
+
 **Header fields** (top-of-form personal info, filing-status checkboxes) are modeled as FormFields too — text/single-select kinds that derive from identity facts / scope decisions. They sit in the same `EvaluatedForm.fields` array as the numeric lines. PDF renderers continue to read raw facts directly; the header fields exist for the Filing Status panel rollup.
 
 ### What a binding returns
@@ -260,6 +262,10 @@ Every new form adds lines to Form 1040 or to California's Form 540, so their rul
 ### A form declares itself in its own folder
 
 A pull request that solves one form edits only that form's folders, not a shared list. The form's `spec.ts` is its registry entry: the `makeFormSpec` call with its resolver (`resolveInfo`), its `register` and its `copies`. The jurisdiction's `index.ts` lists each spec and catalog once, when `register-form` adds the form. `engine/src/filingInfo.ts` names no form: `FilingInfo` is the join of the return types of the resolvers in the registries, and the resolvers run in registry order. Six resolvers that return a slot another resolver also returns run last, in a list in `filingInfo.ts`, so the order of the registry does not change a value. Each form's optional inputs are in its own file of `engine/tests/integration/optionalInputs/`. Git merges `engine/src/facts/index.ts` with its union driver (`.gitattributes`), so two new fact kinds do not conflict.
+
+### A line that adds amounts from several forms names each part
+
+A collector line is a line that several other forms add to: Form 1040 line 16 is the tax on taxable income plus the taxes from Forms 8814, 4972, 8621 and 8978. Its rule names each part as its own amount and adds them in one visible line with `sumWhenAllKnown` (`engine/src/lineAmount.ts`). Each part answers one question, "what does this form add?": 0 when the form does not file, `unsupported(reason)` for a gap, `undefined` while it waits, or the amount. The sum is the gap when a part is a gap, blank when a part waits, and the total otherwise. Do not write a chain where each step takes the amount so far and checks that it is a number, and do not use `reduce` over a list of step functions. Line 16 is the first such line; convert another when a new form next adds a part to it.
 
 ### Schedule K-1 income goes through five layers
 
