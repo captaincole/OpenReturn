@@ -11,4 +11,9 @@ export const form8838Spec = makeFormSpec({
   relativeDir: "federal/8838",
   register,
   resolveInfo: resolve8838Info,
+  // One Form 8838 for each gain recognition agreement (federal/8838/filingInfo.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form8838Agreements?.length ?? 1),
+    select: (info, index) => info && { ...info, form8838CopyIndex: index },
+  },
 });

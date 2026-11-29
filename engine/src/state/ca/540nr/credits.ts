@@ -20,7 +20,7 @@ export const line50ChildDependentCareCredit: Form540NRLine<
 /*
  * Lines 58 to 60: the other special credits, by name and code, or Schedule P
  * (540NR) for more than two (ca-540nr-booklet-2025::sec::part-ii::b02). The
- * credit forms the engine has (FTB 3507, FTB 3510, FTB 3541, FTB 3547, FTB
+ * credit forms the engine has (FTB 3507, FTB 3510, FTB 3531, FTB 3541, FTB 3547, FTB
  * 3554, FTB 3801-CR, FTB 3804-CR, FTB 3814, Schedule S) file with Form 540 only; the others have no facts. As
  * on Form 540 lines 43 to 45, the lines are a gap: a blank could hide a
  * credit. Schedule P (540NR) has rules, but each of its credit rows takes one
@@ -28,6 +28,7 @@ export const line50ChildDependentCareCredit: Form540NRLine<
  */
 const OTHER_CREDIT_FORMS = [
   "form-3507",
+  "form-3531",
   "form-3510",
   "form-3540",
   "form-3541",

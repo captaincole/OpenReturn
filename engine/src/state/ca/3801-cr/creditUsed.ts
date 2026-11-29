@@ -28,6 +28,7 @@ import { files3521, lowIncomeHousingAvailable } from "../3521/available.js";
 import type { Form3521FilingInfo } from "../3521/filingInfo.js";
 import { LOW_INCOME_HOUSING_CREDIT_NAME } from "../3521/lines.js";
 import { researchCreditTotal } from "../3523/creditUsed.js";
+import { competesCreditOnReturn, competesSectionB2RowCount } from "../3531/creditUsed.js";
 import { repealedCreditsUsedTotal, repealedSectionB2RowCount } from "../3540/creditUsed.js";
 import { filmCreditsUsedTotal, filmSectionB2Credits } from "../3541/creditUsed.js";
 import { collegeAccessCreditUsed, collegeAccessSectionB2RowCount } from "../3592/creditUsed.js";
@@ -232,13 +233,16 @@ export function passiveCreditsUsed(
   const credits = passiveCreditsAllowed(read, info);
   if (credits === undefined || isGap(credits)) return credits;
   if (credits.length === 0) return [];
-  // FTB 3541's Section B2 credits first, then FTB 3805Z's, FTB 3809's, FTB 3592's, FTB 3835's and FTB 3503's (each creditUsed.ts).
+  // FTB 3541's Section B2 credits first, then FTB 3805Z's, FTB 3809's, FTB 3531's, FTB 3592's, FTB 3835's and FTB 3503's (each creditUsed.ts).
   const film = filmSectionB2Credits(info);
   if (film === undefined || isGap(film)) return film;
   const enterpriseZone = enterpriseZoneSectionB2Count(read, info);
   if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
   const tta = ttaSectionB2RowCount(read, info);
   if (tta === undefined || isGap(tta)) return tta;
+  // FTB 3531's credit before FTB 3592's (the DECISION 3531-2 in 3531/creditUsed.ts).
+  const competes = competesSectionB2RowCount(read, info);
+  if (competes === undefined || isGap(competes)) return competes;
   const collegeAccess = collegeAccessSectionB2RowCount(read, info);
   if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
   const historicRehab = historicRehabSectionB2RowCount(read, info);
@@ -248,8 +252,16 @@ export function passiveCreditsUsed(
   // FTB 3540's Section B2 credits after FTB 3503's (3540/repealedCredits.ts).
   const repealed = repealedSectionB2RowCount(read, info);
   if (repealed === undefined || isGap(repealed)) return repealed;
-  const before =
-    film.length + enterpriseZone + tta + collegeAccess + historicRehab + heritage + repealed;
+  const before = sum(
+    film.length,
+    enterpriseZone,
+    tta,
+    competes,
+    collegeAccess,
+    historicRehab,
+    heritage,
+    repealed,
+  );
   if (before + credits.length > SECTION_B2_LINES.length) return TOO_MANY_B2_CREDITS;
   if (filesScheduleP(info)) {
     const used = credits.map((_, index) =>
@@ -273,6 +285,8 @@ function usedUpToTaxLeft(
   if (typeof enterpriseZoneUsed !== "number") return enterpriseZoneUsed;
   const ttaUsed = ttaCreditUsed(read, info);
   if (typeof ttaUsed !== "number") return ttaUsed;
+  const competesUsed = competesCreditOnReturn(read, info);
+  if (typeof competesUsed !== "number") return competesUsed;
   const collegeAccessUsed = collegeAccessCreditUsed(read, info);
   if (typeof collegeAccessUsed !== "number") return collegeAccessUsed;
   const historicRehabUsed = historicRehabCreditUsed(read, info);
@@ -289,6 +303,7 @@ function usedUpToTaxLeft(
       filmUsed,
       enterpriseZoneUsed,
       ttaUsed,
+      competesUsed,
       collegeAccessUsed,
       historicRehabUsed,
       heritageUsed,

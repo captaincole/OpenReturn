@@ -11,6 +11,7 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 import { numberOrBlank, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { line12From4136 } from "../4136/receivers.js";
+import { usviCreditOf } from "../8689/results.js";
 import type { Schedule3PartTwoInfo } from "./filingInfo.js";
 
 type Accessor = { readonly [fieldId: string]: unknown };
@@ -52,6 +53,7 @@ export function line11(info: BaseFilingInfo): Line {
 function partTwoWaits(form: Accessor, info: BaseFilingInfo): boolean {
   const fuel = line12From4136(info);
   if (fuel !== undefined && fuel.value === undefined) return true;
+  if (usviCreditOf(form, info) === undefined) return true;
   if (info.mustFile?.["form-8962"]?.value !== true) return false;
   return (
     numberOrBlank(form[NET_PTC_ID]) === undefined &&
@@ -60,13 +62,31 @@ function partTwoWaits(form: Accessor, info: BaseFilingInfo): boolean {
 }
 
 /*
- * Line 15. Line 14 adds lines 13a to 13z, which have no rules and no facts, so
- * no line 13 item is known to apply and line 14 counts as none. A gap on line
- * 11 or 12 is a gap here; blank when every line is blank or one waits.
+ * Line 14: "Add lines 13a through 13z". Only line 13z has a rule, Form 8689's
+ * credit (federal/8689/results.ts); lines 13a to 13d have no facts, so they
+ * count as none. "none" without Form 8689, undefined while it waits, blank for 0.
+ */
+export function line14(form: Accessor, info: BaseFilingInfo): number | undefined | "none" {
+  const credit = usviCreditOf(form, info);
+  if (credit === "none" || credit === undefined) return credit;
+  return credit > 0 ? credit : undefined;
+}
+
+/*
+ * Line 15. Line 14 is Form 8689's credit when that form files; with no Form
+ * 8689 no line 13 item is known to apply and line 14 counts as none. A gap on
+ * line 11 or 12 is a gap here; blank when every line is blank or one waits.
  */
 export function partTwoTotal(form: Accessor, info: BaseFilingInfo): Line {
   const line12 = line12From4136(info)?.value;
-  const lines: Line[] = [line9From8962(form, info), line10(info), line11(info), line12];
+  const own14 = line14(form, info);
+  const lines: Line[] = [
+    line9From8962(form, info),
+    line10(info),
+    line11(info),
+    line12,
+    own14 === "none" ? undefined : own14,
+  ];
   const gap = lines.find((line) => typeof line === "object");
   if (gap !== undefined) return gap;
   return partTwoWaits(form, info) ? undefined : sumOrBlank(...lines);

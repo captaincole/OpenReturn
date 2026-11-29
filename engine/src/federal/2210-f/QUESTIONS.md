@@ -106,9 +106,9 @@ Defaults with no conflicting text. Each says what the engine does, then
    has no such form, and the election is rare.
 
 9. **The credit for tax paid to the USVI (Form 8689).** "You can include that
-   credit here" on line 8 (`line-8::b01`). Line 8 never includes it. Changes
-   dollars: only for such a filer. Not now: the engine has no Form 8689, and a
-   USVI filer is outside the returns the engine covers.
+   credit here" on line 8 (`line-8::b01`). Done: line 8 adds Form 8689 lines
+   41 and 46, through the Part I reader Form 2210 shares
+   (`federal/2210/returnAmounts.ts`). Changes dollars: only for such a filer.
 
 10. **Form 1040-NR and Form 1041 lines.** The engine fills Form 2210-F for Form
     1040 only. Changes dollars: no for a Form 1040 filer. Not now: the engine

@@ -4,8 +4,10 @@
  * inmate labor credit (FTB 3507), the credit for prior year AMT (FTB 3510), the passive credits (FTB 3801-CR,
  * with FTB 3521's low-income housing credit),
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
- * TTA credit carryovers (FTB 3809), the New Employment Credit (FTB 3554), the
- * new donated fresh fruits or vegetables credit (FTB 3814), the disabled
+ * TTA credit carryovers (FTB 3809), the California Competes Tax Credit (FTB
+ * 3531), the New Employment Credit (FTB 3554), the
+ * new donated fresh fruits or vegetables credit (FTB 3814), the MEA hiring
+ * credit carryover (FTB 3808), the disabled
  * access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
  * Access Tax Credit (FTB 3592), the State Historic Rehabilitation Tax Credit
@@ -31,6 +33,12 @@ import { PRISON_LABOR_CREDIT_CODE, PRISON_LABOR_CREDIT_NAME } from "../3507/line
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
 import { files3521 } from "../3521/available.js";
 import { files3523 } from "../3523/creditUsed.js";
+import {
+  COMPETES_CREDIT_CODE,
+  COMPETES_CREDIT_NAME,
+  competesCreditOnReturn,
+  files3531,
+} from "../3531/creditUsed.js";
 import { files3540, repealedCreditsOnReturn } from "../3540/creditUsed.js";
 import { files3541, filmCreditsUsed } from "../3541/creditUsed.js";
 import { agTransportCreditOnReturn, files3547 } from "../3547/creditUsed.js";
@@ -52,6 +60,8 @@ import { enterpriseZoneCreditUsed, files3805Z } from "../3805z/creditUsed.js";
 import { ENTERPRISE_ZONE_CREDIT_CODE, ENTERPRISE_ZONE_CREDIT_NAME } from "../3805z/lines.js";
 import { files3807, lambraCreditOnReturn } from "../3807/creditUsed.js";
 import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
+import { files3808, meaCreditOnReturn } from "../3808/creditUsed.js";
+import { MEA_CREDIT_CODE, MEA_CREDIT_NAME } from "../3808/lines.js";
 import { files3809, TTA_CREDIT_CODE, TTA_CREDIT_NAME, ttaCreditUsed } from "../3809/creditUsed.js";
 import { files3814, freshFruitCreditOnReturn } from "../3814/creditUsed.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
@@ -130,12 +140,14 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * credit, FTB 3807), the next line (FTB 3554's New Employment Credit, code 234,
  * the DECISION in 3554/creditUsed.ts), the next line (FTB 3814's new donated
  * fresh fruits or vegetables credit, code 238; the DECISION in
- * 3814/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
+ * 3814/creditUsed.ts), the next line (FTB 3808's MEA hiring credit, code 211;
+ * the DECISION in 3808/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
  * 205), the line after it (FTB 3547's credit, code 204; the DECISIONs in
  * 3548/creditUsed.ts and 3547/creditUsed.ts), then FTB 3540's Section A2
  * credits (the DECISION in 3540/repealedCredits.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
  * other film credits, FTB 3805Z's enterprise zone credit, FTB 3809's TTA
- * credit, FTB 3592's College Access Tax Credit, code 235, FTB 3835's State
+ * credit, FTB 3531's California Competes Tax Credit, code 233, FTB 3592's
+ * College Access Tax Credit, code 235, FTB 3835's State
  * Historic Rehabilitation Tax Credit, code 243, then FTB 3503's
  * natural heritage preservation credit, code 213, the DECISIONs in
  * 3592/creditUsed.ts, 3835/creditUsed.ts and 3503/creditUsed.ts, then FTB
@@ -178,12 +190,16 @@ function otherCredits(
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  const mea = meaCreditOnReturn(read, info);
+  if (typeof mea !== "number") return mea;
   const agTransport = agTransportCreditOnReturn(read, info);
   if (typeof agTransport !== "number") return agTransport;
   const enterpriseZone = enterpriseZoneCreditUsed(read, info);
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  const competes = competesCreditOnReturn(read, info);
+  if (typeof competes !== "number") return competes;
   const disabledAccess = disabledAccessCreditOnReturn(read, info);
   if (typeof disabledAccess !== "number") return disabledAccess;
   const collegeAccess = collegeAccessCreditOnReturn(read, info);
@@ -209,6 +225,7 @@ function otherCredits(
     { name: LAMBRA_CREDIT_NAME, code: LAMBRA_CREDIT_CODE, amount: lambra },
     { name: NEW_EMPLOYMENT_CREDIT_NAME, code: NEW_EMPLOYMENT_CREDIT_CODE, amount: newEmployment },
     { name: FRESH_FRUIT_CREDIT_NAME, code: FRESH_FRUIT_CREDIT_CODE, amount: freshFruit },
+    { name: MEA_CREDIT_NAME, code: MEA_CREDIT_CODE, amount: mea },
     {
       name: DISABLED_ACCESS_CREDIT_NAME,
       code: DISABLED_ACCESS_CREDIT_CODE,
@@ -224,7 +241,8 @@ function otherCredits(
       amount: enterpriseZone,
     },
     { name: TTA_CREDIT_NAME, code: TTA_CREDIT_CODE, amount: tta },
-    // FTB 3592 (code 235), FTB 3835 (code 243), then FTB 3503 (code 213): Section B2 after the TTA credit (each creditUsed.ts).
+    // FTB 3531 (code 233), FTB 3592 (code 235), FTB 3835 (code 243), then FTB 3503 (code 213): Section B2 after the TTA credit (each creditUsed.ts).
+    { name: COMPETES_CREDIT_NAME, code: COMPETES_CREDIT_CODE, amount: competes },
     {
       name: COLLEGE_ACCESS_CREDIT_NAME,
       code: COLLEGE_ACCESS_CREDIT_CODE,
@@ -257,12 +275,14 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3541(info) ||
   files3805Z(info) ||
   files3807(info) ||
+  files3808(info) ||
   files3809(info) ||
   files3503(info) ||
   files3547(info) ||
   files3548(info) ||
   files3554(info) ||
   files3592(info) ||
+  files3531(info) ||
   files3523(info) ||
   files3814(info) ||
   files3835(info) ||
