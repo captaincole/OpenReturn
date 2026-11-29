@@ -120,6 +120,23 @@ stated reasons.
 
 No line has a published example with numbers.
 
+## Blind fill
+
+A blind preparer filled 13 cases of Part I by hand from the blank form and
+its instructions (2026-11-29). Every line of every case matched the engine:
+no dollar difference and no blank-against-0 difference. The preparer's
+doubts (line 10 above line 9, line 10 with no line 9, a refund received on
+the original return) follow the same readings as items 3 and 8 above.
+
+## Second opinions
+
+- PolicyEngine-US 2.155.1 (commit c44636b2b7): its California code
+  (`variables/gov/states/ca`, `parameters/gov/states/ca`) models no amended
+  return, no Schedule X, and no original-return overpayment or payment. It
+  has nothing to compare.
+- The repository names no other reference implementation. IRS Direct File
+  computes federal returns only.
+
 ## Proposals for a discussion
 
 Real amended-return support would need:
