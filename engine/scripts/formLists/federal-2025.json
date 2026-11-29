@@ -209,27 +209,32 @@
     {
       "name": "Form 1118",
       "title": "Foreign Tax Credit-Corporations",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1118"
     },
     {
       "name": "Form 1118 Schedule I",
       "title": "Reduction of Foreign Oil and Gas Taxes",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1118-schedule-i"
     },
     {
       "name": "Form 1118 Schedule J",
       "title": "Adjustments to Separate Limitation Income (Loss) Categories for Determining Numerators of Limitation Fractions, Year-End Recharacterization Balances, and Overall Foreign and Domestic Loss Account Balances",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1118-schedule-j"
     },
     {
       "name": "Form 1118 Schedule K",
       "title": "Foreign Tax Carryover Reconcilliation Schedule",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "1118-schedule-k"
     },
     {
       "name": "Form 1118 Schedule L",
       "title": "Foreign Tax Redeterminations",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "1118-schedule-l"
     },
     {
       "name": "Form 1310",
@@ -431,52 +436,62 @@
     {
       "name": "Form 5471 Schedule E",
       "title": "Income, War Profits, and Excess Profits Taxes Paid or Accrued",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-e"
     },
     {
       "name": "Form 5471 Schedule G1",
       "title": "Cost Sharing Arrangement",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-g-1"
     },
     {
       "name": "Form 5471 Schedule H",
       "title": "Current Earnings and Profits",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-h"
     },
     {
       "name": "Form 5471 Schedule I1",
       "title": "Information for Global Net Controlled Foreign Corporation (CFC) Tested Income",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-i-1"
     },
     {
       "name": "Form 5471 Schedule J",
       "title": "Accumulated Earnings and Profits (E&P) of Controlled Foreign Corporation",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-j"
     },
     {
       "name": "Form 5471 Schedule M",
       "title": "Transactions Between Controlled Foreign Corporation and Shareholders or Other Related Persons",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-m"
     },
     {
       "name": "Form 5471 Schedule O",
       "title": "Organization or Reorganization of Foreign Corporation, and Acquisitions and Dispositions of its Stock",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-o"
     },
     {
       "name": "Form 5471 Schedule P",
       "title": "Previously Taxed Earnings and Profits of U.S. Shareholder of Certain Foreign Corporations",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-p"
     },
     {
       "name": "Form 5471 Schedule Q",
       "title": "CFC Income by CFC Income Groups",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-q"
     },
     {
       "name": "Form 5471 Schedule R",
       "title": "Distributions From a Foreign Corporation",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5471-schedule-r"
     },
     {
       "name": "Form 56",
@@ -493,22 +508,26 @@
     {
       "name": "Form 5713",
       "title": "International Boycott Report",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5713"
     },
     {
       "name": "Form 5713 Schedule A",
       "title": "International Boycott Factor (Section 999(c)(1))",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5713-schedule-a"
     },
     {
       "name": "Form 5713 Schedule B",
       "title": "Specifically Attributable Taxes and Income (Section 999(c)(2))",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5713-schedule-b"
     },
     {
       "name": "Form 5713 Schedule C",
       "title": "Tax Effect of the International Boycott Provisions",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "5713-schedule-c"
     },
     {
       "name": "Form 5884",
@@ -875,12 +894,14 @@
     {
       "name": "Form 8858",
       "title": "Information Return of U.S. Persons With Respect To Foreign Disregarded Entities",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8858"
     },
     {
       "name": "Form 8858 Schedule M",
       "title": "Transactions Between Foreign Disregarded Entity of a Foreign Tax Owner and the Filer or Other Related Entities",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8858-schedule-m"
     },
     {
       "name": "Form 8859",
@@ -909,17 +930,20 @@
     {
       "name": "Form 8865",
       "title": "Return of U.S. Persons With Respect to Certain Foreign Partnerships",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8865"
     },
     {
       "name": "Form 8865 Schedule G",
       "title": "Statement of Application of the Gain Deferral Method Under Section 721(c)",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8865-schedule-g"
     },
     {
       "name": "Form 8865 Schedule H",
       "title": "Acceleration Events and Exceptions Reporting Relating to Gain Deferral Method Under Section 721(c)",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8865-schedule-h"
     },
     {
       "name": "Form 8865 Schedule K1",
@@ -942,12 +966,14 @@
     {
       "name": "Form 8865 Schedule O",
       "title": "Transfer of Property to a Foreign Partnership",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8865-schedule-o"
     },
     {
       "name": "Form 8865 Schedule P",
       "title": "Acquisitions, Dispositions, and Changes of Interests in a Foreign Partnership",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "8865-schedule-p"
     },
     {
       "name": "Form 8866",
@@ -1214,12 +1240,14 @@
     {
       "name": "Form 8992 Schedule A",
       "title": "Schedule of Controlled Foreign Corporation (CFC)/Foreign Controlled Foreign Corporation (FCFC)) Information to Compute Net CFC Tested Income (NCTI)",
-      "maxPerReturn": "2"
+      "maxPerReturn": "2",
+      "short": "8992-schedule-a"
     },
     {
       "name": "Form 8993",
       "title": "Section 250 Deduction for Foreign Derived Intangible Income (FDII) and Global Intangible Low-Taxed Income (GILTI)",
-      "maxPerReturn": "1"
+      "maxPerReturn": "1",
+      "short": "8993"
     },
     {
       "name": "Form 8994",
@@ -1286,7 +1314,8 @@
     {
       "name": "Form 926",
       "title": "Return by a U.S. Transferor of Property to a Foreign Corporation",
-      "maxPerReturn": "unbounded"
+      "maxPerReturn": "unbounded",
+      "short": "926"
     },
     {
       "name": "Form 965A",

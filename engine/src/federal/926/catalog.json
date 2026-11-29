@@ -1,0 +1,3208 @@
+{
+  "form": {
+    "formId": "form-926",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Form 926, Return by a U.S. Transferor of Property to a Foreign Corporation"
+  },
+  "fields": [
+    {
+      "fieldId": "form-926.0.header.name_of_transferor",
+      "label": "Part I — Name of transferor",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 671.966
+      }
+    },
+    {
+      "fieldId": "form-926.0.header.identifying_number",
+      "label": "Part I — Identifying number of transferor",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 671.966
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-926.0.part1.1_specified_10pct_not_cfc_yes",
+      "label": "Line 1 — Is the transferee a specified 10%-owned foreign corporation that is not a controlled foreign corporation? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 661.97
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.1_specified_10pct_not_cfc_no",
+      "label": "Line 1 — Is the transferee a specified 10%-owned foreign corporation that is not a controlled foreign corporation? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 661.97
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.2a_controlled_five_or_fewer_yes",
+      "label": "Line 2a — If the transfer was a section 361(a) or (b) transfer, was the transferor controlled (under section 368(c)) by five or fewer domestic corporations? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 625.967
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.2a_controlled_five_or_fewer_no",
+      "label": "Line 2a — If the transfer was a section 361(a) or (b) transfer, was the transferor controlled (under section 368(c)) by five or fewer domestic corporations? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 625.967
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.2b_transferor_remained_yes",
+      "label": "Line 2b — Did the transferor remain in existence after the transfer? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 613.968
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.2b_transferor_remained_no",
+      "label": "Line 2b — Did the transferor remain in existence after the transfer? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 613.968
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.row_1_col_controlling_shareholder",
+      "label": "Row 1, Controlling shareholder (if transferor did not remain in existence)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow1[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 539.965
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.row_1_col_identifying_number",
+      "label": "Row 1, Identifying number of controlling shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow1[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 539.965
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-926.0.part1.row_2_col_controlling_shareholder",
+      "label": "Row 2, Controlling shareholder (if transferor did not remain in existence)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow2[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 515.964
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.row_2_col_identifying_number",
+      "label": "Row 2, Identifying number of controlling shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow2[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 515.964
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-926.0.part1.row_3_col_controlling_shareholder",
+      "label": "Row 3, Controlling shareholder (if transferor did not remain in existence)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow3[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 491.963
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.row_3_col_identifying_number",
+      "label": "Row 3, Identifying number of controlling shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow3[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 491.963
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-926.0.part1.row_4_col_controlling_shareholder",
+      "label": "Row 4, Controlling shareholder (if transferor did not remain in existence)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow4[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 467.962
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.row_4_col_identifying_number",
+      "label": "Row 4, Identifying number of controlling shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow4[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 467.962
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-926.0.part1.row_5_col_controlling_shareholder",
+      "label": "Row 5, Controlling shareholder (if transferor did not remain in existence)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow5[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 443.961
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.row_5_col_identifying_number",
+      "label": "Row 5, Identifying number of controlling shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow5[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 443.961
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-926.0.part1.row_6_col_controlling_shareholder",
+      "label": "Row 6, Controlling shareholder (if transferor did not remain in existence)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow6[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 419.96
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.row_6_col_identifying_number",
+      "label": "Row 6, Identifying number of controlling shareholder",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Table[0].BodyRow6[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 419.96
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-926.0.part1.2c_parent_corporation_yes",
+      "label": "Line 2c — If the transferor was a member of an affiliated group filing a consolidated return, was it the parent corporation? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 397.968
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.2c_parent_corporation_no",
+      "label": "Line 2c — If the transferor was a member of an affiliated group filing a consolidated return, was it the parent corporation? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_4[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 397.968
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.2c_parent_corporation_name",
+      "label": "Line 2c — Name of parent corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 323.968
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.2c_parent_corporation_ein",
+      "label": "Line 2c — EIN of parent corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 323.968
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-926.0.part1.2d_basis_adjustments_367a4_yes",
+      "label": "Line 2d — Have basis adjustments under section 367(a)(4) been made? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 313.969
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.2d_basis_adjustments_367a4_no",
+      "label": "Line 2d — Have basis adjustments under section 367(a)(4) been made? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_5[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 313.969
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.3a_partnership_name",
+      "label": "Line 3a — Name of partnership",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 215.968
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.3a_partnership_ein",
+      "label": "Line 3a — EIN of partnership",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 215.968
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-926.0.part1.3b_partner_pro_rata_gain_yes",
+      "label": "Line 3b — Did the partner pick up its pro rata share of gain on the transfer of partnership assets? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 205.969
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.3b_partner_pro_rata_gain_no",
+      "label": "Line 3b — Did the partner pick up its pro rata share of gain on the transfer of partnership assets? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_6[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 205.969
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.3c_disposing_entire_interest_yes",
+      "label": "Line 3c — Is the partner disposing of its entire interest in the partnership? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 193.97
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.3c_disposing_entire_interest_no",
+      "label": "Line 3c — Is the partner disposing of its entire interest in the partnership? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_7[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 193.97
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.3d_disposing_traded_lp_interest_yes",
+      "label": "Line 3d — Is the partner disposing of an interest in a limited partnership that is regularly traded on an established securities market? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 169.969
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.3d_disposing_traded_lp_interest_no",
+      "label": "Line 3d — Is the partner disposing of an interest in a limited partnership that is regularly traded on an established securities market? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_8[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 169.969
+      }
+    },
+    {
+      "fieldId": "form-926.0.part2.4_transferee_name",
+      "label": "Line 4 — Name of transferee (foreign corporation)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 131.966
+      }
+    },
+    {
+      "fieldId": "form-926.0.part2.5a_identifying_number",
+      "label": "Line 5a — Identifying number, if any",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line4[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 131.966
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-926.0.part2.6_transferee_address",
+      "label": "Line 6 — Address (including country)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 95.969
+      },
+      "multiline": true
+    },
+    {
+      "fieldId": "form-926.0.part2.5b_reference_id_number",
+      "label": "Line 5b — Reference ID number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Line4[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 417.6,
+        "y": 95.969
+      }
+    },
+    {
+      "fieldId": "form-926.0.part2.7_country_code",
+      "label": "Line 7 — Country code of country of incorporation or organization",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 71.968
+      }
+    },
+    {
+      "fieldId": "form-926.0.part2.8_foreign_law_characterization",
+      "label": "Line 8 — Foreign law characterization",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 47.967
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.9_transferee_is_cfc_yes",
+      "label": "Line 9 — Is the transferee foreign corporation a controlled foreign corporation? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 504,
+        "y": 37.968
+      }
+    },
+    {
+      "fieldId": "form-926.0.part1.9_transferee_is_cfc_no",
+      "label": "Line 9 — Is the transferee foreign corporation a controlled foreign corporation? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_9[1]",
+      "position": {
+        "page": 0,
+        "x": 540,
+        "y": 37.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_a.cash_col_a",
+      "label": "Section A, Cash, column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionATable[0].BodyRow1[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_a.cash_col_c",
+      "label": "Section A, Cash, column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionATable[0].BodyRow1[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_a.10_cash_only_property_yes",
+      "label": "Line 10 — Was cash the only property transferred? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 661.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_a.10_cash_only_property_no",
+      "label": "Line 10 — Was cash the only property transferred? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_1[1]",
+      "position": {
+        "page": 1,
+        "x": 540,
+        "y": 661.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_1_col_a",
+      "label": "Section B, Row 1 (Stock and securities), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow1[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_1_col_b",
+      "label": "Section B, Row 1 (Stock and securities), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow1[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_1_col_c",
+      "label": "Section B, Row 1 (Stock and securities), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow1[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_1_col_d",
+      "label": "Section B, Row 1 (Stock and securities), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow1[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_1_col_e",
+      "label": "Section B, Row 1 (Stock and securities), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow1[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 587.967
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_2_col_a",
+      "label": "Section B, Row 2 (Stock and securities), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow2[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_2_col_b",
+      "label": "Section B, Row 2 (Stock and securities), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow2[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_2_col_c",
+      "label": "Section B, Row 2 (Stock and securities), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow2[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_2_col_d",
+      "label": "Section B, Row 2 (Stock and securities), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow2[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_2_col_e",
+      "label": "Section B, Row 2 (Stock and securities), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow2[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_3_col_a",
+      "label": "Section B, Row 3 (Inventory), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow3[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_3_col_b",
+      "label": "Section B, Row 3 (Inventory), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow3[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_3_col_c",
+      "label": "Section B, Row 3 (Inventory), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow3[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_3_col_d",
+      "label": "Section B, Row 3 (Inventory), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow3[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_3_col_e",
+      "label": "Section B, Row 3 (Inventory), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow3[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_4_col_a",
+      "label": "Section B, Row 4 (Other property), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow4[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_4_col_b",
+      "label": "Section B, Row 4 (Other property), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow4[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_4_col_c",
+      "label": "Section B, Row 4 (Other property), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow4[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_4_col_d",
+      "label": "Section B, Row 4 (Other property), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow4[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_4_col_e",
+      "label": "Section B, Row 4 (Other property), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow4[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_5_col_a",
+      "label": "Section B, Row 5 (Other property), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow5[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 539.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_5_col_b",
+      "label": "Section B, Row 5 (Other property), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow5[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 539.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_5_col_c",
+      "label": "Section B, Row 5 (Other property), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow5[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 539.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_5_col_d",
+      "label": "Section B, Row 5 (Other property), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow5[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 539.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_5_col_e",
+      "label": "Section B, Row 5 (Other property), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow5[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 539.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_6_col_a",
+      "label": "Section B, Row 6 (Other property), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow6[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 527.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_6_col_b",
+      "label": "Section B, Row 6 (Other property), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow6[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 527.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_6_col_c",
+      "label": "Section B, Row 6 (Other property), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow6[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 527.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_6_col_d",
+      "label": "Section B, Row 6 (Other property), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow6[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 527.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_6_col_e",
+      "label": "Section B, Row 6 (Other property), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow6[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 527.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_7_col_a",
+      "label": "Section B, Row 7 (Other property), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow7[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 515.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_7_col_b",
+      "label": "Section B, Row 7 (Other property), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow7[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 515.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_7_col_c",
+      "label": "Section B, Row 7 (Other property), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow7[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 515.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_7_col_d",
+      "label": "Section B, Row 7 (Other property), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow7[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 515.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_7_col_e",
+      "label": "Section B, Row 7 (Other property), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow7[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 515.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_8_col_a",
+      "label": "Section B, Row 8 (Other property), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow8[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 503.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_8_col_b",
+      "label": "Section B, Row 8 (Other property), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow8[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 503.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_8_col_c",
+      "label": "Section B, Row 8 (Other property), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow8[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 503.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_8_col_d",
+      "label": "Section B, Row 8 (Other property), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow8[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 503.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_8_col_e",
+      "label": "Section B, Row 8 (Other property), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow8[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 503.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_9_col_a",
+      "label": "Section B, Row 9 (Other property), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow9[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 491.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_9_col_b",
+      "label": "Section B, Row 9 (Other property), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow9[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 491.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_9_col_c",
+      "label": "Section B, Row 9 (Other property), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow9[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 491.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_9_col_d",
+      "label": "Section B, Row 9 (Other property), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow9[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 491.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_9_col_e",
+      "label": "Section B, Row 9 (Other property), column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow9[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 491.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_10_col_a",
+      "label": "Section B, Row 10 (Property with built-in loss), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow15[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 479.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_10_col_b",
+      "label": "Section B, Row 10 (Property with built-in loss), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow15[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 479.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_10_col_c",
+      "label": "Section B, Row 10 (Property with built-in loss), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow15[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 479.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_10_col_d",
+      "label": "Section B, Row 10 (Property with built-in loss), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow15[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 479.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_11_col_a",
+      "label": "Section B, Row 11 (Property with built-in loss), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow16[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 467.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_11_col_b",
+      "label": "Section B, Row 11 (Property with built-in loss), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow16[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 467.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_11_col_c",
+      "label": "Section B, Row 11 (Property with built-in loss), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow16[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 467.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_11_col_d",
+      "label": "Section B, Row 11 (Property with built-in loss), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow16[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 467.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_12_col_a",
+      "label": "Section B, Row 12 (Property with built-in loss), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow17[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 455.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_12_col_b",
+      "label": "Section B, Row 12 (Property with built-in loss), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow17[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 202.6,
+        "y": 455.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_12_col_c",
+      "label": "Section B, Row 12 (Property with built-in loss), column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow17[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 455.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.row_12_col_d",
+      "label": "Section B, Row 12 (Property with built-in loss), column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow17[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 455.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.total_col_c",
+      "label": "Section B, Totals, column (c) — Fair market value on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow18[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 443.979
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.total_col_d",
+      "label": "Section B, Totals, column (d) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow18[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 388.8,
+        "y": 443.979
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.total_col_e",
+      "label": "Section B, Totals, column (e) — Gain recognized on transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionBTable[0].BodyRow18[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 482.4,
+        "y": 443.979
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.11_gain_recognition_agreement_yes",
+      "label": "Line 11 — Did the transferor transfer stock or securities subject to section 367(a) with respect to which a gain recognition agreement was filed? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 409.967
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.11_gain_recognition_agreement_no",
+      "label": "Line 11 — Did the transferor transfer stock or securities subject to section 367(a) with respect to which a gain recognition agreement was filed? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_2[1]",
+      "position": {
+        "page": 1,
+        "x": 540,
+        "y": 409.967
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.12a_foreign_branch_assets_yes",
+      "label": "Line 12a — Were any assets of a foreign branch (including a branch that is a foreign disregarded entity) transferred to a foreign corporation? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.12a_foreign_branch_assets_no",
+      "label": "Line 12a — Were any assets of a foreign branch (including a branch that is a foreign disregarded entity) transferred to a foreign corporation? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_3[1]",
+      "position": {
+        "page": 1,
+        "x": 540,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.12b_domestic_corp_branch_transfer_yes",
+      "label": "Line 12b — Was the transferor a domestic corporation that transferred substantially all of the assets of a foreign branch to a specified 10%-owned foreign corporation? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 349.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.12b_domestic_corp_branch_transfer_no",
+      "label": "Line 12b — Was the transferor a domestic corporation that transferred substantially all of the assets of a foreign branch to a specified 10%-owned foreign corporation? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_4[1]",
+      "position": {
+        "page": 1,
+        "x": 540,
+        "y": 349.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.12c_us_shareholder_yes",
+      "label": "Line 12c — Immediately after the transfer, was the domestic corporation a U.S. shareholder with respect to the transferee foreign corporation? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 504,
+        "y": 313.966
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.12c_us_shareholder_no",
+      "label": "Line 12c — Immediately after the transfer, was the domestic corporation a U.S. shareholder with respect to the transferee foreign corporation? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_5[1]",
+      "position": {
+        "page": 1,
+        "x": 540,
+        "y": 313.966
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.12d_transferred_loss_amount",
+      "label": "Line 12d — Transferred loss amount included in gross income as required under section 91",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 287.968
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.13_property_367d4_yes",
+      "label": "Line 13 — Did the transferor transfer property described in section 367(d)(4)? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 504.309,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_b.13_property_367d4_no",
+      "label": "Line 13 — Did the transferor transfer property described in section 367(d)(4)? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].c2_6[1]",
+      "position": {
+        "page": 1,
+        "x": 540.309,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_1_col_a",
+      "label": "Section C, Row 1 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow1[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_1_col_b",
+      "label": "Section C, Row 1 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow1[0].f2_70[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_1_col_c",
+      "label": "Section C, Row 1 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow1[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_1_col_d",
+      "label": "Section C, Row 1 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow1[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_1_col_e",
+      "label": "Section C, Row 1 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow1[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_1_col_f",
+      "label": "Section C, Row 1 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow1[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 191.97
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_2_col_a",
+      "label": "Section C, Row 2 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow2[0].f2_75[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 179.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_2_col_b",
+      "label": "Section C, Row 2 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow2[0].f2_76[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 179.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_2_col_c",
+      "label": "Section C, Row 2 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow2[0].f2_77[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 179.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_2_col_d",
+      "label": "Section C, Row 2 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow2[0].f2_78[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 179.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_2_col_e",
+      "label": "Section C, Row 2 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow2[0].f2_79[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 179.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_2_col_f",
+      "label": "Section C, Row 2 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow2[0].f2_80[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 179.971
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_3_col_a",
+      "label": "Section C, Row 3 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow3[0].f2_81[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_3_col_b",
+      "label": "Section C, Row 3 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow3[0].f2_82[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_3_col_c",
+      "label": "Section C, Row 3 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow3[0].f2_83[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_3_col_d",
+      "label": "Section C, Row 3 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow3[0].f2_84[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_3_col_e",
+      "label": "Section C, Row 3 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow3[0].f2_85[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_3_col_f",
+      "label": "Section C, Row 3 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow3[0].f2_86[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 167.972
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_4_col_a",
+      "label": "Section C, Row 4 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow4[0].f2_87[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_4_col_b",
+      "label": "Section C, Row 4 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow4[0].f2_88[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_4_col_c",
+      "label": "Section C, Row 4 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow4[0].f2_89[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_4_col_d",
+      "label": "Section C, Row 4 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow4[0].f2_90[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_4_col_e",
+      "label": "Section C, Row 4 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow4[0].f2_91[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_4_col_f",
+      "label": "Section C, Row 4 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow4[0].f2_92[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 155.973
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_5_col_a",
+      "label": "Section C, Row 5 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow5[0].f2_93[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_5_col_b",
+      "label": "Section C, Row 5 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow5[0].f2_94[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_5_col_c",
+      "label": "Section C, Row 5 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow5[0].f2_95[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_5_col_d",
+      "label": "Section C, Row 5 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow5[0].f2_96[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_5_col_e",
+      "label": "Section C, Row 5 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow5[0].f2_97[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_5_col_f",
+      "label": "Section C, Row 5 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow5[0].f2_98[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 143.974
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_6_col_a",
+      "label": "Section C, Row 6 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow6[0].f2_99[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_6_col_b",
+      "label": "Section C, Row 6 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow6[0].f2_100[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_6_col_c",
+      "label": "Section C, Row 6 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow6[0].f2_101[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_6_col_d",
+      "label": "Section C, Row 6 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow6[0].f2_102[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_6_col_e",
+      "label": "Section C, Row 6 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow6[0].f2_103[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_6_col_f",
+      "label": "Section C, Row 6 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow6[0].f2_104[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 131.975
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_7_col_a",
+      "label": "Section C, Row 7 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow7[0].f2_105[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_7_col_b",
+      "label": "Section C, Row 7 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow7[0].f2_106[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_7_col_c",
+      "label": "Section C, Row 7 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow7[0].f2_107[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_7_col_d",
+      "label": "Section C, Row 7 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow7[0].f2_108[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_7_col_e",
+      "label": "Section C, Row 7 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow7[0].f2_109[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_7_col_f",
+      "label": "Section C, Row 7 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow7[0].f2_110[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 119.976
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_8_col_a",
+      "label": "Section C, Row 8 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow8[0].f2_111[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_8_col_b",
+      "label": "Section C, Row 8 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow8[0].f2_112[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_8_col_c",
+      "label": "Section C, Row 8 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow8[0].f2_113[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_8_col_d",
+      "label": "Section C, Row 8 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow8[0].f2_114[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_8_col_e",
+      "label": "Section C, Row 8 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow8[0].f2_115[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_8_col_f",
+      "label": "Section C, Row 8 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow8[0].f2_116[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 107.977
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_9_col_a",
+      "label": "Section C, Row 9 (Property described in sec. 367(d)(4)), column (a) — Date of transfer",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow9[0].f2_117[0]",
+      "position": {
+        "page": 1,
+        "x": 108,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_9_col_b",
+      "label": "Section C, Row 9 (Property described in sec. 367(d)(4)), column (b) — Description of property",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow9[0].f2_118[0]",
+      "position": {
+        "page": 1,
+        "x": 173.8,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_9_col_c",
+      "label": "Section C, Row 9 (Property described in sec. 367(d)(4)), column (c) — Useful life",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow9[0].f2_119[0]",
+      "position": {
+        "page": 1,
+        "x": 295.2,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_9_col_d",
+      "label": "Section C, Row 9 (Property described in sec. 367(d)(4)), column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow9[0].f2_120[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_9_col_e",
+      "label": "Section C, Row 9 (Property described in sec. 367(d)(4)), column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow9[0].f2_121[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.row_9_col_f",
+      "label": "Section C, Row 9 (Property described in sec. 367(d)(4)), column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow9[0].f2_122[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 95.978
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.total_col_d",
+      "label": "Section C, Totals, column (d) — Arm's length price on date of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow10[0].f2_123[0]",
+      "position": {
+        "page": 1,
+        "x": 345.6,
+        "y": 83.979
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.total_col_e",
+      "label": "Section C, Totals, column (e) — Cost or other basis",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow10[0].f2_124[0]",
+      "position": {
+        "page": 1,
+        "x": 410.4,
+        "y": 83.979
+      }
+    },
+    {
+      "fieldId": "form-926.1.part3_section_c.total_col_f",
+      "label": "Section C, Totals, column (f) — Income inclusion for year of transfer",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].SectionCTable[0].BodyRow10[0].f2_125[0]",
+      "position": {
+        "page": 1,
+        "x": 475.2,
+        "y": 83.979
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.14a_intangible_over_20_years_yes",
+      "label": "Line 14a — Did the transferor transfer any intangible property that, at the time of the transfer, had a useful life reasonably anticipated to exceed 20 years? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 709.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.14a_intangible_over_20_years_no",
+      "label": "Line 14a — Did the transferor transfer any intangible property that, at the time of the transfer, had a useful life reasonably anticipated to exceed 20 years? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_1[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 709.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.14b_indefinite_useful_life_yes",
+      "label": "Line 14b — At the time of the transfer, did any of the transferred intangible property have an indefinite useful life? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 697.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.14b_indefinite_useful_life_no",
+      "label": "Line 14b — At the time of the transfer, did any of the transferred intangible property have an indefinite useful life? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_2[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 697.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.14c_chose_20_year_period_yes",
+      "label": "Line 14c — Did the transferor choose to apply the 20-year inclusion period provided under Regulations section 1.367(d)-1(c)(3)(ii) for any intangible property? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 673.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.14c_chose_20_year_period_no",
+      "label": "Line 14c — Did the transferor choose to apply the 20-year inclusion period provided under Regulations section 1.367(d)-1(c)(3)(ii) for any intangible property? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_3[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 673.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.14d_income_beyond_20_years",
+      "label": "Line 14d — Total estimated anticipated income or cost reduction attributable to the intangible property's use beyond the 20-year period",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_01[0]",
+      "position": {
+        "page": 2,
+        "x": 231.2,
+        "y": 635.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.15_platform_contribution_yes",
+      "label": "Line 15 — Was any intangible property transferred considered or anticipated to be, at the time of the transfer or at any time thereafter, a platform contribution as defined in Regulations section 1.482-7(c)(1)? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 613.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.15_platform_contribution_no",
+      "label": "Line 15 — Was any intangible property transferred considered or anticipated to be, at the time of the transfer or at any time thereafter, a platform contribution as defined in Regulations section 1.482-7(c)(1)? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_4[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 613.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_1",
+      "label": "Supplemental Part III Information Required To Be Reported, row 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_1[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 575.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_2",
+      "label": "Supplemental Part III Information Required To Be Reported, row 2",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_2[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 563.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_3",
+      "label": "Supplemental Part III Information Required To Be Reported, row 3",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_3[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 551.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_4",
+      "label": "Supplemental Part III Information Required To Be Reported, row 4",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_4[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 539.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_5",
+      "label": "Supplemental Part III Information Required To Be Reported, row 5",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_5[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 527.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_6",
+      "label": "Supplemental Part III Information Required To Be Reported, row 6",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_6[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 515.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_7",
+      "label": "Supplemental Part III Information Required To Be Reported, row 7",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_7[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 503.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_8",
+      "label": "Supplemental Part III Information Required To Be Reported, row 8",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_8[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 491.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part3.supplemental_row_9",
+      "label": "Supplemental Part III Information Required To Be Reported, row 9",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_9[0]",
+      "position": {
+        "page": 2,
+        "x": 36,
+        "y": 479.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.16a_interest_before",
+      "label": "Line 16(a) — Transferor's interest in the transferee foreign corporation before the transfer (%)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_11[0]",
+      "position": {
+        "page": 2,
+        "x": 108,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.16b_interest_after",
+      "label": "Line 16(b) — Transferor's interest in the transferee foreign corporation after the transfer (%)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_12[0]",
+      "position": {
+        "page": 2,
+        "x": 201.6,
+        "y": 419.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.17_nonrecognition_type",
+      "label": "Line 17 — Type of nonrecognition transaction",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_13[0]",
+      "position": {
+        "page": 2,
+        "x": 288,
+        "y": 407.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.18a_gain_904f3_yes",
+      "label": "Line 18a — Is any transfer reported in Part III subject to gain recognition under section 904(f)(3)? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_5[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.18a_gain_904f3_no",
+      "label": "Line 18a — Is any transfer reported in Part III subject to gain recognition under section 904(f)(3)? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_5[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 385.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.18b_gain_904f5f_yes",
+      "label": "Line 18b — Is any transfer reported in Part III subject to gain recognition under section 904(f)(5)(F)? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_6[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 373.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.18b_gain_904f5f_no",
+      "label": "Line 18b — Is any transfer reported in Part III subject to gain recognition under section 904(f)(5)(F)? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_6[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 373.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.18c_recapture_1503d_yes",
+      "label": "Line 18c — Is any transfer reported in Part III subject to recapture under section 1503(d)? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_7[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 361.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.18c_recapture_1503d_no",
+      "label": "Line 18c — Is any transfer reported in Part III subject to recapture under section 1503(d)? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_7[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 361.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.18d_exchange_gain_987_yes",
+      "label": "Line 18d — Is any transfer reported in Part III subject to exchange gain under section 987? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_8[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 349.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.18d_exchange_gain_987_no",
+      "label": "Line 18d — Is any transfer reported in Part III subject to exchange gain under section 987? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_8[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 349.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.19_entity_classification_change_yes",
+      "label": "Line 19 — Did this transfer result from a change in entity classification? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_9[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 337.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.19_entity_classification_change_no",
+      "label": "Line 19 — Did this transfer result from a change in entity classification? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_9[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 337.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.20a_367e2_distribution_yes",
+      "label": "Line 20a — Did a domestic corporation make a distribution of property covered by section 367(e)(2)? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_10[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 325.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.20a_367e2_distribution_no",
+      "label": "Line 20a — Did a domestic corporation make a distribution of property covered by section 367(e)(2)? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_10[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 325.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.20b_gain_loss_recognized",
+      "label": "Line 20b — Total amount of gain or loss recognized pursuant to Regulations section 1.367(e)-2(b)",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].f3_14[0]",
+      "position": {
+        "page": 2,
+        "x": 460.8,
+        "y": 299.97
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.20c_no_recognition_us_trade_yes",
+      "label": "Line 20c — Did the domestic corporation not recognize gain or loss on the distribution of property because the property was used in the conduct of U.S. trade or business under Regulations section 1.367(e)-2(b)(2)? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_11[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.20c_no_recognition_us_trade_no",
+      "label": "Line 20c — Did the domestic corporation not recognize gain or loss on the distribution of property because the property was used in the conduct of U.S. trade or business under Regulations section 1.367(e)-2(b)(2)? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_11[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 277.969
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.21_355_distribution_cfc_yes",
+      "label": "Line 21 — Did a domestic corporation make a section 355 distribution of stock in a foreign controlled corporation covered by section 367(e)(1)? — Yes",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_12[0]",
+      "position": {
+        "page": 2,
+        "x": 504,
+        "y": 253.968
+      }
+    },
+    {
+      "fieldId": "form-926.2.part4.21_355_distribution_cfc_no",
+      "label": "Line 21 — Did a domestic corporation make a section 355 distribution of stock in a foreign controlled corporation covered by section 367(e)(1)? — No",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page3[0].c3_12[1]",
+      "position": {
+        "page": 2,
+        "x": 540,
+        "y": 253.968
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/926/blank.pdf",
+    "ingestedAt": "2026-11-29T11:40:44.767Z",
+    "totalFields": 212,
+    "skipped": 0,
+    "catalogEntries": 212
+  }
+}

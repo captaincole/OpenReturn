@@ -1,0 +1,1249 @@
+{
+  "form": {
+    "formId": "form-8865-schedule-h",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule H (Form 8865), Acceleration Events and Exceptions Reporting Relating to Gain Deferral Method Under Section 721(c)"
+  },
+  "fields": [
+    {
+      "fieldId": "form-8865-schedule-h.0.header.name_of_filer",
+      "label": "Name of person filing Form 8865",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 683.968
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.filer_identifying_number",
+      "label": "Filer's identifying number",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 683.968
+      },
+      "maxLength": 11
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.successor_partnership",
+      "label": "Successor partnership",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 287.2,
+        "y": 671.468
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.partnership_name",
+      "label": "Name of partnership",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.partnership_ein",
+      "label": "EIN (if any)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+      "position": {
+        "page": 0,
+        "x": 352.8,
+        "y": 659.967
+      },
+      "maxLength": 10
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.reference_id_number",
+      "label": "Reference ID number (see instructions)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+      "position": {
+        "page": 0,
+        "x": 432,
+        "y": 659.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.successor_us_transferor",
+      "label": "Successor U.S. transferor",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 287.2,
+        "y": 647.467
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.filing_year_tax_year_of_contribution",
+      "label": "Filing year: Tax year of gain deferral contribution",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 639.217
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.filing_year_annual_reporting",
+      "label": "Filing year: Annual reporting",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+      "position": {
+        "page": 0,
+        "x": 502,
+        "y": 639.217
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.header.us_transferor_name",
+      "label": "Name of U.S. transferor (see instructions)",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 635.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_1_col_f",
+      "label": "Row 1, column (f) — Partial acceleration event",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow1[0].c1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 550.4,
+        "y": 558.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_1_col_a",
+      "label": "Row 1, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow1[0].f1_06[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_1_col_b",
+      "label": "Row 1, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow1[0].f1_07[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_1_col_c",
+      "label": "Row 1, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow1[0].f1_08[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_1_col_d",
+      "label": "Row 1, column (d) — Gain recognized",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow1[0].f1_09[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_1_col_e",
+      "label": "Row 1, column (e) — Partnership's adjustment to section 721(c) property tax basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 551.967
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_2_col_f",
+      "label": "Row 2, column (f) — Partial acceleration event",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow2[0].c1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 550.4,
+        "y": 534.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_2_col_a",
+      "label": "Row 2, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow2[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_2_col_b",
+      "label": "Row 2, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow2[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_2_col_c",
+      "label": "Row 2, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow2[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_2_col_d",
+      "label": "Row 2, column (d) — Gain recognized",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow2[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_2_col_e",
+      "label": "Row 2, column (e) — Partnership's adjustment to section 721(c) property tax basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow2[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 527.966
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_3_col_f",
+      "label": "Row 3, column (f) — Partial acceleration event",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "boolean",
+      "valueTypeRich": "boolean",
+      "pdfFieldKind": "checkbox",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow3[0].c1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 550.4,
+        "y": 510.965
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_3_col_a",
+      "label": "Row 3, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow3[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_3_col_b",
+      "label": "Row 3, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow3[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_3_col_c",
+      "label": "Row 3, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow3[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 324,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_3_col_d",
+      "label": "Row 3, column (d) — Gain recognized",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow3[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part1.row_3_col_e",
+      "label": "Row 3, column (e) — Partnership's adjustment to section 721(c) property tax basis",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part1[0].BodyRow3[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 453.6,
+        "y": 503.965
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_1_col_a",
+      "label": "Row 1, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 431.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_1_col_b",
+      "label": "Row 1, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 431.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_1_col_c",
+      "label": "Row 1, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 431.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_2_col_a",
+      "label": "Row 2, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow2[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 419.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_2_col_b",
+      "label": "Row 2, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow2[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 419.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_2_col_c",
+      "label": "Row 2, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow2[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 419.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_3_col_a",
+      "label": "Row 3, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow3[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 407.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_3_col_b",
+      "label": "Row 3, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow3[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 407.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part2.row_3_col_c",
+      "label": "Row 3, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part2[0].BodyRow3[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 525.6,
+        "y": 407.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_1_col_a",
+      "label": "Row 1, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow1[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_1_col_b",
+      "label": "Row 1, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow1[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_1_col_c",
+      "label": "Row 1, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow1[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_1_col_d",
+      "label": "Row 1, column (d) — Name, address, and U.S. TIN (if any) of successor partnership, lower-tier partnership, upper-tier partnership, or U.S. corporation (as applicable)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow1[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 332.2,
+        "y": 335.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_2_col_a",
+      "label": "Row 2, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow2[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_2_col_b",
+      "label": "Row 2, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow2[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_2_col_c",
+      "label": "Row 2, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow2[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_2_col_d",
+      "label": "Row 2, column (d) — Name, address, and U.S. TIN (if any) of successor partnership, lower-tier partnership, upper-tier partnership, or U.S. corporation (as applicable)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow2[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 332.2,
+        "y": 323.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_3_col_a",
+      "label": "Row 3, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow3[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_3_col_b",
+      "label": "Row 3, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow3[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_3_col_c",
+      "label": "Row 3, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow3[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part3.row_3_col_d",
+      "label": "Row 3, column (d) — Name, address, and U.S. TIN (if any) of successor partnership, lower-tier partnership, upper-tier partnership, or U.S. corporation (as applicable)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part3[0].BodyRow3[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 332.2,
+        "y": 311.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_1_col_a",
+      "label": "Row 1, column (a) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow1[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_1_col_b",
+      "label": "Row 1, column (b) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow1[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 230.4,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_1_col_c",
+      "label": "Row 1, column (c) — Percentage of partnership interest disposed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow1[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_1_col_d",
+      "label": "Row 1, column (d) — Percentage of partnership interest retained",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow1[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_1_col_e",
+      "label": "Row 1, column (e) — Aggregate remaining built-in gain attributed to partnership interest retained",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow1[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 239.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_2_col_a",
+      "label": "Row 2, column (a) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow2[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_2_col_b",
+      "label": "Row 2, column (b) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow2[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 230.4,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_2_col_c",
+      "label": "Row 2, column (c) — Percentage of partnership interest disposed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow2[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_2_col_d",
+      "label": "Row 2, column (d) — Percentage of partnership interest retained",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow2[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_2_col_e",
+      "label": "Row 2, column (e) — Aggregate remaining built-in gain attributed to partnership interest retained",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow2[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 227.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_3_col_a",
+      "label": "Row 3, column (a) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow3[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 215.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_3_col_b",
+      "label": "Row 3, column (b) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow3[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 230.4,
+        "y": 215.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_3_col_c",
+      "label": "Row 3, column (c) — Percentage of partnership interest disposed",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow3[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 215.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_3_col_d",
+      "label": "Row 3, column (d) — Percentage of partnership interest retained",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow3[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 345.6,
+        "y": 215.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part4.row_3_col_e",
+      "label": "Row 3, column (e) — Aggregate remaining built-in gain attributed to partnership interest retained",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part4[0].BodyRow3[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 410.4,
+        "y": 215.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_1_col_a",
+      "label": "Row 1, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow1[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_1_col_b",
+      "label": "Row 1, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow1[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_1_col_c",
+      "label": "Row 1, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow1[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_1_col_d",
+      "label": "Row 1, column (d) — Gain recognized",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow1[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_1_col_e",
+      "label": "Row 1, column (e) — Name, address, and U.S. TIN (if any) of foreign transferee corporation (as applicable)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow1[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 389.8,
+        "y": 143.971
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_2_col_a",
+      "label": "Row 2, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow2[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 131.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_2_col_b",
+      "label": "Row 2, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow2[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 131.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_2_col_c",
+      "label": "Row 2, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow2[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 131.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_2_col_d",
+      "label": "Row 2, column (d) — Gain recognized",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow2[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 131.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_2_col_e",
+      "label": "Row 2, column (e) — Name, address, and U.S. TIN (if any) of foreign transferee corporation (as applicable)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow2[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 389.8,
+        "y": 131.972
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_3_col_a",
+      "label": "Row 3, column (a) — Schedule G, Part I, line number",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow3[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 119.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_3_col_b",
+      "label": "Row 3, column (b) — Description of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow3[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 87.4,
+        "y": 119.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_3_col_c",
+      "label": "Row 3, column (c) — Date of event",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "date",
+      "valueTypeRich": "date",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow3[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 259.2,
+        "y": 119.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_3_col_d",
+      "label": "Row 3, column (d) — Gain recognized",
+      "labelSource": "vision",
+      "category": "income",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow3[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 309.6,
+        "y": 119.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part5.row_3_col_e",
+      "label": "Row 3, column (e) — Name, address, and U.S. TIN (if any) of foreign transferee corporation (as applicable)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Part5[0].BodyRow3[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 389.8,
+        "y": 119.973
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part6.row_1_supplemental_information",
+      "label": "Part VI, row 1 — Supplemental information (see instructions)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 83.97
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part6.row_2_supplemental_information",
+      "label": "Part VI, row 2 — Supplemental information (see instructions)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 59.969
+      }
+    },
+    {
+      "fieldId": "form-8865-schedule-h.0.part6.row_3_supplemental_information",
+      "label": "Part VI, row 3 — Supplemental information (see instructions)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 35.968
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/8865-schedule-h/blank.pdf",
+    "ingestedAt": "2026-11-29T11:39:49.319Z",
+    "totalFields": 82,
+    "skipped": 0,
+    "catalogEntries": 82
+  }
+}

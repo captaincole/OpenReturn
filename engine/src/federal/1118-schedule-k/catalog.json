@@ -1,0 +1,2437 @@
+{
+  "form": {
+    "formId": "form-1118-schedule-k",
+    "taxYear": 2025,
+    "jurisdiction": "federal",
+    "title": "Schedule K (Form 1118), Foreign Tax Carryover Reconciliation Schedule"
+  },
+  "fields": [
+    {
+      "fieldId": "form-1118-schedule-k.0.header.calendar_year_20",
+      "label": "For calendar year 20 — last two digits of the year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_1[0]",
+      "position": {
+        "page": 0,
+        "x": 244.8,
+        "y": 548.328
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.tax_year_beginning",
+      "label": "Or other tax year beginning (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_2[0]",
+      "position": {
+        "page": 0,
+        "x": 374.4,
+        "y": 548.328
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.tax_year_beginning_year",
+      "label": "Or other tax year beginning, 20 — last two digits of the year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_3[0]",
+      "position": {
+        "page": 0,
+        "x": 446.4,
+        "y": 548.328
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.tax_year_ending",
+      "label": "And ending (month and day)",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_4[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 548.328
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.tax_year_ending_year",
+      "label": "And ending, 20 — last two digits of the year",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Pg1Header[0].f1_5[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 548.328
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.name_of_corporation",
+      "label": "Name of corporation",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+      "position": {
+        "page": 0,
+        "x": 36,
+        "y": 491.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.ein_prefix",
+      "label": "Employer identification number — first two digits",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+      "position": {
+        "page": 0,
+        "x": 648,
+        "y": 492.001
+      },
+      "maxLength": 2
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.ein_suffix",
+      "label": "Employer identification number — last seven digits",
+      "labelSource": "vision",
+      "category": "personal_info",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 492.001
+      },
+      "maxLength": 7
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.a_separate_category",
+      "label": "Line a — Separate Category (enter code)",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 468
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.b_sanctioned_country_code",
+      "label": "Line b — If code 901j is entered on line a, the country code for the sanctioned country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 455.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.header.c_treaty_country_code",
+      "label": "Line c — If code RBT is entered on line a, the country code for the treaty country",
+      "labelSource": "vision",
+      "category": "filing_scope",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+      "position": {
+        "page": 0,
+        "x": 655.2,
+        "y": 444.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.1_col_i",
+      "label": "Line 1, column (i) — 10th Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_12[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.1_col_ii",
+      "label": "Line 1, column (ii) — 9th Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_13[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.1_col_iii",
+      "label": "Line 1, column (iii) — 8th Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_14[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.1_col_iv",
+      "label": "Line 1, column (iv) — 7th Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_15[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.1_col_v",
+      "label": "Line 1, column (v) — 6th Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_16[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.1_col_vi",
+      "label": "Line 1, column (vi) — 5th Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_17[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.1_col_vii",
+      "label": "Line 1, column (vii) — Subtotal (add columns (i) through (vi)) — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line1[0].f1_18[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 348.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2b_col_i",
+      "label": "Line 2b, column (i) — 10th Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_19[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 275.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2b_col_ii",
+      "label": "Line 2b, column (ii) — 9th Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_20[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 275.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2b_col_iii",
+      "label": "Line 2b, column (iii) — 8th Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_21[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 275.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2b_col_iv",
+      "label": "Line 2b, column (iv) — 7th Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_22[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 275.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2b_col_v",
+      "label": "Line 2b, column (v) — 6th Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_23[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 275.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2b_col_vi",
+      "label": "Line 2b, column (vi) — 5th Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_24[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 275.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2b_col_vii",
+      "label": "Line 2b, column (vii) — Subtotal (add columns (i) through (vi)) — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2b[0].f1_25[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 275.998
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2c_col_description",
+      "label": "Line 2c, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_26[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2c_col_i",
+      "label": "Line 2c, column (i) — 10th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_27[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2c_col_ii",
+      "label": "Line 2c, column (ii) — 9th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_28[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2c_col_iii",
+      "label": "Line 2c, column (iii) — 8th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_29[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2c_col_iv",
+      "label": "Line 2c, column (iv) — 7th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_30[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2c_col_v",
+      "label": "Line 2c, column (v) — 6th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_31[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2c_col_vi",
+      "label": "Line 2c, column (vi) — 5th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_32[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2c_col_vii",
+      "label": "Line 2c, column (vii) — Subtotal (add columns (i) through (vi)) — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2c[0].f1_33[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 263.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2d_col_description",
+      "label": "Line 2d, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_34[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2d_col_i",
+      "label": "Line 2d, column (i) — 10th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_35[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2d_col_ii",
+      "label": "Line 2d, column (ii) — 9th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_36[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2d_col_iii",
+      "label": "Line 2d, column (iii) — 8th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_37[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2d_col_iv",
+      "label": "Line 2d, column (iv) — 7th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_38[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2d_col_v",
+      "label": "Line 2d, column (v) — 6th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_39[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2d_col_vi",
+      "label": "Line 2d, column (vi) — 5th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_40[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2d_col_vii",
+      "label": "Line 2d, column (vii) — Subtotal (add columns (i) through (vi)) — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2d[0].f1_41[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 252
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2e_col_description",
+      "label": "Line 2e, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_42[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2e_col_i",
+      "label": "Line 2e, column (i) — 10th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_43[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2e_col_ii",
+      "label": "Line 2e, column (ii) — 9th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_44[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2e_col_iii",
+      "label": "Line 2e, column (iii) — 8th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_45[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2e_col_iv",
+      "label": "Line 2e, column (iv) — 7th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_46[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2e_col_v",
+      "label": "Line 2e, column (v) — 6th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_47[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2e_col_vi",
+      "label": "Line 2e, column (vi) — 5th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_48[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2e_col_vii",
+      "label": "Line 2e, column (vii) — Subtotal (add columns (i) through (vi)) — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2e[0].f1_49[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 240.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2f_col_description",
+      "label": "Line 2f, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_50[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2f_col_i",
+      "label": "Line 2f, column (i) — 10th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_51[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2f_col_ii",
+      "label": "Line 2f, column (ii) — 9th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_52[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2f_col_iii",
+      "label": "Line 2f, column (iii) — 8th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_53[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2f_col_iv",
+      "label": "Line 2f, column (iv) — 7th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_54[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2f_col_v",
+      "label": "Line 2f, column (v) — 6th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_55[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2f_col_vi",
+      "label": "Line 2f, column (vi) — 5th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_56[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2f_col_vii",
+      "label": "Line 2f, column (vii) — Subtotal (add columns (i) through (vi)) — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2f[0].f1_57[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2g_col_description",
+      "label": "Line 2g, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_58[0]",
+      "position": {
+        "page": 0,
+        "x": 57.6,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2g_col_i",
+      "label": "Line 2g, column (i) — 10th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_59[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2g_col_ii",
+      "label": "Line 2g, column (ii) — 9th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_60[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2g_col_iii",
+      "label": "Line 2g, column (iii) — 8th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_61[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2g_col_iv",
+      "label": "Line 2g, column (iv) — 7th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_62[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2g_col_v",
+      "label": "Line 2g, column (v) — 6th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_63[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2g_col_vi",
+      "label": "Line 2g, column (vi) — 5th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_64[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.2g_col_vii",
+      "label": "Line 2g, column (vii) — Subtotal (add columns (i) through (vi)) — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line2g[0].f1_65[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 216.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.3_col_i",
+      "label": "Line 3, column (i) — 10th Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_66[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.3_col_ii",
+      "label": "Line 3, column (ii) — 9th Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_67[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.3_col_iii",
+      "label": "Line 3, column (iii) — 8th Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_68[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.3_col_iv",
+      "label": "Line 3, column (iv) — 7th Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_69[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.3_col_v",
+      "label": "Line 3, column (v) — 6th Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_70[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.3_col_vi",
+      "label": "Line 3, column (vi) — 5th Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_71[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.3_col_vii",
+      "label": "Line 3, column (vii) — Subtotal (add columns (i) through (vi)) — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line3[0].f1_72[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 192.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.4_col_i",
+      "label": "Line 4, column (i) — 10th Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_73[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.4_col_ii",
+      "label": "Line 4, column (ii) — 9th Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_74[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.4_col_iii",
+      "label": "Line 4, column (iii) — 8th Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_75[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.4_col_iv",
+      "label": "Line 4, column (iv) — 7th Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_76[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.4_col_v",
+      "label": "Line 4, column (v) — 6th Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_77[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.4_col_vi",
+      "label": "Line 4, column (vi) — 5th Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_78[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.4_col_vii",
+      "label": "Line 4, column (vii) — Subtotal (add columns (i) through (vi)) — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line4[0].f1_79[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.5_col_i",
+      "label": "Line 5, column (i) — 10th Preceding Tax Year — Foreign tax carryover expired unused in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line5[0].f1_80[0]",
+      "position": {
+        "page": 0,
+        "x": 201.6,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.5_col_vii",
+      "label": "Line 5, column (vii) — Subtotal — Foreign tax carryover expired unused in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line5[0].f1_81[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 132.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.8_col_ii",
+      "label": "Line 8, column (ii) — 9th Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_82[0]",
+      "position": {
+        "page": 0,
+        "x": 280.8,
+        "y": 47.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.8_col_iii",
+      "label": "Line 8, column (iii) — 8th Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_83[0]",
+      "position": {
+        "page": 0,
+        "x": 360,
+        "y": 47.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.8_col_iv",
+      "label": "Line 8, column (iv) — 7th Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_84[0]",
+      "position": {
+        "page": 0,
+        "x": 439.2,
+        "y": 47.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.8_col_v",
+      "label": "Line 8, column (v) — 6th Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_85[0]",
+      "position": {
+        "page": 0,
+        "x": 518.4,
+        "y": 47.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.8_col_vi",
+      "label": "Line 8, column (vi) — 5th Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_86[0]",
+      "position": {
+        "page": 0,
+        "x": 597.6,
+        "y": 47.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.0.line.8_col_vii",
+      "label": "Line 8, column (vii) — Subtotal (add columns (i) through (vi)) — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page1[0].Table_Page1[0].Line8[0].f1_87[0]",
+      "position": {
+        "page": 0,
+        "x": 676.8,
+        "y": 47.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.1_col_viii",
+      "label": "Line 1, column (viii) — Subtotal from page 1 — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_1[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.1_col_ix",
+      "label": "Line 1, column (ix) — 4th Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_2[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.1_col_x",
+      "label": "Line 1, column (x) — 3rd Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_3[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.1_col_xi",
+      "label": "Line 1, column (xi) — 2nd Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_4[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.1_col_xii",
+      "label": "Line 1, column (xii) — 1st Preceding Tax Year — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_5[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.1_col_xiv",
+      "label": "Line 1, column (xiv) — Totals (add columns (viii) through (xiii)) — Foreign tax carryover from the prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line1[0].f2_6[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 480.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2a_col_xii",
+      "label": "Line 2a, column (xii) — 1st Preceding Tax Year — Carryback adjustment",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2a[0].f2_7[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2a_col_xiv",
+      "label": "Line 2a, column (xiv) — Totals — Carryback adjustment",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2a[0].f2_8[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 432
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2b_col_viii",
+      "label": "Line 2b, column (viii) — Subtotal from page 1 — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_9[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 407.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2b_col_ix",
+      "label": "Line 2b, column (ix) — 4th Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_10[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 407.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2b_col_x",
+      "label": "Line 2b, column (x) — 3rd Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_11[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 407.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2b_col_xi",
+      "label": "Line 2b, column (xi) — 2nd Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_12[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 407.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2b_col_xii",
+      "label": "Line 2b, column (xii) — 1st Preceding Tax Year — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_13[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 407.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2b_col_xiv",
+      "label": "Line 2b, column (xiv) — Totals — Adjustments for section 905(c) redeterminations",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2b[0].f2_14[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 407.999
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2c_col_description",
+      "label": "Line 2c, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_15[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2c_col_viii",
+      "label": "Line 2c, column (viii) — Subtotal from page 1 — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_16[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2c_col_ix",
+      "label": "Line 2c, column (ix) — 4th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_17[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2c_col_x",
+      "label": "Line 2c, column (x) — 3rd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_18[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2c_col_xi",
+      "label": "Line 2c, column (xi) — 2nd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_19[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2c_col_xii",
+      "label": "Line 2c, column (xii) — 1st Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_20[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2c_col_xiv",
+      "label": "Line 2c, column (xiv) — Totals — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2c[0].f2_21[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 396
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2d_col_description",
+      "label": "Line 2d, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_22[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2d_col_viii",
+      "label": "Line 2d, column (viii) — Subtotal from page 1 — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_23[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2d_col_ix",
+      "label": "Line 2d, column (ix) — 4th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_24[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2d_col_x",
+      "label": "Line 2d, column (x) — 3rd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_25[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2d_col_xi",
+      "label": "Line 2d, column (xi) — 2nd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_26[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2d_col_xii",
+      "label": "Line 2d, column (xii) — 1st Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_27[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2d_col_xiv",
+      "label": "Line 2d, column (xiv) — Totals — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2d[0].f2_28[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 384.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2e_col_description",
+      "label": "Line 2e, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_29[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2e_col_viii",
+      "label": "Line 2e, column (viii) — Subtotal from page 1 — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_30[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2e_col_ix",
+      "label": "Line 2e, column (ix) — 4th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_31[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2e_col_x",
+      "label": "Line 2e, column (x) — 3rd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_32[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2e_col_xi",
+      "label": "Line 2e, column (xi) — 2nd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_33[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2e_col_xii",
+      "label": "Line 2e, column (xii) — 1st Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_34[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2e_col_xiv",
+      "label": "Line 2e, column (xiv) — Totals — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2e[0].f2_35[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 372.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2f_col_description",
+      "label": "Line 2f, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_36[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2f_col_viii",
+      "label": "Line 2f, column (viii) — Subtotal from page 1 — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_37[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2f_col_ix",
+      "label": "Line 2f, column (ix) — 4th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_38[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2f_col_x",
+      "label": "Line 2f, column (x) — 3rd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_39[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2f_col_xi",
+      "label": "Line 2f, column (xi) — 2nd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_40[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2f_col_xii",
+      "label": "Line 2f, column (xii) — 1st Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_41[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2f_col_xiv",
+      "label": "Line 2f, column (xiv) — Totals — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2f[0].f2_42[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 360.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2g_col_description",
+      "label": "Line 2g, description of adjustment to line 1",
+      "labelSource": "vision",
+      "category": "other",
+      "valueType": "text",
+      "valueTypeRich": "text",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_43[0]",
+      "position": {
+        "page": 1,
+        "x": 57.6,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2g_col_viii",
+      "label": "Line 2g, column (viii) — Subtotal from page 1 — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_44[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2g_col_ix",
+      "label": "Line 2g, column (ix) — 4th Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_45[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2g_col_x",
+      "label": "Line 2g, column (x) — 3rd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_46[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2g_col_xi",
+      "label": "Line 2g, column (xi) — 2nd Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_47[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2g_col_xii",
+      "label": "Line 2g, column (xii) — 1st Preceding Tax Year — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_48[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.2g_col_xiv",
+      "label": "Line 2g, column (xiv) — Totals — Adjustment to line 1 (see description)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line2g[0].f2_49[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 348.004
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.3_col_viii",
+      "label": "Line 3, column (viii) — Subtotal from page 1 — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_50[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 288.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.3_col_ix",
+      "label": "Line 3, column (ix) — 4th Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_51[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 288.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.3_col_x",
+      "label": "Line 3, column (x) — 3rd Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_52[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 288.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.3_col_xi",
+      "label": "Line 3, column (xi) — 2nd Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_53[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 288.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.3_col_xii",
+      "label": "Line 3, column (xii) — 1st Preceding Tax Year — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_54[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 288.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.3_col_xiv",
+      "label": "Line 3, column (xiv) — Totals — Adjusted foreign tax carryover from prior tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line3[0].f2_55[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 288.003
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.4_col_viii",
+      "label": "Line 4, column (viii) — Subtotal from page 1 — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_56[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.4_col_ix",
+      "label": "Line 4, column (ix) — 4th Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_57[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.4_col_x",
+      "label": "Line 4, column (x) — 3rd Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_58[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.4_col_xi",
+      "label": "Line 4, column (xi) — 2nd Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_59[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.4_col_xii",
+      "label": "Line 4, column (xii) — 1st Preceding Tax Year — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_60[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.4_col_xiv",
+      "label": "Line 4, column (xiv) — Totals — Foreign tax carryover used in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line4[0].f2_61[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 264.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.5_col_viii",
+      "label": "Line 5, column (viii) — Subtotal from page 1 — Foreign tax carryover expired unused in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line5[0].f2_62[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.5_col_xiv",
+      "label": "Line 5, column (xiv) — Totals — Foreign tax carryover expired unused in current tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line5[0].f2_63[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 228.002
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.6_col_xiii",
+      "label": "Line 6, column (xiii) — Current Tax Year — Foreign tax carryover generated in current tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line6[0].f2_64[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.6_col_xiv",
+      "label": "Line 6, column (xiv) — Totals — Foreign tax carryover generated in current tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line6[0].f2_65[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 204.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.7_col_xiii",
+      "label": "Line 7, column (xiii) — Current Tax Year — Actual or estimated amount of line 6 to be carried back to prior tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line7[0].f2_66[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.7_col_xiv",
+      "label": "Line 7, column (xiv) — Totals — Actual or estimated amount of line 6 to be carried back to prior tax year (negative number)",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line7[0].f2_67[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 168.001
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.8_col_viii",
+      "label": "Line 8, column (viii) — Subtotal from page 1 — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_68[0]",
+      "position": {
+        "page": 1,
+        "x": 201.6,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.8_col_ix",
+      "label": "Line 8, column (ix) — 4th Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_69[0]",
+      "position": {
+        "page": 1,
+        "x": 280.8,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.8_col_x",
+      "label": "Line 8, column (x) — 3rd Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_70[0]",
+      "position": {
+        "page": 1,
+        "x": 360,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.8_col_xi",
+      "label": "Line 8, column (xi) — 2nd Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_71[0]",
+      "position": {
+        "page": 1,
+        "x": 439.2,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.8_col_xii",
+      "label": "Line 8, column (xii) — 1st Preceding Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_72[0]",
+      "position": {
+        "page": 1,
+        "x": 518.4,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.8_col_xiii",
+      "label": "Line 8, column (xiii) — Current Tax Year — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_73[0]",
+      "position": {
+        "page": 1,
+        "x": 597.6,
+        "y": 144
+      }
+    },
+    {
+      "fieldId": "form-1118-schedule-k.1.line.8_col_xiv",
+      "label": "Line 8, column (xiv) — Totals — Foreign tax carryover to the following tax year",
+      "labelSource": "vision",
+      "category": "deductions_credits",
+      "valueType": "numeric",
+      "valueTypeRich": "money",
+      "pdfFieldKind": "text",
+      "pdfWidgetName": "topmostSubform[0].Page2[0].Table_Page2[0].Line8[0].f2_74[0]",
+      "position": {
+        "page": 1,
+        "x": 676.8,
+        "y": 144
+      }
+    }
+  ],
+  "_meta": {
+    "sourcePdf": "2025/forms/federal/1118-schedule-k/blank.pdf",
+    "ingestedAt": "2026-11-29T11:42:49.911Z",
+    "totalFields": 161,
+    "skipped": 0,
+    "catalogEntries": 161
+  }
+}
