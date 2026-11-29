@@ -85,7 +85,20 @@ export function costLines(cost: EtiCostOfGoodsSold | undefined): CostLines {
   return { line17a, line17b, line17c, line17d, line17e, line17f, line17g, line17h };
 }
 
-/* Lines 6–14 rounded; line 15 adds column (a) lines 6, 8, 9, 11, 12, 13; line 16 adds column (b) lines 7, 8, 10, 11, 14. */
+/*
+ * DECISION (2026-11-29, by the author, 8873-2): the $5 million exception says
+ * "The foreign economic process requirements do not apply to taxpayers whose
+ * foreign trading gross receipts for the tax year are $5 million or less"
+ * (irs-8873-inst-2025::sec::foreign-economic::b03), and line 14, column (b)
+ * takes "only the sum of those portions of the amounts on lines 6, 9, 12, and
+ * 13, column (a), that are attributable to foreign economic processes"
+ * (lines-6-through-14::b01). The engine follows the line 14 text: line 14 is
+ * the stated amount, also under the exception, never a copy of lines 6, 9, 12
+ * and 13. Reason: the exception decides which receipts qualify, and line 14's
+ * own instruction decides what the line holds.
+ *
+ * Lines 6–14 rounded; line 15 adds column (a) lines 6, 8, 9, 11, 12, 13; line 16 adds column (b) lines 7, 8, 10, 11, 14.
+ */
 export function receiptLines(receipts: ForeignTradingReceipts) {
   const line6 = roundDollars(receipts.sale);
   const line7 = roundDollars(receipts.saleOfFormerlyLeased);
