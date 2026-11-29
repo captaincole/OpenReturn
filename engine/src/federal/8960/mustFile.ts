@@ -29,6 +29,7 @@ import {
 import { resolve4137Info } from "../4137/resolveInfo.js";
 import { activityOf } from "../4797/activities.js";
 import { form4797GainUpperBound } from "../4797/upperBound.js";
+import { form5471IncomeUpperBound } from "../5471/receivers.js";
 import { form6252TotalsOf } from "../6252/resolveInfo.js";
 import { form6252IncomeUpperBound, hasInvestmentInstallmentSale } from "../6252/upperBound.js";
 import { line1Row } from "../6781/lines.js";
@@ -132,6 +133,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     form8814IncomeUpperBound(inputs),
     // A PFIC's income reaches AGI through Schedule 1 line 8z, Schedule D line 11 and line 3b (Form 8621).
     form8621IncomeUpperBound(inputs),
+    // A CFC's Schedule I income reaches AGI through Schedule 1 lines 8n and 8z (Form 5471).
+    form5471IncomeUpperBound(inputs),
     passThroughIncomeUpperBound(inputs.facts),
     // A positive beneficiary's adjustment increases MAGI (irs-8960-inst-2025::sec::line-13-modified-adjusted-gross-income-magi::b03).
     ...k1ItemsWithRoute(inputs, "form_8960_line_7").map((item) => atLeast(0, item.amount ?? 0)),
