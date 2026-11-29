@@ -62,11 +62,21 @@ export interface ScheduleJLines {
 }
 
 /*
- * The balance an account can recapture: "the balance in the applicable
- * overall foreign loss account (the applicable line 1 amount in Part III)"
- * (irs-1118-schj-inst-2025::sec::line-7::b02), and for Part IV "the
- * applicable column(s) in Part IV, line 1" (::line-10::b01), never more than
- * the account holds after its stated additions and reductions (QUESTIONS.md).
+ * DECISION (2026-11-29, by the author, 1118-schedule-j-2): the balance an
+ * account can recapture is its line 1 amount, less a stated reduction other
+ * than recapture that the additions do not cover. Line 7 names "the balance
+ * in the applicable overall foreign loss account (the applicable line 1
+ * amount in Part III)" (irs-1118-schj-inst-2025::sec::line-7::b02), and line
+ * 10 "the applicable column(s) in Part IV, line 1" (::line-10::b01). Part III
+ * sends the reader to "Regulations section 1.904(f)-1(e) for a list of
+ * possible reductions (including recapture)" (::lines-2-3-and-4::b01), and
+ * that list subtracts the "Pre-recapture reduction for amounts allocated to
+ * other taxpayers" first and the "Reduction for amounts recaptured" second
+ * (cfr-26-2025::sec::s1.904(f)-1::e; the same order for Part IV,
+ * cfr-26-2025::sec::s1.904(g)-1::e). The engine follows the ordered list,
+ * because recapture "continues until the applicable overall foreign loss
+ * account balance (Part III) is reduced to zero" (::line-7::b01), and a
+ * balance already reduced holds less to recapture.
  */
 function recapturable(accounts: LossAccounts): Amounts {
   const amounts: Amounts = {};

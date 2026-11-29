@@ -24,7 +24,7 @@ export const FILER: Form1118FilerValue = {
  * Schedule B, Part II, line 7 of each copy is Schedule J, Part I, line 11
  * (irs-1118-inst-2025::sec::line-7::b01). Form 1118 takes it as a stated
  * answer until it reads Schedule J (QUESTIONS.md of the schedule, Links to
- * join); each amount here is the schedule's line 11 (tests/unit/federal/1118-schedule-j/scenario.test.ts).
+ * join); each amount here is the schedule's line 11 (tests/unit/federal/1118-schedule-j/form.test.ts).
  */
 export const SECTION_951A: Form1118CategoryValue = {
   code: "951A",

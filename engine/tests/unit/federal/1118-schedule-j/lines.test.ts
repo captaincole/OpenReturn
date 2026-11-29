@@ -188,6 +188,38 @@ describe("Parts III and IV", () => {
     expect(lines.partIV.general).toMatchObject({ "1": 100, "3": 100, "4": 0, "6": 0 });
   });
 
+  /*
+   * Decision 1118-schedule-j-2: a reduction other than recapture comes off
+   * the account before recapture (Regulations section 1.904(f)-1(e)), so the
+   * maximum potential recapture of the foreign branch account is 5,500, not
+   * its line 1 amount of 6,000, and the shares of line 7 follow it.
+   */
+  it("a reduction other than recapture lowers the maximum potential recapture", () => {
+    const lines = scheduleJLines(
+      inputs({
+        line1: {
+          columns: { section951A: 2_000, foreignBranch: 9_000, passive: -1_500, general: 700 },
+          us: 4_000,
+        },
+        foreignLossAccounts: {
+          foreignBranch: { beginning: 6_000, reductions: 500 },
+          section951A: { beginning: 300 },
+        },
+      }),
+    );
+    expect(lines.line7).toEqual({
+      columns: { section951A: -264, foreignBranch: -4_836 },
+      us: 5_100,
+    });
+    expect(lines.partIII.foreignBranch).toMatchObject({
+      "1": 6_000,
+      "3": 500,
+      "4": 4_836,
+      "5": 664,
+    });
+    expect(lines.partIII.section951A).toMatchObject({ "1": 300, "4": 264, "5": 36 });
+  });
+
   it("every line of Part I adds across to zero in a full case", () => {
     const lines = scheduleJLines(
       inputs({

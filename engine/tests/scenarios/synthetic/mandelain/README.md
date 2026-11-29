@@ -6,7 +6,7 @@ She is the tax manager of Corvane Basin Fabrication Inc, a made-up domestic corp
 
 The packet is a test fixture, not a real filing, as for `moridin`. An individual attaches Form 1118 only with a section 962 election, and Mandelain makes none: her real return holds Form 1040 only. Schedule J sends nothing to her Form 1040.
 
-Forms that file: Form 1040, Form 1118 (five copies, one for each category), Schedule J (Form 1118). The golden PDFs hold Schedule J and Form 1040.
+Forms that file: Form 1040, Form 1118 (five copies, one for each category), Schedule J (Form 1118). The golden PDFs hold Schedule J, the summary copy of Form 1118 (section 951A: line 7 21,574 ÷ 2,000,000 = 0.0107870 × 420,000 = 4,531) and Form 1040.
 
 ## What it covers
 
@@ -16,7 +16,7 @@ Forms that file: Form 1040, Form 1118 (five copies, one for each category), Sche
 - Line 9: last year's balances in four rows, two of them larger than the income, one netted against this year's branch loss.
 - Line 10: two overall domestic loss accounts larger than 50% of U.S. income, so the recapture is shared.
 - Parts III and IV with stated additions and reductions.
-- Not covered here: lines 4 and 5 (a foreign loss against U.S. income, a U.S. loss against foreign income). Each needs a loss that this taxpayer does not have; the unit tests cover them with the published examples.
+- Not covered here: lines 4 and 5 (a foreign loss against U.S. income, a U.S. loss against foreign income). Each needs a loss that this taxpayer does not have: `narishma` covers line 4, `tigraine` line 5, and the unit tests the published examples.
 
 ## Hand check
 

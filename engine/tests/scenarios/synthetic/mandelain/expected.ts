@@ -206,6 +206,29 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1118-schedule-j.1.part2.e_identify_1",
     ],
   },
+  /* The summary copy (section 951A): line 7 is Schedule J line 11, column (i); 21,574 / 2,000,000 = 0.0107870 of 420,000. */
+  "form-1118": {
+    engineFields: {
+      "form-1118.0.sched_a.a_col_3a": 350000,
+      "form-1118.0.sched_a.total_col_3a": 350000,
+      "form-1118.0.sched_a.a_col_12": 350000,
+      "form-1118.0.sched_a.total_col_12": 350000,
+      "form-1118.0.sched_a.a_col_13c": 50000,
+      "form-1118.0.sched_a.total_col_13c": 50000,
+      "form-1118.0.sched_a.a_col_13k": 50000,
+      "form-1118.0.sched_a.a_col_16": 50000,
+      "form-1118.0.sched_a.a_col_17": 300000,
+      "form-1118.0.sched_a.total_col_13k": 50000,
+      "form-1118.0.sched_a.total_col_16": 50000,
+      "form-1118.0.sched_a.total_col_17": 300000,
+      "form-1118.1.sched_b_part2.7_schedule_j_or_a_income": 21574,
+      "form-1118.1.sched_b_part2.8a_total_taxable_income": 2000000,
+      "form-1118.1.sched_b_part2.8c_line_8a_minus_8b": 2000000,
+      "form-1118.1.sched_b_part2.10_total_us_tax_liability": 420000,
+      "form-1118.1.sched_b_part2.11_line_9_times_10": 4531,
+      "form-1118.1.sched_b_part2.13_credit_limitation": 4531,
+    },
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1

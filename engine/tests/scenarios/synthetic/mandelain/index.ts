@@ -16,7 +16,7 @@ import { mandelainDecisions } from "./decisions.js";
 import { mandelainExpected } from "./expected.js";
 import { MANDELAIN_TAX_YEAR, MANDELAIN_USER_ID, mandelainFacts } from "./facts.js";
 
-const FORM_IDS = ["form-1118-schedule-j", "form-1040"];
+const FORM_IDS = ["form-1118-schedule-j", "form-1118", "form-1040"];
 
 export const mandelainScenario: Scenario = {
   name: "mandelain",

@@ -20,6 +20,8 @@ import type { Form1118ScheduleJFilingInfo } from "../../../../src/federal/1118-s
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { SCHEDULE_J } from "../../../scenarios/synthetic/mandelain/form1118.js";
 import { mandelainScenario as base } from "../../../scenarios/synthetic/mandelain/index.js";
+import { narishmaScenario } from "../../../scenarios/synthetic/narishma/index.js";
+import { tigraineScenario } from "../../../scenarios/synthetic/tigraine/index.js";
 
 const FORM = "form-1118-schedule-j";
 const MUST_FILE = "decisions.scope.must_file_1118_schedule_j";
@@ -182,12 +184,16 @@ describe("every field and the link to Form 1118", () => {
     expect(parenthesizedFields().filter((id) => !ids.has(id))).toEqual([]);
   });
 
-  it("each category's stated Form 1118 line 7 is the schedule's line 11", () => {
-    const info = evaluate().result.filingInfo as Form1118ScheduleJFilingInfo;
-    for (const { key, value } of getForm1118CategoryFacts(base.facts)) {
-      expect(scheduleJNumeratorOf(info.form1118ScheduleJ, key)).toBe(value.scheduleJIncome);
-    }
-  });
+  it.each([base, narishmaScenario, tigraineScenario])(
+    "each category's stated Form 1118 line 7 is the schedule's line 11 ($name)",
+    (scenario) => {
+      const run = evaluate(scenario.facts, scenario.decisions);
+      const info = run.result.filingInfo as Form1118ScheduleJFilingInfo;
+      for (const { key, value } of getForm1118CategoryFacts(scenario.facts)) {
+        expect(scheduleJNumeratorOf(info.form1118ScheduleJ, key)).toBe(value.scheduleJIncome);
+      }
+    },
+  );
 
   it("line 11 and U.S. income after recapture add up to Form 1118 line 8c", () => {
     const run = evaluate();
