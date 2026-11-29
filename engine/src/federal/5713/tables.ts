@@ -124,20 +124,19 @@ export function partIBindings(): Record<string, Rule> {
 }
 
 /*
- * DECISION (2026-11-29, by the author, 5713-1): Part II is blank, not No, when
+ * DECISION (2026-11-29, by the author, 5713-1): line 13a is No, not blank, when
  * lines 11 and 12 are both No. The Part II instructions: "If no requests were
  * received and no agreements were entered into or in effect, enter 'No'"
  * (irs-5713-inst-2025::sec::part-ii::b01). The face: "If the answer to either
  * question 11 or 12 is 'Yes,' you must complete the rest of Form 5713"
- * (irs-5713-face-2025::sec::face-part-i::b03). The engine follows the face's
- * note: it names when Part II is due, and the instruction tells how to fill
- * Part II once it is due.
+ * (irs-5713-face-2025::sec::face-part-i::b03). The engine follows the
+ * instruction: it names this very case, and a No on line 13a also meets the
+ * face's note, which requires Part II after a Yes and forbids it nowhere. So
+ * each line 13a box is No, which the PDF cannot print (NO_BOX), and the line
+ * 13b table has no rows.
  */
 const partII = (read: (rows: RequestRow[]) => unknown): Rule =>
-  reported((report) => {
-    const rows = report.line13bRows;
-    return anyRequest(rows) || anyAgreement(rows) ? read(rows) : undefined;
-  });
+  reported((report) => read(report.line13bRows));
 
 /* Line 13b columns (6) to (9): the totals, and the type's code only beside a total above 0. */
 function countColumns(prefix: string, index: number): Record<string, Rule> {

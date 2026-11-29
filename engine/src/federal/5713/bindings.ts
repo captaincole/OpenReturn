@@ -12,7 +12,7 @@ import { numberOrBlank, roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { form1116Set } from "../1116/copies.js";
-import { foreignTaxCredit } from "../1116/credit.js";
+import { creditBeforeBoycott } from "../1116/credit.js";
 import { isGap } from "../1116/lines.js";
 import { namesOnReturn } from "../returnNames.js";
 import { reported, yesNo, type Info, type Rule } from "./answers.js";
@@ -65,7 +65,7 @@ const claimsForeignTaxCredit = (info: Info) =>
  */
 function line6a(form: FormAccessor<unknown>, info: Info): unknown {
   if (!claimsForeignTaxCredit(info)) return undefined;
-  const credit = foreignTaxCredit(form, info);
+  const credit = creditBeforeBoycott(form, info);
   if (credit === undefined || isGap(credit) || info.foreignTax?.election === true) return credit;
   const set = form1116Set(form, info);
   if (set === undefined || isGap(set)) return set;

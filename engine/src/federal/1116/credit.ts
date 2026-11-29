@@ -18,9 +18,21 @@ import { regularTaxForCredit, type Accessor } from "./returnAmounts.js";
  * Blank with no foreign tax, or when the decision files no Form 1116 and the
  * election does not apply. A K-1's foreign taxes the engine cannot read make
  * it a gap; a K-1 that waits, or a 1099 fact that waits for its exchange rate,
- * makes it wait.
+ * makes it wait. A boycott agreement makes the claimed credit a gap
+ * (resolveInfo.ts, boycottAgreementGap): Schedule C (Form 5713) reduces it.
  */
 export function foreignTaxCredit(form: Accessor, info: Form1116FilingInfo): Value {
+  const credit = creditBeforeBoycott(form, info);
+  const boycottGap = info.foreignTax?.boycottGap;
+  return boycottGap !== undefined && typeof credit === "number" ? unsupported(boycottGap) : credit;
+}
+
+/*
+ * The credit before the boycott reduction: the election's amount, or Form 1116
+ * line 35 with line 34 at 0. Form 5713 line 6a and Schedule C (Form 5713)
+ * line 2a(1) read it ("Foreign tax credit before adjustment").
+ */
+export function creditBeforeBoycott(form: Accessor, info: Form1116FilingInfo): Value {
   const foreignTax = info.foreignTax;
   if (foreignTax === undefined) return undefined;
   if (foreignTax.k1Gap !== undefined) return unsupported(foreignTax.k1Gap);

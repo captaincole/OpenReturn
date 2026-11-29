@@ -158,13 +158,15 @@ describe("Form 5713 the No boxes and Part II (DECISIONS.md 5713-1)", () => {
     expect(run.reason("3.part2.13a_2_agreements")).toContain("Line 13a(2) Agreements is No");
   });
 
-  it("leaves Part II blank, and lines 11 and 12 No, with no request and no agreement", () => {
+  it("answers line 13a No, and lines 11 and 12 No, with no request and no agreement (part-ii::b01)", () => {
     const run = evaluate([withReport({ requests: [] })]);
     expect(run.reason("2.part1.11_requested_to_participate")).toContain("Line 11 is No");
     expect(run.reason("2.part1.12_participated_in_boycott")).toContain("Line 12 is No");
     expect(run.value("3.part2.13a_1a_requests")).toBeUndefined();
-    expect(run.reason("3.part2.13a_1a_requests")).toBeUndefined();
+    expect(run.reason("3.part2.13a_1a_requests")).toContain("Line 13a(1)(a) Requests is No");
+    expect(run.reason("3.part2.13a_2_agreements")).toContain("Line 13a(2) Agreements is No");
     expect(run.value("3.part2.13b_a_col_1")).toBeUndefined();
+    expect(run.reason("3.part2.13b_a_col_1")).toBeUndefined();
   });
 
   it("is a gap on line 9 with no line 9 operation", () => {
@@ -242,27 +244,55 @@ describe("Form 5713 line 6a and the rest of the return", () => {
       decisions: galad.decisions,
       authEmail: null,
     });
+    const found = (formId: string, id: string) =>
+      result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
     const read = (formId: string, id: string) => {
-      const found = result.forms
-        .get(formId)
-        ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-      return found?.ok ? found.value : undefined;
+      const each = found(formId, id);
+      return each?.ok ? each.value : undefined;
+    };
+    const gap = (formId: string, id: string) => {
+      const each = found(formId, id);
+      return each && !each.ok && "unsupported" in each ? each.reason : undefined;
     };
     expect(read("form-1116", "1.line.32_add_lines_25_through_31")).toBe(11103);
     expect(read(FORM, "0.line.6a_foreign_tax_credit")).toBe(11103);
     expect(read(FORM, "1.line.7d_foreign_tax_credit")).toBe(true);
+    // The agreement reduces the credit (line-12-2::b04, b05): lines 34 and 35 are gaps.
+    expect(gap("form-1116", "1.line.34_reduction_international_boycott")).toContain(
+      "boycott agreement",
+    );
+    expect(gap("form-1116", "1.line.35_foreign_tax_credit")).toContain("boycott agreement");
+    expect(gap("schedule-3", "0.line.1")).toContain("boycott agreement");
+  });
+});
+
+describe("Form 5713 the effect on the foreign tax credit", () => {
+  const values = (run: ReturnType<typeof evaluate>) => {
+    const out = new Map<string, unknown>();
+    for (const [formId, form] of run.result.forms) {
+      if (formId === FORM) continue;
+      for (const each of form.fields)
+        out.set(each.fieldId, each.result.ok ? each.result.value : null);
+    }
+    return out;
+  };
+  const noAgreement = larasReport.requests.map((request) => ({ ...request, agreements: 0 }));
+  const field = (run: ReturnType<typeof evaluate>, formId: string, id: string) =>
+    run.result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
+
+  it("sends no amount: with requests and no agreement, every other form keeps its values", () => {
+    expect(values(evaluate([]))).toEqual(values(evaluate([withReport({ requests: noAgreement })])));
   });
 
-  it("sends no amount: every other form keeps its values with no boycott fact", () => {
-    const values = (run: ReturnType<typeof evaluate>) => {
-      const out = new Map<string, unknown>();
-      for (const [formId, form] of run.result.forms) {
-        if (formId === FORM) continue;
-        for (const each of form.fields)
-          out.set(each.fieldId, each.result.ok ? each.result.value : null);
-      }
-      return out;
-    };
-    expect(values(evaluate([]))).toEqual(values(evaluate([template])));
+  it("makes the claimed credit a named gap after an agreement (line-12-2::b04): Schedules A and C have no rules", () => {
+    const without = field(evaluate([]), "schedule-3", "0.line.1");
+    expect(without?.ok && without.value).toBe(42);
+    const run = evaluate([template]);
+    const credit = field(run, "schedule-3", "0.line.1");
+    expect(credit?.ok).toBe(false);
+    expect(credit && !credit.ok && "unsupported" in credit ? credit.reason : "").toContain(
+      "Schedules A or B and C (Form 5713)",
+    );
+    expect(run.value("0.line.6a_foreign_tax_credit")).toBe(42);
   });
 });

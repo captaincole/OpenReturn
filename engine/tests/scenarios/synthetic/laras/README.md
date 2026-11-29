@@ -6,7 +6,7 @@ She is an export sales director with one W-2. A mutual fund paid her $1,420 of d
 
 She reports for three entities: Harborlight Trading Ltd, a foreign corporation she controls (a CFC); Dunmore Logistics Partners LP, a partnership she is a partner in; and her grantor trust. They have operations in Saudi Arabia, Qatar and Kuwait (line 8), Oman (line 9) and Azerbaijan (line 10). Harborlight and Dunmore got boycott requests, and Harborlight made two agreements. She owns IC-DISC stock, and she controls another corporation that cooperated with a boycott. Her answers are one stated fact, `international_boycott.report`. The scenario does not file the Forms 5471 and 8865 that such a person would also file.
 
-The scenario covers every line of Form 5713 that an individual fills: the header, line 1, lines 6a to 6c, line 7, all three Part I tables, lines 11 and 12, and Part II. Form 5713 sends no amount to another form; Schedules A, B and C (Form 5713) figure the loss of tax benefits, and they come later. No Form 1040 or schedule line changes.
+The scenario covers every line of Form 5713 that an individual fills: the header, line 1, lines 6a to 6c, line 7, all three Part I tables, lines 11 and 12, and Part II. Form 5713 sends no amount to another form; Schedules A, B and C (Form 5713) figure the loss of tax benefits, and they come later. Her agreements reduce the $42 credit (`irs-1116-inst-2025::sec::line-12-2::b04`), so until those schedules have rules, Schedule 3 line 1 is a named gap. Schedule 3 lines 1 and 8 and Form 1040 lines 20 and 21 print blank, and lines 22 to 37 are not locked.
 
 Forms that file: Form 1040, Schedule 3, Form 5713.
 
@@ -25,9 +25,7 @@ Forms that file: Form 1040, Schedule 3, Form 5713.
 | 1040 line 9, 11a | 148,000 + 1,420 | 149,420 |
 | 1040 line 15 | 149,420 − 15,750 | 133,670 |
 | 1040 line 16 | QDCG: 24% schedule on 132,570 is 24,663.80; 15% of 1,100 is 165 | 24,829 |
-| Schedule 3 line 1, 8; 1040 line 20 | the election: 42.30, rounded | 42 |
-| 1040 line 24 | 24,829 − 42 | 24,787 |
-| 1040 line 37 | 24,787 − 24,600 | 187 |
+| Schedule 3 line 1, 8; 1040 line 20 | the election's 42, less the boycott reduction (Schedules A and C, not yet) | gap |
 | 5713 header | calendar year 2025; name, SSN, address; "e-file" | January 1, 25, December 31, 25 |
 | 5713 line 1 | 1040 line 11a | 149,420 |
 | 5713 line 6a | the election's credit (no Form 1116) | 42 |

@@ -99,13 +99,15 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-5713.3.part2.13a_2_requests",
     ],
   },
+  /*
+   * Line 1 is a named gap: the boycott agreements (Form 5713 line 12) reduce
+   * the $42 credit (irs-1116-inst-2025::sec::line-12-2::b04, b05), and
+   * Schedules A and C (Form 5713) have no rules yet. Lines 1 and 8, and Form
+   * 1040 lines 20 to 24 and 37, wait for them, so none is locked.
+   */
   "schedule-3": {
-    engineFields: {
-      // Line 1 — Foreign tax credit. Attach Form 1116 if required
-      "schedule-3.0.line.1": 42,
-      // Line 8 — Add lines 1 through 4, 5a, 5b, and 7. Enter here and on Form 1040, line 20
-      "schedule-3.0.line.8": 42,
-    },
+    engineFields: {},
+    renderedBlank: ["schedule-3.0.line.1", "schedule-3.0.line.8"],
   },
   "form-1040": {
     engineFields: {
@@ -133,23 +135,14 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.16": 24829,
       // Line 18 — Add lines 16 and 17
       "form-1040.line.18": 24829,
-      // Line 20 — Amount from Schedule 3, line 8
-      "form-1040.line.20": 42,
-      // Line 21 — Add lines 19 and 20
-      "form-1040.line.21": 42,
-      // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 24787,
-      // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 24787,
-      // Line 25a — Federal income tax withheld from Form(s) W-2
+      /* Lines 20 to 24 and 37 wait for the boycott reduction (Schedule 3 above). Line 25a — Federal income tax withheld from Form(s) W-2 */
       "form-1040.line.25a": 24600,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 24600,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 24600,
-      // Line 37 — Amount you owe
-      "form-1040.line.37": 187,
     },
+    renderedBlank: ["form-1040.line.20", "form-1040.line.21"],
   },
 };
 

@@ -218,6 +218,14 @@ export function boycottEntityOf(
     : report.entities.find((entity) => entity.id === entityId);
 }
 
+/*
+ * An agreement to take part in or cooperate with a boycott, entered into or in
+ * effect in the year (Form 5713 line 12; irs-5713-inst-2025::sec::line-12::b01).
+ * It reduces the foreign tax credit (irs-1116-inst-2025::sec::line-12-2::b04).
+ */
+export const agreesToBoycott = (report: InternationalBoycottReportValue): boolean =>
+  report.requests.some((request) => request.agreements > 0);
+
 /* The operations of one Part I table, in the order recorded. */
 export function boycottOperationsIn(
   report: InternationalBoycottReportValue,
