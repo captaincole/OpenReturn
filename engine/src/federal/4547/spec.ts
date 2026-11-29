@@ -11,4 +11,9 @@ export const form4547Spec = makeFormSpec({
   relativeDir: "federal/4547",
   register,
   resolveInfo: resolve4547Info,
+  // One form per elector and two children (irs-4547-inst-2025::sec::part-ii-child-s-information::b01).
+  copies: {
+    count: (info) => Math.max(1, info?.form4547Copies?.length ?? 0),
+    select: (info, index) => info && { ...info, form4547CopyIndex: index },
+  },
 });

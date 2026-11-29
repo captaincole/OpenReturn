@@ -15,6 +15,7 @@ import {
   resolveMustFile,
   type ResolverInputs,
 } from "../../resolverInputs.js";
+import { scheduleBCarryover } from "../1116-schedule-b/carryover.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve4563Info } from "../4563/resolveInfo.js";
 import { receivedOnReturn } from "../passThrough/receipts.js";
@@ -28,6 +29,10 @@ const CARRYOVER_KEY = {
   passive: PRIOR_YEAR_KEYS.foreignTaxCarryoverPassive,
   general: PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral,
 } as const;
+
+/* Line 10: Schedule B line 3 column (xiv) when a per-year answer is stated, else the one stated carryover. */
+const carryoverOf = (inputs: ResolverInputs, category: keyof typeof CARRYOVER_KEY) =>
+  scheduleBCarryover(inputs.facts, category) ?? num(inputs, CARRYOVER_KEY[category]);
 
 const OTHER_CATEGORY_GAP =
   "A foreign tax source is in a category other than passive or general (irs-1116-inst-2025::sec::categories-of-income::b01); the engine figures only those two Forms 1116.";
@@ -62,7 +67,7 @@ function electionApplies(sources: ForeignTaxSource[], inputs: ResolverInputs): b
     sources.every((source) => source.category === "passive" && source.onPayeeStatement) &&
     taxes <= electionLimit(status) &&
     !decidedToFile(inputs, "2555") &&
-    (num(inputs, CARRYOVER_KEY.passive) ?? 0) <= 0
+    (carryoverOf(inputs, "passive") ?? 0) <= 0
   );
 }
 
@@ -71,7 +76,7 @@ function categoriesOf(sources: ForeignTaxSource[], inputs: ResolverInputs): Form
     .map((category) => ({
       category,
       sources: sources.filter((source) => source.category === category),
-      carryover: num(inputs, CARRYOVER_KEY[category]),
+      carryover: carryoverOf(inputs, category),
     }))
     .filter((each) => each.sources.length > 0);
 }
