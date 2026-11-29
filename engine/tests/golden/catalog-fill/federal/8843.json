@@ -1,0 +1,438 @@
+{
+  "formId": "form-8843",
+  "fieldCount": 48,
+  "entries": [
+    {
+      "fieldId": "form-8843.0.header.address_country_of_residence",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_07[0]",
+          "text": "T-EZ4JW"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.header.address_united_states",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_08[0]",
+          "text": "T-1WO6D"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.header.first_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_04[0]",
+          "text": "T-151ZB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.header.last_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_05[0]",
+          "text": "T-99DAE"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.header.tax_year_beginning",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_01[0]",
+          "text": "T-SQ0ES"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.header.tax_year_ending",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_02[0]",
+          "text": "T-13WLN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.header.tax_year_ending_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_03[0]",
+          "text": "76"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.header.tin",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_06[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.10_student_program_director",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_27[0]",
+          "text": "T-1K37Y"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.11_visa_type_2019",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_28[0]",
+          "text": "3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.11_visa_type_2020",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_29[0]",
+          "text": "9"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.11_visa_type_2021",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_30[0]",
+          "text": "0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.11_visa_type_2022",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_31[0]",
+          "text": "7"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.11_visa_type_2023",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_32[0]",
+          "text": "1"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.11_visa_type_2024",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_33[0]",
+          "text": "2"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.12_exempt_more_than_5_years_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.12_exempt_more_than_5_years_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.13_applied_for_residency_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.13_applied_for_residency_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.14_explain_residency_application",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_34[0]",
+          "text": "T-IRQRR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.1a_visa_type_entry_date",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_09[0]",
+          "text": "T-1DM19"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.1b_current_nonimmigrant_status",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+          "text": "T-1A6PK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.2_citizenship_countries",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_11[0]",
+          "text": "T-59OOI"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.3a_passport_countries",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_12[0]",
+          "text": "T-1AO2D"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.3b_passport_numbers",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_13[0]",
+          "text": "T-9SGBK"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.4a_days_present_2023",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_16[0]",
+          "text": "7,272"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.4a_days_present_2024",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_15[0]",
+          "text": "7,013"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.4a_days_present_2025",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_14[0]",
+          "text": "4,590"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.4b_days_excluded_2025",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_17[0]",
+          "text": "9,688"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.5_teacher_institution",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_18[0]",
+          "text": "T-1AGW3"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.6_trainee_program_director",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_19[0]",
+          "text": "T-NJEJB"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.7_visa_type_2019",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_20[0]",
+          "text": "5"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.7_visa_type_2020",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_21[0]",
+          "text": "8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.7_visa_type_2021",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_22[0]",
+          "text": "1"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.7_visa_type_2022",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_23[0]",
+          "text": "0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.7_visa_type_2023",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_24[0]",
+          "text": "0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.7_visa_type_2024",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_25[0]",
+          "text": "0"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.8_exempt_prior_6_years_no",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.8_exempt_prior_6_years_yes",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.0.line.9_student_institution",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_26[0]",
+          "text": "T-K7MIR"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.1.part4.15_sports_events_and_dates",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_01[0]",
+          "text": "T-1QS4U"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.1.part4.16_charity_names_eins",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_02[0]",
+          "text": "T-1FEWU"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.1.part5.17a_medical_condition",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_03[0]",
+          "text": "T-1CV48"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.1.part5.17b_intended_departure_date",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_04[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.1.part5.17c_actual_departure_date",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_05[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.1.part5.18_physician_address_phone",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_08[0]",
+          "text": "T-PBJ52"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.1.part5.18_physician_cert_taxpayer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_06[0]",
+          "text": "T-WONBV"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8843.1.part5.18_physician_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page2[0].f2_07[0]",
+          "text": "T-1A6AP"
+        }
+      ]
+    }
+  ]
+}

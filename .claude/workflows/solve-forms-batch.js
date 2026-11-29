@@ -17,7 +17,11 @@ export const meta = {
       title: "Reconcile",
       detail: "compare engine and blind fill, cross-check other projects, fix",
     },
-    { title: "Review", detail: "find rule errors against the IRS or FTB text" },
+    {
+      title: "Review",
+      detail:
+        "find rule errors against the IRS or FTB text; runs at the same time as the blind fill and the reconcile stage",
+    },
     { title: "Fix", detail: "challenge each finding, fix what stands, final gates" },
   ],
 };
@@ -340,6 +344,7 @@ const fixPrompt = (f, findings) =>
     "",
     "THE FORM: " + f.title + ". Code: " + f.folder + ". Findings from the reviewer (JSON):",
     JSON.stringify(findings),
+    "The reviewer read the code while the reconcile stage was still at work, so a finding can describe a rule that the reconcile stage has changed since. Read the current code before you judge each finding.",
     "",
     "For each finding: fetch the quoted block and check the quote word for word; trace the code; decide refuted, out_of_scope (only an unusual input reaches it), stands_fixed, or stands_needs_person. Fix a finding that stands when the instructions are clear: change the rule, add a unit test with the failing input, keep every existing value the same when this form's facts are absent. If the fix would change an existing scenario with an answer key, or the text does not settle the rule, do not fix: verdict stands_needs_person, and add it to " +
       f.folder +
@@ -365,24 +370,23 @@ const results = await pipeline(
         rules,
         stopped: "rules not done: " + (rules ? rules.blocked || rules.summary : "agent failed"),
       };
+    /*
+     * The tax review reads the rules and the official text only, so it starts
+     * now and runs while the blind fill and the reconcile stage run. The fix
+     * stage gets its findings after both, and checks each one against the code
+     * as the reconcile stage left it.
+     */
+    const reviewing = agent(reviewPrompt(f), step("Review", "review:" + f.id, FINDINGS_SCHEMA));
     const blind = await agent(blindPrompt(f), {
       ...step("Blind", "blind:" + f.id, BLIND_SCHEMA),
       ...modelOf("blind"),
     });
-    return { rules, blind };
-  },
-  async (prev, f) => {
-    if (prev.stopped) return prev;
     const reconcile = await agent(
       reconcilePrompt(f),
       step("Reconcile", "reconcile:" + f.id, RECONCILE_SCHEMA),
     );
-    return { ...prev, reconcile };
-  },
-  async (prev, f) => {
-    if (prev.stopped) return prev;
-    const review = await agent(reviewPrompt(f), step("Review", "review:" + f.id, FINDINGS_SCHEMA));
-    return { ...prev, review };
+    const review = await reviewing;
+    return { rules, blind, reconcile, review };
   },
   async (prev, f) => {
     if (prev.stopped) return prev;

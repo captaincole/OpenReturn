@@ -1,0 +1,519 @@
+{
+  "formId": "form-8866",
+  "fieldCount": 57,
+  "entries": [
+    {
+      "fieldId": "form-8866.0.header.city",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_5[0]",
+          "text": "T-10R3L"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.identifying_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_8[0]",
+          "text": "123456789"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_3[0]",
+          "text": "T-1I7PN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.pass_through_entity_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_10[0]",
+          "text": "T-9RBUO"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.pass_through_entity_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_9[0]",
+          "text": "T-RNBQT"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.prior_year_col_a_ended_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColB[0].f1_13[0]",
+          "text": "50"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.prior_year_col_a_ended_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColB[0].f1_14[0]",
+          "text": "9,901"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.prior_year_col_b_ended_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColC[0].f1_15[0]",
+          "text": "43"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.prior_year_col_b_ended_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColC[0].f1_16[0]",
+          "text": "8,742"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.recomputation_year_beginning",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_1[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.recomputation_year_ended_month",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColA[0].f1_11[0]",
+          "text": "35"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.recomputation_year_ended_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].HeaderRow[0].ColA[0].f1_12[0]",
+          "text": "9,093"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.recomputation_year_ending",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_2[0]",
+          "text": "01/15/2025"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.state",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_6[0]",
+          "text": "T-1CAQO"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.street_address",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_4[0]",
+          "text": "T-TH5K8"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_corporation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_estate_or_trust",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[2]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_individual",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_partnership",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[4]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.taxpayer_type_s_corporation",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_1[3]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.header.zip",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_7[0]",
+          "text": "94110"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.1_taxable_income_prior_years_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line1[0].f1_19[0]",
+          "text": "5,699"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.1_taxable_income_prior_years_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line1[0].f1_20[0]",
+          "text": "1,914"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.1_taxable_income_prior_years_col_recomputation_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line1[0].f1_18[0]",
+          "text": "3,649"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.10_net_interest_owed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_52[0]",
+          "text": "7,648"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.2_income_forecast_adjustment_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line2[0].f1_22[0]",
+          "text": "7,727"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.2_income_forecast_adjustment_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line2[0].f1_23[0]",
+          "text": "6,381"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.2_income_forecast_adjustment_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line2[0].f1_24[0]",
+          "text": "5,462"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.2_income_forecast_adjustment_col_recomputation_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line2[0].f1_21[0]",
+          "text": "4,263"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.3_adjusted_taxable_income_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line3[0].f1_26[0]",
+          "text": "7,514"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.3_adjusted_taxable_income_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line3[0].f1_27[0]",
+          "text": "5,253"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.3_adjusted_taxable_income_col_recomputation_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line3[0].f1_25[0]",
+          "text": "2,406"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.4_income_tax_liability_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line4[0].f1_30[0]",
+          "text": "9,071"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.4_income_tax_liability_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line4[0].f1_31[0]",
+          "text": "8,897"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.4_income_tax_liability_col_recomputation_year",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line4[0].f1_29[0]",
+          "text": "6,995"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.5_income_tax_liability_shown_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line5[0].f1_34[0]",
+          "text": "4,334"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.5_income_tax_liability_shown_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line5[0].f1_35[0]",
+          "text": "6,828"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.6_increase_or_decrease_in_tax_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line6[0].f1_38[0]",
+          "text": "2,440"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.6_increase_or_decrease_in_tax_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line6[0].f1_39[0]",
+          "text": "7,191"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.7_interest_due_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line7[0].f1_42[0]",
+          "text": "2,329"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.7_interest_due_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line7[0].f1_43[0]",
+          "text": "9,774"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.7_interest_due_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line7[0].f1_44[0]",
+          "text": "5,750"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.8_interest_refunded_col_a",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line8[0].f1_46[0]",
+          "text": "8,402"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.8_interest_refunded_col_b",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line8[0].f1_47[0]",
+          "text": "1,018"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.8_interest_refunded_col_c",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].Lines1-8Table[0].Line8[0].f1_48[0]",
+          "text": "6,804"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.9a_net_interest_refunded",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_49[0]",
+          "text": "6,873"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.9b_routing_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].RoutingNo[0].f1_50[0]",
+          "text": "T-H9U20"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.9c_type_checking",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.9c_type_savings",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_2[1]",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.line.9d_account_number",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].AccountNo[0].f1_51[0]",
+          "text": "T-S7L7N"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.signing.firm_address",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_56[0]",
+          "text": "T-1EE8H"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.signing.firm_ein",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_57[0]",
+          "text": "T-K27DN"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.signing.firm_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_55[0]",
+          "text": "T-UOF0Y"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.signing.firm_phone",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_58[0]",
+          "text": "5551234567"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.signing.preparer_name",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_53[0]",
+          "text": "T-O1F3W"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.signing.preparer_ptin",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].f1_54[0]",
+          "text": "T-VOWY9"
+        }
+      ]
+    },
+    {
+      "fieldId": "form-8866.0.signing.preparer_self_employed",
+      "widgets": [
+        {
+          "widgetName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "checked": true
+        }
+      ]
+    }
+  ]
+}
