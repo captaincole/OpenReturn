@@ -88,6 +88,7 @@ export * from "./kinds/cleanHydrogen.js";
 export * from "./kinds/cleanVehicle.js";
 export * from "./kinds/closerConnection.js";
 export * from "./kinds/communityProperty.js";
+export * from "./kinds/corporateForeignTaxCarryover.js";
 export * from "./kinds/corporateForeignTaxCredit.js";
 export * from "./kinds/creditDisallowance.js";
 export * from "./kinds/creditRecapture.js";
