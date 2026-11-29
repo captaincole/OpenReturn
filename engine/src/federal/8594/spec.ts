@@ -11,4 +11,9 @@ export const form8594Spec = makeFormSpec({
   relativeDir: "federal/8594",
   register,
   resolveInfo: resolve8594Info,
+  // One Form 8594 per sale (federal/8594/figures.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form8594Statements?.length ?? 1),
+    select: (info, index) => info && { ...info, form8594CopyIndex: index },
+  },
 });
