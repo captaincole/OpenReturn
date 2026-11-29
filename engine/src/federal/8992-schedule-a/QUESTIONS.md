@@ -37,9 +37,18 @@ Form: Schedule A (Form 8992) (Rev. December 2022), for 2025 returns. Instruction
 6. **Two shareholders on one joint return.** Each spouse who owns CFC stock is a U.S. shareholder with an own GILTI inclusion amount (`cfr-26-2025::sec::s1.951a-1::c-1`). The engine prints one Schedule A, so mixed owners make every line unsupported. See the proposal below.
 7. **Continuation sheet totals of columns (k) and (l).** The face of page 2: "Totals of columns (c) through (l) should be included on line 1 Totals on page 1." Default: each sheet totals its own rows in every column, (k) and (l) included; page 1 adds every row. Columns (g) to (l) of a sheet stay blank when Part I line 3 is 0 or less, as on page 1 (`part-i::b01`).
 8. **A blank total.** A column with no amount on any row prints blank on line 1, not 0 (the printed-zero rule). Form 8992 reads a blank total as 0.
-9. **Rounding of the totals.** Each row prints whole dollars; line 1 keeps the stated cents and rounds once (CLAUDE.md, whole-dollar rounding). At most $1 against the sum of the printed rows.
+9. **Rounding of the totals.** Each row prints whole dollars; line 1 keeps the stated cents and rounds once (CLAUDE.md, whole-dollar rounding). Line 1 asks only for "the totals for columns (g) through (l)" (`line-1::b01`), and column (l) says "enter the result in column (l) in whole dollars only" (`schedule-a::b05`); neither says whether the total adds the printed rows. The difference grows with the number of rows, up to half a dollar per row. The blind fill (2026-11-29) added the printed rows of column (l): with nine tested income CFCs, line 5 $2,028,000 and ratios that add to 1.0000, it got $2,028,002; the engine prints $2,028,000, which equals Form 8992 line 5. Default kept: the repository's one rule for a total of computed rows. The inclusion (line 5) does not change.
 10. **The statute's paragraph number.** The instructions cite "section 951A(f)(2)" (`schedule-a::b05`). The law library holds the code as amended for tax years after 2025, where the rule is at 951A(d)(2) and speaks of "net CFC tested income". For docs/law-findings.md: the library's text is not the text in force for 2025 at this section.
 11. **Pro rata shares are stated.** Columns (e) to (j) follow Regulations section 1.951A-1(d)(2) to (6) (`schedule-a::b03` to `::b05`). The engine checks only that a share is not negative and not above the CFC's own amount.
+
+## Blind fill (2026-11-29)
+
+A preparer filled 13 cases from the blank form and the instructions only. One dollar difference: line 1 column (l) of the twelve-CFC case (doubt 9). The other 90 differences are blank against 0: the blind fill wrote 0 in columns (g) to (j) for a share the case did not state, and on line 1 for a total with no row; the engine leaves those boxes blank (doubt 8, the printed-zero rule). No dollars change.
+
+## Second opinions
+
+- **PolicyEngine-US 2.155.1** (commit c44636b2, 2026-11-29): no GILTI, tested income, QBAI or Form 8992 variable or parameter under `variables/gov/irs` or `parameters/gov/irs`. Nothing to compare.
+- **IRS Direct File** (issue #140): no checkout in this worktree. Not compared.
 
 ## Proposals for a discussion
 
@@ -47,14 +56,14 @@ Form: Schedule A (Form 8992) (Rev. December 2022), for 2025 returns. Instruction
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header: names, items A and B | stated rule; own reading for item B on a joint return (doubt 5) |
-| Columns (a), (b) | stated rule |
-| Columns (c) to (j), each row | stated rule (stated answers) |
-| Column (k), each row | stated rule; rounding is own reading (doubts 2, 3) |
-| Column (l), each row | published example with numbers (1.951A-5(b)(2)(ii)); decision 8992-schedule-a-1 |
-| Line 1 totals, page 1 | stated rule; rounding own reading (doubt 9) |
-| Continuation sheet totals | stated rule (the face); (k) and (l) own reading (doubt 7) |
-| Form 8992 Part II amounts for column (l) | stated rule (the face); interest examples with numbers (1.951A-4(c)) |
-| Two shareholders on one return | unsupported |
+| Field group                              | Confidence                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------- |
+| Header: names, items A and B             | stated rule; own reading for item B on a joint return (doubt 5)                 |
+| Columns (a), (b)                         | stated rule                                                                     |
+| Columns (c) to (j), each row             | stated rule (stated answers)                                                    |
+| Column (k), each row                     | stated rule; rounding is own reading (doubts 2, 3)                              |
+| Column (l), each row                     | published example with numbers (1.951A-5(b)(2)(ii)); decision 8992-schedule-a-1 |
+| Line 1 totals, page 1                    | stated rule; rounding own reading (doubt 9)                                     |
+| Continuation sheet totals                | stated rule (the face); (k) and (l) own reading (doubt 7)                       |
+| Form 8992 Part II amounts for column (l) | stated rule (the face); interest examples with numbers (1.951A-4(c))            |
+| Two shareholders on one return           | unsupported                                                                     |
