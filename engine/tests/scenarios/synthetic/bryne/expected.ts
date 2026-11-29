@@ -385,6 +385,32 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865.5.sched_n.21_col_a": 13544,
     },
   },
+  // Added by hand: the purchase of 15% is his section 6046A event (README.md).
+  "form-8865-schedule-p": {
+    engineFields: {
+      // Part I Row 1, column (c) — 255,000 euros × 1.1714 (H.10, 09/12/2025)
+      "form-8865-schedule-p.0.part1.row_1_col_c": 298707,
+      // Part I Row 1, column (d) — Basis in interest acquired
+      "form-8865-schedule-p.0.part1.row_1_col_d": 298707,
+    },
+    renderedText: {
+      "form-8865-schedule-p.0.header.1_filer_name": "Bryne Castellane",
+      "form-8865-schedule-p.0.header.3_foreign_partnership_name": "Montebrisa Vineyards S.a.s.",
+      "form-8865-schedule-p.0.header.4_foreign_partnership_ein": "00-0008865",
+      "form-8865-schedule-p.0.header.5_reference_id_number": "MONTEBRISA2019",
+      "form-8865-schedule-p.0.part1.row_1_col_a":
+        "Corrado Belvento, Via del Castello 9, Montalcino, Siena, Italy",
+      "form-8865-schedule-p.0.part1.row_1_col_b": "09/12/2025",
+      "form-8865-schedule-p.0.part1.row_1_col_e": "45%",
+      "form-8865-schedule-p.0.part1.row_1_col_f": "60%",
+    },
+    renderedBlank: [
+      // No disposition, no change by other partners, nothing for Part IV.
+      "form-8865-schedule-p.0.part2.row_1_col_a",
+      "form-8865-schedule-p.0.part3.row_1_col_a",
+      "form-8865-schedule-p.0.part4.row_1",
+    ],
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1
