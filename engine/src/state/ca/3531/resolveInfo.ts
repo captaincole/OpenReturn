@@ -1,20 +1,202 @@
+import {
+  CA_COMPETES_KEYS,
+  getCaCompetesAgreementFacts,
+  getCaCompetesPassThroughFacts,
+  type CaCompetesAgreementFactValue,
+  type CaCompetesCarryoverRow,
+  type CaCompetesFact,
+  type CaCompetesPassThroughFactValue,
+  type CaCompetesRecaptureFactValue,
+} from "../../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
-import type { Form3531FilingInfo } from "./filingInfo.js";
+import type {
+  CompetesAgreement,
+  CompetesCarryover,
+  CompetesInputs,
+  CompetesPassThroughRow,
+  CompetesRecapture,
+  Form3531FilingInfo,
+} from "./filingInfo.js";
+import { FIRST_CREDIT_YEAR, TAX_YEAR } from "./lines.js";
+
+const MUST_FILE_KEY = "decisions.scope.must_file_3531";
+const MUST_FILE_540_KEY = "decisions.scope.must_file_ca_540";
+const MUST_FILE_540NR_KEY = "decisions.scope.must_file_540nr";
+const ID_TYPES = ["fein", "ca_corporation_number", "sos_file_number"];
+
+const amountOf = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+const textOf = (value: unknown) =>
+  typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+const booleanOf = (value: unknown) => (typeof value === "boolean" ? value : undefined);
+/* A four-digit year from 2014 to `last`. */
+const yearOf = (value: unknown, last: number) =>
+  typeof value === "number" &&
+  Number.isInteger(value) &&
+  value >= FIRST_CREDIT_YEAR &&
+  value <= last
+    ? value
+    : undefined;
+
+function agreementOf(fact: CaCompetesFact<CaCompetesAgreementFactValue>): CompetesAgreement {
+  const value = fact.value ?? ({} as Partial<CaCompetesAgreementFactValue>);
+  return {
+    factKey: fact.key,
+    agreementNumber: textOf(value.agreementNumber),
+    creditEarned: amountOf(value.creditEarned),
+    milestonesFromMoreThanOneYear: booleanOf(value.milestonesFromMoreThanOneYear),
+    throughDisregardedSmllc: value.throughDisregardedSmllc === true,
+  };
+}
+
+function passThroughOf(
+  fact: CaCompetesFact<CaCompetesPassThroughFactValue>,
+): CompetesPassThroughRow {
+  const value = fact.value ?? ({} as Partial<CaCompetesPassThroughFactValue>);
+  return {
+    factKey: fact.key,
+    entityName: textOf(value.entityName),
+    entityIdType: ID_TYPES.includes(value.entityIdType as string) ? value.entityIdType : undefined,
+    entityId: textOf(value.entityId),
+    agreementNumber: textOf(value.agreementNumber),
+    yearEarned: yearOf(value.yearEarned, TAX_YEAR),
+    credit: amountOf(value.credit),
+    throughDisregardedSmllc: value.throughDisregardedSmllc === true,
+  };
+}
+
+const agreementComplete = (row: CompetesAgreement) =>
+  row.agreementNumber !== undefined &&
+  row.creditEarned !== undefined &&
+  row.milestonesFromMoreThanOneYear !== undefined;
+
+const passThroughComplete = (row: CompetesPassThroughRow) =>
+  row.entityName !== undefined &&
+  row.entityIdType !== undefined &&
+  row.entityId !== undefined &&
+  row.agreementNumber !== undefined &&
+  row.yearEarned !== undefined &&
+  row.credit !== undefined;
+
+/* The agreements with a credit above 0, or not stated yet. A stated credit of 0 is no line. */
+const agreementsOf = (inputs: ResolverInputs) =>
+  getCaCompetesAgreementFacts(inputs.facts)
+    .map(agreementOf)
+    .filter((row) => row.creditEarned === undefined || row.creditEarned > 0);
+
+/* The pass-through credits above 0, or not stated yet. */
+const passThroughRowsOf = (inputs: ResolverInputs) =>
+  getCaCompetesPassThroughFacts(inputs.facts)
+    .map(passThroughOf)
+    .filter((row) => row.credit === undefined || row.credit > 0);
+
+/* One carryover row, or undefined when an answer in it is missing; a credit earned before 2025. */
+function carryoverOf(raw: unknown): CompetesCarryover | undefined {
+  const row = (raw ?? {}) as Partial<CaCompetesCarryoverRow>;
+  const agreementNumber = textOf(row.agreementNumber);
+  const yearEarned = yearOf(row.yearEarned, TAX_YEAR - 1);
+  const amount = amountOf(row.amount);
+  if (agreementNumber === undefined || yearEarned === undefined || amount === undefined) {
+    return undefined;
+  }
+  return { agreementNumber, yearEarned, amount };
+}
+
+/* The carryover rows above 0; undefined while the list is missing or a row is not complete. */
+function carryoversOf(inputs: ResolverInputs): CompetesCarryover[] | undefined {
+  const raw = inputs.factByKey.get(CA_COMPETES_KEYS.carryovers);
+  if (!Array.isArray(raw)) return undefined;
+  const rows = raw.map(carryoverOf);
+  if (rows.some((row) => row === undefined)) return undefined;
+  return (rows as CompetesCarryover[]).filter((row) => row.amount > 0);
+}
+
+/* The recapture: "absent" with no fact, undefined while it is not complete. */
+function recaptureOf(inputs: ResolverInputs): CompetesRecapture | "absent" | undefined {
+  if (!inputs.factByKey.has(CA_COMPETES_KEYS.recapture)) return "absent";
+  const raw = (inputs.factByKey.get(CA_COMPETES_KEYS.recapture) ??
+    {}) as Partial<CaCompetesRecaptureFactValue>;
+  const recaptured = amountOf(raw.recaptured);
+  const previouslyUsed = amountOf(raw.previouslyUsed);
+  if (recaptured === undefined || previouslyUsed === undefined) return undefined;
+  // Line 10b is "the amount of line 10a used on prior tax returns": never more than line 10a.
+  return previouslyUsed > recaptured ? undefined : { recaptured, previouslyUsed };
+}
 
 /*
- * Who files: "Use form FTB 3531, California Competes Tax Credit, to report the credit amount
- * for the current year, the amount to carryover to future years, and any amount recaptured",
- * and to claim pass-through credits (ca-3531-inst-2025::sec::a-purpose).
- * The instructions are not in the corpus yet, so no block id is cited.
- * The form has no rules yet, so no fact turns it on: only the decision does.
+ * The fact keys that put the credit on the return: an agreement or a K-1
+ * credit (above 0, or not complete), or carryover rows above 0. Schedule P
+ * (540) counts the credit (creditCount.ts). A recapture alone is no credit.
+ */
+export function competesCreditFactKeys(inputs: ResolverInputs): string[] {
+  const carried = (carryoversOf(inputs) ?? []).length > 0;
+  return [
+    ...agreementsOf(inputs).map((row) => row.factKey),
+    ...passThroughRowsOf(inputs).map((row) => row.factKey),
+    ...(carried ? [CA_COMPETES_KEYS.carryovers] : []),
+  ];
+}
+
+/* A recapture fact that holds an amount, or is not complete. */
+function recaptureFactKeys(inputs: ResolverInputs): string[] {
+  const recapture = recaptureOf(inputs);
+  if (recapture === "absent") return [];
+  const holdsAmount = recapture === undefined || recapture.recaptured > 0;
+  return holdsAmount ? [CA_COMPETES_KEYS.recapture] : [];
+}
+
+/* The answers the form reads that are missing or not complete. */
+function missingOf(inputs: ResolverInputs, competes: CompetesInputs): string[] {
+  return [
+    ...competes.agreements.filter((row) => !agreementComplete(row)).map((row) => row.factKey),
+    ...competes.passThroughRows
+      .filter((row) => !passThroughComplete(row))
+      .map((row) => row.factKey),
+    ...(competes.carryovers === undefined ? [CA_COMPETES_KEYS.carryovers] : []),
+    ...(competes.recaptureWaits ? [CA_COMPETES_KEYS.recapture] : []),
+  ];
+}
+
+/*
+ * Who files: "Use form FTB 3531, California Competes Tax Credit, to report the
+ * credit amount for the current year, the amount to carryover to future
+ * years, and any amount recaptured. Also, use this form to claim pass-through
+ * credits" (ca-3531-inst-2025::sec::a-purpose::b01), attached to the
+ * California return (the form's heading). The form files with a California
+ * return that has an agreement credit, a K-1 credit, a carryover or a
+ * recapture above 0 (one not stated yet counts, so it is asked). The explicit
+ * decision still wins.
  */
 export function resolve3531Info(inputs: ResolverInputs): Form3531FilingInfo {
+  const filesCalifornia =
+    inputs.decisionByKey.get(MUST_FILE_540_KEY) === true ||
+    inputs.decisionByKey.get(MUST_FILE_540NR_KEY) === true;
+  const keys = [...competesCreditFactKeys(inputs), ...recaptureFactKeys(inputs)];
+  const resolution = resolveMustFile(inputs.decisionByKey, {
+    explicitKey: MUST_FILE_KEY,
+    fallbacks: [
+      {
+        rule: `fallback: a California return (${filesCalifornia}) with ${keys.length} California Competes Tax Credit input(s) above 0`,
+        value: filesCalifornia && keys.length > 0,
+        triggeredByFactKeys: keys,
+        triggeredByDecisionKeys: [MUST_FILE_540_KEY, MUST_FILE_540NR_KEY],
+      },
+    ],
+  });
+  if (resolution.value !== true) {
+    return { mustFile: { "form-3531": resolution }, missingInputs: { "form-3531": [] } };
+  }
+  const recapture = recaptureOf(inputs);
+  const competes: CompetesInputs = {
+    agreements: agreementsOf(inputs),
+    passThroughRows: passThroughRowsOf(inputs),
+    carryovers: carryoversOf(inputs),
+    recapture: typeof recapture === "object" ? recapture : undefined,
+    recaptureWaits: recapture === undefined,
+  };
   return {
-    mustFile: {
-      "form-3531": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_3531",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
-    },
+    mustFile: { "form-3531": resolution },
+    missingInputs: { "form-3531": missingOf(inputs, competes) },
+    competes,
   };
 }
