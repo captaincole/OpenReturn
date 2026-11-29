@@ -55,6 +55,22 @@ The decisions with two texts are in `DECISIONS.md` (3531-1 to 3531-3).
     it). FTB 3531 is in Form 540NR's list of credit forms figured for Form
     540 only, as FTB 3554 is, so lines 62 and 63 carry a named gap when the
     return would file FTB 3531, also for a recapture alone.
+11. **A third agreement of the taxpayer's own.** Part I has lines 1a and 1b
+    only, and line 2 adds those two (`ca-3531-face-2025::sec::face-part-i::b01`).
+    No text says where a third agreement goes, so the engine makes the credit
+    lines a gap (lines 1a to 9 and Part IV). The whole credit waits, because
+    line 2 cannot add an amount that has no line. Dollars change: the credit
+    is not taken on Form 540 until a person decides.
+12. **More than six Part IV rows.** Part IV has six rows, and line 8a is "the
+    amount of the credit claimed from Part IV, line 11, column (d)"
+    (`ca-3531-face-2025::sec::face-part-iv::b01`, `::face-part-ii::b01`). No
+    text says where a seventh row goes. The engine makes each row a gap but
+    still fills line 8a and the column (d) total from all rows, because no
+    line total depends on how many rows print. A preparer who leaves line 8a
+    blank takes no credit on Form 540.
+13. **An agreement with no credit earned this year.** An agreement whose 2025
+    milestones were not met earns $0. The engine leaves it off line 1a and
+    Part IV; a preparer can print 0 on line 1a. No dollars.
 
 ## Schedule CA (540)
 
@@ -70,6 +86,40 @@ credit, and the credit is not figured on an expense. Nothing is bound.
   amended in 2026, says "before January 1, 2035" (`ca-rtc-2025::sec::s17059.2::a-1`).
   The library holds the code as of its archive date, after the 2025 form was
   printed. No 2025 dollars change. For `docs/law-findings.md`.
+
+## Blind fill (2026-11-28)
+
+A preparer filled 15 cases by hand from the blank form and the instructions.
+Lines that differ only as blank against 0 are left out. Four cases differ in
+dollars; the engine keeps its rule in each.
+
+- **Case 4, two K-1 credits of $600.40.** Engine line 4a $1,200, blind
+  $1,201. The engine rounds each K-1 (decision 3531-1). The blind fill printed
+  Part IV rows of $600 and $600 with a column (d) total of $1,201, but line
+  8a is that column's total, so the form's arithmetic gives $1,200.
+- **Case 10, a carryover earned in 2018.** The engine makes the credit lines
+  a gap (doubt 6); the blind fill drops the row as expired and claims the
+  2025 credit. The case says the 2018 credit was never limited by the
+  $5,000,000 limitation, so it has expired (`::f-carryover::b01`,
+  `::general-information::b02`). The carryover fact lists only rows still
+  inside their six years (`facts/kinds/caCompetesCredit.ts`), so a stated
+  2018 row means an extended row, which the engine does not figure.
+- **Case 13, three agreements.** The engine makes all credit lines a gap
+  (doubt 11). The blind fill printed lines 1a, 1b and the three Part IV rows
+  and left lines 2 to 9 blank. Neither text settles it.
+- **Case 14, seven Part IV rows.** The engine fills line 8a and the total
+  ($1,600) and makes the rows a gap (doubt 12). The blind fill printed rows
+  A to F and left line 8a blank.
+
+## Second opinions
+
+- **PolicyEngine-US** 2.154.4 (commit 8769cc75, 2026-11-28),
+  `policyengine_us/variables/gov/states/ca` and `parameters/gov/states/ca`:
+  it does not model the California Competes Tax Credit (no variable or
+  parameter names it; its California credits are the dependent care, renter,
+  earned income, young child and foster youth credits). Nothing to compare.
+- No other reference implementation that the repository names models a
+  California credit (IRS Direct File is federal only).
 
 ## Confidence by field group
 
