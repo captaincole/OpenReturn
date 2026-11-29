@@ -44,6 +44,19 @@ texts that conflict on a 2025 line, so this form has no DECISIONS.md.
    only FTB 3541's program 4.0 credit
    (`ca-540-inst-2025::sec::line-74-refundable-program-4-0-california-motion-picture-and-television-production-credit::b01`).
    Form 540 is not changed. No dollars in 2025.
+9. **Cents in column (c).** Column (c) copies the credit form's line
+   (`ca-3870-inst-2025::sec::line-1::b01`), and the instructions say nothing
+   about cents. Default: each stated amount rounds to the nearest dollar
+   before line 2 adds the rows, because line 2 is arithmetic on printed lines
+   (the whole-dollar rule in CLAUDE.md). Two stated amounts with cents for one
+   code can then differ by $1 from one rounded total. Changes dollars: at most
+   $1 per stated amount. The blind fill rounded the same way.
+10. **A stated amount for a code that its credit form figures.** FTB 3507
+    figures its line 6c. A stated amount for code 162 that equals line 6c is
+    the same credit, so it is one row, not two. A stated amount that differs
+    makes line 1 a gap, because two figures for one credit disagree. Changes
+    dollars: yes, a double count would double the row. The blind fill also
+    listed the credit once.
 
 ## Where the statute and the instructions differ
 
@@ -60,6 +73,25 @@ texts that conflict on a 2025 line, so this form has no DECISIONS.md.
   (`ca-3870-inst-2025::sec::c-limitations::b01`). The statute as amended in
   2026: "before January 1, 2030" (`ca-rtc-2025::sec::s17039.5::a`). No
   effect on a 2025 return. For docs/law-findings.md.
+
+## Second opinions
+
+- **Blind fill (2026-11-28).** A preparer filled 13 cases by hand from the
+  blank form and the instructions. Every dollar amount and every credit code
+  matched the engine, in the same row order. The only differences were lines
+  2 and 3 in cases 2 and 10 (nothing disallowed): the engine's arithmetic
+  gives 0, the preparer left them blank. On a whole return the form files
+  only with an amount on line 2, so it drops off and prints nothing, as the
+  preparer wrote. The preparer's dollar doubts are items 1, 9 and 10; the
+  preparer also read College Access (code 235) as a business credit that can
+  be elected, as the engine does.
+- **PolicyEngine-US 2.154.4 (commit 8769cc7).** It does not model the
+  California $5,000,000 business credit limitation or FTB 3870: its
+  California nonrefundable and refundable credit lists
+  (`parameters/gov/states/ca/tax/income/credits/`) hold only personal credits
+  (CalEITC, young child, foster youth, renter, dependent care). Not compared.
+- **IRS Direct File.** Federal only; it has no California logic. Not
+  compared.
 
 ## Proposals for a discussion
 
@@ -83,12 +115,12 @@ a discussion.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Header (name, SSN, box, SOS number blank) | stated rule |
-| Line 1 from FTB 3507 line 6c | stated rule (the limit's order for code 162) |
-| Line 1 from other credit forms above the limit | unsupported unless stated (item 1) |
-| Line 1 at or under the limit (no row) | stated rule |
-| Line 1 order and assigned name | own reading (items 3, 4) |
-| Line 2 | stated rule |
-| Line 3 | stated rule; the refundable years are a published fact |
+| Field group                                    | Confidence                                             |
+| ---------------------------------------------- | ------------------------------------------------------ |
+| Header (name, SSN, box, SOS number blank)      | stated rule                                            |
+| Line 1 from FTB 3507 line 6c                   | stated rule (the limit's order for code 162)           |
+| Line 1 from other credit forms above the limit | unsupported unless stated (item 1)                     |
+| Line 1 at or under the limit (no row)          | stated rule                                            |
+| Line 1 order and assigned name                 | own reading (items 3, 4)                               |
+| Line 2                                         | stated rule                                            |
+| Line 3                                         | stated rule; the refundable years are a published fact |
