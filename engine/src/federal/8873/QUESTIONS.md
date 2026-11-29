@@ -48,6 +48,15 @@ form, and give no 2025 amount; the form uses no yearly amount.
 11. **The decision false with a fact.** The facts layer places line 52 from the facts alone
     (`facts/kinds/activitiesOnReturn.ts` reads no decision). The decision false with a fact that places an
     exclusion leaves the decision open (pending), so Cade records it again. Dollars: no.
+12. **Line 14 under the $5 million exception.** The exception says "the foreign economic process
+    requirements do not apply" (`foreign-economic::b03`), but line 14, column (b) still takes "only ... the
+    amounts ... that are attributable to foreign economic processes" (`lines-6-through-14::b01`). The two
+    texts answer different questions: the exception decides whether a receipt is a foreign trading gross
+    receipt, and line 14 decides which receipts are foreign sale and leasing income, which is income
+    "properly allocable to activities that constitute foreign economic processes"
+    (`foreign-sale-and-leasing::b01`). The engine prints line 14 only from the stated amount, and never
+    copies all of lines 6, 9, 12 and 13 to it. The blind fill read it the same way. Dollars: yes, line 44
+    is 30% of column (b).
 
 ## Confidence by field group
 
@@ -65,3 +74,23 @@ form, and give no 2025 amount; the form uses no yearly amount.
 | Line 52 on Schedule C Part V and Schedule E line 19 | stated rule |
 
 No published example with numbers exists for this form (corpus and irs.gov searched, 2026-11-28).
+
+## Blind fill
+
+A preparer filled 13 cases by hand from the blank form and the instructions only (2026-11-29): every
+method of line 45, Part III used and stopped at line 27, lines 20 and 51 at or below 0, a line 50
+reduction on each branch of line 46, and cents. All 25 lines of all 13 cases match the engine, with no
+dollar difference and no blank-against-0 difference. The preparer's doubts that change dollars are item 12
+above and decision 8873-1.
+
+## Second opinions
+
+- **PolicyEngine-US** 2.154.4 (commit `8769cc75bc`, 2026-11-28): it does not model the exclusion. A
+  search of its IRS variables and parameters for "extraterritorial", "8873", "foreign trade income" and
+  section 114 finds nothing, so there is no constant or formula to compare.
+- **IRS Direct File** (`IRS-Public/direct-file`): no Form 8873 and no extraterritorial income. Its fact
+  graph marks Schedule C income out of scope (`backend/src/main/resources/tax/income.xml`), and the
+  exclusion reaches the return only through a business schedule.
+- The form has no yearly constant: its rates (1.2%, 15%, 30%, the factor 2.0 on line 41, the
+  $5 million limit) are printed on the form or stated in the instructions and are the same in the
+  engine.
