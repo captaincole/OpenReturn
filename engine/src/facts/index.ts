@@ -121,6 +121,8 @@ export * from "./kinds/farmerOrFisherman.js";
 export * from "./kinds/farmIncomeAveraging.js";
 export * from "./kinds/farmRental.js";
 export * from "./kinds/foreignCurrency.js";
+export * from "./kinds/foreignDisregardedEntity.js";
+export * from "./kinds/foreignDisregardedEntitySchedules.js";
 export * from "./kinds/foreignEarnedIncome.js";
 export * from "./kinds/foreignFinancialAsset.js";
 export * from "./kinds/foreignTax.js";
