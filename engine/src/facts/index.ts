@@ -174,6 +174,7 @@ export * from "./kinds/internationalBoycott.js";
 export * from "./kinds/internationalBoycottAttribution.js";
 export * from "./kinds/internationalBoycottFactor.js";
 export * from "./kinds/internationalBoycottMethod.js";
+export * from "./kinds/internationalBoycottTaxEffect.js";
 export * from "./kinds/investmentCredit.js";
 export * from "./kinds/investmentInterest.js";
 export * from "./kinds/isoExercise.js";

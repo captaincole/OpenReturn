@@ -78,7 +78,7 @@ function partIV(pick: (lines: PartIVLines) => number | undefined): Fn {
   };
 }
 
-/* Lines 34 and 35: a boycott agreement reduces the credit, and Schedule C (Form 5713) has no rules yet. */
+/* Lines 34 and 35: a boycott agreement reduces the credit; a gap until Schedule C (Form 5713) has its answers. */
 function afterBoycott(pick: (lines: PartIVLines) => number | undefined): Fn {
   const read = partIV(pick);
   return (form, info) => {
@@ -218,8 +218,10 @@ export function register(): void {
       "1.line.31_credit_lump_sum_distributions": partIV(() => undefined),
       "1.line.32_add_lines_25_through_31": partIV((lines) => lines.line32),
       "1.line.33_smaller_of_line_20_or_32": partIV((lines) => lines.line33),
-      // MANUAL EDIT: line 34, the boycott reduction (line-12-2::b04, b05): a gap with a boycott agreement (resolveInfo.ts).
-      "1.line.34_reduction_international_boycott": afterBoycott(() => undefined),
+      // MANUAL EDIT: line 34, the boycott reduction (line-12-2::b05): the factor method of Schedule C (Form 5713); blank at 0; a gap while its answers wait (resolveInfo.ts).
+      "1.line.34_reduction_international_boycott": afterBoycott((lines) =>
+        lines.line34 > 0 ? lines.line34 : undefined,
+      ),
       "1.line.35_foreign_tax_credit": afterBoycott((lines) => lines.line35),
     },
 
