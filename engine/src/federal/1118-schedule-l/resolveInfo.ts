@@ -13,7 +13,14 @@ import {
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form1118ScheduleLFilingInfo } from "./filingInfo.js";
 import { rateOf, yearOf } from "./lines.js";
-import { figuresTwoYearDate, reportsContest, scheduleLPlan, yearsOf, type Header } from "./plan.js";
+import {
+  figuresTwoYearDate,
+  isClassified,
+  reportsContest,
+  scheduleLPlan,
+  yearsOf,
+  type Header,
+} from "./plan.js";
 
 const FORM_ID = "form-1118-schedule-l";
 const MUST_FILE_KEY = "decisions.scope.must_file_1118_schedule_l";
@@ -36,6 +43,7 @@ function rowIncomplete(row: Form1118RedeterminationRow): boolean {
   const functional =
     isAmount(row.amountInFunctionalCurrency) || row.payorFunctionalCurrency !== undefined;
   return (
+    !isClassified(row) ||
     !texts.every(isText) ||
     !amounts.every(isAmount) ||
     rateOf(row.originalExchangeRate ?? "") === undefined ||

@@ -183,13 +183,19 @@ function payorBindings(part: PayorPart): Record<string, Binding> {
   return out;
 }
 
-/* A redetermined amount: the earlier return's when no foreign corporation's tax changed (QUESTIONS.md). */
+/*
+ * A redetermined amount: the earlier return's when no foreign corporation's
+ * tax changed (QUESTIONS.md); blank while a row of the year does not say
+ * whose tax changed (the fact is listed as missing).
+ */
 const redetermined =
   (pick: (entry: NonNullable<ChangeRow["original"]>) => number | undefined) =>
-  (row: ChangeRow): Value | Unsupported =>
-    row.foreignCorporationChanged
+  (row: ChangeRow): Value | Unsupported => {
+    if (row.foreignCorporationChanged === undefined) return undefined;
+    return row.foreignCorporationChanged
       ? unsupported(FOREIGN_CORPORATION_GAP)
       : row.original && dollars(pick(row.original));
+  };
 const reported =
   (pick: (entry: NonNullable<ChangeRow["original"]>) => number | undefined) => (row: ChangeRow) =>
     row.original && dollars(pick(row.original));

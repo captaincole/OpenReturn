@@ -209,6 +209,57 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1118-schedule-l.3.part5.row_5_col_5": 22500,
     },
   },
+  /*
+   * The corporation's 2025 general category, one branch line, so that Form
+   * 1118 files (scheduleL.ts GENERAL). Checked by hand: 1,900,000 sales less
+   * 400,000 deductions is 1,500,000 of foreign taxable income; the limitation
+   * is 2,058,000 × 1,500,000 ÷ 9,800,000 = 315,000, so the 285,000 of taxes
+   * is the credit.
+   */
+  "form-1118": {
+    engineFields: {
+      // Row A, column 7. Sales
+      "form-1118.0.sched_a.a_col_7": 1900000,
+      // Row A, column 12. Total (add columns 3(a) through 9 and 11)
+      "form-1118.0.sched_a.a_col_12": 1900000,
+      // Row A, column 13(f). Expenses Allocable to Sales Income
+      "form-1118.0.sched_a.a_col_13f": 400000,
+      // Row A, column 16. Total Deductions
+      "form-1118.0.sched_a.a_col_16": 400000,
+      // Row A, column 17. Total Income or (Loss) Before Adjustments (subtract column 16 from column 12)
+      "form-1118.0.sched_a.a_col_17": 1500000,
+      // Totals, column 17
+      "form-1118.0.sched_a.total_col_17": 1500000,
+      // Schedule B, Part I, row A, column 2(g). Other foreign taxes paid or accrued on sales
+      "form-1118.1.sched_b_part1.a_col_2g": 285000,
+      // Schedule B, Part I, totals, column 2(j). Total foreign taxes paid or accrued
+      "form-1118.1.sched_b_part1.total_col_2j": 285000,
+      // Schedule B, Part II, line 1a. Total foreign taxes paid or accrued
+      "form-1118.1.sched_b_part2.1a_total_foreign_taxes": 285000,
+      // Line 2. Total taxes deemed paid
+      "form-1118.1.sched_b_part2.2_total_taxes_deemed_paid": 0,
+      // Line 6. Total foreign taxes
+      "form-1118.1.sched_b_part2.6_total_foreign_taxes": 285000,
+      // Line 7. Taxable income from sources outside the United States
+      "form-1118.1.sched_b_part2.7_schedule_j_or_a_income": 1500000,
+      // Line 8a. Total taxable income from all sources
+      "form-1118.1.sched_b_part2.8a_total_taxable_income": 9800000,
+      // Line 8c. Subtract line 8b from line 8a
+      "form-1118.1.sched_b_part2.8c_line_8a_minus_8b": 9800000,
+      // Line 10. Total U.S. income tax against which credit is allowed
+      "form-1118.1.sched_b_part2.10_total_us_tax_liability": 2058000,
+      // Line 11. Multiply line 9 by line 10
+      "form-1118.1.sched_b_part2.11_line_9_times_10": 315000,
+      // Line 13. Credit limitation (add lines 11 and 12)
+      "form-1118.1.sched_b_part2.13_credit_limitation": 315000,
+      // Line 14. Separate foreign tax credit (smaller of line 6 or line 13)
+      "form-1118.1.sched_b_part2.14_separate_foreign_tax_credit": 285000,
+      // Schedule B, Part III, line 4. Credit for taxes on general category income
+      "form-1118.2.sched_b_part3.4_credit_general_income": 285000,
+      // Line 10. Total foreign tax credit (subtract line 9 from line 8)
+      "form-1118.2.sched_b_part3.10_total_foreign_tax_credit": 285000,
+    },
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1

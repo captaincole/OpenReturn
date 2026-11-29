@@ -66,8 +66,12 @@ export interface ChangeRow {
   original: Form1118EarlierReturn | undefined;
   /* Part III column 2. */
   directTaxes: number | Gap | undefined;
-  /* A foreign corporation's tax changed this year: the inclusions and deemed paid taxes are figured again. */
-  foreignCorporationChanged: boolean;
+  /*
+   * A foreign corporation's tax changed this year: the inclusions and deemed
+   * paid taxes are figured again. Undefined while a row of the year does not
+   * say whose tax changed, or how.
+   */
+  foreignCorporationChanged: boolean | undefined;
 }
 
 export interface ContestRow {
@@ -124,6 +128,17 @@ export function fitted<T>(items: readonly T[], printed: number, gap: Gap): Slot<
 /* Most recent year first ("starting with the most recent", the Part I and II headings). */
 const byYearDescending = (first: string, second: string) =>
   (isoDayOf(second) ?? "").localeCompare(isoDayOf(first) ?? "");
+
+/*
+ * A row says whose tax changed and whether it went up or down. Part III
+ * column 2 takes the filer's own rows, and columns 4 to 14 depend on whether a
+ * foreign corporation's tax changed (part-iii::b01), so a row without both
+ * fills neither.
+ */
+const WHOSE_TAX = new Set(["filer", "foreign_corporation"]);
+const CHANGES = new Set(["increase", "decrease"]);
+export const isClassified = (row: Form1118RedeterminationRow) =>
+  WHOSE_TAX.has(row.whoseTax) && CHANGES.has(row.change);
 
 /* The 2-year rule's date is figured only for the filer's own tax (QUESTIONS.md). */
 export const figuresTwoYearDate = (row: Form1118RedeterminationRow) =>
@@ -188,14 +203,17 @@ export function changeRows(value: Form1118ScheduleLValue, accrued: boolean): Slo
     const original = value.earlierReturns.find(
       (entry) => yearOf(entry.relationBackYearEnd) === yearOf(yearEnd),
     );
+    const classified = ofYear.every(isClassified);
     const up = dollarsOf(own.filter((row) => row.change === "increase"));
     const down = dollarsOf(own.filter((row) => row.change === "decrease"));
     const directTaxes = own.some((row) => cashBasisIncrease(row, accrued))
       ? CASH_BASIS_GAP
-      : original === undefined || up === undefined || down === undefined
+      : !classified || original === undefined || up === undefined || down === undefined
         ? undefined
         : redeterminedDirectTaxes(original.directTaxes, up, down);
-    const foreignCorporationChanged = ofYear.some((row) => row.whoseTax === "foreign_corporation");
+    const foreignCorporationChanged = classified
+      ? ofYear.some((row) => row.whoseTax === "foreign_corporation")
+      : undefined;
     return { yearEnd, original, directTaxes, foreignCorporationChanged };
   });
   return fitted(

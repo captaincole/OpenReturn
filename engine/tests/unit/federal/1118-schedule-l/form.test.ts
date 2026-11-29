@@ -157,6 +157,27 @@ describe("the answers it waits for", () => {
     ]);
   });
 
+  it("lists the fact when a row does not say whose tax changed, and that year's Part III waits", () => {
+    const unclassified = (drop: "whoseTax" | "change") => {
+      const rows = SCHEDULE_L.redeterminations.map((row) => {
+        if (row.payorId !== "TFCABR01") return row;
+        const { [drop]: _dropped, ...rest } = row;
+        return rest as typeof row;
+      });
+      return evaluate(withScheduleL({ ...SCHEDULE_L, redeterminations: rows }));
+    };
+    for (const run of [unclassified("whoseTax"), unclassified("change")]) {
+      expect(run.filingInfo?.missingInputs?.[FORM]).toEqual([FORM_1118_SCHEDULE_L_KEY]);
+      // 2023 is row 2: column 2 and the redetermined columns wait, not the earlier return's amounts.
+      for (const column of [2, 4, 6, 8, 10, 12, 14]) {
+        expect(isUnsupported(run, `2.part3.row_2_col_${column}`)).toBe(false);
+        expect(value(run, `2.part3.row_2_col_${column}`)).toBeUndefined();
+      }
+      expect(value(run, "2.part3.row_2_col_5")).toBe(2_150_000);
+      expect(value(run, "2.part3.row_1_col_2")).toBe(1_516_794);
+    }
+  });
+
   it("lists the filer fact when it is not on file", () => {
     const run = evaluate(base.facts.filter((fact) => fact.key !== "corporate_ftc.filer"));
     expect(run.filingInfo?.missingInputs?.[FORM]).toEqual(["corporate_ftc.filer"]);

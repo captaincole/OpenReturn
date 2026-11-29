@@ -14,7 +14,7 @@ import { somerynDecisions } from "./decisions.js";
 import { somerynExpected } from "./expected.js";
 import { SOMERYN_TAX_YEAR, SOMERYN_USER_ID, somerynFacts } from "./facts.js";
 
-const FORM_IDS = ["form-1118-schedule-l", "form-1040"];
+const FORM_IDS = ["form-1118-schedule-l", "form-1118", "form-1040"];
 
 export const somerynScenario: Scenario = {
   name: "someryn",

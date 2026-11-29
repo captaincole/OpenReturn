@@ -6,7 +6,7 @@ She is the international tax manager of Tremalking Freight Lines Inc, a made-up 
 
 The packet is a test fixture, not a real filing, as for `moridin`: Someryn makes no section 962 election, so her real return holds Form 1040 only, and the corporation's Form 1118 and Schedule L go with its Form 1120. Schedule L sends nothing to her Form 1040.
 
-Forms that file: Form 1040, Form 1118 (one general copy, not checked here), Schedule L (Form 1118).
+Forms that file: Form 1040, Form 1118 (one general copy with one branch line, so that it files), Schedule L (Form 1118). Each is checked.
 
 ## What it covers
 
@@ -37,6 +37,9 @@ Forms that file: Form 1040, Form 1118 (one general copy, not checked here), Sche
 | Part III row 1 col. 4 to 13 | no CFC change in 2024: each equals the earlier return | 2,400,000; 410,000; 3,100,000; 372,000; 45,000 |
 | Part IV col. 3 | the earlier returns | 2,840,000; 2,610,000 |
 | Part V col. 9, 10 | resolved contests only | 6,710 (iv); 30,377 (ii) |
+| 1118 Schedule A col. 12, 16, 17 | 1,900,000 sales; 400,000 deductions; 1,900,000 − 400,000 | 1,900,000; 400,000; 1,500,000 |
+| 1118 Schedule B Part II lines 9, 11 | 1,500,000 ÷ 9,800,000; 2,058,000 × 0.1530612… | 0.1530612; 315,000 |
+| 1118 Schedule B Part II line 14, Part III line 10 | smaller of 285,000 and 315,000 | 285,000 |
 | 1040 lines 1a, 11a | W-2 box 1 | 168,000 |
 | 1040 line 15 | 168,000 − 15,750 | 152,250 |
 | 1040 line 16 | 1,192.50 + 4,386 + 12,072.50 + 11,736 (24% bracket) | 29,387 |
