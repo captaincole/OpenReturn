@@ -6,7 +6,7 @@ She has one W-2 and took $5,000 out of an old 401(k) at 38 (Form 1099-R code 1),
 
 The scenario renders Form 8978 with the AAR Filing box: a decrease in column (a), an increase in column (b) with interest at the short-term rate plus 3%. Line 14 is negative. Schedule 3 line 6l takes it up to Form 1040 line 18, and Schedule 2 line 17z takes the rest, up to the chapter 1 tax on line 8. This is the branch the vandene scenario cannot show. The earlier years' corrected tax comes from her preparer's statements (the year facts).
 
-Forms that file: Form 1040, Schedule 2, Schedule 3, Form 8978.
+Forms that file: Form 1040, Schedule 2, Schedule 3, Form 8978, Schedule A (Form 8978). The scenario does not lock Schedule A; `tests/unit/federal/8978-schedule-a/` checks it.
 
 ## Inputs
 
