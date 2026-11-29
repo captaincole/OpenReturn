@@ -1,0 +1,52 @@
+# Form 8993: open questions
+
+Form 8993 (Rev. December 2025) figures the section 250 deduction for FDII and GILTI. The 2025 form and instructions keep the names FDII, GILTI, DTIR and QBAI, and the rates 37.5% and 50% (`irs-8993-inst-2025::sec::important-reminders::b01`, `::line-28::b01`, `::line-29::b01`). The engine uses only those.
+
+Who files: "All domestic corporations (and U.S. individual shareholders of controlled foreign corporations (CFCs) making a section 962 election (962 electing individual)) must use Form 8993" (`irs-8993-inst-2025::sec::who-must-file::b01`). The engine prepares an individual's return and has no fact for a section 962 election, so only the decision `decisions.scope.must_file_8993` files the form. The amounts are one stated fact, `section_250.deduction` (`facts/kinds/section250Deduction.ts`). Nothing from the form reaches Form 1040.
+
+## Doubts with no conflicting text
+
+1. **Parts I and II for an individual.** The instructions say the deduction "is allowed only to domestic corporations ... and section 962 electing individuals" (`who-must-file::b01`). They do not say which part an individual takes. The regulation gives the individual only "the portion of the deduction under section 250 ... equal to the percentage applicable to global intangible low-taxed income ... multiplied by the sum of" the GILTI inclusion and its section 78 amount (`cfr-26-2025::sec::s1.962-1::b-1-i-B`). Default: the engine fills each line from what is stated; Cade states no Part I or II amounts for an individual. Dollars: line 28 only; no Form 1040 line reads it.
+2. **Line 19 below zero.** The form says "subtract line 18 from line 11", with no floor. The regulation defines FDDEI as "the excess (if any)" of gross FDDEI over its deductions (`cfr-26-2025::sec::s1.250(b)-1::c-12`). Default: line 19 is never below 0, so the ratio is never negative. Dollars: only when the deductions exceed gross FDDEI; without the floor, line 21 and the deduction would be negative.
+3. **Line 20 when line 6 is zero.** The instruction says "enter zero on line 6 ... Enter zero on lines 21 and 28" (`::line-6::b01`) and is silent on line 20. Default: line 20 is blank (no denominator). No dollars.
+4. **Line 21 with no Part I.** A filer with GILTI only states no DEI. Default: Parts I and II are blank, and line 21 is 0, as the line 6 rule gives for no DEI. No dollars.
+5. **Line 24 for an individual.** The instruction says "Enter the taxable income of the domestic corporation (determined without regard to section 250)" (`::line-24::b01`). For a 962 individual, taxable income is the sum of the section 951(a) inclusions, the GILTI inclusion and their section 78 amounts (`cfr-26-2025::sec::s1.962-1::b-1-i-A`). Default: a stated answer; the engine does not figure it. No Form 1040 dollars.
+6. **The Line 26 Worksheet ratio (line D).** "Divide line B by line C" (`::line-26-worksheet::b01`), with no rounding. The worksheet is not printed, so the engine keeps every digit and rounds only line E. Line 20 is printed and is rounded (DECISIONS.md, 8993-1). Dollars: at most $1 on line 26.
+7. **The Line 27 instruction names the wrong reduction.** "Use the Line 27 Worksheet to compute the FDII reduction" (`::line-27::b01`); the worksheet computes the GILTI reduction (`::line-27::b02`). The engine follows the worksheet. No dollars.
+8. **Blank cells of Part II.** A column with no stated amount prints blank; a column (D) total prints when any of its columns holds an amount; line 11 prints a column when line 9c or 10c holds one. No dollars.
+
+## The statute in the law library (for docs/law-findings.md)
+
+The library's section 250 is the text as amended for tax years beginning after 2025: "33.34 percent of the foreign-derived deduction eligible income" and "40 percent of ... the net CFC tested income amount" (`usc-26-2025::sec::s250::a-1`), with no DTIR. The 2025 instructions date the change: "For tax years beginning on or after January 1, 2018, and before January 1, 2026, section 250 generally allows a deduction equal to the sum of 37.5% of the corporation's FDII plus 50% of its GILTI (thereafter, these deductions are reduced to 33.34% and 40%, respectively)" (`irs-8993-inst-2025::sec::important-reminders::b01`). This is a date difference, not a conflict: the engine follows the 2025 instructions. The regulation still prints 37.5% and 50% and its own later rates, 21.875% and 37.5% (`cfr-26-2025::sec::s1.250(a)-1::b-3`), which the amended statute replaced. The 2026 form will need new rules.
+
+## Links to join
+
+- **Line 22, the GILTI inclusion:** "Enter the amount of GILTI reported on Form 8992, Part II, line 5" (`::line-22::b01`). A stated answer now. When Form 8992 has rules, line 22 reads its Part II line 5.
+- **Line 29, the section 78 amount:** "from Form 1118, Schedule A, column 3(b)" (`::line-29::b01`). A stated answer now. Form 1118 has no rules yet.
+- **Lines 7b, 9b, 10b, 13 and 17, the partnership shares:** "reported to the partners on Schedule K-3 (Form 1065)" (`::information-from-partnership::b01`). Stated answers; the engine has no Schedule K-3 fact.
+
+## Proposals for a discussion
+
+**A section 962 computation.** Today the engine computes Form 8993 but sends nothing to Form 1040. The Form 1040 instructions say: "report the tax with respect to the section 962 election on Form 1040 or 1040-SR, line 16, and attach a statement showing how you figured the tax" (`irs-1040-inst-2025::sec::line-8o::b01`); the tax is "reduced by the amount of any foreign tax credits claimed on Form 1118 ... Check box 3 and enter the amount and '962'" (`irs-1040-inst-2025::sec::line-16::b01`). The section 250 deduction is not on line 12e (`irs-1040-inst-2025::sec::itemized-deductions::b01`). A computation would need:
+
+- A fact for the election, per CFC and year, and the rule that its inclusions leave Schedule 1 lines 8n and 8o.
+- The inclusions: section 951(a)(1) amounts (Form 5471 Schedule I) and the GILTI inclusion (Form 8992 Part II line 5), with their section 78 amounts.
+- The 962 taxable income (`cfr-26-2025::sec::s1.962-1::b-1-i`): the inclusions and section 78 amounts, less the section 965(c) deduction and the GILTI part of the section 250 deduction (Form 8993 line 29), and no other deduction.
+- The corporate rate of section 11 on that income, less the deemed-paid foreign tax credit of section 960 (Form 1118), limited as `cfr-26-2025::sec::s1.962-1::b-2-iv` sets.
+- A new part of Form 1040 line 16: the 962 tax, box 3 with "962", and the attached statement.
+- Later years: a distribution of earnings taxed under the election is income again to the extent it is more than the tax paid (`usc-26-2025::sec::s962::d`).
+
+Before: Form 8993 files and its lines compute; Form 1040 line 16 has no 962 tax. After: a 962 election fact moves the inclusions off Schedule 1 and adds the 962 tax to line 16.
+
+## Confidence by field group
+
+| Fields | Confidence |
+| --- | --- |
+| Header (name, SSN) | stated rule |
+| Part I, lines 1 to 8 | published example with numbers (26 CFR 1.250(b)-1(d)(3)(ii)(A), Example 1) |
+| Part II, lines 9a to 19, columns (A) to (D) | published example with numbers (Examples 1 and 2 of 1.250(b)-1(d)(3)); the floor at 0 on line 19 is the regulation's definition |
+| Line 20, the ratio | own reading of the decimal places (DECISIONS.md, 8993-1); the cap of 1 is a stated rule |
+| Lines 21 to 23 | published example with numbers (Example 1; 1.250(a)-1(f)) |
+| Lines 24 to 27, the limitation | published example with numbers (26 CFR 1.250(a)-1(f)) |
+| Lines 28 and 29, the deductions | published example with numbers (1.250(a)-1(f)); the section 78 amount on line 29 is a stated rule |
+| Unsupported | none |

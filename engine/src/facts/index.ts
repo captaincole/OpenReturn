@@ -200,6 +200,7 @@ export * from "./kinds/saversCredit.js";
 export * from "./kinds/scheduleK1.js";
 export * from "./kinds/section1256.js";
 export * from "./kinds/section179Recapture.js";
+export * from "./kinds/section250Deduction.js";
 export * from "./kinds/section338Allocation.js";
 export * from "./kinds/section721cContribution.js";
 export * from "./kinds/section965.js";
