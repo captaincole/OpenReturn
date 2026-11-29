@@ -11,4 +11,9 @@ export const form926Spec = makeFormSpec({
   relativeDir: "federal/926",
   register,
   resolveInfo: resolve926Info,
+  // One Form 926 for each transferee foreign corporation (federal/926/filingInfo.ts).
+  copies: {
+    count: (info) => Math.max(1, info?.form926Copies?.length ?? 1),
+    select: (info, index) => info && { ...info, form926CopyIndex: index },
+  },
 });
