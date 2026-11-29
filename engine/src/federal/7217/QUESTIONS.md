@@ -1,11 +1,11 @@
 # Form 7217 — open questions
 
-Each item names the text, what the engine does, and whether it changes dollars. The two conflicts are decided in the code and logged in `docs/rule-decisions.md` (rows A184 and A185).
+Each item names the text, what the engine does, and whether it changes dollars. The two conflicts are decided in the code and logged in `docs/rule-decisions.md` (rows passThrough-1 and 7217-1).
 
 ## Two texts conflict
 
-1. **Line 4's timing (row A184, `passThrough/partnerBasis.ts`).** The line asks for the basis "immediately before the distribution" (`irs-7217-inst-2025::sec::line-4::b01`); the Partner's Basis Worksheet it points to adds the whole year's income before it subtracts distributions (`irs-1065k1-inst-2025::sec::line-7::b01`, `::line-8a::b01`). Decided: line 4 is the worksheet's line 7, one basis for Form 7217 and the loss limit. Dollars: yes when the property's basis is limited (`furyk`: $36,000, not about $31,200). The statute (732(a)(2)) is silent on the timing.
-2. **Line 5b's value (row A185, `lines.ts`; revised 2026-11-28 after a review).** The line says "Enter the fair market value of the marketable securities" and sends the amount to K-1 box 19 code A (`irs-7217-inst-2025::sec::line-5b::b01`); code A is the value "reduced (but not below zero) by the reduction amount in section 731(c)(3)(B)" (`irs-1065k1-inst-2025::sec::box-19-distributions::b01`), as in Pub. 541 (`irs-pub-541-2025::sec::partner-s-gain-or-loss::b02`). Decided: the value less the reduction (the stated `section731cReduction` of each security); column (d) keeps the full value. Line 7 is the "Gain recognized", which the full value would overstate. Dollars: securities worth $10,000 with a $2,000 reduction, no cash and $5,000 of basis give line 5b $8,000 and line 7 $3,000, not $10,000 and $5,000. The statute, 731(c)(3)(B) (`usc-26-2025::sec::s731::c-3-B`), agrees, so there is no law finding.
+1. **Line 4's timing (row passThrough-1, `passThrough/partnerBasis.ts`).** The line asks for the basis "immediately before the distribution" (`irs-7217-inst-2025::sec::line-4::b01`); the Partner's Basis Worksheet it points to adds the whole year's income before it subtracts distributions (`irs-1065k1-inst-2025::sec::line-7::b01`, `::line-8a::b01`). Decided: line 4 is the worksheet's line 7, one basis for Form 7217 and the loss limit. Dollars: yes when the property's basis is limited (`furyk`: $36,000, not about $31,200). The statute (732(a)(2)) is silent on the timing.
+2. **Line 5b's value (row 7217-1, `lines.ts`; revised 2026-11-28 after a review).** The line says "Enter the fair market value of the marketable securities" and sends the amount to K-1 box 19 code A (`irs-7217-inst-2025::sec::line-5b::b01`); code A is the value "reduced (but not below zero) by the reduction amount in section 731(c)(3)(B)" (`irs-1065k1-inst-2025::sec::box-19-distributions::b01`), as in Pub. 541 (`irs-pub-541-2025::sec::partner-s-gain-or-loss::b02`). Decided: the value less the reduction (the stated `section731cReduction` of each security); column (d) keeps the full value. Line 7 is the "Gain recognized", which the full value would overstate. Dollars: securities worth $10,000 with a $2,000 reduction, no cash and $5,000 of basis give line 5b $8,000 and line 7 $3,000, not $10,000 and $5,000. The statute, 731(c)(3)(B) (`usc-26-2025::sec::s731::c-3-B`), agrees, so there is no law finding.
 
 ## Should we do this now
 
@@ -29,7 +29,7 @@ Each item names the text, what the engine does, and whether it changes dollars. 
 ### Proposals for a discussion
 
 - **A distribution gain as a Form 8949 row.** Before: line 7 (and the worksheet's line 11b) shows the gain, and the K-1 is a named gap. After: the gain becomes a Form 8949 row of its own, with the distribution date as the date sold and the holding period of the interest; the same row would carry the capital loss of a liquidation with only hot assets, and the section 737 gain.
-- **Income by date.** Before: line 4 counts the whole year's income for every distribution (row A184). After: a new answer on the holding gives the income up to each distribution date, and line 4 counts only that income.
+- **Income by date.** Before: line 4 counts the whole year's income for every distribution (row passThrough-1). After: a new answer on the holding gives the income up to each distribution date, and line 4 counts only that income.
 
 ## Second opinions
 
@@ -44,9 +44,9 @@ Each item names the text, what the engine does, and whether it changes dollars. 
 | Header (names, TINs, EIN, date) | stated rule |
 | Lines 1, 2 | stated rule (the partnership's statement) |
 | Line 3, Part II columns (a) to (d), line B (b) and (d) | stated rule |
-| Line 4 | stated rule, with decision A184 on the timing |
+| Line 4 | stated rule, with decision passThrough-1 on the timing |
 | Lines 5a to 7, 9, 10 | published example with numbers (Example 1, Jordan, Steve, Emily, Jo, Chin Ho) |
-| Line 5b | decision A185 (the reduced value), the statute agrees |
+| Line 5b | decision 7217-1 (the reduced value), the statute agrees |
 | Line 8 | own reading (item 1) |
 | Column (c) boxes | stated rule; (c)(ii) own reading (item 2) |
 | Column (e), line B (e) | published example with numbers (Example 2 Alex, Eun, Armando, Chin Ho); the decrease by depreciation then by basis has no published example with both steps |

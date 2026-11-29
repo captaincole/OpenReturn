@@ -81,7 +81,7 @@ const SECTION_751B =
  * fair market value (Part II column (d)) less its section 731(c)(3)(B)
  * reduction, not below zero.
  *
- * DECISION (2026-11-28, by the author; revised the same day): line 5b is the
+ * DECISION (2026-11-28, by the author, 7217-1): revised the same day. line 5b is the
  * value less the reduction. The form: "Fair market value of marketable
  * securities (as defined in section 731(c)) received in the distribution", and
  * its line: "Enter the fair market value of the marketable securities ... The

@@ -47,7 +47,7 @@ export function aboveThreshold(
   return income > limits.threshold;
 }
 
-// MANUAL EDIT: an SSTB in the phase-in range needs Schedule A (Form 8995-A), not modeled.
+// MANUAL EDIT: an SSTB in the phase-in range takes its amounts from Schedule A (Form 8995-A); unanswered, it waits.
 export function needsScheduleA(
   form: Record<string, unknown>,
   info: PartIInfo,

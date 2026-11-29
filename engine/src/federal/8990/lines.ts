@@ -1,0 +1,206 @@
+/*
+ * Form 8990's arithmetic, pure: each function takes the amounts a line reads
+ * and returns the line. Amounts are whole dollars; the 30% line rounds to the
+ * nearest dollar (money.ts). The corpus block that states each rule is in the
+ * comment above it, after "irs-8990-inst-2025::sec::" unless another document
+ * is named.
+ */
+
+import { atLeast, roundDollars, sum } from "../../money.js";
+
+/* line-26::b01: "The applicable percentage is 30% (30% ATI limitation)." */
+export const APPLICABLE_PERCENTAGE = 0.3;
+
+/*
+ * who-must-file::b07: "For tax years beginning in 2025, a taxpayer meets the
+ * gross receipts test if the taxpayer has average annual gross receipts of $31
+ * million or less for the 3 prior tax years."
+ */
+export const GROSS_RECEIPTS_TEST_2025 = 31_000_000;
+
+/*
+ * who-must-file::b06: "A small business taxpayer is a taxpayer that is not a
+ * tax shelter ... and meets the gross receipts test". Undefined while an answer
+ * is missing; a tax shelter needs no receipts answer.
+ */
+export function isSmallBusinessTaxpayer(
+  taxShelter: boolean | undefined,
+  averageAnnualGrossReceipts: number | undefined,
+): boolean | undefined {
+  if (taxShelter === true) return false;
+  if (taxShelter === undefined || averageAnnualGrossReceipts === undefined) return undefined;
+  return averageAnnualGrossReceipts <= GROSS_RECEIPTS_TEST_2025;
+}
+
+/* One Schedule A line 43 row: columns (c), (d), (f) and (g) as the K-1 and last year's form give them. */
+export interface PartnershipInputs {
+  currentExcessExpense: number;
+  priorCarryforward: number;
+  excessTaxableIncome: number;
+  excessInterestIncome: number;
+}
+
+export interface PartnershipRow extends PartnershipInputs {
+  /* Column (e): (c) plus (d). */
+  totalExcessExpense: number;
+  /* Column (h): treated as paid or accrued this year. */
+  treatedAsPaid: number;
+  /* Column (i): carried to next year. */
+  carryforward: number;
+}
+
+/*
+ * part-i::b02, ::b03: column (e) is "(c) plus (d)"; column (h) is "the lesser
+ * of: The total excess business interest expense amount in column (e), or The
+ * current year excess taxable income in column (f) plus the current year
+ * excess business interest income in column (g) from the same partnership";
+ * column (i) is "Columns 43(e) minus (h)".
+ */
+export function partnershipRow(inputs: PartnershipInputs): PartnershipRow {
+  const totalExcessExpense = sum(inputs.currentExcessExpense, inputs.priorCarryforward);
+  const treatedAsPaid = Math.min(
+    totalExcessExpense,
+    sum(inputs.excessTaxableIncome, inputs.excessInterestIncome),
+  );
+  return {
+    ...inputs,
+    totalExcessExpense,
+    treatedAsPaid,
+    carryforward: totalExcessExpense - treatedAsPaid,
+  };
+}
+
+/* The amounts Part I's limit reads (lines 1 to 4, 22, 23 and 24). */
+export interface LimitInputs {
+  line1: number;
+  line2: number;
+  line3: number;
+  line4: number;
+  line22: number;
+  line23: number;
+  line24: number;
+}
+
+export interface LimitLines {
+  line5: number;
+  line25: number;
+  line26: number;
+  line27: number;
+  line28: number;
+  line29: number;
+  line30: number;
+  line31: number;
+}
+
+/*
+ * Lines 5 and 25 to 31: line 5 "Add lines 1 through 4"; line 25 "Add lines 23
+ * and 24"; line 26 multiplies line 22 by the applicable percentage
+ * (line-26::b01); lines 27 and 28 copy lines 25 and 4; line 29 "Add lines 26,
+ * 27, and 28"; line 30 is "the smaller of line 29 or line 5" (line-30::b01);
+ * line 31 "Subtract line 29 from line 5. If zero or less, enter -0-" (line-31::b01).
+ */
+export function limitLines(inputs: LimitInputs): LimitLines {
+  const line5 = sum(inputs.line1, inputs.line2, inputs.line3, inputs.line4);
+  const line25 = sum(inputs.line23, inputs.line24);
+  const line26 = roundDollars(inputs.line22 * APPLICABLE_PERCENTAGE);
+  const line29 = sum(line26, line25, inputs.line4);
+  return {
+    line5,
+    line25,
+    line26,
+    line27: line25,
+    line28: inputs.line4,
+    line29,
+    line30: Math.min(line29, line5),
+    line31: atLeast(0, line5 - line29),
+  };
+}
+
+/*
+ * Line 22: "Combine lines 6, 16, and 21"; lines 17 to 21 print in parentheses,
+ * so line 21 is taken off. line-22::b01: "If line 22 is zero or less, enter zero."
+ */
+export function adjustedTaxableIncome(line6: number, line16: number, line21: number): number {
+  return atLeast(0, line6 + line16 - line21);
+}
+
+/*
+ * Lines 17 and 21 when every other line of Section II is known: line 21 is
+ * what lines 6 and 16 leave above line 22, and line 17 what lines 18 to 20
+ * leave of line 21 (QUESTIONS.md, "Line 17"). A part of line 17 below zero is
+ * a nonbusiness loss: it moves to line 7 (line-7::b01), so no line is negative.
+ */
+export interface ReductionLines {
+  line7: number;
+  line16: number;
+  line17: number;
+  line21: number;
+}
+
+export function nonbusinessIncomeLines(
+  line6: number,
+  additions: { line7: number; line16: number },
+  otherReductions: number,
+  line22: number,
+): ReductionLines {
+  const line21 = line6 + additions.line16 - line22;
+  const line17 = line21 - otherReductions;
+  if (line17 >= 0) return { ...additions, line17, line21 };
+  return {
+    line7: additions.line7 - line17,
+    line16: additions.line16 - line17,
+    line17: 0,
+    line21: otherReductions,
+  };
+}
+
+/*
+ * The disallowed interest by source. Floor plan interest is never limited
+ * (who-must-file::b18).
+ *
+ * DECISION (2026-11-28, by the author): which interest line 31 disallows
+ * first. Text A, in the paragraph on C corporations: "Current year business
+ * interest expense is deducted before disallowed business interest expense
+ * carryforwards" (revenue-procedure-2021-9-revenue-procedure::b11); the
+ * regulations state that order for a C corporation
+ * (cfr-26-2025::sec::s1.163(j)-5::b-2) and name none for an individual. Text B:
+ * "the disallowed business interest expense must be allocated to each source in
+ * proportion to the total amount of business interest expense from each
+ * source" (line-30::b02), which could take the carryforward as one more source.
+ * The engine follows Text A for every taxpayer: line 31 comes first out of the
+ * carryforward (line 2), and the rest off this year's interest in proportion
+ * to each source; one order applied the same way every time, the one the
+ * instructions print.
+ */
+export interface DisallowedSplit {
+  /* The part of line 2 allowed this year. */
+  carryforwardAllowed: number;
+  /* The part of this year's interest disallowed, by source, in the order given. */
+  currentDisallowed: number[];
+}
+
+export function disallowedBySource(
+  line31: number,
+  carryforward: number,
+  currentBySource: number[],
+): DisallowedSplit {
+  const fromCarryforward = Math.min(line31, carryforward);
+  const fromCurrent = line31 - fromCarryforward;
+  return {
+    carryforwardAllowed: carryforward - fromCarryforward,
+    currentDisallowed: inProportion(fromCurrent, currentBySource),
+  };
+}
+
+/*
+ * An amount split in proportion to the parts, each share rounded to the dollar
+ * and the largest part taking what rounding left, so the shares add to the amount.
+ */
+export function inProportion(amount: number, parts: number[]): number[] {
+  const total = sum(...parts);
+  if (amount === 0 || total === 0) return parts.map(() => 0);
+  const shares = parts.map((part) => roundDollars((amount * part) / total));
+  const largest = parts.indexOf(Math.max(...parts));
+  shares[largest] = amount - sum(...shares.filter((_, index) => index !== largest));
+  return shares;
+}

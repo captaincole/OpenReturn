@@ -166,7 +166,7 @@ function unknownEffect(entity: PassThroughEntity, item: PassThroughItem): boolea
   }
   if (item.type === "distribution") return item.detail !== CASH_DISTRIBUTION;
   if (item.type === "other_information") return item.detail === "business_interest_expense";
-  if (item.type === "other_deduction") return item.detail === "excess_business_interest_expense";
+  if (item.type === "excess_business_interest_expense") return true;
   return roleOf(item.type) === "unknown";
 }
 
@@ -290,7 +290,7 @@ function allocate(basis: number, amounts: number[]): number[] {
  * The K-1's Forms 7217, in date order, from the worksheet's line 7: the basis
  * before any distribution, all of the year's increases included.
  *
- * DECISION (2026-11-28, by the author): Form 7217 line 4 of the first date is
+ * DECISION (2026-11-28, by the author, passThrough-1): Form 7217 line 4 of the first date is
  * the worksheet's line 7, with all of the year's income, for every
  * distribution. Form 7217: "Enter the adjusted basis of your interest in the
  * partnership (outside basis) immediately before the distribution"

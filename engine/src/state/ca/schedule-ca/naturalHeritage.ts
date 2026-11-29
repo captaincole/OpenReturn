@@ -18,6 +18,7 @@ import type { FormAccessor, FormSpec } from "../../../defineForm.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { Form3503FilingInfo } from "../3503/filingInfo.js";
+import { freshFruitCharitableGap } from "../3814/deductionReduction.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import type { ScheduleCa } from "./types.js";
 
@@ -53,6 +54,9 @@ export function naturalHeritageLine12Subtraction(
   form: Form,
   info: Form3503FilingInfo,
 ): number | Unsupported | undefined {
+  // FTB 3814's credit reduces a charitable deduction for the donated food (3814/deductionReduction.ts).
+  const freshFruit = freshFruitCharitableGap(info);
+  if (freshFruit !== undefined) return freshFruit;
   const amounts = disallowedDeductions(info);
   if (amounts !== undefined && amounts.length === 0) return unsupported(LINE_12_SUBTRACTIONS_GAP);
   const federalLine12 = numberOrBlank(form["schedule-a.0.line.12_gifts_other_than_cash"]);

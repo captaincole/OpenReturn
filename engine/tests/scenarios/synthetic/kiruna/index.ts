@@ -23,6 +23,7 @@ const FORM_IDS = [
   "schedule-ca",
   "schedule-p",
   "form-3801-cr",
+  "form-3523",
   "form-540",
 ];
 
