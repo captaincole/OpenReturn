@@ -201,11 +201,41 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     ],
   },
   /*
-   * Form 1040: only the lines the GILTI inclusion does not change. Form 8992,
-   * Part II, line 5 ($1,000,124 by this schedule's own computation) goes to
-   * Schedule 1 line 8o (irs-8992-inst-2025::sec::part-ii::b01), and Form 8992
-   * has no rules yet, so total income, taxable income, tax and the refund are
-   * not locked here: they change when Form 8992 gets its rules.
+   * Form 8992: every line from Schedule A's line 1 totals (federal/8992).
+   * Added when Form 8992 got its rules (2026-11-29); before, every line was blank.
+   */
+  "form-8992": {
+    engineFields: {
+      "form-8992.0.part1.1_sum_net_tested_income": 1743425,
+      "form-8992.0.part1.2_sum_net_tested_loss": 251001,
+      "form-8992.0.part1.3_net_cfc_tested_income": 1492424,
+      "form-8992.0.part2.1_net_cfc_tested_income": 1492424,
+      "form-8992.0.part2.2_deemed_tangible_income_return": 590000,
+      "form-8992.0.part2.3a_sum_tested_interest_expense": 128700,
+      "form-8992.0.part2.3b_sum_tested_interest_income": 31000,
+      "form-8992.0.part2.3c_specified_interest_expense": 97700,
+      "form-8992.0.part2.4_net_dtir": 492300,
+      // Line 5 equals Schedule A, line 1, column (l).
+      "form-8992.0.part2.5_gilti": 1000124,
+    },
+    renderedText: {
+      "form-8992.0.header.filer_name": "Selucia Marrowind & Davram Marrowind",
+      "form-8992.0.header.a_filer_identifying_number": "400-00-8992",
+      "form-8992.0.header.us_shareholder_name": "Selucia Marrowind",
+      "form-8992.0.header.b_us_shareholder_identifying_number": "400-00-8992",
+    },
+  },
+  /* Schedule 1: line 8o is Form 8992, Part II, line 5 (irs-1040-inst-2025::sec::line-8o::b01). */
+  "schedule-1": {
+    engineFields: {
+      "schedule-1.0.line.8o": 1000124,
+      "schedule-1.0.line.9": 1000124,
+      "schedule-1.0.line.10": 1000124,
+    },
+  },
+  /*
+   * Form 1040. Lines 8 to 37 were filled when Form 8992 got its rules: the
+   * inclusion ($1,000,124) reaches line 8 through Schedule 1 line 10.
    */
   "form-1040": {
     engineFields: {
@@ -213,16 +243,33 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.1a": 240000,
       // Line 1z — Add lines 1a through 1h
       "form-1040.line.1z": 240000,
+      // Line 8 — Additional income from Schedule 1, line 10
+      "form-1040.line.8": 1000124,
+      // Line 9 — Total income
+      "form-1040.line.9": 1240124,
+      // Line 11a — Adjusted gross income
+      "form-1040.line.11a": 1240124,
+      "form-1040.line.11b": 1240124,
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 31500,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 31500,
+      // Line 15 — Taxable income
+      "form-1040.line.15": 1208624,
+      // Line 16 — Tax: 202,154.50 + 37% × (1,208,624 − 751,600)
+      "form-1040.line.16": 371253,
+      "form-1040.line.18": 371253,
+      "form-1040.line.22": 371253,
+      // Line 24 — Total tax
+      "form-1040.line.24": 371253,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 38500,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 38500,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 38500,
+      // Line 37 — Amount you owe: 371,253 − 38,500
+      "form-1040.line.37": 332753,
     },
   },
 };

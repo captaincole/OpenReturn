@@ -6,10 +6,9 @@ Form: Schedule A (Form 8992) (Rev. December 2022), for 2025 returns. Instruction
 
 - A U.S. shareholder that is not in a U.S. consolidated group attaches Schedule A to Form 8992 (`general-instructions::b01`; `schedule-a::b01`). The filer here is an individual. Schedule B (consolidated groups) is out of scope.
 - It files by its own decision `decisions.scope.must_file_8992_schedule_a`; else when Form 8992's decision `decisions.scope.must_file_8992` is true; else when a CFC is stated (`cfc_tested_item.<slug>`) and Form 8992 is not decided off.
-- It never files alone: "Include Form 8992 and Schedule A (Form 8992) with your return" (`part-i::b01`). Form 8992 files only on its decision, so while that decision is not true the schedule lists `decisions.scope.must_file_8992` in its missing inputs and its lines stay blank. Without this, a return with CFCs looked complete with no inclusion on it (tax review, 2026-11-29).
-- Until Form 8992 has rules, the return shows Form 8992 with every line blank ("No binding registered"), and Schedule 1 line 8o stays off the return. The selucia scenario locks only the Form 1040 lines that the inclusion does not change.
+- It never files alone: "Include Form 8992 and Schedule A (Form 8992) with your return" (`part-i::b01`). Form 8992 now files from the same CFC facts (`federal/8992/resolveInfo.ts`), so the schedule no longer waits for `decisions.scope.must_file_8992`. Its own decision of true with Form 8992 decided off makes every line unsupported.
 - One fact per CFC (`facts/kinds/cfcTestedItem.ts`), in U.S. dollars: Schedule I-1 lines 6 to 10c "must be converted to U.S. dollars" (`irs-5471-inst-2025::sec::schedule-i-1::b01`). The pro rata shares are stated, not computed: they follow Regulations section 1.951A-1(d), which needs the CFC's stock, its distributions and the shareholder's holding period.
-- It sends no amount to Form 1040. Form 8992, Part II, line 5 goes to Schedule 1 line 8o (`part-ii::b01`), and Form 8992 has no rules yet.
+- It sends no amount to Form 1040 itself. Form 8992 reads its figures, and Form 8992, Part II, line 5 goes to Schedule 1 line 8o (`part-ii::b01`; `federal/8992/receivers.ts`).
 
 ## Exports for Form 8992 (next wave)
 
@@ -22,7 +21,7 @@ Form: Schedule A (Form 8992) (Rev. December 2022), for 2025 returns. Instruction
 ## Links to join
 
 - **The CFC's Form 5471 fact.** Another agent defines the foreign corporation for Form 5471 at the same time. This schedule's fact states the name, the EIN or reference ID and the Schedule I-1 amounts itself. When both merge, the slug of `cfc_tested_item.<slug>` should be the slug of that corporation's Form 5471 fact, so the name, the identifier ("the reference ID number on Form 5471 and the reference ID number used on Schedule A ... must be the same", `schedule-a::b03`) and Schedule I-1 lines 6, 8, 9c, 9d and 10c come from one place.
-- **Form 8992 line 5.** Column (l) multiplies this schedule's own computation of Form 8992, Part II, line 5. When Form 8992 has rules, its line 5 must equal `form8992.partII.line5`.
+- **Form 8992 line 5.** Joined (2026-11-29): Form 8992 reads `form8992` here (`federal/8992/lines.ts`), so its line 5 is the amount column (l) multiplies. The header's shareholder name and item B are in `header.ts`, shared by both forms.
 - **Form 5471 Schedules J and P.** Column (l) "is used in completing Schedule J ... and Schedule P" (`schedule-a::b06`). Those schedules can read `rows[].allocatedInclusion` by the CFC's key.
 
 ## Two texts conflict
@@ -31,9 +30,7 @@ Form: Schedule A (Form 8992) (Rev. December 2022), for 2025 returns. Instruction
 
 ## Should we do this now
 
-Each doubt below has no conflicting text, and each default is done in the code. Item 10 is for `docs/law-findings.md`. One more item is not done now:
-
-- **Form 8992's rules and Schedule 1 line 8o.** Not now: Form 8992 gets its rules in the next wave, by another agent, after this schedule merges. Until then the schedule waits for Form 8992's decision, Form 8992 prints blank, and the inclusion does not reach Form 1040.
+Each doubt below has no conflicting text, and each default is done in the code. Item 10 is for `docs/law-findings.md`. Form 8992's rules and Schedule 1 line 8o are done (`federal/8992`).
 
 1. **The heading of column (k).** It reads "Divide Col. (e) by Col. (e), Line 1 Total". It is not a typo once read with the instructions: this row's column (e) divided by line 1's column (e) total, "for each CFC with an amount in column (e) ... divide that amount by the total on line 1, column (e)" (`schedule-a::b05`). No dollars change.
 2. **Rounding of column (k).** "Enter the result to four decimal places" (`schedule-a::b05`) gives no rule for the fifth digit. Default: half up (`roundToPlaces`). It changes column (l) by at most 0.00005 × line 5.

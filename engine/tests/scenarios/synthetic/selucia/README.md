@@ -4,9 +4,11 @@ Selucia and Davram Marrowind are married and file jointly. They live in Houston,
 
 Each has a W-2. Selucia also owns stock in twelve controlled foreign corporations (CFCs). She is their U.S. shareholder, so she files Schedule A (Form 8992). Each CFC is one stated answer, `cfc_tested_item.<slug>`, with the amounts of its Schedule I-1 (Form 5471) in U.S. dollars and her pro rata share of each. The return is federal only: Texas has no income tax.
 
-Schedule A never files alone, so the couple answer `decisions.scope.must_file_8992` = true and Form 8992 files with it. Form 8992 has no rules yet: its lines are blank, and the inclusion ($1,000,124, Part II line 5 by Schedule A's own computation) does not reach Schedule 1 line 8o or Form 1040. Schedule A sends nothing to Form 1040 itself. `expected.ts` locks only the Form 1040 lines the inclusion does not change; total income, tax and the refund below are what the engine prints today, and they change when Form 8992 gets its rules.
+The couple answer `decisions.scope.must_file_8992` = true; the CFC facts would file Form 8992 without it. Form 8992 reads Schedule A's totals, and its Part II line 5 ($1,000,124) goes to Schedule 1 line 8o and Form 1040 line 8. Schedule A sends nothing to Form 1040 itself.
 
-Forms that file: Form 1040, Form 8992 (no rules yet), Schedule A (Form 8992) (page 1 and one continuation sheet).
+When Form 8992 got its rules (2026-11-29), these lines were filled and locked: every Form 8992 line, Schedule 1 lines 8o, 9 and 10, and Form 1040 lines 8, 9, 11a, 11b, 15, 16, 18, 22, 24 and 37. Each was blank or not locked before only because Form 8992 had no rules. No Schedule A value changed.
+
+Forms that file: Form 1040, Schedule 1, Form 8992, Schedule A (Form 8992) (page 1 and one continuation sheet).
 
 ## What it covers
 
@@ -46,11 +48,14 @@ Forms that file: Form 1040, Form 8992 (no rules yet), Schedule A (Form 8992) (pa
 | Sheet row 1 (k), (l) | 0.09407 → 0.0941; 94,111.67 | 0.0941; 94,112 |
 | Total (k), (l) | the ratios add to 1.0000; 1,000,124 × 1.0000 | 1.0000; 1,000,124 |
 | Sheet totals | rows 11 and 12 only | (c) 164,000; (d) 25,000; (i) 3,500; (l) 94,112 |
-| 1040 line 1a, 9, 11a | W-2 box 1: 180,000 + 60,000 | 240,000 |
+| Schedule 1 lines 8o, 9, 10 | Form 8992 Part II line 5 | 1,000,124 |
+| 1040 line 1a | W-2 box 1: 180,000 + 60,000 | 240,000 |
+| 1040 line 8 | Schedule 1 line 10 | 1,000,124 |
+| 1040 line 9, 11a | 240,000 + 1,000,124 | 1,240,124 |
 | 1040 line 12e | joint standard deduction | 31,500 |
-| 1040 line 15 | 240,000 − 31,500 | 208,500 |
-| 1040 line 16 | 2,385 + 8,772 + 24,145 + 24% × 1,800 | 35,734 |
+| 1040 line 15 | 1,240,124 − 31,500 | 1,208,624 |
+| 1040 line 16 | 202,154.50 + 37% × (1,208,624 − 751,600) | 371,253 |
 | 1040 line 25a | W-2 box 2: 32,000 + 6,500 | 38,500 |
-| 1040 line 34, 35a | 38,500 − 35,734 | 2,766 |
+| 1040 line 37 | 371,253 − 38,500 | 332,753 |
 
 Row 1 with the exact ratio would be $240,935: decision 8992-schedule-a-1 in `engine/src/federal/8992-schedule-a/DECISIONS.md`.
