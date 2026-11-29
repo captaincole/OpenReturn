@@ -26,6 +26,7 @@ Decided by the author, each with a `DECISION` comment and a row in `DECISIONS.md
 6. **Columns 7, 8, 11 and 12** are stated amounts. The instructions point to the section 861 regulations and to an attached schedule (`::part-i::b03`). No rule here to figure them.
 7. **Amounts in U.S. dollars.** "If it is necessary to convert from foreign currency, attach a statement explaining how the rate was determined" (`::method-of-reporting::b01`). The fact holds dollars, as the Form 1118 rows do.
 8. **Section 863(b) income** uses one line, with column 1(a) blank and "863(b)" in column 1(b) (`::part-i::b01`). Two such lines are unsupported: the engine does not merge stated lines.
+9. **Column 10 with amounts in cents.** Column 10 is "column 6 minus column 9" (`::part-i::b03`). The engine subtracts the two rounded columns, as the repository's rounding rule says for a line defined as arithmetic on other lines. Example: $200,000.09 less $20,000.50 gives 200,000 − 20,001 = 179,999, not the rounded cent result 180,000. A blind fill made the same choice. The difference is at most $1.
 
 ## Larger cases the engine leaves unsupported
 
@@ -48,7 +49,9 @@ None new. The section 962 computation and the attached pages are Form 1118's pro
 
 ## Second opinions
 
-- **PolicyEngine-US**: not compared. It models no Form 1118 (Form 1118's QUESTIONS.md).
+- **PolicyEngine-US** 2.155.1 (commit c44636b2b7): not modeled. Its IRS variables and parameters have no section 907 rule, no foreign oil and gas income and no corporate rate; its foreign tax credit is the individual's Form 1116. Nothing to compare.
+- **IRS Direct File**: not compared. It covers no corporate form and no foreign tax credit of a corporation.
+- **Blind fill** (2026-11-29): a preparer filled 14 cases from the blank form and its instructions only. All 154 values match the engine, blanks included. Its doubts are doubts 1, 2 and 9 above and decisions 1118-schedule-i-1 and -2.
 - **The statute** (`usc-26-2025::sec::s907::a`, `::f-1`, `::f-2-A`) and the regulations (`cfr-26-2025::sec::s1.907(a)-1`, `s1.907(f)-1`) agree with the form's lines. No finding for `docs/law-findings.md`.
 
 ## Confidence
