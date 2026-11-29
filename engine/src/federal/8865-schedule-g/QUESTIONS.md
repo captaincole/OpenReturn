@@ -34,6 +34,19 @@ Each is a default the engine applies. "Dollars" says whether it changes a printe
 12. **Line 4a column 2.** The box prints "From Part I additional statement(s), if any". The engine adds the count and the line numbers ("2 properties (lines 5 to 6)"). Dollars: no.
 13. **Part VI rows.** One stated line per row; the third row joins the rest with "; ". Dollars: no.
 14. **Header boxes.** "Successor partnership" and "Successor U.S. transferor" are stated; the instructions do not explain them. Dollars: no.
+15. **Tax recovery above book recovery.** The book-tax difference then grows. The engine does not raise column (b): the regulations speak only of "decreases in the difference" (`cfr-26-2025::sec::s1.721(c)-1::b-13`). Equipment at $200,000 with basis $150,000, book $10,000, tax $30,000: (b) stays $50,000. Dollars: yes, column (b).
+16. **Column (b) never below 0.** A recognized gain larger than what remains after cost recovery floors (b) at 0. A trademark with $100,000 at the start, $30,000 decrease and $90,000 recognized: (b) is $0, not -$20,000. Dollars: yes, column (b).
+17. **Cents in value and basis.** Column 6(c) is the rounded 6(a) less the rounded 6(b), the rule for a line defined as arithmetic on other lines (CLAUDE.md, rounding). Value $1,000.49 and basis $399.50 print 1,000, 400 and 600, not 601. Dollars: yes, $1 on column 6(c).
+18. **Equal values.** Properties with the same value at contribution keep the order the fact lists them; the instructions give only "descending order of FMV" (`general-instructions-2::b01`). Dollars: the totals do not change; which line shows which basis can.
+
+## Blind fill
+
+A preparer filled 15 cases by hand from the blank form and the instructions only (2026-11-29). Every amount matched the engine. The only differences: Part II "Total" columns (d) and (e) print blank when no property has an amount; the preparer wrote 0 (26 lines, no dollars). Doubts 15 to 18 above came from that fill.
+
+## Second opinions
+
+- **PolicyEngine-US 2.155.1** (commit c44636b2b7): it does not model section 721(c), Form 8865 or its schedules. A search of its IRS variables and parameters for 721, 8865, remedial and gain deferral found nothing. Nothing to compare.
+- **IRS Direct File**: it covers simple returns only, with no foreign partnership forms. Nothing to compare.
 
 ## Named gaps
 
