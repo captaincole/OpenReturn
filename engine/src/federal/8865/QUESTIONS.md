@@ -39,6 +39,15 @@ Each doubt has no conflicting text. The default is the engine's reading.
 19. **The multiple Category 1 filers exception.** The filer who files for others attaches a Schedule N for each and a statement (`exceptions-to-filing::b01`). Default: item F prints the other filers; the attachments are not modeled. Dollars: none.
 20. **Schedule D (Form 1065).** A Category 1 filer attaches it (`schedule-d-form-1065-capital::b01`). The engine has it as its own form, filed by its own decision. Dollars: none.
 21. **Schedule B line 4 and Schedule A-3.** "The total amount of ordinary income or loss from each partnership must also be included on Schedule B, line 4" (`schedule-a-3-affiliation-schedule::b01`). Default: both are stated; the engine does not check one against the other. Dollars: none.
+22. **Schedule L line 9b, the columns.** The face prints columns (a) and (b) for the start of the year and (c) and (d) for the end (`irs-8865-face-2025::sec::face-page-4::b02`). The column rules are in the Instructions for Form 1065, which the corpus does not hold. Default: the gross amount and the accumulated depreciation go in column (c), and the net amount goes in column (d), which lines 14 and 22 add. Dollars: with the gross in column (d), a $1,000,000 building with $400,000 depreciation would add $400,000 more to line 14. The blind fill read it the same way.
+23. **Schedule L when item H11 is "Yes".** The face says the schedule is "Not required if Item H11, page 1, is answered 'Yes'" (`irs-8865-face-2025::sec::face-page-4::b02`). Default: the schedule stays blank, even when a balance sheet is stated. Dollars: the balance sheet does not print. The blind fill read it the same way.
+24. **Schedule N, which side a column reports.** Column (a) reports "transactions between the foreign partnership and the person filing the Form 8865" (`irs-8865-inst-2025::sec::schedule-n-transactions-between::b01`). Default: a stated row is the partnership's side, so a sale of inventory to the filer is line 1 and a distribution paid to the filer is line 16. A distribution to another 10% owner is column (d), which a Category 2 filer does not complete. Dollars: a row read from the filer's side would move its amount between lines 1 to 9 and lines 10 to 18. The blind fill read it the same way.
+
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 15 cases from the blank form and the instructions only. All 60 values match the engine: the categories of filers, the exceptions, item H11, Schedules B, K, L, M-1, M-2 and N, and the euro translation at 0.886.
+- **PolicyEngine-US 2.155.1** (commit c44636b2). It does not model Form 8865, sections 6038, 6038B or 6046A, or foreign partnerships. Nothing compared.
+- **IRS Direct File.** Not compared: it supports no foreign partnership.
 
 ## Proposals for a discussion
 
@@ -48,14 +57,14 @@ Each doubt has no conflicting text. The default is the engine's reading.
 
 ## Confidence by field group
 
-| Field group | Confidence |
-| --- | --- |
-| Line A, the categories of filers | Published example with numbers (the 55% example; the 15% contribution example) |
-| The schedules each category completes | Stated rule (the chart), with decisions 8865-2 and 8865-3 |
-| Header, items B to H, lines 13 and 14 | Stated rule |
-| Item H11 | Stated rule; own reading for a loss (doubt 1) |
-| G8b and the translation | Own reading (decision 8865-1) |
-| Schedule B, K, L, M-1, M-2, N totals | Stated rule (the face's arithmetic) |
-| Schedule K stated lines, Schedule L stated lines, Schedule M | Stated answers |
-| Items D, H10b, H12b to H12d, address, signature | Stated rule: blank for an individual |
-| Rows beyond the face | Unsupported (no attached statement) |
+| Field group                                                  | Confidence                                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Line A, the categories of filers                             | Published example with numbers (the 55% example; the 15% contribution example) |
+| The schedules each category completes                        | Stated rule (the chart), with decisions 8865-2 and 8865-3                      |
+| Header, items B to H, lines 13 and 14                        | Stated rule                                                                    |
+| Item H11                                                     | Stated rule; own reading for a loss (doubt 1)                                  |
+| G8b and the translation                                      | Own reading (decision 8865-1)                                                  |
+| Schedule B, K, L, M-1, M-2, N totals                         | Stated rule (the face's arithmetic)                                            |
+| Schedule K stated lines, Schedule L stated lines, Schedule M | Stated answers                                                                 |
+| Items D, H10b, H12b to H12d, address, signature              | Stated rule: blank for an individual                                           |
+| Rows beyond the face                                         | Unsupported (no attached statement)                                            |
