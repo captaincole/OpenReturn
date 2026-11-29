@@ -33,7 +33,7 @@ Forms that file: Form 1040, Schedule 1, Schedule D, Form 4797, Form T (Timber).
 | T Part II line 7 | 2,430 + 60 + 90 + 50 + 20 + 750; 261,000 + 2,500 + 3,000 + 123,000 + 1,500 | 3,400; 391,000 |
 | T Part II line 8 | 391,000 ÷ 3,400 | 115.0000 |
 | T Part II lines 11, 12 | Part III rows 300 + 100; 400 × 115 | 400; 46,000 |
-| T Part II lines 13, 14 | 40 × 115 = 4,600, less than the FMV decrease | 40; 6,500 |
+| T Part II lines 13, 14 | the FMV decrease, under the block's basis left (t-timber-4); the basis of the timber lost, 40 × 115 = 4,600, does not limit it | 40; 6,500 |
 | T Part II line 15 | 0 + 400 + 40; 0 + 46,000 + 6,500 | 440; 52,500 |
 | T Part II line 16 | 3,400 − 440; 391,000 − 52,500 | 2,960; 338,500 |
 | T Part II lines 18a, 18b | no election, none to revoke | No; No |

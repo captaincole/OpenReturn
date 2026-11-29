@@ -66,18 +66,30 @@ const basisOf = (line7b: number, line7a: number, quantity: number): number =>
   line7a > 0 ? roundDollars((line7b * quantity) / line7a) : 0;
 
 /*
- * Line 14: "Allowable basis of loss plus any excess amount where decrease in
- * FMV (before and after the casualty) exceeds the standard depletion amount,
- * but not the block basis" (irs-t-timber-inst-2025::sec::lines-1-through-6::b01:
- * the loss is the decrease in FMV of the block, "not to exceed the basis in
- * the affected block"). The block basis left is line 7b less lines 10 and 12.
+ * DECISION (2026-11-29, by the author, t-timber-4): line 14 is the decrease in
+ * the block's FMV, not more than the block's basis, also when the decrease is
+ * smaller than the basis of the timber lost. The face: "Allowable basis of loss
+ * plus any excess amount where decrease in FMV (before and after the casualty)
+ * exceeds the standard depletion amount, but not the block basis"
+ * (irs-t-timber-face-2025::sec::face-part-ii::b02). The instructions, "Line 14,
+ * column (b)": "The casualty loss limitation is determined by the decrease in
+ * fair market value (FMV) of the Single Identifiable Property (block) before and
+ * after the casualty event, not to exceed the basis in the affected block"
+ * (irs-t-timber-inst-2025::sec::lines-1-through-6::b01). The engine follows the
+ * line's own instruction, which 26 CFR 1.165-7(b)(1) supports (the lesser of
+ * the decrease in FMV and the adjusted basis); the face states only the case of
+ * a larger decrease.
+ *
+ * With no stated decrease, line 14 is the basis of the timber lost (line 8
+ * times line 13), the face's "allowable basis of loss" (QUESTIONS.md, question
+ * 14). The block basis left is line 7b less lines 10 and 12.
  */
 export function line14(
   standard: number,
   fmvDecrease: number | undefined,
   basisLeft: number,
 ): number {
-  const loss = Math.max(standard, roundDollars(fmvDecrease ?? 0));
+  const loss = fmvDecrease === undefined ? standard : roundDollars(fmvDecrease);
   return Math.min(loss, atLeast(0, basisLeft));
 }
 

@@ -143,8 +143,17 @@ describe("Part II limits", () => {
 });
 
 describe("Part II line 14 (irs-t-timber-inst-2025::sec::lines-1-through-6::b01)", () => {
-  it("is the basis of the timber lost when the FMV fell less", () => {
-    expect(line14(4600, 3000, 100000)).toBe(4600);
+  it("is the decrease in FMV when it is less than the basis of the timber lost (t-timber-4)", () => {
+    expect(line14(4600, 3000, 100000)).toBe(3000);
+  });
+
+  it("is the basis of the timber lost when no decrease in FMV is stated", () => {
+    expect(line14(4600, undefined, 100000)).toBe(4600);
+  });
+
+  it("a smaller decrease leaves the rest of the basis in the account (t-timber-4)", () => {
+    const lines = figured({ priorQuantity: 1000, priorBasis: 100000, lost: 50, fmvDecrease: 3000 });
+    expect([lines.line14, lines.line15b, lines.line16b]).toEqual([3000, 3000, 97000]);
   });
 
   it("is the decrease in FMV when it is more than the basis of the timber lost", () => {
