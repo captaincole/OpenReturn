@@ -8,7 +8,8 @@ The schedule sends no amount to another form. It reports transactions of an enti
 
 ## Two texts conflict
 
-1. **One Schedule M for an entity with two Forms 8858 (decided, 8858-schedule-m-1).** The instructions file Schedule M "with each Form 8858" (`schedule-m-form::b01`), and an entity formed and disposed of in one year has two (`initial-form-or-final-form-8858::b01`). The face says "a separate Schedule M for each FDE or FB" with the year's totals (`irs-8858-schm-face-2025::sec::face-page-1::b02`). The engine prints one. No dollars. DECISION comment above `entityCopies` in `copies.ts`.
+1. **A Schedule M with each Form 8858 of an entity (decided, 8858-schedule-m-1).** The instructions file Schedule M "with each Form 8858" (`schedule-m-form::b01`), and an entity formed and disposed of in one year has two (`initial-form-or-final-form-8858::b01`). The face says "a separate Schedule M for each FDE or FB" with the year's totals (`irs-8858-schm-face-2025::sec::face-page-1::b02`). The engine prints one with each Form 8858, the same answer on both. The first draft printed one; the blind fill read the instructions as two, and the reconcile changed the engine. No dollars on the return. DECISION comment above `candidatesOf` in `copies.ts`.
+2. **The amounts on the two copies (open, from the blind fill).** With two Forms 8858 for one entity, does each Schedule M carry the year's totals, or only the transactions of its own event? The instructions say each Form 8858 reports "information for the period that the tax owner owns the FDE" (`initial-form-or-final-form-8858::b01`): the same period on both copies, and no split. Default: both copies print the same totals from the one answer. A split would change the dollars printed on each copy (not on the return), and it would need two answers for one entity.
 
 ## Defaults with no conflicting text
 
@@ -29,6 +30,15 @@ Each item is a reading the instructions do not settle. None changes a dollar on 
 ### Proposals for a discussion
 
 None.
+
+## Blind fill
+
+A blind preparer filled 14 cases by hand from the blank form and the instructions (2026-11-29). Every amount matched the engine, blanks included. The one difference was the number of copies for an entity formed and disposed of in the year (two, not one); the engine now follows the instructions (decision 8858-schedule-m-1). The preparer's rounding doubt (case 3: 100.50 and 200.50 dollars give 101 and 201, a total of 302, not 301) is item 6 above, read the same way.
+
+## Second opinions
+
+- **PolicyEngine-US** 2.155.1 (commit c44636b2b7, 2026-11-29): it does not model Form 8858, Schedule M, foreign disregarded entities, foreign branches or section 987. Nothing to compare.
+- **IRS Direct File**: no checkout here, and its scope (simple individual returns) has no foreign entity forms. Nothing to compare.
 
 ## Confidence by field group
 

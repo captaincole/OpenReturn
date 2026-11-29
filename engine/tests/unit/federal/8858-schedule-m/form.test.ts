@@ -293,7 +293,7 @@ describe("translation (schedule-m-form::b01)", () => {
   });
 });
 
-describe("copies (irs-8858-schm-face-2025::sec::face-page-1::b02)", () => {
+describe("copies (irs-8858-inst-2025::sec::schedule-m-form::b01; face-page-1::b02)", () => {
   const second = makeForeignDisregardedEntityFactKey("tidewater-branch");
   const secondAnswer = makeForeignDisregardedEntityScheduleMFactKey("tidewater-branch");
 
@@ -323,13 +323,27 @@ describe("copies (irs-8858-schm-face-2025::sec::face-page-1::b02)", () => {
     expect(outcome.info.form8858ScheduleMCopies?.map((copy) => copy.key)).toEqual([SCHEDULE_M_KEY]);
   });
 
-  it("formed and disposed of in the year: two Forms 8858, one Schedule M (8858-schedule-m-1)", () => {
+  it("formed and disposed of in the year: two Forms 8858, a Schedule M with each (8858-schedule-m-1)", () => {
     const outcome = withEntity({
       formedOrAcquiredThisYear: true,
       terminatedOrDisposedThisYear: true,
     });
     expect(outcome.info.form8858Copies?.length).toBe(2);
-    expect(outcome.info.form8858ScheduleMCopies?.length).toBe(1);
+    const copies = outcome.info.form8858ScheduleMCopies ?? [];
+    expect(copies.map((copy) => copy.key)).toEqual([SCHEDULE_M_KEY, SCHEDULE_M_KEY]);
+    expect(copies[1].columns).toEqual(copies[0].columns);
+    expect(form8858ScheduleMSpec.copies?.count(outcome.info)).toBe(2);
+  });
+
+  it("formed and disposed of, no answer yet: the answer's key is missing once", () => {
+    const outcome = evaluate(
+      factsWith(
+        { ...ferrisdaleStudio, formedOrAcquiredThisYear: true, terminatedOrDisposedThisYear: true },
+        undefined,
+      ),
+    );
+    expect(outcome.info.form8858ScheduleMCopies?.length).toBe(2);
+    expect(outcome.missing).toEqual([SCHEDULE_M_KEY]);
   });
 });
 

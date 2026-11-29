@@ -1,6 +1,6 @@
 /*
- * The return's Schedules M (Form 8858): one for each entity whose Form 8858
- * files, whose filer category completes Schedule M (scope.ts), and that had a
+ * The return's Schedules M (Form 8858): one with each Form 8858 that files,
+ * whose filer category completes Schedule M (scope.ts), and whose entity had a
  * transaction with the filer or a related entity in its year. Each copy
  * carries its entity (the header), its set of column headings, the rate and
  * its figured columns.
@@ -39,32 +39,27 @@ interface Candidate {
 }
 
 /*
- * DECISION (2026-11-29, by the author, 8858-schedule-m-1): one Schedule M for
- * each entity, even when Form 8858 prints two copies for the entity (formed
- * and disposed of in the same year). Texts: "A Schedule M (Form 8858) must be
- * filed with each Form 8858 if the FDE or FB entered into any transaction"
- * (irs-8858-inst-2025::sec::schedule-m-form::b01) and "you are required to
- * file a separate Form 8858 for each event"
- * (initial-form-or-final-form-8858::b01); against the face, "Complete a
- * separate Schedule M for each FDE or FB. Enter the totals for each type of
- * transaction that occurred during the annual accounting period"
+ * DECISION (2026-11-29, by the author, 8858-schedule-m-1): one Schedule M with
+ * each Form 8858, so an entity formed and disposed of in the same year (two
+ * Forms 8858) has two, with the same answer. Texts: "A Schedule M (Form 8858)
+ * must be filed with each Form 8858 if the FDE or FB entered into any
+ * transaction" (irs-8858-inst-2025::sec::schedule-m-form::b01), and each of
+ * the two Forms 8858 reports "information for the period that the tax owner
+ * owns the FDE" (initial-form-or-final-form-8858::b01); against the face,
+ * "Complete a separate Schedule M for each FDE or FB. Enter the totals for
+ * each type of transaction that occurred during the annual accounting period"
  * (irs-8858-schm-face-2025::sec::face-page-1::b02). The engine follows the
- * face, because the totals of one year printed twice would report each
- * transaction twice.
+ * instructions, because the face sentence keeps two entities apart and does
+ * not limit an entity to one schedule, and Form 8858 itself repeats the same
+ * period on both copies.
  */
-function entityCopies(copies: ReadonlyArray<Form8858Copy>): Form8858Copy[] {
-  return copies.filter(
-    (copy, index) => copies.findIndex((other) => other.key === copy.key) === index,
-  );
-}
-
-/* The entities whose filer category completes Schedule M, each with its answer. */
+/* The Forms 8858 whose filer category completes Schedule M, each with its entity's answer. */
 export function candidatesOf(
   form8858Copies: ReadonlyArray<Form8858Copy>,
   answers: ReadonlyArray<ForeignDisregardedEntityScheduleMFact>,
   keyOf: (slug: string) => string,
 ): Candidate[] {
-  return entityCopies(form8858Copies)
+  return form8858Copies
     .filter((copy) => completesScheduleM(copy.category, copy.entity.taxOwner))
     .map((copy) => ({
       copy,
