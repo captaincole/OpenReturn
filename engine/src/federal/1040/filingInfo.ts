@@ -8,6 +8,7 @@ import type { Form2555FilingInfo } from "../2555/filingInfo.js";
 import type { Form3903FilingInfo } from "../3903/filingInfo.js";
 import type { Form4137FilingInfo } from "../4137/filingInfo.js";
 import type { Form4972FilingInfo } from "../4972/filingInfo.js";
+import type { Form5471FilingInfo } from "../5471/filingInfo.js";
 import type { Form8615FilingInfo } from "../8615/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
@@ -33,7 +34,8 @@ import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
  * Line 1h reads Form 3903's excess reimbursement. Line 1a reads Form 2106's.
  * Lines 4b and 5b read Form 8915-F's totals.
  * Lines 3a–3c, 7a, 7b and 16 read Form 8814's totals. Line 16 reads Form 8615
- * and Form 4972's tax. Lines 3b and 16 read Form 8621's totals. Line 16
+ * and Form 4972's tax. Lines 3b and 16 read Form 8621's totals. Line 3b
+ * reads Form 5471's copies (a gap for their dividends). Line 16
  * reads Form 8978's line 14 total, and Schedule J's answers (its line 23).
  * Line 29 reads Form 8863's figures to tell a gap from "no credit". Lines 17
  * and 18 read Form 1116's slots to tell a gap in the AMT from "no AMT".
@@ -54,6 +56,7 @@ export interface Form1040FilingInfo
     Pick<Form4137FilingInfo, "tipIncomeNotOnLine1a" | "employeeCashTips">,
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
+    Pick<Form5471FilingInfo, "form5471">,
     Pick<Form8978FilingInfo, "form8978">,
     Omit<Form8615FilingInfo, keyof BaseFilingInfo | "useItemizedDeductions">,
     Pick<Form8863FilingInfo, "form8863">,

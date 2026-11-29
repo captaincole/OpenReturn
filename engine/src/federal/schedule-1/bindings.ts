@@ -5,6 +5,7 @@ import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
 import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
+import { form5471Line8n } from "../5471/receivers.js";
 import { selfEmployedHealthDeduction } from "../7206/results.js";
 import { files8853, form8853Total } from "../8853/results.js";
 import { answerBindings } from "./answerBindings.js";
@@ -71,6 +72,8 @@ export function register(): void {
       ...answerBindings(),
       // MANUAL EDIT: line 8g = the Alaska Permanent Fund dividend (irs-pub-525-2025::sec::other-income::b01).
       "0.line.8g": (_, info) => roundDollars(info.alaskaPermanentFundDividends),
+      // MANUAL EDIT: line 8n = Form 5471 Schedule I lines 1 through 4 of every copy (federal/5471/receivers.ts).
+      "0.line.8n": (_, info) => form5471Line8n(info),
       // MANUAL EDIT: line 8p = Form 461 line 16 as a positive amount when below 0 (excessBusinessLoss.ts).
       "0.line.8p": line8p,
       // MANUAL EDIT: lines 8d and 24j from Form 2555 (foreignExclusion.ts).
@@ -242,7 +245,6 @@ export function register(): void {
       "0.line.8j": "No hobby (not-for-profit activity) income scenario yet.",
       "0.line.8l": "No personal-property rental income scenario yet.",
       "0.line.8m": "No Olympic/Paralympic medal or USOC prize money scenario yet.",
-      "0.line.8n": "No Form 5471 / CFC subpart F inclusion scenario yet.",
       "0.line.8o": "No Form 8992 / GILTI inclusion scenario yet.",
       "0.line.8q": "No ABLE account (Form 1099-QA) ingestion yet.",
       "0.line.8r": "No scholarship/fellowship grant (Form 1098-T) ingestion yet.",
