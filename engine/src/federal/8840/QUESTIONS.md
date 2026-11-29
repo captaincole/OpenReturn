@@ -60,6 +60,17 @@ One decision, `DECISIONS.md` 8840-1: the form and a resident Form 1040 exclude e
 - Default: the addresses print only when sent by itself, from the fact. The address in the United States is optional. The catalog has no signature field: the person signs.
 - Dollars: no.
 
+## Blind fill
+
+- A blind preparer filled 14 cases from the form and its instructions only (2026-11-28). The engine and the blind fill agree on every compared line: who files, line 5, line 6, Parts II and III, lines 11 to 13, the line 20 count and the addresses.
+- The preparer's doubts change no dollars. Lines 12 and 13 with a No are item 4. A U.S. tax home at any time is a stated answer (`taxHomeInUnitedStates`); a job in the United States for part of the year is a fact the person or Cade judges, not the engine.
+- Line 20: the face prints "a c b d" (`face-part-iv::b01`), and the catalog puts a and b on the left, c and d on the right. The bindings fill them in that order.
+
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc75bc): it does not model the substantial presence test, the closer connection exception or Form 8840. Nonresident alien status is a bare input (`is_nonresident_alien_for_lifetime_learning_credit`). Nothing to compare.
+- IRS Direct File (commit e365f9f, `backend/src/main/resources/tax/filers.xml`): residency is a stated yes or no (`writableIsNoncitizenResidentFullYear`), with no day count. A nonresident is out of scope there ("When we support nonresident aliens ..."). That agrees with 8840-1: a resident return does not file with a nonresident claim. No constant or formula to compare.
+
 ## Proposals for a discussion
 
 - **Form 1040-NR.** Before: a person who claims the exception and must file a return gets a Form 8840 with every field a gap. After: the engine prepares Form 1040-NR and attaches Form 8840. This is a new return, so a person decides it.
