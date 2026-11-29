@@ -18,7 +18,7 @@ export const moridinDecisions: AIDecisionRow[] = [
   dec(
     "decisions.scope.must_file_1118",
     true,
-    "He prepares the Form 1118 of the corporation he works for, Shayol Ridge Instruments Inc.",
+    "Test fixture: the scenario fills the Form 1118 of Shayol Ridge Instruments Inc to check the form's lines. A real individual attaches Form 1118 only with a section 962 election (README.md).",
   ),
   dec(
     "decisions.refund.refund_full_overpayment_federal",

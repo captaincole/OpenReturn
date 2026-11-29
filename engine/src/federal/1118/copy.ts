@@ -70,6 +70,44 @@ const NO_951A_LINE =
   "Schedule D has a tax deemed paid but Schedule A has no line with code 951A, the line that takes it (irs-1118-face-2025::sec::face-part-ii-2::b01).";
 const TWO_GROUPS =
   "Schedule E lines of this corporation with taxes in column 14 name more than one PTEP group, and column 2(b)(2) holds one code.";
+const SHARED_LINE =
+  "Two Schedule A lines carry the identifying number of a foreign corporation on Schedule C or E, and its deemed paid taxes go on one Schedule B line (irs-1118-face-2025::sec::face-part-iii::b02); the engine cannot tell which line takes them.";
+const TWO_951A_LINES =
+  "Schedule D has a tax deemed paid and Schedule A has more than one line with code 951A; the section 951A inclusion goes on a single line (irs-1118-inst-2025::sec::code-aggregate-foreign-source-income::b03).";
+
+/*
+ * The Schedule A line (its index) that takes the Schedule C and E amounts of
+ * each identifying number, or the gap when no line or more than one line can.
+ * Each amount goes on "the line in Schedule B, Part I, that corresponds with
+ * the identifying number" (irs-1118-face-2025::sec::face-part-iii::b02), one
+ * line. With two lines of one number, Schedule C goes on the one line with an
+ * inclusion in column 3(a): its gross-up is "with respect to inclusions under
+ * section 951(a)(1)" (irs-1118-inst-2025::sec::code-aggregate-foreign-source-income::b06).
+ * Schedule E has no such line, so two lines of its number are a gap (QUESTIONS.md).
+ */
+function ownerLines(
+  category: Form1118CategoryValue,
+  scheduleCIds: ReadonlySet<string>,
+  scheduleEIds: ReadonlySet<string>,
+): Map<string, number> | string {
+  const owners = new Map<string, number>();
+  for (const id of new Set([...scheduleCIds, ...scheduleEIds])) {
+    const lines = category.rows.flatMap((row, index) =>
+      row.identifyingNumber === id ? [index] : [],
+    );
+    if (lines.length === 0) return NO_LINE;
+    const withInclusion = lines.filter((index) => (category.rows[index].inclusions ?? 0) > 0);
+    const owner =
+      lines.length === 1
+        ? lines[0]
+        : !scheduleEIds.has(id) && withInclusion.length === 1
+          ? withInclusion[0]
+          : undefined;
+    if (owner === undefined) return SHARED_LINE;
+    owners.set(id, owner);
+  }
+  return owners;
+}
 
 /*
  * Column 2(b)(2): "Enter the PTEP group code associated with the column 2(a)
@@ -96,18 +134,21 @@ function deemedPaidOf(category: Form1118CategoryValue) {
   const scheduleE =
     category.scheduleE === undefined ? undefined : scheduleELines(category.scheduleE);
   const distributions = category.scheduleE?.distributions ?? [];
-  const ids = new Set(
-    category.rows.map((row) => row.identifyingNumber).filter((id) => id !== undefined),
+  const owners = ownerLines(
+    category,
+    new Set(scheduleC.map((line) => line.id)),
+    new Set(distributions.map((row) => row.identifyingNumber)),
   );
-  const has951A = category.rows.some((row) => row.aggregateCode === "951A");
-  const unmatched =
-    scheduleC.some((line) => !ids.has(line.id)) ||
-    distributions.some((row) => !ids.has(row.identifyingNumber));
-  const gap = unmatched
-    ? NO_LINE
-    : scheduleD !== undefined && scheduleD.deemedPaid > 0 && !has951A
-      ? NO_951A_LINE
-      : undefined;
+  const lines951A = category.rows.filter((row) => row.aggregateCode === "951A").length;
+  const takesD = scheduleD !== undefined && scheduleD.deemedPaid > 0;
+  const gap =
+    typeof owners === "string"
+      ? owners
+      : takesD && lines951A === 0
+        ? NO_951A_LINE
+        : takesD && lines951A > 1
+          ? TWO_951A_LINES
+          : undefined;
   /*
    * DECISION (2026-11-29, by the author, 1118-3): the section 78 gross-up of
    * Schedule A column 3(b) on a CFC's line is Schedule C column 10 for that
@@ -121,16 +162,19 @@ function deemedPaidOf(category: Form1118CategoryValue) {
    * deemed paid, which is column 10; column 7 has no total and holds the
    * CFC's taxes before the inclusion ratio.
    */
-  const linesOf = (id: string | undefined) =>
-    scheduleE?.partI.filter((_, index) => distributions[index].identifyingNumber === id) ?? [];
+  /* Whether the line at this index takes the amounts of the identifying number. */
+  const owns = (id: string, index: number) =>
+    typeof owners !== "string" && owners.get(id) === index;
   const linked = (
-    id: string | undefined,
+    index: number,
     is951A: boolean,
   ): { grossUp: number | undefined; taxes: LinkedTaxes } => {
     const fromC = totalOf(
-      scheduleC.filter((line) => line.id === id).map((line) => line.deemedPaid),
+      scheduleC.filter((line) => owns(line.id, index)).map((line) => line.deemedPaid),
     );
-    const fromE = linesOf(id);
+    const fromE =
+      scheduleE?.partI.filter((_, line) => owns(distributions[line].identifyingNumber, index)) ??
+      [];
     const withheld = fromE.filter((line) => typeof line["14"] === "number" && line["14"] > 0);
     const groups = [...new Set(withheld.map((line) => line["5"]))];
     const fromD = is951A ? scheduleD : undefined;
@@ -174,8 +218,8 @@ export function copyFigures(
   if (countGap !== undefined) return { ...base, line14: undefined, gap: countGap };
   const deemed = deemedPaidOf(category);
   if (deemed.gap !== undefined) return { ...base, line14: undefined, gap: deemed.gap };
-  const links = category.rows.map((row) =>
-    deemed.linked(row.identifyingNumber, row.aggregateCode === "951A"),
+  const links = category.rows.map((row, index) =>
+    deemed.linked(index, row.aggregateCode === "951A"),
   );
   const aLines = category.rows.map((row, index) => scheduleALine(row, links[index].grossUp));
   const aTotals = scheduleATotals(aLines, shares.apportioned, category.netOperatingLoss);

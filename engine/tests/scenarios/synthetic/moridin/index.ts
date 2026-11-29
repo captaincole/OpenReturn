@@ -1,8 +1,9 @@
 /*
- * A made-up single filer in Texas (README.md) who prepares the Form 1118 of
- * the corporation he works for: two separate categories (general and section
- * 951A) and Schedule H. Federal only. Form 1118 sends nothing to his Form
- * 1040. UNVERIFIED: no answer key; the expected values are engine output
+ * A made-up single filer in Texas (README.md) whose packet carries the Form
+ * 1118 of the corporation he works for, as a test fixture of the form's lines
+ * (a real individual attaches it only with a section 962 election): two
+ * separate categories (general and section 951A) and Schedule H. Federal
+ * only. Form 1118 sends nothing to his Form 1040. UNVERIFIED: no answer key; the expected values are engine output
  * checked by hand, so a failure means "the engine changed".
  */
 
