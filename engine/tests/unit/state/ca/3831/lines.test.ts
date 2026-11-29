@@ -62,6 +62,18 @@ describe("FTB 3831 line 1 limit and totals", () => {
     expect(worksheetTotal([])).toBe(0);
   });
 
+  it("each row takes its own band: 2,000, 1,500 and 1,000 hours give $22,500, not three times $10,000", () => {
+    const lines = ownCreditLines(
+      business([
+        ["A", 2000, true],
+        ["B", 1500, true],
+        ["C", 1000, true],
+      ]),
+    );
+    expect(lines.rows.map((row) => row.credit)).toEqual([10000, 7500, 5000]);
+    expect(lines.line1).toBe(22500);
+  });
+
   it("line 1 is never more than $30,000, whatever the rows", () => {
     for (let count = 1; count <= 25; count += 1) {
       const rows = Array.from({ length: count }, (_, index): [string, number, boolean] => [

@@ -81,7 +81,8 @@ function line6(form: Form, info: Form3831FilingInfo): Value {
 const partI: Bindings = {
   /*
    * Question A. "Investors of pass-through entities, check the 'No' box for
-   * Question A and start on line 2" (ca-3831-form-2025::sec::question-a::b01):
+   * Question A and start on line 2"
+   * (ca-3831-form-2025::sec::specific-line-instructions::b01):
    * "No" with no business of the taxpayer's own (ownCredit.ts for a business).
    */
   "0.header.a_tentative_credit_reservation": (_, info) => {

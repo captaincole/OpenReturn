@@ -18,8 +18,8 @@ Each is decided by the author, with a `DECISION` comment and a row in this folde
 1. **Worksheet 1 is filled.** "Do not attach to form FTB 3831. Keep for your records" (Worksheet 1). The worksheet is on page 3 of the form PDF, so the engine fills it for the preparer's record: the name, the hours and the chart's credit of each claimed individual, and line 2. No dollars: line 1 is the same either way. A person who files only page 1 drops pages 2 and 3.
 2. **More than 20 individuals.** Worksheet 1 has 20 rows. Line 1 and Worksheet 1 line 2 add every row; row 20 is a named gap when there are more. No dollars.
 3. **Fractional hours.** The chart prints whole hours ("500 - 999"). The engine uses "at least" each band's first hour, as 17053.80(a)(2) words it ("at least 500 hours, but fewer than 1,000 hours", `ca-rtc-2025::sec::s17053.80::a-2`). 999.5 hours is $2,500. The same as the chart for whole hours.
-4. **An individual with no reservation.** "If you do not have a tentative credit reservation for an eligible individual, you cannot claim the credit for that individual" (`::line-1::b01`). The engine leaves that individual off Worksheet 1 and answers Question A for the ones claimed: "Yes" with at least one reservation, "No" (and the form stops) with none. Changes dollars only against a reading that stops the whole form for one missing reservation.
-5. **Question A with no business.** "Investors of pass-through entities, check the 'No' box for Question A and start on line 2" (`::question-a::b01`). A taxpayer with only a carryover is not named; the engine checks "No" too. No dollars.
+4. **An individual with no reservation.** "If you do not have a tentative credit reservation for an eligible individual, you cannot claim the credit for that individual" (`::line-1::b01`). The engine leaves that individual off Worksheet 1 and answers Question A for the ones claimed: "Yes" with at least one reservation, "No" with none: then Worksheet 1 and line 1 are blank. Changes dollars only against a reading that stops the whole form for one missing reservation.
+5. **Question A with no business.** "Investors of pass-through entities, check the 'No' box for Question A and start on line 2" (`::specific-line-instructions::b01`). A taxpayer with only a carryover is not named; the engine checks "No" too. No dollars.
 6. **The taxpayer generating the credit.** With several K-1 credits, or only a carryover, no one entity generated it, and the engine names the taxpayer (the spouse when the spouse owns the business), as FTB 3554 does. With one K-1 credit and no business, it names the entity with its FEIN. No dollars.
 7. **The 120% wage test.** A qualified taxpayer "pays wages equal to or greater than 120% of minimum wage" (`::page-2-ftb-3831-instructions::b01`), $19.80 an hour at the 2025 minimum wage of $16.50. No fact asks; the engine takes the stated individuals as covered by the FTB's reservation. Changes dollars if the employer paid less.
 8. **The certificate's year.** The HHTC certificate "shall expire one year after date of issuance" (`::d-hhtc-certificate::b01`). The hours are stated for 2025; the engine does not cut hours worked after a certificate expired. Changes dollars if they cross a band.
@@ -31,6 +31,16 @@ Each is decided by the author, with a `DECISION` comment and a row in this folde
 14. **One business.** The fact holds one business. A joint return where each spouse employs eligible individuals in a separate business would need two FTB 3831s; a second business is a new fact and a second copy.
 15. **Form 540NR.** A named gap, as for FTB 3554: the Form 540NR credit chain has no Section A2 model yet.
 16. **Lines 5b and 5c.** 5b is 0 for an individual ("If you are not a corporation, enter -0-"). 5c is 0 with Form 540 line 35 at $5,000,000 or less; above it the line is a named gap.
+17. **"If no, stop" and a carryover.** The form: "A. Did the business receive a tentative credit reservation for each claimed eligible individual? ... If no, stop" (`::face-header::b01`). A business with no reservation this year but a 2024 line 6 checks "No". The engine stops only line 1 and still takes the carryover on line 3 ("the credit amount from the 2024 form FTB 3831, line 6", `::line-3::b01`), as investors "start on line 2" (`::specific-line-instructions::b01`). The blind fill answered "Yes" for that case (no individual is claimed, so none lacks a reservation) and reached the same lines. Changes dollars only against a reading that stops the whole form: the carryover would then wait a year. A doubt, not a conflict: no text says a carryover is lost.
+
+## Blind fill
+
+A preparer filled 14 cases by hand from the form and its instructions only (2026-11-28). The dollars agree in 13. In the 14th (three individuals with 2,000, 1,500 and 1,000 hours) the blind fill wrote $30,000 on line 1; the chart gives $10,000 + $7,500 + $5,000 = $22,500 (`::credit-amount::b01`), the engine's amount. The other differences are blank against 0 (lines 3 and 5c) and Question A with only a carryover or only K-1 credits (doubts 5 and 17).
+
+## Second opinions
+
+- **PolicyEngine-US** (2.154.4, commit 8769cc75bc), `variables/gov/states/ca` and `parameters/gov/states/ca`: no Homeless Hiring Tax Credit (no file names it; its California credits are the renter, dependent care, earned income, young child and foster youth credits). Nothing to compare.
+- **IRS Direct File** covers federal returns only, with no California credit. Nothing to compare.
 
 ## Proposals for a discussion
 
@@ -42,15 +52,15 @@ None.
 
 ## Confidence
 
-| Field group | Confidence |
-| --- | --- |
-| Worksheet 1 columns (a) to (c), line 2; Part I line 1 | Published example with numbers (Jane Smith, 580 hours, $2,500) |
-| Chart bands and the $30,000 limit | Stated rule |
-| Question A | Stated rule; the per-individual reading is own reading (doubt 4) |
-| Lines 2 to 4, 5b, 6 | Stated rule; the limit on line 2 is decision 3831-2 |
-| Line 5a (Schedule P Section A2, order) | Stated rule; the order is decision 3831-1 |
-| Line 5c | Stated rule; above $5,000,000 of tax: unsupported |
-| Header, taxpayer generating the credit | Own reading (doubt 6) |
-| Schedule CA (540) lines 3, 5 and 6 column C | Stated rule for lines 3 and 6; line 5 is own reading (doubt 10) |
-| Worksheet 1 row 20 with more than 20 individuals | Unsupported (doubt 2) |
-| Schedule S line 2 | Stated rule; unit test with vanin and an other-state tax |
+| Field group                                           | Confidence                                                       |
+| ----------------------------------------------------- | ---------------------------------------------------------------- |
+| Worksheet 1 columns (a) to (c), line 2; Part I line 1 | Published example with numbers (Jane Smith, 580 hours, $2,500)   |
+| Chart bands and the $30,000 limit                     | Stated rule                                                      |
+| Question A                                            | Stated rule; the per-individual reading is own reading (doubt 4) |
+| Lines 2 to 4, 5b, 6                                   | Stated rule; the limit on line 2 is decision 3831-2              |
+| Line 5a (Schedule P Section A2, order)                | Stated rule; the order is decision 3831-1                        |
+| Line 5c                                               | Stated rule; above $5,000,000 of tax: unsupported                |
+| Header, taxpayer generating the credit                | Own reading (doubt 6)                                            |
+| Schedule CA (540) lines 3, 5 and 6 column C           | Stated rule for lines 3 and 6; line 5 is own reading (doubt 10)  |
+| Worksheet 1 row 20 with more than 20 individuals      | Unsupported (doubt 2)                                            |
+| Schedule S line 2                                     | Stated rule; unit test with vanin and an other-state tax         |
