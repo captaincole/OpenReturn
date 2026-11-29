@@ -4,10 +4,15 @@ Schedule Q reports a controlled foreign corporation's income, deductions, taxes 
 
 ## Two texts conflict
 
-Both are decided and recorded in `DECISIONS.md`, with a `DECISION` comment above the code (`layout.ts`).
+Each is decided and recorded in `DECISIONS.md`, with a `DECISION` comment above the code (`layout.ts`, `lines.ts`).
 
 1. **5471-schedule-q-1: column (xii) is stated in U.S. dollars.** The engine translates nothing.
 2. **5471-schedule-q-2: line 5 adds line 2.** The form prints "Total" below every line; recaptured income can also be in another group.
+3. **5471-schedule-q-3: each unit row rounds before a total adds it.** The blind fill added the cents and rounded only the total (Form 1040's rule): two units of 100.50 gave 201, the engine 202. The engine follows the schedule's own instruction, "adding the amounts on lines (1), (2), etc." (`irs-5471-inst-2025::sec::line-1-5::b04`).
+
+## The statute and the instructions
+
+For `docs/law-findings.md`. Decision 5471-schedule-q-3 rounds each unit row before the total adds it, from the schedule's instruction "enter the total for each column by adding the amounts on lines (1), (2), etc." (`irs-5471-inst-2025::sec::line-1-5::b04`). The statute keeps the cents of the parts: section 6102(c), "The provisions of subsections (a) and (b) shall not be applicable to items which must be taken into account in making the computations necessary to determine the amount required to be shown on a form, but shall be applicable only to such final amount" (`usc-26-2025::sec::s6102::c`). Up to 1 unit of the corporation's currency a row. A person decides.
 
 ## Doubts with no conflicting text
 
@@ -25,7 +30,9 @@ Both are decided and recorded in `DECISIONS.md`, with a `DECISION` comment above
 12. **A TOTAL row of one line with two countries.** Lines 1k, 1l, 1m and 2 have one country code cell. When TOTAL adds the row of two countries, the cell names the gap; the amounts still add. No dollars.
 13. **Line B or C missing.** A passive Schedule Q without its grouping code, or a 901j Schedule Q without its country, keeps the fact in missingInputs; the amounts print. No dollars.
 14. **An empty list of schedules** is an answer still missing, not a Schedule Q of zeros. The filer states at least one Schedule Q with its line A code. No dollars.
-15. **Amounts in functional currency, rounded to whole units.** The form asks for functional currency (page 1). Each cell rounds to the nearest unit before it adds (CLAUDE.md rounding), as Form 5471 does. A few units at most.
+15. **Amounts in functional currency, rounded to whole units.** The form asks for functional currency (page 1). Each cell rounds to the nearest unit before it adds: decision 5471-schedule-q-3. A few units at most.
+16. **Blank or 0 (blind fill, 2026-11-29).** The blind preparer wrote 0 where the engine leaves a cell blank: a group total whose only unit is high-tax (column (ii) of lines 1g and 1h), line 5 column (xii) with no creditable tax, and line 5 column (ii) of a schedule with nothing in it. No text says blank or 0. The engine prints a total only in a column some row fills, and always prints columns (xi) and (xvi) (doubts 7, 8). No dollars.
+17. **Line 4, column (xv), from a high-tax unit (blind fill, 2026-11-29).** The blind preparer read `::line-3-5::b01` as moving columns (ii) to (xiii) and (xvi), but carried the unit's column (xv) too, so that line 4 column (xvi) is (xi) less (xv). The engine does the same (doubt 6); both fills agree. Dollars only when a high-tax unit states a loss allocation.
 
 ## Links to join
 
@@ -48,6 +55,12 @@ Schedule Q sends no amount to Form 1040. `form5471ScheduleQGroupTotals(inputs)` 
 | Schedule I-1 line 6 (tested income) | line 3 column (xi), in functional currency |
 | Form 1118 Schedule C column 6 (corporate) | column (xvi) of each subpart F income group |
 
+## Second opinions
+
+- **Blind fill (2026-11-29).** A preparer filled 15 cases from the blank form and the instructions only. 86 of 93 cells agree. Five differ only as blank against 0 (doubt 16). Two differ by 1 unit, from rounding (decision 5471-schedule-q-3).
+- **PolicyEngine-US 2.155.1** (commit c44636b2b7): it does not model Form 5471, controlled foreign corporations, subpart F or tested income. No variable or parameter names them, so there is nothing to compare.
+- **IRS Direct File:** it does not support a shareholder of a foreign corporation, and no checkout is in the repository. Not compared.
+
 ## Proposals for a discussion
 
 None.
@@ -61,7 +74,8 @@ None.
 | Unit rows, all columns but (xi), (xvi) | Stated answers |
 | Columns (xi) and (xvi), every row | Stated rule (the column headings) |
 | Lines 1a to 1j, 3 and 4 totals | Published example with numbers (`::line-1-5::b05`, `::line-4-6::b02`) |
-| Line 4 column (xv) | Own reading (doubt 6) |
+| Line 4 column (xv) | Own reading (doubt 6); the blind fill agrees |
+| Rounding before a total adds | Decision 5471-schedule-q-3 |
 | Line 5 | Decision 5471-schedule-q-2 |
 | Column (xii) | Decision 5471-schedule-q-1 |
 | TOTAL copy | Stated rule; unit merge own reading (doubt 3) |

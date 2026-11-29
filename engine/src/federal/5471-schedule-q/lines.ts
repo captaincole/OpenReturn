@@ -81,6 +81,16 @@ export interface ScheduleQComputed {
   singles: Partial<Record<SingleLine, ComputedSingle>>;
 }
 
+/*
+ * DECISION (2026-11-29, by the author, 5471-schedule-q-3): each unit row
+ * rounds before a total adds it. Form 1040 instructions: "include cents when
+ * adding the amounts and round off only the total"
+ * (irs-1040-inst-2025::sec::rounding-off-to-whole::b01). Form 5471
+ * instructions: "enter the total for each column by adding the amounts on
+ * lines (1), (2), etc." (irs-5471-inst-2025::sec::line-1-5::b04). The engine
+ * follows the second: the form's own instructions define the total as the sum
+ * of the printed unit rows, so a printed total adds across its rows.
+ */
 /* The stated amounts of one row in the columns its kind prints, rounded. */
 export function cellsOf(row: Partial<Record<StatedAmountName, number>>, kind: RowKind): Cells {
   const printed = ROW_SHAPES[kind].amounts;

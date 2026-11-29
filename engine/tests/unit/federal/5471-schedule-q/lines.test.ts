@@ -138,6 +138,7 @@ describe("columns (xi) and (xvi) (irs-5471-schq-face-2025::sec::face-page-2::b01
     });
   });
 
+  // Decision 5471-schedule-q-3: the total adds the printed unit rows (101 + 101), not the cents (201.00 → 201).
   it("each amount is rounded to whole units before it adds", () => {
     const schedule = compute({
       ...base,
