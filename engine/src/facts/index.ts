@@ -112,6 +112,7 @@ export * from "./kinds/energyEfficientHome.js";
 export * from "./kinds/estimatedTax.js";
 export * from "./kinds/exemptIndividual.js";
 export * from "./kinds/expatriation.js";
+export * from "./kinds/extraterritorialIncome.js";
 export * from "./kinds/farm.js";
 export * from "./kinds/farmerEstimatedTax.js";
 export * from "./kinds/farmerOrFisherman.js";

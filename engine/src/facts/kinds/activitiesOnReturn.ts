@@ -17,6 +17,11 @@ import { orphanDrugFigures, orphanDrugReductions } from "../../federal/8820/figu
 import { disabledAccessReductions } from "../../federal/8826/figures.js";
 import { tipCreditReductions } from "../../federal/8846/figures.js";
 import { agriBiodieselIncomeByBusiness } from "../../federal/8864/figures.js";
+import {
+  withExtraterritorialExclusions,
+  withLine19Exclusion,
+  withPartVExclusion,
+} from "../../federal/8873/placement.js";
 import { childcareCreditReductions } from "../../federal/8882/figures.js";
 import { lowSulfurDieselReductions } from "../../federal/8896/figures.js";
 import { trackMaintenanceReductions } from "../../federal/8900/figures.js";
@@ -469,7 +474,12 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   // Form 8594: a purchase's Classes VI and VII amortization, or its gap (federal/8594/figures.ts).
   const businesses = withAssetAcquisitions(recaptured, facts);
   const credited = withCredits(businesses, facts, joint).businesses;
-  return { ...result, businesses: withBuildingDeductions(credited, facts, joint, onLine27a) };
+  const deducted = withBuildingDeductions(credited, facts, joint, onLine27a);
+  // Form 8873 line 52 on a Part V row (federal/8873/placement.ts).
+  return {
+    ...result,
+    businesses: withExtraterritorialExclusions(deducted, facts, joint, withPartVExclusion),
+  };
 }
 
 /* Schedule E line 19 lists the deduction by this name next to the property's other expenses. */
@@ -557,5 +567,10 @@ export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   const credited = withHomeCredits(marked(result.properties, shared), facts);
-  return { ...result, properties: withBuildingDeductions(credited, facts, joint, onLine19) };
+  const deducted = withBuildingDeductions(credited, facts, joint, onLine19);
+  // Form 8873 line 52 on line 19 (federal/8873/placement.ts).
+  return {
+    ...result,
+    properties: withExtraterritorialExclusions(deducted, facts, joint, withLine19Exclusion),
+  };
 }
