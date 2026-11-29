@@ -1,0 +1,7 @@
+# Form 8840: decisions
+
+`npm run decisions` copies these rows to `docs/rule-decisions.md`.
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8840-1 | 2026-11-28 | Form 8840 | Form 8840 is how an alien who meets the substantial presence test claims to be a nonresident because of a closer connection to a foreign country. Can it file next to the engine's Form 1040, a resident's return? | The form: "Attach to Form 1040-NR" (`irs-8840-form-2025::sec::face-header::b01`); "If you are filing a 2025 Form 1040-NR, attach Form 8840 to it ... If you do not have to file a 2025 tax return, mail Form 8840" by itself (`when-and-where-to-file::b01`). | Pub. 519: "You must attach a fully completed Form 8840 to your income tax return" (`irs-pub-519-2025::sec::closer-connection-to-a-foreign-country::b06`), which names no return. | Text A, the form's own instructions. The form prints only when it is sent by itself (Cade decides that no federal return is filed). Next to a Form 1040 every field is a gap that names Form 1040-NR, which the engine does not prepare. | None on the form. The real return differs: a nonresident is taxed on Form 1040-NR, not on Form 1040. | `federal/8840/resolveInfo.ts` | 7701(b)(3)(B): supports. A person who meets the exception "shall not be treated as meeting the substantial presence test", so is not a resident. |
