@@ -1,5 +1,6 @@
-import { isW2FactKey, type W2FactValue } from "./facts/index.js";
+import { getQofInvestmentFacts, isW2FactKey, type W2FactValue } from "./facts/index.js";
 import { partitionTrades, type PartitionedTrades } from "./federal/8949/partitionTrades.js";
+import { qofForm8949FactKeys } from "./federal/8997/lines.js";
 import type { MustFileResolution } from "./filingInfo.js";
 import { incomeInDollars } from "./incomeInDollars.js";
 import { sum } from "./money.js";
@@ -183,7 +184,20 @@ export function reportableSalesFallbacks(inputs: ResolverInputs): MustFileFallba
       value: inputs.decisionByKey.get("decisions.scope.has_reportable_sales") === true,
       triggeredByDecisionKeys: ["decisions.scope.has_reportable_sales"],
     },
+    qofFallback(inputs),
   ];
+}
+
+/* A QOF deferral or inclusion of the year is a Form 8949 row (federal/8997/lines.ts). */
+function qofFallback(inputs: ResolverInputs): MustFileFallback {
+  const keys = qofForm8949FactKeys(
+    getQofInvestmentFacts(inputs.facts).map((fact) => ({ ...fact, yearEnd: undefined })),
+  );
+  return {
+    rule: "fallback: a qualified opportunity fund deferral or inclusion (Form 8997)",
+    value: keys.length > 0,
+    triggeredByFactKeys: keys,
+  };
 }
 
 const FILING_STATUSES: ReadonlySet<unknown> = new Set<FilingStatus>([

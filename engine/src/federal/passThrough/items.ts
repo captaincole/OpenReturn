@@ -20,6 +20,10 @@ import {
   type K1HoldingFactValue,
 } from "../../facts/kinds/k1Holding.js";
 import {
+  readPropertyDistributionFacts,
+  type PropertyDistributionFact,
+} from "../../facts/kinds/propertyDistribution.js";
+import {
   k1EntityIdOf,
   readK1Facts,
   type K1FactValue,
@@ -119,6 +123,8 @@ export interface PassThroughEntity {
   excessBusinessInterestCarryforward?: number;
   /* The Form 8082 items the owner reports differently from this K-1, as received (routing.ts). */
   reportedDifferently?: number;
+  /* A partnership's distributions of property, one Form 7217 each, in date order; absent means none. */
+  propertyDistributions?: PropertyDistributionFact[];
 }
 
 type CarriedBasisItem = {
@@ -303,6 +309,7 @@ export function passThroughEntitiesOnReturn(
   const { holdings, malformedKeys: malformedHoldings } = readK1HoldingFacts(facts);
   const { amounts: atRisk, malformedKeys: malformedAtRisk } = readAtRiskFacts(facts);
   const different = k1sReportedDifferently(facts);
+  const { distributions } = readPropertyDistributionFacts(facts);
   const all = k1s.map(({ key, value }): PassThroughEntity => {
     const holdingKey = makeK1HoldingFactKey(k1EntityIdOf(key) ?? key);
     const holding = holdings.get(holdingKey);
@@ -319,6 +326,7 @@ export function passThroughEntitiesOnReturn(
       atRisk: atRisk.get(makeAtRiskFactKey(key)),
       excessBusinessInterestCarryforward: partnershipCarryforwardOf(facts, key),
       reportedDifferently: different.get(key),
+      propertyDistributions: distributions.filter((fact) => fact.value.k1Key === key),
     };
   });
   const offReturn = (entity: PassThroughEntity) => !joint && entity.holding?.owner === "spouse";
