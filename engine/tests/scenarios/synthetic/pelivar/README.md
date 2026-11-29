@@ -1,0 +1,45 @@
+# pelivar — distributions from a Dutch company (synthetic)
+
+Pelivar Ashgrove is single and lives in Reno, Nevada. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form instructions, then locked (`verification: "unverified"`).
+
+She works for a Reno engineering firm (one W-2). She owns 60% of Zeewind Instrumenten B.V., a Dutch instrument maker whose books are in euros. Harbor Gauge Corporation, a U.S. company, owns the other 40%. Zeewind is a controlled foreign corporation, and she is in Categories 4 and 5a, so she files Form 5471 and separate Schedule R.
+
+Zeewind paid four cash distributions in 2025, to both shareholders. The company's E&P and PTEP accounts split each one by code section. Her share is out of her earlier-taxed earnings (PTEP), and in December partly a return of her basis. Harbor Gauge's share is a section 245A dividend, a hybrid dividend under section 301(c)(1) in June, and in December a return of basis and a gain. Schedule R lists every distribution of the corporation (decision 5471-schedule-r-1), so it has ten rows.
+
+Her only income from Zeewind is the exchange gain on her PTEP, $1,850 (Form 5471 Schedule I line 6, Schedule 1 line 8z). She takes the standard deduction. The return is federal only: Nevada has no income tax.
+
+Forms checked: Schedule R (Form 5471), Schedule 1, Form 1040. Form 5471 also files; its own scenario is aeldra.
+
+## Inputs
+
+| Input | Amounts |
+| --- | --- |
+| W-2, Truckee Meadows Sensing LLC | box 1 $88,000, box 2 $11,200 |
+| Zeewind: categories, stock | 4 and 5a; 60% of 200,000 ordinary shares |
+| Zeewind: Schedules C, F, G, I | `corporation.ts`; Schedule I line 6 $1,850 |
+| Zeewind: Schedule R | 4 cash distributions, €255,000 (`corporation.ts`) |
+
+## Hand check
+
+| Line | Rule | Value |
+| --- | --- | --- |
+| Sch R header | filer, SSN, corporation, reference ID; no EIN | Pelivar Ashgrove; 400-00-5472; Zeewind Instrumenten B.V.; ZEEWIND2021 |
+| Sch R lines 1, 2 | 03-31-2025: €100,000 = PTEP 60,000 + section 245A 40,000; both out of E&P | (c) 60,000, 40,000; (d) the same |
+| Sch R lines 3 to 5 | 06-30-2025: €50,000 = PTEP 30,000 + 245A 12,000 + 301(c)(1) 8,000 | (c) = (d): 30,000, 12,000, 8,000 |
+| Sch R lines 6, 7 | 09-30-2025: €25,000 = PTEP 15,000 + 245A 10,000 | (c) = (d): 15,000, 10,000 |
+| Sch R line 8 | 12-15-2025: PTEP | (c) = (d): 20,000 |
+| Sch R line 9 | 12-15-2025: 301(c)(2), not out of E&P | (c) 48,000; (d) 0 |
+| Sch R line 10 | 12-15-2025: 301(c)(3), not out of E&P | (c) 12,000; (d) 0 |
+| Sch R column (d) total | to Schedule J line 9 column (f) | 195,000 |
+| Schedule 1 line 8z, 9, 10 | Form 5471 Schedule I line 6 | 1,850 |
+| 1040 line 1a, 1z | W-2 box 1 | 88,000 |
+| 1040 line 8 | Schedule 1 line 10 | 1,850 |
+| 1040 line 9, 11a | 88,000 + 1,850 | 89,850 |
+| 1040 line 12e, 14 | single standard deduction | 15,750 |
+| 1040 line 15 | 89,850 − 15,750 | 74,100 |
+| 1040 line 16 | tax table, single, 74,100–74,150: 1,192.50 + 4,386 + (74,125 − 48,475) × 22% | 11,222 |
+| 1040 line 22, 24 | no credits | 11,222 |
+| 1040 line 25a, 33 | W-2 box 2 | 11,200 |
+| 1040 line 37 | 11,222 − 11,200 | 22 |
+
+The rendered Schedule R was read: every value sits in its box.
