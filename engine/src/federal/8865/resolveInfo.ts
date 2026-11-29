@@ -1,18 +1,76 @@
-import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  makeForeignPartnershipStatementsKey,
+  readForeignPartnershipFacts,
+} from "../../facts/index.js";
+import {
+  missingInputs,
+  resolveMustFile,
+  type MustFileFallback,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
+import { filesForm8865 } from "./categories.js";
+import { form8865CopyOf, type Form8865Copy, type Form8865GapCopy } from "./copy.js";
 import type { Form8865FilingInfo } from "./filingInfo.js";
 
+const DECISION_KEY = "decisions.scope.must_file_8865";
+const TAX_YEAR = 2025;
+
+const NO_FILER =
+  "Form 8865 files by decision, but no foreign_partnership fact puts the filer in a category of filers.";
+
+const malformedGap = (key: string): string =>
+  `The fact ${key} lacks an answer every foreign partnership states (its identity, the filer's ` +
+  "interest, or the yes-or-no items of page 1): Form 8865 cannot be filled.";
+
 /*
- * Who files: a U.S. person in one or more of the categories of filers for a foreign partnership (a partner with control, a 10% partner, a transferor of property, or a person whose interest changes).
- * The instructions are the 2025 Instructions for Form 8865, whose sidecar is irs-8865-inst-2025, which is not in the corpus yet.
- * The form has no rules yet, and the engine has no fact for an interest in a foreign partnership, so no fact turns it on: only the decision does.
+ * Who files: "A U.S. person qualifying under one or more of the Categories of
+ * Filers ... must complete and file Form 8865", one "for each foreign
+ * partnership" (irs-8865-inst-2025::sec::who-must-file::b01). Each
+ * foreign_partnership fact whose filer is in a category after the filing
+ * exceptions (categories.ts) files one copy; the explicit decision
+ * decisions.scope.must_file_8865 wins over the facts, as before. A fact that
+ * lacks a required answer files a copy whose fields are all unsupported, so it
+ * is never dropped.
+ *
+ * What it reads: the partnership facts and, for a Category 1 or 2 filer, the
+ * partnership's statements fact (foreign_partnership.<slug>.statements). A
+ * filer who must state them and has not waits on that key.
+ *
+ * What it sends: nothing. Form 8865 is an information return: no amount on it
+ * reaches another form. The filer's share of the partnership's income reaches
+ * Form 1040 only through a Schedule K-1 fact and the pass-through layers
+ * (federal/passThrough/README.md); the engine never prepares the
+ * partnership's own return.
  */
 export function resolve8865Info(inputs: ResolverInputs): Form8865FilingInfo {
-  return {
-    mustFile: {
-      "form-8865": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_8865",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
+  const { partnerships, malformedKeys } = readForeignPartnershipFacts(inputs.facts);
+  const filing = partnerships.filter((fact) => filesForm8865(fact.value));
+  const signalKeys = [...filing.map((fact) => fact.key), ...malformedKeys];
+  const fallbacks: MustFileFallback[] = [
+    {
+      rule: "fact: the filer is in a category of filers for a foreign partnership",
+      value: signalKeys.length > 0,
+      triggeredByFactKeys: signalKeys,
     },
+  ];
+  const mustFile = resolveMustFile(inputs.decisionByKey, { explicitKey: DECISION_KEY, fallbacks });
+  const filed = { mustFile: { "form-8865": mustFile } };
+  if (mustFile.value !== true) return filed;
+  if (signalKeys.length === 0) return { ...filed, form8865Gap: NO_FILER };
+  const copies: Array<Form8865Copy | Form8865GapCopy> = [
+    ...filing.map((fact) => form8865CopyOf(fact, inputs.facts, TAX_YEAR)),
+    ...malformedKeys.map((key) => ({ key, gap: malformedGap(key) })),
+  ];
+  const waiting = copies.filter((copy) => "statementsWait" in copy && copy.statementsWait);
+  const required = Object.fromEntries(
+    waiting.map((copy) => [
+      makeForeignPartnershipStatementsKey((copy as Form8865Copy).slug),
+      undefined,
+    ]),
+  );
+  return {
+    ...filed,
+    form8865Copies: copies,
+    missingInputs: { "form-8865": missingInputs(required) },
   };
 }
