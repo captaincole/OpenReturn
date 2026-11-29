@@ -1,5 +1,6 @@
 # Decisions: Schedule O (Form 8865)
 
+No decision yet: no two official texts conflict on this form (QUESTIONS.md).
+
 | # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 8865-schedule-o-1 | 2026-11-29 | Schedule O (Form 8865) | Part III asks whether a transfer recognized gain under section 904(f)(3) or (f)(5)(F), the recapture of foreign losses. Where does the filer say which transfer and how much gain? | Part III: "attach a statement identifying the transfer and the amount of gain recognized" (`irs-8865-inst-2025::sec::part-iii-3::b01`). | The supplemental lines take "any information from Part I that is required to be reported in greater detail" (`irs-8865-inst-2025::sec::line-3::b01`); a statement is attached when "the information required in a given section exceeds the space provided" (`irs-8865-inst-2025::sec::specific-instructions::b01`). | Text B while it fits: one supplemental entry per row ("Part III, row 10: $40,000 of gain recognized under section 904(f)"). The engine writes no attached statement, and the gain is the Part I column (g) amount. When the entries need more than four lines, the lines are unsupported. | None: only where the text prints. In temaile, $40,000 on row 10. | `federal/8865-schedule-o/supplemental.ts` | 904(f)(3)(A): silent on reporting; it sets the amount (`usc-26-2025::sec::s904::f-3-A`). |

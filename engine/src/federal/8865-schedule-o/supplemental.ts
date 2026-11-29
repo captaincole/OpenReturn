@@ -82,24 +82,16 @@ function section721cEntry(rows: PartI, transfers: Transfer[], owner: Partnership
 }
 
 /*
- * DECISION (2026-11-29, by the author, 8865-schedule-o-1): the transfer and
- * the gain of Part III go on the supplemental lines. Text A, Part III: "attach
- * a statement identifying the transfer and the amount of gain recognized"
- * (irs-8865-inst-2025::sec::part-iii-3::b01). Text B: the supplemental lines
- * take "any information from Part I that is required to be reported in greater
- * detail" (line-3::b01), and a statement is attached when "the information
- * required in a given section exceeds the space provided"
- * (specific-instructions::b01). The engine writes no attached statement, and
- * the gain is a Part I column (g) amount, so it prints here while it fits.
+ * The rows whose transfer section 904(f)(3) or (f)(5)(F) recognizes gain on,
+ * each with its gain, for Part III's attached statement ("attach a statement
+ * identifying the transfer and the amount of gain recognized",
+ * irs-8865-inst-2025::sec::part-iii-3::b01). The statement is not Part I
+ * detail, so it does not go on these lines; the engine does not write it.
  */
-function partIIIEntries(rows: PartI, foreignLossGains: number[]): string[] {
+export function foreignLossRows(rows: PartI, foreignLossGains: number[]): string[] {
   return numberedRows(rows).flatMap(({ row, number }) => {
     const gain = sum(...row.transferIndexes.map((index) => foreignLossGains[index]));
-    return gain > 0
-      ? [
-          `Part III, ${rowLabel(number)}: $${formatDollars(gain)} of gain recognized under section 904(f)`,
-        ]
-      : [];
+    return gain > 0 ? [`${rowLabel(number)}, $${formatDollars(gain)}`] : [];
   });
 }
 
@@ -107,7 +99,6 @@ function partIIIEntries(rows: PartI, foreignLossGains: number[]): string[] {
 export function supplementalEntries(
   answers: ForeignPartnershipTransferAnswers,
   rows: PartI,
-  foreignLossGains: number[],
   owner: PartnershipAnswers,
 ): string[] {
   const transfers = answers.transfers as Transfer[];
@@ -117,7 +108,6 @@ export function supplementalEntries(
     ...interestEntry("Line 3(b)", answers.interestsAfter as ScheduleOInterests | undefined),
     ...descriptionEntries(rows, transfers),
     ...section721cEntry(rows, transfers, owner),
-    ...partIIIEntries(rows, foreignLossGains),
     ...(wider === undefined ? [] : [`Wider transaction: ${wider}`]),
   ];
 }

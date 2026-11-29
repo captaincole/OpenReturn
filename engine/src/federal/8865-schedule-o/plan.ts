@@ -28,6 +28,7 @@ import {
 } from "./lines.js";
 import {
   SUPPLEMENTAL_LINE_COUNT,
+  foreignLossRows,
   percentText,
   supplementalEntries,
   supplementalLines,
@@ -62,10 +63,10 @@ function headerLines(
       "0.header.1b_gain_deferral_method",
       owner.section721cPartnership && contributed ? owner.gainDeferralApplied : undefined,
     ),
-    // 2: "Was any intangible property transferred ...": "No" when none was.
+    // 2: "Was any intangible property transferred ...": "No" when none was, or nothing was.
     ...yesNo(
       "0.header.2_platform_contribution",
-      contributed ? anyIntangible(transfers) && platformContribution === true : undefined,
+      anyIntangible(transfers) && platformContribution === true,
     ),
   };
 }
@@ -118,9 +119,31 @@ function partIRows(rows: PartI): Values {
   );
 }
 
+/*
+ * Part III: "Is any transfer reported on this schedule subject to gain
+ * recognition under section 904(f)(3) or section 904(f)(5)(F)?"
+ * (irs-8865-scho-face-2025::sec::face-part-ii::b01): "No" with no transfer.
+ * "Yes" needs a statement: "attach a statement identifying the transfer and
+ * the amount of gain recognized" (irs-8865-inst-2025::sec::part-iii-3::b01).
+ * The engine does not write it, so the "Yes" box is a gap that names the rows.
+ */
+const PART_III_NO: Values = yesNo("0.part3.904f3_gain_recognition", false);
+
+function partIII(rows: PartI, foreignLoss: number[]): Values {
+  const recognized = foreignLossRows(rows, foreignLoss);
+  if (recognized.length === 0) return PART_III_NO;
+  return {
+    "0.part3.904f3_gain_recognition_yes": unsupported(
+      `Part III is "Yes" (section 904(f) gain on ${recognized.join("; ")}); its attached ` +
+        "statement identifying the transfer and the gain is not written by the engine.",
+    ),
+    "0.part3.904f3_gain_recognition_no": false,
+  };
+}
+
 function partI(answers: ForeignPartnershipTransferAnswers, owner: PartnershipAnswers): Values {
   const transfers = answers.transfers as Transfer[];
-  if (transfers.length === 0) return {};
+  if (transfers.length === 0) return PART_III_NO;
   const rules: GainRules = {
     ...owner,
     deMinimisException: answers.deMinimisException === true,
@@ -130,7 +153,7 @@ function partI(answers: ForeignPartnershipTransferAnswers, owner: PartnershipAns
   const { rows } = partIOf(transfers, rules);
   const totals = partITotals(rows);
   const foreignLoss = foreignLossGains(transfers, rules.foreignLossBalance);
-  const lines = supplementalLines(supplementalEntries(answers, rows, foreignLoss, owner));
+  const lines = supplementalLines(supplementalEntries(answers, rows, owner));
   const supplemental = Array.from({ length: SUPPLEMENTAL_LINE_COUNT }, (_, index) => [
     `0.part1.supplemental_info_line_${index + 1}`,
     lines === undefined
@@ -147,11 +170,7 @@ function partI(answers: ForeignPartnershipTransferAnswers, owner: PartnershipAns
     "0.part1.3a_percent_before_transfer": percentText(answers.interestsBefore?.capital ?? 0),
     "0.part1.3b_percent_after_transfer": percentText(answers.interestsAfter?.capital ?? 0),
     ...Object.fromEntries(supplemental),
-    // Part III: "If gain recognition was required for any transfer reported in Part I under section 904(f)(3) or (f)(5)(F)" (part-iii-3::b01).
-    ...yesNo(
-      "0.part3.904f3_gain_recognition",
-      foreignLoss.some((gain) => gain > 0),
-    ),
+    ...partIII(rows, foreignLoss),
   };
 }
 

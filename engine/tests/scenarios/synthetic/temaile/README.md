@@ -8,7 +8,7 @@ Her own return is simple: one W-2 and the standard deduction. It is federal only
 
 Her Schedule O prints Parts I, II and III. Part I amounts are U.S. dollars on the date of the transfer. Part II amounts are the partnership's, in euros, translated at the IRS 2025 yearly average, 0.886 euro for one dollar (decision 8865-1 of Form 8865).
 
-**What is left out.** The grinder she contributed was used in her branch in Germany, and $40,000 of her overall foreign loss is not yet recaptured, so section 904(f)(3) recognizes $40,000 of gain. That gain belongs on her Form 4797 from a fact of its own. This scenario has none: it tests Schedule O alone and is not a complete return. Form 8865 itself also files for her; this scenario does not lock it (bryne does).
+**What is left out.** The grinder she contributed was used in her branch in Germany, and $40,000 of her overall foreign loss is not yet recaptured, so section 904(f)(3) recognizes $40,000 of gain. That gain belongs on her Form 4797 from a fact of its own. This scenario has none: it tests Schedule O alone and is not a complete return. Part III asks for an attached statement that names the transfer and the gain; the engine does not write it, so Part III's "Yes" box is an engine gap (unsupported) that names row 10 and the $40,000. Her Form 8865 itself prints item A (Category 3) and the partnership's own answers.
 
 Forms that file: Form 1040, Form 8865, Schedule O (Form 8865).
 
@@ -38,8 +38,8 @@ Forms that file: Form 1040, Form 8865, Schedule O (Form 8865).
 | Row 22 | lease deposit | $12,500 / $12,500 / 0 |
 | Totals | sum of the rows | $612,000; $284,000; $40,000 |
 | 3(a), 3(b) | capital interests | 15; 25 |
-| Supplemental | profits differ; general descriptions; Part III | 4 lines |
+| Supplemental | profits differ; general descriptions | 3 lines |
 | Part II row 1 | 26,580 ÷ 0.886; 17,720 ÷ 0.886 | $30,000; $20,000; $30,000; $20,000 |
 | Part II row 2 | 8,860, 4,430, 6,202, 4,430 ÷ 0.886 | $10,000; $5,000; $7,000; $5,000 |
-| Part III | a section 904(f) gain above 0 | Yes |
+| Part III | a section 904(f) gain above 0 | Yes, a gap: its attached statement is not written |
 | Form 1040 | W-2 only, standard deduction $15,750 | tax $29,387; owes $1,487 |

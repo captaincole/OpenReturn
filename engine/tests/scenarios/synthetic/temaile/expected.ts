@@ -72,6 +72,18 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Row 2, column (h) — Depreciation recapture allocated to partner
       "form-8865-schedule-o.0.part2.row_2_col_h": 5000,
     },
+    renderedChecked: [
+      "form-8865-schedule-o.0.header.1a_section_721c_partnership_no",
+      "form-8865-schedule-o.0.header.2_platform_contribution_no",
+    ],
+  },
+  "form-8865": {
+    engineFields: {
+      // Line 13 — Number of foreign partners subject to section 864(c)(8)
+      "form-8865.1.line.13_foreign_partners_864c8": 0,
+    },
+    // Item A: a Category 3 filer only (25% after a contribution of $612,000).
+    renderedChecked: ["form-8865.0.line.a_category_3"],
   },
   "form-1040": {
     engineFields: {

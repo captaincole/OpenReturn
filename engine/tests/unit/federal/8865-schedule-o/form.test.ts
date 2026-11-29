@@ -203,6 +203,36 @@ describe("Schedule O lines on the return", () => {
     expect(run.value("0.part1.row_2_col_c")).toBe(140000);
   });
 
+  it("a section 904(f) gain makes Part III's Yes a gap for its statement, not a supplemental line", () => {
+    const run = evaluate(base.facts);
+    expect(run.field("0.part3.904f3_gain_recognition_yes")).toMatchObject({
+      ok: false,
+      unsupported: true,
+      reason: expect.stringContaining("row 10, $40,000"),
+    });
+    expect(run.value("0.part3.904f3_gain_recognition_no")).toBe(false);
+    const lines = [1, 2, 3, 4].map((line) => run.value(`0.part1.supplemental_info_line_${line}`));
+    expect(lines.some((line) => String(line).includes("Part III"))).toBe(false);
+  });
+
+  it("a filer who reports only dispositions answers Part III and line 2 No", () => {
+    const run = evaluate(
+      withTransfer({ transfers: [], interestsBefore: undefined, interestsAfter: undefined }).map(
+        (fact) =>
+          fact.key === PARTNERSHIP_KEY
+            ? { ...fact, value: { ...partnershipValue, contribution: undefined } }
+            : fact,
+      ),
+    );
+    expect(run.files).toBe(true);
+    expect(run.pending).toEqual([]);
+    expect(run.value("0.part2.row_1_col_e")).toBe(30000);
+    expect(run.value("0.part3.904f3_gain_recognition_no")).toBe(true);
+    expect(run.value("0.part3.904f3_gain_recognition_yes")).toBe(false);
+    expect(run.value("0.header.2_platform_contribution_no")).toBe(true);
+    expect(run.value("0.part1.total_col_c")).toBeUndefined();
+  });
+
   it("a spouse's interest names the spouse", () => {
     const run = evaluate(withPartnership({ owner: "spouse" }));
     expect(run.value("0.header.name_of_transferor")).toBeUndefined();

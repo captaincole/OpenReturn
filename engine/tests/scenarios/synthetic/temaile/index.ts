@@ -12,7 +12,7 @@ import { temaileDecisions } from "./decisions.js";
 import { temaileExpected } from "./expected.js";
 import { TEMAILE_TAX_YEAR, TEMAILE_USER_ID, temaileFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8865-schedule-o", "form-1040"];
+const FORM_IDS = ["form-8865-schedule-o", "form-8865", "form-1040"];
 
 export const temaileScenario: Scenario = {
   name: "temaile",
