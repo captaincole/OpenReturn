@@ -6,7 +6,7 @@ Fain is not a bona fide resident of the U.S. Virgin Islands (USVI), but part of 
 
 Form 8689 allocates part of the U.S. tax to the USVI. Lines 21 and 25 share the self-employment tax deduction and the IRA deduction by the USVI part. Lines 41 and 46 together go on Schedule 3 line 13z as "Form 8689", then to Form 1040 line 31.
 
-The W-2VI has no PDF. Its fact holds box 1 and the social security boxes, and box 2 at 0: the USVI tax withheld is on the Form 8689 fact (line 37), never a federal payment (`federal/8689/QUESTIONS.md`, item 15).
+The W-2VI has no PDF. Its fact holds box 1 and the social security boxes, and box 2 at 0: the USVI tax withheld is on the Form 8689 fact (line 37), never a federal payment (`federal/8689/QUESTIONS.md`, "Pattern change").
 
 Forms that file: Form 1040, Schedules 1, 2, 3, C and SE, Form 8995, Form 8689.
 

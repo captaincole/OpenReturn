@@ -46,6 +46,33 @@ describe("Form 2210 Part I line 2: household employment taxes (line-2::b01)", ()
     expect(outcome.result.partI).toMatchObject({ line2: 9180, line4: 79180 });
   });
 
+  it("Schedule 3 line 13z holding only the Form 8689 credit: line 6 takes it (line-6::b01)", () => {
+    const outcome = form2210Outcome(
+      {
+        ...returnAmounts,
+        "schedule-3.0.line.13z_amount": 3628,
+        "form-8689.0.line.41_smaller_of_36_or_40": 3000,
+        "form-8689.0.line.46_amount_to_pay_with_return": 628,
+      },
+      info,
+    );
+    expect(outcome.kind).toBe("figured");
+    if (outcome.kind !== "figured") return;
+    expect(outcome.result.partI).toMatchObject({ line6: 53628 });
+  });
+
+  it("Schedule 3 line 13z with more than the Form 8689 credit: still a gap", () => {
+    const outcome = form2210Outcome(
+      {
+        ...returnAmounts,
+        "schedule-3.0.line.13z_amount": 4000,
+        "form-8689.0.line.41_smaller_of_36_or_40": 3000,
+      },
+      info,
+    );
+    expect(outcome.kind).toBe("gap");
+  });
+
   it("no Schedule H: the form figures as before", () => {
     const outcome = form2210Outcome(returnAmounts, info);
     expect(outcome.kind).toBe("figured");

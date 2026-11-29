@@ -6,7 +6,9 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  PRIOR_YEAR_KEYS,
   USVI_INCOME_ALLOCATION_KEY,
+  makeW2FactKey,
   type UsviIncomeAllocationFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -153,6 +155,33 @@ describe("Form 8689 on the return", () => {
     const unpaid = evaluate(withUsvi({ paysBalanceWithReturn: false }));
     expect(unpaid.value("form-8689", "0.line.46_amount_to_pay_with_return")).toBeUndefined();
     expect(unpaid.value("schedule-3", CREDIT)).toBe(3300);
+  });
+
+  it("Form 2210 line 6 includes the credit (irs-2210-inst-2025::sec::line-6::b01), and Part I figures", () => {
+    /* Federal withholding cut to $2,000, and a joint 2024 return (box E) files Form 2210. */
+    const facts = fainFacts.map((fact) =>
+      fact.key === makeW2FactKey("gulfport-vessel-design")
+        ? { ...fact, value: { ...(fact.value as object), box2: 2000 } }
+        : fact,
+    );
+    const priorYear = (key: string, value: unknown): TaxFactRow => ({
+      ...usviFact(value),
+      id: `f-test-${key}`,
+      category: "estimated_payments",
+      key,
+    });
+    const penalty = evaluate([
+      ...facts,
+      priorYear(PRIOR_YEAR_KEYS.filedJointReturn, true),
+      priorYear(PRIOR_YEAR_KEYS.federalTax, 9000),
+      priorYear(PRIOR_YEAR_KEYS.federalAgi, 80000),
+    ]);
+    expect(penalty.files("form-2210")).toBe(true);
+    expect(penalty.value("schedule-3", CREDIT)).toBe(3628);
+    expect(penalty.field("form-2210", "0.line.6_withholding_taxes")).toMatchObject({
+      ok: true,
+      value: 2000 + 3628,
+    });
   });
 
   it("no payment and none with the return: Schedule 3 does not file for it", () => {
