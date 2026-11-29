@@ -79,7 +79,10 @@ export interface Section250ForeignDerivedIncome {
 }
 
 export interface Section250DeductionFactValue {
-  /* Part I. Absent: the filer has no DEI (a 962 electing individual with GILTI only). */
+  /*
+   * Part I. Absent: the filer has no DEI. A 962 electing individual has none,
+   * so on an individual's return a stated Part I or II is unsupported (decision 8993-3).
+   */
   deductionEligibleIncome?: Section250DeductionEligibleIncome;
   /* Part II. Absent: no FDDEI, and the foreign-derived ratio is zero. */
   foreignDerivedIncome?: Section250ForeignDerivedIncome;

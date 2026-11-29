@@ -5,7 +5,10 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { SECTION_250_DEDUCTION_FACT_KEY } from "../../../../src/facts/index.js";
+import {
+  SECTION_250_DEDUCTION_FACT_KEY,
+  type Section250DeductionFactValue,
+} from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
@@ -46,13 +49,13 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
 }
 
 describe("Form 8993 who files", () => {
-  it("files by the explicit decision, with every part filled", () => {
+  it("files by the explicit decision: the GILTI deduction, Parts I and II blank", () => {
     const run = evaluate(base.facts);
     expect(run.files("form-8993")).toBe(true);
-    expect(run.value("form-8993", "0.part1.8_dii")).toBe(850_000);
-    expect(run.value("form-8993", "0.part3.20_foreign_derived_ratio")).toBe("0.5583");
-    expect(run.value("form-8993", "0.part3.28_fdii_deduction")).toBe(103_156);
-    expect(run.value("form-8993", "0.part3.29_gilti_deduction")).toBe(97_459);
+    expect(run.value("form-8993", "0.part1.8_dii")).toBeUndefined();
+    expect(run.value("form-8993", "0.part3.20_foreign_derived_ratio")).toBeUndefined();
+    expect(run.value("form-8993", "0.part3.28_fdii_deduction")).toBe(0);
+    expect(run.value("form-8993", "0.part3.29_gilti_deduction")).toBe(150_000);
   });
 
   it("the fact alone files nothing: only the decision does", () => {
@@ -70,6 +73,53 @@ describe("Form 8993 who files", () => {
     expect(run.missing).toContain(SECTION_250_DEDUCTION_FACT_KEY);
     expect(run.value("form-8993", "0.part3.22_gilti_inclusion")).toBeUndefined();
     expect(run.value("form-8993", "0.part3.29_gilti_deduction")).toBeUndefined();
+  });
+});
+
+/*
+ * Decision 8993-3: a 962 electing individual takes only the GILTI part of the
+ * deduction (cfr-26-2025::sec::s1.962-1::b-1-i-B). A stated DEI and FDDEI
+ * (line 8 $850,000, line 19 $670,000) once made line 28 $103,156 and cut line
+ * 29 to $97,459 through the limitation.
+ */
+describe("Form 8993 on an individual's return (8993-3)", () => {
+  const withCorporateParts = (fact: TaxFactRow): TaxFactRow => ({
+    ...fact,
+    value: {
+      ...(fact.value as Section250DeductionFactValue),
+      deductionEligibleIncome: {
+        grossIncome: 1_200_000,
+        qualifiedBusinessAssetInvestment: 3_500_000,
+      },
+      foreignDerivedIncome: { grossReceipts: { generalProperty: 670_000 } },
+    },
+  });
+  const facts = base.facts.map((fact) => (isSection250(fact) ? withCorporateParts(fact) : fact));
+  const result = (id: string) =>
+    evaluateScenario({
+      filing: { id: "form-8993-test", taxYear: base.taxYear },
+      facts,
+      decisions: base.decisions,
+      authEmail: null,
+    })
+      .forms.get("form-8993")
+      ?.fields.find((each) => each.fieldId === `form-8993.${id}`)?.result;
+
+  it("a stated Part I or II is unsupported, with the reason", () => {
+    for (const id of ["0.part1.1_gross_income", "0.part1.8_dii", "0.part2.9a_col_a"]) {
+      const found = result(id);
+      expect(found?.ok).toBe(false);
+      expect(found?.ok === false && found.reason).toContain("section 962 electing individual");
+    }
+  });
+
+  it("FDII is 0 and does not reduce the GILTI deduction", () => {
+    const run = evaluate(facts);
+    expect(run.value("form-8993", "0.part3.21_fdii")).toBe(0);
+    expect(run.value("form-8993", "0.part3.23_total_fdii_and_gilti")).toBe(250_000);
+    expect(run.value("form-8993", "0.part3.27_gilti_reduction")).toBe(0);
+    expect(run.value("form-8993", "0.part3.28_fdii_deduction")).toBe(0);
+    expect(run.value("form-8993", "0.part3.29_gilti_deduction")).toBe(150_000);
   });
 });
 

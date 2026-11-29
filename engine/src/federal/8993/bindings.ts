@@ -1,6 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import { printedRatio, type Form8993PartIII } from "./deduction.js";
@@ -9,20 +10,29 @@ import type { ColumnRow, Form8993PartI, Form8993PartII } from "./lines.js";
 import type { Form8993 } from "./types.js";
 
 type Bindings = Partial<{ [K in keyof Form8993]: BindingFn<Form8993, Form8993FilingInfo, K> }>;
-type Binding = (form: unknown, info: Form8993FilingInfo) => number | string | undefined;
+type LineValue = number | string | Unsupported | undefined;
+type Binding = (form: unknown, info: Form8993FilingInfo) => LineValue;
 
 /* A line of the form: blank while the form waits for its fact (missingInputs names it). */
-function formLine(pick: (lines: Form8993Lines) => number | string | undefined): Binding {
+function formLine(pick: (lines: Form8993Lines) => LineValue): Binding {
   return (_, info) => (info.form8993 === undefined ? undefined : pick(info.form8993));
 }
 
-/* A Part I line: blank when the filer states no DEI (a 962 electing individual with GILTI only). */
-const partI = (pick: (part: Form8993PartI) => number | undefined): Binding =>
-  formLine((lines) => (lines.partI === undefined ? undefined : pick(lines.partI)));
+/*
+ * A Part I or II line on an individual's return (decision 8993-3, resolveInfo.ts):
+ * blank when the fact states none, unsupported when it states some.
+ */
+function corporatePart<P>(lines: Form8993Lines, part: P | undefined, pick: (part: P) => LineValue) {
+  if (lines.corporatePartsUnsupported !== undefined)
+    return unsupported(lines.corporatePartsUnsupported);
+  return part === undefined ? undefined : pick(part);
+}
 
-/* A Part II line: blank when the filer states no FDDEI. */
+const partI = (pick: (part: Form8993PartI) => number | undefined): Binding =>
+  formLine((lines) => corporatePart(lines, lines.partI, pick));
+
 const partII = (pick: (part: Form8993PartII) => number | undefined): Binding =>
-  formLine((lines) => (lines.partII === undefined ? undefined : pick(lines.partII)));
+  formLine((lines) => corporatePart(lines, lines.partII, pick));
 
 const partIII = (pick: (part: Form8993PartIII) => number | string | undefined): Binding =>
   formLine((lines) => pick(lines.partIII));

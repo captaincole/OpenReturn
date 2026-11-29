@@ -2,26 +2,37 @@
 
 Form 8993 (Rev. December 2025) figures the section 250 deduction for FDII and GILTI. The 2025 form and instructions keep the names FDII, GILTI, DTIR and QBAI, and the rates 37.5% and 50% (`irs-8993-inst-2025::sec::important-reminders::b01`, `::line-28::b01`, `::line-29::b01`). The engine uses only those.
 
-Who files: "All domestic corporations (and U.S. individual shareholders of controlled foreign corporations (CFCs) making a section 962 election (962 electing individual)) must use Form 8993" (`irs-8993-inst-2025::sec::who-must-file::b01`). The engine prepares an individual's return and has no fact for a section 962 election, so only the decision `decisions.scope.must_file_8993` files the form. The amounts are one stated fact, `section_250.deduction` (`facts/kinds/section250Deduction.ts`). Nothing from the form reaches Form 1040.
+Who files: "All domestic corporations (and U.S. individual shareholders of controlled foreign corporations (CFCs) making a section 962 election (962 electing individual)) must use Form 8993" (`irs-8993-inst-2025::sec::who-must-file::b01`). The engine prepares an individual's return and has no fact for a section 962 election, so only the decision `decisions.scope.must_file_8993` files the form, and its filer is a 962 electing individual. The amounts are one stated fact, `section_250.deduction` (`facts/kinds/section250Deduction.ts`). Nothing from the form reaches Form 1040.
 
-## Doubts with no conflicting text
+## Two texts conflict
 
-1. **Parts I and II for an individual.** The instructions say the deduction "is allowed only to domestic corporations ... and section 962 electing individuals" (`who-must-file::b01`). They do not say which part an individual takes. The regulation gives the individual only "the portion of the deduction under section 250 ... equal to the percentage applicable to global intangible low-taxed income ... multiplied by the sum of" the GILTI inclusion and its section 78 amount (`cfr-26-2025::sec::s1.962-1::b-1-i-B`). Default: the engine fills each line from what is stated; Cade states no Part I or II amounts for an individual. Dollars: line 28 only; no Form 1040 line reads it.
-2. **Line 19 below zero.** Now a decision: DECISIONS.md, 8993-2. Line 19 is never below 0. The blind fill kept a negative line 19 (-$70,000), a negative ratio and a negative line 21, and floored only lines 28 and 29; with no GILTI the deductions are the same.
-3. **Line 20 when line 6 is zero.** The instruction says "enter zero on line 6 ... Enter zero on lines 21 and 28" (`::line-6::b01`) and is silent on line 20. Default: line 20 is blank (no denominator). No dollars.
-4. **Line 21 with no Part I.** A filer with GILTI only states no DEI. Default: Parts I and II are blank, and line 21 is 0, as the line 6 rule gives for no DEI. No dollars.
-5. **Line 24 for an individual.** The instruction says "Enter the taxable income of the domestic corporation (determined without regard to section 250)" (`::line-24::b01`). For a 962 individual, taxable income is the sum of the section 951(a) inclusions, the GILTI inclusion and their section 78 amounts (`cfr-26-2025::sec::s1.962-1::b-1-i-A`). Default: a stated answer; the engine does not figure it. No Form 1040 dollars.
-6. **The Line 26 Worksheet ratio (line D).** "Divide line B by line C" (`::line-26-worksheet::b01`), with no rounding. The worksheet is not printed, so the engine keeps every digit and rounds only line E. Line 20 is printed and is rounded (DECISIONS.md, 8993-1). Dollars: at most $1 on line 26.
-7. **The Line 27 instruction names the wrong reduction.** "Use the Line 27 Worksheet to compute the FDII reduction" (`::line-27::b01`); the worksheet computes the GILTI reduction (`::line-27::b02`). The engine follows the worksheet. No dollars.
-8. **Blank cells of Part II.** A column with no stated amount prints blank; a column (D) total prints when any of its columns holds an amount; line 11 prints a column when line 9c or 10c holds one. No dollars.
+Each is decided, with a row in `DECISIONS.md` and a `DECISION` comment above the code.
 
-9. **Line 20 to 4 places (decision 8993-1), against the exact ratio.** The blind fill multiplied line 8 by the exact ratio. With line 8 $1,290,000 and a ratio of 0.460571 (printed 0.4606), line 21 is $594,174 in the engine against $594,137, line 28 $201,709 against $201,704, and line 29 $211,055 against $211,062. The text does not settle it; the engine keeps decision 8993-1.
+1. **Parts I and II for an individual (8993-3, `resolveInfo.ts`).** The instructions name the 962 electing individual as a filer with no line carved out (`who-must-file::b01`). The regulation gives the individual only "the portion of the deduction under section 250 ... equal to the percentage applicable to global intangible low-taxed income ... multiplied by the sum of" the GILTI inclusion and its section 78 amount, "but no other deductions or amounts" (`cfr-26-2025::sec::s1.962-1::b-1-i-B`). The engine follows the regulation: Parts I and II are blank, line 21 is 0, and a stated Part I or II is unsupported. Read as a corporation's form, a stated FDII would give a line 28 deduction and lower line 29 through lines 25 to 27.
+2. **Line 19 below zero (8993-2, `lines.ts`).** Line 19 is never below 0. The blind fill kept a negative line 19 (-$70,000), a negative ratio and a negative line 21, and floored only lines 28 and 29; with no GILTI the deductions are the same.
+3. **Line 20 to 4 places (8993-1, `deduction.ts`).** The blind fill multiplied line 8 by the exact ratio. With line 8 $1,290,000 and a ratio of 0.460571 (printed 0.4606), line 21 is $594,174 in the engine against $594,137, line 28 $201,709 against $201,704, and line 29 $211,055 against $211,062. The text does not settle it; the engine keeps decision 8993-1. On an individual's return line 20 is blank (8993-3), so it changes no dollars there.
+
+## Should we do this now
+
+Each is a reading with no conflicting text and no Form 1040 dollars.
+
+1. **Line 20 when line 6 is zero.** The instruction says "enter zero on line 6 ... Enter zero on lines 21 and 28" (`::line-6::b01`) and is silent on line 20. Done: line 20 is blank (no denominator).
+2. **Line 21 with no Part I.** Done: Parts I and II are blank, and line 21 is 0, as the line 6 rule gives for no DEI.
+3. **Line 24 for an individual.** The instruction says "Enter the taxable income of the domestic corporation (determined without regard to section 250)" (`::line-24::b01`). For a 962 individual, taxable income is the sum of the section 951(a) inclusions, the GILTI inclusion and their section 78 amounts (`cfr-26-2025::sec::s1.962-1::b-1-i-A`). Not now: it is a stated answer, because the engine has none of the inclusions (see "Proposals for a discussion").
+4. **The Line 26 Worksheet ratio (line D).** "Divide line B by line C" (`::line-26-worksheet::b01`), with no rounding. Done: the worksheet is not printed, so the engine keeps every digit and rounds only line E. At most $1 on line 26.
+5. **The Line 27 instruction names the wrong reduction.** "Use the Line 27 Worksheet to compute the FDII reduction" (`::line-27::b01`); the worksheet computes the GILTI reduction (`::line-27::b02`). Done: the engine follows the worksheet, which is the face's own arithmetic (line 25 less line 26).
+6. **Blank cells of Part II.** Done: a column with no stated amount prints blank; a column (D) total prints when any of its columns holds an amount; line 11 prints a column when line 9c or 10c holds one.
+7. **Keep the arithmetic of Parts I and II.** `lines.ts` computes Parts I and II, and its unit tests check them against the regulation's examples, but no return reaches it while the engine prepares only individual returns (8993-3). Not removed now: the task asked for the form's whole arithmetic, and a person may decide to delete it with the fact's Part I and II fields.
+
+## Pattern change
+
+None. Before and after this form, a form with no rules computes nothing, and a form's own folder declares it (`spec.ts`, `DECISIONS.md`, its optional-inputs file).
 
 ## Second opinions
 
 - **PolicyEngine-US 2.155.1 (commit c44636b2b7, 2026-11-29):** it does not model section 250, FDII, GILTI or a section 962 election. A search of its IRS variables and parameters for "fdii", "gilti", "section_250", "foreign derived", "8993" and "962" found nothing. No constant or formula to compare.
 - **IRS Direct File:** it covers individual returns with no foreign entities and has no Form 8993; no checkout was made.
-- **Blind fill (13 cases, from the blank form and instructions only):** every line agrees except the two decisions above (8993-1 and 8993-2) and blank against 0 on lines 3, 7c, 18 and 20 (no dollars).
+- **Blind fill (13 cases, from the blank form and instructions only):** every line agrees except decisions 8993-1 and 8993-2 and blank against 0 on lines 3, 7c, 18 and 20 (no dollars). The blind fill read the form as a corporation's; decision 8993-3 came later, from the tax review.
 
 ## The statute in the law library (for docs/law-findings.md)
 
@@ -31,7 +42,8 @@ The library's section 250 is the text as amended for tax years beginning after 2
 
 - **Line 22, the GILTI inclusion:** "Enter the amount of GILTI reported on Form 8992, Part II, line 5" (`::line-22::b01`). A stated answer now. When Form 8992 has rules, line 22 reads its Part II line 5.
 - **Line 29, the section 78 amount:** "from Form 1118, Schedule A, column 3(b)" (`::line-29::b01`). A stated answer now. Form 1118 has no rules yet.
-- **Lines 7b, 9b, 10b, 13 and 17, the partnership shares:** "reported to the partners on Schedule K-3 (Form 1065)" (`::information-from-partnership::b01`). Stated answers; the engine has no Schedule K-3 fact.
+- **Line 24, the 962 taxable income:** a stated answer now. With Forms 5471 and 8992 joined, it is their inclusions plus the section 78 amounts (`cfr-26-2025::sec::s1.962-1::b-1-i-A`).
+- **Lines 7b, 9b, 10b, 13 and 17, the partnership shares:** "reported to the partners on Schedule K-3 (Form 1065)" (`::information-from-partnership::b01`). Stated answers; the engine has no Schedule K-3 fact. On an individual's return these lines are blank (8993-3).
 
 ## Proposals for a discussion
 
@@ -51,10 +63,11 @@ Before: Form 8993 files and its lines compute; Form 1040 line 16 has no 962 tax.
 | Fields                                      | Confidence                                                                                                                      |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Header (name, SSN)                          | stated rule                                                                                                                     |
-| Part I, lines 1 to 8                        | published example with numbers (26 CFR 1.250(b)-1(d)(3)(ii)(A), Example 1)                                                      |
+| Parts I and II on an individual's return    | blank, or unsupported when stated: the regulation's rule for a 962 electing individual (DECISIONS.md, 8993-3)                   |
+| Part I, lines 1 to 8 (the arithmetic)       | published example with numbers (26 CFR 1.250(b)-1(d)(3)(ii)(A), Example 1)                                                      |
 | Part II, lines 9a to 19, columns (A) to (D) | published example with numbers (Examples 1 and 2 of 1.250(b)-1(d)(3)); the floor at 0 on line 19 is the regulation's definition |
 | Line 20, the ratio                          | own reading of the decimal places (DECISIONS.md, 8993-1); the cap of 1 is a stated rule                                         |
 | Lines 21 to 23                              | published example with numbers (Example 1; 1.250(a)-1(f))                                                                       |
 | Lines 24 to 27, the limitation              | published example with numbers (26 CFR 1.250(a)-1(f))                                                                           |
 | Lines 28 and 29, the deductions             | published example with numbers (1.250(a)-1(f)); the section 78 amount on line 29 is a stated rule                               |
-| Unsupported                                 | none                                                                                                                            |
+| Unsupported                                 | Parts I and II when the fact states them (8993-3)                                                                               |

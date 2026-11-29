@@ -64,51 +64,13 @@ const w2: W2FactValue = {
 };
 
 /*
- * The Form 8993 amounts as stated. Parts I and II fill every line of the
- * form; the taxable income (line 24) is below FDII plus GILTI, so the
- * limitation of lines 25 to 27 applies.
+ * The Form 8993 amounts as stated. A 962 electing individual has no DEI or
+ * FDDEI (decision 8993-3), so she states no Part I or II. Her section 962
+ * taxable income (line 24) is her inclusions and their section 78 amounts:
+ * $120,000 under section 951(a)(1), the $250,000 GILTI inclusion and the
+ * $50,000 section 78 amount (26 CFR 1.962-1(b)(1)(i)(A)).
  */
 const section250: Section250DeductionFactValue = {
-  deductionEligibleIncome: {
-    grossIncome: 2_400_000,
-    exclusions: {
-      section951a1: 120_000,
-      section951A: 300_000,
-      financialServices: 15_000,
-      cfcDividends: 40_000,
-      domesticOilAndGas: 10_000,
-      foreignBranch: 25_000,
-      intangiblePropertySales: 30_000,
-      otherPropertySales: 20_000,
-    },
-    allocableDeductions: 640_000,
-    qualifiedBusinessAssetInvestment: 3_000_000,
-    partnershipQualifiedBusinessAssetInvestment: 500_000,
-  },
-  foreignDerivedIncome: {
-    grossReceipts: { generalProperty: 900_000, intangibleProperty: 150_000, services: 200_000 },
-    partnershipGrossReceipts: {
-      generalProperty: 100_000,
-      intangibleProperty: 20_000,
-      services: 30_000,
-    },
-    costOfGoodsSold: { generalProperty: 400_000, intangibleProperty: 10_000, services: 40_000 },
-    partnershipCostOfGoodsSold: {
-      generalProperty: 50_000,
-      intangibleProperty: 5_000,
-      services: 10_000,
-    },
-    allocableDeductions: { generalProperty: 60_000, intangibleProperty: 15_000, services: 25_000 },
-    partnershipAllocableDeductions: {
-      generalProperty: 8_000,
-      intangibleProperty: 2_000,
-      services: 5_000,
-    },
-    interestDeductions: 45_000,
-    researchDeductions: 30_000,
-    otherApportionedDeductions: 20_000,
-    partnershipOtherApportionedDeductions: 5_000,
-  },
   giltiInclusion: 250_000,
   taxableIncome: 420_000,
   section78GrossUpOnGilti: 50_000,
