@@ -69,6 +69,13 @@ Doubts in the rules of Form 8843 that no conflicting text settles. The one decis
 - Default: blank. The engine prepares calendar-year returns, and the form reads "For calendar year 2025".
 - Dollars: no.
 
+## 12. Line 13, a petition an employer filed
+
+- Text: line 13, "did you apply for, or take other affirmative steps to apply for, lawful permanent resident status ... or have an application pending" (`irs-8843-form-2025::sec::face-part-iii::b01`). Pub. 519: "You personally applied, or took other steps during the year" (`irs-pub-519-2025::sec::closer-connection-to-a-foreign-country::b05`).
+- The regulation that line 13's words come from lists "The filing of ... Form I-140 (Petition for Prospective Immigrant Employee) on behalf of the alien" as an affirmative step (`cfr-26-2025::sec::s301.7701(b)-2::f`).
+- Default: line 13 prints the stated answer. A pending petition an employer filed for the person is Yes. The blind fill read it as No; the texts do not conflict, because Pub. 519's "or took other steps" covers it.
+- Dollars: no. Line 13 changes no line 4b and no residency on this form.
+
 ## Confidence
 
 | Field group | Confidence |
@@ -85,6 +92,12 @@ Doubts in the rules of Form 8843 that no conflicting text settles. The one decis
 | Part IV lines 15, 16 | stated rule |
 | Part V lines 17a to 17c | stated rule |
 | Line 18 | stated rule (left for the physician) |
+
+## Second opinions
+
+- PolicyEngine-US 2.154.4 (commit 8769cc75bc, 2026-11-28): it does not model this form. It has no substantial presence test, no exempt-individual day counts and no limits for teachers, trainees or students. Nonresident status is a bare input (`is_nonresident_alien_for_lifetime_learning_credit`, and the same for the American opportunity credit), with no formula. There was nothing to compare.
+- No other reference implementation is in the repository. IRS Direct File (issue #140) has no checkout here and was not compared.
+- Blind fill (15 cases, 2026-11-28): two differences, neither a dollar amount. Case 10: 30 counted days in 2025 is under the "at least 31 days during 2025" floor (`irs-8843-form-2025::sec::substantial-presence-test::b01`), so the test is not met; the engine is right and the blind fill missed its own 31-day rule. Case 14 line 13: item 12; the engine is right.
 
 ## Proposals for a discussion
 
