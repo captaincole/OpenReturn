@@ -102,6 +102,7 @@ export * from "./kinds/empowermentZone.js";
 export * from "./kinds/energyEfficientBuilding.js";
 export * from "./kinds/energyEfficientHome.js";
 export * from "./kinds/estimatedTax.js";
+export * from "./kinds/expatriation.js";
 export * from "./kinds/farm.js";
 export * from "./kinds/farmerEstimatedTax.js";
 export * from "./kinds/farmerOrFisherman.js";
