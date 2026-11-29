@@ -12,6 +12,7 @@ import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
+import { competesCreditOnReturn } from "../3531/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import { collegeAccessCreditOnReturn } from "../3592/creditUsed.js";
 import { enterpriseZoneCreditUsed } from "../3805z/creditUsed.js";
@@ -156,7 +157,7 @@ function usedOnScheduleP(
 /*
  * Without Schedule P (540), Section B2 only: Form 540 line 35 less the credits
  * before Section B2 and the Section B2 credits the engine places before these
- * (the film, enterprise zone, TTA, College Access, State Historic
+ * (the film, enterprise zone, TTA, California Competes, College Access, State Historic
  * Rehabilitation and natural heritage credits), then each credit in turn: the column (b) rule
  * (ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01).
  */
@@ -167,6 +168,7 @@ function taxLeftForSectionB2(read: ReadField, info: BaseFilingInfo) {
     filmCreditsUsedTotal(read, info),
     enterpriseZoneCreditUsed(read, info),
     ttaCreditUsed(read, info),
+    competesCreditOnReturn(read, info),
     collegeAccessCreditOnReturn(read, info),
     historicRehabCreditOnReturn(read, info),
     naturalHeritageCreditUsed(read, info),

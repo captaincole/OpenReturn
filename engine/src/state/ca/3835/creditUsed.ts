@@ -12,8 +12,9 @@
 
 import { isGap } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank } from "../../../money.js";
+import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { competesCreditOnReturn } from "../3531/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
 import {
   collegeAccessCreditUsed,
@@ -191,7 +192,7 @@ export function historicRehabSectionB2RowCount(
  * "This amount may be less than the amount on line 4 if your credit is
  * limited by your tax liability", ca-3835-inst-2025::sec::line-5a-credit-claimed::b01).
  * Without it, line 4 up to the tax left after the credits before it (the
- * film, enterprise zone, TTA and College Access credits): the same column
+ * film, enterprise zone, TTA, California Competes and College Access credits): the same column
  * (b) rule. 0 with no FTB 3835 or a line 4 of 0.
  */
 export function historicRehabCreditUsed(
@@ -213,9 +214,12 @@ export function historicRehabCreditUsed(
   if (typeof enterpriseZone !== "number") return enterpriseZone;
   const tta = ttaCreditUsed(read, info);
   if (typeof tta !== "number") return tta;
+  const competes = competesCreditOnReturn(read, info);
+  if (typeof competes !== "number") return competes;
   const collegeAccess = collegeAccessCreditUsed(read, info);
   if (typeof collegeAccess !== "number") return collegeAccess;
-  return creditUsedUpToTax(available, before - film - enterpriseZone - tta - collegeAccess);
+  const creditsBefore = sum(film, enterpriseZone, tta, competes, collegeAccess);
+  return creditUsedUpToTax(available, before - creditsBefore);
 }
 
 /* The same for a reader typed with only the base filing info (Form 540, Schedule S, FTB 3804-CR). */
