@@ -6,7 +6,8 @@
  * the enterprise zone credit (FTB 3805Z), the LAMBRA credit (FTB 3807), the
  * TTA credit carryovers (FTB 3809), the California Competes Tax Credit (FTB
  * 3531), the New Employment Credit (FTB 3554), the
- * new donated fresh fruits or vegetables credit (FTB 3814), the disabled
+ * new donated fresh fruits or vegetables credit (FTB 3814), the MEA hiring
+ * credit carryover (FTB 3808), the disabled
  * access credit (FTB 3548), the
  * donated agricultural products transportation credit (FTB 3547), the College
  * Access Tax Credit (FTB 3592), the State Historic Rehabilitation Tax Credit
@@ -59,6 +60,8 @@ import { enterpriseZoneCreditUsed, files3805Z } from "../3805z/creditUsed.js";
 import { ENTERPRISE_ZONE_CREDIT_CODE, ENTERPRISE_ZONE_CREDIT_NAME } from "../3805z/lines.js";
 import { files3807, lambraCreditOnReturn } from "../3807/creditUsed.js";
 import { LAMBRA_CREDIT_CODE, LAMBRA_CREDIT_NAME } from "../3807/lines.js";
+import { files3808, meaCreditOnReturn } from "../3808/creditUsed.js";
+import { MEA_CREDIT_CODE, MEA_CREDIT_NAME } from "../3808/lines.js";
 import { files3809, TTA_CREDIT_CODE, TTA_CREDIT_NAME, ttaCreditUsed } from "../3809/creditUsed.js";
 import { files3814, freshFruitCreditOnReturn } from "../3814/creditUsed.js";
 import { FRESH_FRUIT_CREDIT_CODE, FRESH_FRUIT_CREDIT_NAME } from "../3814/lines.js";
@@ -137,7 +140,8 @@ function otherStateCreditUsed(form: Form540Form, info: Form540FilingInfo) {
  * credit, FTB 3807), the next line (FTB 3554's New Employment Credit, code 234,
  * the DECISION in 3554/creditUsed.ts), the next line (FTB 3814's new donated
  * fresh fruits or vegetables credit, code 238; the DECISION in
- * 3814/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
+ * 3814/creditUsed.ts), the next line (FTB 3808's MEA hiring credit, code 211;
+ * the DECISION in 3808/creditUsed.ts), the next line (FTB 3548's disabled access credit, code
  * 205), the line after it (FTB 3547's credit, code 204; the DECISIONs in
  * 3548/creditUsed.ts and 3547/creditUsed.ts), then FTB 3540's Section A2
  * credits (the DECISION in 3540/repealedCredits.ts), line 10 (prior year AMT), lines 16 to 18 (FTB 3541's
@@ -186,6 +190,8 @@ function otherCredits(
   if (typeof newEmployment !== "number") return newEmployment;
   const freshFruit = freshFruitCreditOnReturn(read, info);
   if (typeof freshFruit !== "number") return freshFruit;
+  const mea = meaCreditOnReturn(read, info);
+  if (typeof mea !== "number") return mea;
   const agTransport = agTransportCreditOnReturn(read, info);
   if (typeof agTransport !== "number") return agTransport;
   const enterpriseZone = enterpriseZoneCreditUsed(read, info);
@@ -219,6 +225,7 @@ function otherCredits(
     { name: LAMBRA_CREDIT_NAME, code: LAMBRA_CREDIT_CODE, amount: lambra },
     { name: NEW_EMPLOYMENT_CREDIT_NAME, code: NEW_EMPLOYMENT_CREDIT_CODE, amount: newEmployment },
     { name: FRESH_FRUIT_CREDIT_NAME, code: FRESH_FRUIT_CREDIT_CODE, amount: freshFruit },
+    { name: MEA_CREDIT_NAME, code: MEA_CREDIT_CODE, amount: mea },
     {
       name: DISABLED_ACCESS_CREDIT_NAME,
       code: DISABLED_ACCESS_CREDIT_CODE,
@@ -268,6 +275,7 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3541(info) ||
   files3805Z(info) ||
   files3807(info) ||
+  files3808(info) ||
   files3809(info) ||
   files3503(info) ||
   files3547(info) ||
