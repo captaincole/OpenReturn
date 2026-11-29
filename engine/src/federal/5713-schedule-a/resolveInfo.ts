@@ -1,18 +1,113 @@
+import { readExtraterritorialIncomeFacts } from "../../facts/kinds/extraterritorialIncome.js";
+import {
+  INTERNATIONAL_BOYCOTT_REPORT_KEY,
+  agreesToBoycott,
+  readInternationalBoycottReport,
+} from "../../facts/kinds/internationalBoycott.js";
+import {
+  INTERNATIONAL_BOYCOTT_FACTOR_KEY,
+  readInternationalBoycottFactor,
+} from "../../facts/kinds/internationalBoycottFactor.js";
+import {
+  INTERNATIONAL_BOYCOTT_METHOD_KEY,
+  readInternationalBoycottMethod,
+} from "../../facts/kinds/internationalBoycottMethod.js";
+import type { MustFileResolution } from "../../filingInfo.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form5713ScheduleAFilingInfo } from "./filingInfo.js";
+import { scheduleACopies } from "./schedules.js";
+
+const FORM_ID = "form-5713-schedule-a";
+const MUST_FILE_KEY = "decisions.scope.must_file_5713_schedule_a";
+
+const NO_REPORT = `Schedule A (Form 5713) files by decision, but no well-formed ${INTERNATIONAL_BOYCOTT_REPORT_KEY} fact lists the operations whose purchases, sales and payroll it reports.`;
+const MALFORMED = `The ${INTERNATIONAL_BOYCOTT_FACTOR_KEY} fact is malformed: record it again with its schedules (each a boycotted country and the operations' purchases, sales and payroll) and lines 2a to 2c.`;
+
+/* A Form 8873 that claims the exclusion: only transactions before 2005 qualify in 2025 (federal/8873/resolveInfo.ts). */
+const claimsExtraterritorialExclusion = (inputs: ResolverInputs) =>
+  readExtraterritorialIncomeFacts(inputs.facts).forms.some(
+    (form) => form.value.transactionsBefore2005,
+  );
 
 /*
- * Who files: a Form 5713 filer that participated in or cooperated with an international boycott and uses the international boycott factor to figure the loss of tax benefits.
- * The schedule holds its own instructions (Rev. December 2010), whose sidecar is irs-5713-scha-form-2025, which is not in the corpus yet.
- * The form has no rules yet, and Form 5713 has no rules yet, so no fact turns it on: only the decision does.
+ * Who files: "Complete Schedule A (Form 5713) if: You participated in or
+ * cooperated with an international boycott and You are using the
+ * international boycott factor to figure the loss of tax benefits. You must
+ * use the international boycott factor to figure the reduction to foreign
+ * trade income qualifying for the extraterritorial income exclusion"
+ * (irs-5713-scha-form-2025::sec::who-must-file::b01). Participation is an
+ * agreement on Form 5713 line 12 (facts/kinds/internationalBoycott.ts
+ * agreesToBoycott). The method is the stated choice between this schedule and
+ * Schedule B; while it is not stated, the form waits for it, unless a Form
+ * 8873 exclusion makes the factor required. The explicit decision still wins.
+ *
+ * DECISION (2026-11-29, by the author, 5713-schedule-a-1): the face says
+ * "Complete only if you are not computing a loss of tax benefits using the
+ * specifically attributable taxes and income method on Schedule B (Form 5713)"
+ * (irs-5713-scha-form-2025::sec::face-page-1::b01); the instructions say "You
+ * must use the international boycott factor to figure the reduction to foreign
+ * trade income qualifying for the extraterritorial income exclusion"
+ * (irs-5713-scha-form-2025::sec::who-must-file::b01; irs-5713-inst-2025::sec::schedules-a-b-and-c::b01).
+ * The engine follows the instructions: with a Form 8873 exclusion the schedule
+ * files whatever the method, because Schedule C line 6b has no other source
+ * for its factor.
  */
+function mustFileOf(inputs: ResolverInputs): MustFileResolution {
+  const { report } = readInternationalBoycottReport(inputs.facts);
+  const agrees = report !== undefined && agreesToBoycott(report.value);
+  const method = readInternationalBoycottMethod(inputs.facts);
+  const required = agrees && claimsExtraterritorialExclusion(inputs);
+  const explicit = inputs.decisionByKey.get(MUST_FILE_KEY);
+  if (typeof explicit !== "boolean" && agrees && !required && method === undefined) {
+    return {
+      decisionKey: INTERNATIONAL_BOYCOTT_METHOD_KEY,
+      value: undefined,
+      derivation: undefined,
+    };
+  }
+  const files = agrees && (required || method === "boycott_factor");
+  return resolveMustFile(inputs.decisionByKey, {
+    explicitKey: MUST_FILE_KEY,
+    fallbacks: [
+      {
+        rule: files
+          ? "fallback: a boycott agreement (Form 5713 line 12) with the boycott factor method, or a Form 8873 exclusion"
+          : "fallback: no boycott agreement, or the Schedule B method",
+        value: files,
+        triggeredByFactKeys: files
+          ? [
+              INTERNATIONAL_BOYCOTT_REPORT_KEY,
+              ...(required ? [] : [INTERNATIONAL_BOYCOTT_METHOD_KEY]),
+            ]
+          : [],
+      },
+    ],
+  });
+}
+
+/* The schedules, or what holds them back; every answer the lines read is the factor fact. */
 export function resolve5713ScheduleAInfo(inputs: ResolverInputs): Form5713ScheduleAFilingInfo {
+  const mustFile = mustFileOf(inputs);
+  const filed: Form5713ScheduleAFilingInfo = { mustFile: { [FORM_ID]: mustFile } };
+  if (mustFile.value !== true) return filed;
+  const asks = { missingInputs: { [FORM_ID]: [INTERNATIONAL_BOYCOTT_FACTOR_KEY] } };
+  const { report } = readInternationalBoycottReport(inputs.facts);
+  if (report === undefined) {
+    return {
+      ...filed,
+      missingInputs: { [FORM_ID]: [INTERNATIONAL_BOYCOTT_REPORT_KEY] },
+      form5713ScheduleAGap: NO_REPORT,
+    };
+  }
+  const { factor, malformedKey } = readInternationalBoycottFactor(inputs.facts);
+  if (malformedKey !== undefined) return { ...filed, ...asks, form5713ScheduleAGap: MALFORMED };
+  if (factor === undefined) return { ...filed, ...asks };
+  const outcome = scheduleACopies(report.value, factor.value);
+  if ("gap" in outcome) return { ...filed, ...asks, form5713ScheduleAGap: outcome.gap };
+  if ("waitingFor" in outcome) return { ...filed, ...asks };
   return {
-    mustFile: {
-      "form-5713-schedule-a": resolveMustFile(inputs.decisionByKey, {
-        explicitKey: "decisions.scope.must_file_5713_schedule_a",
-        fallbacks: [{ rule: "fallback: the form has no rules yet", value: false }],
-      }),
-    },
+    ...filed,
+    missingInputs: { [FORM_ID]: [] },
+    form5713ScheduleACopies: outcome.copies,
   };
 }
