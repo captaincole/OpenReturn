@@ -13,7 +13,7 @@ import { timolanDecisions } from "./decisions.js";
 import { timolanExpected } from "./expected.js";
 import { TIMOLAN_TAX_YEAR, TIMOLAN_USER_ID, timolanFacts } from "./facts.js";
 
-const FORM_IDS = ["form-1118-schedule-i", "form-1040"];
+const FORM_IDS = ["form-1118-schedule-i", "form-1118", "form-1040"];
 
 export const timolanScenario: Scenario = {
   name: "timolan",

@@ -153,6 +153,86 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1118-schedule-i.1.part3.1_excess_907a_limitation": 0,
     },
   },
+  /*
+   * MANUAL EDIT (2026-11-29): Form 1118 files too, so the scenario tests it.
+   * Copy 1, the general category, is the summary copy (its line 14, 285,000,
+   * is the larger). Each value was worked again by hand (README.md).
+   */
+  "form-1118": {
+    engineFields: {
+      // Schedule A, column 3(a) — inclusions (lines B, C, totals)
+      "form-1118.0.sched_a.b_col_3a": 1250000,
+      "form-1118.0.sched_a.c_col_3a": 300000,
+      "form-1118.0.sched_a.total_col_3a": 1550000,
+      // Schedule A, column 7 — sales (lines A, C, totals)
+      "form-1118.0.sched_a.a_col_7": 3400000,
+      "form-1118.0.sched_a.c_col_7": 800000,
+      "form-1118.0.sched_a.total_col_7": 4200000,
+      // Schedule A, column 12 — total income (add columns 3(a) through 9 and 11)
+      "form-1118.0.sched_a.a_col_12": 3400000,
+      "form-1118.0.sched_a.b_col_12": 1250000,
+      "form-1118.0.sched_a.c_col_12": 1100000,
+      "form-1118.0.sched_a.total_col_12": 5750000,
+      // Schedule A, column 13(f) — expenses allocable to sales income
+      "form-1118.0.sched_a.a_col_13f": 1050000,
+      "form-1118.0.sched_a.c_col_13f": 300000,
+      "form-1118.0.sched_a.total_col_13f": 1350000,
+      // Schedule A, column 13(j) — other allocable deductions
+      "form-1118.0.sched_a.b_col_13j": 50000,
+      "form-1118.0.sched_a.total_col_13j": 50000,
+      // Schedule A, column 13(k) — total allocable deductions
+      "form-1118.0.sched_a.a_col_13k": 1050000,
+      "form-1118.0.sched_a.b_col_13k": 50000,
+      "form-1118.0.sched_a.c_col_13k": 300000,
+      "form-1118.0.sched_a.total_col_13k": 1400000,
+      // Schedule A, column 16 — total deductions
+      "form-1118.0.sched_a.a_col_16": 1050000,
+      "form-1118.0.sched_a.b_col_16": 50000,
+      "form-1118.0.sched_a.c_col_16": 300000,
+      "form-1118.0.sched_a.total_col_16": 1400000,
+      // Schedule A, column 17 — income before adjustments (column 12 minus column 16)
+      "form-1118.0.sched_a.a_col_17": 2350000,
+      "form-1118.0.sched_a.b_col_17": 1200000,
+      "form-1118.0.sched_a.c_col_17": 800000,
+      "form-1118.0.sched_a.total_col_17": 4350000,
+      // Schedule B, Part I, columns 2(g) and 2(j) — foreign taxes accrued on sales
+      "form-1118.1.sched_b_part1.a_col_2g": 1050000,
+      "form-1118.1.sched_b_part1.a_col_2j": 1050000,
+      "form-1118.1.sched_b_part1.c_col_2g": 300000,
+      "form-1118.1.sched_b_part1.c_col_2j": 300000,
+      "form-1118.1.sched_b_part1.total_col_2g": 1350000,
+      "form-1118.1.sched_b_part1.total_col_2j": 1350000,
+      // Schedule B, Part II, line 1a — total foreign taxes paid or accrued
+      "form-1118.1.sched_b_part2.1a_total_foreign_taxes": 1350000,
+      // Schedule B, Part II, line 3 — reductions (Schedule G total: Schedule I, Part II, line 4)
+      "form-1118.1.sched_b_part2.3_reductions_of_taxes": 1065000,
+      // Schedule B, Part II, line 6 — 1,350,000 − 1,065,000
+      "form-1118.1.sched_b_part2.6_total_foreign_taxes": 285000,
+      // Schedule B, Part II, line 7 — Schedule A totals, column 17
+      "form-1118.1.sched_b_part2.7_schedule_j_or_a_income": 4350000,
+      // Schedule B, Part II, lines 8a and 8c — taxable income from all sources
+      "form-1118.1.sched_b_part2.8a_total_taxable_income": 9000000,
+      "form-1118.1.sched_b_part2.8c_line_8a_minus_8b": 9000000,
+      // Schedule B, Part II, line 10 — U.S. income tax against which the credit is allowed
+      "form-1118.1.sched_b_part2.10_total_us_tax_liability": 1890000,
+      // Schedule B, Part II, lines 11 and 13 — 0.4833333 × 1,890,000
+      "form-1118.1.sched_b_part2.11_line_9_times_10": 913500,
+      "form-1118.1.sched_b_part2.13_credit_limitation": 913500,
+      // Schedule B, Part II, line 14 — the smaller of 285,000 and 913,500
+      "form-1118.1.sched_b_part2.14_separate_foreign_tax_credit": 285000,
+      // Schedule B, Part III, line 2 — foreign branch: 180,000 taxes + 24,750 carryover (Schedule I, Part III, line 3)
+      "form-1118.2.sched_b_part3.2_credit_foreign_branch_income": 204750,
+      // Schedule B, Part III, line 4 — general category credit
+      "form-1118.2.sched_b_part3.4_credit_general_income": 285000,
+      // Schedule B, Part III, lines 7, 8 and 10 — 204,750 + 285,000
+      "form-1118.2.sched_b_part3.7_total_credits": 489750,
+      "form-1118.2.sched_b_part3.8_smaller_of_part2_line10_or_part3_line7": 489750,
+      "form-1118.2.sched_b_part3.10_total_foreign_tax_credit": 489750,
+      // Schedule G, line B and total — Schedule I, Part II, line 4 of the general category
+      "form-1118.6.sched_g_part1.b_foreign_oil_gas_taxes": 1065000,
+      "form-1118.6.sched_g_part1.total_reductions": 1065000,
+    },
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1

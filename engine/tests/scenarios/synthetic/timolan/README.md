@@ -6,7 +6,9 @@ He is the tax director of Malkier Basin Energy Inc, a made-up domestic oil and g
 
 The packet is a test fixture, not a real filing. An individual attaches Form 1118 only with a section 962 election, and Timolan makes none. The corporation's forms go with its Form 1120. Schedule I sends nothing to his Form 1040.
 
-Forms that file: Form 1040, Form 1118 (two copies), Schedule I (Form 1118) (two copies: the general category, then the foreign branch category). The scenario checks Schedule I and Form 1040.
+Forms that file: Form 1040, Form 1118 (two copies), Schedule I (Form 1118) (two copies: the general category, then the foreign branch category). The scenario checks all three.
+
+Form 1118 takes two amounts from Schedule I, which are stated answers until a join connects them (`federal/1118-schedule-i/QUESTIONS.md`, "Links to join"). The facts state them with the Schedule I results: Schedule G line B of the general category is 1,065,000 (Part II line 4), and Schedule B, Part II, line 5 of the foreign branch category is 24,750 (Part III line 3). Form 1118's Schedule A prints three lines, so the general category's Schedule A holds only the first three Schedule I countries, and its taxes (1,350,000) are less than Schedule I's (2,010,000).
 
 ## What it covers
 
@@ -29,6 +31,11 @@ Forms that file: Form 1040, Form 1118 (two copies), Schedule I (Form 1118) (two 
 | Part III line 1 | 945,000 − 2,010,000, below 0 | 0 (lines 2 and 3 blank) |
 | Copy 2: Part II lines 1 to 4 | 650,000 + 325,000; × 21%; 120,000 + 60,000; below 0 | 975,000; 204,750; 180,000; 0 |
 | Copy 2: Part III | 204,750 − 180,000; carryover; the smaller | 24,750; 40,000; 24,750 |
+| 1118 general: Schedule A col. 17 totals | 2,350,000 + 1,200,000 + 800,000 | 4,350,000 |
+| 1118 general: Schedule B Part II lines 1a, 3, 6 | 1,050,000 + 300,000; Schedule G; 1,350,000 − 1,065,000 | 1,350,000; 1,065,000; 285,000 |
+| 1118 general: lines 9, 11, 14 | 4,350,000 ÷ 9,000,000; × 1,890,000; the smaller of 285,000 and 913,500 | 0.4833333; 913,500; 285,000 |
+| 1118 foreign branch: lines 6, 7, 11, 14 | 180,000 + 24,750; 650,000 + 325,000; 0.1083333 × 1,890,000; the smaller | 204,750; 975,000; 204,750; 204,750 |
+| 1118 Part III lines 2, 4, 7, 10 | the two line 14 amounts; their sum, below Part II line 10 | 204,750; 285,000; 489,750; 489,750 |
 | 1040 lines 1a, 11a | W-2 box 1 | 195,000 |
 | 1040 line 15 | 195,000 − 15,750 | 179,250 |
 | 1040 line 16 | 1,192.50 + 4,386 + 12,072.50 + 18,216 (24% bracket) | 35,867 |

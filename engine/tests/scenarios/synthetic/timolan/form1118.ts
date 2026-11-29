@@ -52,6 +52,8 @@ export const GENERAL: Form1118CategoryValue = {
       taxes: { ...DATES, sales: 300_000 },
     },
   ],
+  /* Schedule G line B: Schedule I, Part II, line 4 of this category (GENERAL_SCHEDULE_I), stated until the join. */
+  reductions: { foreignOilAndGas: 1_065_000 },
 };
 
 export const BRANCH: Form1118CategoryValue = {
@@ -72,6 +74,8 @@ export const BRANCH: Form1118CategoryValue = {
       taxes: { ...DATES, sales: 60_000 },
     },
   ],
+  /* Schedule B, Part II, line 5: Schedule I, Part III, line 3 of this category (BRANCH_SCHEDULE_I), stated until the join; no Schedule K carryover. */
+  carryover: 24_750,
 };
 
 /*
