@@ -1,3 +1,18 @@
+import type { ForeignCorporationTransactionsFactValue } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Form5471Copy } from "../5471/corporations.js";
 
-export interface Form5471ScheduleMFilingInfo extends BaseFilingInfo {}
+/* One Schedule M: the Form 5471 copy it is attached to, and its answers when stated. */
+export interface Form5471ScheduleMCopy {
+  /* The Schedule M fact's key: foreign_corporation.<slug>.schedule_m. */
+  key: string;
+  corporation: Form5471Copy;
+  transactions: ForeignCorporationTransactionsFactValue | undefined;
+}
+
+export interface Form5471ScheduleMFilingInfo extends BaseFilingInfo {
+  /* Every Schedule M the return files, in the order of the Forms 5471; undefined with no foreign corporation fact. */
+  form5471ScheduleM?: Form5471ScheduleMCopy[];
+  /* The copy being printed: an index into form5471ScheduleM (the first when absent). */
+  form5471ScheduleMCopyIndex?: number;
+}
