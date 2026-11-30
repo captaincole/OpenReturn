@@ -9,13 +9,16 @@ import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import {
   activitiesByPart,
+  form4797GapOf,
   overallOf,
   passiveActivities,
   ROWS_PER_PART,
+  rowsOverflowGap,
   type ActivityPart,
   type PassiveActivity,
 } from "./activities.js";
-import { allocationBindings, part9Unsupported } from "./allocationBindings.js";
+import { part7OverflowGap } from "./allocation.js";
+import { allocationBindings } from "./allocationBindings.js";
 import type { Form8582FilingInfo } from "./filingInfo.js";
 import { modifiedAgi } from "./magi.js";
 import { magiWithK1Gap } from "./magiGap.js";
@@ -195,26 +198,36 @@ const partsIIAndIII: Record<string, Fn> = {
 /*
  * MANUAL EDIT: Part I combines every passive activity
  * (irs-8582-inst-2025::sec::specific-instructions::b01). While a K-1 that is or
- * may be passive is not on the form (passThrough/form8582Rows.ts), every line
- * past the header is that gap, which names the K-1.
+ * may be passive is not on the form (passThrough/form8582Rows.ts), or a passive
+ * rental's Form 4797 amounts are not known, every line past the header is that
+ * gap, which names the K-1 or the sale; so is a part with more rows than it
+ * prints (activities.ts, allocation.ts).
  */
-function withK1Gap(bindings: Record<string, Fn>): Record<string, Fn> {
+function withFormGaps(bindings: Record<string, Fn>): Record<string, Fn> {
   return Object.fromEntries(
     Object.entries(bindings).map(([fieldId, binding]): [string, Fn] => {
       if (fieldId.startsWith("0.header.")) return [fieldId, binding];
       const readsLine6 = READS_LINE_6.some((prefix) => fieldId.startsWith(prefix));
+      const allocates = ALLOCATION_PARTS.some((prefix) => fieldId.startsWith(prefix));
       return [
         fieldId,
         (form, info) => {
-          const gap = info.passiveK1Activities?.gap;
+          const line21 = (column: string) => form[`schedule-e.0.line.21_income_or_loss_${column}`];
+          const gap =
+            info.passiveK1Activities?.gap ?? form4797GapOf(info) ?? rowsOverflowGap(info, line21);
           if (gap) return unsupported(gap);
           const magiGap = readsLine6 ? magiWithK1Gap((id) => form[id], info) : undefined;
-          return magiGap ?? binding(form, info);
+          if (magiGap) return magiGap;
+          const part7Gap = allocates ? part7OverflowGap((id) => form[id], info) : undefined;
+          return part7Gap ? unsupported(part7Gap) : binding(form, info);
         },
       ];
     }),
   );
 }
+
+/* MANUAL EDIT: Parts VI to IX, which share Part VII's rows. */
+const ALLOCATION_PARTS = ["1.part6.", "1.part7.", "1.part8.", "2.part9."];
 
 /* MANUAL EDIT: line 6 and the fields that read it (magiGap.ts). */
 const READS_LINE_6 = [
@@ -223,9 +236,7 @@ const READS_LINE_6 = [
   "0.line.8_",
   "0.line.9_",
   "0.line.11_",
-  "1.part6.",
-  "1.part7.",
-  "1.part8.",
+  ...ALLOCATION_PARTS,
 ];
 
 export function register(): void {
@@ -267,8 +278,7 @@ export function register(): void {
     ...allocationBindings(),
   };
   defineForm<Form8582, Form8582FilingInfo>("form-8582", {
-    bindings: withK1Gap(bindings) as Bindings,
-    unsupported: part9Unsupported() as Partial<Record<keyof Form8582, string>>,
+    bindings: withFormGaps(bindings) as Bindings,
     formatters: {
       // The identifying number renders with dashes; this form has no comb widget.
       "0.header.identifying_number": (value) =>
