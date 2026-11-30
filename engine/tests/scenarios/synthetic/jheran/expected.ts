@@ -254,42 +254,77 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865.0.line.h6_721c_partnership_yes",
     ],
   },
+  /*
+   * His Schedule K-1 (Form 8865) (facts.ts): box 1, $315,150, is nonpassive
+   * (he materially participates) and reaches Form 1040 line 8.
+   */
+  "schedule-e": {
+    engineFields: {
+      // Line 32 — Total partnership and S corporation income or (loss)
+      "schedule-e.1.line.32_total_partnership_s_corp_income": 315150,
+      // Line 41 — Total income or (loss)
+      "schedule-e.1.line.41_total_income_or_loss": 315150,
+      // Line 28 row A, column (k) — Nonpassive income from Schedule K-1
+      "schedule-e.1.line.28_row_a_col_k_nonpassive_income": 315150,
+      // Line 29a — Totals, column (k)
+      "schedule-e.1.line.29a_totals_col_k": 315150,
+      // Line 30 — Add columns (h) and (k) of line 29a
+      "schedule-e.1.line.30_add_income_columns": 315150,
+    },
+    renderedText: {
+      "schedule-e.1.line.28_row_a_col_a_name": "Tamarind Optics Partners LP",
+      "schedule-e.1.line.28_row_a_col_b_entity_type": "P",
+    },
+    renderedChecked: [
+      "schedule-e.1.line.27_no",
+      // (c) the partnership is a foreign partnership
+      "schedule-e.1.line.28_row_a_col_c_foreign_partnership",
+    ],
+  },
+  "schedule-1": {
+    engineFields: {
+      // Line 5 — Schedule E, line 41
+      "schedule-1.0.line.5": 315150,
+      // Line 10 — Combine lines 1 through 7 and 9
+      "schedule-1.0.line.10": 315150,
+    },
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1
       "form-1040.line.1a": 192000,
       // Line 1z — Add lines 1a through 1h
       "form-1040.line.1z": 192000,
+      // Line 8 — Additional income from Schedule 1, line 10
+      "form-1040.line.8": 315150,
       // Line 9 — Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income
-      "form-1040.line.9": 192000,
+      "form-1040.line.9": 507150,
       // Line 11a — Subtract line 10 from line 9. This is your adjusted gross income
-      "form-1040.line.11a": 192000,
+      "form-1040.line.11a": 507150,
       // Line 11b — Amount from line 11a (adjusted gross income)
-      "form-1040.line.11b": 192000,
+      "form-1040.line.11b": 507150,
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 15750,
       // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 176250,
+      "form-1040.line.15": 491400,
       // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 35147,
+      "form-1040.line.16": 141537,
       // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 35147,
+      "form-1040.line.18": 141537,
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 35147,
+      "form-1040.line.22": 141537,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 35147,
+      "form-1040.line.24": 141537,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 36000,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 36000,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 36000,
-      // Line 34 — Overpaid
-      "form-1040.line.34": 853,
-      // Line 35a — Amount of line 34 you want refunded to you
-      "form-1040.line.35a": 853,
+      // Line 37 — 141,537 − 36,000
+      "form-1040.line.37": 105537,
     },
   },
 };

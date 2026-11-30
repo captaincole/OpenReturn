@@ -2,7 +2,7 @@
 
 Jheran Balisande is single and lives in Austin, Texas. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form and its instructions, then locked (`verification: "unverified"`).
 
-His own return is simple: one W-2 and the standard deduction. It is federal only: Texas has no income tax.
+His own return has one W-2, his Schedule K-1 from the partnership, and the standard deduction. It is federal only: Texas has no income tax.
 
 **The partnership.** Jheran owns 70% of Tamarind Optics Partners LP, a made-up Singapore partnership that keeps its books in U.S. dollars. His mother, a nonresident alien, owns 25%. His brother, a U.S. citizen, owns 5%. Jheran contributed four properties with built-in gain and applies the gain deferral method of section 721(c), so he files Form 8865 as a Category 1 filer and Schedule G.
 
@@ -15,13 +15,15 @@ His own return is simple: one W-2 and the standard deduction. It is federal only
 
 On December 31, 2025 Jheran sold 10% of his interest (7 of his 70 percentage points) to an unrelated buyer for cash, a fully taxable sale. The partnership still held three of the properties under the method, so each of them has column 7(d) checked and keeps 90% of its remaining built-in gain (Regulations section 1.721(c)-5(f)). Every percentage of the year stays 70%: the sale is on the last day.
 
-The facts list the properties out of order; the form lists them by value. Schedule G sends nothing to his own forms. The gains he recognized (the sale, the acceleration event, the section 367 transfer) and his remedial income would reach Form 1040 through a sale fact and his Schedule K-1 fact. This scenario has neither: it tests Schedule G alone and is not a complete return. It also has no Form 8838-P fact, so that form does not file here (see nesune).
+The facts list the properties out of order; the form lists them by value. Schedule G sends nothing to his own forms. The gains he recognized (the sale, the acceleration event, the section 367 transfer) would reach Form 1040 through a sale fact, which this scenario does not state, so it is not a complete return. It also has no Form 8838-P fact, so that form does not file here (see nesune).
+
+**His Schedule K-1.** As a Category 1 filer with a direct interest he completes his own Schedule K-1 (Form 8865) (`irs-8865-inst-2025::sec::schedule-k-1::b01`), and Form 8865 waits until the partnership fact names it (`k1Key`). It is recorded as a Form 1065 K-1 with `foreignPartnership: true`, because its boxes are the Form 1065 K-1's (`item-a2::b02`). Box 1 is his share of Schedule B line 22, prorated by day (60% for the 5 days before his January 6 contribution, 70% after), plus the remedial income allocated to him on Schedule G, Part II, column (c), which "Part III, line 1, would include" (`item-a2::b01`). The partnership has no other Schedule K item. He is a limited partner who works more than 500 hours a year in the business, so the income is nonpassive (Schedule E column (k)) and box 14 is blank. The K-1 has no section 199A statement, so no Form 8995 files. Form 2210 does not file, and line 38 is blank.
 
 **Schedule H.** The three events of column 7 file his Schedule H (`events.ts`): Part I, the partial acceleration of June 30 (a cash distribution to his mother with a section 754 election, so a section 734 basis increase of $150,000 and no section 731(a) gain); Part IV, the sale of December 31 (7% sold, 63% kept); Part V, the land to Kestrel Holdings Pte. Ltd. on November 3. Each event names its property by its id on Schedule G, and column (a) prints its Schedule G line. Every amount matches Schedule G Part II.
 
 **Schedule O.** The trademarks and the land were contributed on January 6, 2025, $2,100,000, the contribution of his Form 8865; his capital went from 60% to 70%. Section 721(c) property under the gain deferral method: column (g) is 0.
 
-Forms checked: Schedule G (Form 8865), Schedule H (Form 8865), Schedule O (Form 8865), Form 8865, Form 1040.
+Forms checked: Schedule G (Form 8865), Schedule H (Form 8865), Schedule O (Form 8865), Form 8865, Schedule E, Schedule 1, Form 1040.
 
 ## Hand check
 
@@ -42,6 +44,10 @@ Column (b) is (a) less book over tax cost recovery, less (d) and (e) (decision 8
 | Schedule H Part I row 1   | 150,000 − 0, not more than 1,170,000 (1.721(c)-5(d)(3))         | (a) 2; (d) 150,000; (e) 150,000                     |
 | Schedule H Part IV row 1  | (1,920,000 + 990,000 + 428,846) × 63 / 70                       | (e) 3,004,961                                       |
 | Schedule H Part V row 1   | 350,000 × 25%                                                   | (a) 4; (d) 87,500                                   |
-| Form 1040 line 15         | 192,000 − 15,750                                                | 176,250                                             |
-| Form 1040 line 16         | 2025 rates, single: 1,192.50 + 4,386 + 12,072.50 + 72,900 × 24% | 35,147                                              |
-| Form 1040 line 34         | 36,000 − 35,147                                                 | 853                                                 |
+| K-1 box 1                 | 328,769 × (5 × 60% + 360 × 70%) / 365 = 229,687.93; + 85,462    | 229,688 + 85,462 = 315,150                          |
+| Schedule E 28(k), 32, 41  | box 1, nonpassive                                               | 315,150                                             |
+| Form 1040 line 8          | Schedule 1 lines 5 and 10                                       | 315,150                                             |
+| Form 1040 line 9, 11a     | 192,000 + 315,150                                               | 507,150                                             |
+| Form 1040 line 15         | 507,150 − 15,750                                                | 491,400                                             |
+| Form 1040 line 16         | 2025 rates, single: 57,231 + (491,400 − 250,525) × 35%          | 57,231 + 84,306.25 = 141,537                        |
+| Form 1040 line 37         | 141,537 − 36,000                                                | 105,537                                             |

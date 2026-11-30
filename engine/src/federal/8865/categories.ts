@@ -132,6 +132,8 @@ export interface SchedulesCompleted {
   booksSchedules: boolean;
   scheduleN: boolean;
   scheduleNColumnD: boolean;
+  /* The filer's own Schedule K-1 (Form 8865), for a direct interest (schedule-k-1::b01). */
+  ownScheduleK1: boolean;
 }
 
 /*
@@ -191,6 +193,16 @@ export function schedulesCompleted(
     booksSchedules: category1,
     scheduleN: category1 || category2,
     scheduleNColumnD: category1,
+    /*
+     * "All Category 1 and 2 filers must complete Schedule K-1 (Form 8865) for
+     * any direct interest they hold in the partnership. A Category 1 or 2
+     * filer that doesn't own a direct interest is not required to complete
+     * Schedule K-1 (Form 8865)" (irs-8865-inst-2025::sec::schedule-k-1::b01).
+     * The categories are the filed ones: a Category 1 filer excepted because
+     * another Category 1 filer files (exceptions-to-filing::b01) is in the
+     * K-1 that filer attaches, not on this form.
+     */
+    ownScheduleK1: (category1 || category2) && partnership.interest.ownsDirectInterest,
   };
 }
 

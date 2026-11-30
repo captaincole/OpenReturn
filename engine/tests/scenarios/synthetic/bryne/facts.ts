@@ -13,11 +13,15 @@ import {
   makeForeignPartnershipSchedulePKey,
   makeForeignPartnershipStatementsKey,
   makeForeignPartnershipTransferKey,
+  makeK1HoldingFactKey,
+  makePartnershipK1FactKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipSchedulePFactValue,
   type ForeignPartnershipStatementsFactValue,
   type ForeignPartnershipTransferFactValue,
+  type K1HoldingFactValue,
+  type PartnershipK1FactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -29,6 +33,7 @@ export const BRYNE_USER_ID = "bryne-integration";
 export const BRYNE_TAX_YEAR = 2025;
 
 const CREATED_AT = "2026-11-29T00:00:00Z";
+const MONTEBRISA_K1_KEY = makePartnershipK1FactKey("montebrisa");
 
 const fact = (category: string, key: string, value: unknown, sourceNote: string): TaxFactRow => ({
   id: `f-${key}`,
@@ -161,6 +166,8 @@ const montebrisa: ForeignPartnershipFactValue = {
       foreignPartnership: false,
     },
   ],
+  // His own Schedule K-1 (Form 8865), below (irs-8865-inst-2025::sec::schedule-k-1::b01).
+  k1Key: MONTEBRISA_K1_KEY,
 };
 
 /*
@@ -192,6 +199,25 @@ const montebrisaScheduleO: ForeignPartnershipTransferFactValue = {
   deMinimisException: false,
   foreignLossBalance: 0,
 };
+
+/*
+ * His Schedule K-1 (Form 8865), recorded as a Form 1065 K-1 (its boxes are
+ * the Form 1065 K-1's, irs-8865-inst-2025::sec::item-a2::b02), with no
+ * amounts. The facts do not state his share: the partnership makes special
+ * allocations (item H7), which the facts do not describe, and his direct
+ * interest changed twice in 2025 (40% to 45% on March 3, 60% on September
+ * 12). So the scenario invents no share, and no amount of the partnership
+ * reaches his own forms (README.md).
+ */
+const montebrisaK1: PartnershipK1FactValue = {
+  form: "1065",
+  entityName: "Montebrisa Vineyards S.a.s.",
+  entityEin: "00-0008865",
+  publiclyTraded: false,
+  foreignPartnership: true,
+  boxes: [],
+};
+const montebrisaHolding: K1HoldingFactValue = { owner: "taxpayer" };
 
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: BRYNE_USER_ID, taxYear: BRYNE_TAX_YEAR, suffix, value });
@@ -260,5 +286,17 @@ export const bryneFacts: TaxFactRow[] = [
     makeForeignPartnershipTransferKey("montebrisa"),
     montebrisaScheduleO,
     "Stated by Bryne from his March 2025 contribution agreement with Montebrisa Vineyards.",
+  ),
+  fact(
+    "k1",
+    MONTEBRISA_K1_KEY,
+    montebrisaK1,
+    "Schedule K-1 (Form 8865) that Bryne completes for his own interest; no share is stated.",
+  ),
+  fact(
+    "k1",
+    makeK1HoldingFactKey("montebrisa"),
+    montebrisaHolding,
+    "Verbal, 2026-11-29: Bryne's own interest.",
   ),
 ];

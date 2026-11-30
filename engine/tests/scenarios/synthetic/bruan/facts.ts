@@ -15,9 +15,13 @@ import {
   makeForeignPartnershipScheduleHKey,
   makeForeignPartnershipStatementsKey,
   makeForeignPartnershipTransferKey,
+  makeK1HoldingFactKey,
+  makePartnershipK1FactKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipStatementsFactValue,
+  type K1HoldingFactValue,
+  type PartnershipK1FactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -31,6 +35,7 @@ export const BRUAN_TAX_YEAR = 2025;
 export const HALVREN_SLUG = "halvren";
 
 const CREATED_AT = "2026-11-29T00:00:00Z";
+const HALVREN_K1_KEY = makePartnershipK1FactKey(HALVREN_SLUG);
 
 const fact = (category: string, key: string, value: unknown, sourceNote: string): TaxFactRow => ({
   id: `f-${key}`,
@@ -131,12 +136,33 @@ const halvren: ForeignPartnershipFactValue = {
     },
   ],
   otherForeignDirectPartner: false,
+  // His own Schedule K-1 (Form 8865), below (irs-8865-inst-2025::sec::schedule-k-1::b01).
+  k1Key: HALVREN_K1_KEY,
 };
 
 // A short statement of the partnership's books, in euros (Form 8865 needs it of a Category 1 filer).
 const halvrenStatements: ForeignPartnershipStatementsFactValue = {
   incomeStatement: { "1a": 3600000, "2": 1450000, "9": 820000, "20": 210000 },
 };
+
+/*
+ * His Schedule K-1 (Form 8865), recorded as a Form 1065 K-1 (its boxes are
+ * the Form 1065 K-1's, irs-8865-inst-2025::sec::item-a2::b02), with no
+ * amounts. The facts do not state his share: his interest changed four times
+ * in 2025 (50% to 60% on January 10, then three sales of part of it, his
+ * Schedule H Part IV), while his Schedule G states one 60% share for the year.
+ * So the scenario invents no share, and no amount of the partnership reaches
+ * his own forms (README.md).
+ */
+const halvrenK1: PartnershipK1FactValue = {
+  form: "1065",
+  entityName: "Halvren Optics KG",
+  entityEin: "00-0008875",
+  publiclyTraded: false,
+  foreignPartnership: true,
+  boxes: [],
+};
+const halvrenHolding: K1HoldingFactValue = { owner: "taxpayer" };
 
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: BRUAN_USER_ID, taxYear: BRUAN_TAX_YEAR, suffix, value });
@@ -182,5 +208,17 @@ export const bruanFacts: TaxFactRow[] = [
     makeForeignPartnershipScheduleHKey(HALVREN_SLUG),
     halvrenEvents,
     "Stated by Bruan from Halvren Optics KG's 2025 section 721(c) records.",
+  ),
+  fact(
+    "k1",
+    HALVREN_K1_KEY,
+    halvrenK1,
+    "Schedule K-1 (Form 8865) that Bruan completes for his own interest; no share is stated.",
+  ),
+  fact(
+    "k1",
+    makeK1HoldingFactKey(HALVREN_SLUG),
+    halvrenHolding,
+    "Verbal, 2026-11-29: Bruan's own interest.",
   ),
 ];

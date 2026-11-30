@@ -4,7 +4,8 @@
  * about Tamarind Optics Partners LP, a made-up Singapore partnership that
  * keeps its books in U.S. dollars, to which he contributed section 721(c)
  * property under the gain deferral method, his Schedule G answers about the
- * four properties, and his Schedule H answers about their events. No amount of the partnership reaches his own forms.
+ * four properties, his Schedule H answers about their events, and his own
+ * Schedule K-1 (Form 8865), whose box 1 reaches his Schedule E.
  */
 
 import {
@@ -13,10 +14,14 @@ import {
   makeForeignPartnershipScheduleHKey,
   makeForeignPartnershipStatementsKey,
   makeForeignPartnershipTransferKey,
+  makeK1HoldingFactKey,
+  makePartnershipK1FactKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipStatementsFactValue,
   type ForeignPartnershipTransferFactValue,
+  type K1HoldingFactValue,
+  type PartnershipK1FactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -28,6 +33,7 @@ export const JHERAN_USER_ID = "jheran-integration";
 export const JHERAN_TAX_YEAR = 2025;
 
 const CREATED_AT = "2026-11-29T00:00:00Z";
+const TAMARIND_K1_KEY = makePartnershipK1FactKey("tamarind");
 
 const fact = (category: string, key: string, value: unknown, sourceNote: string): TaxFactRow => ({
   id: `f-${key}`,
@@ -115,6 +121,8 @@ const tamarind: ForeignPartnershipFactValue = {
     },
   ],
   otherForeignDirectPartner: false,
+  // His own Schedule K-1 (Form 8865), below (irs-8865-inst-2025::sec::schedule-k-1::b01).
+  k1Key: TAMARIND_K1_KEY,
 };
 
 // The partnership's 2025 statements, in U.S. dollars (made up, small).
@@ -166,6 +174,29 @@ const tamarindScheduleO: ForeignPartnershipTransferFactValue = {
   deMinimisException: false,
 };
 
+/*
+ * His Schedule K-1 (Form 8865), recorded as a Form 1065 K-1 (its boxes are
+ * the Form 1065 K-1's, irs-8865-inst-2025::sec::item-a2::b02). Box 1 is his
+ * share of Schedule B line 22, $328,769, prorated by day: 60% for the 5 days
+ * before his January 6 contribution and 70% for the other 360 (229,688), plus
+ * the remedial income allocated to him on Schedule G, Part II, column (c)
+ * ($85,462), which "Part III, line 1, would include"
+ * (irs-8865-inst-2025::sec::item-a2::b01). The partnership has no other
+ * Schedule K item. He is a limited partner, so box 14 is blank.
+ */
+const tamarindK1: PartnershipK1FactValue = {
+  form: "1065",
+  entityName: "Tamarind Optics Partners LP",
+  entityEin: "",
+  publiclyTraded: false,
+  foreignPartnership: true,
+  partnerType: "limited",
+  boxes: [{ box: "1", amount: 315150 }],
+};
+
+/* He works in the partnership's business more than 500 hours a year (material participation test 1). */
+const tamarindHolding: K1HoldingFactValue = { owner: "taxpayer", materiallyParticipated: true };
+
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: JHERAN_USER_ID, taxYear: JHERAN_TAX_YEAR, suffix, value });
 
@@ -215,5 +246,17 @@ export const jheranFacts: TaxFactRow[] = [
     makeForeignPartnershipScheduleHKey("tamarind"),
     tamarindEvents,
     "Stated by Jheran from the partnership's 2025 section 721(c) statement.",
+  ),
+  fact(
+    "k1",
+    TAMARIND_K1_KEY,
+    tamarindK1,
+    "Schedule K-1 (Form 8865) that Jheran completes for his own interest, from Tamarind's 2025 books.",
+  ),
+  fact(
+    "k1",
+    makeK1HoldingFactKey("tamarind"),
+    tamarindHolding,
+    "Verbal, 2026-11-29: Jheran works more than 500 hours a year in the partnership's business.",
   ),
 ];
