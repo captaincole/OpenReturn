@@ -141,4 +141,9 @@ export interface IraLine extends RetirementLine {
   form8606PartI: boolean;
   /** Why Form 8606 line 1, and so line 15c, is not figured (8606 resolveInfo worksheetLine1). */
   form8606Line1Gap?: string;
+  /**
+   * Two filers: what both Forms 8606 add (lines 15c and 18, 8606 lines.ts
+   * line4bPart), a gap, or undefined while a line waits. Only the first copy is evaluated.
+   */
+  form8606BothFilers?: { amount: number } | { gap: string };
 }

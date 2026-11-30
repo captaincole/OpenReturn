@@ -164,7 +164,12 @@ function needsMoreAnswers(holder: IraHolder): boolean {
     distributedOrConverted &&
     (ira.nondeductibleContributions ?? 0) > 0 &&
     ira.contributionsMadeIn2026 === undefined;
-  return needsYearEndValue || needsLine4;
+  // Line 15c Worksheet line 3d needs line 3a, the repaid distributions (line-15c-worksheet-2::b02).
+  const needsRepayable =
+    distributedOrConverted &&
+    (ira.repaymentsOfRepayableDistributions ?? 0) > 0 &&
+    ira.repayableDistributions === undefined;
+  return needsYearEndValue || needsLine4 || needsRepayable;
 }
 
 /* Part III needs line 22's basis once line 21 is above 0, and line 24's once line 23 is. */

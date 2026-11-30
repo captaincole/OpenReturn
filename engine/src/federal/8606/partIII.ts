@@ -23,6 +23,45 @@ export interface PartIIIFigures {
   /* Undefined with no Form 8915-F Roth IRA distribution. */
   line25b?: number;
   line25c: number | undefined;
+  /* The 2025 Line 25c Worksheet, when a repayment of a line 19 distribution was made. */
+  worksheet?: Line25cWorksheet;
+}
+
+/* The 2025 Line 25c Worksheet (irs-8606-inst-2025::sec::2025-line-25c-worksheet-2::b01–b02). */
+export interface Line25cWorksheet {
+  line1: number;
+  line2: number;
+  line3: number;
+  /* Line 25c. */
+  line4: number;
+  /* The basis adjustment for the next Form 8606 with Part III: blank unless line 3 is more than line 2. */
+  line5?: number;
+}
+
+/*
+ * Line 2 is line 25a less line 25b; line 3 the repayments; line 4, line 25c,
+ * is line 2 less line 3, at least 0; line 5 is what line 3 has over line 2.
+ * Undefined when the worksheet's question is No (no repayment).
+ */
+export function line25cWorksheet(
+  line19: number,
+  line25a: number,
+  line25b: number,
+  repaid: number,
+): Line25cWorksheet | undefined {
+  const line3 = roundDollars(repaid);
+  if (line3 <= 0) return undefined;
+  const line2 = line25a - line25b;
+  const line4 = atLeast(0, line2 - line3);
+  return { line1: line19, line2, line3, line4, line5: line3 > line2 ? line3 - line2 : undefined };
+}
+
+/*
+ * Line 20: the expenses, at most $10,000 less the earlier first-time homebuyer
+ * distributions (irs-8606-inst-2025::sec::line-20::b01).
+ */
+export function line20Of(expenses: number, priorDistributions: number): number {
+  return roundDollars(Math.min(atLeast(0, HOMEBUYER_LIMIT - priorDistributions), expenses));
 }
 
 /*
@@ -52,9 +91,16 @@ export function partIIIFigures(
 ): PartIIIFigures {
   const gross = sum(...rows.map((row) => row.box1));
   const line19 = roundDollars(atLeast(0, gross - (roth.notOnLine19 ?? 0)));
-  const line20 = roundDollars(Math.min(HOMEBUYER_LIMIT, roth.firstTimeHomebuyerExpenses ?? 0));
+  const line20 = line20Of(
+    roth.firstTimeHomebuyerExpenses ?? 0,
+    roth.priorFirstTimeHomebuyerDistributions ?? 0,
+  );
   const line21 = atLeast(0, line19 - line20);
-  const line22 = roundDollars(roth.contributionBasis);
+  // Line 22 adds line 5 of an earlier Line 25c Worksheet (irs-8606-inst-2025::sec::line-22::b01).
+  const line22 =
+    roth.contributionBasis === undefined
+      ? undefined
+      : roundDollars(roth.contributionBasis + (roth.earlierWorksheetBasis ?? 0));
   const line23 = line22 === undefined ? undefined : atLeast(0, line21 - line22);
   if (line23 === undefined || line23 === 0)
     return {
@@ -73,6 +119,17 @@ export function partIIIFigures(
     line25a === undefined || qualifiedDisaster === undefined
       ? undefined
       : line25bOf(line25a, line21, qualifiedDisaster);
-  const line25c = line25a === undefined ? undefined : line25a - (line25b ?? 0);
-  return { line19, line20, line21, line22, line23, line24, line25a, line25b, line25c };
+  const worksheet =
+    line25a === undefined
+      ? undefined
+      : line25cWorksheet(
+          line19,
+          line25a,
+          line25b ?? 0,
+          roth.repaymentsOfRepayableDistributions ?? 0,
+        );
+  // The repayment reduction is the worksheet's line 4 (line-25c-worksheet-2::b02).
+  const line25c =
+    worksheet?.line4 ?? (line25a === undefined ? undefined : line25a - (line25b ?? 0));
+  return { line19, line20, line21, line22, line23, line24, line25a, line25b, line25c, worksheet };
 }

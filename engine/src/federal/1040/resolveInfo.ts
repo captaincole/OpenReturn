@@ -33,6 +33,7 @@ import {
 } from "../../resolverInputs.js";
 import { pensionRowsAfterForm4972 } from "../4972/line5.js";
 import { hohChildNotDependent } from "../8332/headOfHousehold.js";
+import { line4bOfFilers } from "../8606/lines.js";
 import { NONQUALIFIED_ROTH_CODES, partIIIFigures } from "../8606/partIII.js";
 import { form8606Filers } from "../8606/resolveInfo.js";
 import { receivedAt, routedOnReturn } from "../passThrough/receipts.js";
@@ -158,6 +159,7 @@ function iraLine(inputs: ResolverInputs, rows: RetirementDistributionFactValue[]
       filers[0].partI &&
       (filers[0].line7 > 0 || (filers[0].ira?.convertedToRoth ?? 0) > 0),
     form8606Line1Gap: filers.length === 1 ? filers[0].line1Gap : undefined,
+    form8606BothFilers: filers.length > 1 ? line4bOfFilers(filers) : undefined,
   };
 }
 
