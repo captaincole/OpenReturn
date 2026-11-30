@@ -1,5 +1,6 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Money } from "../../money.js";
+import type { Form4684FilingInfo } from "../4684/filingInfo.js";
 import type { Form4797FilingInfo } from "../4797/filingInfo.js";
 import type { Form6252FilingInfo } from "../6252/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
@@ -22,6 +23,7 @@ export interface ScheduleDFilingInfo
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
     Pick<Form8824FilingInfo, "form8824Totals">,
+    Pick<Form4684FilingInfo, "form4684CapitalGains">,
     Pick<
       Form8997FilingInfo,
       "qofDisposal" | "qofScheduleDGaps" | "qofColumnG" | "qofSection1231Gap"

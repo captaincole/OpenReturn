@@ -4,6 +4,7 @@ import { defineForm } from "../../defineForm.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
+import { scheduleOneLine4FromForm4684 } from "../4684/receivers.js";
 import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
 import { form5471Line8n } from "../5471/receivers.js";
 import { selfEmployedHealthDeduction } from "../7206/results.js";
@@ -39,14 +40,23 @@ export function register(): void {
       /*
        * MANUAL EDIT: line 4 = Form 4797 line 18b, its box checked
        * (irs-4797-inst-2025::sec::line-18a::b01; the form's line 18b). Without
-       * Form 4797 each keeps the reason it had. Form 4684 sends nothing here:
-       * its Section B, which goes through Form 4797, is not modeled.
+       * Form 4797, Form 4684 lines 31 and 38a with the "4684" box
+       * (irs-4684-inst-2025::sec::line-31::b01, line-38a::b01); with neither
+       * each keeps the reason it had.
        */
-      "0.line.4": (_, info) =>
-        form4797Files(info) ? scheduleOneLine4(info) : unsupported(NO_FORM_4797_LINE_4),
+      "0.line.4": (_, info) => {
+        if (form4797Files(info)) return scheduleOneLine4(info);
+        const casualty = scheduleOneLine4FromForm4684(info);
+        if (casualty.amount !== undefined || casualty.waits) return casualty.amount;
+        return unsupported(NO_FORM_4797_LINE_4);
+      },
       "0.line.4_form_4797": (_, info) => {
         if (!form4797Files(info)) return unsupported(NO_FORM_4797_BOX);
         return typeof scheduleOneLine4(info) === "number" ? true : undefined;
+      },
+      "0.line.4_form_4684": (_, info) => {
+        if (form4797Files(info)) return undefined;
+        return typeof scheduleOneLine4FromForm4684(info).amount === "number" ? true : undefined;
       },
       /*
        * MANUAL EDIT: line 6 = Schedule F line 34, every farm (irs-1040sf-inst-2025::sec::line-34::b02);
@@ -165,7 +175,9 @@ export function register(): void {
           // MANUAL EDIT: Schedule E filed or still open (an unreadable rental fact), line 41 blank: wait too.
           (info.mustFile?.["schedule-e"]?.value !== false && form["0.line.5"] === undefined) ||
           // MANUAL EDIT: Form 4797 waits on its line 8 answer: line 4 is not known yet.
-          info.form4797?.waitsForLine8 === true
+          info.form4797?.waitsForLine8 === true ||
+          // MANUAL EDIT: Form 4684 Part II waits, and Form 4797 does not file: line 4 is not known yet.
+          (!form4797Files(info) && scheduleOneLine4FromForm4684(info).waits)
           ? undefined
           : sum(
               form["0.line.1"],
@@ -242,7 +254,6 @@ export function register(): void {
       "0.header.form_1099k_error_amount":
         "No fact for a 1099-K amount in error or for personal items sold at a loss; a 1099-K that names no business stays open on Schedule C.",
       "0.line.1": "No 1099-G or state-refund taxability worksheet scenario yet.",
-      "0.line.4_form_4684": "No Form 4684 casualty/theft scenario yet.",
       "0.line.7_repaid_checkbox":
         "No fact for a repayment of unemployment compensation; Cade says a repayment is not supported.",
       "0.line.7_amount_repaid":

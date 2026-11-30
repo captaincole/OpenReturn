@@ -199,17 +199,34 @@ function qualifiedDividendsAnswer(form: FormAccessor<ScheduleD>): boolean | unde
 const OTHER_FORMS = {
   line4: {
     form6781Field: "form-6781.0.line.8_short_term_capital_gain_loss",
-    forms: ["form-4684"],
+    forms: [] as string[],
     without6781:
-      "Requires data from Forms 6252, 4684, 6781 and 8824: Form 4684 sends this line no amount in the current engine, Form 6781 does not file, and Forms 6252 and 8824 have no short-term amount. No casualty/theft scenarios have been built yet.",
+      "Requires data from Forms 6252, 4684, 6781 and 8824: Form 6781 does not file, and Forms 4684, 6252 and 8824 have no short-term amount.",
   },
   line11: {
     form6781Field: "form-6781.0.line.9_long_term_capital_gain_loss",
-    forms: ["form-4684", "form-4797"],
+    forms: ["form-4797"],
     without6781:
-      "Requires gain figures from Form 4797 Part I and Forms 2439, 6252, 4684, 6781, 8621 and 8824: Forms 2439 and 4684 send this line no amount in the current engine, Form 6781 does not file, and the others have no long-term amount.",
+      "Requires gain figures from Form 4797 Part I and Forms 2439, 6252, 4684, 6781, 8621 and 8824: Form 2439 sends this line no amount in the current engine, Form 6781 does not file, and the others have no long-term amount.",
   },
 } as const;
+
+/*
+ * MANUAL EDIT: Form 4684 line 15's net gain, "the net short-term gain or (loss)
+ * on Schedule D (Form 1040), line 4" and the long-term one on line 11
+ * (irs-4684-inst-2025::sec::line-15::b01; 4684/capitalGains.ts). A gap holds the
+ * line; while a holding period is not answered the line waits.
+ */
+function casualtyPart(info: ScheduleDFilingInfo, period: "shortTerm" | "longTerm") {
+  const gains = info.form4684CapitalGains;
+  if (gains === undefined || info.mustFile?.["form-4684"]?.value !== true) {
+    return { sends: false as const };
+  }
+  if (gains.gap !== undefined) return { sends: true as const, gap: unsupported(gains.gap) };
+  if (gains.waits) return { sends: true as const, waits: true };
+  const amount = gains[period];
+  return amount === undefined ? { sends: false as const } : { sends: true as const, amount };
+}
 
 /* Form 6781's amount for a line while it files, else blank. */
 const form6781Amount = (
@@ -250,11 +267,13 @@ const exchangeAmount = (exchange: ReturnType<typeof scheduleDReceipt>) =>
 function line4(form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo) {
   const installment = installmentPart(info.form6252Totals?.scheduleDLine4);
   const exchange = scheduleDReceipt(info, "shortTermCapital");
-  if (!installment.sends && exchange.kind === "none") {
+  const casualty = casualtyPart(info, "shortTerm");
+  if (!installment.sends && exchange.kind === "none" && !casualty.sends) {
     return otherFormsLine(form, info, OTHER_FORMS.line4);
   }
   if (installment.gap) return installment.gap;
   if (exchange.kind === "gap") return unsupported(exchange.reason);
+  if (casualty.gap) return casualty.gap;
   const filing = OTHER_FORMS.line4.forms.filter(
     (formId) => info.mustFile?.[formId]?.value === true,
   );
@@ -264,11 +283,12 @@ function line4(form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo) {
       `${source}, but the engine has no Schedule D amount from ${filing.join(", ")}, which this line also takes.`,
     );
   }
-  if (installment.waits) return undefined;
+  if (installment.waits || casualty.waits) return undefined;
   return sumOrBlank(
     installment.amount,
     exchangeAmount(exchange),
     form6781Amount(form, info, OTHER_FORMS.line4),
+    casualty.amount,
   );
 }
 
@@ -296,20 +316,10 @@ function otherFormsLine(
  * federal/8621/QUESTIONS.md, question 1). With neither the line is what it was.
  * Form 6252's long-term gain of a capital asset (installmentPart) and Form
  * 8824's long-term gain or (loss) (irs-8824-inst-2025::sec::line-22::b01,
- * line-36::b01; 8824/receivers.ts) also reach the line. With any of them, Form
- * 6781 line 9 adds when it files; Form 4684 still has no Schedule D amount, so
- * the line is a gap while it files.
+ * line-36::b01; 8824/receivers.ts) and Form 4684's long-term part of a line 15
+ * net gain (casualtyPart) also reach the line. With any of them, Form 6781 line
+ * 9 adds when it files.
  */
-const LINE_11_FORMS_WITH_NO_AMOUNT = ["form-4684"];
-
-/* Who sends line 11 an amount, for the reason of a line that is a gap. */
-function line11Source(files4797: boolean, qefGain: unknown, installmentSends: boolean): string {
-  if (files4797) return "Form 4797 files";
-  if (installmentSends) return "Form 6252 files";
-  return qefGain !== undefined
-    ? "Form 8621 line 7c goes on this line"
-    : "Form 8824 goes on this line";
-}
 
 /* The QEF gain for line 11 (Form 8621 line 7c), a fund's gap, or undefined with none. */
 function qefGainForLine11(info: ScheduleDFilingInfo): number | Unsupported | undefined {
@@ -328,31 +338,26 @@ function line11(form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo) {
   const files4797 = form4797Files(info);
   const installment = installmentPart(info.form6252Totals?.scheduleDLine11);
   const exchange = scheduleDReceipt(info, "longTermCapital");
-  if (qefGain === undefined && !files4797 && !installment.sends && exchange.kind === "none") {
+  const casualty = casualtyPart(info, "longTerm");
+  const none = !installment.sends && exchange.kind === "none" && !casualty.sends;
+  if (qefGain === undefined && !files4797 && none) {
     return otherFormsLine(form, info, OTHER_FORMS.line11);
   }
   if (typeof qefGain === "object") return qefGain;
   if (installment.gap) return installment.gap;
   if (exchange.kind === "gap") return unsupported(exchange.reason);
-  const filing = LINE_11_FORMS_WITH_NO_AMOUNT.filter(
-    (formId) => info.mustFile?.[formId]?.value === true,
-  );
-  if (filing.length > 0) {
-    const source = line11Source(files4797, qefGain, installment.sends);
-    return unsupported(
-      `${source}, but the engine has no Schedule D amount from ${filing.join(", ")}, which this line also takes.`,
-    );
-  }
+  if (casualty.gap) return casualty.gap;
   const form4797 = files4797 ? scheduleDGainFromForm4797(info) : undefined;
   if (typeof form4797 === "object") return form4797;
   if (files4797 && info.form4797?.waitsForLine8) return undefined;
-  if (installment.waits) return undefined;
+  if (installment.waits || casualty.waits) return undefined;
   return sumOrBlank(
     form4797,
     form6781Amount(form, info, OTHER_FORMS.line11),
     qefGain,
     installment.amount,
     exchangeAmount(exchange),
+    casualty.amount,
   );
 }
 
