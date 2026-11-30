@@ -308,6 +308,18 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 32. Exemption credits. Enter the amount from line 11. If your federal adjusted gross
       "form-540.line.32_exemption_credits": 459,
     },
+    // The California status (married/RDP filing jointly) and its box: it differs from the federal single.
+    renderedChecked: [
+      "form-540.header.filing_status",
+      "form-540.header.ca_filing_status_differs_from_federal",
+    ],
+    // The other partner is the spouse/RDP on the joint California return.
+    renderedText: {
+      "form-540.header.first_name": "Annoura",
+      "form-540.header.spouse_first_name": "Alliandre",
+      "form-540.header.spouse_last_name": "Tremaine",
+      "form-540.header.spouse_ssn": "400000732",
+    },
   },
 };
 

@@ -136,9 +136,10 @@ export interface RdpPartnerReturnValue {
   scheduleDLine16?: number;
   /*
    * Interest the partner paid on qualified student loans in 2025 (Form 1098-E
-   * box 1). Asked only when line 21 of the partner's return holds a deduction:
-   * the couple's deduction is figured on both partners' interest
-   * (ftb-pub-737-2025::sec::line-21::b01).
+   * box 1). Asked on every joint return, 0 when none: the couple's deduction
+   * is figured on both partners' interest (ftb-pub-737-2025::sec::line-21::b01),
+   * and a partner whose own phase-out took the whole deduction prints no
+   * line 21.
    */
   studentLoanInterestPaid?: number;
   /*

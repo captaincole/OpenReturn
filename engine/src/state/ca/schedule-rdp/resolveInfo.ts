@@ -102,8 +102,14 @@ const ownIraContributions = (inputs: ResolverInputs): boolean =>
 /*
  * The stated adjustments this filing must answer (0 is an answer), where a
  * federal limit must be figured again and the engine does not figure it:
- * - line 20, when either partner contributed to a traditional IRA
- *   (ftb-pub-737-2025::sec::line-20::b01);
+ * - line 1h, when either partner has W-2 wages: "California allows an
+ *   exclusion from gross income for employer-provided accident or health
+ *   insurance ... for RDPs" (ftb-pub-737-2025::sec::line-1h::b02), and the
+ *   partner's coverage is imputed income in W-2 box 1;
+ * - line 20, when this filing contributed to a traditional IRA, and on every
+ *   joint return: "If you made contributions to a traditional IRA for 2025,
+ *   you may be able to take an IRA deduction" (::line-20::b01), and a partner
+ *   who contributed but deducted nothing on a single return prints no line 20;
  * - line 5, when either partner has Schedule E amounts: the rental loss
  *   allowance of a recalculated Form 8582 (::line-5::b01);
  * - line 1e, when this filing has dependent care benefits: the joint
@@ -122,10 +128,12 @@ export function requiredAdjustments(
   const lines = partner?.lines ?? {};
   const rental =
     resolveScheduleEInfo(inputs).mustFile?.["schedule-e"]?.value === true || sum(lines.b5) !== 0;
+  const wages = sumW2Box(inputs, "box1") > 0 || sum(lines["1a"]) > 0;
   const required: Array<[RdpAdjustmentLine, boolean]> = [
     ["1e", sumW2Box(inputs, "box10") > 0],
+    ["1h", wages],
     ["b5", rental],
-    ["c20", ownIraContributions(inputs) || sum(lines.c20) > 0],
+    ["c20", ownIraContributions(inputs) || mode === "joint"],
     ["6b", mode === "separate" && inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key))],
     ["c21", mode === "separate" && studentLoanInterestForms(inputs.facts).length > 0],
   ];

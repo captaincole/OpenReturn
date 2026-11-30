@@ -11,6 +11,7 @@ import {
   CA_FILING_STATUS_KEY,
   RDP_PARTNER_RETURN_KEY,
   SPOUSE_KEYS,
+  makeTraditionalIraFactKey,
   rdpAdjustmentKey,
   type RdpPartnerReturnValue,
 } from "../../../../../src/facts/index.js";
@@ -158,6 +159,29 @@ describe("Schedule RDP: the answers it waits for", () => {
     );
     expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
   });
+  // ftb-pub-737-2025::sec::line-1h::b02: the partner's coverage is imputed income in W-2 box 1.
+  it("asks for line 1h, the health coverage exclusion, when a partner has W-2 wages", () => {
+    const run = evaluate(withoutFacts(rdpAdjustmentKey("1h")));
+    expect(run.pending.pendingFacts).toContain(rdpAdjustmentKey("1h"));
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+    expect(run.value("form-540", "line.13_federal_agi")).toBeUndefined();
+  });
+  // A partner who contributed but deducted nothing as a single filer prints no line 20.
+  it("asks for line 20 on a joint return when neither partner's return deducts an IRA", () => {
+    const run = evaluate(
+      withoutFacts(rdpAdjustmentKey("c20"), makeTraditionalIraFactKey("taxpayer")),
+    );
+    expect(run.pending.pendingFacts).toContain(rdpAdjustmentKey("c20"));
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
+  it("asks for the partner's student loan interest with no line 21 on the partner's return", () => {
+    const facts = withoutFacts(RDP_PARTNER_RETURN_KEY).concat(
+      partnerFact({ studentLoanInterestPaid: undefined }),
+    );
+    const run = evaluate(facts);
+    expect(run.pending.pendingFacts).toContain(RDP_PARTNER_RETURN_KEY);
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
+  });
   it("shows a gap when the partner's lines do not add to the stated AGI", () => {
     const facts = withoutFacts(RDP_PARTNER_RETURN_KEY).concat(
       partnerFact({ adjustedGrossIncome: 70000 }),
@@ -176,6 +200,8 @@ describe("Form 540 and Schedule CA (540) on an RDP filing", () => {
     expect(run.value("form-540", "header.filing_status")).toBe("married_rdp_filing_jointly");
     expect(run.value("form-540", "header.ca_filing_status_differs_from_federal")).toBe(true);
     expect(run.value("form-540", "header.spouse_first_name")).toBe("Alliandre");
+    expect(run.value("form-540", "header.spouse_last_name")).toBe("Tremaine");
+    expect(run.value("form-540", "header.spouse_ssn")).toBe("400000732");
     expect(run.value("form-540", "line.7_personal_exemption_count")).toBe(2);
     expect(run.value("form-540", "line.9_senior_exemption_count")).toBe(1);
     expect(run.value("form-540", "line.32_exemption_credits")).toBe(459);
@@ -206,6 +232,13 @@ describe("Form 540 and Schedule CA (540) on an RDP filing", () => {
     expect(withChild.gap("form-540", "line.10_dependent_exemption_count")).toContain("dependents");
     expect(withChild.gap("form-540", "line.32_exemption_credits")).toContain("dependents");
     expect(withChild.value("form-540", "line.7_personal_exemption_count")).toBe(2);
+  });
+  // ca-3532-inst-2025::sec::general-information::b02: "if you claim HOH filing status".
+  it("FTB 3532 does not file for a federal head of household filing jointly for California", () => {
+    const headOfHousehold = withDecisions({ "decisions.scope.filing_status": "head_of_household" });
+    expect(evaluate(base.facts, headOfHousehold).files("form-3532")).toBe(false);
+    const federalOnly = evaluate(withoutFacts(CA_FILING_STATUS_KEY), headOfHousehold);
+    expect(federalOnly.files("form-3532")).toBe(true);
   });
   it("with Schedule RDP decided not to file, line 13 is a gap", () => {
     const run = evaluate(

@@ -112,13 +112,19 @@ export interface WorksheetInput {
 /* A line's column amounts, read by line name ("1a", "b9a", "c27"). */
 export type ColumnOf = (line: string) => number | undefined;
 
-/* An answer inside the partner's fact that the worksheet needs and that is missing. */
+/*
+ * An answer inside the partner's fact that the worksheet needs and that is
+ * missing. The partner's student loan interest is asked on every joint
+ * filing (0 is an answer): the couple's worksheet starts from "the total
+ * interest you paid in 2025 on qualified student loans"
+ * (irs-1040-inst-2025::sec::line-24e::b01), and a partner whose own phase-out
+ * took the whole deduction prints no line 21.
+ */
 export function partnerAnswersMissing(partner: RdpPartnerReturnValue): boolean {
   const limitedLoss = partner.lines["7a"] === -PARTNER_CAPITAL_LOSS_LIMIT;
-  const deductsInterest = sum(partner.lines.c21) > 0;
   return (
     (limitedLoss && partner.scheduleDLine16 === undefined) ||
-    (deductsInterest && partner.studentLoanInterestPaid === undefined)
+    partner.studentLoanInterestPaid === undefined
   );
 }
 

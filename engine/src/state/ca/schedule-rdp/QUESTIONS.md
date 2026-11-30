@@ -6,101 +6,135 @@ decision: this filing's federal return is the user's own (single or head of
 household), the California return is married/RDP, and the other partner's
 federal return is stated, not figured.
 
-## Doubts with no conflicting text
+## Two texts conflict
 
-1. **The partner's identity is the spouse facts.** For California "references
-   to a spouse ... also refer to a California RDP"
+Each is decided and recorded in `DECISIONS.md`, with a `DECISION` comment.
+
+1. **The sign of column C on line 20** (schedule-rdp-1): "as a positive
+   amount" against the form's arithmetic. The arithmetic wins.
+2. **The sign of column C on line 6b** (schedule-rdp-2): line 6's sentence
+   against "(column A + column B) ± column C = column D". One rule for every line.
+3. **Method 1 or the worksheet for line 13** (schedule-rdp-3): the worksheet
+   for every RDP filing; with no adjustment it gives method 1's sum.
+4. **The line 21 phase-out ratio** (schedule-rdp-4): "at least three places".
+   A blind fill rounded to 0.333 and got $1 more; the engine keeps the whole
+   ratio, as Schedule 1 does. Dollars: $1 at most.
+
+## Should we do this now
+
+Doubts with no conflicting text. Each is done, or says why not.
+
+1. **The partner's identity is the spouse facts.** Done. For California
+   "references to a spouse ... also refer to a California RDP"
    (`ftb-pub-737-2025::sec::ftb-pub-737-2025-page-3::b01`). The partner's
    name, SSN and date of birth are `identity.spouse.*`. A single federal Form
    1040 does not print them. No dollars.
-2. **The partner's AGI checks the partner's lines.** The fact holds the
+2. **The partner's AGI checks the partner's lines.** Done. The fact holds the
    partner's Form 1040 line 11b. Column B line 27 must equal it, or column D is
    a gap. A line that is absent holds nothing. No dollars when the lines are complete.
-3. **Line 7a figures the limit on each partner's Schedule D line 16.** The
-   example adds the two limited losses ("A $3,000 loss plus a $2,000 loss",
+3. **Line 7a figures the limit on each partner's Schedule D line 16.** Done.
+   The example adds the two limited losses ("A $3,000 loss plus a $2,000 loss",
    `::instructions-for-california-rdp-adjustments-worksheet::b03`); both are
    under the limit there, so line 16 and line 7a agree. The engine adds the
    amounts before the limit, as a joint Schedule D does, and asks for the
    partner's line 16 only when line 7a is ($3,000). Dollars: yes, when a
    partner's loss is over $3,000 and the other partner has a gain.
-4. **A stated line 7a adjustment applies before the limit.** A home sale
+4. **A stated line 7a adjustment applies before the limit.** Done. A home sale
    exclusion (`::line-7a::b02`) lowers the gain, then the limit applies. No
    dollars unless the couple's net is a loss.
-5. **Line 1e is asked only from this filing's side.** The joint dependent
-   care exclusion is $5,000 (`::line-1e::b01`). The engine asks for line 1e's
-   adjustment when this filing's W-2 box 10 holds benefits. A partner's
-   excluded benefits are not on the partner's return lines, so a couple where
-   only the partner has benefits is not asked. Dollars: the excess over $5,000.
-6. **Line 21 asks for the partner's interest only when the partner deducted
-   some.** A partner whose own modified AGI was over $100,000 deducted none;
-   the couple's modified AGI is then usually over $200,000 too. Dollars: rare,
-   when this filing's losses bring the couple under $200,000.
-7. **Line 6b is figured with the Form 1040 worksheet only.** With an IRA
-   deduction next to social security, Pub. 590-A figures the two together; the
-   engine takes the couple's line 20 as stated. With a foreign earned income,
-   housing or American Samoa exclusion, line 6b and line 21 are gaps (Pub. 915,
-   Pub. 970). No dollars when the stated line 20 reflects it.
-8. **Column C prints only a change.** A figured line whose column D equals
-   column A plus column B leaves column C blank. A stated 0 leaves it blank too.
+5. **Line 1e is asked only from this filing's side.** Not now: a partner's
+   excluded benefits are on no line of the partner's return, so the engine
+   has nothing to ask from. The joint dependent care exclusion is $5,000
+   (`::line-1e::b01`); the engine asks for line 1e's adjustment when this
+   filing's W-2 box 10 holds benefits. Dollars: the excess over $5,000.
+6. **Lines 1h, 20 and 21 are asked on every return they can change.** Done.
+   A partner whose single phase-out took the whole student loan deduction
+   ($100,000 of modified AGI) or the whole IRA deduction ($89,000 when
+   covered by a plan) prints no line 21 or 20, yet the couple's joint range
+   ($170,000; $126,000) may allow it. The partner's interest paid is asked on
+   every joint return, and line 20's adjustment too; line 1h's (the partner's
+   health coverage in W-2 box 1, `::line-1h::b02`) whenever a partner has
+   wages. 0 is an answer. Dollars: up to $2,500 (line 21), $7,000 per
+   partner (line 20), the imputed coverage (line 1h).
+7. **Line 6b is figured with the Form 1040 worksheet only.** Not now: Pub.
+   590-A and Pub. 915 Worksheet 1 are not in the engine. With an IRA
+   deduction next to social security, Pub. 590-A figures the two together;
+   the engine takes the couple's line 20 as stated. With a foreign earned
+   income, housing or American Samoa exclusion, line 6b and line 21 are gaps
+   (Pub. 915, Pub. 970). No dollars when the stated line 20 reflects it.
+8. **Column C prints only a change.** Done. A figured line whose column D
+   equals column A plus column B leaves column C blank. A stated 0 leaves it
+   blank too.
 9. **Schedule CA (540) lines 2a to 6a take the sum of the TP1 and TP2 boxes.**
-   The worksheet has no column D there; Schedule CA's line is one box. No dollars.
-10. **A separate California return (married/RDP filing separately).** "All
-    adjustments for community property will be made in column C"
-    (`::column-b::b01`), but lines 1a to 1d, 1f, 1g and most others have no
-    column C box. The engine takes the stated adjustments of the lines that
-    have one and figures the $1,500 capital loss limit. When the federal return
-    already splits community income (the 2010 IRS memo, `::ftb-pub-737-2025-page-3::b02`),
-    no other change is needed. Dollars: yes, for community income the federal
-    return did not split.
-11. **A former RDP who files single files by the explicit decision only.** Its
-    California and federal statuses match, so the engine asks for no
-    adjustment and figures no limit again; stated adjustments apply.
+   Done. The worksheet has no column D there; Schedule CA's line is one box.
+   No dollars.
+10. **A separate California return (married/RDP filing separately).** Not
+    now: community property splits need each partner's community income,
+    which no fact holds. "All adjustments for community property will be made
+    in column C" (`::column-b::b01`), but lines 1a to 1d, 1f, 1g and most
+    others have no column C box. The engine takes the stated adjustments of
+    the lines that have one and figures the $1,500 capital loss limit. When
+    the federal return already splits community income (the 2010 IRS memo,
+    `::ftb-pub-737-2025-page-3::b02`), no other change is needed. Dollars:
+    yes, for community income the federal return did not split.
+11. **A former RDP who files single files by the explicit decision only.**
+    Done. Its California and federal statuses match, so the engine asks for
+    no adjustment and figures no limit again; stated adjustments apply.
 12. **Negative amounts print in parentheses** ("enter the result in
-    parentheses", `::column-c::b01`). Lines 8a, 8d and 8s print their
+    parentheses", `::column-c::b01`). Done. Lines 8a, 8d and 8s print their
     parentheses on the form, so they hold positive amounts, as Schedule 1 does.
-13. **A total with nothing to add stays blank.** Line 26 adds lines 11 to 25
-    (`::line-26::b01`). With no Section C amount it prints blank, not 0, as
-    the other totals of the engine do. Line 27 still prints. No dollars.
-14. **The line 21 phase-out keeps the whole ratio.** A blind fill rounded the
-    federal worksheet's line 7 to 0.333 and got $1 more on line 21. Both
-    readings fit "at least three places"; the engine's choice is
-    DECISIONS.md, schedule-rdp-4. Dollars: $1 at most.
+13. **A total with nothing to add stays blank.** Done. Line 26 adds lines 11
+    to 25 (`::line-26::b01`). With no Section C amount it prints blank, not
+    0, as the other totals of the engine do. Line 27 still prints. No dollars.
+14. **Column A copies a printed 0.** Done. This filing's Schedule 1 prints 0
+    on lines 8f and 13 (the HSA lines) in `annoura`; column A copies each
+    line as printed, so column D shows 0 there too. No dollars.
+15. **FTB 3532 files on the California status.** Done. A federal head of
+    household who files married/RDP jointly for California claims no HOH
+    status there ("if you claim HOH filing status",
+    `ca-3532-inst-2025::sec::general-information::b02`), so FTB 3532 does not
+    file. No other return changes: without the California fact the status is
+    the federal one.
+16. **The pro forma Form 1040 (method 3).** Not now: the worksheet gives the
+    same line 13 (schedule-rdp-3).
 
-## Proposals for a discussion
+## Pattern change
 
-1. **The other partner's California amounts.** Form 540 needs both partners'
-   W-2 box 16 wages (line 12), Schedule CA columns B and C (lines 14 and 16),
-   both federal Schedules A for Part II ("Combine the line items",
-   `::part-ii-adjustments-to-federal::b01`, the medical floor on the joint AGI,
-   the $750,000 mortgage limit), California withholding (line 71), estimated
-   payments (line 72), excess SDI and the credits. The engine has only this
-   filing's facts, so on an RDP filing every Form 540 line except the header,
-   lines 7 to 11, 13 and 32 is a named gap, and so are Schedule CA columns B
-   and C and Part II. Proposal: a second stated fact of the partner's
-   California amounts (the partner's W-2 state boxes, California payments,
-   Schedule CA adjustments and Schedule A lines), or the partner's documents
-   on the filing with an owner, as a joint return has.
-2. **The other California forms read the federal filing status.** About 60
-   files in `state/ca` read `info.filingStatus` or `filingStatusOf`: FTB 3514,
-   FTB 3506, Schedule P, Schedule D (540), FTB 5805 and others. On an RDP
-   filing they figure with single. Their results do not reach Form 540, whose
-   receiving lines are gaps, but their own lines print. Proposal: every
-   California form reads `californiaFilingStatus` (a mechanical change, no
-   value changes on other returns), or each form takes the RDP gap.
-3. **Form 540NR and Form 540 2EZ.** Every line is a named gap on an RDP
-   filing. Form 540NR also needs each partner's California-source amounts.
-4. **The deductions comparison** (`deductions/evaluate.ts`) looks up the
-   California standard deduction with the federal status.
-5. **The pro forma Form 1040 (method 3).** Not offered: the worksheet gives
-   the same line 13.
-6. **The California filing status is a stated fact, `filing_status.california`.**
-   The federal status is the decision `decisions.scope.filing_status`; the
-   California one follows `filing_status.ca_hoh_marital_status` (FTB 3532), a
-   stated fact. A decision key (`decisions.scope.ca_filing_status`) would need a
-   row in Cade's review jurisdiction table
-   (`cade/src/mastra/workflows/reviewDecision/jurisdictions.ts`, "CA"), which
-   this change does not touch. A person decides whether the status should be a
-   reviewed decision.
+Proposals for a discussion: each changes how facts or forms work, so a
+person decides.
+
+1. **The other partner's California amounts.** Before: on an RDP filing,
+   every Form 540 line except the header, lines 7 to 11, 13 and 32 is a
+   named gap, and so are Schedule CA columns B and C and Part II, because
+   Form 540 needs both partners' W-2 box 16 wages (line 12), Schedule CA
+   columns B and C (lines 14 and 16), both federal Schedules A for Part II
+   ("Combine the line items", `::part-ii-adjustments-to-federal::b01`, the
+   medical floor on the joint AGI, the $750,000 mortgage limit), California
+   withholding (line 71), estimated payments (line 72), excess SDI and the
+   credits. After: a second stated fact of the partner's California amounts
+   (the partner's W-2 state boxes, California payments, Schedule CA
+   adjustments and Schedule A lines), or the partner's documents on the
+   filing with an owner, as a joint return has.
+2. **The other California forms read the federal filing status.** Before:
+   about 60 files in `state/ca` read `info.filingStatus` or `filingStatusOf`
+   (FTB 3514, FTB 3506, Schedule P, Schedule D (540), FTB 5805 and others),
+   so on an RDP filing they figure with single; their results do not reach
+   Form 540, whose receiving lines are gaps, but their own lines print. After:
+   every California form reads `californiaFilingStatus` (a mechanical change,
+   no value changes on other returns), or each form takes the RDP gap. FTB
+   3532's must-file rule already reads it.
+3. **Form 540NR and Form 540 2EZ.** Before: every line is a named gap on an
+   RDP filing. After: Form 540NR takes line 27 on line 13, once each
+   partner's California-source amounts have a fact (proposal 1).
+4. **The deductions comparison** (`deductions/evaluate.ts`). Before: it looks
+   up the California standard deduction with the federal status. After: it
+   reads the California status.
+5. **The California filing status is a stated fact, `filing_status.california`.**
+   Before: the federal status is the decision `decisions.scope.filing_status`;
+   the California one follows `filing_status.ca_hoh_marital_status` (FTB
+   3532), a stated fact. After, if a person wants it reviewed: a decision key
+   (`decisions.scope.ca_filing_status`) with a row in Cade's review
+   jurisdiction table (`cade/src/mastra/workflows/reviewDecision/jurisdictions.ts`, "CA").
 
 ## Second opinions
 

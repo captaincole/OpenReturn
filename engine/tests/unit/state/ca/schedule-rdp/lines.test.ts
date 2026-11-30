@@ -18,6 +18,7 @@ import { cellKey, rdpWorksheet } from "../../../../../src/state/ca/schedule-rdp/
 const partner = (lines: RdpPartnerReturnValue["lines"], agi: number): RdpPartnerReturnValue => ({
   adjustedGrossIncome: agi,
   dependentsClaimed: 0,
+  studentLoanInterestPaid: 0,
   lines,
 });
 
@@ -218,8 +219,32 @@ describe("line 21, the student loan interest deduction for the couple", () => {
     expect(cell(worksheet, "c21", "c")).toBe(1333);
     expect(cell(worksheet, "c27", "d")).toBe(178667);
   });
-  it("waits for the partner's interest when the partner deducted some", () => {
-    const missing = input({ "1a": 60000 }, { partner: partner({ "1a": 50000, c21: 500 }, 49500) });
+  // A partner whose single phase-out took the whole deduction prints no line 21.
+  it("counts the partner's interest when the partner deducted none: $2,500 at $150,000", () => {
+    const worksheet = rdpWorksheet(
+      input(
+        { "1a": 40000 },
+        {
+          partner: { ...partner({ "1a": 110000 }, 110000), studentLoanInterestPaid: 2500 },
+        },
+      ),
+    );
+    expect(cell(worksheet, "c21", "d")).toBe(2500);
+    expect(cell(worksheet, "c21", "c")).toBe(2500);
+    expect(cell(worksheet, "c27", "d")).toBe(147500);
+  });
+  it("waits for the partner's interest on every joint return, a deduction or not", () => {
+    const unanswered = { ...partner({ "1a": 50000 }, 50000), studentLoanInterestPaid: undefined };
+    expect(partnerAnswersMissing(unanswered)).toBe(true);
+    const missing = input(
+      { "1a": 60000 },
+      {
+        partner: {
+          ...partner({ "1a": 50000, c21: 500 }, 49500),
+          studentLoanInterestPaid: undefined,
+        },
+      },
+    );
     const worksheet = rdpWorksheet(missing);
     expect(cell(worksheet, "c21", "b")).toBe(500);
     expect(cell(worksheet, "c21", "d")).toBeUndefined();

@@ -134,6 +134,8 @@ const traditionalIra: TraditionalIraFactValue = { contributions: 7000 };
 export const ALLIANDRE_RETURN: RdpPartnerReturnValue = {
   adjustedGrossIncome: 66076,
   dependentsClaimed: 0,
+  // No student loans: the couple's line 21 is Annoura's interest alone.
+  studentLoanInterestPaid: 0,
   lines: {
     "1a": 38000,
     "2a": 300,
