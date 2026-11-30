@@ -39,10 +39,10 @@ export function caTaxOnTaxableIncome(income: number, status: FilingStatus): numb
 }
 
 function taxOnTaxableIncome(form: Form540Form, info: Form540FilingInfo): number | undefined {
-  if (!info.filingStatus) return undefined;
+  if (!info.californiaFilingStatus) return undefined;
   const income = form["line.19_taxable_income"];
   if (typeof income !== "number") return undefined;
-  return caTaxOnTaxableIncome(income, info.filingStatus);
+  return caTaxOnTaxableIncome(income, info.californiaFilingStatus);
 }
 
 /*
@@ -89,11 +89,11 @@ export const line31TaxFromFtb3803: Form540Line<"line.31_tax_from_ftb_3803"> = (_
 export const line32ExemptionCredits: Form540Line<"line.32_exemption_credits"> = (form, info) => {
   const agi = form["line.13_federal_agi"];
   const count = form["line.7_personal_exemption_count"];
-  if (!info.filingStatus || typeof agi !== "number" || typeof count !== "number") {
+  if (!info.californiaFilingStatus || typeof agi !== "number" || typeof count !== "number") {
     return sum(form["line.11_total_exemption_amount"]);
   }
   return caExemptionCreditsAfterLimit({
-    filingStatus: info.filingStatus,
+    filingStatus: info.californiaFilingStatus,
     federalAgi: agi,
     // Worksheet line f: the exemptions on lines 7, 8, and 9.
     personalCount: sum(

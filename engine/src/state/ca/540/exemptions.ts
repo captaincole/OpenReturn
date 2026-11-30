@@ -33,10 +33,10 @@ export const line7PersonalExemptionCount: Form540Line<"line.7_personal_exemption
   _,
   info,
 ) =>
-  info.filingStatus === "married_filing_jointly" ||
-  info.filingStatus === "qualifying_surviving_spouse"
+  info.californiaFilingStatus === "married_filing_jointly" ||
+  info.californiaFilingStatus === "qualifying_surviving_spouse"
     ? 2
-    : info.filingStatus
+    : info.californiaFilingStatus
       ? 1
       : undefined;
 
@@ -53,7 +53,7 @@ export const line7PersonalExemptionAmount: Form540Line<"line.7_personal_exemptio
 export const line8BlindExemptionCount: Form540Line<"line.8_blind_exemption_count"> = (_, info) => {
   const count =
     (info.taxpayerBlind ? 1 : 0) +
-    (info.filingStatus === "married_filing_jointly" && info.spouseBlind ? 1 : 0);
+    (info.californiaFilingStatus === "married_filing_jointly" && info.spouseBlind ? 1 : 0);
   return count > 0 ? count : undefined;
 };
 
@@ -71,7 +71,7 @@ export const line9SeniorExemptionCount: Form540Line<"line.9_senior_exemption_cou
   _,
   info,
 ) => {
-  const joint = info.filingStatus === "married_filing_jointly";
+  const joint = info.californiaFilingStatus === "married_filing_jointly";
   if (info.taxpayerBornBeforeJan2_1961 === undefined) return undefined;
   if (joint && info.spouseBornBeforeJan2_1961 === undefined) return undefined;
   const count =
