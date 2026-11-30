@@ -213,17 +213,16 @@ describe("Form 4797 waits and gaps", () => {
     expect(run.value("schedule-d", SCHEDULE_D_LINE_11)).toBe(79960 + 600);
   });
 
-  it("a 28% rate gain (1099-DIV box 2d) makes Schedule D line 19 a gap", () => {
+  it("a 28% rate gain (1099-DIV box 2d) goes on Schedule D line 18 and the worksheet's line 14", () => {
     const facts = base.facts.map((fact) =>
       fact.key === "account.high-plains-reit.dividends"
         ? { ...fact, value: { ...(fact.value as object), box2d: 100 } }
         : fact,
     );
     const run = evaluate(facts);
-    expect(run.field("schedule-d", SCHEDULE_D_LINE_19)).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
+    // No loss on line 7 and no carryover: worksheet line 17 is 0, so line 19 keeps 38,460.
+    expect(run.value("schedule-d", "1.line.18_rate_gain_worksheet_amount")).toBe(100);
+    expect(run.value("schedule-d", SCHEDULE_D_LINE_19)).toBe(38460);
   });
 
   it("Form 6251 Part III is a gap while Schedule D line 19 has an amount", () => {
