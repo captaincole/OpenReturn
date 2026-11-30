@@ -58,6 +58,13 @@ federal return is stated, not figured.
 12. **Negative amounts print in parentheses** ("enter the result in
     parentheses", `::column-c::b01`). Lines 8a, 8d and 8s print their
     parentheses on the form, so they hold positive amounts, as Schedule 1 does.
+13. **A total with nothing to add stays blank.** Line 26 adds lines 11 to 25
+    (`::line-26::b01`). With no Section C amount it prints blank, not 0, as
+    the other totals of the engine do. Line 27 still prints. No dollars.
+14. **The line 21 phase-out keeps the whole ratio.** A blind fill rounded the
+    federal worksheet's line 7 to 0.333 and got $1 more on line 21. Both
+    readings fit "at least three places"; the engine's choice is
+    DECISIONS.md, schedule-rdp-4. Dollars: $1 at most.
 
 ## Proposals for a discussion
 
@@ -94,6 +101,26 @@ federal return is stated, not figured.
    (`cade/src/mastra/workflows/reviewDecision/jurisdictions.ts`, "CA"), which
    this change does not touch. A person decides whether the status should be a
    reviewed decision.
+
+## Second opinions
+
+Compared with PolicyEngine-US 2.155.6 (commit `ee1b3e79`), 2026-11-29.
+
+- **The worksheet itself is not modeled.** PolicyEngine's California code
+  (`variables/gov/states/ca`) starts California AGI from the tax unit's
+  federal AGI (`ca_agi`), and its tax unit is the joint couple. It has no RDP
+  worksheet, no column per partner and no separate federal returns. Nothing
+  to compare line by line.
+- **The limits the worksheet figures for the couple agree.** Capital loss
+  limit $3,000, $1,500 separate (`capital_gains/loss_limit.yaml`). Taxable
+  social security: joint base $32,000, adjusted base $44,000, 50% and 85%
+  caps, separate and living together base $0 (`social_security/taxability/`).
+  Student loan interest: $2,500 cap, joint phase-out from $170,000 over
+  $30,000 for 2025, none separate (`ald/student_loan_interest/`).
+- **The student loan phase-out ratio.** PolicyEngine multiplies by the
+  unrounded ratio, as the engine does (schedule-rdp-4).
+- **No other reference implementation reached.** The repository names IRS
+  Direct File (issue #140), which files no California return.
 
 ## Confidence by field group
 

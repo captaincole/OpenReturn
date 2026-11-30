@@ -206,6 +206,18 @@ describe("line 21, the student loan interest deduction for the couple", () => {
     expect(cell(rdpWorksheet(withLoans(120000, 80000)), "c21", "d")).toBe(0);
     expect(cell(rdpWorksheet(withLoans(120000, 80000)), "c21", "c")).toBe(-2500);
   });
+  // DECISIONS.md, schedule-rdp-4: the line 7 ratio keeps all its places.
+  it("keeps the whole phase-out ratio: $2,000 at $180,000 is $1,333, not $1,334", () => {
+    const worksheet = rdpWorksheet(
+      input(
+        { "1a": 100000, c21: 0 },
+        { ownStudentLoanInterest: 2000, partner: partner({ "1a": 80000 }, 80000) },
+      ),
+    );
+    expect(cell(worksheet, "c21", "d")).toBe(1333);
+    expect(cell(worksheet, "c21", "c")).toBe(1333);
+    expect(cell(worksheet, "c27", "d")).toBe(178667);
+  });
   it("waits for the partner's interest when the partner deducted some", () => {
     const missing = input({ "1a": 60000 }, { partner: partner({ "1a": 50000, c21: 500 }, 49500) });
     const worksheet = rdpWorksheet(missing);

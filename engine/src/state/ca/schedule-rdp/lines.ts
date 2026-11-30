@@ -246,6 +246,12 @@ export function socialSecurityLine(input: WorksheetInput, columnD: ColumnOf): Li
  * Deduction Worksheet in the federal Schedule 1 (Form 1040) instructions"
  * (ftb-pub-737-2025::sec::line-21::b01), on both partners' interest, with
  * column D's line 10 and adjustments as the worksheet's lines 2 and 3.
+ *
+ * DECISION (2026-11-29, by the author, schedule-rdp-4): the phase-out ratio
+ * keeps all its places. The worksheet's line 7: "Enter the result as a decimal
+ * (rounded to at least three places)" (irs-1040-inst-2025::sec::line-24e::b02)
+ * allows three places or more. The engine uses the full ratio, as Schedule 1
+ * line 21 does with the same function, so one rule figures both returns.
  */
 export function studentLoanLine(input: WorksheetInput, columnD: ColumnOf): LineAmount {
   const interestPaid = sum(input.ownStudentLoanInterest, input.partner?.studentLoanInterestPaid);
