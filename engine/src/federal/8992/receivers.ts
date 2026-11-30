@@ -7,13 +7,14 @@
  * sends nothing itself, so the inclusion is counted once.
  *
  * A section 962 election moves the tax on this income to Form 1040 line 16
- * (line-8o::b01); the engine does not compute it (QUESTIONS.md).
+ * (line-8o::b01); the engine does not compute it, so line 8o is a gap.
  */
 
 import { getCfcTestedItemFacts } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
 import type { MustFileFallback, ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { hasSection962Election, section962InclusionReason } from "../section962.js";
 import type { Form8992FilingInfo } from "./filingInfo.js";
 import { resolve8992Info } from "./resolveInfo.js";
 
@@ -26,7 +27,11 @@ export function form8992Line8o(info: Info): number | Unsupported | undefined {
   if (!files8992(info)) return undefined;
   if (info.form8992Gap !== undefined) return unsupported(info.form8992Gap);
   const line5 = info.form8992Figures?.lines.partII?.line5 ?? 0;
-  return line5 === 0 ? undefined : line5;
+  if (line5 === 0) return undefined;
+  // With a section 962 election the inclusion is not on line 8o (irs-1040-inst-2025::sec::line-8o::b01).
+  return hasSection962Election(info)
+    ? unsupported(section962InclusionReason("8o", "section 951A (GILTI)"))
+    : line5;
 }
 
 /*

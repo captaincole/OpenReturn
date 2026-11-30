@@ -65,25 +65,22 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.14": 15750,
       // Line 15 — Subtract line 14 from line 11b. Taxable income
       "form-1040.line.15": 169250,
-      // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 33467,
-      // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 33467,
-      // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 33467,
-      // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 33467,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 34000,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 34000,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 34000,
-      // Line 34 — If line 33 is more than line 24, the amount you overpaid
-      "form-1040.line.34": 533,
-      // Line 35a — Amount of line 34 you want refunded to you
-      "form-1040.line.35a": 533,
     },
+    // A section 962 election (Form 8993 files): line 16 is a named gap, so the lines after it are blank.
+    renderedBlank: [
+      "form-1040.line.16",
+      "form-1040.line.18",
+      "form-1040.line.22",
+      "form-1040.line.24",
+      "form-1040.line.34",
+      "form-1040.line.35a",
+    ],
   },
 };
 
