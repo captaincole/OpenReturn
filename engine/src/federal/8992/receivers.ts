@@ -10,10 +10,10 @@
  * (line-8o::b01); the engine does not compute it (QUESTIONS.md).
  */
 
-import { getCfcTestedItemFacts } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
 import type { MustFileFallback, ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { scheduleARowSources } from "../8992-schedule-a/sources.js";
 import type { Form8992FilingInfo } from "./filingInfo.js";
 import { resolve8992Info } from "./resolveInfo.js";
 
@@ -59,12 +59,13 @@ export function form8992ScheduleOneFallback(inputs: ResolverInputs): MustFileFal
 /*
  * Form 8960's MAGI upper bound: the inclusion reaches AGI through Schedule 1
  * line 8o, and it is never more than Part I line 1, the CFCs' pro rata shares
- * of tested income (irs-8992-face-2025::sec::face-part-i::b01).
+ * of tested income (irs-8992-face-2025::sec::face-part-i::b01). Line 6 comes
+ * from Schedule I-1 when the CFC's answers are stated there (sources.ts).
  */
 export function form8992IncomeUpperBound(inputs: ResolverInputs): number {
   return sum(
-    ...getCfcTestedItemFacts(inputs.facts)
-      .filter((fact) => fact.value.testedIncomeOrLoss > 0)
-      .map((fact) => atLeast(0, fact.value.proRataShare)),
+    ...scheduleARowSources(inputs)
+      .filter((row) => (row.value.testedIncomeOrLoss ?? 0) > 0)
+      .map((row) => atLeast(0, row.value.proRataShare)),
   );
 }

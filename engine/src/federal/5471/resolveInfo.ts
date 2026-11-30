@@ -1,6 +1,7 @@
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { form5471Totals } from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
+import { scheduleILine6ByCorporation } from "./scheduleILine6.js";
 
 /*
  * Who files (irs-5471-inst-2025::sec::who-must-file::b01): "all U.S. persons
@@ -29,5 +30,6 @@ export function resolve5471Info(inputs: ResolverInputs): Form5471FilingInfo {
     mustFile: { "form-5471": resolution },
     missingInputs: { "form-5471": resolution.value === true ? waiting : [] },
     form5471: totals,
+    form5471ScheduleILine6: scheduleILine6ByCorporation(inputs, totals),
   };
 }

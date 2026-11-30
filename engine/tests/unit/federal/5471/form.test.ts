@@ -38,6 +38,11 @@ const row = (category: string, key: string, value: unknown): TaxFactRow => ({
   value,
 });
 
+const withoutScheduleP = [
+  ...base.decisions,
+  decision("decisions.scope.must_file_5471_schedule_p", false),
+];
+
 const isGap = (result: unknown) =>
   (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
@@ -141,17 +146,44 @@ describe("one copy per corporation", () => {
     expect(second && copyOf(second)?.fact.name).toBe("Shannon Kayak Works Limited");
   });
 
-  it("line 8n adds every Schedule I, factoring income included; line 8z nets the exchange gain and loss", () => {
+  it("line 8n adds every Schedule I, factoring income included", () => {
     const { value } = evaluate(facts);
     expect(value("schedule-1", "0.line.8n")).toBe(6250 + 84600 + 15000 + 1000 + 4000);
+  });
+
+  it("line 8z waits while the second corporation's Schedule P waits for its answers", () => {
+    const { value } = evaluate(facts);
+    expect(value("schedule-1", "0.line.8z")).toBeUndefined();
+  });
+
+  it("with Schedule P decided off, line 8z nets each copy's stated gain and loss", () => {
+    const gain = { ...corrib.shareholderIncome!, ptepExchangeGainOrLoss: 640 };
+    const stated = factsWith({ shareholderIncome: gain }, [
+      row("foreign", makeForeignCorporationFactKey("shannon-kayak"), second),
+    ]);
+    const { value } = evaluate(stated, withoutScheduleP);
     expect(value("schedule-1", "0.line.8z")).toBe(640 - 200);
   });
 });
 
-describe("line 6 on Schedule 1 line 8z", () => {
-  it("adds each copy's line 6 in whole dollars, as the copy prints it (irs-1040-inst-2025::sec::rounding-off-to-whole::b01)", () => {
-    const income = { ...corrib.shareholderIncome!, ptepExchangeGainOrLoss: 640.6 };
+describe("line 6 from separate Schedule P (irs-5471-inst-2025::sec::line-6::b01)", () => {
+  it("prints Schedule P's section 986(c) gain and sends it to line 8z; a stated amount is not read", () => {
+    const income = { ...corrib.shareholderIncome!, ptepExchangeGainOrLoss: 9999 };
     const { line, value } = evaluate(factsWith({ shareholderIncome: income }));
+    expect(line("5.schedule_i.6_exchange_gain_loss_ptep")).toBe(640);
+    expect(value("schedule-1", "0.line.8z")).toBe(640);
+  });
+
+  it("while Schedule P waits for its answers, line 6 and line 8z wait", () => {
+    const facts = base.facts.filter((fact) => fact.key !== `${CORRIB}.schedule_p`);
+    const { line, value } = evaluate(facts);
+    expect(line("5.schedule_i.6_exchange_gain_loss_ptep")).toBeUndefined();
+    expect(value("schedule-1", "0.line.8z")).toBeUndefined();
+  });
+
+  it("with Schedule P decided off, line 6 is the stated amount in whole dollars, as the copy prints it (irs-1040-inst-2025::sec::rounding-off-to-whole::b01)", () => {
+    const income = { ...corrib.shareholderIncome!, ptepExchangeGainOrLoss: 640.6 };
+    const { line, value } = evaluate(factsWith({ shareholderIncome: income }), withoutScheduleP);
     expect(line("5.schedule_i.6_exchange_gain_loss_ptep")).toBe(641);
     expect(value("schedule-1", "0.line.8z")).toBe(641);
     expect(value("schedule-1", "0.line.9")).toBe(6250 + 84600 + 15000 + 641);

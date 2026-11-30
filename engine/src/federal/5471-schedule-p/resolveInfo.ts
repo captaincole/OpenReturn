@@ -32,8 +32,8 @@ export function resolve5471SchedulePInfo(inputs: ResolverInputs): Form5471Schedu
 }
 
 /*
- * The link to Form 5471 Schedule I line 6 (federal/5471 QUESTIONS.md, "Links
- * to join"): the section 986(c) gain (above 0) or loss (below 0) on the
+ * Form 5471 Schedule I line 6 (federal/5471/scheduleILine6.ts reads
+ * schedulePTotals): the section 986(c) gain (above 0) or loss (below 0) on the
  * corporation's distributions of PTEP, in whole dollars, from its Schedules P.
  * Undefined when the corporation files no Schedule P, distributed no PTEP, or
  * an answer is missing.

@@ -50,14 +50,19 @@ function withForm8621Income(info: Schedule1FilingInfo, own: number | Unsupported
 
 /* Line 8z's "Form 5471" item: Schedule I line 6 of every Form 5471 (irs-5471-inst-2025::sec::line-6::b01), when not 0. */
 function form5471Item(info: Schedule1FilingInfo) {
-  const amount = form5471OtherIncome(info.form5471);
-  return amount === undefined ? [] : [{ description: "Form 5471", amount }];
+  const amount = form5471OtherIncome(info).amount;
+  return typeof amount === "number" ? [{ description: "Form 5471", amount }] : [];
 }
 
-/* Line 8z with Form 5471's line 6 amount; with none the line is what it was. */
+/*
+ * Line 8z with Form 5471's line 6 amount; with none the line is what it was.
+ * While a Schedule P waits, line 6 waits and so does line 8z; its gap shows.
+ */
 function withForm5471Income(info: Schedule1FilingInfo, own: number | Unsupported | undefined) {
-  const amount = form5471OtherIncome(info.form5471);
-  if (amount === undefined || typeof own === "object") return own;
+  const { amount, waits } = form5471OtherIncome(info);
+  if (typeof own === "object") return own;
+  if (waits) return undefined;
+  if (amount === undefined || typeof amount === "object") return amount ?? own;
   return sum(own, amount);
 }
 

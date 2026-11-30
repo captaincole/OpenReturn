@@ -20,7 +20,7 @@ Each item is a doubt with no conflicting text. Each is done, or says why not.
 8. **Noncash distributions. Not now.** "If noncash distributions were made, attach a statement and show both the tax bases and FMVs" (`::b02`). The engine writes no attached statements today, so column (a) of each row of a noncash distribution is a gap; the amounts still print. The fact keeps each property's description, FMV and tax basis for the statement (see "Pattern change").
 9. **The reference ID prints as stated. Done.** "If applicable, use the reference ID number shown on Form 5471, page 1, item 1b(2)" (`::b01`). The header prints the corporation fact's `referenceId` and `ein`, as Form 5471 does. No dollars.
 10. **The filer's dividend is not read here. Not now: it has a source already.** A dividend the filer received is Schedule I line 5 of Form 5471 (`foreign_corporation.<slug>`), which makes Form 1040 line 3b a named gap. It may also be on a Form 1099-DIV fact. Schedule R adds no second source: it prints the corporation's rows and sends nothing to the return.
-11. **The 986(c) gain. Not now: it needs Schedule P.** "If PTEP were distributed, include on Form 5471, Schedule I, line 6, any foreign currency gain or loss" (`::b03`). That is the parent's stated `ptepExchangeGainOrLoss`, sent to Schedule 1 line 8z by Form 5471. Schedule R does not compute it: the gain needs the dollar basis of the PTEP (separate Schedule P, Part II).
+11. **The 986(c) gain. Done elsewhere.** "If PTEP were distributed, include on Form 5471, Schedule I, line 6, any foreign currency gain or loss" (`::b03`). Schedule R does not compute it: the gain needs the dollar basis of the PTEP. Separate Schedule P computes it from its own distributions, and Form 5471 Schedule I line 6 reads it (`federal/5471/scheduleILine6.ts`).
 12. **The split by code section is stated, not checked against E&P. Not now.** Section 316(a) and column (d) treat a distribution as out of current E&P, measured at year end, then accumulated E&P, before any part is a return of basis (`::b03`; `usc-26-2025::sec::s316::a`). The engine prints the stated split and does not check it against the corporation's E&P, because E&P is separate Schedule H and J, another form. The pelivar scenario's facts follow the rule: its E&P covers every distribution, so no part is a return of basis.
 
 ## Pattern change
@@ -33,11 +33,11 @@ Each item is a doubt with no conflicting text. Each is done, or says why not.
 
 ## Links to join
 
-| This form                                                                                                                     | Goes to                                                                                                                                       |
-| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Column (d) total (`distributions.ts` scheduleREarningsAndProfitsDistributed; a gap when a distribution's parts do not settle) | Separate Schedule J, line 9, column (f), as a negative number, on the Schedule J with code "TOTAL" (`irs-5471-inst-2025::sec::line-9-3::b01`) |
-| Column (d) of the PTEP rows (`lines.ts` ptepDistributed)                                                                      | Separate Schedule P, Part I, line 8, by PTEP group (`::name-of-person-filing-form-5471::b04`); the filer's own part only                      |
-| PTEP rows                                                                                                                     | Form 5471, Schedule I, line 6: the section 986(c) gain or loss (stated today)                                                                 |
+Joined (2026-11-29): the column (d) total is the source of separate Schedule J line 9 column (f) on the TOTAL copy (or the only copy), as a negative number (`irs-5471-inst-2025::sec::line-9-3::b01`; `scheduleRColumnDFor` in `distributions.ts`). A Schedule J whose stated line 9 adds to another amount shows a gap there.
+
+| This form | Goes to |
+| --- | --- |
+| Column (d) of the PTEP rows (`lines.ts` ptepDistributed) | Separate Schedule P, Part I, line 8, by PTEP group. Not joined: the text says only that column (d) amounts "are also included on ... Part I, line 8, of Schedule P" (`::name-of-person-filing-form-5471::b04`). Schedule R lists every shareholder's distributions (decision 5471-schedule-r-1) with no PTEP group, and Schedule P line 8 is the filer's own share by group, with the dollar basis its section 986(c) gain needs, so Schedule R cannot replace it |
 
 ## Second opinions
 

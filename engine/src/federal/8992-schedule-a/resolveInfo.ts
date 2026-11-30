@@ -1,9 +1,4 @@
-import {
-  getCfcTestedItemFacts,
-  nineDigitsOf,
-  type CfcTestedItemFact,
-  type CfcTestedItemValue,
-} from "../../facts/index.js";
+import { nineDigitsOf } from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { EIN } from "../../values.js";
 import type {
@@ -12,8 +7,9 @@ import type {
   Form8992ScheduleAFilingInfo,
 } from "./filingInfo.js";
 import { continuationSheetCount } from "./lines.js";
-import { isCfcRowComplete } from "./rows.js";
+import { isCfcRowComplete, type ScheduleARowValue } from "./rows.js";
 import { computeScheduleA } from "./schedule.js";
+import { scheduleARowSources } from "./sources.js";
 
 const FORM_ID = "form-8992-schedule-a";
 const MUST_FILE_KEY = "decisions.scope.must_file_8992_schedule_a";
@@ -26,21 +22,23 @@ const WITHOUT_FORM_8992 =
   "Schedule A (Form 8992) files by its own decision while Form 8992 is decided off: the schedule is attached to Form 8992 (irs-8992-inst-2025::sec::part-i::b01), and without Form 8992 the GILTI inclusion does not reach Schedule 1 line 8o.";
 
 /* Column (a): "include the prior name(s) in parentheses after the current name" (schedule-a::b02). */
-function nameText(value: CfcTestedItemValue): string {
+function nameText(value: ScheduleARowValue): string {
   const prior = (value.priorNames ?? []).map((name) => name.trim());
   const name = value.name.trim();
   return prior.length > 0 ? `${name} (${prior.join(", ")})` : name;
 }
 
 /* Column (b): the EIN when the CFC has one, else the reference ID (schedule-a::b02). */
-function identifierText(value: CfcTestedItemValue): string {
+function identifierText(value: ScheduleARowValue): string {
   const digits = nineDigitsOf(value.ein);
   return digits !== undefined
     ? EIN.format(digits as Parameters<typeof EIN.format>[0])
     : (value.referenceId ?? "").trim();
 }
 
-function figuresOf(facts: CfcTestedItemFact[]): Form8992ScheduleAFigures {
+type CompleteRow = { key: string; value: ScheduleARowValue };
+
+function figuresOf(facts: CompleteRow[]): Form8992ScheduleAFigures {
   const computed = computeScheduleA(facts.map((fact) => fact.value));
   const rows: Form8992ScheduleACfcRow[] = facts.map((fact, index) => ({
     key: fact.key,
@@ -64,14 +62,15 @@ function figuresOf(facts: CfcTestedItemFact[]): Form8992ScheduleAFigures {
  * shareholder that is not a member of a U.S. consolidated group (::schedule-a::b01);
  * the filer here is an individual. It files by its own decision; else when Form
  * 8992 files by its decision; else when a CFC's tested items are stated
- * (cfc_tested_item.*), unless Form 8992 is decided off. Form 8992 files from
+ * (cfc_tested_item.*), unless Form 8992 is decided off. A CFC with Schedule
+ * I-1 answers on this return takes line 6 and its name from there (sources.ts). Form 8992 files from
  * the same facts, so the schedule no longer waits for Form 8992's decision. It
  * sends no amount to Form 1040 itself: Form 8992 reads its figures, and Form
  * 8992, Part II, line 5 goes to Schedule 1 line 8o
  * (irs-8992-inst-2025::sec::part-ii::b01; federal/8992/receivers.ts).
  */
 export function resolve8992ScheduleAInfo(inputs: ResolverInputs): Form8992ScheduleAFilingInfo {
-  const facts = getCfcTestedItemFacts(inputs.facts);
+  const facts = scheduleARowSources(inputs);
   const form8992Decision = inputs.decisionByKey.get(FORM_8992_MUST_FILE_KEY);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
@@ -91,11 +90,15 @@ export function resolve8992ScheduleAInfo(inputs: ResolverInputs): Form8992Schedu
   const filed = { mustFile: { [FORM_ID]: mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { [FORM_ID]: [] } };
   const jointReturn = filingStatusOf(inputs) === "married_filing_jointly";
-  const waiting = facts
-    .filter((fact) => !isCfcRowComplete(fact.value, jointReturn))
-    .map((fact) => fact.key);
+  // A row whose source is a gap does not wait: the gap below names it.
+  const waits = (fact: (typeof facts)[number]) =>
+    fact.gap === undefined &&
+    (fact.sharesExceedScheduleI1 || !isCfcRowComplete(fact.value, jointReturn));
+  const waiting = facts.filter(waits).map((fact) => fact.key);
   const missingInputs = { [FORM_ID]: waiting };
   if (waiting.length > 0) return { ...filed, missingInputs };
+  const sourceGap = facts.find((fact) => fact.gap !== undefined)?.gap;
+  if (sourceGap !== undefined) return { ...filed, missingInputs, form8992ScheduleAGap: sourceGap };
   /*
    * Schedule A never files alone: "Include Form 8992 and Schedule A (Form 8992)
    * with your return" (irs-8992-inst-2025::sec::part-i::b01). Form 8992 files
@@ -107,5 +110,8 @@ export function resolve8992ScheduleAInfo(inputs: ResolverInputs): Form8992Schedu
   }
   const owners = new Set(facts.map((fact) => fact.value.owner ?? "taxpayer"));
   if (owners.size > 1) return { ...filed, missingInputs, form8992ScheduleAGap: TWO_SHAREHOLDERS };
-  return { ...filed, missingInputs, form8992ScheduleA: figuresOf(facts) };
+  const complete = facts.flatMap((fact) =>
+    isCfcRowComplete(fact.value, jointReturn) ? [{ key: fact.key, value: fact.value }] : [],
+  );
+  return { ...filed, missingInputs, form8992ScheduleA: figuresOf(complete) };
 }

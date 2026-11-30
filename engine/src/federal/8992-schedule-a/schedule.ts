@@ -5,7 +5,6 @@
  * each rule.
  */
 
-import type { CfcTestedItemValue } from "../../facts/index.js";
 import { roundDollars, roundToPlaces, sum } from "../../money.js";
 import {
   allocatedInclusion,
@@ -22,6 +21,7 @@ import {
   type PrintedRow,
   type PrintedTotals,
 } from "./lines.js";
+import type { ScheduleARowValue } from "./rows.js";
 
 export interface ScheduleAComputation {
   rows: PrintedRow[];
@@ -62,7 +62,7 @@ function sheetRows<T>(rows: T[], sheet: number): T[] {
   return rows.slice(ROWS_PER_PAGE * sheet, ROWS_PER_PAGE * (sheet + 1));
 }
 
-export function computeScheduleA(values: CfcTestedItemValue[]): ScheduleAComputation {
+export function computeScheduleA(values: ScheduleARowValue[]): ScheduleAComputation {
   const stated = values.map(statedColumns);
   // Part I first: columns (g) through (l) wait on its line 3 (irs-8992-inst-2025::sec::part-i::b01).
   const form8992 = form8992Amounts(columnTotals(stated, true));

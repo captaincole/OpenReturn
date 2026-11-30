@@ -7,8 +7,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { CfcTestedItemValue } from "../../../../src/facts/index.js";
 import type { Form8992ScheduleAFigures } from "../../../../src/federal/8992-schedule-a/filingInfo.js";
+import type { ScheduleARowValue } from "../../../../src/federal/8992-schedule-a/rows.js";
 import { computeScheduleA } from "../../../../src/federal/8992-schedule-a/schedule.js";
 import { form8992Lines } from "../../../../src/federal/8992/lines.js";
 
@@ -16,8 +16,8 @@ const PER_X = 1000;
 
 const cfc = (
   testedIncomeOrLoss: number,
-  more: Partial<CfcTestedItemValue> = {},
-): CfcTestedItemValue => ({
+  more: Partial<ScheduleARowValue> = {},
+): ScheduleARowValue => ({
   name: "CFC",
   referenceId: "REF",
   testedIncomeOrLoss,
@@ -25,7 +25,7 @@ const cfc = (
   ...more,
 });
 
-function linesOf(values: CfcTestedItemValue[]) {
+function linesOf(values: ScheduleARowValue[]) {
   const computed = computeScheduleA(values);
   const figures: Form8992ScheduleAFigures = {
     shareholder: "taxpayer",

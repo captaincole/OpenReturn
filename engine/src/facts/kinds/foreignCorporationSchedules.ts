@@ -210,7 +210,12 @@ export interface ForeignCorporationShareholderIncome {
   extraordinaryReductionDividends?: number; // 5c
   section245AeDividends?: number; // 5d
   otherDividends?: number; // 5e
-  /* 6: the section 986(c) gain (above 0) or loss (below 0) on a distribution of previously taxed E&P. */
+  /*
+   * 6: the section 986(c) gain (above 0) or loss (below 0) on a distribution of
+   * previously taxed E&P. Read only when separate Schedule P does not file for
+   * the corporation (its decision says no): Schedule P computes the gain from
+   * its own distributions (federal/5471/scheduleILine6.ts).
+   */
   ptepExchangeGainOrLoss?: number;
   incomeBlocked: boolean; // 7a
   incomeUnblocked: boolean; // 7b

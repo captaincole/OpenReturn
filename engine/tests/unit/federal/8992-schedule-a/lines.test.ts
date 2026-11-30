@@ -5,13 +5,13 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { CfcTestedItemValue } from "../../../../src/facts/index.js";
 import {
   allocationRatio,
   continuationSheetCount,
   form8992Amounts,
   ratioText,
 } from "../../../../src/federal/8992-schedule-a/lines.js";
+import type { ScheduleARowValue } from "../../../../src/federal/8992-schedule-a/rows.js";
 import { computeScheduleA } from "../../../../src/federal/8992-schedule-a/schedule.js";
 
 /* The examples' "x": one x is $1,000. */
@@ -19,8 +19,8 @@ const PER_X = 1000;
 
 const cfc = (
   testedIncomeOrLoss: number,
-  more: Partial<CfcTestedItemValue> = {},
-): CfcTestedItemValue => ({
+  more: Partial<ScheduleARowValue> = {},
+): ScheduleARowValue => ({
   name: "CFC",
   referenceId: "REF",
   testedIncomeOrLoss,

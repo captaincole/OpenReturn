@@ -2,11 +2,12 @@
  * A made-up taxpayer (README.md): every name and amount is invented. No input
  * documents: the facts are the W-2 boxes as the document would print them,
  * and the answers she states about the foreign corporation she owns, from its
- * books (Form 5471 has no input document of its own).
+ * books (Form 5471 and its Schedule P have no input document of their own).
  */
 
 import {
   makeForeignCorporationFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
   type W2FactValue,
@@ -17,6 +18,7 @@ import {
   CORRIB_BALANCE_SHEET,
   CORRIB_INCOME_STATEMENT,
   CORRIB_OTHER_INFORMATION,
+  CORRIB_SCHEDULE_P,
   CORRIB_SHAREHOLDER_INCOME,
 } from "./corporation.js";
 
@@ -136,5 +138,11 @@ export const aeldraFacts: TaxFactRow[] = [
     makeForeignCorporationFactKey("corrib-outdoor-supply"),
     corrib,
     "Stated by Aeldra from Corrib Outdoor Supply Limited's 2025 accounts and her adviser's Worksheets A and B.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
+    CORRIB_SCHEDULE_P,
+    "Stated by Aeldra from her PTEP accounts and her adviser's dollar basis of the distribution.",
   ),
 ];

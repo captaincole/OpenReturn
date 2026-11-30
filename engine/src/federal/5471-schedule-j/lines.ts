@@ -207,6 +207,15 @@ export function categoryEntries(category: ScheduleJCategory): EntryGrid {
 }
 
 /*
+ * A category's lines with line 3 from separate Schedule H (sources.ts): the
+ * amount in column (a) only. The stated line 3 is not read.
+ */
+export function withLine3FromScheduleH(entries: EntryGrid, columnA: Cell): EntryGrid {
+  const blank = Object.fromEntries(AMOUNT_COLUMNS.map((column) => [column, undefined]));
+  return { ...entries, "3": { ...(blank as LineCells), a: columnA } };
+}
+
+/*
  * The TOTAL Schedule J: "a separate Schedule J using code 'TOTAL' that
  * aggregates all amounts listed for each line and column in Part I of all
  * other Schedules J" (irs-5471-inst-2025::sec::schedule-j::b03).
@@ -261,6 +270,30 @@ export function partIGrid(entries: EntryGrid): PartIGrid {
   lines["14"] = combined(lines, "14");
   const printed = PART_I_LINES.map((line) => [line, withColumnF(line, lines[line] as LineCells)]);
   return Object.fromEntries(printed) as PartIGrid;
+}
+
+/*
+ * Line 9, column (f), of the TOTAL copy (or the only copy), with separate
+ * Schedule R filed: "The total of all amounts entered in column (d) of
+ * Schedule R (Form 5471), must equal the amount on line 9, column (f)", and
+ * "Report actual distributions as negative numbers"
+ * (irs-5471-inst-2025::sec::line-9-3::b01). Column (f) is the negative of
+ * Schedule R's total. The stated line 9 cells split it by kind of E&P, and
+ * their sum must be the same amount: a sum that differs is a gap. Blank while
+ * Schedule R waits; Schedule R's gap carries.
+ */
+export function line9ColumnFWithScheduleR(
+  own: Cell,
+  scheduleRTotal: number | Unsupported | undefined,
+): Cell {
+  if (scheduleRTotal === undefined) return undefined;
+  if (isGap(scheduleRTotal)) return scheduleRTotal;
+  if (isGap(own)) return own;
+  const fromScheduleR = 0 - scheduleRTotal;
+  if ((own ?? 0) === fromScheduleR) return own;
+  return unsupported(
+    `Line 9, column (f): Schedule R's column (d) adds to ${scheduleRTotal}, so this line is ${fromScheduleR} (irs-5471-inst-2025::sec::line-9-3::b01), but the stated line 9 cells add to ${own ?? 0}. The distributions on Schedule J and Schedule R need to agree.`,
+  );
 }
 
 export interface PartIILines {

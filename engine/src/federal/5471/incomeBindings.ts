@@ -45,7 +45,6 @@ const AMOUNT_LINES: ReadonlyArray<[string, keyof Income]> = [
   ["5c_extraordinary_reduction_amounts", "extraordinaryReductionDividends"],
   ["5d_section_245a_e_dividends", "section245AeDividends"],
   ["5e_other_dividends", "otherDividends"],
-  ["6_exchange_gain_loss_ptep", "ptepExchangeGainOrLoss"],
 ];
 
 const YES_NO_LINES: ReadonlyArray<[string, keyof Income]> = [
@@ -72,6 +71,13 @@ function lineBindings(): Bindings {
 const shareholderAccount = (income: Income, pick: "beginning" | "end") =>
   amountAfterYes(income.hasExtraordinaryDispositionAccount, income.shareholderEdAccount?.[pick]);
 
+/* Line 6: separate Schedule P's section 986(c) gain, or the stated one when Schedule P does not file (scheduleILine6.ts). */
+const line6: Fn = (_, info) => {
+  const copy = scheduleIOf(info);
+  if (copy?.fact.shareholderIncome === undefined) return undefined;
+  return info.form5471ScheduleILine6?.[copy.slug]?.amount as never;
+};
+
 export const incomeBindings: Bindings = {
   "5.schedule_i.us_shareholder_name": (_, info) => {
     const copy = scheduleIOf(info);
@@ -83,6 +89,7 @@ export const incomeBindings: Bindings = {
   },
   "5.schedule_i.1a_section_964e4_dividend_income": () => undefined,
   ...lineBindings(),
+  "5.schedule_i.6_exchange_gain_loss_ptep": line6,
   "5.schedule_i.8b_shareholder_ed_balance_beginning": fromIncome((income) =>
     shareholderAccount(income, "beginning"),
   ),

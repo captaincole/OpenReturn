@@ -199,7 +199,7 @@ describe("continuation sheets: ten CFCs on each (schedule-a::b02)", () => {
         return found?.ok ? found.value : undefined;
       };
     };
-    const extraC = (template.value as CfcTestedItemValue).testedIncomeOrLoss;
+    const extraC = (template.value as CfcTestedItemValue).testedIncomeOrLoss!;
     expect(copy(0)("1.line.row_1_col_a")).toBe("Vantage Retail GmbH");
     expect(copy(1)("1.line.row_1_col_a")).toBe("Extra 9 Ltd");
     expect(copy(1)("1.line.row_5_col_a")).toBe("Extra 13 Ltd");

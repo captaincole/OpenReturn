@@ -46,7 +46,6 @@ Each item is a doubt with no conflicting text, or a gap. Each says whether it is
 
 | Schedule O line | Comes from |
 | --- | --- |
-| Header, reference ID number | Form 5471 item 1b(2), from the same fact (done) |
 | Section A column (b) | The filer's prior-year return (not in the engine; stated) |
 | Section D, a sale | The filer's own Form 8949 trade fact (stated twice today; no check that they agree) |
 
