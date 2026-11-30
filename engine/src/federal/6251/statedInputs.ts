@@ -1,0 +1,100 @@
+/*
+ * What the resolver reads for lines 2b, 2d, 2f, 2j to 2t and 3: the stated
+ * adjustments (AMT_ADJUSTMENT_KEYS), the trust and estate K-1 box 12 items, and
+ * whether a state refund may sit on Schedule 1 line 1.
+ */
+
+import {
+  AMT_ADJUSTMENT_KEYS,
+  getGovernmentPaymentsFacts,
+  readAmtWellGroup,
+} from "../../facts/index.js";
+import { roundDollars, sum } from "../../money.js";
+import { num, type ResolverInputs } from "../../resolverInputs.js";
+import { k1ItemsWithRoute, receivedOnReturn } from "../passThrough/receipts.js";
+import type { AmtStatedAdjustments, TrustAmtItems } from "./filingInfo.js";
+
+/* Where a trust's box 12 items go (passThrough/routing.ts). */
+const ROUTE = "form_6251";
+/* trustBoxes.ts: the detail of each box 12 code. */
+const CODE_A_DETAIL = "adjustment_total";
+const PART_III_DETAIL = "part_of_code_a";
+const STATEMENT_DETAIL = "own_line";
+
+const NUMBER_KEYS = [
+  "taxRefundsOnLine8z",
+  "depletion",
+  "atnolCarryover",
+  "atnolCarryoverOutsideLimit",
+  "dispositionOfProperty",
+  "postDepreciation1986",
+  "passiveActivities",
+  "lossLimitations",
+  "circulationCosts",
+  "longTermContracts",
+  "miningCosts",
+  "researchCosts",
+  "pre1987InstallmentIncome",
+  "mortgageInterestNotQualified",
+  "otherAdjustments",
+] as const;
+
+/* Each stated adjustment, as stated; a key with no number is left out. */
+export function statedAdjustments(inputs: ResolverInputs): AmtStatedAdjustments {
+  const numbers = Object.fromEntries(
+    NUMBER_KEYS.map((name) => [name, num(inputs, AMT_ADJUSTMENT_KEYS[name])]).filter(
+      ([, value]) => value !== undefined,
+    ),
+  ) as AmtStatedAdjustments;
+  const oilGasWells = readAmtWellGroup(inputs.factByKey.get(AMT_ADJUSTMENT_KEYS.oilGasWells));
+  const geothermalWells = readAmtWellGroup(
+    inputs.factByKey.get(AMT_ADJUSTMENT_KEYS.geothermalWells),
+  );
+  const producer = inputs.factByKey.get(AMT_ADJUSTMENT_KEYS.independentProducer);
+  return {
+    ...numbers,
+    ...(oilGasWells ? { oilGasWells } : {}),
+    ...(geothermalWells ? { geothermalWells } : {}),
+    ...(typeof producer === "boolean" ? { independentProducer: producer } : {}),
+  };
+}
+
+/* Line 2t asks whether the producer is independent only for oil and gas wells. */
+export function missingAdjustmentAnswers(adjustments: AmtStatedAdjustments): string[] {
+  return adjustments.oilGasWells !== undefined && adjustments.independentProducer === undefined
+    ? [AMT_ADJUSTMENT_KEYS.independentProducer]
+    : [];
+}
+
+/*
+ * Line 2b: "Include any refund from Schedule 1 (Form 1040), line 1, that is
+ * attributable to state or local income taxes"
+ * (irs-6251-inst-2025::sec::line-2b-refund-of-taxes::b01). The engine does not
+ * figure Schedule 1 line 1, so a Form 1099-G box 2 refund makes line 2b a gap.
+ */
+export function stateTaxRefundOnFile(inputs: ResolverInputs): boolean {
+  return getGovernmentPaymentsFacts(inputs.facts).some((form) => (form.box2 ?? 0) > 0);
+}
+
+/*
+ * The box 12 items of every Schedule K-1 (Form 1041)
+ * (irs-1041k1-inst-2025::sec::box-12-alternative-minimum-tax-items::b01):
+ * "Code A ... is the total amount reported on Form 6251, line 2j"; codes B to F
+ * are parts of it that change Part III; codes G to I go "on the applicable line";
+ * code J helps figure the 2026 Form 8801 and goes on no 2025 line. Undefined
+ * with no such item.
+ */
+export function trustAmtItems(inputs: ResolverInputs): TrustAmtItems | undefined {
+  if (k1ItemsWithRoute(inputs, ROUTE).length === 0) return undefined;
+  const receipt = receivedOnReturn(inputs, ROUTE);
+  if (receipt.kind !== "received") return receipt;
+  const withAmount = receipt.items.filter(({ item }) => (item.amount ?? 0) !== 0);
+  const ofDetail = (detail: string) => withAmount.filter(({ item }) => item.detail === detail);
+  const codeA = ofDetail(CODE_A_DETAIL).map(({ item }) => item.amount ?? 0);
+  return {
+    kind: "received",
+    ...(codeA.length > 0 ? { codeA: roundDollars(sum(...codeA)) } : {}),
+    partIIIAmounts: ofDetail(PART_III_DETAIL).length > 0,
+    statementCodes: ofDetail(STATEMENT_DETAIL).map(({ item }) => item.code ?? item.box),
+  };
+}

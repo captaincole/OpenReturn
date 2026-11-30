@@ -19,6 +19,12 @@ import { resolve8834Info } from "../8834/resolveInfo.js";
 import { refuelingPersonalPart } from "../8911/resolveInfo.js";
 import { resolveScheduleAInfo } from "../schedule-a/resolveInfo.js";
 import type { Form6251FilingInfo } from "./filingInfo.js";
+import {
+  missingAdjustmentAnswers,
+  stateTaxRefundOnFile,
+  statedAdjustments,
+  trustAmtItems,
+} from "./statedInputs.js";
 
 /*
  * irs-6251-inst-2025::sec::who-must-file::b01: attach Form 6251 when line 7 is more
@@ -81,6 +87,8 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
   const needsAmtCarryover =
     itemizesDeductions === true &&
     (num(inputs, INVESTMENT_INTEREST_KEYS.disallowedCarryover) ?? 0) > 0;
+  const amtAdjustments = statedAdjustments(inputs);
+  const trust = trustAmtItems(inputs);
   return {
     mustFile: { "form-6251": resolution },
     /*
@@ -90,6 +98,9 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
      * the shares were held). An unstated spread is not asked: Cade records it only
      * for an exercise, so a return that files for another reason (Form 8801, the
      * decision) does not wait on it, and line 2i is blank.
+     * Line 2t needs the independent producer answer for stated oil and gas
+     * wells. Line 2j waits with a trust K-1 that waits. The other stated
+     * adjustments are not asked: absent means none (QUESTIONS.md).
      */
     missingInputs: {
       "form-6251": [
@@ -100,6 +111,8 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
             : {}),
         }),
         ...(iso.hasExercise ? iso.missing : []),
+        ...missingAdjustmentAnswers(amtAdjustments),
+        ...(trust?.kind === "waiting" ? trust.factKeys : []),
       ],
     },
     itemizesDeductions,
@@ -107,6 +120,9 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
     privateActivityBondInterest: privateActivityBondInterest(inputs),
     isoExerciseSpread: iso.spread,
     isoSharesSoldInYear: iso.soldInYear,
+    stateTaxRefundOnFile: stateTaxRefundOnFile(inputs),
+    amtAdjustments,
+    ...(trust ? { trustAmtItems: trust } : {}),
   };
 }
 
