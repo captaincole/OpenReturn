@@ -229,6 +229,8 @@ TypeScript enforces both. Adding a field without declaring them is a compile err
 
 **A form with no PDF of its own** is cut from the publication that prints it. California's Schedule RDP is pages 9 and 10 of FTB Publication 737: `blank.cut.json` next to the form's `blank.pdf` names the publication, its sha256 and the pages, and `npm run form-engine -- cut-blank <form> --from=<publication PDF>` rebuilds the file with its fill-in fields. The pages are never redrawn. Its instructions stay in the corpus as the publication's own document.
 
+**A filing's California filing status can differ from its federal one.** Registered domestic partners file federal returns as single and one California return as married. The answer `filing_status.california` states the California status; with no such answer it is the federal status (`californiaFilingStatus` in `engine/src/baseFilingInfo.ts`). A California form reads the California status, not the federal one. The partner's federal return is stated answers (`ca_rdp.partner_federal_return`), never a second computed return; Schedule RDP figures the couple's federal AGI from both, and Form 540 line 13 takes it. A Form 540 line that needs the partner's California amounts is a named gap on such a filing.
+
 **Header fields** (top-of-form personal info, filing-status checkboxes) are modeled as FormFields too — text/single-select kinds that derive from identity facts / scope decisions. They sit in the same `EvaluatedForm.fields` array as the numeric lines. PDF renderers continue to read raw facts directly; the header fields exist for the Filing Status panel rollup.
 
 ### What a binding returns
