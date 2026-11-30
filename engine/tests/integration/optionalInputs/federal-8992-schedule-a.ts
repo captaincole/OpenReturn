@@ -8,7 +8,9 @@ export const OPTIONAL: Array<[RegExp, string]> = [
   ],
   [
     /^cfc_tested_item\.[^.]+$/,
-    "each fact is a whole controlled foreign corporation (one Schedule A row); whether the " +
-      "shareholder owns another is Cade's question",
+    "each fact is a whole controlled foreign corporation (one Schedule A row), or the " +
+      "shareholder's pro rata shares in one whose Schedule I-1 is on this return; whether the " +
+      "shareholder owns another is Cade's question (a Schedule I-1 alone makes no row yet: " +
+      "federal/8992-schedule-a/QUESTIONS.md)",
   ],
 ];

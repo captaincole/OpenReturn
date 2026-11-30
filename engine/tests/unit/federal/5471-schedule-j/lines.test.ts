@@ -11,10 +11,12 @@ import {
   categoryEntries,
   COLUMN_F_TERMS,
   ENTRY_LINES,
+  line9ColumnFWithScheduleR,
   PART_I_LINES,
   partIGrid,
   partIILines,
   totalEntries,
+  withLine3FromScheduleH,
   type Cell,
 } from "../../../../src/federal/5471-schedule-j/lines.js";
 import { sum } from "../../../../src/money.js";
@@ -217,5 +219,26 @@ describe("Part II (irs-5471-schj-face-2025, page 3)", () => {
     expect(isGap(part.line3)).toBe(true);
     expect(isGap(part.line4)).toBe(true);
     expect(isGap(partIILines({ additions: -1 }).line2)).toBe(true);
+  });
+});
+
+describe("the lines another schedule supplies (sources.ts)", () => {
+  it("line 3 from Schedule H: column (a) only, the stated line 3 not read", () => {
+    const stated = categoryEntries({ code: "GEN", lines: { "3": { a: 5, b: 7 } } });
+    const line3 = partIGrid(withLine3FromScheduleH(stated, 410000))["3"];
+    expect([line3.a, line3.b, line3.f]).toEqual([410000, undefined, 410000]);
+  });
+
+  it.each([
+    ["agrees", -170000, 170000, -170000],
+    ["no distribution on either", undefined, 0, undefined],
+    ["Schedule R waits", -170000, undefined, undefined],
+  ] as const)("line 9 column (f) with Schedule R: %s", (_, own, total, expected) => {
+    expect(line9ColumnFWithScheduleR(own, total)).toBe(expected);
+  });
+
+  it("line 9 column (f) with Schedule R: a different total is a gap", () => {
+    expect(isGap(line9ColumnFWithScheduleR(-100000, 170000))).toBe(true);
+    expect(isGap(line9ColumnFWithScheduleR(undefined, 50))).toBe(true);
   });
 });

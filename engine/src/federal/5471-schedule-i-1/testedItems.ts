@@ -9,7 +9,7 @@
  * to provide amounts with respect to each CFC as if the U.S. shareholder
  * filed Schedule I-1" (::schedule-a::b02), so a corporation with no Form 5471
  * copy (another person files for the filer) is here too when its part fact
- * is stated. Not joined to Schedule A yet: QUESTIONS.md, "Links to join".
+ * is stated. Schedule A reads it (federal/8992-schedule-a/sources.ts).
  */
 
 import { foreignCorporationSlugOf, type ForeignCorporationFactValue } from "../../facts/index.js";
@@ -21,6 +21,8 @@ export interface CfcTestedItemsInDollars {
   /* The Schedule I-1 part fact: foreign_corporation.<slug>.schedule_i_1. */
   key: string;
   slug: string;
+  /* Whose stock it is: the Form 5471 fact's owner. */
+  owner: "taxpayer" | "spouse";
   /* Schedule A columns (a) and (b): the EIN, or else the reference ID number. */
   name: string;
   ein?: string;
@@ -39,8 +41,10 @@ export interface CfcTestedItemsInDollars {
   testedInterestIncome: number;
 }
 
+/* A gap: the answers are not stated (answersStated false), or the rate is missing. */
 export type CfcTestedItemsResult =
-  ({ ok: true } & CfcTestedItemsInDollars) | { ok: false; key: string; slug: string; gap: string };
+  | ({ ok: true } & CfcTestedItemsInDollars)
+  | { ok: false; key: string; slug: string; gap: string; answersStated: boolean };
 
 const NO_ANSWERS = "The corporation's Schedule I-1 answers are not stated yet.";
 
@@ -53,14 +57,17 @@ interface Corporation {
 
 function itemsOf(corporation: Corporation, figures: TestedIncomeFigures): CfcTestedItemsResult {
   const { slug, fact } = corporation;
+  const answersStated = figures.answers !== undefined;
   if (!figures.conversion.ok)
-    return { ok: false, key: figures.key, slug, gap: figures.conversion.gap };
+    return { ok: false, key: figures.key, slug, gap: figures.conversion.gap, answersStated };
   const dollars = figures.dollars;
-  if (dollars === undefined) return { ok: false, key: figures.key, slug, gap: NO_ANSWERS };
+  if (dollars === undefined)
+    return { ok: false, key: figures.key, slug, gap: NO_ANSWERS, answersStated };
   return {
     ok: true,
     key: figures.key,
     slug,
+    owner: fact.owner,
     name: fact.name,
     ein: fact.ein,
     referenceId: fact.referenceId,

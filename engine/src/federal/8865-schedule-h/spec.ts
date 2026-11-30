@@ -11,4 +11,9 @@ export const form8865ScheduleHSpec = makeFormSpec({
   relativeDir: "federal/8865-schedule-h",
   register,
   resolveInfo: resolve8865ScheduleHInfo,
+  // "Complete a separate Schedule H for each partnership" (irs-8865-inst-2025::sec::schedule-h-form-8865-acceleration::b01).
+  copies: {
+    count: (info) => Math.max(1, info?.form8865ScheduleHCopies?.length ?? 0),
+    select: (info, index) => info && { ...info, form8865ScheduleHCopyIndex: index },
+  },
 });

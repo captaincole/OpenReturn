@@ -74,12 +74,12 @@ export const HARROWGATE_OTHER_INFORMATION: ForeignCorporationOtherInformation = 
  * dollars as Schedule P Part II line 7, column (j), of the passive and the
  * general category (£16,000 and £50,000 at the IRS 2025 average of 0.759).
  * The loan draws on her section 959(c)(2) PTEP, so it is no inclusion: line 2
- * is absent. Line 6 is Schedule P's section 986(c) gain (README.md).
+ * is absent. Line 6 is Schedule P's section 986(c) gain (README.md): the
+ * engine reads it from HARROWGATE_SCHEDULE_P, so it is not stated here.
  */
 export const HARROWGATE_SHAREHOLDER_INCOME: ForeignCorporationShareholderIncome = {
   foreignPersonalHoldingCompanyIncome: 21080,
   foreignBaseCompanySalesIncome: 65876,
-  ptepExchangeGainOrLoss: 1260,
   incomeBlocked: false,
   incomeUnblocked: false,
   hasExtraordinaryDispositionAccount: false,

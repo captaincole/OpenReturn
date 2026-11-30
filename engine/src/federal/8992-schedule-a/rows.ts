@@ -29,7 +29,7 @@ function hasIdentifier(value: CfcTestedItemValue): boolean {
  * more than the CFC's own amount (Regulations section 1.951A-1(d), ::b03).
  */
 function hasShare(value: CfcTestedItemValue): boolean {
-  const line6 = value.testedIncomeOrLoss;
+  const line6 = value.testedIncomeOrLoss ?? 0;
   if (line6 === 0) return value.proRataShare === undefined || value.proRataShare === 0;
   return isShare(value.proRataShare) && (value.proRataShare as number) <= Math.abs(line6);
 }
@@ -41,18 +41,21 @@ function hasShare(value: CfcTestedItemValue): boolean {
  */
 function hasQbaiInItsColumn(value: CfcTestedItemValue): boolean {
   const { proRataShareOfQbai: qbai, proRataShareOfTestedLossQbai: lossQbai } = value;
-  const qbaiFits = qbai === undefined || (isShare(qbai) && value.testedIncomeOrLoss > 0);
-  const lossQbaiFits =
-    lossQbai === undefined || (isShare(lossQbai) && value.testedIncomeOrLoss < 0);
+  const line6 = value.testedIncomeOrLoss ?? 0;
+  const qbaiFits = qbai === undefined || (isShare(qbai) && line6 > 0);
+  const lossQbaiFits = lossQbai === undefined || (isShare(lossQbai) && line6 < 0);
   return qbaiFits && lossQbaiFits;
 }
 
 const optionalShare = (value: number | undefined): boolean => value === undefined || isShare(value);
 
+/* A row with every field it needs: the name and line 6 are known. */
+export type ScheduleARowValue = CfcTestedItemValue & { name: string; testedIncomeOrLoss: number };
+
 export function isCfcRowComplete(
   value: CfcTestedItemValue | undefined,
   jointReturn: boolean,
-): boolean {
+): value is ScheduleARowValue {
   if (value === undefined || value === null) return false;
   const owner = value.owner ?? "taxpayer";
   return (

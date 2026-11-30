@@ -5,7 +5,8 @@
  * - Lines 1 through 4: Schedule 1 line 8n, "Other income—section 951(a)
  *   inclusion" (irs-5471-inst-2025::sec::reporting-amounts-on-lines-1-through-4-on-your::b01;
  *   irs-1040-inst-2025::sec::line-8n::b01).
- * - Line 6: Schedule 1 line 8z, "Other income" (::line-6::b01).
+ * - Line 6: Schedule 1 line 8z, "Other income" (::line-6::b01). Its amount
+ *   is separate Schedule P's section 986(c) gain (scheduleILine6.ts).
  * - A fact with no category but with Schedule I amounts (another person files
  *   for the filer) makes line 8n a gap.
  * - Lines 5a through 5e: dividends. The Form 5471 instructions place them only
@@ -23,8 +24,10 @@ import { digitsOf } from "./copy.js";
 import { form5471Totals, type Form5471Copy, type Form5471Totals } from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
 import { dividendsAmount, line8nAmount } from "./lines.js";
+import { scheduleILine6ByCorporation, type ScheduleILine6 } from "./scheduleILine6.js";
 
 type Info = BaseFilingInfo & Pick<Form5471FilingInfo, "form5471">;
+type Line6Info = Pick<Form5471FilingInfo, "form5471" | "form5471ScheduleILine6">;
 
 /* The copies with a Schedule I, and whether one still waits for its answers. */
 function scheduleICopies(totals: Form5471Totals | undefined) {
@@ -108,14 +111,26 @@ export function form5471Line8n(info: Info): number | Unsupported | undefined {
     : total;
 }
 
+/* Schedule I line 6 of the copies with a Schedule I: whole dollars or a gap; waits while one waits. */
+function line6Total(
+  totals: Form5471Totals | undefined,
+  line6: Record<string, ScheduleILine6> | undefined,
+): ScheduleILine6 {
+  const lines = scheduleICopies(totals).copies.map((copy) => line6?.[copy.slug]);
+  if (lines.some((line) => line?.waits === true)) return { amount: undefined, waits: true };
+  const gap = lines.find((line) => typeof line?.amount === "object")?.amount;
+  if (gap !== undefined) return { amount: gap, waits: false };
+  const total = sum(...lines.map((line) => line?.amount as number | undefined));
+  return { amount: total === 0 ? undefined : total, waits: false };
+}
+
 /*
  * Schedule 1 line 8z's "Form 5471" amount: Schedule I line 6 of every copy, as
- * each copy prints it (whole dollars, like line 8n); undefined when 0.
+ * each copy prints it (whole dollars, like line 8n): undefined when 0, a gap
+ * when a copy's line 6 is one, and waits while a Schedule P waits.
  */
-export function form5471OtherIncome(totals: Form5471Totals | undefined): number | undefined {
-  const { copies } = scheduleICopies(totals);
-  const total = sum(...copies.map((copy) => roundDollars(incomeOf(copy).ptepExchangeGainOrLoss)));
-  return total === 0 ? undefined : total;
+export function form5471OtherIncome(info: Line6Info): ScheduleILine6 {
+  return line6Total(info.form5471, info.form5471ScheduleILine6);
 }
 
 /* Form 1040 line 3b: the gap while any Schedule I reports dividends on lines 5a through 5e. */
@@ -137,7 +152,8 @@ export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFal
   const totals = form5471Totals(inputs);
   const { copies, waits } = scheduleICopies(totals);
   const line8n = sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
-  const other = form5471OtherIncome(totals) ?? 0;
+  const line6 = line6Total(totals, scheduleILine6ByCorporation(inputs, totals)).amount;
+  const other = typeof line6 === "number" ? line6 : 0;
   const withoutCopy = withoutCopyKeys(totals);
   const value = waits || line8n !== 0 || other !== 0 || withoutCopy.length > 0;
   return {
@@ -149,13 +165,19 @@ export function form5471ScheduleOneFallback(inputs: ResolverInputs): MustFileFal
 
 /* Form 8960's MAGI upper bound: each Schedule I's income above 0 reaches AGI (lines 1 through 6). */
 export function form5471IncomeUpperBound(inputs: ResolverInputs): number {
-  const { copies } = scheduleICopies(form5471Totals(inputs));
+  const totals = form5471Totals(inputs);
+  const { copies } = scheduleICopies(totals);
+  const line6 = scheduleILine6ByCorporation(inputs, totals);
+  const gainOf = (slug: string) => {
+    const amount = line6[slug]?.amount;
+    return typeof amount === "number" ? atLeast(0, amount) : 0;
+  };
   return sum(
     ...copies.map((copy) =>
       sum(
         atLeast(0, line8nAmount(incomeOf(copy))),
         dividendsAmount(incomeOf(copy)),
-        atLeast(0, incomeOf(copy).ptepExchangeGainOrLoss ?? 0),
+        gainOf(copy.slug),
       ),
     ),
   );

@@ -42,7 +42,7 @@ None. Schedule Q follows the pattern Form 5471 set for its parts: one fact attac
 
 ## Links to join
 
-Schedule Q sends no amount to Form 1040. `form5471ScheduleQGroupTotals(inputs)` in `copies.ts` gives each corporation's income groups added across all its Schedules Q (the same sum as TOTAL). When the receiving worksheet or schedule has rules, it can read them instead of a stated answer.
+Schedule Q sends no amount to Form 1040. `form5471ScheduleQGroupTotals(inputs)` in `copies.ts` gives each corporation's income groups added across all its Schedules Q (the same sum as TOTAL). When the receiving worksheet or schedule has rules, it can read them instead of a stated answer. Not joined to Worksheet A (2026-11-29): the engine computes no Worksheet A line. Form 5471 Schedule I lines 1e to 1h are the stated results of lines 53, 57, 61 and 67 (`federal/5471/incomeBindings.ts`), and each of those lines comes after the worksheet's own steps (the de minimis and full inclusion tests, the high-tax exception, the deductions), so the group totals have no line to replace without new worksheet rules.
 
 | Receiving line | Comes from (Schedule Q) |
 | --- | --- |

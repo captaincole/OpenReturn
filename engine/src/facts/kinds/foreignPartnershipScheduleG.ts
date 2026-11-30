@@ -49,6 +49,13 @@ export interface ScheduleGBookAndTax {
 }
 
 export interface ScheduleGProperty {
+  /*
+   * The property's own name for other facts, unique within this fact: a
+   * Schedule H (Form 8865) event names its property by it and prints the line
+   * the property takes here (irs-8865-inst-2025::sec::schedule-h-form-8865-acceleration::b01).
+   * Not printed. Absent: no Schedule H event can name the property.
+   */
+  id?: string;
   /* Column 1: the tax year of the contribution, as a year (2025). */
   contributionYear: number;
   /* Column 2. */
@@ -173,6 +180,7 @@ function missingPropertyAnswers(row: unknown, index: number, taxYear: number): s
     typeof disposed === "number" && Number.isFinite(disposed) && disposed > 0 && disposed < 100;
   return [
     ...failing(prefix, [
+      ["id", property.id === undefined || isText(property.id)],
       ["contributionYear", Number.isInteger(year) && (year as number) <= taxYear],
       ["description", isText(property.description)],
       ["recoveryPeriod", property.recoveryPeriod === undefined || isText(property.recoveryPeriod)],

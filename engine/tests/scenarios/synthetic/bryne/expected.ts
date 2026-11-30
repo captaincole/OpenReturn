@@ -385,6 +385,56 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865.5.sched_n.21_col_a": 13544,
     },
   },
+  /*
+   * Schedule G from his answers (scheduleG.ts); added when the 8865 family
+   * was joined. The land (2023) leads by value; the 2025 building is line 2.
+   * Land is not depreciated, so its gain stays; the building's column (b) is
+   * 60,000 less book over tax depreciation (2,500 − 1,500).
+   */
+  "form-8865-schedule-g": {
+    engineFields: {
+      // Line 1, column (6)(c) — 400,000 − 250,000
+      "form-8865-schedule-g.0.part1.1_col_6c": 150000,
+      // Line 2, column (6)(a) — the contribution of his Form 8865
+      "form-8865-schedule-g.0.part1.2_col_6a": 150000,
+      // Line 2, column (6)(c) — 150,000 − 90,000
+      "form-8865-schedule-g.0.part1.2_col_6c": 60000,
+      // Part II line 1, column (b) — land: nothing decreases
+      "form-8865-schedule-g.0.part2.1_col_b": 150000,
+      // Part II line 2, column (a) — contributed this year: column 6(c)
+      "form-8865-schedule-g.0.part2.2_col_a": 60000,
+      // Part II line 2, column (b) — 60,000 − (2,500 − 1,500)
+      "form-8865-schedule-g.0.part2.2_col_b": 59000,
+      // Total row, column (b) — Remaining built-in gain at end of tax year
+      "form-8865-schedule-g.0.part2.total_col_b": 209000,
+      // Total row, column (c) — Remedial income allocated to U.S. transferor
+      "form-8865-schedule-g.0.part2.total_col_c": 200,
+      // Part IV line 2, column 3(a) — 60% of the book depreciation of 2,500
+      "form-8865-schedule-g.1.part4.2_col_3a": 1500,
+    },
+    renderedText: {
+      "form-8865-schedule-g.0.header.name_of_filer": "Bryne Castellane",
+      "form-8865-schedule-g.0.header.partnership_name": "Montebrisa Vineyards S.a.s.",
+      "form-8865-schedule-g.0.part1.1_col_1": "2023",
+      "form-8865-schedule-g.0.part1.2_col_2":
+        "Wine cellar building at Localita Poggio Alto 3, Montalcino",
+      "form-8865-schedule-g.0.part1.2_col_3": "30 years",
+      "form-8865-schedule-g.1.part3.2_col_1c": "20",
+    },
+    renderedBlank: [
+      "form-8865-schedule-g.0.part1.1_col_3",
+      "form-8865-schedule-g.0.part2.total_col_d",
+      "form-8865-schedule-g.0.header.successor_partnership",
+    ],
+    renderedChecked: [
+      "form-8865-schedule-g.0.header.filing_year_tax_year_of_contribution",
+      "form-8865-schedule-g.0.header.filing_year_annual_reporting",
+      "form-8865-schedule-g.0.part1.tiered_partnership_rules_no",
+      "form-8865-schedule-g.1.part5.1_acceleration_event_no",
+      "form-8865-schedule-g.1.part5.6a_additional_721c_property_yes",
+      "form-8865-schedule-g.1.part5.7a_treaty_waiver_filed_no",
+    ],
+  },
   // Added by hand: the purchase of 15% is his section 6046A event (README.md).
   "form-8865-schedule-p": {
     engineFields: {
@@ -409,6 +459,37 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-p.0.part2.row_1_col_a",
       "form-8865-schedule-p.0.part3.row_1_col_a",
       "form-8865-schedule-p.0.part4.row_1",
+    ],
+  },
+  /*
+   * Schedule O from his answers (facts.ts): the building of his March 3,
+   * 2025 contribution, line 2 of his Schedule G. Section 721(c) property
+   * under the gain deferral method, used in his business in Italy, with no
+   * overall foreign loss: column (g) is 0.
+   */
+  "form-8865-schedule-o": {
+    engineFields: {
+      // Row 10 (Tangible property used in trade or business), column (c) — the contribution of his Form 8865
+      "form-8865-schedule-o.0.part1.row_10_col_c": 150000,
+      // Row 10, column (d) — Cost or other basis
+      "form-8865-schedule-o.0.part1.row_10_col_d": 90000,
+      // Row 10, column (g) — no section 721(c) gain, no overall foreign loss
+      "form-8865-schedule-o.0.part1.row_10_col_g": 0,
+      // Totals, column (g) — Gain recognized on transfer
+      "form-8865-schedule-o.0.part1.total_col_g": 0,
+    },
+    renderedText: {
+      "form-8865-schedule-o.0.header.name_of_transferor": "Bryne Castellane",
+      "form-8865-schedule-o.0.part1.row_10_col_a": "03/03/2025",
+      "form-8865-schedule-o.0.part1.row_10_col_e": "30 years",
+      "form-8865-schedule-o.0.part1.3a_percent_before_transfer": "40",
+      "form-8865-schedule-o.0.part1.3b_percent_after_transfer": "45",
+    },
+    renderedChecked: [
+      "form-8865-schedule-o.0.header.1a_section_721c_partnership_yes",
+      "form-8865-schedule-o.0.header.1b_gain_deferral_method_yes",
+      "form-8865-schedule-o.0.header.2_platform_contribution_no",
+      "form-8865-schedule-o.0.part3.904f3_gain_recognition_no",
     ],
   },
   "form-1040": {

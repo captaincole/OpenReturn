@@ -3,21 +3,25 @@
  * files his own return with one W-2. The return also carries his answers
  * about Tamarind Optics Partners LP, a made-up Singapore partnership that
  * keeps its books in U.S. dollars, to which he contributed section 721(c)
- * property under the gain deferral method, and his Schedule G answers about
- * the four properties. No amount of the partnership reaches his own forms.
+ * property under the gain deferral method, his Schedule G answers about the
+ * four properties, and his Schedule H answers about their events. No amount of the partnership reaches his own forms.
  */
 
 import {
   makeForeignPartnershipFactKey,
   makeForeignPartnershipScheduleGKey,
+  makeForeignPartnershipScheduleHKey,
   makeForeignPartnershipStatementsKey,
+  makeForeignPartnershipTransferKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipStatementsFactValue,
+  type ForeignPartnershipTransferFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
+import { tamarindEvents } from "./events.js";
 import { tamarindScheduleG } from "./schedule.js";
 
 export const JHERAN_USER_ID = "jheran-integration";
@@ -121,6 +125,47 @@ const tamarindStatements: ForeignPartnershipStatementsFactValue = {
   netIncomePerBooks: 328769,
 };
 
+/*
+ * His Schedule O answers: the two properties he contributed on January 6,
+ * 2025, lines 2 and 4 of his Schedule G ($2,100,000, his Form 8865
+ * contribution). Section 721(c) property under the gain deferral method: the
+ * remedial method, and no gain recognized.
+ */
+const UNDER_GAIN_DEFERRAL = {
+  transferDate: "2025-01-06",
+  section704cMethod: "remedial",
+  section721cProperty: true,
+  usedPredominantlyAbroad: false,
+} as const;
+
+const tamarindScheduleO: ForeignPartnershipTransferFactValue = {
+  transfers: [
+    {
+      ...UNDER_GAIN_DEFERRAL,
+      kind: "intangible_other",
+      description: "U.S. trademark registrations",
+      generalDescription: "U.S. trademark registrations for the Balisande optics line",
+      fairMarketValue: 1500000,
+      basis: 300000,
+      recoveryPeriod: "15 years",
+    },
+    {
+      ...UNDER_GAIN_DEFERRAL,
+      kind: "tangible_business_property",
+      description: "Land, 2200 Commerce Street, Dallas",
+      generalDescription: "Land under the warehouse at 2200 Commerce Street, Dallas, Texas",
+      fairMarketValue: 600000,
+      basis: 250000,
+    },
+  ],
+  // 60% before the contribution; 70% after, as on his Form 8865.
+  interestsBefore: { capital: 60 },
+  interestsAfter: { capital: 70 },
+  platformContribution: false,
+  investmentCompanyPartnership: false,
+  deMinimisException: false,
+};
+
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: JHERAN_USER_ID, taxYear: JHERAN_TAX_YEAR, suffix, value });
 
@@ -157,6 +202,18 @@ export const jheranFacts: TaxFactRow[] = [
     "foreign",
     makeForeignPartnershipScheduleGKey("tamarind"),
     tamarindScheduleG,
+    "Stated by Jheran from the partnership's 2025 section 721(c) statement.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipTransferKey("tamarind"),
+    tamarindScheduleO,
+    "Stated by Jheran from his January 2025 contribution agreement.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipScheduleHKey("tamarind"),
+    tamarindEvents,
     "Stated by Jheran from the partnership's 2025 section 721(c) statement.",
   ),
 ];

@@ -4,7 +4,8 @@
  * categories, general and passive, so three Schedules J print: GEN, PAS and
  * the TOTAL one the engine adds. Every amount is printed as stated: a decrease
  * is a negative number. The figured cells (lines 1c, 7, 14, column (f), and
- * column (d) of lines 2a, 5b and 13) are not stated.
+ * column (d) of lines 2a, 5b and 13) are not stated, and neither is line 3:
+ * it comes from separate Schedule H line 5c (scheduleH.ts).
  */
 
 import type { ForeignCorporationScheduleJValue } from "../../../../src/facts/index.js";
@@ -35,7 +36,6 @@ export const FJELLVIK_SCHEDULE_J: ForeignCorporationScheduleJValue = {
         "1b": { b: -10000 },
         "2a": { b: -1500 },
         "2b": { b: 1000, d: -1000 },
-        "3": { a: 410000 },
         "4": { e_viii: 9000, e_x: 3000 },
         "5a": { a: 4000, c: -2000 },
         "5b": { c: 2000 },
@@ -65,7 +65,6 @@ export const FJELLVIK_SCHEDULE_J: ForeignCorporationScheduleJValue = {
         "1b": { a: 5000, e_x: -5000 },
         "2a": { a: -3000 },
         "2b": { a: 2500, d: -2500 },
-        "3": { a: 225000 },
         "4": { e_x: 12000 },
         "5a": { a: 8000, b: -6000 },
         "5b": { b: 6000 },

@@ -4,13 +4,13 @@ Bryne Castellane is single and lives in Las Vegas, Nevada. Every name and amount
 
 His own return is simple: one W-2 and the standard deduction. It is federal only: Nevada has no income tax.
 
-**The partnership.** Bryne owns 60% of Montebrisa Vineyards S.a.s., a made-up Italian winery that keeps its books in euros. His brother, a nonresident alien, owns 20%, which counts as Bryne's by family attribution, so Bryne controls it with 80%. In 2025 he contributed a building worth $150,000 under the gain deferral method of section 721(c), and he bought 15% from a partner who left. That makes him a Category 1, 3 and 4 filer.
+**The partnership.** Bryne owns 60% of Montebrisa Vineyards S.a.s., a made-up Italian winery that keeps its books in euros. His brother, a nonresident alien, owns 20%, which counts as Bryne's by family attribution, so Bryne controls it with 80%. In 2025 he contributed a building worth $150,000 under the gain deferral method of section 721(c), and he bought 15% from a partner who left. That makes him a Category 1, 3 and 4 filer. As the U.S. transferor he also files Schedule G (`scheduleG.ts`): the building is line 2, and line 1 is vineyard land he contributed in 2023, the property his "method applied this year" answer stands for. No event happened to either, so he files no Schedule H. The building, contributed on March 3, 2025, is his Schedule O row: section 721(c) property under the gain deferral method, used in his business in Italy, with no overall foreign loss, so column (g) is 0. His capital went from 40% to 45%, and the purchase brought it to 60%.
 
 His Form 8865 prints the partnership's answers and its statements (Schedules B, K, L, M, M-1, M-2 and N), translated from euros at the IRS 2025 yearly average, 0.886 euro for one dollar (decision 8865-1). Nothing on Form 8865 reaches his own forms. His share of the partnership's income reaches Form 1040 only through a Schedule K-1 fact. This scenario has none, so his Form 1040 leaves out his 60% share (about $206,000 of the $343,264 of ordinary business income, and more on other lines): it tests Form 8865 alone and is not a complete return. The engine does not ask for the K-1 yet (`federal/8865/QUESTIONS.md`, "Pattern change"). The published examples that check the categories are unit tests (`tests/unit/federal/8865/`).
 
 The purchase of 15% is his section 6046A event, so he also files Schedule P (Form 8865). Its one Part I row is the purchase: 255,000 euros at the day's rate (decision 8865-schedule-p-1), his direct interest from 45% to 60%. The contribution of the building is reported under Category 3, not on Schedule P (`exceptions-to-filing::b06`).
 
-Forms that file: Form 1040, Form 8865, Schedule P (Form 8865).
+Forms that file: Form 1040, Form 8865, Schedule G (Form 8865), Schedule O (Form 8865), Schedule P (Form 8865).
 
 ## Inputs
 
@@ -50,6 +50,7 @@ Each euro amount is divided by 0.886 and rounded to the dollar on its line; tota
 | M-2 8, 9           | 169,300 + 4,628 + 4,063; 2,542,742 − 177,991            | 177,991; 2,364,751           |
 | N 9 (b)            | 349,887 + 8,465                                         | 358,352                      |
 | N 19 (a), (c)      | 67,720 + 101,580 + 1,806; 27,088 + 21,106               | 171,106; 48,194              |
+| Schedule G line 2  | 150,000 − 90,000; (b) 60,000 − (2,500 − 1,500)          | 60,000; 59,000               |
 | Schedule P, Part I | 255,000 euros × 1.1714 (H.10, 09/12/2025); 45% to 60%   | 298,707                      |
 | 1040 line 11a      | W-2 box 1                                               | 185,000                      |
 | 1040 line 15       | 185,000 − 15,750                                        | 169,250                      |

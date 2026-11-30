@@ -38,13 +38,14 @@ Doubts with no conflicting text. Each is done, or one sentence says why not.
 
 ## Links to join
 
+Joined (2026-11-29): the section 986(c) gain (`schedulePTotals`, each corporation's `exchangeGain`) is Form 5471 Schedule I line 6, which goes to Schedule 1 line 8z (`federal/5471/scheduleILine6.ts`).
+
 | This form | Joins |
 | --- | --- |
-| The section 986(c) gain, `schedulePExchangeGainOf(info, slug)` (`resolveInfo.ts`) | Form 5471 Schedule I line 6 (`::line-6::b01`), which Form 5471 sends to Schedule 1 line 8z. Form 5471 reads its own stated `ptepExchangeGainOrLoss` today. |
 | Part II line 7, column (j) | Form 5471 Schedule I lines 1c to 1h and 4, by category (column (i) takes line 1b, hybrid dividends) |
 | Part II line 7, column (h) | The section 951A inclusion allocated to the corporation (Form 8992, no rules yet) |
 | Part II line 10, column (c) | Form 5471 Schedule I line 2, the section 956 amount |
-| Line 8 and the distributions | Separate Schedule R columns (b) (date) and (d) (amount): "Amounts entered in Schedule R ... column (d), are also included on ... Part I, line 8, of Schedule P" (`::name-of-person-filing-form-5471::b04`) |
+| Line 8 and the distributions | Separate Schedule R columns (b) (date) and (d) (amount): "Amounts entered in Schedule R ... column (d), are also included on ... Part I, line 8, of Schedule P" (`::name-of-person-filing-form-5471::b04`). Not joined (2026-11-29): "also included" gives no equality. Schedule R lists every shareholder's distributions with no PTEP group (decision 5471-schedule-r-1), and line 8 is the filer's own share by group, with the dollar basis the gain needs. Proposal 1 below is the way to one list |
 | Every line, columns (a) to (j) | Separate Schedule J, Part I, columns (e)(i) to (e)(x): "If a U.S. shareholder wholly owns the CFC, Schedule P should include the same information" (`::schedule-p::b01`) |
 | Line 8, Part II | Form 8960 line 7 (Form 5471's link): a distribution of PTEP can be net investment income |
 

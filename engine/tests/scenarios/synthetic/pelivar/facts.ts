@@ -1,12 +1,13 @@
 /*
  * A made-up taxpayer (README.md): every name and amount is invented. No input
  * documents beyond the W-2 boxes: the foreign corporation's answers are her
- * statements from its books (Form 5471 and Schedule R have no input document).
+ * statements from its books (Form 5471 and Schedules P and R have no input document).
  */
 
 import {
   makeForeignCorporationDistributionsFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
   type W2FactValue,
@@ -18,6 +19,7 @@ import {
   ZEEWIND_DISTRIBUTIONS,
   ZEEWIND_INCOME_STATEMENT,
   ZEEWIND_OTHER_INFORMATION,
+  ZEEWIND_SCHEDULE_P,
   ZEEWIND_SHAREHOLDER_INCOME,
 } from "./corporation.js";
 
@@ -140,5 +142,11 @@ export const pelivarFacts: TaxFactRow[] = [
     makeForeignCorporationDistributionsFactKey(ZEEWIND_SLUG),
     ZEEWIND_DISTRIBUTIONS,
     "Stated by Pelivar from Zeewind's 2025 distribution records and its E&P and PTEP accounts.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey(ZEEWIND_SLUG),
+    ZEEWIND_SCHEDULE_P,
+    "Stated by Pelivar from her PTEP accounts and her adviser's dollar basis of each distribution.",
   ),
 ];

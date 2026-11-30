@@ -8,6 +8,7 @@ import type {
   ForeignCorporationBalanceSheet,
   ForeignCorporationIncomeStatement,
   ForeignCorporationOtherInformation,
+  ForeignCorporationSchedulePFactValue,
   ForeignCorporationShareholderIncome,
 } from "../../../../src/facts/index.js";
 
@@ -102,14 +103,36 @@ export const CORRIB_OTHER_INFORMATION: ForeignCorporationOtherInformation = {
 /*
  * Schedule I, from her adviser's Worksheet A (lines 53 and 57) and Worksheet B
  * (line 19). The loan draws on earnings from before she bought the company.
- * Line 6: the exchange gain on a 2025 distribution of her 2024 subpart F income.
+ * Line 6, the exchange gain on a 2025 distribution of her 2024 subpart F
+ * income, is separate Schedule P's (CORRIB_SCHEDULE_P), so it is not stated here.
  */
 export const CORRIB_SHAREHOLDER_INCOME: ForeignCorporationShareholderIncome = {
   foreignPersonalHoldingCompanyIncome: 6250,
   foreignBaseCompanySalesIncome: 84600,
   section956Amount: 15000,
-  ptepExchangeGainOrLoss: 640,
   incomeBlocked: false,
   incomeUnblocked: false,
   hasExtraordinaryDispositionAccount: false,
+};
+
+/*
+ * Separate Schedule P, general category: her section 951(a)(1)(A) PTEP
+ * (group (j), column (e)(x)) from her 2024 subpart F income, €90,000 with a
+ * dollar basis of $97,407, and this year's inclusions of lines 1e and 1f
+ * ($90,850; €80,493 at the 2025 average of 0.886). On June 30 Corrib paid her
+ * €6,755 of the 2024 PTEP, with a basis of $7,311. Schedule I line 6 is the
+ * gain at that day's spot rate (Federal Reserve H.10): 7,950.64 − 7,311 =
+ * 639.64, so $640.
+ */
+export const CORRIB_SCHEDULE_P: ForeignCorporationSchedulePFactValue = {
+  categories: [
+    {
+      code: "GEN",
+      functionalCurrency: { beginningBalance: { j: 90000 }, reclassifiedFrom959c3: { j: 80493 } },
+      usDollars: { beginningBalance: { j: 97407 }, reclassifiedFrom959c3: { j: 90850 } },
+      distributions: [
+        { group: "j", date: "2025-06-30", functionalCurrency: 6755, dollarBasis: 7311 },
+      ],
+    },
+  ],
 };
