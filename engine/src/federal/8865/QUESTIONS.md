@@ -6,14 +6,18 @@ Form 8865 is an information return. It sends no amount to another form. The file
 
 - `foreign_partnership.<slug>`: the partnership and the filer's answers (`facts/kinds/foreignPartnership.ts`).
 - `foreign_partnership.<slug>.statements`: the partnership's Schedules B, K, L, M, M-1, M-2 and N, in its functional currency (`facts/kinds/foreignPartnershipStatements.ts`). A Category 1 or 2 filer needs it; without it the schedules wait.
+- The filer's own Schedule K-1, which the partnership fact names by its fact key (`k1Key`). Form 8865 reads no amount from it; it only waits for it (`ownK1.ts`).
 - A later schedule (G, H, O or P) can attach to the same partnership with `makeForeignPartnershipPartKey(slug, part)`.
 
 ## Schedule K-1 (Form 8865) on main
 
 - Main reads a Schedule K-1 only for Form 1065, 1120-S or 1041 (`K1Form` in `facts/kinds/scheduleK1.ts`). There is no `8865` value.
 - A partner's Schedule K-1 (Form 8865) can be recorded today as a Form 1065 K-1 fact with `foreignPartnership: true`. The boxes match: "Information concerning each of the boxes and codes is available in the Partner's Instructions for Schedule K-1 (Form 1065)" (`irs-8865-inst-2025::sec::item-a2::b02`).
-- Nothing links that K-1 fact to the partnership fact, and Form 8865 does not wait for it. A filer who records the partnership but no K-1 sees no pending input, and the share of income is missing from Form 1040. See "Pattern change" below.
-- This branch does not change the pass-through layers.
+- The partnership fact names that K-1 fact by its key (`k1Key`, "k1.partnership.<id>"), as a contested foreign tax names its stated foreign taxes for Form 7204. "All Category 1 and 2 filers must complete Schedule K-1 (Form 8865) for any direct interest they hold in the partnership. A Category 1 or 2 filer that doesn't own a direct interest is not required to complete Schedule K-1 (Form 8865)" (`irs-8865-inst-2025::sec::schedule-k-1::b01`). So a filer with Category 1 or 2 among the categories filed and a direct interest (`interest.ownsDirectInterest`) waits: on the partnership fact while it names no Form 1065 K-1, and on the named K-1 key while that fact is not recorded. Categories 3 and 4 alone, a filer with no direct interest, and a Category 1 filer excepted because another Category 1 filer files are not asked.
+- There is no "no K-1" answer: the instructions excuse only the filer with no direct interest, and the filer completes the K-1 himself. A share with no amounts is a K-1 fact with no boxes (bryne, bruan).
+- Form 8865 prints no Schedule K-1 page, and no line on pages 1 to 6 is defined as a K-1 amount (item C, the share of liabilities, is stated on the partnership fact: `item-c::b01`), so nothing is read from the K-1.
+- The pass-through layers are unchanged.
+- Not asked here: a Category 1 filer excepted by another Category 1 filer still reports his share on his own return; the filing filer attaches his K-1 (`exceptions-to-filing::b01`), and no form waits for it.
 
 ## Two texts conflict
 
@@ -57,9 +61,12 @@ Each item has no conflicting text. "Done" means the engine applies the default; 
 
 ## Pattern change
 
+### Done
+
+- **Form 8865 waits for the filer's Schedule K-1.** The partnership fact names the K-1 fact (`k1Key`); no new key scheme. See "Schedule K-1 (Form 8865) on main".
+
 ### Proposals for a discussion
 
-- **Form 8865 waits for the filer's Schedule K-1.** Before: the resolver asks only for the statements fact, so a Category 1 or 2 filer with a direct interest can finish a return with none of the partnership's income ("All Category 1 and 2 filers must complete Schedule K-1 (Form 8865) for any direct interest", `irs-8865-inst-2025::sec::schedule-k-1::b01`). After: the K-1 fact uses the partnership's slug (`k1.partnership.<slug>`, `foreignPartnership: true`), and Form 8865 lists it as a missing input while it is absent; bryne then needs his K-1, which brings Schedule E, Schedule SE, Schedule D, Form 4797, Form 1116 and others onto his return.
 - **A Schedule K-1 (Form 8865) form value.** Before: the Form 1065 value with `foreignPartnership: true` carries it. After: `"8865"` in `K1Form`, with the Form 1065 box table.
 - **Attached statements.** Before: a table with more rows than the face is unsupported on its rows. After: a statement page prints the rest.
 - **Balance sheets at the rate of their dates (decision 8865-1).** Before: Schedule L uses the yearly average. After: each column uses the rate of its date, with a 2024 year-end table and a translation adjustment in partners' capital.

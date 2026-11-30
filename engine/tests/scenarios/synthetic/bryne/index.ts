@@ -16,13 +16,15 @@ const FORM_IDS = [
   "form-8865-schedule-g",
   "form-8865-schedule-p",
   "form-8865-schedule-o",
+  "schedule-e",
+  "schedule-1",
   "form-1040",
 ];
 
 export const bryneScenario: Scenario = {
   name: "bryne",
   description:
-    "Single NV filer with one W-2 who controls an Italian partnership in euros: Form 8865 for a Category 1, 3 and 4 filer, nothing on his own forms.",
+    "Single NV filer with one W-2 who controls an Italian partnership in euros: Form 8865 for a Category 1, 3 and 4 filer, and his own Schedule K-1 with no amounts.",
   verification: "unverified",
   taxYear: BRYNE_TAX_YEAR,
   userId: BRYNE_USER_ID,

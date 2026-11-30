@@ -198,6 +198,7 @@ describe("the schedules each category completes (filing-requirements-for-categor
       booksSchedules: true,
       scheduleN: true,
       scheduleNColumnD: true,
+      ownScheduleK1: true,
     });
   });
 
@@ -216,7 +217,13 @@ describe("the schedules each category completes (filing-requirements-for-categor
       booksSchedules: false,
       scheduleN: true,
       scheduleNColumnD: false,
+      ownScheduleK1: true,
     });
+  });
+
+  it("a Category 1 or 2 filer with no direct interest completes no Schedule K-1 (schedule-k-1::b01)", () => {
+    const indirect = completesOf(withInterest({ largestPercent: 70, ownsDirectInterest: false }));
+    expect(indirect.ownScheduleK1).toBe(false);
   });
 
   it("Category 3 completes A-1, except a cash-only transferor under 10% (schedule-a-1-certain-partners-of::b01)", () => {

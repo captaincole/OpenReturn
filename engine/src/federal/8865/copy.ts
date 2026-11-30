@@ -32,6 +32,7 @@ import {
   type ScheduleBLines,
   type ScheduleKLines,
 } from "./lines.js";
+import { ownK1WaitsOn } from "./ownK1.js";
 import {
   scheduleM1Lines,
   scheduleM2Lines,
@@ -71,6 +72,8 @@ export interface Form8865Copy {
   amountGap?: string;
   /* The statements fact is needed and not recorded: its schedules wait (a pending input). */
   statementsWait: boolean;
+  /* The key the filer's own Schedule K-1 waits on (ownK1.ts); absent when nothing waits. */
+  k1WaitsOn?: string;
   /* Line C, in dollars. */
   liabilities: { nonrecourse?: number; qualifiedNonrecourse?: number; other?: number };
   /* H5's amount, in dollars. */
@@ -204,6 +207,7 @@ export function form8865CopyOf(
     printedRate: translation.ok ? translation.printedRate : undefined,
     amountGap: translation.ok ? undefined : translation.gap,
     statementsWait: needsStatements(completes) && statements === undefined,
+    k1WaitsOn: ownK1WaitsOn(fact, completes, facts),
     liabilities: {
       nonrecourse: inWholeDollars(liabilities.nonrecourse),
       qualifiedNonrecourse: inWholeDollars(liabilities.qualifiedNonrecourse),

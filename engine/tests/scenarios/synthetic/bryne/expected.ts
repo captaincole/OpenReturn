@@ -492,12 +492,44 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-o.0.part3.904f3_gain_recognition_no",
     ],
   },
+  /*
+   * His Schedule K-1 (Form 8865) with no amounts (facts.ts): the partnership's
+   * row prints, and no amount reaches Form 1040.
+   */
+  "schedule-e": {
+    engineFields: {
+      // Line 32 — Total partnership and S corporation income or (loss)
+      "schedule-e.1.line.32_total_partnership_s_corp_income": 0,
+      // Line 41 — Total income or (loss)
+      "schedule-e.1.line.41_total_income_or_loss": 0,
+    },
+    renderedText: {
+      "schedule-e.1.line.28_row_a_col_a_name": "Montebrisa Vineyards S.a.s.",
+      "schedule-e.1.line.28_row_a_col_b_entity_type": "P",
+      "schedule-e.1.line.28_row_a_col_d_ein": "00-0008865",
+    },
+    renderedChecked: [
+      "schedule-e.1.line.27_no",
+      // (c) the partnership is a foreign partnership
+      "schedule-e.1.line.28_row_a_col_c_foreign_partnership",
+    ],
+  },
+  "schedule-1": {
+    engineFields: {
+      // Line 5 — Schedule E, line 41
+      "schedule-1.0.line.5": 0,
+      // Line 10 — Combine lines 1 through 7 and 9
+      "schedule-1.0.line.10": 0,
+    },
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1
       "form-1040.line.1a": 185000,
       // Line 1z — Add lines 1a through 1h
       "form-1040.line.1z": 185000,
+      // Line 8 — Additional income from Schedule 1, line 10
+      "form-1040.line.8": 0,
       // Line 9 — Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income
       "form-1040.line.9": 185000,
       // Line 11a — Subtract line 10 from line 9. This is your adjusted gross income

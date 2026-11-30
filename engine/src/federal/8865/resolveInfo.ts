@@ -40,8 +40,10 @@ const malformedGap = (key: string): string =>
  * reaches another form. The filer's share of the partnership's income reaches
  * Form 1040 only through a Schedule K-1 fact and the pass-through layers
  * (federal/passThrough/README.md); the engine never prepares the
- * partnership's own return. Nothing links that K-1 fact to this partnership,
- * so Form 8865 does not wait for it (QUESTIONS.md, "Pattern change").
+ * partnership's own return. A Category 1 or 2 filer with a direct interest
+ * completes his own Schedule K-1 (irs-8865-inst-2025::sec::schedule-k-1::b01),
+ * so the form waits until the partnership fact names that K-1 fact (k1Key)
+ * and the fact is recorded (ownK1.ts). It reads no amount from the K-1.
  */
 export function resolve8865Info(inputs: ResolverInputs): Form8865FilingInfo {
   const { partnerships, malformedKeys } = readForeignPartnershipFacts(inputs.facts);
@@ -62,12 +64,13 @@ export function resolve8865Info(inputs: ResolverInputs): Form8865FilingInfo {
     ...filing.map((fact) => form8865CopyOf(fact, inputs.facts, TAX_YEAR)),
     ...malformedKeys.map((key) => ({ key, gap: malformedGap(key) })),
   ];
-  const waiting = copies.filter((copy) => "statementsWait" in copy && copy.statementsWait);
+  const printed = copies.filter((copy): copy is Form8865Copy => "slug" in copy);
+  const statementsWaits = printed
+    .filter((copy) => copy.statementsWait)
+    .map((copy) => makeForeignPartnershipStatementsKey(copy.slug));
+  const k1Waits = printed.flatMap((copy) => copy.k1WaitsOn ?? []);
   const required = Object.fromEntries(
-    waiting.map((copy) => [
-      makeForeignPartnershipStatementsKey((copy as Form8865Copy).slug),
-      undefined,
-    ]),
+    [...statementsWaits, ...k1Waits].map((key) => [key, undefined]),
   );
   return {
     ...filed,

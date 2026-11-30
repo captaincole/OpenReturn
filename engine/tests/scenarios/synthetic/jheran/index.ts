@@ -18,13 +18,15 @@ const FORM_IDS = [
   "form-8865-schedule-h",
   "form-8865-schedule-o",
   "form-8865",
+  "schedule-e",
+  "schedule-1",
   "form-1040",
 ];
 
 export const jheranScenario: Scenario = {
   name: "jheran",
   description:
-    "Single TX filer with one W-2 who applies the gain deferral method to four properties contributed to a Singapore partnership: Schedule G (Form 8865) with a partial acceleration event and a section 367 transfer, nothing on his own forms.",
+    "Single TX filer with one W-2 who applies the gain deferral method to four properties contributed to a Singapore partnership: Schedule G (Form 8865) with a partial acceleration event and a section 367 transfer, and his own Schedule K-1 share on Schedule E.",
   verification: "unverified",
   taxYear: JHERAN_TAX_YEAR,
   userId: JHERAN_USER_ID,
