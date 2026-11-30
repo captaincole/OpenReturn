@@ -18,7 +18,7 @@ export const form8992ScheduleASpec = makeFormSpec({
    * adds a continuation sheet (page 2) with ten more CFCs (resolveInfo.ts).
    */
   copies: {
-    count: (info) => info?.form8992ScheduleA?.copies ?? 1,
+    count: (info) => info?.form8992ScheduleA?.copies ?? info?.form8992ScheduleAWaiting?.copies ?? 1,
     select: (info, index) => info && { ...info, form8992ScheduleACopyIndex: index },
     laterCopyPages: [1],
   },

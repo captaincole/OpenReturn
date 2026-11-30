@@ -12,7 +12,12 @@
  * is stated. Schedule A reads it (federal/8992-schedule-a/sources.ts).
  */
 
-import { foreignCorporationSlugOf, type ForeignCorporationFactValue } from "../../facts/index.js";
+import {
+  foreignCorporationSlugOf,
+  makeForeignCorporationFactKey,
+  type ForeignCorporationFactValue,
+  type ForeignCorporationFilerCategory,
+} from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { form5471Totals } from "../5471/corporations.js";
 import { requiresScheduleI1, testedIncomeFigures, type TestedIncomeFigures } from "./copies.js";
@@ -21,6 +26,9 @@ export interface CfcTestedItemsInDollars {
   /* The Schedule I-1 part fact: foreign_corporation.<slug>.schedule_i_1. */
   key: string;
   slug: string;
+  /* The corporation's Form 5471 fact and its filer categories (item B): Schedule A reads who files Form 8992. */
+  corporationKey: string;
+  categories: readonly ForeignCorporationFilerCategory[];
   /* Whose stock it is: the Form 5471 fact's owner. */
   owner: "taxpayer" | "spouse";
   /* Schedule A columns (a) and (b): the EIN, or else the reference ID number. */
@@ -44,7 +52,10 @@ export interface CfcTestedItemsInDollars {
 /* A gap: the answers are not stated (answersStated false), or the rate is missing. */
 export type CfcTestedItemsResult =
   | ({ ok: true } & CfcTestedItemsInDollars)
-  | { ok: false; key: string; slug: string; gap: string; answersStated: boolean };
+  | ({ ok: false; gap: string; answersStated: boolean } & Pick<
+      CfcTestedItemsInDollars,
+      "key" | "slug" | "corporationKey" | "categories" | "owner"
+    >);
 
 const NO_ANSWERS = "The corporation's Schedule I-1 answers are not stated yet.";
 
@@ -58,16 +69,20 @@ interface Corporation {
 function itemsOf(corporation: Corporation, figures: TestedIncomeFigures): CfcTestedItemsResult {
   const { slug, fact } = corporation;
   const answersStated = figures.answers !== undefined;
-  if (!figures.conversion.ok)
-    return { ok: false, key: figures.key, slug, gap: figures.conversion.gap, answersStated };
-  const dollars = figures.dollars;
-  if (dollars === undefined)
-    return { ok: false, key: figures.key, slug, gap: NO_ANSWERS, answersStated };
-  return {
-    ok: true,
+  const ids = {
     key: figures.key,
     slug,
+    corporationKey: makeForeignCorporationFactKey(slug),
+    categories: fact.categories ?? [],
     owner: fact.owner,
+  };
+  if (!figures.conversion.ok)
+    return { ok: false, ...ids, gap: figures.conversion.gap, answersStated };
+  const dollars = figures.dollars;
+  if (dollars === undefined) return { ok: false, ...ids, gap: NO_ANSWERS, answersStated };
+  return {
+    ok: true,
+    ...ids,
     name: fact.name,
     ein: fact.ein,
     referenceId: fact.referenceId,

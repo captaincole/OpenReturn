@@ -32,7 +32,7 @@ Each item is a doubt with no conflicting text. "Done" means the engine applies t
 
 ## Links to join
 
-Joined (2026-11-29): Schedule A (Form 8992) reads line 6 in U.S. dollars, and the name and reference ID of the Form 5471 fact, for each CFC whose shareholder states its Schedule A shares in `cfc_tested_item.<slug>` under the same slug (`federal/8992-schedule-a/sources.ts`). Lines 8, 9c, 9d and 10c bound the stated shares of columns (g) to (j). A corporation with Schedule I-1 answers and no `cfc_tested_item` fact gets no Schedule A row yet: `federal/8992-schedule-a/QUESTIONS.md`, "Links to join".
+Joined (2026-11-29): Schedule A (Form 8992) reads line 6 in U.S. dollars, and the name and reference ID of the Form 5471 fact, for each CFC whose shareholder states its Schedule A shares in `cfc_tested_item.<slug>` under the same slug (`federal/8992-schedule-a/sources.ts`). Lines 8, 9c, 9d and 10c bound the stated shares of columns (g) to (j). A corporation with Schedule I-1 answers and no `cfc_tested_item` fact gets a Schedule A row when its filer is in Category 5a or 5b, and Form 8992 and Schedule A file and wait for the shares (done 2026-11-29: `federal/8992-schedule-a/QUESTIONS.md`, "Links to join"). Category 5c alone, Category 4 alone, or no category makes no row. `testedItems.ts` carries the filer categories for that test.
 
 | Schedule I-1 (this form) | Joins |
 | --- | --- |

@@ -2,7 +2,8 @@
  * Schedule A (Form 8992) reads a CFC's line 6, name and reference ID from its
  * Form 5471 and separate Schedule I-1 when those answers are stated
  * (federal/8992-schedule-a/sources.ts). The synthetic alliandre scenario is
- * the base: Kaasveld's shares are stated, its line 6 is Schedule I-1's.
+ * the base: Kaasveld's shares are stated, its line 6 is Schedule I-1's. The
+ * moghedien scenario adds a tested loss CFC.
  */
 
 import { describe, expect, it } from "vitest";
@@ -15,9 +16,10 @@ import {
   type ForeignCorporationFactValue,
   type ForeignCorporationTestedIncomeValue,
 } from "../../../../src/facts/index.js";
-import type { TaxFactRow } from "../../../../src/facts/rows.js";
-import { evaluateScenario } from "../../../../src/index.js";
+import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { alliandreScenario as base } from "../../../scenarios/synthetic/alliandre/index.js";
+import { moghedienScenario } from "../../../scenarios/synthetic/moghedien/index.js";
 
 const FORM = "form-8992-schedule-a";
 const SLUG = "kaasveld-precisie";
@@ -41,11 +43,11 @@ function withFact(key: string, value: unknown, facts: TaxFactRow[] = base.facts)
   });
 }
 
-function evaluate(facts: TaxFactRow[] = base.facts) {
+function evaluate(facts: TaxFactRow[] = base.facts, decisions: AIDecisionRow[] = base.decisions) {
   const result = evaluateScenario({
     filing: { id: "schedule-a-sources-test", taxYear: base.taxYear },
     facts,
-    decisions: base.decisions,
+    decisions,
     authEmail: null,
   });
   const field = (formId: string, id: string) =>
@@ -57,7 +59,12 @@ function evaluate(facts: TaxFactRow[] = base.facts) {
   const isGap = (formId: string, id: string) =>
     (field(formId, id) as { unsupported?: boolean } | undefined)?.unsupported === true;
   const missing = result.filingInfo.missingInputs?.[FORM] ?? [];
-  return { value, isGap, missing };
+  const files = (formId: string) => {
+    const mustFile = result.forms.get(formId)?.mustFile;
+    return mustFile?.ok === true && mustFile.value === true;
+  };
+  const pending = pendingInputs(result).pendingFacts;
+  return { value, isGap, missing, files, pending };
 }
 
 describe("a CFC with Schedule I-1 answers (irs-8992-inst-2025::sec::schedule-a::b03)", () => {
@@ -144,5 +151,127 @@ describe("a CFC with no Schedule I-1 answers keeps its fact as the source", () =
     const { value, missing } = evaluate(facts);
     expect(missing).toEqual([]);
     expect(value(FORM, "0.line.row_1_col_c")).toBe(500000);
+  });
+});
+
+/*
+ * Schedule I-1 answers and no cfc_tested_item fact: a Category 5a or 5b filer
+ * is a U.S. shareholder who owns section 958(a) stock of the CFC
+ * (irs-5471-inst-2025::sec::category-5-filers::b01, ::b04), so Form 8992 files
+ * (irs-8992-inst-2025::sec::who-must-file::b01) and the shares are asked.
+ */
+describe("Schedule I-1 answers alone (irs-8992-inst-2025::sec::who-must-file::b01)", () => {
+  const noShares = withFact(SHARES, null);
+
+  it("file Form 8992 and Schedule A, print what Schedule I-1 gives and ask for the shares", () => {
+    const { value, missing, files, pending } = evaluate(noShares);
+    expect(files(FORM)).toBe(true);
+    expect(files("form-8992")).toBe(true);
+    expect(missing).toEqual([SHARES]);
+    expect(pending).toContain(SHARES);
+    expect(value(FORM, "0.header.name_us_shareholder")).toBe("Alliandre Marivaine");
+    expect(value(FORM, "0.line.row_1_col_a")).toBe("Kaasveld Precisie B.V.");
+    expect(value(FORM, "0.line.row_1_col_b")).toBe("KAASVELD2016");
+    expect(value(FORM, "0.line.row_1_col_c")).toBe(1151242);
+    expect(value(FORM, "0.line.row_1_col_e")).toBeUndefined();
+    expect(value(FORM, "0.line.total_col_c")).toBeUndefined();
+  });
+
+  it("the lines that need the shares wait: Form 8992, Schedule 1 lines 8o, 9 and 10, Form 1040 line 8", () => {
+    const { value, isGap, files } = evaluate(noShares);
+    expect(value("form-8992", "0.part1.1_sum_net_tested_income")).toBeUndefined();
+    expect(value("form-8992", "0.part2.5_gilti")).toBeUndefined();
+    expect(files("schedule-1")).toBe(true);
+    expect(value("schedule-1", "0.line.8o")).toBeUndefined();
+    expect(value("schedule-1", "0.line.9")).toBeUndefined();
+    expect(value("schedule-1", "0.line.10")).toBeUndefined();
+    expect(isGap("schedule-1", "0.line.10")).toBe(false);
+    expect(value("form-1040", "line.8")).toBeUndefined();
+  });
+
+  it("with the shares stated, the amounts compute", () => {
+    const { value, missing } = evaluate(withFact(SHARES, shares));
+    expect(missing).toEqual([]);
+    expect(value(FORM, "0.line.row_1_col_e")).toBe(172686);
+    expect(value("schedule-1", "0.line.8o")).toBe(149322);
+  });
+
+  it("Form 8992 decided off: neither form files, nothing is asked, line 8o stays blank", () => {
+    const off: AIDecisionRow = {
+      ...base.decisions[0],
+      id: "d-must-file-8992",
+      decisionKey: "decisions.scope.must_file_8992",
+      decision: false,
+    };
+    const { value, missing, files, pending } = evaluate(noShares, [...base.decisions, off]);
+    expect(files(FORM)).toBe(false);
+    expect(files("form-8992")).toBe(false);
+    expect(missing).toEqual([]);
+    expect(pending).not.toContain(SHARES);
+    expect(value("schedule-1", "0.line.8o")).toBeUndefined();
+    expect(value("form-1040", "line.9")).toBe(152000);
+  });
+
+  it("a Category 5c filer owns no section 958(a) stock (::category-5-filers::b06): no row", () => {
+    const related = { ...corporation, categories: ["5c" as const] };
+    const { files, missing } = evaluate(withFact(CORPORATION, related, noShares));
+    expect(files("form-8992")).toBe(false);
+    expect(missing).toEqual([]);
+  });
+
+  it("Category 4 alone is control, not a CFC's U.S. shareholder (::category-4-filer::b01): no row", () => {
+    const control = { ...corporation, categories: ["4" as const] };
+    const { files } = evaluate(withFact(CORPORATION, control, noShares));
+    expect(files("form-8992")).toBe(false);
+  });
+
+  it("Schedule I-1 with no rate for its year: the gap, and nothing waits", () => {
+    const fiscal = { ...corporation, periodBeginning: "2024-12-01", periodEnding: "2025-11-30" };
+    const { isGap, missing } = evaluate(withFact(CORPORATION, fiscal, noShares));
+    expect(missing).toEqual([]);
+    expect(isGap(FORM, "0.line.row_1_col_c")).toBe(true);
+    expect(isGap("schedule-1", "0.line.8o")).toBe(true);
+  });
+});
+
+describe("a tested loss CFC from Schedule I-1 (moghedien: Brightwater)", () => {
+  const LOSS_SHARES = makeCfcTestedItemFactKey("brightwater-lens-works");
+  const INCOME_SHARES = makeCfcTestedItemFactKey("kestrel-instruments");
+  const facts = moghedienScenario.facts;
+  const run = (rows: TaxFactRow[]) => {
+    const result = evaluateScenario({
+      filing: { id: "schedule-a-loss-test", taxYear: moghedienScenario.taxYear },
+      facts: rows,
+      decisions: moghedienScenario.decisions,
+      authEmail: null,
+    });
+    const value = (id: string) => {
+      const found = result.forms
+        .get(FORM)
+        ?.fields.find((each) => each.fieldId === `${FORM}.${id}`)?.result;
+      return found?.ok ? found.value : undefined;
+    };
+    return { value, missing: result.filingInfo.missingInputs?.[FORM] ?? [] };
+  };
+
+  it("no shares: column (d) prints line 6 as a positive amount; column (f) waits", () => {
+    const { value, missing } = run(
+      withFact(LOSS_SHARES, null, withFact(INCOME_SHARES, null, facts)),
+    );
+    expect(missing).toEqual([INCOME_SHARES, LOSS_SHARES]);
+    expect(value("0.line.row_2_col_a")).toBe("Brightwater Lens Works Ltd");
+    expect(value("0.line.row_2_col_b")).toBe("BRIGHTWATER2022");
+    expect(value("0.line.row_2_col_c")).toBeUndefined();
+    expect(value("0.line.row_2_col_d")).toBe(151515);
+    expect(value("0.line.row_2_col_f")).toBeUndefined();
+  });
+
+  it("with its shares: columns (f) and (h), and line 1 nets the loss", () => {
+    const { value, missing } = run(facts);
+    expect(missing).toEqual([]);
+    expect(value("0.line.row_2_col_f")).toBe(151515);
+    expect(value("0.line.row_2_col_h")).toBe(43478);
+    expect(value("0.line.total_col_f")).toBe(151515);
+    expect(value("0.line.total_col_l")).toBe(158854);
   });
 });
