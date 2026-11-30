@@ -8,6 +8,7 @@ import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
 import { form5471Line8n } from "../5471/receivers.js";
 import { selfEmployedHealthDeduction } from "../7206/results.js";
 import { files8853, form8853Total } from "../8853/results.js";
+import { form8992Line8o, form8992Line9Hold } from "../8992/receivers.js";
 import { answerBindings } from "./answerBindings.js";
 import { canceledDebtHold, line8c } from "./canceledDebt.js";
 import { line12 } from "./employeeBusinessExpenses.js";
@@ -74,6 +75,8 @@ export function register(): void {
       "0.line.8g": (_, info) => roundDollars(info.alaskaPermanentFundDividends),
       // MANUAL EDIT: line 8n = Form 5471 Schedule I lines 1 through 4 of every copy (federal/5471/receivers.ts).
       "0.line.8n": (_, info) => form5471Line8n(info),
+      // MANUAL EDIT: line 8o = Form 8992, Part II, line 5 (irs-1040-inst-2025::sec::line-8o::b01; federal/8992/receivers.ts).
+      "0.line.8o": (_, info) => form8992Line8o(info),
       // MANUAL EDIT: line 8p = Form 461 line 16 as a positive amount when below 0 (excessBusinessLoss.ts).
       "0.line.8p": line8p,
       // MANUAL EDIT: lines 8d and 24j from Form 2555 (foreignExclusion.ts).
@@ -88,6 +91,7 @@ export function register(): void {
           line8pHold(form, info) ??
           foreignExclusionHold(form, info) ??
           canceledDebtHold(info) ??
+          form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
         return (
@@ -146,11 +150,12 @@ export function register(): void {
        * is blank with no farm, line 7 is blank with no 1099-G, and line 9 is a sum.
        */
       "0.line.10": (form, info) => {
-        // MANUAL EDIT: line 9 holds while Form 461 line 16, Form 2555, a canceled debt or line 8a waits or is a gap.
+        // MANUAL EDIT: line 9 holds while Form 461 line 16, Form 2555, a canceled debt, Form 8992 or line 8a waits or is a gap.
         const hold =
           line8pHold(form, info) ??
           foreignExclusionHold(form, info) ??
           canceledDebtHold(info) ??
+          form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
         // MANUAL EDIT: a farm's line 34 gap reaches line 10; a farm whose line 34 waits makes it wait.
@@ -245,7 +250,6 @@ export function register(): void {
       "0.line.8j": "No hobby (not-for-profit activity) income scenario yet.",
       "0.line.8l": "No personal-property rental income scenario yet.",
       "0.line.8m": "No Olympic/Paralympic medal or USOC prize money scenario yet.",
-      "0.line.8o": "No Form 8992 / GILTI inclusion scenario yet.",
       "0.line.8q": "No ABLE account (Form 1099-QA) ingestion yet.",
       "0.line.8r": "No scholarship/fellowship grant (Form 1098-T) ingestion yet.",
       "0.line.8s": "No Medicaid waiver payment scenario yet (W-2 box 12 code II not modeled).",
