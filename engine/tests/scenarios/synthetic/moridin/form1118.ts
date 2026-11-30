@@ -1,13 +1,15 @@
 /*
  * The corporation's Form 1118 answers (README.md): every name and amount is
- * invented. Two separate categories (general and section 951A) and Schedule
- * H. No input documents: Form 1118 has none (facts/kinds/corporateForeignTaxCredit.ts).
+ * invented. Two separate categories (general and section 951A), Schedule H,
+ * and the general category's Schedule K. No input documents: Form 1118 has
+ * none (facts/kinds/corporateForeignTaxCredit.ts, corporateForeignTaxCarryover.ts).
  */
 
 import type {
   Form1118CategoryValue,
   Form1118FilerValue,
   Form1118ScheduleHValue,
+  Form1118ScheduleKValue,
 } from "../../../../src/facts/index.js";
 
 export const FILER: Form1118FilerValue = {
@@ -89,7 +91,7 @@ export const GENERAL: Form1118CategoryValue = {
   netOperatingLoss: 20_000,
   releasedSuspendedTaxes: 2_500,
   highTaxKickout: 1_500,
-  carryover: 4_000,
+  // Part II line 5 is Schedule K, line 3, column (xiv) (GENERAL_CARRYOVER below).
   limitationIncrease: 1_000,
   scheduleC: [
     {
@@ -193,6 +195,19 @@ export const GENERAL: Form1118CategoryValue = {
     disqualified901m: true,
     disqualified901jkl: true,
   },
+};
+
+/*
+ * The general category's carryover history (Schedule K): 2,500 from the
+ * third preceding year and 1,500 from the first. Line 3, column (xiv) is
+ * 4,000, Form 1118 Part II line 5. The year's excess limitation (line 13
+ * 172,518 less taxes of 155,490) uses all of it.
+ */
+export const GENERAL_CARRYOVER: Form1118ScheduleKValue = {
+  priorCarryovers: [
+    { precedingYear: 3, amount: 2_500 },
+    { precedingYear: 1, amount: 1_500 },
+  ],
 };
 
 export const GLOBAL_INTANGIBLE: Form1118CategoryValue = {

@@ -16,6 +16,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { form1118ScheduleKBindings } from "../../../../src/federal/1118-schedule-k/bindings.js";
 import catalogJson from "../../../../src/federal/1118-schedule-k/catalog.json";
 import { form1118Line5FromScheduleK } from "../../../../src/federal/1118-schedule-k/links.js";
+import type { Form1118FilingInfo } from "../../../../src/federal/1118/filingInfo.js";
 import { FEDERAL_FORMS } from "../../../../src/federal/index.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { catalog } from "../../../../src/registry.js";
@@ -35,6 +36,9 @@ const GENERAL_K = makeForm1118ScheduleKFactKey("general");
 const PASSIVE_K = makeForm1118ScheduleKFactKey("passive");
 const BRANCH_K = makeForm1118ScheduleKFactKey("branch");
 const id = (short: string) => `${FORM}.${short}`;
+const PART_II_5 = "1.sched_b_part2.5_carryover_of_foreign_taxes";
+const PART_II_6 = "1.sched_b_part2.6_total_foreign_taxes";
+const PART_II_14 = "1.sched_b_part2.14_separate_foreign_tax_credit";
 
 const decision = (key: string, value: unknown): AIDecisionRow => ({
   ...base.decisions[0],
@@ -76,10 +80,17 @@ function evaluate(facts: TaxFactRow[] = base.facts, decisions: AIDecisionRow[] =
   };
 }
 
+/* One Form 1118 copy's cells, by category. */
+const form1118Copy = (run: ReturnType<typeof evaluate>, categoryKey: string) =>
+  (run.result.filingInfo as Form1118FilingInfo).form1118?.copies.find(
+    (copy) => copy.key === categoryKey,
+  );
+
+/* Every form outside the Form 1118 family: Form 1118 line 5 takes this schedule's line 3. */
 function otherForms(run: ReturnType<typeof evaluate>): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [formId, form] of run.result.forms) {
-    if (formId === FORM) continue;
+    if (formId.startsWith("form-1118")) continue;
     out[`${formId}.mustFile`] = JSON.stringify(form.mustFile);
     for (const each of form.fields) out[each.fieldId] = JSON.stringify(each.result);
   }
@@ -104,7 +115,7 @@ describe("who files (irs-1118-schk-inst-2025::sec::who-must-file::b01)", () => {
     expect(onlyBranch.missing).toEqual([BRANCH_K]);
   });
 
-  it("no Schedule K answers and no excess foreign taxes: it does not file (moridin has Form 1118 only)", () => {
+  it("no Schedule K answers and no excess foreign taxes: it does not file", () => {
     const general = base.facts.filter(
       (fact) =>
         !ownFactKeys.includes(fact.key) &&
@@ -112,13 +123,45 @@ describe("who files (irs-1118-schk-inst-2025::sec::who-must-file::b01)", () => {
         fact.key !== makeForm1118CategoryFactKey("passive"),
     );
     expect(evaluate(general).files).toBe(false);
-    const moridin = evaluateScenario({
+  });
+
+  it("a carryover stated on Form 1118 with no answers: it files and asks for the history (QUESTIONS.md, item 1)", () => {
+    // moridin's general category: an excess limitation this year, and its Schedule K answers removed.
+    const moridinK = makeForm1118ScheduleKFactKey("general");
+    const facts = moridinScenario.facts
+      .filter((fact) => fact.key !== moridinK)
+      .map((fact) =>
+        fact.key === makeForm1118CategoryFactKey("general")
+          ? { ...fact, value: { ...(fact.value as object), carryover: 4_000 } }
+          : fact,
+      );
+    const run = evaluateScenario({
       filing: { id: "moridin", taxYear: moridinScenario.taxYear },
-      facts: moridinScenario.facts,
+      facts,
       decisions: moridinScenario.decisions,
       authEmail: null,
     });
-    expect(moridin.forms.get(FORM)?.mustFile).toMatchObject({ ok: true, value: false });
+    expect(run.forms.get(FORM)?.mustFile).toMatchObject({ ok: true, value: true });
+    expect(run.filingInfo.missingInputs?.[FORM]).toEqual([moridinK]);
+    // Line 5 is line 3, column (xiv): Form 1118 waits for the same answers.
+    expect(run.filingInfo.missingInputs?.["form-1118"]).toEqual([moridinK]);
+    // Without the stated carryover, nothing files Schedule K, and Form 1118 line 5 is blank.
+    const bare = facts.map((fact) =>
+      fact.key === makeForm1118CategoryFactKey("general")
+        ? { ...fact, value: { ...(fact.value as object), carryover: undefined } }
+        : fact,
+    );
+    const none = evaluateScenario({
+      filing: { id: "moridin", taxYear: moridinScenario.taxYear },
+      facts: bare,
+      decisions: moridinScenario.decisions,
+      authEmail: null,
+    });
+    expect(none.forms.get(FORM)?.mustFile).toMatchObject({ ok: true, value: false });
+    const general = (none.filingInfo as Form1118FilingInfo).form1118?.copies.find(
+      (copy) => copy.key === makeForm1118CategoryFactKey("general"),
+    );
+    expect(general?.cells[PART_II_5]).toBeUndefined();
   });
 
   it("no Form 1118: the answers alone file nothing", () => {
@@ -257,11 +300,18 @@ describe("the header", () => {
 });
 
 describe("what the engine cannot print", () => {
-  it("more than five other adjustments: the copy's lines are unsupported, the header prints", () => {
+  it("more than five other adjustments: the copy's lines are unsupported, the header prints, and so is Form 1118 line 5", () => {
     const others = [...GENERAL_CARRYOVER.otherAdjustments!, { description: "Sixth", amounts: [] }];
     const run = evaluate(replacing(GENERAL_K, { ...GENERAL_CARRYOVER, otherAdjustments: others }));
-    expect(run.copy(0)("1.line.3_col_xiv")).toMatchObject({ unsupported: true });
-    expect(run.value(0, "0.header.a_separate_category")).toBe("GEN");
+    // General's Form 1118 line 14 is now a gap, so the summary copy is another category.
+    const generalCopy = [0, 1, 2].find(
+      (index) => run.value(index, "0.header.a_separate_category") === "GEN",
+    )!;
+    expect(run.copy(generalCopy)("1.line.3_col_xiv")).toMatchObject({ unsupported: true });
+    const general = form1118Copy(run, makeForm1118CategoryFactKey("general"));
+    for (const cell of [PART_II_5, PART_II_6, PART_II_14]) {
+      expect(general?.cells[cell]).toMatchObject({ unsupported: true });
+    }
   });
 
   it("a line 3 below 0 is unsupported", () => {
@@ -281,22 +331,15 @@ describe("what the engine cannot print", () => {
     });
   });
 
-  it("Form 1118 line 5 below line 3, column (xiv): lines 4 to 8 are a gap (irs-1118-schk-inst-2025::sec::line-3::b01)", () => {
-    // General states a carryover of 10,000 while its history adds to 33,050.
+  it("Form 1118 line 5 is line 3, column (xiv); its own stated carryover is not read (irs-1118-schk-inst-2025::sec::line-3::b01)", () => {
     const run = evaluate(
       replacing(makeForm1118CategoryFactKey("general"), { ...GENERAL, carryover: 10_000 }),
     );
-    expect(run.value(0, "0.header.a_separate_category")).toBe("GEN");
     expect(run.value(0, "1.line.3_col_xiv")).toBe(33_050);
-    for (const short of ["1.line.4_col_xiv", "1.line.8_col_xiv"]) {
-      expect(run.copy(0)(short)).toMatchObject({ unsupported: true });
-    }
-    // A larger line 5 can hold Schedule I's carryover: no gap.
-    const larger = evaluate(
-      replacing(makeForm1118CategoryFactKey("general"), { ...GENERAL, carryover: 35_000 }),
+    expect(form1118Copy(run, makeForm1118CategoryFactKey("general"))?.cells[PART_II_5]).toBe(
+      33_050,
     );
-    expect(larger.value(0, "1.line.3_col_xiv")).toBe(33_050);
-    expect(larger.copy(0)("1.line.4_col_xiv")).toMatchObject({ ok: true });
+    expect(run.copy(0)("1.line.4_col_xiv")).toMatchObject({ ok: true });
   });
 
   it("a Form 1118 copy that is unsupported: lines 4 to 8 carry its reason, lines 1 to 3 print", () => {
@@ -318,7 +361,21 @@ describe("the form's fields", () => {
     }
   });
 
-  it("no Schedule K answers: nothing else on the return changes", () => {
+  it("no Schedule K answers: no form outside Form 1118 changes", () => {
     expect(otherForms(evaluate(without(...ownFactKeys)))).toEqual(otherForms(evaluate()));
+  });
+
+  it("no Schedule K answers: Form 1118 lines 5 and 6 wait in the categories with excess foreign taxes, and line 14 is line 13", () => {
+    const run = evaluate(without(...ownFactKeys));
+    expect(run.result.filingInfo.missingInputs?.["form-1118"]).toEqual([BRANCH_K, PASSIVE_K]);
+    for (const slug of ["branch", "passive"]) {
+      const copy = form1118Copy(run, makeForm1118CategoryFactKey(slug));
+      expect([copy?.cells[PART_II_5], copy?.cells[PART_II_6]]).toEqual([undefined, undefined]);
+      expect(copy?.cells[PART_II_14]).toBe(copy?.cells["1.sched_b_part2.13_credit_limitation"]);
+    }
+    // General has an excess limitation: no Schedule K, and its line 5 is blank.
+    const general = form1118Copy(run, makeForm1118CategoryFactKey("general"));
+    expect(general?.cells[PART_II_5]).toBeUndefined();
+    expect(general?.cells[PART_II_6]).toBe(190_000);
   });
 });

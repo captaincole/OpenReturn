@@ -12,6 +12,7 @@ import type {
   Form1118ScheduleKValue,
   Form1118ScheduleKYearAmount,
 } from "../../facts/index.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { PART_II_IDS } from "../1118/cells.js";
@@ -104,16 +105,12 @@ export type PartIIReading =
   | {
       currentYearTaxes: number;
       creditLimitation: number;
-      /* Part II line 5, the carryover Form 1118 states (QUESTIONS.md, "Links to join"). */
-      statedCarryover: number;
     }
   | { gap: string }
   | undefined;
 
 const FORM_1118_GAP = (gap: string) =>
   `Lines 4 to 8 need Form 1118, Schedule B, Part II of this category, which is unsupported: ${gap}`;
-const LINE_5_SHORT = (line5: number, line3: number) =>
-  `Form 1118, Schedule B, Part II, line 5 states ${line5}, less than this schedule's line 3, column (xiv), of ${line3}, which it includes (irs-1118-schk-inst-2025::sec::line-3::b01): the credit on line 14 then uses a different carryover than lines 4 and 8 here.`;
 
 /*
  * DECISION (2026-11-29, by the author, 1118-schedule-k-2): the current year
@@ -138,27 +135,11 @@ export function partIIReading(copy: CopyFigures | undefined): PartIIReading {
   if (copy === undefined) return undefined;
   if (copy.gap !== undefined) return { gap: FORM_1118_GAP(copy.gap) };
   const line = (number: string) => copy.cells[PART_II_IDS[number]];
+  // Line 3 takes Schedule G, which can carry a schedule's gap (Schedule I's), and line 13 Schedule J's.
+  const lineGap = [line("3"), line("13")].find(isUnsupported);
+  if (lineGap !== undefined) return { gap: FORM_1118_GAP(lineGap.reason) };
   const taxes = sum(line("1a"), line("1b"), line("2"), line("4")) - sum(line("3"));
-  return {
-    currentYearTaxes: taxes,
-    creditLimitation: sum(line("13")),
-    statedCarryover: sum(line("5")),
-  };
-}
-
-/*
- * "The total amount in line 3, column (xiv) is the adjusted carryover amount
- * from the prior tax year. It is included on Schedule B, Part II, line 5"
- * (irs-1118-schk-inst-2025::sec::line-3::b01). Form 1118 states line 5 today
- * (QUESTIONS.md, "Links to join"), so a line 5 below line 3, column (xiv),
- * makes lines 4 to 8 a gap. A larger line 5 can hold Schedule I's carryover
- * (irs-1118-inst-2025::sec::line-5::b01), which this schedule does not see.
- */
-function checkedReading(reading: PartIIReading, line3Total: number | undefined): PartIIReading {
-  if (reading === undefined || "gap" in reading) return reading;
-  const line3 = line3Total ?? 0;
-  if (line3 <= reading.statedCarryover) return reading;
-  return { gap: LINE_5_SHORT(reading.statedCarryover, line3) };
+  return { currentYearTaxes: taxes, creditLimitation: sum(line("13")) };
 }
 
 const NEGATIVE = (column: string) =>
@@ -209,7 +190,6 @@ export function lineCells(
   if (negativeColumn !== undefined) {
     return { cells: {}, adjustedCarryover: undefined, gap: NEGATIVE(negativeColumn) };
   }
-  const checked = checkedReading(reading, lines["3"].xiv);
   const cells: Cells = {};
   OTHER_ADJUSTMENT_LINES.forEach((line, index) => {
     const description = others[index]?.description.trim();
@@ -217,7 +197,7 @@ export function lineCells(
   });
   for (const [line, row] of Object.entries(lines)) {
     for (const [column, amount] of Object.entries(row as ColumnAmounts)) {
-      cells[cellId(line, column)] = lineValue(line, amount, checked);
+      cells[cellId(line, column)] = lineValue(line, amount, reading);
     }
   }
   return { cells, adjustedCarryover: lines["3"].xiv };

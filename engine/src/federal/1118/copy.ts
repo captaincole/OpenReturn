@@ -6,6 +6,7 @@
  */
 
 import type { Form1118CategoryValue, Form1118FilerValue } from "../../facts/index.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { sumOrBlank } from "../../money.js";
 import { unsupported } from "../../types.js";
 import {
@@ -24,10 +25,12 @@ import {
   SCHEDULE_D_ROWS,
   SCHEDULE_E_ROWS,
   columnTotal,
+  dollars,
   totalOf,
   type Cell,
   type Row,
 } from "./lines.js";
+import type { CategoryLinks } from "./links.js";
 import { scheduleALine, scheduleATotals } from "./scheduleA.js";
 import {
   partIILines,
@@ -45,6 +48,35 @@ export interface CopyFigures {
   cells: Cells;
   /* Why every line of this copy is unsupported. */
   gap?: string;
+  /* Why line 14 is unsupported: a linked line (Schedule I, J or K) the engine cannot compute. */
+  creditGap?: string;
+}
+
+/*
+ * Part II line 5 from the schedules (links.ts): "the amount from Schedule K
+ * (Form 1118), line 3, column (xiv), plus the amount from Schedule I (Form
+ * 1118), Part III, line 3" (irs-1118-inst-2025::sec::line-5::b01). Each part
+ * comes from its schedule when that schedule files for the category; the
+ * stated `carryover` is the Schedule K part only when Schedule K does not.
+ * With neither schedule, the stated answer is the whole line. The face also
+ * adds "any carrybacks to the current tax year", which arise only on an
+ * amended return; the engine prepares the original return (QUESTIONS.md).
+ */
+function partIILinksOf(category: Form1118CategoryValue, links: CategoryLinks | undefined) {
+  if (links === undefined) return {};
+  const { scheduleK, scheduleICarryover, carryoverWaits, scheduleJIncome } = links;
+  const fromK =
+    scheduleK.kind === "amount"
+      ? scheduleK.value
+      : scheduleK.kind === "waits"
+        ? undefined
+        : dollars(category.carryover);
+  const fromI = scheduleICarryover?.value;
+  const linked = scheduleK.kind === "amount" || scheduleICarryover !== undefined;
+  const carryover = linked
+    ? { value: [fromK, fromI].find(isUnsupported) ?? sumOrBlank(fromK, fromI) }
+    : undefined;
+  return { carryover, carryoverWaits, scheduleJIncome };
 }
 
 const tooMany = (table: string, printed: number) =>
@@ -212,6 +244,7 @@ export function copyFigures(
   category: Form1118CategoryValue,
   filer: Form1118FilerValue,
   shares: { apportioned: number | undefined; section245AExpenses: number | undefined },
+  linked?: CategoryLinks,
 ): CopyFigures {
   const base = { key, code: category.code, cells: headerCells(filer, category) };
   const countGap = rowCountGap(category);
@@ -227,17 +260,22 @@ export function copyFigures(
     partILine(row.taxes, filer.method, links[index].taxes),
   );
   const bTotals = partITotals(bLines);
-  const gLines = scheduleGLines(category.reductions, deemed.scheduleE?.totals);
+  const gLines = scheduleGLines(
+    category.reductions,
+    deemed.scheduleE?.totals,
+    linked?.oilAndGasReduction,
+  );
   const partII: Row = partIILines(
     category,
     {
       taxesPaid: bTotals["2j"] as number | undefined,
       deemedPaid: bTotals["3"] as number | undefined,
-      reductions: gLines.total as number | undefined,
+      reductions: gLines.total,
       foreignIncome: aTotals["17"] as number | undefined,
       section245AExpenses: shares.section245AExpenses,
     },
     filer,
+    partIILinksOf(category, linked),
   );
   const cells: Cells = {
     ...base.cells,
@@ -249,5 +287,8 @@ export function copyFigures(
     ...scheduleCells(deemed),
     ...namedCells(SCHEDULE_G_IDS, gLines),
   };
-  return { ...base, cells, line14: partII["14"] as number };
+  const line14 = partII["14"];
+  return isUnsupported(line14)
+    ? { ...base, cells, line14: undefined, creditGap: line14.reason }
+    : { ...base, cells, line14: line14 as number };
 }

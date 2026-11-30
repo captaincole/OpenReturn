@@ -8,7 +8,7 @@ An individual files Form 1118 for himself only with a section 962 election. That
 
 The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
 
-Forms that file: Form 1040, Form 1118 (two copies: the general category, then the section 951A category).
+Forms that file: Form 1040, Form 1118 (two copies: the general category, then the section 951A category), Schedule K (Form 1118) (the general category).
 
 ## What it covers
 
@@ -18,6 +18,7 @@ Forms that file: Form 1040, Form 1118 (two copies: the general category, then th
 - Schedule C: two subpart F income groups of a CFC in euros; column 8(b) at the IRS 2025 average (0.886).
 - Schedule E: three distributions (965a, 951a1A, 959c1) and two lower-tier lines in Part II.
 - Schedule G: every line but H, with line F from Schedule E; boxes J and K.
+- Schedule K, general category: a carryover of 2,500 from the third preceding year and 1,500 from the first. Line 3, column (xiv), 4,000, is Form 1118 Part II line 5, and the year's excess limitation of 17,028 uses all of it. The 951A category has no Schedule K: the carryover rules do not apply to it.
 - Schedule H: two product lines (one mostly in the United States, one mostly abroad), assets and interest, other deductions, for two categories.
 - The 951A copy: Schedule D with two CFCs, the gross-up and 80% deemed paid, and a 951A PTEP distribution with the section 960(d)(4) disallowance.
 
@@ -35,7 +36,8 @@ Forms that file: Form 1040, Form 1118 (two copies: the general category, then th
 | Sch. B col. 3, line A | 78,030 + 15,000 + 6,000 | 99,030 |
 | Sch. B totals 2(j), 3 | 31,000 + 45,000 + 3,800; 99,030 + 8,400 | 79,800; 107,430 |
 | Sch. G line F, total | 8,355 + 2,785; 2,000 + 1,500 + 700 + 900 + 1,200 + 11,140 + 18,000 + 300 | 11,140; 35,740 |
-| Part II line 6 | 79,800 + 2,500 + 107,430 − 35,740 + 1,500 + 4,000 | 159,490 |
+| Part II line 6 | 79,800 + 2,500 + 107,430 − 35,740 + 1,500 + 4,000 (Schedule K line 3, column (xiv)) | 159,490 |
+| Sch. K line 4 | excess limitation 172,518 − 155,490 = 17,028; the earliest year first | −2,500; −1,500; total −4,000 |
 | Part II line 8b, 8c | 50,000 − (115,350 + 26,500); 4,200,000 + 91,850 | −91,850; 4,291,850 |
 | Part II line 9 | 834,614 ÷ 4,291,850, 7 places (8c has 7 digits) | 0.1944649 |
 | Part II lines 11, 13, 14 | 0.1944649 × 882,000; + 1,000; smaller of 159,490 | 171,518; 172,518; 159,490 |

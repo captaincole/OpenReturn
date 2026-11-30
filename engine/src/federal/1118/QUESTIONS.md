@@ -13,8 +13,9 @@
 - The answers are the filer's own facts (`facts/kinds/corporateForeignTaxCredit.ts`): `corporate_ftc.filer` (header, lines 8a, 8b and 10, Part III line 9), one `corporate_ftc.category.<slug>` for each category, and `corporate_ftc.schedule_h`. No official document holds them.
 - One copy for each category; the copy with the largest Part II line 14 is the summary copy, with Part III and Schedule H (`::part-iii-summary-of-separate-credits::b01`). Later copies print pages 1 to 7.
 - The form sends no amount to Form 1040 or Schedule 3. Its filing marks the return as one with a section 962 election (`federal/section962.ts`): Form 1040 line 16 and Schedule 1 lines 8n and 8o are named gaps, because the engine does not compute the election's tax.
+- Lines that the instructions take from Schedules I, J and K read those schedules when they file for the category (`links.ts`, "Links to join" below); the stated answer is read only when the schedule does not file. A schedule that waits makes the form wait for the same answers; a schedule's gap is the gap of the line and of the lines that use it, and of Part III.
 
-Each item keeps its number (1 to 17), so other notes can name it.
+Each item keeps its number (1 to 20), so other notes can name it.
 
 ## Two texts conflict
 
@@ -50,6 +51,9 @@ The statute against the form, for `docs/law-findings.md`:
 - **(14) Schedule E columns 12, 13, 15 and 16** are stated. Not figured now: the instructions say "Report the amount disallowed" and give no formula (`::part-i-taxes-paid-accrued-and-deemed-paid::b05`, `::b06`). Schedule G lines F and H add their totals (`::schedule-g::b02`, `::b03`).
 - **(15) Dates.** Done. With the paid method only the date paid prints; "If a credit for taxes accrued is claimed, show both" (`::schedule-b::b03`).
 - **(16) Two Schedule A lines with one identifying number.** Done for Schedule C; not now for Schedule E. Schedule A asks for "a separate line for each type of gain" (`::code-aggregate-foreign-source-income::b08`), so a CFC can have an inclusion line and a currency gain line. Each Schedule C amount goes on "the line in Schedule B, Part I, that corresponds with the identifying number" (`irs-1118-face-2025::sec::face-part-iii::b02`): one line. The engine puts Schedule C on the one line of that number with an inclusion in column 3(a), since the gross-up is taken "with respect to inclusions under section 951(a)(1)" (`::code-aggregate-foreign-source-income::b06`). A Schedule E distribution has no inclusion to point to a line, so a number with two lines and a Schedule E line is unsupported, as are two lines with inclusions, and two "951A" lines with a Schedule D tax ("report the inclusion under section 951A on a single line", `::b03`).
+- **(18) Schedule G line B when Schedule I's line 4 is 0.** Done. "Enter here and on Schedule G, line B" (`irs-1118-schi-form-2025::sec::face-part-ii::b01`). A line 4 of 0 reduces nothing, so line B stays blank, as it is for a category with no Schedule I. No dollars change. In `timolan` the foreign branch category's Schedule G stays blank.
+- **(19) Line 5's carrybacks.** Done, with a default. The face adds "any carrybacks to the current tax year" (`irs-1118-face-2025::sec::face-part-ii::b01`), and Schedule K line 3 is "combined with carrybacks" only "if filing an amended return" (`irs-1118-schk-inst-2025::sec::line-3::b01`). A carryback into 2025 comes from a later year, so it arises only on an amended 2025 return, which the engine does not prepare. Default: line 5 is Schedule K's part plus Schedule I's part. No dollars change on an original return.
+- **(20) Line 5 while Schedule K asks for its history.** Done. A category with excess foreign taxes this year and no Schedule K answers files Schedule K, which asks for them (its QUESTIONS.md, item 1). Line 5 waits for that answer: lines 5 and 6 stay blank, and the form lists the Schedule K fact. Line 14 is line 13 either way: the taxes on lines 1a to 4 already exceed it, and a carryover only adds to them. A carryover stated on this form with no Schedule K answers (`carryover`) makes the whole form wait, since the credit can depend on it.
 
 ## Pattern change
 
@@ -59,19 +63,25 @@ The statute against the form, for `docs/law-findings.md`:
 
 ## Links to join
 
-These lines take amounts from other forms. Each is a stated answer now; join it when the other form has rules.
+These lines take amounts from other forms. A joined line reads the other form when it files for the category (`links.ts`); its stated answer stays the source only when it does not.
 
-| Line | From | Stated as |
-| --- | --- | --- |
-| Schedule B, Part II, line 5 | Schedule K (Form 1118), line 3, column (xiv), plus Schedule I (Form 1118), Part III, line 3 | `carryover` |
-| Schedule B, Part II, line 7 | Schedule J (Form 1118), Part I, line 11, when Schedule J is required | `scheduleJIncome` |
-| Schedule G, line B | Schedule I (Form 1118), Part II, line 4 | `reductions.foreignOilAndGas` |
-| Schedule G, line C | Schedule C (Form 5713), line 2b | `reductions.boycott` |
-| Schedule B, Part III, line 9 | Schedule C (Form 5713), line 2a(3) | `boycottReduction` |
-| Schedule D, columns 5 and 6 | Schedule A (Form 8992), columns (e) and (c) | `proRataTestedIncome`, `testedIncome` |
-| Schedule D, Part II, column 1 | Form 8992, Part II, line 5 | `scheduleD.inclusions` |
-| Schedule D, column 8 | Schedule Q (Form 5471), line 3, column (xii) | `testedForeignIncomeTaxes` |
-| Schedule C, column 6 | Schedule Q (Form 5471), column (xvi) | `netIncome` |
+| Line | From | Stated as | State |
+| --- | --- | --- | --- |
+| Schedule B, Part II, line 5 | Schedule K (Form 1118), line 3, column (xiv), plus Schedule I (Form 1118), Part III, line 3 | `carryover` | Joined (2026-11-29). Each part comes from its schedule; `carryover` is the Schedule K part only when Schedule K does not file for the category (a section 951A category, or its decision of false). A `carryover` with no Schedule K answers files Schedule K, which asks for the history (Schedule K's QUESTIONS.md, item 1). |
+| Schedule B, Part II, line 7 | Schedule J (Form 1118), Part I, line 11, when Schedule J is required | `scheduleJIncome` | Joined (2026-11-29). Schedule J is required when it files; then every category takes its column. |
+| Schedule G, line B | Schedule I (Form 1118), Part II, line 4 | `reductions.foreignOilAndGas` | Joined (2026-11-29), for a category with a Schedule I; a line 4 of 0 leaves line B blank (item 18). |
+| Schedule G, line C | Schedule C (Form 5713), line 2b | `reductions.boycott` | Not joined: see below. |
+| Schedule B, Part III, line 9 | Schedule C (Form 5713), line 2a(3) | `boycottReduction` | Not joined: see below. |
+| Schedule D, columns 5 and 6 | Schedule A (Form 8992), columns (e) and (c) | `proRataTestedIncome`, `testedIncome` | Not joined: see below. |
+| Schedule D, Part II, column 1 | Form 8992, Part II, line 5 | `scheduleD.inclusions` | Not joined: see below. |
+| Schedule D, column 8 | Schedule Q (Form 5471), line 3, column (xii) | `testedForeignIncomeTaxes` | Not joined: see below. |
+| Schedule C, column 6 | Schedule Q (Form 5471), column (xvi) | `netIncome` | Not joined: see below. |
+
+Why the rest stay stated:
+
+- **Schedule C (Form 5713).** The engine's Schedule C is an individual's: line 2a(1) is Form 1116 line 33 (its decision 5713-schedule-c-1), and line 2b's split by category is a split among Form 1116's categories (`federal/5713-schedule-c/family.ts`). For Form 1118, line 2a(1) is "the amount from line 7, Part III, Schedule B, of Form 1118" (`irs-5713-schc-form-2025::sec::line-2a-1::b01`), and line 2b goes "on line C, Schedule G" (`::line-2b::b01`). So the texts do apply to an elector's Form 1118, but joining needs Schedule C to read Form 1118 Part III line 7, a read the schedule does not have, and a rule for an individual with both Form 1116 and Form 1118: line 2a(1) is the credit "from Form 1116 or 1118 ... and/or" the other, and line 2b's "appropriate part" splits one total among both forms' categories. No text gives that split, and no scenario has both forms. The two texts also name different lines for line 2a(3): "enter the reduction on line 8, Part III, Schedule B" (`::line-2a-3::b01`, the 2018 numbering) and "enter the amount from line 2a(3) of Schedule C (Form 5713) on line 9" (`irs-1118-inst-2025::sec::line-9-2::b01`); the engine uses line 9, the 2025 face's boycott line. No dollars change while the amount is stated.
+- **Schedule A (Form 8992) and Form 8992 line 5.** The texts give an equality: column 5 is "the amount reported in Schedule A (Form 8992), column (e), for the CFC", column 6 "Schedule A (Form 8992), column (c)" (`irs-1118-inst-2025::sec::part-i-foreign-corporation-s-tested-income::b02`), and Part II column 1 "the GILTI ... from Form 8992, Part II, line 5" (`::part-ii-foreign-income-tax-deemed-paid::b02`). The rows could be matched by the identifying number, which both facts hold. But Schedule D is completed "for each applicable separate category" (`::how-to-complete-form-1118::b01`), and Form 8992 has no category: its column (e) is the CFC's whole pro rata tested income, and line 5 the whole GILTI. The section 951A category leaves out passive category income, so a CFC with passive tested income has Schedule D lines on two copies, and the equality holds only when all of it is in one category. The engine's Form 8992 also names its shareholder (the taxpayer or the spouse), and the Form 1118 filer fact holds only a name and a number. A join needs a rule for both, and no scenario has both forms (the Form 1118 scenarios fill a corporation's form as a fixture; the engine's Form 8992 is the individual's own). Form 1040 line 16 and Schedule 1 line 8o stay gaps with the election (`federal/section962.ts`).
+- **Schedule Q (Form 5471).** Column 8 is "the CFC's tested foreign income taxes from Schedule Q (Form 5471), line 3, column (xii)" (`::part-i-foreign-corporation-s-tested-income::b02`). Schedule Q is completed for each category, and its one export, `form5471ScheduleQGroupTotals` (`federal/5471-schedule-q/copies.ts`), adds all of a corporation's Schedules Q, so it is not the one category's line 3 column (xii). Schedule C column 6 is not an equality: "In general, the amount entered on a given line will be equal to the total of all amounts in column (xvi) of Schedule Q" (`::schedule-c::b05`).
 
 ## Second opinions
 

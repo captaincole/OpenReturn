@@ -17,6 +17,7 @@ import catalogJson from "../../../../src/federal/1118-schedule-j/catalog.json";
 import { parenthesizedFields } from "../../../../src/federal/1118-schedule-j/cells.js";
 import { scheduleJNumeratorOf } from "../../../../src/federal/1118-schedule-j/figures.js";
 import type { Form1118ScheduleJFilingInfo } from "../../../../src/federal/1118-schedule-j/filingInfo.js";
+import type { Form1118FilingInfo } from "../../../../src/federal/1118/filingInfo.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { SCHEDULE_J } from "../../../scenarios/synthetic/mandelain/form1118.js";
 import { mandelainScenario as base } from "../../../scenarios/synthetic/mandelain/index.js";
@@ -27,6 +28,8 @@ const FORM = "form-1118-schedule-j";
 const MUST_FILE = "decisions.scope.must_file_1118_schedule_j";
 const MUST_FILE_1118 = "decisions.scope.must_file_1118";
 const PREFIX = `${FORM}.`;
+const LINE_7 = "1.sched_b_part2.7_schedule_j_or_a_income";
+const LINE_14 = "1.sched_b_part2.14_separate_foreign_tax_credit";
 
 const replacing = (key: string, value: unknown) =>
   base.facts.map((fact) => (fact.key === key ? { ...fact, value } : fact));
@@ -59,14 +62,15 @@ describe("who files Schedule J (Form 1118)", () => {
     expect(evaluate().files).toBe(true);
   });
 
-  it("does not file without its fact, and no other form changes", () => {
+  it("does not file without its fact, and no form outside Form 1118 changes", () => {
     const without = evaluate(base.facts.filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY));
     expect(without.files).toBe(false);
     const withIt = evaluate();
+    // Form 1118 line 7 takes Schedule J's line 11 only while Schedule J files (below).
     const otherForms = (run: ReturnType<typeof evaluate>) =>
       JSON.stringify(
         [...run.result.forms]
-          .filter(([formId]) => formId !== FORM)
+          .filter(([formId]) => !formId.startsWith("form-1118"))
           .map(([formId, form]) => [
             formId,
             form.mustFile,
@@ -185,15 +189,39 @@ describe("every field and the link to Form 1118", () => {
   });
 
   it.each([base, narishmaScenario, tigraineScenario])(
-    "each category's stated Form 1118 line 7 is the schedule's line 11 ($name)",
+    "Form 1118 line 7 of each category is the schedule's line 11 ($name)",
     (scenario) => {
       const run = evaluate(scenario.facts, scenario.decisions);
-      const info = run.result.filingInfo as Form1118ScheduleJFilingInfo;
-      for (const { key, value } of getForm1118CategoryFacts(scenario.facts)) {
-        expect(scheduleJNumeratorOf(info.form1118ScheduleJ, key)).toBe(value.scheduleJIncome);
+      const info = run.result.filingInfo as Form1118ScheduleJFilingInfo & Form1118FilingInfo;
+      for (const { key } of getForm1118CategoryFacts(scenario.facts)) {
+        const copy = info.form1118?.copies.find((each) => each.key === key);
+        expect(copy?.cells[LINE_7]).toBe(scheduleJNumeratorOf(info.form1118ScheduleJ, key));
       }
     },
   );
+
+  it("without Schedule J, Form 1118 line 7 is the Schedule A total (irs-1118-face-2025::sec::face-part-ii::b01)", () => {
+    const run = evaluate(base.facts.filter((fact) => fact.key !== FORM_1118_SCHEDULE_J_KEY));
+    const info = run.result.filingInfo as Form1118FilingInfo;
+    for (const copy of info.form1118?.copies ?? []) {
+      expect(copy.cells[LINE_7]).toBe(copy.cells["0.sched_a.total_col_17"]);
+    }
+  });
+
+  it("a Schedule J gap is the gap of Form 1118 lines 7, 13 and 14, and of Part III", () => {
+    const run = evaluate(withAnswers({ section904f3Disposition: true }));
+    const info = run.result.filingInfo as Form1118FilingInfo;
+    for (const cell of [LINE_7, "1.sched_b_part2.13_credit_limitation", LINE_14]) {
+      expect(info.form1118?.copies[0].cells[cell]).toMatchObject({ unsupported: true });
+    }
+    expect(info.form1118?.summaryGap).toContain("Schedule J (Form 1118)");
+  });
+
+  it("a Schedule J that waits makes Form 1118 wait for the same answer", () => {
+    const run = evaluate(withAnswers({ electedForeignLossRecapturePercentage: 40 }));
+    expect(run.result.filingInfo.missingInputs?.["form-1118"]).toEqual([FORM_1118_SCHEDULE_J_KEY]);
+    expect((run.result.filingInfo as Form1118FilingInfo).form1118).toBeUndefined();
+  });
 
   it("line 11 and U.S. income after recapture add up to Form 1118 line 8c", () => {
     const run = evaluate();

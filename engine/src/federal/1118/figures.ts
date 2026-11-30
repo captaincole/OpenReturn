@@ -15,6 +15,7 @@ import { atLeast, sumOrBlank } from "../../money.js";
 import { PART_III_IDS, namedCells, type Cells } from "./cells.js";
 import { copyFigures, type CopyFigures } from "./copy.js";
 import { GROUPINGS, PRODUCT_LINES, dollars, totalOf, type Row } from "./lines.js";
+import type { CategoryLinks } from "./links.js";
 import { deductionShares } from "./scheduleHDeductions.js";
 import { researchLines } from "./scheduleHResearch.js";
 
@@ -116,6 +117,7 @@ export function form1118Figures(
   filer: Form1118FilerValue,
   categories: readonly Form1118CategoryFact[],
   scheduleH: Form1118ScheduleHValue | undefined,
+  links?: ReadonlyMap<string, CategoryLinks>,
 ): Form1118Figures {
   const hGap = scheduleHGap(scheduleH);
   const hLines = hGap === undefined ? scheduleHFigures(scheduleH) : undefined;
@@ -123,15 +125,20 @@ export function form1118Figures(
     const index =
       scheduleH?.groupings.findIndex((grouping) => groupingMatches(grouping, value)) ?? -1;
     const apportioned = index < 0 ? undefined : hLines?.byGrouping[index];
-    const copy = copyFigures(key, value, filer, {
-      apportioned,
-      section245AExpenses: hLines?.section245AExpenses,
-    });
+    const copy = copyFigures(
+      key,
+      value,
+      filer,
+      { apportioned, section245AExpenses: hLines?.section245AExpenses },
+      links?.get(key),
+    );
     return hGap === undefined ? copy : { ...copy, gap: copy.gap ?? hGap };
   });
   const ordered = summaryFirst(copies);
   const copyGap = ordered.find((copy) => copy.gap !== undefined)?.gap;
-  const summaryGap = hGap ?? copyGap;
+  // A copy whose line 14 is a gap leaves Part III without that credit.
+  const creditGap = ordered.find((copy) => copy.creditGap !== undefined)?.creditGap;
+  const summaryGap = hGap ?? copyGap ?? creditGap;
   if (summaryGap !== undefined) return { copies: ordered, summaryCells: {}, summaryGap };
   return {
     copies: ordered,

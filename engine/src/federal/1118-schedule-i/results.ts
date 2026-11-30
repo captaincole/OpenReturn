@@ -6,6 +6,7 @@
  */
 
 import type { ResolverInputs } from "../../resolverInputs.js";
+import type { Form1118ScheduleIFilingInfo } from "./filingInfo.js";
 import { resolve1118ScheduleIInfo } from "./resolveInfo.js";
 
 export interface ScheduleIResult {
@@ -30,7 +31,13 @@ export interface ScheduleIResult {
 export function form1118ScheduleIResults(
   inputs: ResolverInputs,
 ): ReadonlyMap<string, ScheduleIResult> {
-  const info = resolve1118ScheduleIInfo(inputs);
+  return scheduleIResultsOf(resolve1118ScheduleIInfo(inputs));
+}
+
+/* The same results from the schedule's filing info, for a reader that also needs its missing inputs. */
+export function scheduleIResultsOf(
+  info: Form1118ScheduleIFilingInfo,
+): ReadonlyMap<string, ScheduleIResult> {
   if (info.mustFile?.["form-1118-schedule-i"]?.value !== true) return new Map();
   return new Map(
     (info.form1118ScheduleI ?? []).map((copy) => [

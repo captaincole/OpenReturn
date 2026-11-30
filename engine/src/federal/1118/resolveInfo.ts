@@ -1,43 +1,22 @@
 import {
-  FORM_1118_CATEGORY_CODES,
   FORM_1118_FILER_KEY,
   getForm1118CategoryFacts,
   getForm1118FilerFact,
   getForm1118ScheduleHFact,
-  type Form1118CategoryValue,
+  type Form1118CategoryFact,
   type Form1118FilerValue,
+  type Form1118ScheduleHValue,
 } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { form1118Figures } from "./figures.js";
+import { hasExcessForeignTaxes } from "../1118-schedule-k/filing.js";
+import { isCategoryComplete, isFilerComplete } from "./complete.js";
+import { form1118Figures, type Form1118Figures } from "./figures.js";
 import type { Form1118FilingInfo } from "./filingInfo.js";
+import { form1118Links, type CategoryLinks } from "./links.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_1118";
 /* With no category stated, the pending answer names the kind of fact (corporate_ftc.category.<slug>) Cade records. */
 const ANY_CATEGORY_KEY = "corporate_ftc.category";
-
-const isText = (value: unknown) => typeof value === "string" && value.trim() !== "";
-const isAmount = (value: unknown) => typeof value === "number" && Number.isFinite(value);
-
-export function isFilerComplete(
-  filer: Form1118FilerValue | undefined,
-): filer is Form1118FilerValue {
-  return (
-    filer !== undefined &&
-    isText(filer.name) &&
-    isText(filer.identifyingNumber) &&
-    (filer.method === "paid" || filer.method === "accrued") &&
-    isAmount(filer.taxableIncome) &&
-    isAmount(filer.usIncomeTax)
-  );
-}
-
-/* A 901j or RBT category names its country on line b or c (irs-1118-inst-2025::sec::code-category-of-income::b01). */
-export function isCategoryComplete(category: Form1118CategoryValue): boolean {
-  const codes: readonly string[] = FORM_1118_CATEGORY_CODES;
-  if (!codes.includes(category.code) || !Array.isArray(category.rows)) return false;
-  const needsCountry = category.code === "901j" || category.code.startsWith("RBT");
-  return !needsCountry || isText(category.country);
-}
 
 /*
  * Who files: "Any corporation that elects the benefits of the foreign tax
@@ -49,7 +28,9 @@ export function isCategoryComplete(category: Form1118CategoryValue): boolean {
  * decisions.scope.must_file_1118, never from facts: an individual's own
  * foreign taxes are Form 1116's. The answers are the filer's own facts
  * (facts/kinds/corporateForeignTaxCredit.ts): the filer, one fact for each
- * separate category (one copy, spec.ts) and Schedule H. The form sends
+ * separate category (one copy, spec.ts) and Schedule H. Lines that the
+ * instructions take from Schedules I, J and K read those schedules when they
+ * file (links.ts), and the form waits while they wait. The form sends
  * nothing to Form 1040 or Schedule 3 (QUESTIONS.md).
  */
 export function resolve1118Info(inputs: ResolverInputs): Form1118FilingInfo {
@@ -71,8 +52,49 @@ export function resolve1118Info(inputs: ResolverInputs): Form1118FilingInfo {
     ...(categories.length === 0 ? [ANY_CATEGORY_KEY] : []),
     ...categories.filter((fact) => !isCategoryComplete(fact.value)).map((fact) => fact.key),
   ];
-  const missingInputs = { "form-1118": waiting };
-  if (waiting.length > 0 || !isFilerComplete(filer)) return { ...filed, missingInputs };
+  if (waiting.length > 0 || !isFilerComplete(filer)) {
+    return { ...filed, missingInputs: { "form-1118": waiting } };
+  }
+  const links = form1118Links(inputs, categories);
+  if (links.waiting.length > 0) return { ...filed, missingInputs: { "form-1118": links.waiting } };
   const scheduleH = getForm1118ScheduleHFact(inputs.facts);
-  return { ...filed, missingInputs, form1118: form1118Figures(filer, categories, scheduleH) };
+  const { figures, asked } = withScheduleKAnswersAsked(
+    filer,
+    categories,
+    scheduleH,
+    links.byCategory,
+  );
+  return { ...filed, missingInputs: { "form-1118": asked }, form1118: figures };
+}
+
+/*
+ * A category with no Schedule K answers and no stated carryover files
+ * Schedule K only when it has excess foreign taxes this year
+ * (federal/1118-schedule-k/filing.ts), which this form's own lines 1a to 4
+ * and 13 tell. Then Schedule K asks for its history, and line 5 waits for
+ * it: lines 5 and 6 stay blank, and line 14 is line 13 either way. Those
+ * lines do not read line 5, so the second pass changes nothing else.
+ */
+function withScheduleKAnswersAsked(
+  filer: Form1118FilerValue,
+  categories: readonly Form1118CategoryFact[],
+  scheduleH: Form1118ScheduleHValue | undefined,
+  byCategory: ReadonlyMap<string, CategoryLinks>,
+): { figures: Form1118Figures; asked: string[] } {
+  const first = form1118Figures(filer, categories, scheduleH, byCategory);
+  const waitingCategories = categories.filter((category) => {
+    const part = byCategory.get(category.key)?.scheduleK;
+    const copy = first.copies.find((each) => each.key === category.key);
+    return part?.kind === "waitsIfExcess" && hasExcessForeignTaxes(copy);
+  });
+  if (waitingCategories.length === 0) return { figures: first, asked: [] };
+  const waits = new Set(waitingCategories.map((category) => category.key));
+  const withWaits = new Map(
+    [...byCategory].map(([key, links]) => [key, { ...links, carryoverWaits: waits.has(key) }]),
+  );
+  const asked = waitingCategories.map((category) => {
+    const part = byCategory.get(category.key)?.scheduleK;
+    return part?.kind === "waitsIfExcess" ? part.key : category.key;
+  });
+  return { figures: form1118Figures(filer, categories, scheduleH, withWaits), asked };
 }

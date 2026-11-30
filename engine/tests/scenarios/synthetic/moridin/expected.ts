@@ -13,6 +13,34 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  /*
+   * Schedule K (general category), added with the Form 1118 link (2026-11-29).
+   * Checked by hand: the excess limitation is line 13 172,518 less taxes of
+   * 155,490 (lines 1a + 1b + 2 - 3 + 4), 17,028, so line 4 uses the whole
+   * carryover of 4,000, the earliest year first; line 8 is 0.
+   */
+  "form-1118-schedule-k": {
+    engineFields: {
+      // Line 1, column (x) — 3rd Preceding Tax Year — Foreign tax carryover from the prior tax yea
+      "form-1118-schedule-k.1.line.1_col_x": 2500,
+      // Line 1, column (xii) — 1st Preceding Tax Year — Foreign tax carryover from the prior tax y
+      "form-1118-schedule-k.1.line.1_col_xii": 1500,
+      // Line 1, column (xiv) — Totals (add columns (viii) through (xiii)) — Foreign tax carryover
+      "form-1118-schedule-k.1.line.1_col_xiv": 4000,
+      // Line 3, column (x) — 3rd Preceding Tax Year — Adjusted foreign tax carryover from prior ta
+      "form-1118-schedule-k.1.line.3_col_x": 2500,
+      // Line 3, column (xii) — 1st Preceding Tax Year — Adjusted foreign tax carryover from prior
+      "form-1118-schedule-k.1.line.3_col_xii": 1500,
+      // Line 3, column (xiv) — Totals — Adjusted foreign tax carryover from prior tax year
+      "form-1118-schedule-k.1.line.3_col_xiv": 4000,
+      // Line 4, column (x) — 3rd Preceding Tax Year — Foreign tax carryover used in current tax ye
+      "form-1118-schedule-k.1.line.4_col_x": -2500,
+      // Line 4, column (xii) — 1st Preceding Tax Year — Foreign tax carryover used in current tax
+      "form-1118-schedule-k.1.line.4_col_xii": -1500,
+      // Line 4, column (xiv) — Totals — Foreign tax carryover used in current tax year (negative n
+      "form-1118-schedule-k.1.line.4_col_xiv": -4000,
+    },
+  },
   "form-1118": {
     engineFields: {
       // Row A, column 3(a). Inclusions Under Sections 951(a)(1) and 951A — Exclude Gross-Up

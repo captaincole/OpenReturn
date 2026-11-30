@@ -10,7 +10,8 @@ export const OPTIONAL: Array<[RegExp, string]> = [
   [
     /^corporate_ftc\.category\.[^.]+\.schedule_k$/,
     "each fact is the whole carryover history of one category (one copy of Schedule K); " +
-      "the engine asks for it when the category has excess foreign taxes this year, and a " +
-      "carryover from earlier years alone is Cade's question (QUESTIONS.md, item 1)",
+      "the engine asks for it when the category has excess foreign taxes this year or a " +
+      "carryover stated on Form 1118, and whether there is one otherwise is Cade's question " +
+      "(QUESTIONS.md, item 1)",
   ],
 ];

@@ -16,7 +16,7 @@ Forms that file: Form 1040, Form 1118 (three copies), Schedule K (Form 1118) (th
 - General: an excess limitation of 20,000 uses seven years' carryover, earliest first, and stops partway through column (x). Every adjustment line, 2a to 2g.
 - Foreign branch: no history; excess foreign taxes of 7,000, 3,000 carried back to 2024.
 - Passive: excess foreign taxes of 8,000; the 10th preceding year's 1,500 expires on line 5.
-- Form 1118 states each category's line 5 as Schedule K's line 3, column (xiv).
+- Form 1118 reads each category's line 5 from Schedule K's line 3, column (xiv) (`federal/1118/links.ts`).
 
 ## Hand check
 

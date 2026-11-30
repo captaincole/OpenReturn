@@ -237,7 +237,6 @@ describe("what Form 1118, Schedule B, Part II gives (decisions 1118-schedule-k-1
     expect(partIIReading(copy)).toEqual({
       currentYearTaxes: 46_500,
       creditLimitation: 50_500,
-      statedCarryover: 0,
     });
   });
 

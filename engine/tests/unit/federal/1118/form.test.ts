@@ -82,10 +82,11 @@ const SECTION_962_GAP_FIELDS = [
   "form-1040.line.37",
 ];
 
+/* Every form outside the Form 1118 family (its Schedules I to L go with it). */
 function otherForms(run: ReturnType<typeof evaluate>): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [formId, form] of run.result.forms) {
-    if (formId === FORM) continue;
+    if (formId === FORM || formId.startsWith(`${FORM}-schedule-`)) continue;
     out[`${formId}.mustFile`] = JSON.stringify(form.mustFile);
     for (const each of form.fields) out[each.fieldId] = JSON.stringify(each.result);
   }
