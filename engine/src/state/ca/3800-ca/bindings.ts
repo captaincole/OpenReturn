@@ -5,6 +5,7 @@ import type { ParentFilingStatus } from "../../../facts/index.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { type Unsupported } from "../../../types.js";
 import { ssnOf } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3800CaFilingInfo } from "./filingInfo.js";
 import {
   form3800CaLines,
@@ -91,7 +92,12 @@ const partIIIBindings: Bindings = {
 
 export function register(): void {
   defineForm<Form3800Ca, Form3800CaFilingInfo>("form-3800-ca", {
-    bindings: { ...headerBindings, ...partIBindings, ...partIIBindings, ...partIIIBindings },
+    bindings: withRdpPartnerGaps({
+      ...headerBindings,
+      ...partIBindings,
+      ...partIIBindings,
+      ...partIIIBindings,
+    }),
     /*
      * MANUAL EDIT: line 1 at $2,700 or less: "stop here; do not file this
      * form" (the blank form). Line 3 is above 0 exactly when line 1 is above

@@ -8,6 +8,7 @@
 import { defineForm, type BindingFn } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3803Child, Form3803FilingInfo } from "./filingInfo.js";
 import type { Form3803Lines, Form3803PartI } from "./lines.js";
 import type { Form3803 } from "./types.js";
@@ -66,6 +67,6 @@ const partIIBindings: Bindings = {
 
 export function register(): void {
   defineForm<Form3803, Form3803FilingInfo>("form-3803", {
-    bindings: { ...headerBindings, ...partIBindings, ...partIIBindings },
+    bindings: withRdpPartnerGaps({ ...headerBindings, ...partIBindings, ...partIIBindings }),
   });
 }

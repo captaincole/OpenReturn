@@ -9,6 +9,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank } from "../../../money.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { pteCreditClaimed } from "./creditUsed.js";
 import type { Form3804CRFilingInfo, PteCreditRow } from "./filingInfo.js";
 import {
@@ -122,6 +123,6 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3804CR, Form3804CRFilingInfo>("form-3804-cr", {
-    bindings: { ...header, ...partI, ...partII },
+    bindings: withRdpPartnerGaps({ ...header, ...partI, ...partII }),
   });
 }

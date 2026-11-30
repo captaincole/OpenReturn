@@ -11,6 +11,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { CaOwnResearchCredit } from "./filingInfo.js";
 import { fixedBaseText, type RegularCreditLines, type SimplifiedCreditLines } from "./lines.js";
 import type { Info } from "./sectionC.js";
@@ -175,6 +176,12 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3523, Info>("form-3523", {
-    bindings: { ...header, ...sectionALines, ...sectionBLines, ...sectionCLines, ...partIII },
+    bindings: withRdpPartnerGaps({
+      ...header,
+      ...sectionALines,
+      ...sectionBLines,
+      ...sectionCLines,
+      ...partIII,
+    }),
   });
 }

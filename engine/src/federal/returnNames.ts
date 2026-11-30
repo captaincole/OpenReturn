@@ -13,3 +13,11 @@ export function namesOnReturn(info: BaseFilingInfo): string | undefined {
     ? `${taxpayer} & ${spouseFirstName} ${spouseLastName}`
     : undefined;
 }
+
+/*
+ * The names on a California form: the California filing status decides, so a
+ * joint California return of registered domestic partners names both
+ * (baseFilingInfo.ts, californiaFilingStatus).
+ */
+export const namesOnCaliforniaReturn = (info: BaseFilingInfo): string | undefined =>
+  namesOnReturn({ ...info, filingStatus: info.californiaFilingStatus });

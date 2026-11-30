@@ -6,6 +6,7 @@ import { namesOnReturn } from "../../../federal/returnNames.js";
 import { roundDollars, sum } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { Phone } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { CaCarePersonRow, CaCareProviderRow, Form3506FilingInfo } from "./filingInfo.js";
 import { NO_PROVIDER, type Form } from "./gates.js";
 import { PART_I_SLOTS, PERSON_ROWS, PROVIDER_COLUMNS } from "./lines.js";
@@ -180,7 +181,7 @@ const formatPhone = (value: string) => Phone.format(value as Parameters<typeof P
 
 export function register(): void {
   defineForm<Form3506, Form3506FilingInfo>("form-3506", {
-    bindings: form3506Bindings(),
+    bindings: withRdpPartnerGaps(form3506Bindings()),
     formatters: {
       "0.line.1c_care_provider_telephone_provider1": formatPhone,
       "0.line.1c_care_provider_telephone_provider2": formatPhone,

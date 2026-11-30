@@ -6,6 +6,7 @@ import { ISO_SOLD_IN_YEAR_UNSUPPORTED } from "../../../isoSpread.js";
 import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import type { FilingStatus } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import {
   childCareCreditRow,
@@ -488,7 +489,7 @@ export const SCHEDULE_P_UNSUPPORTED = { ...PART_I_UNSUPPORTED, ...partIIICreditR
 
 export function register(): void {
   defineForm<ScheduleP, SchedulePFilingInfo>("schedule-p", {
-    bindings: SCHEDULE_P_BINDINGS,
+    bindings: withRdpPartnerGaps(SCHEDULE_P_BINDINGS),
     unsupported: SCHEDULE_P_UNSUPPORTED,
   });
 }

@@ -7,6 +7,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form5805FAnswers, Form5805FFilingInfo } from "./filingInfo.js";
 import {
   dateText,
@@ -144,5 +145,7 @@ export function form5805FBindings(): Bindings {
 }
 
 export function register(): void {
-  defineForm<Form5805F, Form5805FFilingInfo>("form-5805f", { bindings: form5805FBindings() });
+  defineForm<Form5805F, Form5805FFilingInfo>("form-5805f", {
+    bindings: withRdpPartnerGaps(form5805FBindings()),
+  });
 }

@@ -3,6 +3,7 @@
 import { defineForm, type BindingFn } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { isUnsupportedResult } from "../3801/context.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
   form3461Lines,
   partIAmounts,
@@ -80,5 +81,5 @@ const form3461Bindings: Bindings = {
 };
 
 export function register(): void {
-  defineForm<Form3461, Info>("form-3461", { bindings: form3461Bindings });
+  defineForm<Form3461, Info>("form-3461", { bindings: withRdpPartnerGaps(form3461Bindings) });
 }

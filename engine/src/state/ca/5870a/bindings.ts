@@ -3,6 +3,7 @@
 import { defineForm } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { ein } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
   answerOf,
   columnRow,
@@ -136,13 +137,13 @@ function totalBindings(): Bindings {
 
 export function register(): void {
   defineForm<Form5870A, Form5870AFilingInfo>("form-5870a", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       ...headerBindings(),
       ...sectionABindings(),
       ...sectionBColumnBindings(),
       ...totalBindings(),
       ...partIIBindings(),
       ...partIIIBindings(),
-    },
+    }),
   });
 }

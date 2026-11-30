@@ -11,6 +11,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { homelessHiringCreditUsed, homelessHiringLines, type Info } from "./creditUsed.js";
 import type { Form3831FilingInfo } from "./filingInfo.js";
 import { header } from "./header.js";
@@ -107,6 +108,6 @@ const partI: Bindings = {
 
 export function register(): void {
   defineForm<Form3831, Form3831FilingInfo>("form-3831", {
-    bindings: { ...header, ...partI, ...worksheet },
+    bindings: withRdpPartnerGaps({ ...header, ...partI, ...worksheet }),
   });
 }

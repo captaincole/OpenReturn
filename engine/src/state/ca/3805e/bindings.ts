@@ -17,6 +17,7 @@ import type { PartIIIAnswers } from "../../../federal/6252/relatedParty.js";
 import { moneyLine, type SaleForm } from "../../../federal/6252/sale.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3805EFilingInfo } from "./filingInfo.js";
 import { soldToRelatedParty } from "./lines.js";
 import type { Form3805E } from "./types.js";
@@ -165,6 +166,11 @@ const partIIIBindings: Bindings = {
 
 export function register(): void {
   defineForm<Form3805E, Form3805EFilingInfo>("form-3805e", {
-    bindings: { ...header, ...partIBindings, ...partIIBindings, ...partIIIBindings },
+    bindings: withRdpPartnerGaps({
+      ...header,
+      ...partIBindings,
+      ...partIIBindings,
+      ...partIIIBindings,
+    }),
   });
 }

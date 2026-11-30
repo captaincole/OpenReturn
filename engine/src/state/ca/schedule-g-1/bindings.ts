@@ -4,6 +4,7 @@ import { defineForm, type BindingFn } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { ScheduleG1Figures, ScheduleG1FilingInfo } from "./filingInfo.js";
 import {
   RATIO_PLACES,
@@ -103,5 +104,7 @@ export function scheduleG1Bindings(): Bindings {
 }
 
 export function register(): void {
-  defineForm<ScheduleG1, ScheduleG1FilingInfo>("schedule-g-1", { bindings: scheduleG1Bindings() });
+  defineForm<ScheduleG1, ScheduleG1FilingInfo>("schedule-g-1", {
+    bindings: withRdpPartnerGaps(scheduleG1Bindings()),
+  });
 }

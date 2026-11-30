@@ -7,6 +7,7 @@ import type { PartIIIColumn, SaleRow } from "../../../federal/4797/properties.js
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { COLUMNS_PER_COPY, ROWS_PER_COPY, entryOnCopy } from "./copies.js";
 import type { ScheduleD1FilingInfo } from "./filingInfo.js";
 import type { ScheduleD1Lines } from "./lines.js";
@@ -202,7 +203,7 @@ const PART_I_AND_II: Bindings = {
 
 export function register(): void {
   defineForm<ScheduleD1, ScheduleD1FilingInfo>("schedule-d-1", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       ...rowBindings(),
       ...partIIIBindings(),
       ...partIVBindings(),
@@ -211,7 +212,7 @@ export function register(): void {
         info.scheduleD1 || info.scheduleD1Gap ? namesOnReturn(info) : undefined,
       "0.header.taxpayer_id_number": (_, info) =>
         info.scheduleD1 || info.scheduleD1Gap ? info.taxpayerSSN : undefined,
-    },
+    }),
 
     unsupported: {
       "0.line.3_gain_from_form_4684":

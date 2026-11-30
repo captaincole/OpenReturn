@@ -11,6 +11,7 @@
 import { defineForm, type FormSpec } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import catalog from "./catalog.json";
 import type { ScheduleRCaFilingInfo } from "./filingInfo.js";
 import { percentBoxes } from "./lines.js";
@@ -92,7 +93,7 @@ function specOf(): Pick<Spec, "bindings"> {
       bindings[field] = () => undefined;
     } else throw new Error(`Schedule R (California) ${field} has no rule.`);
   }
-  return { bindings: bindings as Spec["bindings"] };
+  return { bindings: withRdpPartnerGaps(bindings) as Spec["bindings"] };
 }
 
 export function register(): void {

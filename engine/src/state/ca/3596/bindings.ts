@@ -1,7 +1,7 @@
 /* FTB 3596 rules, written by hand from ca-3596-inst-2025 and ca-3596-face-2025 (no answer key: QUESTIONS.md). */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import type { Form3596FilingInfo } from "./filingInfo.js";
 import {
   childResidencyLine,
@@ -47,7 +47,7 @@ const documentLine = (index: number) =>
 /* Header and Part I line 1: who the return is for and who determined the EITC. */
 const headerAndLine1: Bindings = {
   // "Name(s) as shown on tax return": both spouses on a joint return.
-  "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
+  "0.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
   // A nine-digit widget (maxLength 9): the SSN or ITIN as digits.
   "0.header.taxpayer_ssn": (_, info) => info.taxpayerSSN,
   // Lines 1a and 1b (ca-3596-inst-2025::sec::line-1a-and-line-1b::b01).

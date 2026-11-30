@@ -9,6 +9,7 @@ import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
 import { cannabisEquityClaimedOwn } from "../3821/creditUsed.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Figure4197, Form4197FilingInfo, PartIIRow, PartIRow } from "./filingInfo.js";
 import { claimedWithHighRoad } from "./highRoadCredit.js";
 import { isGap4197, itemOnCopy, ROWS_PER_PART } from "./lines.js";
@@ -119,7 +120,7 @@ export function form4197Bindings(): Bindings {
 
 export function register(): void {
   defineForm<Form4197, Form4197FilingInfo>("form-4197", {
-    bindings: form4197Bindings(),
+    bindings: withRdpPartnerGaps(form4197Bindings()),
     formatters: {
       "0.header.id_number": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
     },

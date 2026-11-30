@@ -5,7 +5,7 @@ import type { CaExchangePropertyPlace } from "../../../facts/index.js";
 import { printedDate } from "../../../federal/4797/dates.js";
 import { line5Date } from "../../../federal/8824/describe.js";
 import { yearOf } from "../../../federal/8824/lines.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { Phone, SSN, ssnOf } from "../../../values.js";
 import { filingTypeOf } from "./exchange.js";
@@ -30,7 +30,8 @@ type Bindings = Partial<{ [K in keyof Form3840]: BindingFn<Form3840, Info, K> }>
 /* The engine prepares an individual's calendar-year return: the entity and fiscal-year boxes stay blank. */
 const blank = () => undefined;
 
-const joint = (info: Info) => info.filingStatus === "married_filing_jointly";
+/* A joint California return: the California filing status, which an RDP couple files married. */
+const joint = (info: Info) => info.californiaFilingStatus === "married_filing_jointly";
 
 /*
  * The signature area: "If form FTB 3840 is attached to a California tax return,
@@ -104,7 +105,7 @@ export function register(): void {
       // Header (ca-3840-inst-2025::sec::specific-instructions::b01): name, number and address.
       "0.header.fiscal_year_beginning": blank,
       "0.header.fiscal_year_ending": blank,
-      "0.header.name": (_, info) => namesOnReturn(info),
+      "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
       "0.header.california_corporation_number": blank,
       "0.header.ssn": (_, info) => info.taxpayerSSN,
       "0.header.spouse_ssn": (_, info) => (joint(info) ? info.spouseSSN : undefined),
@@ -197,7 +198,7 @@ export function register(): void {
       "0.signing.firm_address": blank,
 
       // Schedule A (Side 2).
-      "1.header.taxpayer_name": (_, info) => namesOnReturn(info),
+      "1.header.taxpayer_name": (_, info) => namesOnCaliforniaReturn(info),
       "1.header.taxpayer_id": (_, info) => info.taxpayerSSN,
       "1.line.2_prior_deferred_exchange_col_a": californiaLine((california) =>
         yesNo(california.givenUp.priorDeferredExchange),

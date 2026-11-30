@@ -11,6 +11,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank } from "../../../money.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { prisonLaborCreditClaimed, SCHEDULE_P_EXCESS_TAX } from "./creditUsed.js";
 import type { Form3507FilingInfo } from "./filingInfo.js";
 import {
@@ -160,5 +161,7 @@ const header: Bindings = {
 };
 
 export function register(): void {
-  defineForm<Form3507, Form3507FilingInfo>("form-3507", { bindings: { ...header, ...lines } });
+  defineForm<Form3507, Form3507FilingInfo>("form-3507", {
+    bindings: withRdpPartnerGaps({ ...header, ...lines }),
+  });
 }

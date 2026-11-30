@@ -8,7 +8,7 @@
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
 import type { CaDisasterDocumentation } from "../../../facts/index.js";
-import { namesOnReturn } from "../../../federal/returnNames.js";
+import { namesOnCaliforniaReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { DisasterReliefRequest, Form3872FilingInfo } from "./filingInfo.js";
 import type { Form3872 } from "./types.js";
@@ -19,7 +19,8 @@ type Bindings = Partial<{ [K in keyof Form3872]: BindingFn<Form3872, Info, K> }>
 /* The engine prepares an individual's return: the entity numbers stay blank. */
 const blank = () => undefined;
 
-const joint = (info: Info) => info.filingStatus === "married_filing_jointly";
+/* A joint California return: the California filing status, which an RDP couple files married. */
+const joint = (info: Info) => info.californiaFilingStatus === "married_filing_jointly";
 
 const requestLine =
   <T>(pick: (request: DisasterReliefRequest) => T | undefined) =>
@@ -51,7 +52,7 @@ const separately =
  * U.S. address, so the PMB and foreign lines are blank, as on FTB 3840.
  */
 const header: Bindings = {
-  "0.header.names_on_return": (_, info) => namesOnReturn(info),
+  "0.header.names_on_return": (_, info) => namesOnCaliforniaReturn(info),
   "0.header.ca_corporation_number": blank,
   "0.header.ssn": (_, info) => info.taxpayerSSN,
   "0.header.spouse_ssn": (_, info) => (joint(info) ? info.spouseSSN : undefined),

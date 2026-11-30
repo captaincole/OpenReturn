@@ -11,6 +11,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
   repealedCreditColumnC,
   repealedCreditsOffered,
@@ -135,6 +136,6 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3540, Form3540FilingInfo>("form-3540", {
-    bindings: { ...header, ...partI, ...partII },
+    bindings: withRdpPartnerGaps({ ...header, ...partI, ...partII }),
   });
 }

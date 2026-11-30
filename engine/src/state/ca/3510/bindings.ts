@@ -4,6 +4,7 @@ import { defineForm, type BindingFn } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { atLeast } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3510FilingInfo } from "./filingInfo.js";
 import {
   figureCreditAvailable,
@@ -125,5 +126,7 @@ export function form3510Bindings(): Bindings {
 }
 
 export function register(): void {
-  defineForm<Form3510, Form3510FilingInfo>("form-3510", { bindings: form3510Bindings() });
+  defineForm<Form3510, Form3510FilingInfo>("form-3510", {
+    bindings: withRdpPartnerGaps(form3510Bindings()),
+  });
 }

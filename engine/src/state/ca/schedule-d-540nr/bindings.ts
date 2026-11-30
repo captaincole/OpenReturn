@@ -9,6 +9,7 @@ import { numberOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { federalCapitalGain, line1Cells } from "../schedule-d-ca/bindings.js";
 import { adjustment } from "../schedule-d-ca/lines.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { ScheduleD540NRFilingInfo } from "./filingInfo.js";
 import type { ScheduleD540NRFigures } from "./lines.js";
 import type { ScheduleD540NR } from "./types.js";
@@ -82,5 +83,5 @@ const BINDINGS: Bindings = {
 };
 
 export function register(): void {
-  defineForm<ScheduleD540NR, Info>("schedule-d-540nr", { bindings: BINDINGS });
+  defineForm<ScheduleD540NR, Info>("schedule-d-540nr", { bindings: withRdpPartnerGaps(BINDINGS) });
 }

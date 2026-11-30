@@ -4,6 +4,7 @@ import { defineForm, type BindingFn } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank, roundDollars } from "../../../money.js";
 import { unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { childRowBindings } from "./childRows.js";
 import { caEitcOutcome, creditLine, PART_YEAR_GAP, tableChildren } from "./credit.js";
 import type { CaEitcBusiness, Form3514FilingInfo } from "./filingInfo.js";
@@ -74,8 +75,9 @@ const businessGap = (reason: string) => (_: Lines, info: Form3514FilingInfo) => 
  * 1, question d) checks it.
  */
 function separatedSpouseBox(info: Form3514FilingInfo): boolean {
-  const separate =
-    info.filingStatus === "married_filing_separately" || info.filingStatus === "head_of_household";
+  // The California filing status: an RDP couple files married/RDP for California.
+  const status = info.californiaFilingStatus;
+  const separate = status === "married_filing_separately" || status === "head_of_household";
   const answers = info.caEitcAnswers ?? {};
   const apart =
     answers.livedApartLastSixMonths === true || answers.legallySeparatedApartAtYearEnd === true;
@@ -145,13 +147,13 @@ const partYearBindings: Bindings = {
 
 export function register(): void {
   defineForm<Form3514, Form3514FilingInfo>("form-3514", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       ...headerAndPartIBindings,
       ...childRowBindings(),
       ...partIVBindings,
       ...partYearBindings,
       ...partVIIBindings(),
       ...partIXBindings(),
-    },
+    }),
   });
 }
