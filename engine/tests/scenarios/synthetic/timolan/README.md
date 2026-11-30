@@ -4,7 +4,9 @@ Timolan Varedhar is single and lives in Odessa, Texas. Every name and amount her
 
 He is the tax director of Malkier Basin Energy Inc, a made-up domestic oil and gas corporation, and has one W-2 from it. He prepares the corporation's Form 1118 and its Schedules I, the reduction of foreign oil and gas taxes. The decision `decisions.scope.must_file_1118` files Form 1118, and the two Schedule I facts file Schedule I. The return is federal only: Texas has no income tax.
 
-The packet is a test fixture, not a real filing. An individual attaches Form 1118 only with a section 962 election, and Timolan makes none. The corporation's forms go with its Form 1120. Schedule I sends nothing to his Form 1040.
+The packet is a test fixture, not a real filing. The corporation's forms go with its Form 1120. Schedule I sends nothing to his Form 1040.
+
+An individual attaches Form 1118 only with a section 962 election, so the engine treats this return as one with the election; it does not compute that tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
 
 Forms that file: Form 1040, Form 1118 (two copies), Schedule I (Form 1118) (two copies: the general category, then the foreign branch category). The scenario checks all three.
 
@@ -38,5 +40,5 @@ Form 1118 takes two amounts from Schedule I, which are stated answers until a jo
 | 1118 Part III lines 2, 4, 7, 10 | the two line 14 amounts; their sum, below Part II line 10 | 204,750; 285,000; 489,750; 489,750 |
 | 1040 lines 1a, 11a | W-2 box 1 | 195,000 |
 | 1040 line 15 | 195,000 − 15,750 | 179,250 |
-| 1040 line 16 | 1,192.50 + 4,386 + 12,072.50 + 18,216 (24% bracket) | 35,867 |
-| 1040 line 37 | 35,867 − 35,000 withheld | 867 |
+| 1040 line 16 | the section 962 tax is not computed | gap |
+| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |

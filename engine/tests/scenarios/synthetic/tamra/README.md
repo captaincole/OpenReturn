@@ -8,7 +8,7 @@ She is a trade consultant with a W-2. She is a U.S. shareholder of a controlled 
 
 - Part III figures her GILTI deduction with its section 78 amount. A 962 electing individual takes only the GILTI part of the deduction, "but no other deductions or amounts" (26 CFR 1.962-1(b)(1)(i)(B)(3), `cfr-26-2025::sec::s1.962-1::b-1-i-B`), so Parts I and II are blank and line 21 is 0 (decision 8993-3 in the form's `DECISIONS.md`). The unit tests check the arithmetic of Parts I and II and of the limitation (lines 25 to 27).
 - Her section 962 taxable income (line 24) is her inclusions and their section 78 amounts: $120,000 under section 951(a)(1), $250,000 of GILTI and $50,000 of section 78 amount (`cfr-26-2025::sec::s1.962-1::b-1-i-A`). It is more than line 23, so the limitation does not apply.
-- Nothing from Form 8993 reaches Form 1040. With a section 962 election, the CFC income does not go on Schedule 1 lines 8n or 8o; "report the tax with respect to the section 962 election on Form 1040 or 1040-SR, line 16" (`irs-1040-inst-2025::sec::line-8o::b01`). The engine does not compute that tax, so her Form 1040 holds only her wages. A real return also has Forms 8992, 1118 and 5471, and the section 962 tax on line 16 (box 3, "962", `irs-1040-inst-2025::sec::line-16::b01`).
+- Nothing from Form 8993 reaches Form 1040. With a section 962 election, the CFC income does not go on Schedule 1 lines 8n or 8o; "report the tax with respect to the section 962 election on Form 1040 or 1040-SR, line 16" (`irs-1040-inst-2025::sec::line-8o::b01`). The return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 35a are blank. A real return also has Forms 8992, 1118 and 5471, and the section 962 tax on line 16 (box 3, "962", `irs-1040-inst-2025::sec::line-16::b01`).
 
 Forms that file: Form 1040, Form 8993.
 
@@ -29,6 +29,7 @@ Forms that file: Form 1040, Form 8993.
 | 1040 line 1a, 9, 11a | W-2 box 1                                              | 185,000 |
 | 1040 line 12e, 14    | single standard deduction                              | 15,750  |
 | 1040 line 15         | 185,000 − 15,750                                       | 169,250 |
-| 1040 line 16         | 1,192.50 + 4,386 + 12,072.50 + 24% × 65,900 = 33,467   | 33,467  |
+| 1040 line 16         | the section 962 tax is not computed                    | gap     |
+| 1040 line 18 to 24   | they read line 16                                      | blank   |
 | 1040 line 25a, 33    | W-2 box 2                                              | 34,000  |
-| 1040 line 34, 35a    | 34,000 − 33,467                                        | 533     |
+| 1040 line 34, 35a    | they read line 24                                      | blank   |

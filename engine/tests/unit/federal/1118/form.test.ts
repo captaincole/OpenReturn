@@ -19,6 +19,7 @@ import catalogJson from "../../../../src/federal/1118/catalog.json";
 import { form1118Figures, partIIILines } from "../../../../src/federal/1118/figures.js";
 import type { Form1118FilingInfo } from "../../../../src/federal/1118/filingInfo.js";
 import { FEDERAL_FORMS } from "../../../../src/federal/index.js";
+import { SECTION_962_TAX_REASON } from "../../../../src/federal/section962.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { catalog } from "../../../../src/registry.js";
 import {
@@ -69,6 +70,17 @@ const generalCopy = (run: ReturnType<typeof evaluate>) =>
   (run.result.filingInfo as Form1118FilingInfo).form1118?.copies.find(
     (copy) => copy.key === GENERAL_KEY,
   );
+
+/* Form 1040 line 16, its box 3 and the lines that read it: a gap or blank with the election (federal/section962.ts). */
+const SECTION_962_GAP_FIELDS = [
+  "form-1040.line.16_from_other_form",
+  "form-1040.line.16_other_form_number",
+  "form-1040.line.16",
+  "form-1040.line.18",
+  "form-1040.line.22",
+  "form-1040.line.24",
+  "form-1040.line.37",
+];
 
 function otherForms(run: ReturnType<typeof evaluate>): Record<string, string> {
   const out: Record<string, string> = {};
@@ -229,12 +241,15 @@ describe("every field has a rule", () => {
   });
 });
 
-describe("it sends nothing to the individual's return", () => {
-  it("every other form is the same with and without Form 1118", () => {
-    const withForm = evaluate();
-    const without = evaluate(ownFacts, withoutDecision);
-    expect(without.files).toBe(false);
-    expect(otherForms(withForm)).toEqual(otherForms(without));
+describe("it sends no amount to the individual's return", () => {
+  it("every other form is the same with and without Form 1118, but for the section 962 gap on Form 1040 line 16", () => {
+    const withForm = otherForms(evaluate());
+    const run = evaluate(ownFacts, withoutDecision);
+    expect(run.files).toBe(false);
+    const without = otherForms(run);
+    const changed = Object.keys(withForm).filter((key) => withForm[key] !== without[key]);
+    expect(changed).toEqual(SECTION_962_GAP_FIELDS);
+    expect(JSON.parse(withForm["form-1040.line.16"]!).reason).toBe(SECTION_962_TAX_REASON);
   });
 
   it("no Form 1116 and no Schedule 3 from the corporation's taxes", () => {

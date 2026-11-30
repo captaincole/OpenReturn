@@ -4,7 +4,9 @@ Tigraine Ashcombe is single and lives in Tampa, Florida. Every name and amount h
 
 She is the finance director of Pellwick Instruments Inc, a made-up domestic corporation, and has one W-2 from it. She prepares the corporation's Form 1118 and its Schedule J. Both belong to the corporation's Form 1120, which the engine does not prepare. The decision `decisions.scope.must_file_1118` files Form 1118, and the stated Schedule J fact files Schedule J. The return is federal only: Florida has no income tax.
 
-The packet is a test fixture, not a real filing, as for `moridin` and `mandelain`. An individual attaches Form 1118 only with a section 962 election, and Tigraine makes none: her real return holds Form 1040 only. Schedule J sends nothing to her Form 1040.
+The packet is a test fixture, not a real filing, as for `moridin` and `mandelain`. An individual attaches Form 1118 only with a section 962 election. Schedule J sends no amount to her Form 1040.
+
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
 
 Forms that file: Form 1040, Form 1118 (two copies, one for each category), Schedule J (Form 1118). The golden PDFs hold Schedule J, the summary copy of Form 1118 and Form 1040.
 
@@ -36,7 +38,7 @@ Lines 2, 4 and 10 have no amount: no category has a loss, and no U.S. income is 
 | Part IV | 0 + 25,000; 0 + 125,000 | 25,000; 125,000 |
 | Form 1118 (general) | line 7 355,000 ÷ 450,000 = 0.788889 × 94,500 | 74,550 |
 | 1040 line 15 | 156,000 − 15,750 | 140,250 |
-| 1040 line 16 | 1,192.50 + 4,386 + 12,072.50 + 8,856 (24% bracket) | 26,507 |
-| 1040 line 37 | 26,507 − 26,000 | 507 |
+| 1040 line 16 | the section 962 tax is not computed | gap |
+| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |
 
 Form 1118, Schedule B, Part II, line 7 of each copy is stated as the category's line 11 above (`form1118.ts`), until Form 1118 reads Schedule J (`federal/1118-schedule-j/QUESTIONS.md`, Links to join).

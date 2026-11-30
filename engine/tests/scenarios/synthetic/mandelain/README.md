@@ -4,7 +4,9 @@ Mandelain Osterhale is single and lives in Lubbock, Texas. Every name and amount
 
 She is the tax manager of Corvane Basin Fabrication Inc, a made-up domestic corporation, and has one W-2 from it. She prepares the corporation's Form 1118 and its Schedule J. Both belong to the corporation's Form 1120, which the engine does not prepare. The decision `decisions.scope.must_file_1118` files Form 1118, and the stated Schedule J fact files Schedule J. The return is federal only: Texas has no income tax.
 
-The packet is a test fixture, not a real filing, as for `moridin`. An individual attaches Form 1118 only with a section 962 election, and Mandelain makes none: her real return holds Form 1040 only. Schedule J sends nothing to her Form 1040.
+The packet is a test fixture, not a real filing, as for `moridin`. An individual attaches Form 1118 only with a section 962 election. Schedule J sends no amount to her Form 1040.
+
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
 
 Forms that file: Form 1040, Form 1118 (five copies, one for each category), Schedule J (Form 1118). The golden PDFs hold Schedule J, the summary copy of Form 1118 (section 951A: line 7 21,574 ÷ 2,000,000 = 0.0107870 × 420,000 = 4,531) and Form 1040.
 
@@ -40,7 +42,7 @@ Forms that file: Form 1040, Form 1118 (five copies, one for each category), Sche
 | Part III line 5 | 100,000 + 7,000 − 77,049; 25,000; 200,000 − 72,426; 500,000 − 2,000 − 289,705; 40,000 − 30,820 | 29,951; 25,000; 127,574; 208,295; 9,180 |
 | Part IV line 6 | 400,000 − 10,000 − 299,565; 0 + 12,000; 300,000 − 230,435 | 90,435; 12,000; 69,565 |
 | 1040 line 15 | 142,000 − 15,750 | 126,250 |
-| 1040 line 16 | 1,192.50 + 4,386 + 12,072.50 + 5,496 (24% bracket) | 23,147 |
-| 1040 line 37 | 23,147 − 21,500 | 1,647 |
+| 1040 line 16 | the section 962 tax is not computed | gap |
+| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |
 
 Form 1118, Schedule B, Part II, line 7 of each copy is stated as the category's line 11 above (`form1118.ts`), until Form 1118 reads Schedule J (`federal/1118-schedule-j/QUESTIONS.md`, Links to join).

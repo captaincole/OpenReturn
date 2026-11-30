@@ -19,6 +19,7 @@ import type { BaseFilingInfo } from "../../filingInfo.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import type { MustFileFallback, ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { hasSection962Election, section962InclusionReason } from "../section962.js";
 import { digitsOf } from "./copy.js";
 import { form5471Totals, type Form5471Copy, type Form5471Totals } from "./corporations.js";
 import type { Form5471FilingInfo } from "./filingInfo.js";
@@ -103,7 +104,11 @@ export function form5471Line8n(info: Info): number | Unsupported | undefined {
   const gap = spouseInItemHGap(copies, info);
   if (gap) return gap;
   const total = sum(...copies.map((copy) => line8nAmount(incomeOf(copy))));
-  return total === 0 ? undefined : total;
+  if (total === 0) return undefined;
+  // With a section 962 election the inclusion is not on line 8n (irs-1040-inst-2025::sec::line-8o::b01).
+  return hasSection962Election(info)
+    ? unsupported(section962InclusionReason("8n", "section 951(a)"))
+    : total;
 }
 
 /* Schedule I line 6 of the copies with a Schedule I: whole dollars or a gap; waits while one waits. */

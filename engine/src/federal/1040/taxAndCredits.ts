@@ -9,6 +9,7 @@ import { amtGap } from "../6251/foreignTaxCredit.js";
 import { form8621Amount } from "../8621/totals.js";
 import { form8978Tax, line16BoxEntry } from "../8978/receivers.js";
 import { filesScheduleJ, scheduleJTax } from "../schedule-j/form.js";
+import { hasSection962Election, SECTION_962_TAX_REASON } from "../section962.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import { form8814Tax } from "./form8814Lines.js";
 import { taxWithoutScheduleJ } from "./taxOnIncome.js";
@@ -37,9 +38,21 @@ export function line16(form: Form, info: Form1040FilingInfo) {
   const lumpSumTax = form4972Tax(info); // box 2
   const fundTax = section1291Tax(info); // box 3, Form 8621
   const partnerTax = form8978Tax(info); // box 3, Form 8978
+  const electionTax = section962Tax(info); // box 3, "962"
 
-  return sumWhenAllKnown(taxOnIncome, childsTax, lumpSumTax, fundTax, partnerTax);
+  return sumWhenAllKnown(taxOnIncome, childsTax, lumpSumTax, fundTax, partnerTax, electionTax);
 }
+
+/*
+ * MANUAL EDIT: line 16 also takes the "Tax with respect to a section 962
+ * election ... reduced by the amount of any foreign tax credits claimed on Form
+ * 1118 ... Check box 3 and enter the amount and “962” in the space next to
+ * that box. Attach a statement showing how you figured the tax"
+ * (irs-1040-inst-2025::sec::line-16::b01). 0 without the election; the engine
+ * does not compute the tax, so with it the part is a gap (federal/section962.ts).
+ */
+const section962Tax = (info: Form1040FilingInfo): LineAmount =>
+  hasSection962Election(info) ? unsupported(SECTION_962_TAX_REASON) : 0;
 
 const form4972Files = (info: Form1040FilingInfo) => info.mustFile?.["form-4972"]?.value === true;
 
@@ -80,10 +93,11 @@ const SECTION_1291_TAX = "1291TAX";
 
 /*
  * The box 3 entries on line 16: the section 1291 tax (Form 8621) and the
- * Form 8978 tax, each with its amount; or why box 3 is not known: the other
- * box 3 taxes are not modeled.
+ * Form 8978 tax, each with its amount; or why box 3 is not known: the
+ * section 962 tax is a gap, and the other box 3 taxes are not modeled.
  */
 function box3Entries(info: Form1040FilingInfo, without: string): string[] | Unsupported {
+  if (hasSection962Election(info)) return unsupported(SECTION_962_TAX_REASON);
   const gap = info.form8621Totals?.gap;
   if (gap !== undefined) return unsupported(gap);
   const fund = form8621Amount(info.form8621Totals, (amounts) => amounts.section1291Tax);
