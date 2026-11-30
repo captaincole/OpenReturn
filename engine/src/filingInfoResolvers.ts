@@ -4,7 +4,6 @@ import {
   CAPITAL_LOSS_CARRYOVER_KEYS,
   CA_MISC_DEDUCTION_KEYS,
   CA_PAYMENT_KEYS,
-  NET_INVESTMENT_INCOME_KEYS,
   SPOUSE_KEYS,
   getSection1256Facts,
   isDividendFactKey,
@@ -32,26 +31,14 @@ import { resolve8919Info } from "./federal/8919/resolveInfo.js";
 import { cleanVehicleSchedules } from "./federal/8936/resolveInfo.js";
 import { planForm8949Copies, totalsByBox } from "./federal/8949/copyPlan.js";
 import type { Form8949FilingInfo } from "./federal/8949/filingInfo.js";
-import type { Form8960FilingInfo } from "./federal/8960/filingInfo.js";
-import { NIIT_THRESHOLDS } from "./federal/8960/lines.js";
-import {
-  investmentSignals,
-  magiUpperBound,
-  tradeOrBusinessAnswersMissing,
-} from "./federal/8960/mustFile.js";
+import { resolve8960Info } from "./federal/8960/resolveInfo.js";
 import { resolve8962Info } from "./federal/8962/resolveInfo.js";
 import { form965AReachesSchedule2 } from "./federal/965-a/receivers.js";
-import {
-  k1KeysWithRoute,
-  receivedAt,
-  receivedOnReturn,
-  routedOnReturn,
-} from "./federal/passThrough/receipts.js";
+import { k1KeysWithRoute, receivedAt, routedOnReturn } from "./federal/passThrough/receipts.js";
 import type { Route } from "./federal/passThrough/routing.js";
 import type { Schedule2FilingInfo } from "./federal/schedule-2/filingInfo.js";
 import { resolveScheduleAInfo } from "./federal/schedule-a/resolveInfo.js";
 import type { ScheduleDFilingInfo } from "./federal/schedule-d/filingInfo.js";
-import { resolveScheduleEInfo } from "./federal/schedule-e/resolveInfo.js";
 import { resolveScheduleHInfo } from "./federal/schedule-h/resolveInfo.js";
 import { resolveScheduleSEInfo } from "./federal/schedule-se/resolveInfo.js";
 import type { BaseFilingInfo } from "./filingInfo.js";
@@ -371,63 +358,8 @@ const SCHEDULE_D_ROUTES: Route[] = [
   "schedule_d_line_19",
 ];
 
-/*
- * irs-8960-inst-2025::sec::who-must-file::b01 and application-to-individuals::b01:
- * MAGI over the filing-status threshold, with investment income (investmentSignals).
- * MAGI is an upper bound from facts (magiUpperBound), so a missed 8960 needs income
- * with no facts; set decisions.scope.must_file_8960 for that case.
- */
-export function resolve8960Info(inputs: ResolverInputs): Form8960FilingInfo {
-  const status = filingStatusOf(inputs);
-  const threshold = status ? NIIT_THRESHOLDS[status] : undefined;
-  // With no filing status yet, count a spouse's income too, and test the lowest threshold.
-  const joint = status === undefined || status === "married_filing_jointly";
-  const { hasInvestment, ...signals } = investmentSignals(inputs, joint);
-  const magi = magiUpperBound(inputs, joint);
-  const underEvery = magi <= Math.min(...Object.values(NIIT_THRESHOLDS));
-  const resolution = resolveMustFile(inputs.decisionByKey, {
-    explicitKey: "decisions.scope.must_file_8960",
-    fallbacks:
-      threshold === undefined && hasInvestment && !underEvery
-        ? []
-        : [
-            {
-              rule: `fallback: investment income present (${hasInvestment}) and MAGI (upper bound) $${magi} > $${threshold ?? "?"}`,
-              value: hasInvestment && threshold !== undefined && magi > threshold,
-            },
-          ],
-  });
-  // Line 9b (…::sec::line-9b-state-local-and-foreign-income-tax::b02): the taxpayer's allocation.
-  const allocableTax = num(inputs, "state_local_tax.allocable_to_investment_income");
-  const itemizes = resolveScheduleAInfo(inputs).mustFile?.["schedule-a"]?.value === true;
-  const asked = resolution.value === true && itemizes;
-  // Line 4b reads Schedule E's lines, so only while Schedule E files.
-  const scheduleE = resolveScheduleEInfo(inputs);
-  const rentalProperties =
-    scheduleE.mustFile?.["schedule-e"]?.value === true ? scheduleE.rentalProperties : undefined;
-  const openAnswers =
-    resolution.value === true ? tradeOrBusinessAnswersMissing(inputs, rentalProperties) : [];
-  // Line 10 (…::sec::line-10-additional-modifications::b01): optional, recorded only when stated.
-  const additionalModifications = num(inputs, NET_INVESTMENT_INCOME_KEYS.additionalModifications);
-  return {
-    mustFile: { "form-8960": resolution },
-    missingInputs: {
-      "form-8960": [
-        ...(asked
-          ? missingInputs({ "state_local_tax.allocable_to_investment_income": allocableTax })
-          : []),
-        ...openAnswers,
-      ],
-    },
-    // Line 4b's scheduleCNonpassive; line 5b's nonpassiveBusinessKeys and capitalLossCarriedIn.
-    ...signals,
-    rentalProperties,
-    stateLocalTaxAllocableToInvestmentIncome: allocableTax,
-    additionalModifications,
-    passThroughBusiness: receivedOnReturn(inputs, "schedule_e_part_ii"),
-    passThroughNetInvestmentAdjustment: receivedOnReturn(inputs, "form_8960_line_7"),
-  };
-}
+/* Form 8960's resolver lives in its own folder; Schedule 2 below reads it. */
+export { resolve8960Info };
 
 /*
  * Default: required when Schedule SE (line 4), Form 4137 (line 5), Form 8919
