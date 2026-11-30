@@ -14,6 +14,7 @@ import { withForm8814 } from "../8814/totals.js";
 import { scheduleDReceipt } from "../8824/receivers.js";
 import { describeItem, entityTitle } from "../passThrough/items.js";
 import { receivedAmounts, roundedWithReceived, type Receipt } from "../passThrough/receipts.js";
+import { blankZeroDollars, columnG, qofGapOf } from "./columnG.js";
 import type { ScheduleDFilingInfo } from "./filingInfo.js";
 import { allowableLoss } from "./lines.js";
 import type { ScheduleD } from "./types.js";
@@ -37,32 +38,11 @@ type Fn = BindingFn<ScheduleD, ScheduleDFilingInfo, keyof ScheduleD>;
 /*
  * MANUAL EDIT: a gain deferred into a qualified opportunity fund (code Z) or a
  * deferred gain now included (code Y) is a Form 8949 row in box C or I (line 3)
- * or box F or L (line 10), with its amount in column (g)
- * (irs-8949-inst-2025::sec::how-to-report-an-election-to-defer-tax-on::b02;
- * how-to-report-gain-previously-deferred-in-a::b01). Form 8997 gives the
+ * or box F or L (line 10), with its amount in column (g). Form 8997 gives the
  * amounts (resolveInfo.ts); Form 8949 does not print the rows yet, and names
  * them on its column (g). A QOF fact the engine cannot read holds the line.
+ * Column (g) of every line is columnG.ts.
  */
-const QOF_TERM: Record<string, "shortTerm" | "longTerm"> = { "3": "shortTerm", "10": "longTerm" };
-
-const LINE_3_ADJUSTMENTS =
-  "Requires summing column (g) adjustments only for Form 8949 Part I transactions with Box C or I checked; engine lacks per-box-type filtered aggregation.";
-const LINE_10_ADJUSTMENTS =
-  "Form 8949 Part II has only one aggregate totals row with no per-box (F/L) breakdown. The engine cannot isolate adjustments for box F or box L transactions until 8949 ingests per-box totals.";
-
-function qofGapOf(line: string, info: ScheduleDFilingInfo): string | undefined {
-  const term = QOF_TERM[line];
-  return term === undefined ? undefined : info.qofScheduleDGaps?.[term];
-}
-
-/* Column (g) of line 3 or 10: the QOF rows' amounts, or the reason the line had. */
-const qofAdjustment =
-  (line: "3" | "10", without: string): Fn =>
-  (_, info) => {
-    const gap = qofGapOf(line, info);
-    if (gap !== undefined) return unsupported(gap);
-    return info.qofColumnG?.[QOF_TERM[line]] ?? unsupported(without);
-  };
 
 const QOF_UNANSWERED =
   "No qualified opportunity fund investment fact or must-file decision for Form 8997 answers whether a QOF investment was disposed of.";
@@ -83,9 +63,8 @@ function boxLineBindings(): Partial<{
   [K in keyof ScheduleD]: BindingFn<ScheduleD, ScheduleDFilingInfo, K>;
 }> {
   const out: Record<string, Fn> = {};
-  out["0.line.3_adjustments"] = qofAdjustment("3", LINE_3_ADJUSTMENTS);
-  out["0.line.10_adjustments"] = qofAdjustment("10", LINE_10_ADJUSTMENTS);
   for (const [line, boxes] of BOX_LINES) {
+    out[`0.line.${line}_adjustments`] = (_, info) => columnG(line, boxes, info);
     const totalsOf = (info: ScheduleDFilingInfo) =>
       boxes.map((box) => info.form8949BoxTotals?.[box]).filter((total) => total !== undefined);
     const gapOf = (info: ScheduleDFilingInfo) =>
@@ -484,23 +463,22 @@ export function register(): void {
         qualifiedDividendsAnswer(form) === false ? true : undefined,
     },
 
+    formatters: {
+      "0.line.1b_adjustments": blankZeroDollars,
+      "0.line.2_adjustments": blankZeroDollars,
+      "0.line.8b_adjustments": blankZeroDollars,
+      "0.line.9_adjustments": blankZeroDollars,
+    },
+
     unsupported: {
-      "0.line.1b_adjustments":
-        "Schedule D line 1b col (g) — depends on Form 8949 Part I adjustments, which aren't modeled yet.",
       "0.line.8a_gain_loss":
         "Schedule D Part II line 8a (long-term trades bypassing Form 8949) — no fact-level flag distinguishes long-term bypass from short-term bypass.",
-      "0.line.8b_adjustments":
-        "Schedule D line 8b col (g) — depends on Form 8949 Part II adjustments, which aren't modeled yet.",
       "0.line.1a_cost":
         "No fact key exists for aggregated short-term cost basis on 1099-B/DA transactions where basis was reported to IRS with no adjustments (the line 1a bypass bucket). Needs new fact ingestion path.",
-      "0.line.2_adjustments":
-        "Requires summing column (g) adjustments only for Form 8949 Part I transactions with Box B or H checked; engine lacks per-box-type filtered aggregation.",
       "0.line.8a_proceeds":
         "Line 8a covers long-term trades that bypass Form 8949 (basis IRS-reported, no adjustments). No fact-level flag distinguishes long-term bypass trades from short-term bypass trades — sumFacts cannot filter by the form_8949_box decision. Bind when a decision-filtered sum rule is available.",
       "0.line.8a_cost":
         "Line 8a covers long-term trades that bypass Form 8949 (basis IRS-reported, no adjustments). No fact-level flag distinguishes long-term bypass trades from short-term bypass trades — sumFacts cannot filter by the form_8949_box decision.",
-      "0.line.9_adjustments":
-        "Form 8949 Part II has only one aggregate totals row with no per-box (E/K) breakdown. The engine cannot isolate adjustments for box E or box K transactions until 8949 ingests per-box totals.",
       "1.line.17_both_gains_no":
         "This boolean is true when line 15 or line 16 is NOT a gain (i.e., zero or negative). Requires a conditional-comparison rule not yet in the library.",
       "0.line.1a_proceeds":

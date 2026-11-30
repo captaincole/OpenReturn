@@ -65,7 +65,7 @@ describe("totalsByBox", () => {
     ]);
     expect(totals["partII.boxD"]?.proceeds).toBeCloseTo(123);
     expect(totals["partII.boxD"]?.cost).toBeCloseTo(49.2);
-    expect(totals["partII.boxE"]).toEqual({ proceeds: 5, cost: 60 });
+    expect(totals["partII.boxE"]).toEqual({ proceeds: 5, cost: 60, adjustment: 0 });
   });
 
   it("counts a missing basis as 0", () => {
@@ -73,6 +73,25 @@ describe("totalsByBox", () => {
     expect(totalsByBox([{ ...sale, basis: undefined }])["partII.boxE"]).toEqual({
       proceeds: 306,
       cost: 0,
+      adjustment: 0,
     });
+  });
+
+  it("adds column (g) with cents and marks the box adjusted, -0- included", () => {
+    const [first, second, third] = trades("partI.boxA", 3);
+    const totals = totalsByBox([
+      { ...first, adjustment: { code: "W", amount: 120.4 } },
+      { ...second, adjustment: { code: "W", amount: 0 } },
+      third,
+    ]);
+    expect(totals["partI.boxA"]?.adjustment).toBeCloseTo(120.4);
+    expect(totals["partI.boxA"]?.adjusted).toBe(true);
+  });
+
+  it("a row whose column (g) is a gap makes the box a gap", () => {
+    const [sale] = trades("partII.boxF", 1);
+    const totals = totalsByBox([{ ...sale, adjustment: { code: "H", amountGap: "no amount" } }]);
+    expect(totals["partII.boxF"]?.gap).toBe("no amount");
+    expect(totals["partII.boxF"]?.adjusted).toBeUndefined();
   });
 });

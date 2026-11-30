@@ -189,7 +189,9 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
     const run = evaluate([...otherFacts, qof("new", { dateAcquired: "2025-04-01" })]);
     expect(run.value("schedule-d", "0.line.10_gain_loss")).toBe(-10000);
     expect(run.value("schedule-d", "0.line.15_net_long_term_gain_loss")).toBe(40000);
-    expect(run.field("schedule-d", "0.line.3_adjustments")).toMatchObject(UNSUPPORTED);
+    // No short-term QOF row and no adjusted sale in box C or I: line 3 is blank.
+    expect(run.field("schedule-d", "0.line.3_adjustments")).not.toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-d", "0.line.3_adjustments")).toBeUndefined();
     expect(run.field("schedule-d", "0.line.3_gain_loss")?.ok).toBe(false);
   });
 
@@ -199,7 +201,7 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
       qof("late", { dateAcquired: "2025-02-15", gainYear: 2024 }),
     ]);
     expect(run.value("form-8997", "0.part1.row1_long_term_deferred_gain")).toBe(10000);
-    expect(run.field("schedule-d", "0.line.10_adjustments")).toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-d", "0.line.10_adjustments")).toBeUndefined();
     expect(run.value("schedule-d", "0.line.15_net_long_term_gain_loss")).toBe(50000);
   });
 
@@ -213,7 +215,7 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
       ...otherFacts,
       qof("rental", { dateAcquired: "2025-04-01", specialGainCode: "B" }),
     ]);
-    expect(run.field("schedule-d", "0.line.10_adjustments")).toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-d", "0.line.10_adjustments")).toBeUndefined();
     const line11 = run.field("schedule-d", "0.line.11_long_term_gain_other_forms");
     expect(line11).toMatchObject(UNSUPPORTED);
     expect((line11 as { reason: string }).reason).toContain("Form 4797 line 2");
@@ -222,7 +224,7 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
 
   it("a holding with no deferral or inclusion this year leaves both lines as they were", () => {
     const run = evaluate([...otherFacts, qof("old")]);
-    expect(run.field("schedule-d", "0.line.10_adjustments")).toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-d", "0.line.10_adjustments")).toBeUndefined();
     expect(run.field("schedule-d", "0.line.10_gain_loss")?.ok).toBe(false);
     expect(run.field("schedule-d", "0.line.10_gain_loss")).not.toMatchObject(UNSUPPORTED);
     expect(run.value("schedule-d", NO)).toBe(true);
@@ -270,10 +272,8 @@ describe("no Form 8997 facts, nothing changes", () => {
     expect(run.field("schedule-d", NO)).toMatchObject(UNSUPPORTED);
     expect(run.value("schedule-d", "0.line.8b_gain_loss")).toBe(50000);
     expect(run.field("schedule-d", "0.line.10_gain_loss")).not.toMatchObject(UNSUPPORTED);
-    const total = run.field("form-8949", "1.part2.totals_adjustment_amount");
-    expect((total as { reason: string }).reason).toBe(
-      "Adjustment amounts (column g) are not modeled yet.",
-    );
+    // No sale has an adjustment: the column (g) total is 0 (printed blank).
+    expect(run.value("form-8949", "1.part2.totals_adjustment_amount")).toBe(0);
   });
 
   it("the decision that the form does not file answers No", () => {
