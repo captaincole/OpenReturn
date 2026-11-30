@@ -248,6 +248,7 @@ export * from "./kinds/socialSecurity.js";
 export * from "./kinds/spouse.js";
 export * from "./kinds/studentLoanInterest.js";
 export * from "./kinds/taxCreditBond.js";
+export * from "./kinds/taxFavoredAccounts.js";
 export * from "./kinds/timber.js";
 export * from "./kinds/timberChecks.js";
 export * from "./kinds/tipCredit.js";
