@@ -1,0 +1,5 @@
+# Decisions: Form 5695
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5695-1 | 2026-11-29 | Form 5695 | Line 32a is a box that says the joint occupancy rule applies: another occupant of the home paid part of an item. Is it checked for every joint occupant, or only when the allocation lowers a credit? | Section B, joint occupancy: "If the aggregate credit that would be allowed to all occupants for any item of property exceeds the credit limit ... Check the box on line 32a and attach a statement" (`irs-5695-inst-2025::sec::section-b-residential-energy-property::b04`). | Line 32a: "Joint occupants of a home who are claiming the energy efficient home improvement credit must check the box on line 32a" (`irs-5695-inst-2025::sec::line-32a::b01`). | Text B, the line's own instruction: checked whenever an item records what all occupants paid. Line 7c in Part I follows the same rule (`lines-5a-and-5b::b02`). | None: only the box. | `federal/5695/bindings.ts` | Not checked: the box is a reporting rule. |
