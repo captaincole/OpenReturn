@@ -32,10 +32,10 @@ Each item is a doubt with no conflicting text. "Done" means the engine applies t
 
 ## Links to join
 
+Joined (2026-11-29): Schedule A (Form 8992) reads line 6 in U.S. dollars, and the name and reference ID of the Form 5471 fact, for each CFC whose shareholder states its Schedule A shares in `cfc_tested_item.<slug>` under the same slug (`federal/8992-schedule-a/sources.ts`). Lines 8, 9c, 9d and 10c bound the stated shares of columns (g) to (j). A corporation with Schedule I-1 answers and no `cfc_tested_item` fact gets a Schedule A row when its filer is in Category 5a or 5b, and Form 8992 and Schedule A file and wait for the shares (done 2026-11-29: `federal/8992-schedule-a/QUESTIONS.md`, "Links to join"). Category 5c alone, Category 4 alone, or no category makes no row. `testedItems.ts` carries the filer categories for that test.
+
 | Schedule I-1 (this form) | Joins |
 | --- | --- |
-| Lines 6, 7, 8, 9c, 9d and 10c in U.S. dollars (`testedItems.ts`, `cfcTestedItemsInDollars`) | Schedule A (Form 8992) columns (c) or (d), (g), (h), (j) and (i) (`irs-8992-inst-2025::sec::schedule-a::b03` to `b05`). Schedule A merges with its own fact `cfc_tested_item.<slug>`; the join replaces that fact with this export. A corporation with no Form 5471 copy is in the export when its answers are stated (`::schedule-a::b02`). |
-| Line 9c in U.S. dollars | Schedule A column (h). The form prints line 9c in functional currency only; the export converts it at the line 6 rate. |
 | Line 7 | Separate Schedule Q, line 3 column (xii), the tested income group's taxes (`irs-1118-inst-2025::sec::part-i-foreign-corporation-s-tested-income::b02`). |
 | Lines 1 to 6 | Separate Schedule Q, line 3, the tested income group (`irs-5471-inst-2025::sec::line-3-5::b01`). |
 | Line 2b | Form 5471 Schedule I, Worksheet A (the subpart F income). |

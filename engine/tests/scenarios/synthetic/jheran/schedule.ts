@@ -1,7 +1,8 @@
 /*
  * Jheran's Schedule G answers for Tamarind Optics Partners LP (README.md).
  * Every amount is made up, in U.S. dollars. The four properties are recorded
- * out of order on purpose: the form lists them by fair market value.
+ * out of order on purpose: the form lists them by fair market value. Each
+ * has the id his Schedule H events name (events.ts).
  */
 
 import type {
@@ -43,6 +44,7 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
   properties: [
     {
       // Contributed in 2024: a U.S. building, effectively connected income property.
+      id: "warehouse",
       contributionYear: 2024,
       description: "Warehouse at 2200 Commerce Street, Dallas, Texas",
       recoveryPeriod: "39 years",
@@ -64,6 +66,7 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
     },
     {
       // Contributed in 2023: a section 197(f)(9) intangible with no tax basis.
+      id: "goodwill",
       contributionYear: 2023,
       description: "Customer relationships and goodwill of Balisande Instruments",
       recoveryPeriod: "15 years",
@@ -85,6 +88,7 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
     },
     {
       // Contributed in 2025 and moved to a foreign corporation the same year.
+      id: "land",
       contributionYear: 2025,
       description: "Land at 2200 Commerce Street, Dallas, Texas",
       section197f9: false,
@@ -99,6 +103,7 @@ export const tamarindScheduleG: ForeignPartnershipScheduleGFactValue = {
     },
     {
       // Contributed in 2025, with a partial acceleration event in June.
+      id: "trademarks",
       contributionYear: 2025,
       description: "U.S. trademark registrations for the Balisande optics line",
       recoveryPeriod: "15 years",

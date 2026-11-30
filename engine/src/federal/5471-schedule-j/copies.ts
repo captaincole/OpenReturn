@@ -5,7 +5,8 @@
  * each separate category of income, and a TOTAL one when it has more than one
  * (irs-5471-inst-2025::sec::schedule-j::b01, ::schedule-j::b03). A required
  * Schedule J with no answers prints its header, leaves its lines blank, and
- * lists its fact key as a missing input.
+ * lists its fact key as a missing input. Line 3 and line 9 column (f) read
+ * separate Schedules H and R when they file for the corporation (sources.ts).
  */
 
 import {
@@ -21,12 +22,16 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { form5471Totals, type Form5471Copy } from "../5471/corporations.js";
 import {
   categoryEntries,
+  line9ColumnFWithScheduleR,
   partIGrid,
   partIILines,
   totalEntries,
+  withLine3FromScheduleH,
+  type EntryGrid,
   type PartIGrid,
   type PartIILines,
 } from "./lines.js";
+import { line3FromScheduleH, scheduleJSourcesFor, type ScheduleJSources } from "./sources.js";
 
 /* The categories of filer that complete separate Schedule J (the chart, page 8). */
 export const SCHEDULE_J_FILER_CATEGORIES: readonly ForeignCorporationFilerCategory[] = [
@@ -71,12 +76,25 @@ export function requiresScheduleJ(copy: Form5471Copy): boolean {
 export const isScheduleJCode = (code: string): code is ScheduleJCategoryCode =>
   (SCHEDULE_J_CATEGORY_CODES as readonly string[]).includes(code);
 
+/* A category's stated lines, with line 3 from separate Schedule H when it files (sources.ts). */
+function entriesOf(
+  category: ScheduleJCategory,
+  categories: readonly ScheduleJCategory[],
+  sources: ScheduleJSources,
+): EntryGrid {
+  const scheduleH = sources.scheduleH;
+  const stated = categoryEntries(category);
+  if (scheduleH === undefined) return stated;
+  return withLine3FromScheduleH(stated, line3FromScheduleH(scheduleH, category, categories));
+}
+
 /* A category's own copy. */
 function categoryCopy(
   form5471: Form5471Copy,
   partKey: string,
   answers: ForeignCorporationScheduleJValue,
   category: ScheduleJCategory,
+  entries: EntryGrid,
 ): ScheduleJCopy {
   return {
     form5471,
@@ -85,9 +103,18 @@ function categoryCopy(
     sanctionedCountryCode:
       category.code === SANCTIONED_COUNTRY_CATEGORY ? category.sanctionedCountryCode : undefined,
     missingShareholderInformation: answers.missingShareholderInformation === true,
-    partI: partIGrid(categoryEntries(category)),
+    partI: partIGrid(entries),
     partII: category.recapture === undefined ? undefined : partIILines(category.recapture),
   };
+}
+
+/* The TOTAL copy, or the only one: line 9 column (f) must equal Schedule R's column (d) total, negative. */
+function withScheduleRLine9(copy: ScheduleJCopy, sources: ScheduleJSources): ScheduleJCopy {
+  const scheduleR = sources.scheduleR;
+  if (scheduleR === undefined || copy.partI === undefined) return copy;
+  const line9 = copy.partI["9"];
+  const columnF = line9ColumnFWithScheduleR(line9.f, scheduleR.total);
+  return { ...copy, partI: { ...copy.partI, "9": { ...line9, f: columnF } } };
 }
 
 /* The answer still missing: the whole fact, or the country code of a 901j category. */
@@ -103,22 +130,26 @@ function waitsForAnswer(answers: ForeignCorporationScheduleJValue | undefined): 
 function copiesOf(
   form5471: Form5471Copy,
   answers: ForeignCorporationScheduleJValue | undefined,
+  sources: ScheduleJSources,
 ): ScheduleJCopy[] {
   const partKey = makeForeignCorporationScheduleJFactKey(form5471.slug);
   const categories = answers?.categories ?? [];
   if (answers === undefined || categories.length === 0) {
     return [{ form5471, partKey, code: undefined, missingShareholderInformation: false }];
   }
-  const own = categories.map((category) => categoryCopy(form5471, partKey, answers, category));
-  if (categories.length === 1) return own;
+  const entries = categories.map((category) => entriesOf(category, categories, sources));
+  const own = categories.map((category, index) =>
+    categoryCopy(form5471, partKey, answers, category, entries[index]!),
+  );
+  if (categories.length === 1) return own.map((copy) => withScheduleRLine9(copy, sources));
   const total: ScheduleJCopy = {
     form5471,
     partKey,
     code: TOTAL_CODE,
     missingShareholderInformation: answers.missingShareholderInformation === true,
-    partI: partIGrid(totalEntries(categories.map(categoryEntries))),
+    partI: partIGrid(totalEntries(entries)),
   };
-  return [...own, total];
+  return [...own, withScheduleRLine9(total, sources)];
 }
 
 /* Every Schedule J from the facts, in the order of the Forms 5471. */
@@ -126,7 +157,9 @@ export function scheduleJTotals(inputs: ResolverInputs): Form5471ScheduleJTotals
   const required = (form5471Totals(inputs)?.copies ?? []).filter(requiresScheduleJ);
   const answers = getForeignCorporationScheduleJFacts(inputs.facts);
   const answersOf = (copy: Form5471Copy) => answers.find((fact) => fact.slug === copy.slug)?.value;
-  const copies = required.flatMap((copy) => copiesOf(copy, answersOf(copy)));
+  const copies = required.flatMap((copy) =>
+    copiesOf(copy, answersOf(copy), scheduleJSourcesFor(inputs, copy.slug)),
+  );
   const waiting = required
     .filter((copy) => waitsForAnswer(answersOf(copy)))
     .map((copy) => makeForeignCorporationScheduleJFactKey(copy.slug));

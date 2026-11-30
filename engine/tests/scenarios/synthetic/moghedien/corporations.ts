@@ -8,6 +8,7 @@
  */
 
 import type {
+  CfcTestedItemValue,
   ForeignCorporationBalanceSheet,
   ForeignCorporationIncomeStatement,
   ForeignCorporationOtherInformation,
@@ -171,4 +172,27 @@ export const BRIGHTWATER_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
   ],
   interestExpense: 45000,
   interestIncome: 3200,
+};
+
+/*
+ * Schedule A (Form 8992): her pro rata shares (Regulations section
+ * 1.951A-1(d)). She owns all the stock of each company for the whole year,
+ * so each share is 100% of the Schedule I-1 dollars. The name, the EIN or
+ * reference ID and line 6 come from her Forms 5471 and their Schedules I-1.
+ * Kestrel, a tested income CFC: line 6 $359,602, line 8 $956,389, line 10c
+ * $14,155, line 9d $48,967.
+ */
+export const KESTREL_SCHEDULE_A_SHARES: CfcTestedItemValue = {
+  proRataShare: 359602,
+  proRataShareOfQbai: 956389,
+  proRataShareOfTestedInterestIncome: 14155,
+  proRataShareOfTestedInterestExpense: 48967,
+};
+
+/* Brightwater, a tested loss CFC: line 6 −$151,515, line 9c $43,478, line 10c $4,216, line 9d $15,810. */
+export const BRIGHTWATER_SCHEDULE_A_SHARES: CfcTestedItemValue = {
+  proRataShare: 151515,
+  proRataShareOfTestedLossQbai: 43478,
+  proRataShareOfTestedInterestIncome: 4216,
+  proRataShareOfTestedInterestExpense: 15810,
 };

@@ -6,7 +6,8 @@ Form: Form 8992 (Rev. December 2022), for 2025 returns. Instructions: Instructio
 
 - The filer is an individual, never a member of a U.S. consolidated group. Every line takes the face's "not a member" text, which reads Schedule A (Form 8992), line 1 (`specific-instructions::b01`). Schedule B is out of scope.
 - One computation. Schedule A computes Form 8992's amounts once (`federal/8992-schedule-a/lines.ts`, `form8992Amounts`), because column (l) multiplies Part II line 5. Form 8992 reads those amounts (`lines.ts`), so its line 5 always equals the amount column (l) allocates.
-- Who files: its decision `decisions.scope.must_file_8992`; else a stated CFC (`cfc_tested_item.<slug>`); else Schedule A's own decision. Before this change, Schedule A waited for the Form 8992 decision. It no longer does.
+- Who files: its decision `decisions.scope.must_file_8992`; else a stated CFC (`cfc_tested_item.<slug>`), or a Form 5471 corporation with Schedule I-1 answers whose filer is in Category 5a or 5b (a U.S. shareholder who owns section 958(a) stock: `who-must-file::b01`; `irs-5471-inst-2025::sec::category-5-filers::b01`, `::b04`, `::b06`); else Schedule A's own decision. Such a corporation without its `cfc_tested_item` fact waits for the shares (`federal/8992-schedule-a/QUESTIONS.md`, "Links to join"). Before this change, Schedule A waited for the Form 8992 decision. It no longer does.
+- Form 8960's MAGI upper bound takes a CFC's own line 6 while its share is not stated: a share is never more than line 6.
 - Line 5 goes to Schedule 1 line 8o (`part-ii::b01`; `irs-1040-inst-2025::sec::line-8o::b01`), then Form 1040 line 8. Schedule A sends nothing itself, so the inclusion counts once.
 - California does not conform: Schedule CA (540) line 8o copies Schedule 1 line 8o in column A and subtracts it in column B (`ca-540-sched-ca-inst-2025::sec::line-8-other-income::b03`). Schedule CA (540NR) runs the same rule.
 - Form 8960's must-file upper bound on MAGI now adds the CFCs' pro rata shares of tested income. The tax on Form 8960 does not change: GILTI is not in its investment income lines.
@@ -31,7 +32,7 @@ None for Form 8992. Its `DECISIONS.md` has no row. Doubt 1 reads two texts, but 
 ### Pattern change
 
 - **One Form 8992 for each spouse.** Before: when both spouses own CFC stock, every line of Form 8992 is unsupported. After: each spouse files one copy of Form 8992 and Schedule A, and Schedule 1 line 8o adds both copies' line 5.
-- **A section 962 election.** Before: line 8o always takes line 5, and Form 1040 line 16 has no section 962 tax. After: a decision key for the election moves the inclusion off line 8o, and the engine computes the corporate-rate tax with the section 250 deduction on line 16.
+- **A section 962 election.** Before: with the election, line 8o and Form 1040 line 16 are named gaps. After: a decision key for the election moves the inclusion off line 8o, and the engine computes the corporate-rate tax with the section 250 deduction on line 16.
 
 ### The doubts
 
@@ -40,7 +41,7 @@ None for Form 8992. Its `DECISIONS.md` has no row. Doubt 1 reads two texts, but 
 3. **Line 5 of 0.** Default: Schedule 1 line 8o stays blank and Schedule 1 does not file for it. No dollars change.
 4. **Name change.** "If the name of the person filing the return changed within the past 3 years, include the prior name(s) in parentheses" (`name-change::b01`). No fact holds a prior name of an individual. Default: the current names only. No dollars change.
 5. **Item B on a joint return.** The person filing is both spouses ("A & B"), so the shareholder's name always differs and item B holds the shareholder's SSN (`item-b-identifying-number::b01`). Same reading as Schedule A doubt 5. No dollars change.
-6. **Section 962 election.** "If you made a section 962 election and have an income inclusion under section 951 or 951A, do not report that income on line 8n or 8o ... Instead, report the tax ... on Form 1040 or 1040-SR, line 16" (`irs-1040-inst-2025::sec::line-8o::b01`). The engine has no fact for the election and does not compute that tax. Line 8o always takes line 5. A person with the election needs a preparer. This changes dollars for that person only.
+6. **Section 962 election.** "If you made a section 962 election and have an income inclusion under section 951 or 951A, do not report that income on line 8n or 8o ... Instead, report the tax ... on Form 1040 or 1040-SR, line 16" (`irs-1040-inst-2025::sec::line-8o::b01`). The engine does not compute that tax. When Form 1118 or Form 8993 files (an individual files either only with the election), line 8o and Form 1040 line 16 are named gaps (`federal/section962.ts`). A person with the election needs a preparer. This changes dollars for that person only.
 7. **Section 250 deduction (Form 8993).** An individual takes it only with a section 962 election (`irs-1040-inst-2025::sec::itemized-deductions::b01`). Form 8993 states its GILTI inclusion as a fact; it does not read line 5 here. No dollars change without the election.
 8. **Foreign tax credit.** GILTI is a separate Form 1116 category. Deemed-paid taxes (section 960) need a corporation or a section 962 election. The engine does not route GILTI to Form 1116. A direct foreign tax on a GILTI amount is rare for an individual.
 9. **Law library.** The federal law file is not installed in this worktree, so no statute was read. Schedule A doubt 10 notes that the library holds section 951A as amended for years after 2025 (no net DTIR). For `docs/law-findings.md`: same point.
@@ -72,4 +73,4 @@ A preparer filled 13 cases from the blank form and the instructions only. No dol
 | Part II lines 3a to 3c                 | stated rule; regulation examples with numbers (1.951A-4(c))                   |
 | Schedule 1 line 8o                     | stated rule (`part-ii::b01`, `line-8o::b01`)                                  |
 | Schedule CA line 8o                    | stated rule (`line-8-other-income::b03`)                                      |
-| Section 962 election, two shareholders | not handled (doubt 6, proposals)                                              |
+| Section 962 election, two shareholders | named gaps on line 8o and Form 1040 line 16 (doubt 6, proposals)              |

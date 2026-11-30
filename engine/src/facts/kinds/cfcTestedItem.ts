@@ -11,7 +11,13 @@
  * were recorded is the order of the rows. Every amount is in U.S. dollars:
  * Schedule I-1 lines 6 to 10c "must be converted to U.S. dollars"
  * (irs-5471-inst-2025::sec::schedule-i-1::b01), so the engine converts nothing.
- * The corporation's own return (Form 5471) is not read: these are stated answers.
+ *
+ * A CFC whose Form 5471 is on this return under the same slug
+ * (foreign_corporation.<slug>) with its Schedule I-1 answers stated: the
+ * engine reads the name, the EIN or reference ID and line 6 from there
+ * (federal/8992-schedule-a/sources.ts), so this fact states only the owner's
+ * pro rata shares. A line 6 stated here too must agree with Schedule I-1 to
+ * the dollar, or the schedule is a gap. Any other CFC states every field.
  */
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -19,8 +25,8 @@ type FactRow = { key: string; value: unknown; category: string };
 export type CfcStockOwner = "taxpayer" | "spouse";
 
 export interface CfcTestedItemValue {
-  /* Column (a): the CFC's name (schedule-a::b02). */
-  name: string;
+  /* Column (a): the CFC's name (schedule-a::b02). Absent when its Form 5471 gives it. */
+  name?: string;
   /* Column (a): names it had within the past 3 years, printed in parentheses after the name (::b02). Absent: none. */
   priorNames?: string[];
   /* Column (b): the CFC's EIN, when it has one: "you must enter that EIN" (::b02). */
@@ -33,8 +39,9 @@ export interface CfcTestedItemValue {
    * Columns (c) and (d): Schedule I-1 line 6, "The line 6 result can be positive
    * or negative" (irs-5471-inst-2025::sec::line-6-5::b01). Above 0 is tested
    * income, below 0 a tested loss (irs-8992-inst-2025::sec::schedule-a::b03).
+   * Absent when the CFC's Schedule I-1 answers are stated on this return.
    */
-  testedIncomeOrLoss: number;
+  testedIncomeOrLoss?: number;
   /*
    * Column (e) or (f): the shareholder's pro rata share of that tested income or
    * tested loss (Regulations section 1.951A-1(d)(2) and (d)(4), ::b03), as a
@@ -59,7 +66,7 @@ export interface CfcTestedItemFact {
 const CFC_TESTED_ITEM_CATEGORY = "foreign";
 const CFC_TESTED_ITEM_PREFIX = "cfc_tested_item.";
 
-/* The slug names the corporation; a Form 5471 fact of the same CFC can share it later (federal/8992-schedule-a/QUESTIONS.md). */
+/* The slug names the corporation: the slug of its Form 5471 fact, foreign_corporation.<slug>, when it has one. */
 export function makeCfcTestedItemFactKey(cfcSlug: string): string {
   return `${CFC_TESTED_ITEM_PREFIX}${cfcSlug}`;
 }

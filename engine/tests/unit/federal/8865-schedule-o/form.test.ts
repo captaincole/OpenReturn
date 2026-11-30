@@ -119,16 +119,19 @@ describe("Schedule O who files (schedule-o-form-8865-transfer-of::b01)", () => {
     );
   });
 
-  it("bryne, a Category 3 filer with no Schedule O fact, now waits for it", () => {
-    const run = evaluateScenario({
-      filing: { id: "bryne", taxYear: bryneScenario.taxYear },
-      facts: bryneScenario.facts,
-      decisions: bryneScenario.decisions,
-      authEmail: null,
-    });
-    expect(pendingInputs(run).pendingFacts).toContain(
-      makeForeignPartnershipTransferKey("montebrisa"),
-    );
+  it("bryne, a Category 3 filer, waits for his Schedule O fact and lists nothing with it", () => {
+    const key = makeForeignPartnershipTransferKey("montebrisa");
+    const pendingWith = (facts: typeof bryneScenario.facts) =>
+      pendingInputs(
+        evaluateScenario({
+          filing: { id: "bryne", taxYear: bryneScenario.taxYear },
+          facts,
+          decisions: bryneScenario.decisions,
+          authEmail: null,
+        }),
+      ).pendingFacts;
+    expect(pendingWith(bryneScenario.facts.filter((fact) => fact.key !== key))).toContain(key);
+    expect(pendingWith(bryneScenario.facts)).toEqual([]);
   });
 });
 

@@ -12,7 +12,7 @@
 - The form files only by the decision `decisions.scope.must_file_1118`. No fact files it, and an individual's own foreign taxes stay on Form 1116.
 - The answers are the filer's own facts (`facts/kinds/corporateForeignTaxCredit.ts`): `corporate_ftc.filer` (header, lines 8a, 8b and 10, Part III line 9), one `corporate_ftc.category.<slug>` for each category, and `corporate_ftc.schedule_h`. No official document holds them.
 - One copy for each category; the copy with the largest Part II line 14 is the summary copy, with Part III and Schedule H (`::part-iii-summary-of-separate-credits::b01`). Later copies print pages 1 to 7.
-- The form sends nothing to Form 1040 or Schedule 3: the engine does not compute the tax of a section 962 election (no rule names section 962 today).
+- The form sends no amount to Form 1040 or Schedule 3. Its filing marks the return as one with a section 962 election (`federal/section962.ts`): Form 1040 line 16 and Schedule 1 lines 8n and 8o are named gaps, because the engine does not compute the election's tax.
 
 Each item keeps its number (1 to 17), so other notes can name it.
 
@@ -53,7 +53,7 @@ The statute against the form, for `docs/law-findings.md`:
 
 ## Pattern change
 
-- **A section 962 computation** (Proposals, item 1). Before: Form 1118 sends nothing to Form 1040, and an elector's tax is not figured. After: a layer between Forms 5471, 8992, 8993 and 1040 figures the tax at the corporate rate on the inclusions, takes the Form 1118 credit against it and writes the Form 1040 line 16 amount with "962".
+- **A section 962 computation** (Proposals, item 1). Before: Form 1118 sends no amount to Form 1040, and its filing makes Form 1040 line 16 a named gap. After: a layer between Forms 5471, 8992, 8993 and 1040 figures the tax at the corporate rate on the inclusions, takes the Form 1118 credit against it and writes the Form 1040 line 16 amount with "962".
 - **Column 2(b)(2) as text** (Proposals, item 2). Before: the catalog types the three boxes and their total as amounts, so the PTEP group code is unsupported. After: a catalog rebuild types them as text, and the engine prints the code it already figures.
 - **Attached pages** (Proposals, item 3). Before: a table with more lines than the form prints makes the copy unsupported. After: the engine writes the attached or computer-generated schedule the instructions allow (`::schedule-h::b01`), and the copy computes.
 
@@ -81,7 +81,7 @@ These lines take amounts from other forms. Each is a stated answer now; join it 
 
 ## Proposals for a discussion
 
-1. **A section 962 computation.** Today the form sends nothing to Form 1040. To compute an elector's tax the engine would need: the section 951(a) inclusions and the GILTI inclusion as the individual's facts (Form 5471 Schedule I and Form 8992 carry them), the section 250 deduction (Form 8993), the tax at the section 11 rate on those amounts, the Form 1118 credit against that tax, and a new Form 1040 line 16 part ("962", box 3) with its statement. It would also move those inclusions out of the Form 1116 limitation (`irs-pub-514-2025::sec::limit-on-the-credit::b02`). That is a new layer between Forms 5471, 8992 and 1040, so it waits for a person.
+1. **A section 962 computation.** Today the form's filing makes Form 1040 line 16 and Schedule 1 lines 8n and 8o named gaps (`federal/section962.ts`). To compute an elector's tax the engine would need: the section 951(a) inclusions and the GILTI inclusion as the individual's facts (Form 5471 Schedule I and Form 8992 carry them), the section 250 deduction (Form 8993), the tax at the section 11 rate on those amounts, the Form 1118 credit against that tax, and a new Form 1040 line 16 part ("962", box 3) with its statement. It would also move those inclusions out of the Form 1116 limitation (`irs-pub-514-2025::sec::limit-on-the-credit::b02`). That is a new layer between Forms 5471, 8992 and 1040, so it waits for a person.
 2. **Column 2(b)(2) as text.** The catalog types the three boxes as amounts; the instructions say they hold a code. A catalog rebuild (the `catalog-form-fields` skill) would let the engine print the code it already figures.
 3. **Attached pages.** Schedule A prints 3 lines, Schedules C and E 6, Schedule D 5, Schedule H 2 product lines and 5 categories. More is unsupported, because the engine writes no attachment or computer-generated schedule (`::schedule-h::b01`).
 

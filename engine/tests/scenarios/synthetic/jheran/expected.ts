@@ -134,6 +134,78 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     ],
   },
   // Form 8865, from the partnership's statements (facts.ts), checked by hand on 2026-11-29.
+  /*
+   * Schedule H from his answers (events.ts); added after the schedule was
+   * joined to Schedule G. Each row's column (a) is the property's Schedule G
+   * line, and each amount matches Schedule G Part II.
+   */
+  "form-8865-schedule-h": {
+    engineFields: {
+      // Part I row 1, column (d) — 150,000 − 0, not more than 1,170,000 (1.721(c)-5(d)(3)); Schedule G line 2 (d)
+      "form-8865-schedule-h.0.part1.row_1_col_d": 150000,
+      // Part I row 1, column (e) — the section 734 adjustment (decision 8865-schedule-h-1)
+      "form-8865-schedule-h.0.part1.row_1_col_e": 150000,
+      // Part IV row 1, column (e) — (1,920,000 + 990,000 + 428,846) × 63 / 70; Schedule G total (b)
+      "form-8865-schedule-h.0.part4.row_1_col_e": 3004961,
+      // Part V row 1, column (d) — 350,000 × 25%; Schedule G line 4 (e)
+      "form-8865-schedule-h.0.part5.row_1_col_d": 87500,
+    },
+    renderedText: {
+      "form-8865-schedule-h.0.header.name_of_filer": "Jheran Balisande",
+      "form-8865-schedule-h.0.header.partnership_name": "Tamarind Optics Partners LP",
+      "form-8865-schedule-h.0.part1.row_1_col_a": "2",
+      "form-8865-schedule-h.0.part1.row_1_col_c": "06/30/2025",
+      "form-8865-schedule-h.0.part4.row_1_col_c": "7%",
+      "form-8865-schedule-h.0.part4.row_1_col_d": "63%",
+      "form-8865-schedule-h.0.part5.row_1_col_a": "4",
+      "form-8865-schedule-h.0.part6.row_1_supplemental_information":
+        "Part IV, row 1, column (e) by property: Schedule G, Part I, line 1 $1,728,000; Schedule G, Part I, line 2 $891,000; Schedule G, Part I, line 3 $385,961",
+    },
+    renderedBlank: [
+      "form-8865-schedule-h.0.header.successor_partnership",
+      "form-8865-schedule-h.0.part1.row_2_col_a",
+      "form-8865-schedule-h.0.part2.row_1_col_a",
+      "form-8865-schedule-h.0.part3.row_1_col_a",
+    ],
+    renderedChecked: [
+      "form-8865-schedule-h.0.header.filing_year_tax_year_of_contribution",
+      "form-8865-schedule-h.0.header.filing_year_annual_reporting",
+      "form-8865-schedule-h.0.part1.row_1_col_f",
+    ],
+  },
+  /*
+   * Schedule O from his answers (facts.ts): the two properties of his
+   * January 6, 2025 contribution, lines 2 and 4 of his Schedule G. Section
+   * 721(c) property under the gain deferral method: column (g) is 0.
+   */
+  "form-8865-schedule-o": {
+    engineFields: {
+      // Row 10 (Tangible property used in trade or business), column (c) — the land
+      "form-8865-schedule-o.0.part1.row_10_col_c": 600000,
+      // Row 18 (Intangible property, other than section 197(f)(9)), column (d) — the trademarks' basis
+      "form-8865-schedule-o.0.part1.row_18_col_d": 300000,
+      // Totals, column (c) — 600,000 + 1,500,000: his Form 8865 contribution
+      "form-8865-schedule-o.0.part1.total_col_c": 2100000,
+      // Totals, column (d) — 250,000 + 300,000
+      "form-8865-schedule-o.0.part1.total_col_d": 550000,
+      // Totals, column (g) — Gain recognized on transfer
+      "form-8865-schedule-o.0.part1.total_col_g": 0,
+    },
+    renderedText: {
+      "form-8865-schedule-o.0.header.name_of_transferor": "Jheran Balisande",
+      "form-8865-schedule-o.0.part1.row_18_col_a": "01/06/2025",
+      "form-8865-schedule-o.0.part1.row_18_col_e": "15 years",
+      "form-8865-schedule-o.0.part1.3a_percent_before_transfer": "60",
+      "form-8865-schedule-o.0.part1.3b_percent_after_transfer": "70",
+    },
+    renderedBlank: ["form-8865-schedule-o.0.part1.row_10_col_e"],
+    renderedChecked: [
+      "form-8865-schedule-o.0.header.1a_section_721c_partnership_yes",
+      "form-8865-schedule-o.0.header.1b_gain_deferral_method_yes",
+      "form-8865-schedule-o.0.header.2_platform_contribution_no",
+      "form-8865-schedule-o.0.part3.904f3_gain_recognition_no",
+    ],
+  },
   "form-8865": {
     engineFields: {
       // Schedule B, line 1a — Gross receipts or sales

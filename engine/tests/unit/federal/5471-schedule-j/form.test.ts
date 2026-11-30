@@ -8,7 +8,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { loadFromFixtures, type Catalog } from "../../../../src/catalog.js";
 import { evaluateForm } from "../../../../src/engine.js";
 import {
+  makeForeignCorporationDistributionsFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationScheduleHFactKey,
   makeForeignCorporationScheduleJFactKey,
   type ForeignCorporationFactValue,
   type ForeignCorporationScheduleJValue,
@@ -227,10 +229,30 @@ describe("the copies (::schedule-j::b01, ::schedule-j::b03)", () => {
       key,
       value,
     });
+    // Its own Schedule H (line 3: 5c(ii) 225,000) and Schedule R (line 9 column (f): 70,000), as the PAS copy above.
+    const otherEarnings = {
+      netIncomePerForeignBooks: 225000,
+      adjustments: {},
+      passiveCategory: 225000,
+    };
+    const otherDistributions = {
+      distributions: [
+        {
+          date: "2025-06-30",
+          money: 70000,
+          parts: [
+            { treatment: "ptep_section_959a", amount: 50000 },
+            { treatment: "dividend_section_301c1", amount: 20000 },
+          ],
+        },
+      ],
+    };
     const facts = [
       ...base.facts,
       extra(makeForeignCorporationFactKey(otherSlug), other),
       extra(makeForeignCorporationScheduleJFactKey(otherSlug), otherAnswers),
+      extra(makeForeignCorporationScheduleHFactKey(otherSlug), otherEarnings),
+      extra(makeForeignCorporationDistributionsFactKey(otherSlug), otherDistributions),
     ];
     expect(spec.copies?.count(infoOf(facts))).toBe(4);
     const headers = [0, 1, 2, 3].map((index) => {
@@ -301,5 +323,122 @@ describe("no facts, nothing changes", () => {
     ] as const) {
       expect(withJ.value(formId, id)).toBe(withoutJ.value(formId, id));
     }
+  });
+});
+
+const SCHEDULE_H = makeForeignCorporationScheduleHFactKey(SLUG);
+const SCHEDULE_R = makeForeignCorporationDistributionsFactKey(SLUG);
+
+/* The facts with one fact's value replaced; null drops it. */
+function withFact(facts: TaxFactRow[], key: string, value: unknown): TaxFactRow[] {
+  return facts.flatMap((fact) => {
+    if (fact.key !== key) return [fact];
+    return value === null ? [] : [{ ...fact, value }];
+  });
+}
+
+const earnings = base.facts.find((fact) => fact.key === SCHEDULE_H)!.value as {
+  passiveCategory: number;
+};
+
+/* Line 3 stated on both categories, as a Category 1a filer with no Schedule H states it. */
+const statedLine3 = {
+  ...answers,
+  categories: answers.categories.map((category) => ({
+    ...category,
+    lines: { ...category.lines, "3": { a: 1000 } },
+  })),
+};
+
+describe("line 3 from separate Schedule H line 5c (irs-5471-inst-2025::sec::line-3-4::b01)", () => {
+  it("each category's line 3, column (a), is its line 5c amount: 5c(i) 410,000 general, 5c(ii) 225,000 passive", () => {
+    expect(copyValues(base.facts, 0).get("0.part1.3_col_a")).toBe(410000);
+    expect(copyValues(base.facts, 1).get("0.part1.3_col_a")).toBe(225000);
+    expect(copyValues(base.facts, 2).get("0.part1.3_col_a")).toBe(635000);
+  });
+
+  it("a stated line 3 is not read while Schedule H files", () => {
+    const facts = factsWith({ answers: statedLine3 });
+    expect(copyValues(facts, 0).get("0.part1.3_col_a")).toBe(410000);
+  });
+
+  it("Schedule H's split moves line 3 of both copies, and line 14 with it", () => {
+    const facts = withFact(base.facts, SCHEDULE_H, { ...earnings, passiveCategory: 200000 });
+    expect(copyValues(facts, 0).get("0.part1.3_col_a")).toBe(435000);
+    expect(copyValues(facts, 1).get("0.part1.3_col_a")).toBe(200000);
+    expect(copyValues(facts, 0).get("0.part1.14_col_a")).toBe(1432000 + 25000);
+  });
+
+  it("while Schedule H waits for its answers, line 3 waits too", () => {
+    const facts = withFact(base.facts, SCHEDULE_H, null);
+    expect(copyValues(facts, 0).get("0.part1.3_col_a")).toBeUndefined();
+    expect(evaluate(facts).missing).toEqual([]);
+  });
+
+  it("no Schedule H for a Category 1a filer: the stated line 3 stays the source", () => {
+    const facts = factsWith({ corporation: { categories: ["1a"] }, answers: statedLine3 });
+    expect(copyValues(facts, 0).get("0.part1.3_col_a")).toBe(1000);
+  });
+
+  it("Schedule H decided off: the stated line 3 stays the source", () => {
+    const decisions = [
+      ...base.decisions,
+      decision("decisions.scope.must_file_5471_schedule_h", false),
+    ];
+    const facts = factsWith({ answers: statedLine3 });
+    expect(evaluate(facts, decisions).value(FORM, "0.part1.3_col_a")).toBe(1000);
+  });
+
+  it("an RBT category has no line 5c: its line 3 and its base category's are gaps", () => {
+    const reSourced = { ...answers.categories[0]!, code: "RBT GEN" as const };
+    const facts = factsWith({
+      answers: { ...answers, categories: [...answers.categories, reSourced] },
+    });
+    const gap = (index: number) =>
+      (copyValues(facts, index).get("0.part1.3_col_a") as { unsupported?: boolean }).unsupported;
+    expect([gap(0), gap(2)]).toEqual([true, true]);
+    expect(copyValues(facts, 1).get("0.part1.3_col_a")).toBe(225000);
+  });
+});
+
+describe("line 9 column (f) and separate Schedule R column (d) (irs-5471-inst-2025::sec::line-9-3::b01)", () => {
+  const isGapValue = (value: unknown) => (value as { unsupported?: boolean })?.unsupported === true;
+
+  it("the TOTAL copy's line 9 column (f) is minus Schedule R's 170,000", () => {
+    expect(copyValues(base.facts, 2).get("1.part1.9_col_f")).toBe(-170000);
+  });
+
+  it("a Schedule R total that differs from the stated line 9 cells is a gap on the TOTAL copy only", () => {
+    const fewer = {
+      distributions: [
+        {
+          date: "2025-06-30",
+          money: 150000,
+          parts: [{ treatment: "dividend_section_301c1", amount: 150000 }],
+        },
+      ],
+    };
+    const facts = withFact(base.facts, SCHEDULE_R, fewer);
+    expect(isGapValue(copyValues(facts, 2).get("1.part1.9_col_f"))).toBe(true);
+    expect(copyValues(facts, 0).get("1.part1.9_col_f")).toBe(-100000);
+  });
+
+  it("one category: its only copy is checked", () => {
+    const facts = factsWith({ answers: { ...answers, categories: [answers.categories[0]!] } });
+    expect(isGapValue(copyValues(facts, 0).get("1.part1.9_col_f"))).toBe(true);
+  });
+
+  it("while Schedule R waits for its answers, line 9 column (f) of the TOTAL copy waits", () => {
+    const facts = withFact(base.facts, SCHEDULE_R, null);
+    expect(copyValues(facts, 2).get("1.part1.9_col_f")).toBeUndefined();
+  });
+
+  it("no Schedule R for a Category 1a filer: column (f) adds the stated cells", () => {
+    const facts = withFact(
+      factsWith({ corporation: { categories: ["1a"] }, answers: statedLine3 }),
+      SCHEDULE_R,
+      null,
+    );
+    expect(copyValues(facts, 2).get("1.part1.9_col_f")).toBe(-170000);
   });
 });

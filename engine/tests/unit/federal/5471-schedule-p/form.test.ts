@@ -277,9 +277,10 @@ describe("Schedule I line 6: the section 986(c) gain (irs-5471-inst-2025::sec::l
     expect(schedulePExchangeGainOf(info, SLUG)).toBe(1260);
   });
 
-  it("equals the amount the scenario states on Form 5471 Schedule I line 6, so Schedule 1 line 8z carries it", () => {
+  it("is Form 5471 Schedule I line 6, so Schedule 1 line 8z carries it (federal/5471/scheduleILine6.ts)", () => {
     const { info, other } = evaluate(base.facts);
-    expect(corporation.shareholderIncome?.ptepExchangeGainOrLoss).toBe(
+    expect(corporation.shareholderIncome?.ptepExchangeGainOrLoss).toBeUndefined();
+    expect(other("form-5471", "5.schedule_i.6_exchange_gain_loss_ptep")).toBe(
       schedulePExchangeGainOf(info, SLUG),
     );
     expect(other("schedule-1", "0.line.8z")).toBe(1260);

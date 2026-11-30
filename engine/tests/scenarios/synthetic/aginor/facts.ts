@@ -2,11 +2,13 @@
  * A made-up taxpayer (README.md): every name and amount is invented. No input
  * documents: the facts are the W-2 boxes as the document would print them,
  * and the answers he states about the foreign corporation he owns part of,
- * from its books (Form 5471 and its Schedule J have no input document).
+ * from its books (Form 5471 and its Schedules H, J and R have no input document).
  */
 
 import {
+  makeForeignCorporationDistributionsFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationScheduleHFactKey,
   makeForeignCorporationScheduleJFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
@@ -14,6 +16,7 @@ import {
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
+import { FJELLVIK_SCHEDULE_H, FJELLVIK_SCHEDULE_R } from "./scheduleH.js";
 import { FJELLVIK_SCHEDULE_J } from "./scheduleJ.js";
 
 export const AGINOR_USER_ID = "aginor-integration";
@@ -166,5 +169,17 @@ export const aginorFacts: TaxFactRow[] = [
     makeForeignCorporationScheduleJFactKey(FJELLVIK_SLUG),
     FJELLVIK_SCHEDULE_J,
     "Stated by Aginor from Fjellvik Survey Instruments AS's 2025 E&P schedules, by separate category.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationScheduleHFactKey(FJELLVIK_SLUG),
+    FJELLVIK_SCHEDULE_H,
+    "Stated by Aginor from Fjellvik Survey Instruments AS's 2025 accounts and E&P schedules.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationDistributionsFactKey(FJELLVIK_SLUG),
+    FJELLVIK_SCHEDULE_R,
+    "Stated by Aginor from Fjellvik Survey Instruments AS's 2025 board minutes and E&P schedules.",
   ),
 ];

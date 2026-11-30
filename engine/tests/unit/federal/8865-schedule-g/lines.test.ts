@@ -12,6 +12,7 @@ import {
   eventOccurred,
   filingYearBoxes,
   inLineOrder,
+  lineOfProperty,
   partIITotals,
   partVIRows,
   propertyLines,
@@ -194,6 +195,24 @@ describe("Line order and line 4a (general-instructions-2::b01, part-i-2::b01)", 
     expect(line?.section197f9).toBe(true);
     expect(line?.events.termination).toBe(true);
     expect(line?.events.acceleration).toBe(false);
+  });
+
+  it("a property's line by its id follows the same order, lines 5 and later included", () => {
+    const withIds = properties.map((each, index) => ({ ...each, id: `id${index}` }));
+    expect(lineOfProperty(withIds, "id1")).toBe(1);
+    expect(lineOfProperty(withIds, "id3")).toBe(2);
+    expect(lineOfProperty(withIds, "id0")).toBe(5);
+    expect(lineOfProperty(withIds, "id4")).toBe(6);
+  });
+
+  it("no line for an unknown id, or for an id two properties share", () => {
+    const withIds = properties.map((each, index) => ({
+      ...each,
+      id: index < 2 ? "same" : `id${index}`,
+    }));
+    expect(lineOfProperty(withIds, "missing")).toBeUndefined();
+    expect(lineOfProperty(withIds, "same")).toBeUndefined();
+    expect(lineOfProperty(properties, "id1")).toBeUndefined();
   });
 
   it("no line 4a with four or fewer properties", () => {

@@ -9,6 +9,7 @@ import type {
   ForeignCorporationDistributionsFactValue,
   ForeignCorporationIncomeStatement,
   ForeignCorporationOtherInformation,
+  ForeignCorporationSchedulePFactValue,
   ForeignCorporationShareholderIncome,
 } from "../../../../src/facts/index.js";
 
@@ -71,11 +72,11 @@ export const ZEEWIND_OTHER_INFORMATION: ForeignCorporationOtherInformation = {
 };
 
 /*
- * Schedule I: no subpart F income in 2025. Line 6: the exchange gain on the
- * year's distributions of her earlier-taxed earnings (section 986(c)).
+ * Schedule I: no subpart F income in 2025. Line 6, the exchange gain on the
+ * year's distributions of her earlier-taxed earnings (section 986(c)), is
+ * separate Schedule P's (ZEEWIND_SCHEDULE_P), so it is not stated here.
  */
 export const ZEEWIND_SHAREHOLDER_INCOME: ForeignCorporationShareholderIncome = {
-  ptepExchangeGainOrLoss: 1850,
   incomeBlocked: false,
   incomeUnblocked: false,
   hasExtraordinaryDispositionAccount: false,
@@ -122,6 +123,31 @@ export const ZEEWIND_DISTRIBUTIONS: ForeignCorporationDistributionsFactValue = {
       parts: [
         { treatment: "ptep_section_959a", amount: 48000 },
         { treatment: "dividend_section_245a", amount: 32000 },
+      ],
+    },
+  ],
+};
+
+/*
+ * Separate Schedule P, general category: her section 951(a)(1)(A) PTEP
+ * (group (j), column (e)(x)), €153,000 at the start of the year, all of it
+ * distributed: her 60% share of each Schedule R distribution. The dollar
+ * basis of each part is her adviser's figure from the years of her
+ * inclusions. Schedule I line 6 is the gain at each day's spot rate (Federal
+ * Reserve H.10): 64,776.00 − 64,200 + 35,310.00 − 34,900 + 17,602.50 −
+ * 17,400 + 56,428.80 − 55,767 = 1,850.30, so $1,850.
+ */
+export const ZEEWIND_SCHEDULE_P: ForeignCorporationSchedulePFactValue = {
+  categories: [
+    {
+      code: "GEN",
+      functionalCurrency: { beginningBalance: { j: 153000 } },
+      usDollars: { beginningBalance: { j: 172267 } },
+      distributions: [
+        { group: "j", date: "2025-03-31", functionalCurrency: 60000, dollarBasis: 64200 },
+        { group: "j", date: "2025-06-30", functionalCurrency: 30000, dollarBasis: 34900 },
+        { group: "j", date: "2025-09-30", functionalCurrency: 15000, dollarBasis: 17400 },
+        { group: "j", date: "2025-12-15", functionalCurrency: 48000, dollarBasis: 55767 },
       ],
     },
   ],

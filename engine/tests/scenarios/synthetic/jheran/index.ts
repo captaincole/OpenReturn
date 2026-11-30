@@ -13,7 +13,13 @@ import { jheranDecisions } from "./decisions.js";
 import { jheranExpected } from "./expected.js";
 import { JHERAN_TAX_YEAR, JHERAN_USER_ID, jheranFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8865-schedule-g", "form-8865", "form-1040"];
+const FORM_IDS = [
+  "form-8865-schedule-g",
+  "form-8865-schedule-h",
+  "form-8865-schedule-o",
+  "form-8865",
+  "form-1040",
+];
 
 export const jheranScenario: Scenario = {
   name: "jheran",

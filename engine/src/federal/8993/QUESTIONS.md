@@ -2,7 +2,7 @@
 
 Form 8993 (Rev. December 2025) figures the section 250 deduction for FDII and GILTI. The 2025 form and instructions keep the names FDII, GILTI, DTIR and QBAI, and the rates 37.5% and 50% (`irs-8993-inst-2025::sec::important-reminders::b01`, `::line-28::b01`, `::line-29::b01`). The engine uses only those.
 
-Who files: "All domestic corporations (and U.S. individual shareholders of controlled foreign corporations (CFCs) making a section 962 election (962 electing individual)) must use Form 8993" (`irs-8993-inst-2025::sec::who-must-file::b01`). The engine prepares an individual's return and has no fact for a section 962 election, so only the decision `decisions.scope.must_file_8993` files the form, and its filer is a 962 electing individual. The amounts are one stated fact, `section_250.deduction` (`facts/kinds/section250Deduction.ts`). Nothing from the form reaches Form 1040.
+Who files: "All domestic corporations (and U.S. individual shareholders of controlled foreign corporations (CFCs) making a section 962 election (962 electing individual)) must use Form 8993" (`irs-8993-inst-2025::sec::who-must-file::b01`). The engine prepares an individual's return and has no fact for a section 962 election, so only the decision `decisions.scope.must_file_8993` files the form, and its filer is a 962 electing individual. The amounts are one stated fact, `section_250.deduction` (`facts/kinds/section250Deduction.ts`). No amount from the form reaches Form 1040: its filing marks the return as one with the election, so Form 1040 line 16 is a named gap (`federal/section962.ts`).
 
 ## Two texts conflict
 
@@ -47,7 +47,7 @@ The library's section 250 is the text as amended for tax years beginning after 2
 
 ## Proposals for a discussion
 
-**A section 962 computation.** Today the engine computes Form 8993 but sends nothing to Form 1040. The Form 1040 instructions say: "report the tax with respect to the section 962 election on Form 1040 or 1040-SR, line 16, and attach a statement showing how you figured the tax" (`irs-1040-inst-2025::sec::line-8o::b01`); the tax is "reduced by the amount of any foreign tax credits claimed on Form 1118 ... Check box 3 and enter the amount and '962'" (`irs-1040-inst-2025::sec::line-16::b01`). The section 250 deduction is not on line 12e (`irs-1040-inst-2025::sec::itemized-deductions::b01`). A computation would need:
+**A section 962 computation.** Today the engine computes Form 8993, and its filing makes Form 1040 line 16 and Schedule 1 lines 8n and 8o named gaps (`federal/section962.ts`); the tax is not computed. The Form 1040 instructions say: "report the tax with respect to the section 962 election on Form 1040 or 1040-SR, line 16, and attach a statement showing how you figured the tax" (`irs-1040-inst-2025::sec::line-8o::b01`); the tax is "reduced by the amount of any foreign tax credits claimed on Form 1118 ... Check box 3 and enter the amount and '962'" (`irs-1040-inst-2025::sec::line-16::b01`). The section 250 deduction is not on line 12e (`irs-1040-inst-2025::sec::itemized-deductions::b01`). A computation would need:
 
 - A fact for the election, per CFC and year, and the rule that its inclusions leave Schedule 1 lines 8n and 8o.
 - The inclusions: section 951(a)(1) amounts (Form 5471 Schedule I) and the GILTI inclusion (Form 8992 Part II line 5), with their section 78 amounts.
@@ -56,7 +56,7 @@ The library's section 250 is the text as amended for tax years beginning after 2
 - A new part of Form 1040 line 16: the 962 tax, box 3 with "962", and the attached statement.
 - Later years: a distribution of earnings taxed under the election is income again to the extent it is more than the tax paid (`usc-26-2025::sec::s962::d`).
 
-Before: Form 8993 files and its lines compute; Form 1040 line 16 has no 962 tax. After: a 962 election fact moves the inclusions off Schedule 1 and adds the 962 tax to line 16.
+Before: Form 8993 files and its lines compute; Form 1040 line 16 is a named gap. After: a 962 election fact moves the inclusions off Schedule 1 and adds the 962 tax to line 16.
 
 ## Confidence by field group
 

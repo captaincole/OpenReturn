@@ -43,7 +43,7 @@ No pattern changed. Each proposal below would change one.
 | This form | The other form |
 | --- | --- |
 | Schedule E-1 columns (a) to (c), line 4 (the stated `group` of each Section 1 tax) | Separate Schedule Q: "Use Schedule Q to determine the taxes attributable to each income group" (`::schedule-e-1::b01`) |
-| Part I Section 1 line 6 plus Part III line 3 (functional currency) | Separate Schedule H line 2g: "This total and the amount reported on line 3 of Schedule E, Part III, are the appropriate reduction to current-year E&P for income taxes" (`::line-6-3::b01`). Export: `ScheduleEFigures.section1Line6` and `.part3Line3` of each copy (`figures.ts`) |
+| Part I Section 1 line 6 plus Part III line 3 (functional currency) | Separate Schedule H line 2g: "This total and the amount reported on line 3 of Schedule E, Part III, are the appropriate reduction to current-year E&P for income taxes. See Schedule H, line 2g" (`::line-6-3::b01`). Not joined (2026-11-29): line 2g is to "Reflect differences between the income tax expense (benefit) reported for book purposes and the income taxes deducted or added to E&P" (`::line-2g::b01`), a difference no text equates with these totals. Export: `ScheduleEFigures.section1Line6` and `.part3Line3` of each copy (`figures.ts`) |
 | Schedule E-1 columns (e)(i) to (e)(x) | Separate Schedule J column (e), the ten PTEP groups (`::schedule-e-1::b03`) |
 | Schedule E-1 line 11 | Separate Schedule J, the reclassification of section 959(c)(2) PTEP to 959(c)(1) (`::line-11-2::b01`, Example 4) |
 | Part I Section 2 columns (g) and (h) | The lower-tier corporation's own Schedule E-1 and Schedule J: its PTEP and PTEP group taxes |

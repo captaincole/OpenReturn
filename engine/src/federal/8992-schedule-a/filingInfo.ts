@@ -12,6 +12,20 @@ export interface Form8992ScheduleACfcRow extends PrintedRow {
   identifier: string;
 }
 
+/* One CFC as far as it is known: while the schedule waits, columns (a) to (d) only. */
+export interface Form8992ScheduleAListedRow extends PrintedRow {
+  key: string;
+  name?: string;
+  identifier?: string;
+}
+
+/* The header and the rows as far as they are known; the complete figures are one too. */
+export interface Form8992ScheduleAListing {
+  shareholder: CfcStockOwner;
+  rows: Form8992ScheduleAListedRow[];
+  copies: number;
+}
+
 /*
  * The schedule, as Form 8992 reads it: the rows, line 1 of page 1 (every
  * CFC, continuation sheets included) and the Form 8992 amounts column (l) needs.
@@ -31,6 +45,8 @@ export interface Form8992ScheduleAFigures {
 export interface Form8992ScheduleAFilingInfo extends BaseFilingInfo {
   /* Undefined when the schedule does not file or waits for an answer. */
   form8992ScheduleA?: Form8992ScheduleAFigures;
+  /* While it waits: columns (a) to (d) of each row whose CFC is known (Schedule I-1 gives them). */
+  form8992ScheduleAWaiting?: Form8992ScheduleAListing;
   /* Why every line is unsupported. */
   form8992ScheduleAGap?: string;
   /* The copy the evaluator fills (spec.ts). */

@@ -122,8 +122,7 @@ function scheduleHCopyOf(
 /*
  * Every separate Schedule H of the return, in the order of the Forms 5471.
  * Schedule J Part I line 3 column (a) reads each copy's line 5c(i), 5c(ii)
- * and 5c(iii) (irs-5471-inst-2025::sec::line-3-4::b01): QUESTIONS.md, "Links
- * to join".
+ * and 5c(iii) (irs-5471-inst-2025::sec::line-3-4::b01; scheduleHCopyFor).
  */
 export function form5471ScheduleHCopies(inputs: ResolverInputs): ScheduleHCopy[] {
   const copies = (form5471Totals(inputs)?.copies ?? []).filter(completesScheduleH);
@@ -134,4 +133,17 @@ export function form5471ScheduleHCopies(inputs: ResolverInputs): ScheduleHCopy[]
     ]),
   );
   return copies.map((copy) => scheduleHCopyOf(copy, answersBySlug));
+}
+
+/* Schedule H's own decision: an explicit no files no Schedule H, so Schedule J keeps its own line 3. */
+const SCHEDULE_H_DECISION = "decisions.scope.must_file_5471_schedule_h";
+
+/*
+ * Schedule J's source for line 3 of one corporation (separate Schedule J's
+ * copies.ts): its Schedule H when one files for it, else undefined. The
+ * copy's lines are undefined while an answer is missing, and the reader waits.
+ */
+export function scheduleHCopyFor(inputs: ResolverInputs, slug: string): ScheduleHCopy | undefined {
+  if (inputs.decisionByKey.get(SCHEDULE_H_DECISION) === false) return undefined;
+  return form5471ScheduleHCopies(inputs).find((copy) => copy.form5471.slug === slug);
 }

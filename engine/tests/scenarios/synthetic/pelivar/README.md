@@ -6,7 +6,7 @@ She works for a Reno engineering firm (one W-2). She owns 60% of Zeewind Instrum
 
 Zeewind paid four cash distributions in 2025, to both shareholders. The company's E&P and PTEP accounts split each one by code section. Her share is out of her earlier-taxed earnings (PTEP). Harbor Gauge's share is a section 245A dividend, and in June partly a hybrid dividend under section 301(c)(1). The year's earnings (€245,000 of net income per books, Schedule C line 22) and the earlier years' (retained earnings of $870,000 at the start of the year) cover all €255,000, so every part is out of E&P (section 316(a)) and none is a return of basis. Schedule R lists every distribution of the corporation (decision 5471-schedule-r-1), so it has nine rows.
 
-Her only income from Zeewind is the exchange gain on her PTEP, $1,850 (Form 5471 Schedule I line 6, Schedule 1 line 8z). She takes the standard deduction. The return is federal only: Nevada has no income tax.
+Her only income from Zeewind is the exchange gain on her PTEP, $1,850 (Form 5471 Schedule I line 6, Schedule 1 line 8z). Separate Schedule P computes it: each distribution at its day's spot rate (Federal Reserve H.10) less her dollar basis, 64,776.00 − 64,200 + 35,310.00 − 34,900 + 17,602.50 − 17,400 + 56,428.80 − 55,767 = 1,850.30. She takes the standard deduction. The return is federal only: Nevada has no income tax.
 
 Forms checked: Schedule R (Form 5471), Form 5471 (a few totals; its own scenario is aeldra), Schedule 1, Form 1040.
 
@@ -16,7 +16,8 @@ Forms checked: Schedule R (Form 5471), Form 5471 (a few totals; its own scenario
 | -------------------------------- | ------------------------------------------------- |
 | W-2, Truckee Meadows Sensing LLC | box 1 $88,000, box 2 $11,200                      |
 | Zeewind: categories, stock       | 4 and 5a; 60% of 200,000 ordinary shares          |
-| Zeewind: Schedules C, F, G, I    | `corporation.ts`; Schedule I line 6 $1,850        |
+| Zeewind: Schedules C, F, G, I    | `corporation.ts`                                  |
+| Zeewind: Schedule P              | group (j), her 60% of each PTEP row, with her dollar basis (`corporation.ts`) |
 | Zeewind: Schedule R              | 4 cash distributions, €255,000 (`corporation.ts`) |
 
 ## Hand check

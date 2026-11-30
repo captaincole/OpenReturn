@@ -6,9 +6,10 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import type {
-  Form8992ScheduleACfcRow,
   Form8992ScheduleAFigures,
   Form8992ScheduleAFilingInfo,
+  Form8992ScheduleAListedRow,
+  Form8992ScheduleAListing,
 } from "./filingInfo.js";
 import { shareholderIdentifyingNumber, shareholderName } from "./header.js";
 import { ratioText, ROWS_PER_PAGE, STATED_COLUMNS, type PrintedTotals } from "./lines.js";
@@ -20,7 +21,9 @@ import type { Form8992ScheduleA } from "./types.js";
  * more CFCs and the totals of its own rows ("Totals of columns (c) through (l)
  * should be included on line 1 Totals on page 1", the face). spec.ts adds a
  * page 2 copy for each ten CFCs past the twentieth. The amounts are in
- * lines.ts and schedule.ts.
+ * lines.ts and schedule.ts. While a row waits for its shares, the header and
+ * columns (a) to (d) print what is known (resolveInfo.ts); the other columns
+ * and line 1 wait.
  */
 
 type Bindings = Partial<{
@@ -43,16 +46,25 @@ const figured =
     return info.form8992ScheduleA === undefined ? undefined : pick(info.form8992ScheduleA, info);
   };
 
+/* The header and the rows: the figures, or while the schedule waits, what is known of them. */
+const listed =
+  (pick: (listing: Form8992ScheduleAListing, info: Form8992ScheduleAFilingInfo) => Value): Fn =>
+  (_, info) => {
+    if (info.form8992ScheduleAGap !== undefined) return unsupported(info.form8992ScheduleAGap);
+    const listing = info.form8992ScheduleA ?? info.form8992ScheduleAWaiting;
+    return listing === undefined ? undefined : pick(listing, info);
+  };
+
 /* The first row of a page: page 1 holds rows 1–10; copy k's page 2 the ten after 10 + 10k. */
 const pageStart = (page: number, info: Form8992ScheduleAFilingInfo) =>
   page === 0 ? 0 : ROWS_PER_PAGE * (1 + (info.form8992ScheduleACopyIndex ?? 0));
 
 /* A continuation sheet prints only with a row on it ("Use only if you need additional space"). */
 const pageInUse = (
-  figures: Form8992ScheduleAFigures,
+  listing: Form8992ScheduleAListing,
   info: Form8992ScheduleAFilingInfo,
   page: number,
-) => page === 0 || figures.rows.length > pageStart(page, info);
+) => page === 0 || listing.rows.length > pageStart(page, info);
 
 /*
  * Item A: "The identifying number of an individual is the individual's social
@@ -61,9 +73,9 @@ const pageInUse = (
  */
 function headerFields(page: number): Record<string, Fn> {
   const header = (
-    pick: (figures: Form8992ScheduleAFigures, info: Form8992ScheduleAFilingInfo) => Value,
+    pick: (listing: Form8992ScheduleAListing, info: Form8992ScheduleAFilingInfo) => Value,
   ): Fn =>
-    figured((figures, info) => (pageInUse(figures, info, page) ? pick(figures, info) : undefined));
+    listed((listing, info) => (pageInUse(listing, info, page) ? pick(listing, info) : undefined));
   return {
     [`${page}.header.name_person_filing`]: header((_, info) => namesOnReturn(info)),
     [`${page}.header.a_identifying_number`]: header((_, info) => info.taxpayerSSN),
@@ -79,9 +91,9 @@ function headerFields(page: number): Record<string, Fn> {
 /* Columns (a) to (l) of one row (schedule-a::b02 to ::b05). */
 function rowFields(page: number, slot: number): Record<string, Fn> {
   const id = (column: string) => `${page}.line.row_${slot + 1}_col_${column}`;
-  const of = (pick: (row: Form8992ScheduleACfcRow) => Value): Fn =>
-    figured((figures, info) => {
-      const row = figures.rows[pageStart(page, info) + slot];
+  const of = (pick: (row: Form8992ScheduleAListedRow) => Value): Fn =>
+    listed((listing, info) => {
+      const row = listing.rows[pageStart(page, info) + slot];
       return row === undefined ? undefined : pick(row);
     });
   const fields: Record<string, Fn> = {

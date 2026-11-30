@@ -4,7 +4,9 @@ Sevanna Duskmere is single and lives in Spokane, Washington. Every name and amou
 
 She is the tax manager of Coldrock Freightways Inc, a made-up domestic corporation, and has one W-2 from it. She prepares the corporation's Form 1118 and its Schedules K, the foreign tax carryover of each category. The decision `decisions.scope.must_file_1118` files Form 1118; the carryover answers file Schedule K. The return is federal only: Washington has no income tax.
 
-The packet is a test fixture, not a real filing. An individual attaches Form 1118 only with a section 962 election, and Sevanna makes none. The corporation's forms go with its Form 1120. Neither form sends anything to her Form 1040.
+The packet is a test fixture, not a real filing. An individual attaches Form 1118 only with a section 962 election. A real corporation's forms go with its Form 1120. Neither form sends an amount to her Form 1040.
+
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 35a are blank.
 
 Forms that file: Form 1040, Form 1118 (three copies), Schedule K (Form 1118) (three copies).
 
@@ -30,5 +32,5 @@ Forms that file: Form 1040, Form 1118 (three copies), Schedule K (Form 1118) (th
 | Passive, lines 3, 5, 6, 8 | 1,500 + 900 + 2,000; −1,500; 50,000 − 42,000; 4,400 − 1,500 + 8,000 | 4,400; −1,500; 8,000; 10,900 |
 | Form 1118, Part III line 10 | 210,000 + 105,000 + 42,000 | 357,000 |
 | 1040 line 15 | 160,000 − 15,750 | 144,250 |
-| 1040 line 16 | 1,192.50 + 4,386 + 12,072.50 + 9,816 (24% bracket) | 27,467 |
-| 1040 line 34 | 28,000 − 27,467 | 533 |
+| 1040 line 16 | the section 962 tax is not computed | gap |
+| 1040 lines 18, 22, 24, 34, 35a | they read line 16 | blank |

@@ -7,8 +7,8 @@
  * are positive amounts: the form prints the parentheses.
  */
 
-import type { CfcTestedItemValue } from "../../facts/index.js";
 import { atLeast, roundDollars, roundToPlaces, sum } from "../../money.js";
+import type { ScheduleARowValue } from "./rows.js";
 
 /* Ten CFCs on page 1 and ten on each continuation sheet (the face; schedule-a::b02). */
 export const ROWS_PER_PAGE = 10;
@@ -69,6 +69,11 @@ export interface Form8992Amounts {
   };
 }
 
+/* Columns (c) and (d): Schedule I-1 line 6 above 0 in (c), below 0 in (d) as a positive amount (schedule-a::b03). */
+export function testedIncomeColumns(line6: number): ColumnAmounts {
+  return { c: line6 > 0 ? line6 : undefined, d: line6 < 0 ? -line6 : undefined };
+}
+
 /*
  * The stated amounts in their columns, before rounding (schedule-a::b03 to ::b05):
  * line 6 above 0 goes in (c) with its share in (e) and its QBAI in (g); below 0
@@ -76,13 +81,12 @@ export interface Form8992Amounts {
  * of 0 is neither: "tested income, if any" (::b03). Columns (i) and (j) are for
  * "each CFC" (::b05).
  */
-export function statedColumns(value: CfcTestedItemValue): ColumnAmounts {
+export function statedColumns(value: ScheduleARowValue): ColumnAmounts {
   const line6 = value.testedIncomeOrLoss;
   const income = line6 > 0;
   const loss = line6 < 0;
   return {
-    c: income ? line6 : undefined,
-    d: loss ? -line6 : undefined,
+    ...testedIncomeColumns(line6),
     e: income ? value.proRataShare : undefined,
     f: loss ? value.proRataShare : undefined,
     g: income ? value.proRataShareOfQbai : undefined,
