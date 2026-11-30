@@ -190,36 +190,38 @@ function qualifiedDividendsAnswer(form: FormAccessor<ScheduleD>): boolean | unde
 }
 
 /*
- * MANUAL EDIT: lines 4 and 11 take Form 6781 Part I lines 8 and 9
- * (irs-6781-form-2025::sec::line-8::b01, line-9::b01; no QOF deferral is modeled).
+ * MANUAL EDIT: lines 4 and 11 take Form 6781 lines 8 and 9 (Part I) and lines
+ * 11a, 13a and 11b, 13b (Part II), each a gap when the form has one
+ * (irs-6781-form-2025::sec::line-8::b01, line-9::b01, line-11a::b01,
+ * line-11b::b01, line-13a::b01, line-13b::b01; 6781/plan.ts; no QOF deferral is modeled).
  * Without Form 6781, Form 6252 or Form 8824 each line keeps the reason it had
  * before. The other forms each line names have no Schedule D amount in the
  * engine: while one files, the line stays unsupported.
  */
 const OTHER_FORMS = {
   line4: {
-    form6781Field: "form-6781.0.line.8_short_term_capital_gain_loss",
+    form6781Line: "scheduleDLine4",
     forms: ["form-4684"],
     without6781:
       "Requires data from Forms 6252, 4684, 6781 and 8824: Form 4684 sends this line no amount in the current engine, Form 6781 does not file, and Forms 6252 and 8824 have no short-term amount. No casualty/theft scenarios have been built yet.",
   },
   line11: {
-    form6781Field: "form-6781.0.line.9_long_term_capital_gain_loss",
+    form6781Line: "scheduleDLine11",
     forms: ["form-4684", "form-4797"],
     without6781:
       "Requires gain figures from Form 4797 Part I and Forms 2439, 6252, 4684, 6781, 8621 and 8824: Forms 2439 and 4684 send this line no amount in the current engine, Form 6781 does not file, and the others have no long-term amount.",
   },
 } as const;
 
-/* Form 6781's amount for a line while it files, else blank. */
+/* Form 6781's amount (or gap) for a line while it files, else blank. */
 const form6781Amount = (
-  form: FormAccessor<ScheduleD>,
   info: ScheduleDFilingInfo,
   line: (typeof OTHER_FORMS)[keyof typeof OTHER_FORMS],
-) =>
-  info.mustFile?.["form-6781"]?.value === true
-    ? numberOrBlank(form[line.form6781Field])
-    : undefined;
+): number | Unsupported | undefined =>
+  info.mustFile?.["form-6781"]?.value === true ? info.form6781?.[line.form6781Line] : undefined;
+
+const isGap = (value: unknown): value is Unsupported =>
+  typeof value === "object" && (value as Unsupported | null)?.unsupported === true;
 
 /*
  * MANUAL EDIT: Form 6252 line 26 or 37 of a capital asset: "Enter the gain
@@ -247,11 +249,11 @@ const exchangeAmount = (exchange: ReturnType<typeof scheduleDReceipt>) =>
  * (irs-8824-inst-2025::sec::line-22::b01, line-36::b01; 8824/receivers.ts).
  * Without either the line is what it was.
  */
-function line4(form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo) {
+function line4(info: ScheduleDFilingInfo) {
   const installment = installmentPart(info.form6252Totals?.scheduleDLine4);
   const exchange = scheduleDReceipt(info, "shortTermCapital");
   if (!installment.sends && exchange.kind === "none") {
-    return otherFormsLine(form, info, OTHER_FORMS.line4);
+    return otherFormsLine(info, OTHER_FORMS.line4);
   }
   if (installment.gap) return installment.gap;
   if (exchange.kind === "gap") return unsupported(exchange.reason);
@@ -264,16 +266,13 @@ function line4(form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo) {
       `${source}, but the engine has no Schedule D amount from ${filing.join(", ")}, which this line also takes.`,
     );
   }
+  const from6781 = form6781Amount(info, OTHER_FORMS.line4);
+  if (isGap(from6781)) return from6781;
   if (installment.waits) return undefined;
-  return sumOrBlank(
-    installment.amount,
-    exchangeAmount(exchange),
-    form6781Amount(form, info, OTHER_FORMS.line4),
-  );
+  return sumOrBlank(installment.amount, exchangeAmount(exchange), from6781);
 }
 
 function otherFormsLine(
-  form: FormAccessor<ScheduleD>,
   info: ScheduleDFilingInfo,
   line: (typeof OTHER_FORMS)[keyof typeof OTHER_FORMS],
 ): number | Unsupported | undefined {
@@ -284,7 +283,7 @@ function otherFormsLine(
       `Form 6781 files, but the engine has no Schedule D amount from ${filing.join(", ")}, which this line also takes.`,
     );
   }
-  return numberOrBlank(form[line.form6781Field]);
+  return form6781Amount(info, line);
 }
 
 /*
@@ -320,7 +319,7 @@ function qefGainForLine11(info: ScheduleDFilingInfo): number | Unsupported | und
   return gain === 0 ? undefined : gain;
 }
 
-function line11(form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo) {
+function line11(info: ScheduleDFilingInfo) {
   // MANUAL EDIT: a QOF deferral or inclusion of section 1231 gain changes Form 4797 line 2 (Form 8997, resolveInfo.ts).
   const lossGap = info.form8621Totals?.generalRulesLossGap ?? info.qofSection1231Gap;
   if (lossGap) return unsupported(lossGap);
@@ -329,7 +328,7 @@ function line11(form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo) {
   const installment = installmentPart(info.form6252Totals?.scheduleDLine11);
   const exchange = scheduleDReceipt(info, "longTermCapital");
   if (qefGain === undefined && !files4797 && !installment.sends && exchange.kind === "none") {
-    return otherFormsLine(form, info, OTHER_FORMS.line11);
+    return otherFormsLine(info, OTHER_FORMS.line11);
   }
   if (typeof qefGain === "object") return qefGain;
   if (installment.gap) return installment.gap;
@@ -345,15 +344,11 @@ function line11(form: FormAccessor<ScheduleD>, info: ScheduleDFilingInfo) {
   }
   const form4797 = files4797 ? scheduleDGainFromForm4797(info) : undefined;
   if (typeof form4797 === "object") return form4797;
+  const from6781 = form6781Amount(info, OTHER_FORMS.line11);
+  if (isGap(from6781)) return from6781;
   if (files4797 && info.form4797?.waitsForLine8) return undefined;
   if (installment.waits) return undefined;
-  return sumOrBlank(
-    form4797,
-    form6781Amount(form, info, OTHER_FORMS.line11),
-    qefGain,
-    installment.amount,
-    exchangeAmount(exchange),
-  );
+  return sumOrBlank(form4797, from6781, qefGain, installment.amount, exchangeAmount(exchange));
 }
 
 /*
@@ -458,8 +453,8 @@ export function register(): void {
           form["0.line.12_net_long_term_passthrough"],
           form["0.line.13_capital_gain_distributions"],
         ) - sum(form["0.line.14_long_term_loss_carryover"]),
-      "0.line.4_short_term_gain_other_forms": line4,
-      "0.line.11_long_term_gain_other_forms": line11,
+      "0.line.4_short_term_gain_other_forms": (_, info) => line4(info),
+      "0.line.11_long_term_gain_other_forms": (_, info) => line11(info),
       "1.line.16_combined_gain_loss": (form) =>
         sum(form["0.line.7_net_short_term_gain_loss"], form["0.line.15_net_long_term_gain_loss"]),
       /*
