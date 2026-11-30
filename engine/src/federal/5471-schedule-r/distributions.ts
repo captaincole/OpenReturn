@@ -85,8 +85,34 @@ export function scheduleREarningsAndProfitsDistributed(
   value: ForeignCorporationDistributionsFactValue | undefined,
 ): number | Unsupported | undefined {
   if (value === undefined) return undefined;
-  const rows = scheduleRRows(value);
+  return columnDTotal(scheduleRRows(value));
+}
+
+/* Column (d) of the rows added, or the gap of a distribution whose parts do not settle its amount. */
+function columnDTotal(rows: readonly ScheduleRRow[]): number | Unsupported {
   const unsettled = unsettledRow(rows)?.partsDifference;
   if (unsettled) return unsupported(partsGapReason(unsettled));
   return earningsAndProfitsDistributed(rows);
+}
+
+/* Schedule R's own decision: an explicit no files no Schedule R, so Schedule J keeps its own line 9. */
+const SCHEDULE_R_DECISION = "decisions.scope.must_file_5471_schedule_r";
+
+/*
+ * Schedule J's source for line 9 column (f) of one corporation (separate
+ * Schedule J's copies.ts): undefined when no Schedule R files for it, else
+ * its column (d) total. The total is undefined while the Schedule R fact is
+ * missing (the reader waits), and a gap while a distribution's parts do not
+ * settle its amount.
+ */
+export function scheduleRColumnDFor(
+  inputs: ResolverInputs,
+  slug: string,
+): { total: number | Unsupported | undefined } | undefined {
+  if (inputs.decisionByKey.get(SCHEDULE_R_DECISION) === false) return undefined;
+  const entry = form5471ScheduleRTotals(inputs)?.corporations.find(
+    (each) => each.corporation.slug === slug,
+  );
+  if (entry === undefined) return undefined;
+  return { total: entry.rows === undefined ? undefined : columnDTotal(entry.rows) };
 }

@@ -13,7 +13,7 @@ In 2025:
 - It lent her money, covered by her section 965(a) PTEP: line 9 moves £8,000 from column (f) to column (a). No section 956 inclusion.
 - Two small corrections: line 1b and line 11.
 
-The section 986(c) gain on the two distributions is $1,260. The scenario states it on Form 5471 Schedule I line 6, and Schedule P's export gives the same amount. Schedule 1 line 8z carries it. She takes the standard deduction. The return is federal only: Washington has no income tax.
+The section 986(c) gain on the two distributions is $1,260. Form 5471 Schedule I line 6 reads it from Schedule P ("enter the amount of foreign currency gain or (loss) recognized on the distribution, computed under section 986(c)", `irs-5471-inst-2025::sec::line-6::b01`; `federal/5471/scheduleILine6.ts`), so it is not stated. Schedule 1 line 8z carries it. She takes the standard deduction. The return is federal only: Washington has no income tax.
 
 ## Inputs
 
@@ -22,7 +22,7 @@ The section 986(c) gain on the two distributions is $1,260. The scenario states 
 | W-2, Cedarline Analytics Inc | box 1 $88,000, box 2 $11,200 |
 | Harrowgate: categories, stock | 4 and 5a; 100% of 50,000 ordinary shares |
 | Harrowgate: Schedules C, F, G | `corporation.ts` |
-| Harrowgate: Schedule I | 1e $21,080, 1f $65,876, 6 $1,260 |
+| Harrowgate: Schedule I | 1e $21,080, 1f $65,876 (line 6 comes from Schedule P) |
 | Harrowgate: Schedule P | two categories, `corporation.ts`; section 965(a) inclusion $60,000, section 965(c) deduction $33,420 |
 
 ## Hand check

@@ -27,7 +27,7 @@ Items 1 to 15 are doubts with no conflicting text. Each is done: the engine appl
 15. **Line 2b outside column (d) is a stated answer.** Line 2b's instruction names only column (d): "This line of column (d) accounts for foreign income taxes that are suspended in the current tax year. Report such amounts as negative numbers" (`::line-2b-3::b01`). It does not say where the disallowed deduction for those taxes goes. The engine reads a stated line 2b amount in columns (a), (b), (c) or (e) with no sign check, and figures nothing there. Blind case 4: a stated 2,500 in column (a) raises line 7 column (a) from 44,000 to 46,500.
 
 16. **The statements for lines 1b, 6 and 12.** Each line says "attach statement" (`irs-5471-schj-face-2025::sec::face-part-i::b01`). The engine prints the stated amount and no statement. Not now: the statement explains the books, and the fact holds only the amount.
-17. **The links to other schedules.** Line 3, line 9 column (f) and column (e) must agree with Schedules H, R and P (the table below). Not now: those schedules are written at the same time in other branches; a check can join them after they merge.
+17. **The links to other schedules.** Joined (2026-11-29, `sources.ts`): line 3 is separate Schedule H line 5c of its category, in column (a), when Schedule H files for the corporation; line 9 column (f) of the TOTAL copy (or the only copy) must equal minus separate Schedule R's column (d) total, and a stated line 9 that adds to another amount is a gap. A Category 1a filer files neither Schedule H nor Schedule R, so its stated line 3 and its own line 9 stay the source. An RBT category has no Schedule H line, so its line 3 and its base category's are gaps. Column (e) stays listed below.
 18. **The aginor filer's own GILTI.** His corporation has section 951A PTEP on line 8 column (e)(viii), but his return has no Form 8992 and no Schedule 1 line 8o. Not now: Form 8992 has no rules, and Form 5471 already lists the gap (`federal/5471/QUESTIONS.md`, item 18). The scenario README says that his own inclusion is zero.
 19. **Two corporations.** Each Form 5471 copy that requires Schedule J prints its own copies, in the order of the Forms 5471, each with its own header and check box. Done: a unit test holds it.
 
@@ -35,12 +35,10 @@ The blind fill (2026-11-29, 15 cases) matched the engine on every amount. Its on
 
 ## Links to join
 
-Each line below is a stated answer today. When the named schedule has rules, a join can replace the answer or check it.
+Each line below is a stated answer today. Line 3 and line 9 column (f) are joined (item 17). The texts below give no equality, or the other amount is not on this return, so they stay listed.
 
 | Schedule J line | Comes from or must agree with |
 | --- | --- |
-| Line 3, columns (a) to (c) | Separate Schedule H, line 5c of the same category (`::line-3-4::b01`) |
-| Line 9, column (f), of the TOTAL copy (or the only copy) | Separate Schedule R, the total of column (d) (`::line-9-3::b01`) |
 | Line 8, column (e)(viii) | Section 951A inclusions; need not equal separate Schedule I-1 tested income (`::line-8-3::b01`) |
 | Column (e), all lines | Separate Schedule P, Part I: "If a U.S. shareholder wholly owns the CFC, Schedule P should include the same information reported in column (e) of Schedule J, Part I" (`::schedule-p::b01`) |
 | Line 1a, every column | Last year's Schedule J line 14 (`::line-1a-4::b01`) |

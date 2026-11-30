@@ -7,8 +7,8 @@
  * are positive amounts: the form prints the parentheses.
  */
 
-import type { CfcTestedItemValue } from "../../facts/index.js";
 import { atLeast, roundDollars, roundToPlaces, sum } from "../../money.js";
+import type { ScheduleARowValue } from "./rows.js";
 
 /* Ten CFCs on page 1 and ten on each continuation sheet (the face; schedule-a::b02). */
 export const ROWS_PER_PAGE = 10;
@@ -76,7 +76,7 @@ export interface Form8992Amounts {
  * of 0 is neither: "tested income, if any" (::b03). Columns (i) and (j) are for
  * "each CFC" (::b05).
  */
-export function statedColumns(value: CfcTestedItemValue): ColumnAmounts {
+export function statedColumns(value: ScheduleARowValue): ColumnAmounts {
   const line6 = value.testedIncomeOrLoss;
   const income = line6 > 0;
   const loss = line6 < 0;

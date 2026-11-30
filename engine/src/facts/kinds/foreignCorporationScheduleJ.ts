@@ -13,7 +13,9 @@
  * corporation's books, as the form prints it: a decrease is a negative number
  * (line 9, "Report actual distributions as negative numbers", ::line-9-3::b01).
  * The lines the form figures (1c, 7, 14, column (f), and column (d) of lines
- * 2a, 5b and 13) are not stated.
+ * 2a, 5b and 13) are not stated. Line 3 is stated only for a corporation with
+ * no separate Schedule H: when Schedule H files, line 3 is its line 5c
+ * (irs-5471-inst-2025::sec::line-3-4::b01) and a stated line 3 is not read.
  */
 
 import {

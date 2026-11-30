@@ -36,11 +36,9 @@ Each item below is a default or a reading with no conflicting text. Every one is
 
 | This form | Other form | Rule |
 | --- | --- | --- |
-| Line 1 | Form 5471 Schedule C line 22 | Read today: `corporations.ts` uses `incomeStatementTotals` of `federal/5471/lines.ts` |
-| Line 2g | Separate Schedule E, Part I, Section 1, line 6, column (m), and Part III, line 3, column (i) | The form says "see"; line 2g is the difference between book tax expense and E&P taxes (`::line-2g::b01`), stated today. A join could check it against Schedule E once Schedule E has rules |
+| Line 2g | Separate Schedule E, Part I, Section 1, line 6, column (m), and Part III, line 3, column (i) | Not joined (2026-11-29). Schedule E says only "See Schedule H, line 2g" (`::line-6-3::b01`), and line 2g is to "Reflect differences between the income tax expense (benefit) reported for book purposes and the income taxes deducted or added to E&P", such as deferred taxes and post-closing adjustments (`::line-2g::b01`). No text says line 2g equals an amount Schedule E figures, and line 1 can be the foreign books rather than Schedule C, so line 2g stays stated |
 | Line 2i | Form 5471 Schedule G line 9b | The parent's QUESTIONS.md says the same amount goes on line 2i; line 2i holds every other adjustment too, so it stays stated |
-| Lines 5c(i), 5c(ii), 5c(iii)(A) to (D) | Separate Schedule J, Part I, line 3, column (a) | "Enter the current-year E&P (or deficit in E&P) amount from the applicable line 5c of Schedule H" (`::line-3-4::b01`). Exported: `form5471ScheduleHCopies(inputs)` in `corporations.ts`, each copy's `lines.generalCategory`, `lines.passiveCategory`, `lines.section901jCategory` |
-| Line 5d | Separate Schedule J and Schedule E (dollar E&P) | The dollar amount at the average rate; same export (`line5dDollars`, `rate`) |
+| Line 5d | Separate Schedule E (dollar E&P) | Not Schedule J: Schedule J is in the corporation's functional currency (`::part-i-accumulated-e-p-of-controlled-foreign::b02`), so no Schedule J line takes the dollar amount. Export: `form5471ScheduleHCopies(inputs)` (`line5dDollars`, `rate`) |
 
 ## Pattern change
 

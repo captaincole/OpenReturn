@@ -2,7 +2,7 @@
 
 Aeldra Thornwick is single and lives in Austin, Texas. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form instructions, then locked (`verification: "unverified"`).
 
-She works part time for an Austin outfitter (one W-2). In 2023 she bought all the stock of Corrib Outdoor Supply Limited, an Irish wholesaler whose books are in euros. It is a controlled foreign corporation and she is its only U.S. shareholder: Categories 4 and 5a. So she completes all six pages of Form 5471, and item B checks only box 4 (`irs-5471-inst-2025::sec::item-b-category-of-filer::b01`). Its 2025 income is subpart F income (foreign personal holding company income and foreign base company sales income). It lent her $15,000 in 2025 out of earnings from before she bought it: a section 956 amount. It also paid her a distribution of her 2024 subpart F income, with a $640 exchange gain. She takes the standard deduction. The return is federal only: Texas has no income tax.
+She works part time for an Austin outfitter (one W-2). In 2023 she bought all the stock of Corrib Outdoor Supply Limited, an Irish wholesaler whose books are in euros. It is a controlled foreign corporation and she is its only U.S. shareholder: Categories 4 and 5a. So she completes all six pages of Form 5471, and item B checks only box 4 (`irs-5471-inst-2025::sec::item-b-category-of-filer::b01`). Its 2025 income is subpart F income (foreign personal holding company income and foreign base company sales income). It lent her $15,000 in 2025 out of earnings from before she bought it: a section 956 amount. It also paid her a distribution of her 2024 subpart F income, with a $640 exchange gain: separate Schedule P computes it, and Form 5471 Schedule I line 6 reads it (`irs-5471-inst-2025::sec::line-6::b01`). She takes the standard deduction. The return is federal only: Texas has no income tax.
 
 The Schedule C and F amounts, and the Schedule I results of Worksheets A and B, are her stated answers from the company's accounts and her adviser's work. The U.S. dollar columns are stated, not translated by the engine (decision 5471-1).
 
@@ -17,7 +17,8 @@ Forms that file: Form 1040, Schedule 1, Form 5471. No line 5 dividend, so Form 1
 | Corrib: Schedule C | 25 lines in euros and dollars (`corporation.ts`) |
 | Corrib: Schedule F | 26 lines at the beginning and end of 2025 |
 | Corrib: Schedule G | every answer No, except 18a Yes |
-| Corrib: Schedule I | 1e $6,250, 1f $84,600, 2 $15,000, 6 $640 |
+| Corrib: Schedule I | 1e $6,250, 1f $84,600, 2 $15,000 |
+| Corrib: Schedule P | general category, group (j): €6,755 paid on 06-30-2025, dollar basis $7,311 (`corporation.ts`) |
 
 ## Hand check
 
@@ -36,6 +37,7 @@ Forms that file: Form 1040, Schedule 1, Form 5471. No line 5 dividend, so Form 1
 | 5471 Sch G 19a, 19b | domestic corporation filers only | blank |
 | 5471 Sch I 1a, 9 | domestic corporation shareholders only | blank |
 | Schedule 1 line 8n | Sch I 1e + 1f + 2 = 6,250 + 84,600 + 15,000 | 105,850 |
+| Sch I line 6 | Schedule P: 6,755 ÷ 0.8496 (H.10, 06-30-2025) = 7,950.64, less basis 7,311 | 640 |
 | Schedule 1 line 8z | Sch I line 6, "Form 5471" | 640 |
 | Schedule 1 lines 9, 10 | 8n + 8z | 106,490 |
 | 1040 line 1a, 1z | W-2 box 1 | 61,000 |

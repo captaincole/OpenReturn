@@ -27,8 +27,6 @@ None. The schedule uses the parent's part-fact helpers, the copies mechanism of 
 
 | Schedule G-1 line | Comes from |
 | --- | --- |
-| Whether the schedule files | Form 5471 Schedule G question 7 (`otherInformation.costSharingArrangement`), read today |
-| Header | The Form 5471 fact (name, EIN, reference ID), read today |
 | Line 5b, 7a, 7b amounts | The arrangement's cost sharing records; no other schedule holds them |
 | Cost sharing payments | Separate Schedule M lines 5 and 20 report the cost sharing transaction payments (`irs-5471-inst-2025::sec::lines-5-and-20::b01`); a join could check them against line 7b |
 
