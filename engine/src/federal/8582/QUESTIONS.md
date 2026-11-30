@@ -65,6 +65,23 @@ engine applies. The decisions with two conflicting texts are in DECISIONS.md.
    rows, so a losing passive partnership K-1 is a gap ("the return's other
    passive activities are not known"). Changes dollars: no (a gap).
 
+10. **The printed ratio or the exact one (found by the blind fill).** Parts
+    VII and IX multiply "each ratio in column (b)" or "each ratio in column
+    (c)" by the amount shared (`part-vii-allocation-of-unallowed-losses::b02`,
+    `part-ix-activities-with-losses-reported-on-two::b04`). Default: the
+    printed five-place ratio, as the form's arithmetic shows it; the last row
+    takes the remainder. The exact ratio gives the same total and can move a
+    dollar or two between rows on a large loss: one third of a $500,000
+    unallowed loss is $166,665 with 0.33333, $166,667 exact. Changes dollars:
+    yes, between activities or forms, not the total.
+
+11. **Part IX row rounding (found by the blind fill).** The blind fill rounded
+    each column (d) row half up ($783 and $2,348 in the example of
+    `part-ix-2::b01`), so its rows total $3,131 against Part VII's $3,130 and
+    its column (e) rows total $869 against $870 allowed. The engine gives the
+    last row the remainder ($2,347, allowed $653), so the forms take the same
+    allowed loss as Part VIII. DECISIONS.md 8582-1 holds the decision.
+
 ## Proposals for a discussion
 
 A. **Form 4797 takes the allowed loss.** "Enter any allowed losses for Form
@@ -91,6 +108,19 @@ C. **More forms for Part IX.** The instructions keep apart Schedules C, E and
    form. A passive Schedule C or F business, a K-1's section 1231 item (box
    10) and passive capital losses are gaps before Form 8582 today; each would
    add an `OtherForm`.
+
+## Second opinions
+
+- **PolicyEngine-US 2.155.7 (commit edf32cac4b):** it does not model Form
+  8582. Its README of above-the-line deductions lists section 469, but no
+  variable applies the passive limit: rental and partnership losses are bare
+  inputs that go straight to the section 461(l) limit
+  (`limited_business_loss.py`). Nothing to compare for Parts I to IX.
+- **Other projects:** the repository names no other reference implementation
+  for this form.
+- **Blind fill (13 cases):** no rule changed. Differences were blank against
+  0 on empty lines, Part IX row order where the blind fill left a slot for a
+  form with no loss, and the rounding in item 11.
 
 ## Confidence
 
