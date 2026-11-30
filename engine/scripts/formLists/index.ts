@@ -18,9 +18,13 @@ export interface ListedForm {
   /*
    * "document": a document that the taxpayer receives and attaches (Form W-2).
    * "other": another return, or a request (Form 1040-NR, Form 4868).
+   * "ended": a form whose law ended before this tax year; the publisher's list still
+   * has the row. `note` says when it ended.
    * No kind: a form or schedule that the engine computes for the return.
    */
   kind?: string;
+  /* Why a row is not a form to compute this year; printed under the list. */
+  note?: string;
   /* The most copies of the form on one return, as the publisher writes it. */
   maxPerReturn?: string;
   short?: string;
