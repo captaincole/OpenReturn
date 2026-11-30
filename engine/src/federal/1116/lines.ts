@@ -7,6 +7,7 @@
 import { atLeast, roundDollars, roundToPlaces, sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import type { FilingStatus } from "../../values.js";
+import { timesBoycottFactor } from "../5713-schedule-c/lines.js";
 import { RATIO_PLACES } from "./partI.js";
 
 /*
@@ -206,11 +207,16 @@ function line19Of(line17: Value, line18: Value): Value {
 
 /*
  * Lines 14 and 17–24 (the form; irs-1116-inst-2025::sec::line-24::b01): line 14
- * combines 11, 12 and 13; line 17 = 15 + 16; line 21 = line 20 × line 19; line
- * 23 = 21 + 22; line 24 is the smaller of 14 and 23. A gap carries forward.
+ * combines 11, 12 and 13, where line 12 is a reduction printed in parentheses
+ * (irs-1116-face-2025::sec::face-part-iii::b01); line 17 = 15 + 16; line 21 =
+ * line 20 × line 19; line 23 = 21 + 22; line 24 is the smaller of 14 and 23. A
+ * gap carries forward.
  */
 export function partIIIValues(inputs: PartIIIInputs): PartIIIValues {
-  const line14 = figured([inputs.line11, inputs.line12, inputs.line13], ([eleven]) => eleven);
+  const line14 = figured(
+    [inputs.line11, inputs.line12, inputs.line13],
+    ([eleven, twelve, thirteen]) => eleven - twelve + thirteen,
+  );
   const line17 = figured([inputs.line15, inputs.line16], ([fifteen, sixteen]) => fifteen + sixteen);
   const line18 = line18Of(line17, inputs.line18Amount);
   const line19 = line19Of(line17, line18);
@@ -232,21 +238,28 @@ export interface PartIVLines {
   line28: number | undefined;
   line32: number;
   line33: number;
+  line34: number;
   line35: number;
 }
 
 /*
  * Part IV (irs-1116-inst-2025::sec::part-iv-summary-of-separate::b01, line-33::b01):
  * line 24 of each Form 1116 on its category's line; line 32 adds them; line 33
- * is the smaller of line 20 and line 32; line 34 (the boycott reduction) is
- * blank, so line 35 is line 33.
+ * is the smaller of line 20 and line 32. Line 34, the boycott reduction:
+ * "multiply the credit otherwise allowable by the international boycott factor
+ * ... and enter the result on Form 1116, line 34" (irs-1116-inst-2025::sec::line-12-2::b05),
+ * the same amount as Schedule C (Form 5713) line 2a(3); 0 with no factor. Line
+ * 35 = line 33 − line 34 (irs-1116-face-2025::sec::face-part-iv::b01).
  */
 export function partIVLines(
   passiveLine24: number | undefined,
   generalLine24: number | undefined,
   line20: number,
+  boycottFactor = 0,
 ): PartIVLines {
   const line32 = sum(passiveLine24, generalLine24);
   const line33 = Math.min(atLeast(0, line20), line32);
-  return { line27: passiveLine24, line28: generalLine24, line32, line33, line35: line33 };
+  const line34 = timesBoycottFactor(line33, boycottFactor);
+  const line35 = line33 - line34;
+  return { line27: passiveLine24, line28: generalLine24, line32, line33, line34, line35 };
 }

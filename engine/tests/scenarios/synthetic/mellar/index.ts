@@ -14,7 +14,7 @@ import { mellarDecisions } from "./decisions.js";
 import { mellarExpected } from "./expected.js";
 import { MELLAR_TAX_YEAR, MELLAR_USER_ID, mellarFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5713-schedule-b", "form-5713", "form-1040"];
+const FORM_IDS = ["form-5713-schedule-b", "form-5713-schedule-c", "form-5713", "form-1040"];
 
 export const mellarScenario: Scenario = {
   name: "mellar",

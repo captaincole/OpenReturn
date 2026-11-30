@@ -84,6 +84,24 @@ export const ALTERNATIVE_BASIS_COMPENSATION = 250000;
 const gapOr = (reason: string | undefined, value: Value): Value =>
   reason === undefined ? value : unsupported(reason);
 
+/*
+ * Line 12's part from Schedule C (Form 5713) line 2b: "With respect to Form
+ * 1116, include this amount on line 12, Part III" (irs-5713-schc-form-2025::sec::line-2b::b01),
+ * the part for this category (face-page-1::b02). Document sums: the cents
+ * kept, the total rounded. 0 with no attributable taxes.
+ */
+function boycottTaxesOf(foreignTax: ForeignTaxInfo, category: Form1116Category): number {
+  const reduction = foreignTax.boycottReduction;
+  if (reduction?.method !== "specific_attribution") return 0;
+  return roundDollars(reduction.taxes[category]);
+}
+
+/* Line 34's factor: Schedule C (Form 5713) line 2a(2) with the factor method; 0 otherwise. */
+const boycottFactorOf = (foreignTax: ForeignTaxInfo | undefined): number =>
+  foreignTax?.boycottReduction?.method === "boycott_factor"
+    ? foreignTax.boycottReduction.factor
+    : 0;
+
 function partIOf(
   each: Form1116CategoryInfo,
   columns: ColumnLines[],
@@ -136,7 +154,7 @@ function draftCopy(
     line8,
     line10,
     line11: line10 === undefined ? undefined : line8 + line10,
-    line12: gapOr(foreignTax.line12Gap, 0),
+    line12: gapOr(foreignTax.line12Gap, boycottTaxesOf(foreignTax, each.category)),
     line13: undefined,
     line14: undefined,
     line15,
@@ -214,12 +232,16 @@ function finishCopy(
 }
 
 /* Part IV from every copy's line 24 (lines.ts partIVLines). */
-function partIVOf(copies: CopyLines[], line20: Value): PartIVLines | Unsupported | undefined {
+function partIVOf(
+  copies: CopyLines[],
+  line20: Value,
+  boycottFactor: number,
+): PartIVLines | Unsupported | undefined {
   const block = blocker(line20, ...copies.map((copy) => copy.line24));
   if (block !== null) return block;
   const line24Of = (category: Form1116Category) =>
     copies.find((copy) => copy.category === category)?.line24 as number | undefined;
-  return partIVLines(line24Of("passive"), line24Of("general"), line20 as number);
+  return partIVLines(line24Of("passive"), line24Of("general"), line20 as number, boycottFactor);
 }
 
 /* "Complete Part IV on only one Form 1116 (the one with the largest amount entered on line 24)" (irs-1116-inst-2025::sec::part-iv-summary-of-separate::b01). */
@@ -248,5 +270,6 @@ export function form1116Set(
   const copies = drafts.map((draft) =>
     finishCopy(draft, line13, line16.get(draft.category), floored, limitation),
   );
-  return { copies: summaryFirst(copies), partIV: partIVOf(copies, floored) };
+  const partIV = partIVOf(copies, floored, boycottFactorOf(foreignTax));
+  return { copies: summaryFirst(copies), partIV };
 }

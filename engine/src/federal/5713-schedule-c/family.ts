@@ -1,0 +1,191 @@
+/*
+ * What Schedule C (Form 5713) and Form 1116 read from the rest of the Form
+ * 5713 family: the method (one fact for Schedules A, B and C), the
+ * international boycott factor of Schedule A, the line o totals of Schedule B,
+ * and the reduction of the foreign tax credit that follows. Pure functions of
+ * the resolver inputs: they call the schedules' resolvers and exports, never
+ * Schedule C's or Form 1116's, so no resolver calls itself.
+ */
+
+import {
+  INTERNATIONAL_BOYCOTT_METHOD_KEY,
+  readInternationalBoycottMethod,
+  type InternationalBoycottMethod,
+} from "../../facts/kinds/internationalBoycottMethod.js";
+import {
+  INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY,
+  readInternationalBoycottTaxEffect,
+} from "../../facts/kinds/internationalBoycottTaxEffect.js";
+import { roundDollars, roundToPlaces, sum } from "../../money.js";
+import type { ResolverInputs } from "../../resolverInputs.js";
+import type { Unsupported } from "../../types.js";
+import {
+  internationalBoycottFactors,
+  type InternationalBoycottFactorOfSchedule,
+} from "../5713-schedule-a/factor.js";
+import { BOYCOTT_FACTOR_PLACES } from "../5713-schedule-a/lines.js";
+import { resolve5713ScheduleAInfo } from "../5713-schedule-a/resolveInfo.js";
+import { resolve5713ScheduleBInfo } from "../5713-schedule-b/resolveInfo.js";
+import {
+  specificallyAttributableTotals,
+  type ScheduleBColumnTotals,
+} from "../5713-schedule-b/totals.js";
+import { resolve5713Info } from "../5713/resolveInfo.js";
+
+const SCHEDULE_A = "form-5713-schedule-a";
+const SCHEDULE_B = "form-5713-schedule-b";
+
+/* The results of Schedules A and B: a string is the reason a result is a gap; undefined while it waits or does not file. */
+export interface BoycottSchedules {
+  method?: InternationalBoycottMethod;
+  scheduleAFiles: boolean;
+  scheduleBFiles: boolean;
+  /* Schedule A line 3, every copy added (combinedFactor). */
+  factor: number | string | undefined;
+  /* Schedule B line o, every copy added (federal/5713-schedule-b/totals.ts). */
+  totals: ScheduleBColumnTotals | string | undefined;
+  /* The answers the schedules wait for: the method, and their own missing inputs. */
+  waitingFor: string[];
+}
+
+const isUnsupported = (value: object): value is Unsupported => "unsupported" in value;
+
+/*
+ * DECISION (2026-11-29, by the author, 5713-schedule-c-2): with more than one
+ * boycott, Schedule C lines 2a(2), 3a(4), 4a(2) and 6b print the factors of
+ * every Schedule A added. Schedule A says "Compute a separate boycott factor
+ * and a separate schedule for each international boycott"
+ * (irs-5713-scha-form-2025::sec::specific-instructions::b01); Schedule C has
+ * one line for "International boycott factor from Schedule A (Form 5713), line
+ * 3" and one multiplication (irs-5713-schc-form-2025::sec::face-page-1::b01),
+ * and no rule for two. The engine adds them: each boycott costs its own share
+ * of the benefit, the schedules share one denominator (line 2) and no
+ * operation is on two of them, so the sum is one factor over every boycott
+ * operation, and Schedule C adds every Schedule B's line o the same way.
+ */
+function combinedFactor(
+  factors: InternationalBoycottFactorOfSchedule[] | Unsupported | undefined,
+): number | string | undefined {
+  if (factors === undefined) return undefined;
+  if (isUnsupported(factors)) return factors.reason;
+  const each: number[] = [];
+  for (const { factor } of factors) {
+    if (typeof factor !== "number") return factor.reason;
+    each.push(factor);
+  }
+  return roundToPlaces(sum(...each), BOYCOTT_FACTOR_PLACES);
+}
+
+const totalsOf = (
+  totals: ScheduleBColumnTotals | Unsupported | undefined,
+): ScheduleBColumnTotals | string | undefined =>
+  totals !== undefined && isUnsupported(totals) ? totals.reason : totals;
+
+/* The family as Schedule C reads it, from the facts. */
+export function boycottSchedulesOf(inputs: ResolverInputs): BoycottSchedules {
+  const method = readInternationalBoycottMethod(inputs.facts);
+  const scheduleA = resolve5713ScheduleAInfo(inputs);
+  const report = resolve5713Info(inputs);
+  const scheduleB = resolve5713ScheduleBInfo(inputs);
+  const withReport = {
+    ...report,
+    ...scheduleB,
+    mustFile: { ...report.mustFile, ...scheduleB.mustFile },
+  };
+  const factor = combinedFactor(internationalBoycottFactors(scheduleA));
+  const totals = totalsOf(specificallyAttributableTotals(withReport));
+  const scheduleAFiles = scheduleA.mustFile?.[SCHEDULE_A]?.value === true;
+  const scheduleBFiles = scheduleB.mustFile?.[SCHEDULE_B]?.value === true;
+  const waitingFor = [
+    ...(method === undefined ? [INTERNATIONAL_BOYCOTT_METHOD_KEY] : []),
+    ...(scheduleAFiles && factor === undefined
+      ? (scheduleA.missingInputs?.[SCHEDULE_A] ?? [])
+      : []),
+    ...(scheduleBFiles && totals === undefined
+      ? (scheduleB.missingInputs?.[SCHEDULE_B] ?? [])
+      : []),
+  ];
+  return {
+    method,
+    scheduleAFiles,
+    scheduleBFiles,
+    factor,
+    totals,
+    waitingFor: [...new Set(waitingFor)],
+  };
+}
+
+/*
+ * The reduction of the foreign tax credit (section 908(a)): the factor on
+ * Form 1116 line 34, or the attributable taxes of each category on line 12.
+ */
+export type BoycottCreditReduction =
+  | { method: "boycott_factor"; factor: number }
+  | { method: "specific_attribution"; taxes: { passive: number; general: number } };
+
+/* The reduction, the reason it is a gap, or the answers it waits for. */
+export type BoycottReductionOutcome =
+  { reduction: BoycottCreditReduction } | { gap: string } | { waitingFor: string[] };
+
+export type CreditCategory = "passive" | "general";
+
+const NO_SCHEDULE = (schedule: string) =>
+  `The ${INTERNATIONAL_BOYCOTT_METHOD_KEY} fact chooses ${schedule}, but it does not file by decision, so nothing figures the reduction of the foreign tax credit (irs-1116-inst-2025::sec::line-12-2::b04, b05).`;
+const MALFORMED_SPLIT = `The ${INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY} fact is malformed: record it again with amounts of 0 or more.`;
+const SPLIT_MISMATCH = (total: number) =>
+  `The ${INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY} fact splits the foreign taxes attributable to the boycott by category, but its parts do not add to Schedule B (Form 5713) line o, column (4), $${total} ("Enter the appropriate part of this amount on Form 1116", irs-5713-schc-form-2025::sec::face-page-1::b02). Record the parts again.`;
+
+/*
+ * Line 2b's amount, split by category: "Enter the appropriate part of this
+ * amount on Form 1116" (irs-5713-schc-form-2025::sec::face-page-1::b02).
+ * When the credit has taxes in one category only (the election is passive),
+ * that category takes it all; with both, the tax-effect fact states the
+ * parts, and they must add to the total.
+ */
+function taxesByCategory(
+  total: number,
+  claimed: readonly CreditCategory[],
+  inputs: ResolverInputs,
+): BoycottReductionOutcome {
+  const attributed = (passive: number, general: number): BoycottReductionOutcome => ({
+    reduction: { method: "specific_attribution", taxes: { passive, general } },
+  });
+  if (total <= 0) return attributed(0, 0);
+  if (!(claimed.includes("passive") && claimed.includes("general"))) {
+    return claimed.includes("general") ? attributed(0, total) : attributed(total, 0);
+  }
+  const { taxEffect, malformedKey } = readInternationalBoycottTaxEffect(inputs.facts);
+  if (malformedKey !== undefined) return { gap: MALFORMED_SPLIT };
+  const parts = taxEffect?.value.attributableForeignTaxes;
+  if (parts === undefined) return { waitingFor: [INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY] };
+  const passive = parts.passive ?? 0;
+  const general = parts.general ?? 0;
+  if (roundDollars(sum(passive, general)) !== total) return { gap: SPLIT_MISMATCH(total) };
+  return attributed(passive, general);
+}
+
+/*
+ * The reduction for the categories the credit claims, from the family:
+ * "you must reduce either the total taxes available for credit or the credit
+ * otherwise allowable" (irs-1116-inst-2025::sec::line-12-2::b04, b05). While
+ * the method or a schedule waits, the reduction waits; a schedule's gap is
+ * its gap.
+ */
+export function boycottCreditReductionOf(
+  inputs: ResolverInputs,
+  claimed: readonly CreditCategory[],
+): BoycottReductionOutcome {
+  const schedules = boycottSchedulesOf(inputs);
+  const { method, factor, totals } = schedules;
+  if (method === undefined) return { waitingFor: schedules.waitingFor };
+  if (method === "boycott_factor") {
+    if (typeof factor === "string") return { gap: factor };
+    if (factor !== undefined) return { reduction: { method, factor } };
+    if (!schedules.scheduleAFiles) return { gap: NO_SCHEDULE("Schedule A (Form 5713)") };
+    return { waitingFor: schedules.waitingFor };
+  }
+  if (typeof totals === "string") return { gap: totals };
+  if (totals !== undefined) return taxesByCategory(totals.foreignTaxes ?? 0, claimed, inputs);
+  if (!schedules.scheduleBFiles) return { gap: NO_SCHEDULE("Schedule B (Form 5713)") };
+  return { waitingFor: schedules.waitingFor };
+}

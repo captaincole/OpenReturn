@@ -1,7 +1,7 @@
 /*
  * Schedule A (Form 5713) on a whole return: who files, the answers it asks
- * for, one copy per boycott, the gaps, the exported factor, and a return
- * without its facts left as it was. The synthetic sylvase scenario is the base.
+ * for, one copy per boycott, the gaps, the exported factor, and the credit
+ * with and without its facts. The synthetic sylvase scenario is the base.
  */
 
 import { describe, expect, it } from "vitest";
@@ -252,11 +252,17 @@ describe("the lines of each copy (sylvase)", () => {
 });
 
 describe("a return without Schedule A's facts", () => {
-  it("keeps Form 1040 the same without the method and factor facts", () => {
-    const facts = base.facts.filter((fact) => !BOYCOTT_KEYS.includes(fact.key));
-    const before = evaluate(facts).result.forms.get("form-1040")!.fields;
-    const after = evaluate().result.forms.get("form-1040")!.fields;
-    expect(after.map((field) => field.result)).toEqual(before.map((field) => field.result));
+  /* Schedule C (Form 5713) applies the factor to the credit (federal/5713-schedule-c/family.ts). */
+  it("leaves the credit a named gap without the method and factor facts, and reduces it with them", () => {
+    const line1 = (run: ReturnType<typeof evaluate>) =>
+      run.result.forms
+        .get("schedule-3")!
+        .fields.find((each) => each.fieldId === "schedule-3.0.line.1")!.result;
+    const without = line1(evaluate(base.facts.filter((fact) => !BOYCOTT_KEYS.includes(fact.key))));
+    expect(without.ok).toBe(false);
+    expect(without.ok ? undefined : without.reason).toContain(INTERNATIONAL_BOYCOTT_METHOD_KEY);
+    const withFacts = line1(evaluate());
+    expect(withFacts.ok ? withFacts.value : undefined).toBe(141);
   });
 
   it("does not file, nor ask anything, with no boycott report", () => {

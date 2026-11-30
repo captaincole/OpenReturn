@@ -12,7 +12,7 @@ import { numberOrBlank, roundDollars } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { form1116Set } from "../1116/copies.js";
-import { creditBeforeBoycott } from "../1116/credit.js";
+import { creditBeforeBoycott, withoutBoycottReduction } from "../1116/credit.js";
 import { isGap } from "../1116/lines.js";
 import { namesOnReturn } from "../returnNames.js";
 import { reported, yesNo, type Info, type Rule } from "./answers.js";
@@ -60,14 +60,16 @@ const claimsForeignTaxCredit = (info: Info) =>
  * passive category income, general category income, section 901(j) category
  * income, certain income re-sourced by treaty, and lump-sum distributions)
  * from Form 1116" (irs-5713-inst-2025::sec::line-6a::b01): Form 1116 line 32,
- * which adds lines 25 to 31, before line 34's boycott reduction. With the
- * election and no Form 1116, the credit on Schedule 3 line 1 (QUESTIONS.md).
+ * which adds lines 25 to 31, figured with no boycott reduction: neither line
+ * 34 nor the attributable taxes on line 12 (Schedule C (Form 5713) line 2b).
+ * With the election and no Form 1116, the credit on Schedule 3 line 1
+ * before the reduction (QUESTIONS.md).
  */
 function line6a(form: FormAccessor<unknown>, info: Info): unknown {
   if (!claimsForeignTaxCredit(info)) return undefined;
   const credit = creditBeforeBoycott(form, info);
   if (credit === undefined || isGap(credit) || info.foreignTax?.election === true) return credit;
-  const set = form1116Set(form, info);
+  const set = form1116Set(form, withoutBoycottReduction(info));
   if (set === undefined || isGap(set)) return set;
   const { partIV } = set;
   return partIV === undefined || isGap(partIV) ? partIV : partIV.line32;
