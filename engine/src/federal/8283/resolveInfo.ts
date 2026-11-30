@@ -2,9 +2,11 @@ import { getNoncashGiftFacts } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form8283FilingInfo } from "./filingInfo.js";
 import { form8283Plan, missingColumns, MUST_FILE_OVER } from "./lines.js";
+import { sectionBMissing } from "./sectionBMissing.js";
 
 /*
- * When the form files. SOURCE CONFLICT on the $500 test:
+ * When the form files.
+ * DECISION (2026-11-29, by the author, 8283-2): the $500 test reads the total of all noncash gifts.
  * - The 2025 form's header (Rev. December 2025): "Attach one or more Forms
  *   8283 to your tax return if you claimed a total deduction of over $500 for
  *   all contributed property." Pub. 526 says the same
@@ -37,10 +39,14 @@ export function resolve8283Info(inputs: ResolverInputs): Form8283FilingInfo {
     ],
   });
   /* A gift whose row lacks a column the form requires: Cade records the gift again with it. */
-  const incomplete = plan.rows.filter((row) => missingColumns(row).length > 0);
+  const incompleteA = plan.rows.filter((row) => missingColumns(row).length > 0);
+  const incompleteB = plan.copies.flatMap((copy) =>
+    copy.sectionB ? sectionBMissing(copy.sectionB) : [],
+  );
+  const missing = [...new Set([...incompleteA.map((row) => row.factKey), ...incompleteB])];
   return {
     mustFile: { "form-8283": resolution },
-    missingInputs: { "form-8283": incomplete.map((row) => row.factKey) },
+    missingInputs: { "form-8283": missing },
     form8283Copies: plan.copies,
   };
 }

@@ -54,6 +54,91 @@ export interface NoncashGiftVehicle {
   fmvException: boolean;
 }
 
+/*
+ * Section B Part IV: the qualified appraiser, as the appraisal and the signed
+ * Part IV name them (irs-8283-inst-2025::sec::part-iv-declaration-of-appraiser::b03:
+ * "Each appraiser's taxpayer identification number (SSN or EIN) must be entered").
+ */
+export interface NoncashGiftAppraiser {
+  name: string;
+  title: string;
+  /* Business address: number, street and room or suite. */
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  /* The appraiser's SSN or EIN, as printed on the signed Part IV. */
+  identifyingNumber: string;
+}
+
+/*
+ * Section B Part V: what the donee wrote on its signed acknowledgment
+ * (irs-8283-inst-2025::sec::part-v-donee-acknowledgment::b01). The donee's
+ * name and address are the gift's `donee`.
+ */
+export interface NoncashGiftDoneeAcknowledgment {
+  /* The donee's employer identification number. */
+  ein: string;
+  /* MM/DD/YYYY: the date the donee received the property. */
+  dateReceived: string;
+  /* The title of the official who signed. */
+  signerTitle: string;
+}
+
+/*
+ * Section B Part II lines 4b to 4e: a gift of less than the entire interest
+ * in a property (irs-8283-inst-2025::sec::part-ii-partial-interests-and-restricted-use::b01).
+ * For such a gift, columns (d) to (f) describe the entire property (::line-3::b02),
+ * and `fairMarketValue` is the value of the interest given.
+ */
+export interface NoncashGiftPartialInterest {
+  /* Line 4b(2): the deductions claimed in prior years for gifts of an interest in the same property; 0 when none. */
+  priorYearsDeduction: number;
+  /* Line 4c: a prior year's donee, only when it is not this gift's donee. */
+  priorYearDonee?: NoncashGiftDonee;
+  /* Line 4d: for tangible property, where it is located or kept. */
+  propertyLocation?: string;
+  /* Line 4e: a person other than the donee that has actual possession of the property; absent when none. */
+  personInPossession?: string;
+  /*
+   * The basis of the interest given, for a reduction to basis (ordinary income
+   * property, unrelated use): `costBasis` is the entire property's (line-3::b02).
+   */
+  contributedInterestBasis?: number;
+}
+
+/* Section B Part II lines 5a to 5c: the conditions placed on the gift (part-ii-partial-interests-and-restricted-use::b01). */
+export interface NoncashGiftRestrictions {
+  /* Line 5a: a temporary or permanent restriction on the donee's right to use or dispose of the property. */
+  restrictsUseOrDisposal: boolean;
+  /* Line 5b: the right to the income, the possession or the purchase of the property given to someone else. */
+  rightsGivenToOthers: boolean;
+  /* Line 5c: the property is limited to a particular use. */
+  restrictedToParticularUse: boolean;
+}
+
+/*
+ * A noncash gift a partnership or S corporation made, of which the taxpayer
+ * deducts a share (irs-8283-inst-2025::sec::business-entities::b02). The
+ * gift's amounts are the taxpayer's share from the Schedule K-1; each entity's
+ * gifts take their own Form 8283 (::business-entities::b03).
+ */
+export interface NoncashGiftPassThrough {
+  /* The entity that originally reported the gift, and its EIN (::which-sections-to-complete::b02). */
+  entityName: string;
+  identifyingNumber: string;
+  /* A family pass-through entity, for a qualified conservation contribution (::which-sections-to-complete::b03). */
+  familyPassThroughEntity: boolean;
+  /* The section the entity completed on its own Form 8283 (::which-sections-to-complete::b01). */
+  entitySection: "A" | "B";
+  /* Section B line 3 column (c): the total appraised FMV (::line-3::b02). */
+  totalAppraisedValue?: number;
+  /* Section B line 3 column (h): the taxpayer's relevant basis in a qualified conservation contribution (::line-3::b04). */
+  relevantBasis?: number;
+  /* The three-year holding period exception (::deduction-for-donation-of-inventory::b07). */
+  threeYearHoldingPeriodException?: boolean;
+}
+
 export interface NoncashGiftFactValue {
   /* Column (a). */
   donee: NoncashGiftDonee;
@@ -79,7 +164,11 @@ export interface NoncashGiftFactValue {
    * deductions add up for the $500 and $5,000 tests. Absent, the gift stands alone.
    */
   similarItemsGroup?: string;
-  /* A partial interest or a condition on the donee's use (::which-sections-to-complete::b06). */
+  /*
+   * A partial interest or a condition on the donee's use (::which-sections-to-complete::b06).
+   * `partialInterest` or `restrictions` says the same and gives Section B Part II;
+   * with only this flag, a Section B gift waits for them.
+   */
   partialInterestOrRestrictedUse?: boolean;
   /* Clothing or a household item: in good used condition or better (::which-sections-to-complete::b05). */
   goodUsedCondition?: boolean;
@@ -90,6 +179,29 @@ export interface NoncashGiftFactValue {
    * ::b05; federal/8283/lines.ts). Absent: no such credit.
    */
   stateTaxCredit?: number;
+  /* Section B line 3 column (b): the physical condition of tangible personal or real property, from the appraisal. */
+  physicalCondition?: string;
+  /*
+   * Section B line 3 column (g): what the donee paid in a bargain sale. The
+   * contribution is the FMV less this amount (irs-pub-526-2025::sec::bargain-sales::b01).
+   */
+  bargainSaleAmountReceived?: number;
+  /* Section B line 2b(1): the NPS project number of a certified historic structure ("00000" for a single listed building). */
+  certifiedHistoricStructureNpsNumber?: string;
+  partialInterest?: NoncashGiftPartialInterest;
+  restrictions?: NoncashGiftRestrictions;
+  /* Section B Part IV. */
+  appraiser?: NoncashGiftAppraiser;
+  /* Section B Part V. */
+  doneeAcknowledgment?: NoncashGiftDoneeAcknowledgment;
+  /*
+   * The donee uses, or is expected to use, the property for a purpose
+   * unrelated to its exempt function (the Part V question). Tangible personal
+   * property put to an unrelated use deducts at most its basis
+   * (irs-pub-526-2025::sec::capital-gain-property::b02, ::b04). Absent: no.
+   */
+  unrelatedUse?: boolean;
+  passThrough?: NoncashGiftPassThrough;
 }
 
 export interface NoncashGiftFact {
