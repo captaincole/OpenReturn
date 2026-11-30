@@ -15,7 +15,7 @@ This page lists each form that an individual income tax return can hold, and wha
 
 Source: [Tax year 2025 accepted forms and schedules for individual tax returns and extensions](https://www.irs.gov/pub/irs-efile/tax-year-2025-accepted-forms-schedules-individual-tax-returns-extensions.xlsx), IRS, dated 2025-11-18.
 
-The list has 225 rows, and 197 are forms and schedules to compute. The engine has 195 of them, and 164 have rules. Of the 43 tier 1 forms, the engine has 43, and 43 have rules.
+The list has 225 rows, and 197 are forms and schedules to compute. The engine has 195 of them, and 195 have rules. Of the 43 tier 1 forms, the engine has 43, and 43 have rules.
 
 | Form | Title | Tier 1 | Engine | Copies |
 | --- | --- | --- | --- | --- |
@@ -51,11 +51,11 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 1116 | Foreign Tax Credit (Individual, Estate, or Trust) | Yes | Rules | unbounded |
 | Form 1116 Schedule B | Foreign Tax Carryover Reconciliation Schedule |  | Rules | unbounded |
 | Form 1116 Schedule C | Foreign Tax Redeterminations |  | Rules | unbounded |
-| Form 1118 | Foreign Tax Credit-Corporations |  | No rules yet | unbounded |
-| Form 1118 Schedule I | Reduction of Foreign Oil and Gas Taxes |  | No rules yet | unbounded |
-| Form 1118 Schedule J | Adjustments to Separate Limitation Income (Loss) Categories for Determining Numerators of Limitation Fractions, Year-End Recharacterization Balances, and Overall Foreign and Domestic Loss Account Balances |  | No rules yet | unbounded |
-| Form 1118 Schedule K | Foreign Tax Carryover Reconcilliation Schedule |  | No rules yet | unbounded |
-| Form 1118 Schedule L | Foreign Tax Redeterminations |  | No rules yet | 1 |
+| Form 1118 | Foreign Tax Credit-Corporations |  | Rules | unbounded |
+| Form 1118 Schedule I | Reduction of Foreign Oil and Gas Taxes |  | Rules | unbounded |
+| Form 1118 Schedule J | Adjustments to Separate Limitation Income (Loss) Categories for Determining Numerators of Limitation Fractions, Year-End Recharacterization Balances, and Overall Foreign and Domestic Loss Account Balances |  | Rules | unbounded |
+| Form 1118 Schedule K | Foreign Tax Carryover Reconcilliation Schedule |  | Rules | unbounded |
+| Form 1118 Schedule L | Foreign Tax Redeterminations |  | Rules | 1 |
 | Form 1310 | Statement of Person Claiming Refund Due a Deceased Taxpayer |  | Rules | 2 |
 | Form 172 | Net Operating Losses (NOLs) |  | Rules | unbounded |
 | Form 2106 | Employee Business Expenses |  | Rules | 4 |
@@ -87,23 +87,23 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 499W2PR | Form 499 W2PR |  | Not a form: a document |  |
 | Form 5074 | Allocation of Individual Income Tax to Guam or the Commonwealth of the Northern Mariana Islands (CNMI) |  | Rules | 1 |
 | Form 5329 | Additional Taxes on Qualified Plans (Including IRAs) and Other Tax-Favored Accounts | Yes | Rules | 2 |
-| Form 5471 | Information Return of U.S. Persons With Respect To Certain Foreign Corporations |  | No rules yet | unbounded |
-| Form 5471 Schedule E | Income, War Profits, and Excess Profits Taxes Paid or Accrued |  | No rules yet | unbounded |
-| Form 5471 Schedule G1 | Cost Sharing Arrangement |  | No rules yet | unbounded |
-| Form 5471 Schedule H | Current Earnings and Profits |  | No rules yet | unbounded |
-| Form 5471 Schedule I1 | Information for Global Net Controlled Foreign Corporation (CFC) Tested Income |  | No rules yet | unbounded |
-| Form 5471 Schedule J | Accumulated Earnings and Profits (E&P) of Controlled Foreign Corporation |  | No rules yet | unbounded |
-| Form 5471 Schedule M | Transactions Between Controlled Foreign Corporation and Shareholders or Other Related Persons |  | No rules yet | unbounded |
-| Form 5471 Schedule O | Organization or Reorganization of Foreign Corporation, and Acquisitions and Dispositions of its Stock |  | No rules yet | unbounded |
-| Form 5471 Schedule P | Previously Taxed Earnings and Profits of U.S. Shareholder of Certain Foreign Corporations |  | No rules yet | unbounded |
-| Form 5471 Schedule Q | CFC Income by CFC Income Groups |  | No rules yet | unbounded |
-| Form 5471 Schedule R | Distributions From a Foreign Corporation |  | No rules yet | unbounded |
+| Form 5471 | Information Return of U.S. Persons With Respect To Certain Foreign Corporations |  | Rules | unbounded |
+| Form 5471 Schedule E | Income, War Profits, and Excess Profits Taxes Paid or Accrued |  | Rules | unbounded |
+| Form 5471 Schedule G1 | Cost Sharing Arrangement |  | Rules | unbounded |
+| Form 5471 Schedule H | Current Earnings and Profits |  | Rules | unbounded |
+| Form 5471 Schedule I1 | Information for Global Net Controlled Foreign Corporation (CFC) Tested Income |  | Rules | unbounded |
+| Form 5471 Schedule J | Accumulated Earnings and Profits (E&P) of Controlled Foreign Corporation |  | Rules | unbounded |
+| Form 5471 Schedule M | Transactions Between Controlled Foreign Corporation and Shareholders or Other Related Persons |  | Rules | unbounded |
+| Form 5471 Schedule O | Organization or Reorganization of Foreign Corporation, and Acquisitions and Dispositions of its Stock |  | Rules | unbounded |
+| Form 5471 Schedule P | Previously Taxed Earnings and Profits of U.S. Shareholder of Certain Foreign Corporations |  | Rules | unbounded |
+| Form 5471 Schedule Q | CFC Income by CFC Income Groups |  | Rules | unbounded |
+| Form 5471 Schedule R | Distributions From a Foreign Corporation |  | Rules | unbounded |
 | Form 56 | (no title in IRS listing) |  | Not a form: another return or a request |  |
 | Form 5695 | Residential Energy Credits | Yes | Rules | 2 |
-| Form 5713 | International Boycott Report |  | No rules yet | unbounded |
-| Form 5713 Schedule A | International Boycott Factor (Section 999(c)(1)) |  | No rules yet | unbounded |
-| Form 5713 Schedule B | Specifically Attributable Taxes and Income (Section 999(c)(2)) |  | No rules yet | unbounded |
-| Form 5713 Schedule C | Tax Effect of the International Boycott Provisions |  | No rules yet | unbounded |
+| Form 5713 | International Boycott Report |  | Rules | unbounded |
+| Form 5713 Schedule A | International Boycott Factor (Section 999(c)(1)) |  | Rules | unbounded |
+| Form 5713 Schedule B | Specifically Attributable Taxes and Income (Section 999(c)(2)) |  | Rules | unbounded |
+| Form 5713 Schedule C | Tax Effect of the International Boycott Provisions |  | Rules | unbounded |
 | Form 5884 | Work Opportunity Credit |  | Rules | unbounded |
 | Form 6198 | At-Risk Limitations | Yes | Rules | unbounded |
 | Form 6251 | Alternative Minimum Tax-Individuals | Yes | Rules | 1 |
@@ -163,20 +163,20 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8846 | Credit for Employer Social Security and Medicare Taxes Paid on Certain Employee Tips |  | Rules | unbounded |
 | Form 8853 | Archer MSAs and Long-Term Care Insurance Contracts |  | Rules | 1 |
 | Form 8854 | Initial and Annual Expatriation Information Statement |  | Rules | 2 |
-| Form 8858 | Information Return of U.S. Persons With Respect To Foreign Disregarded Entities |  | No rules yet | unbounded |
-| Form 8858 Schedule M | Transactions Between Foreign Disregarded Entity of a Foreign Tax Owner and the Filer or Other Related Entities |  | No rules yet | unbounded |
+| Form 8858 | Information Return of U.S. Persons With Respect To Foreign Disregarded Entities |  | Rules | unbounded |
+| Form 8858 Schedule M | Transactions Between Foreign Disregarded Entity of a Foreign Tax Owner and the Filer or Other Related Entities |  | Rules | unbounded |
 | Form 8859 | District of Columbia First-Time Homebuyer Credit |  | Rules | 1 |
 | Form 8862 | Information To Claim Earned Income Credit After Disallowance |  | Rules | 1 |
 | Form 8863 | Education Credits (American Opportunity and Lifetime Learning Credits) |  | Rules | 1 |
 | Form 8864 | Biodiesel and Renewable Diesel Fuels Credit |  | Rules | unbounded |
-| Form 8865 | Return of U.S. Persons With Respect to Certain Foreign Partnerships |  | No rules yet | unbounded |
-| Form 8865 Schedule G | Statement of Application of the Gain Deferral Method Under Section 721(c) |  | No rules yet | unbounded |
-| Form 8865 Schedule H | Acceleration Events and Exceptions Reporting Relating to Gain Deferral Method Under Section 721(c) |  | No rules yet | unbounded |
+| Form 8865 | Return of U.S. Persons With Respect to Certain Foreign Partnerships |  | Rules | unbounded |
+| Form 8865 Schedule G | Statement of Application of the Gain Deferral Method Under Section 721(c) |  | Rules | unbounded |
+| Form 8865 Schedule H | Acceleration Events and Exceptions Reporting Relating to Gain Deferral Method Under Section 721(c) |  | Rules | unbounded |
 | Form 8865 Schedule K1 | Partner's Share of Income, Credits, Deductions, etc. |  | Not a form: a document | unbounded |
 | Form 8865 Schedule K2 | Partners' Distributive Share Items - International |  | Not a form: a document | unbounded |
 | Form 8865 Schedule K3 | Partner's Share of Income, Deductions, Credits, etc. - International |  | Not a form: a document | unbounded |
-| Form 8865 Schedule O | Transfer of Property to a Foreign Partnership |  | No rules yet | unbounded |
-| Form 8865 Schedule P | Acquisitions, Dispositions, and Changes of Interests in a Foreign Partnership |  | No rules yet | unbounded |
+| Form 8865 Schedule O | Transfer of Property to a Foreign Partnership |  | Rules | unbounded |
+| Form 8865 Schedule P | Acquisitions, Dispositions, and Changes of Interests in a Foreign Partnership |  | Rules | unbounded |
 | Form 8866 | Interest Computation Under the Look-Back Method for Property Depreciated Under the Income Forecast Method |  | Rules | 5 |
 | Form 8867 | Paid Preparer's Due Diligence Checklist |  | Rules | 4 |
 | Form 8873 | Extraterritorial Income Exclusion |  | Rules | unbounded |
@@ -219,9 +219,9 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8978 | Partner's Additional Reporting Year Tax |  | Rules | 6 |
 | Form 8978 Schedule A | Partner's Additional Reporting Year Tax (Schedule of Adjustments) |  | Rules | 6 |
 | Form 8990 | Limitation on Business Interest Expense Under Section 163(j) |  | Rules | unbounded |
-| Form 8992 | Calculation of Net Controlled Foreign Corporation Tested Income (NCTI) |  | No rules yet | 2 |
-| Form 8992 Schedule A | Schedule of Controlled Foreign Corporation (CFC)/Foreign Controlled Foreign Corporation (FCFC)) Information to Compute Net CFC Tested Income (NCTI) |  | No rules yet | 2 |
-| Form 8993 | Section 250 Deduction for Foreign Derived Intangible Income (FDII) and Global Intangible Low-Taxed Income (GILTI) |  | No rules yet | 1 |
+| Form 8992 | Calculation of Net Controlled Foreign Corporation Tested Income (NCTI) |  | Rules | 2 |
+| Form 8992 Schedule A | Schedule of Controlled Foreign Corporation (CFC)/Foreign Controlled Foreign Corporation (FCFC)) Information to Compute Net CFC Tested Income (NCTI) |  | Rules | 2 |
+| Form 8993 | Section 250 Deduction for Foreign Derived Intangible Income (FDII) and Global Intangible Low-Taxed Income (GILTI) |  | Rules | 1 |
 | Form 8994 | Employer Credit for Paid Family and Medical Leave |  | Rules | unbounded |
 | Form 8995 | Qualified Business Income Deduction Simplified Computation | Yes | Rules | 1 |
 | Form 8995A | Qualified Business Income Deduction | Yes | Rules | 1 |
@@ -232,7 +232,7 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8997 | Initial and Annual Statement of Qualified Opportunity Fund (QOF) Investments |  | Rules | 1 |
 | Form 9000 | Alternative Media Preference |  | Rules | 2 |
 | Form 9465 | Installment Agreement Request |  | Not a form: another return or a request | 1 |
-| Form 926 | Return by a U.S. Transferor of Property to a Foreign Corporation |  | No rules yet | unbounded |
+| Form 926 | Return by a U.S. Transferor of Property to a Foreign Corporation |  | Rules | unbounded |
 | Form 965A | Individual Report of Net 965 Tax Liability |  | Rules | 1 |
 | Form 970 | Application to Use LIFO Inventory Method |  | Rules | unbounded |
 | Form 982 | Reduction of Tax Attributes Due to Discharge of Indebtedness (and Section 1082 Basis Adjustment) |  | Rules | 1 |
@@ -249,7 +249,7 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 
 Source: [Forms you can e-file for individuals (tax year 2025)](https://www.ftb.ca.gov/tax-pros/efile/individual-efile-forms.html), FTB, dated 2026-01-02.
 
-The list has 65 rows, and 62 are forms and schedules to compute. The engine has 61 of them, and 60 have rules. Of the 22 tier 1 forms, the engine has 22, and 22 have rules.
+The list has 65 rows, and 62 are forms and schedules to compute. The engine has 62 of them, and 62 have rules. Of the 22 tier 1 forms, the engine has 22, and 22 have rules.
 
 | Form | Title | Tier 1 | Engine | Copies |
 | --- | --- | --- | --- | --- |
@@ -316,8 +316,8 @@ The list has 65 rows, and 62 are forms and schedules to compute. The engine has 
 | Schedule P (540NR) | Alternative Minimum Tax and Credit Limitations – Nonresidents or Part-Year Residents | Yes | Rules | 1 |
 | Schedule R | Apportionment and Allocation of Income |  | Rules | 1 per t/p |
 | Schedule S | Other State Tax Credit | Yes | Rules | unbounded |
-| Schedule RDP | CA RDP Adjustments Worksheet |  | Not in the engine | 1 |
-| Schedule X | California Explanation of Amended Return Changes |  | No rules yet | 1 |
+| Schedule RDP | CA RDP Adjustments Worksheet |  | Rules | 1 |
+| Schedule X | California Explanation of Amended Return Changes |  | Rules | 1 |
 
 ## Input documents
 
