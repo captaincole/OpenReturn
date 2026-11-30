@@ -29,6 +29,9 @@ export const lineC = (info: Info): boolean | undefined =>
 export const partI = (info: Info): boolean => lineA(info) === true;
 export const lines7to9 = (info: Info): boolean => lineA(info) === true || lineB(info) === true;
 
-/* Line 9 Yes means Part II (FUTA tax) applies, which is not modeled. */
+/* Line 9 Yes: "Go to line 10", Part II (FUTA tax). */
 export const line9 = (info: Info): boolean | undefined =>
   lines7to9(info) ? info.householdPaid1000InAQuarter : undefined;
+
+/* Parts II and III: line C Yes ("Skip lines 1–9 and go to line 10") or line 9 Yes. */
+export const futaApplies = (info: Info): boolean => lineC(info) === true || line9(info) === true;

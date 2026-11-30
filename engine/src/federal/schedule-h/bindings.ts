@@ -12,6 +12,7 @@ import {
   lines7to9,
   partI,
 } from "./lines.js";
+import { page2Bindings } from "./page2Bindings.js";
 import type { ScheduleH } from "./types.js";
 
 const yes = (value: boolean | undefined) => (value === undefined ? undefined : value);
@@ -74,104 +75,12 @@ export function register(): void {
           : undefined,
       "0.line.9_yes": (_, info) => yes(line9(info)),
       "0.line.9_no": (_, info) => no(line9(info)),
+      // Parts II to IV (page2Bindings.ts).
+      ...page2Bindings,
     },
 
     formatters: {
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
-    },
-
-    unsupported: {
-      "1.line.10_yes":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.10_no":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.11_yes":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.11_no":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.12_yes":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.12_no":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.13_state_name":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.14": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.15": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.16": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.state_name":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.taxable_wages":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.experience_period_from":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.experience_period_to":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.experience_rate":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.col_e_amount":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.col_f_amount":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.col_g_amount":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row1.contributions_paid":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.state_name":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.taxable_wages":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.experience_period_from":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.experience_period_to":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.experience_rate":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.col_e_amount":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.col_f_amount":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.col_g_amount":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.17.row2.contributions_paid":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.20": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.21": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.22": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.23.late_contributions_credit_reduction":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.23": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.signing.preparer_self_employed":
-        "Paid preparer block: OpenReturn does not model preparer details.",
-      "1.signing.preparer_name": "Paid preparer block: OpenReturn does not model preparer details.",
-      "1.signing.preparer_ptin": "Paid preparer block: OpenReturn does not model preparer details.",
-      "1.signing.firm_name": "Paid preparer block: OpenReturn does not model preparer details.",
-      "1.signing.firm_ein": "Paid preparer block: OpenReturn does not model preparer details.",
-      "1.signing.firm_address": "Paid preparer block: OpenReturn does not model preparer details.",
-      "1.signing.firm_phone": "Paid preparer block: OpenReturn does not model preparer details.",
-      "1.line.18.taxable_wages_total":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.18.contributions_total":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.19": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.26": "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.27_yes":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.line.27_no":
-        "Part II (FUTA tax, lines 10–26) is not modeled. It applies when line 9 is Yes.",
-      "1.header.employer_address":
-        "Part IV address: only for household employers who do not file Form 1040.",
-      "1.header.employer_apartment":
-        "Part IV address: only for household employers who do not file Form 1040.",
-      "1.header.employer_city":
-        "Part IV address: only for household employers who do not file Form 1040.",
-      "1.header.employer_state":
-        "Part IV address: only for household employers who do not file Form 1040.",
-      "1.header.employer_zip":
-        "Part IV address: only for household employers who do not file Form 1040.",
-      "1.line.24":
-        "Part II/III (FUTA tax, lines 10–27) is not modeled. It applies when line 9 is Yes.",
-      "1.line.25":
-        "Part II/III (FUTA tax, lines 10–27) is not modeled. It applies when line 9 is Yes.",
     },
   });
 }

@@ -23,6 +23,7 @@ import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { totalOver } from "../8936/credit.js";
 import { FORM_8978_ADJUSTMENT_TYPE, line17zAdjustment } from "../8978/receivers.js";
 import { line20From965A } from "../965-a/receivers.js";
+import { householdEmploymentTaxes, householdEmploymentTaxesWait } from "../schedule-h/results.js";
 import type { Schedule2FilingInfo } from "./filingInfo.js";
 import type { Schedule2 } from "./types.js";
 
@@ -225,9 +226,8 @@ export function register(): void {
           form["0.line.5_ss_medicare_tax_unreported_tips"],
           form["0.line.6_uncollected_ss_medicare_tax_wages"],
         ),
-      // Schedule H Part II (FUTA) is not modeled, so a line 9 Yes leaves this blank.
-      "0.line.9_household_employment_taxes": (form) =>
-        form["schedule-h.0.line.9_no"] === true ? total(form["schedule-h.0.line.8"]) : undefined,
+      // Schedule H line 8 (line 9 No) or line 26 (Part III) (federal/schedule-h/results.ts).
+      "0.line.9_household_employment_taxes": (form) => householdEmploymentTaxes(form),
       // MANUAL EDIT: a gap when Form 4563's W-2AS Medicare wages pass the threshold (federal/4563/receivers.ts).
       "0.line.11_additional_medicare_tax": (form, info) =>
         additionalMedicareGap(info) ??
@@ -333,8 +333,8 @@ export function register(): void {
           form["1.line.17z_other_taxes_amount"],
         ),
       /*
-       * Blank when Schedule H line 9 is Yes: without the FUTA tax the total
-       * would understate the tax. Line 10 has no field in the inventory.
+       * Blank while Schedule H's line 26 waits: the total would count it as 0.
+       * Line 10 has no field in the inventory.
        */
       /*
        * MANUAL EDIT: line 20 = Form 965-A Part II Totals, column (k), the installments paid
@@ -345,7 +345,7 @@ export function register(): void {
         return received === "none" ? unsupported(NO_SECTION_965) : received;
       },
       "1.line.21_total_other_taxes": (form, info) =>
-        form["schedule-h.0.line.9_yes"] === true
+        householdEmploymentTaxesWait(form)
           ? undefined
           : (otherTaxesGap(info) ??
             total(

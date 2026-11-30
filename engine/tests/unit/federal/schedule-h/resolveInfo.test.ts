@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import {
   HOUSEHOLD_EMPLOYMENT_KEYS,
   makeHouseholdEmployeeFactKey,
+  makeHouseholdFutaEmployeeFactKey,
+  makeStateUnemploymentFactKey,
   type HouseholdEmployeeFactValue,
+  type StateUnemploymentFactValue,
 } from "../../../../src/facts/index.js";
 import { resolveScheduleHInfo } from "../../../../src/federal/schedule-h/resolveInfo.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
@@ -50,5 +53,59 @@ describe("Schedule H must-file", () => {
 
   it("does not file or ask without a household employee", () => {
     expect(resolve(null)).toEqual({ mustFile: false, missing: [] });
+  });
+});
+
+describe("Schedule H Part II answers (lines 10 to 23)", () => {
+  const w2Key = makeHouseholdEmployeeFactKey("test-employee");
+  const futaKey = makeHouseholdFutaEmployeeFactKey("test-employee");
+  const caKey = makeStateUnemploymentFactKey("california");
+  const row = (key: string, value: unknown) => ({ key, category: "household_employment", value });
+  const base = [
+    row(w2Key, {
+      employeeName: "Test Employee",
+      employerEin: "00-0000000",
+      box3: 9000,
+      box5: 9000,
+    }),
+    row(PAID_KEY, true),
+  ];
+  const california: StateUnemploymentFactValue = {
+    state: "CA",
+    taxableWages: 7000,
+    contributionsPaid: 238,
+  };
+  const missingOf = (facts: ReturnType<typeof row>[]) =>
+    resolveScheduleHInfo(makeResolverInputs({ facts, decisions: [] })).missingInputs?.[
+      "schedule-h"
+    ];
+
+  it("asks for lines 11 and 12, the employee's FUTA wages, and a credit reduction state's FUTA wages", () => {
+    expect(missingOf([...base, row(caKey, california)])).toEqual([
+      HOUSEHOLD_EMPLOYMENT_KEYS.stateContributionsPaidOnTime,
+      HOUSEHOLD_EMPLOYMENT_KEYS.futaWagesAllStateTaxable,
+      caKey,
+      futaKey,
+    ]);
+  });
+
+  it("does not ask line 11 when a contribution was paid late: it is No", () => {
+    const late = row(caKey, { ...california, contributionsPaidLate: 20, futaWagesInState: 7000 });
+    const futa = row(futaKey, {
+      employeeName: "Test Employee",
+      cashWages: 9000,
+      familyMemberExempt: false,
+    });
+    const facts = [
+      ...base,
+      late,
+      futa,
+      row(HOUSEHOLD_EMPLOYMENT_KEYS.futaWagesAllStateTaxable, true),
+    ];
+    expect(missingOf(facts)).toEqual([]);
+  });
+
+  it("asks nothing for Part II when line 9 is No", () => {
+    expect(missingOf([base[0]!, row(PAID_KEY, false)])).toEqual([]);
   });
 });
