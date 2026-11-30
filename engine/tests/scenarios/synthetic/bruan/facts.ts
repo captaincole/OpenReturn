@@ -3,7 +3,8 @@
  * files his own return with one W-2. The return also carries his answers about
  * Halvren Optics KG, a made-up German partnership to which he contributed
  * property under the gain deferral method of section 721(c), a short statement
- * of its books, his Schedule G answers about the sixteen properties, and his
+ * of its books, his Schedule G answers about the sixteen properties, his
+ * Schedule O answers about the three he contributed in 2025, and his
  * Schedule H answers about their events, so that his Schedule H (Form 8865)
  * prints with every row filled.
  */
@@ -13,6 +14,7 @@ import {
   makeForeignPartnershipScheduleGKey,
   makeForeignPartnershipScheduleHKey,
   makeForeignPartnershipStatementsKey,
+  makeForeignPartnershipTransferKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipStatementsFactValue,
@@ -22,6 +24,7 @@ import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
 import { halvrenEvents } from "./events.js";
 import { halvrenScheduleG } from "./scheduleG.js";
+import { halvrenScheduleO } from "./scheduleO.js";
 
 export const BRUAN_USER_ID = "bruan-integration";
 export const BRUAN_TAX_YEAR = 2025;
@@ -167,6 +170,12 @@ export const bruanFacts: TaxFactRow[] = [
     makeForeignPartnershipScheduleGKey(HALVREN_SLUG),
     halvrenScheduleG,
     "Stated by Bruan from Halvren Optics KG's 2025 section 721(c) records.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipTransferKey(HALVREN_SLUG),
+    halvrenScheduleO,
+    "Stated by Bruan from his January 2025 contribution agreement with Halvren Optics KG.",
   ),
   fact(
     "foreign",

@@ -10,7 +10,9 @@ The gains on Part I and Part V are his income, but this scenario states no sale 
 
 **Schedule G.** Its column 7 boxes and Part II gains match the events: 7(a) on lines 2, 4 and 5 with the Part I gains, 7(b) on 8 to 10, 7(c) on 11 to 13, 7(e) on 14 to 16 with the Part V gains, and 7(d) on lines 1, 3 and 6, the properties Part IV lists. He sold 12 of his 60 points, so those lines keep 80% of their remaining built-in gain. With sixteen properties, Part VI row 1 is a gap: the engine writes no attached statement (`federal/8865-schedule-g/QUESTIONS.md`, item 20). The Part IV rows list only lines 1, 3 and 6, as locked before the join; the regulations would list every property still under the method on the date of each sale.
 
-Forms checked: Schedule H (Form 8865), Schedule G (Form 8865), Form 8865, Form 1040, Schedule 2, Form 8959.
+**Schedule O.** Three of the sixteen properties (Schedule G lines 2, 5 and 12) were contributed on January 10, 2025, $2,400,000 in all, the contribution of his Form 8865; his capital went from 50% to 60%. They are his Schedule O rows (`scheduleO.ts`): section 721(c) property under the gain deferral method, so column (g) is 0. The other thirteen were contributed in 2023.
+
+Forms checked: Schedule H (Form 8865), Schedule G (Form 8865), Schedule O (Form 8865), Form 8865, Form 1040, Schedule 2, Form 8959.
 
 ## Inputs
 

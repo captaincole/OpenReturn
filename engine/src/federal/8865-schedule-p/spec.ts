@@ -11,4 +11,9 @@ export const form8865SchedulePSpec = makeFormSpec({
   relativeDir: "federal/8865-schedule-p",
   register,
   resolveInfo: resolve8865SchedulePInfo,
+  // "Complete a separate Form 8865 and the applicable schedules for each foreign partnership" (irs-8865-inst-2025::sec::who-must-file::b01).
+  copies: {
+    count: (info) => Math.max(1, info?.form8865SchedulePCopies?.length ?? 0),
+    select: (info, index) => info && { ...info, form8865SchedulePCopyIndex: index },
+  },
 });

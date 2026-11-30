@@ -4,7 +4,9 @@
  * the ones his Schedule H events name (events.ts): each has the id an event
  * names, and the values at contribution put them in the order of the lines
  * his Schedule H prints (lines 5 to 16 are on the attached statement). The
- * column 7 boxes and the gains match his Schedule H events.
+ * column 7 boxes and the gains match his Schedule H events. Three were
+ * contributed on January 10, 2025 (lines 2, 5 and 12, $2,400,000: his Form
+ * 8865 contribution and his Schedule O rows); the rest in 2023.
  */
 
 import type {
@@ -88,14 +90,13 @@ const properties: ScheduleGProperty[] = [
   property(
     {
       id: "lens-coating-patent",
-      contributionYear: 2023,
+      contributionYear: 2025,
       description: "Lens-coating patent",
       recoveryPeriod: "15 years",
       fairMarketValue: 1200000,
-      basis: 700000,
-      remainingGainAtStart: 419300,
+      basis: 780000,
       book: 80000,
-      tax: 46665,
+      tax: 52000,
       events: { acceleration: true },
     },
     { accelerationGain: 412350.4, deferralEnds: true },
@@ -182,11 +183,12 @@ const properties: ScheduleGProperty[] = [
   }),
   property({
     id: "grinding-tooling",
-    contributionYear: 2025,
+    contributionYear: 2023,
     description: "Grinding tooling",
     recoveryPeriod: "7 years",
     fairMarketValue: 550000,
     basis: 380000,
+    remainingGainAtStart: 150000,
     book: 30000,
     tax: 20000,
     events: { termination: true },
@@ -228,11 +230,12 @@ const properties: ScheduleGProperty[] = [
   }),
   property({
     id: "lens-mold-design",
-    contributionYear: 2025,
+    contributionYear: 2023,
     description: "Lens-mold design",
     recoveryPeriod: "15 years",
     fairMarketValue: 350000,
     basis: 200000,
+    remainingGainAtStart: 135000,
     book: 15000,
     tax: 8000,
     events: { successor: true },
@@ -240,11 +243,12 @@ const properties: ScheduleGProperty[] = [
   property(
     {
       id: "coating-formula-patent",
-      contributionYear: 2025,
+      contributionYear: 2023,
       description: "Coating-formula patent",
       recoveryPeriod: "15 years",
       fairMarketValue: 340000,
-      basis: 30000,
+      basis: 20000,
+      remainingGainAtStart: 308000,
       book: 22665,
       tax: 2000,
       events: { section367Transfer: true },
@@ -254,11 +258,12 @@ const properties: ScheduleGProperty[] = [
   property(
     {
       id: "curing-oven-design",
-      contributionYear: 2025,
+      contributionYear: 2023,
       description: "Curing-oven design",
       recoveryPeriod: "7 years",
       fairMarketValue: 300000,
-      basis: 220000,
+      basis: 210000,
+      remainingGainAtStart: 83000,
       book: 42855,
       tax: 31430,
       events: { section367Transfer: true },
@@ -268,11 +273,12 @@ const properties: ScheduleGProperty[] = [
   property(
     {
       id: "lens-tinting-patent",
-      contributionYear: 2025,
+      contributionYear: 2023,
       description: "Lens-tinting patent",
       recoveryPeriod: "15 years",
       fairMarketValue: 250000,
-      basis: 190000,
+      basis: 180000,
+      remainingGainAtStart: 59700,
       book: 20000,
       tax: 12000,
       events: { section367Transfer: true },

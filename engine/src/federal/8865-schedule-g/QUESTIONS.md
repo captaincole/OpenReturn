@@ -59,7 +59,7 @@ A preparer filled 15 cases by hand from the blank form and the instructions only
 
 - **Form 8838-P**: see "One contribution read by two forms" above.
 - **Schedule H (Form 8865)**: joined for its column (a). Each Schedule H event names a property by its `id` here, and Schedule H prints the line this schedule's order gives it (`lineOfProperty` in `lines.ts`, lines 5 and later counted on the attached statement). Not joined yet: Schedule H does not check its events against this fact's `events`, `accelerationGain`, `section367Gain` and `interestDisposedPercent` for the same partnership.
-- **Schedule O (Form 8865)** gets the contributions of line 6a.
+- **Schedule O (Form 8865)** gets the contributions of line 6a. Not joined in code: nothing compares a property contributed this year here with a Schedule O row. The bruan, jheran and bryne scenarios state the same 2025 properties on both.
 - **Form 8865 Schedule A-2** lists the related foreign partners whose shares Part III column (c) adds.
 
 ## Proposals for a discussion

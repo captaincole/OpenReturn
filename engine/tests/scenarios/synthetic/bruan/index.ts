@@ -15,6 +15,7 @@ import { BRUAN_TAX_YEAR, BRUAN_USER_ID, bruanFacts } from "./facts.js";
 const FORM_IDS = [
   "form-8865-schedule-h",
   "form-8865-schedule-g",
+  "form-8865-schedule-o",
   "form-8865",
   "form-1040",
   "schedule-2",

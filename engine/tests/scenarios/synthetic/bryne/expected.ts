@@ -435,6 +435,63 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-g.1.part5.7a_treaty_waiver_filed_no",
     ],
   },
+  // Added by hand: the purchase of 15% is his section 6046A event (README.md).
+  "form-8865-schedule-p": {
+    engineFields: {
+      // Part I Row 1, column (c) — 255,000 euros × 1.1714 (H.10, 09/12/2025)
+      "form-8865-schedule-p.0.part1.row_1_col_c": 298707,
+      // Part I Row 1, column (d) — Basis in interest acquired
+      "form-8865-schedule-p.0.part1.row_1_col_d": 298707,
+    },
+    renderedText: {
+      "form-8865-schedule-p.0.header.1_filer_name": "Bryne Castellane",
+      "form-8865-schedule-p.0.header.3_foreign_partnership_name": "Montebrisa Vineyards S.a.s.",
+      "form-8865-schedule-p.0.header.4_foreign_partnership_ein": "00-0008865",
+      "form-8865-schedule-p.0.header.5_reference_id_number": "MONTEBRISA2019",
+      "form-8865-schedule-p.0.part1.row_1_col_a":
+        "Corrado Belvento, Via del Castello 9, Montalcino, Siena, Italy",
+      "form-8865-schedule-p.0.part1.row_1_col_b": "09/12/2025",
+      "form-8865-schedule-p.0.part1.row_1_col_e": "45%",
+      "form-8865-schedule-p.0.part1.row_1_col_f": "60%",
+    },
+    renderedBlank: [
+      // No disposition, no change by other partners, nothing for Part IV.
+      "form-8865-schedule-p.0.part2.row_1_col_a",
+      "form-8865-schedule-p.0.part3.row_1_col_a",
+      "form-8865-schedule-p.0.part4.row_1",
+    ],
+  },
+  /*
+   * Schedule O from his answers (facts.ts): the building of his March 3,
+   * 2025 contribution, line 2 of his Schedule G. Section 721(c) property
+   * under the gain deferral method, used in his business in Italy, with no
+   * overall foreign loss: column (g) is 0.
+   */
+  "form-8865-schedule-o": {
+    engineFields: {
+      // Row 10 (Tangible property used in trade or business), column (c) — the contribution of his Form 8865
+      "form-8865-schedule-o.0.part1.row_10_col_c": 150000,
+      // Row 10, column (d) — Cost or other basis
+      "form-8865-schedule-o.0.part1.row_10_col_d": 90000,
+      // Row 10, column (g) — no section 721(c) gain, no overall foreign loss
+      "form-8865-schedule-o.0.part1.row_10_col_g": 0,
+      // Totals, column (g) — Gain recognized on transfer
+      "form-8865-schedule-o.0.part1.total_col_g": 0,
+    },
+    renderedText: {
+      "form-8865-schedule-o.0.header.name_of_transferor": "Bryne Castellane",
+      "form-8865-schedule-o.0.part1.row_10_col_a": "03/03/2025",
+      "form-8865-schedule-o.0.part1.row_10_col_e": "30 years",
+      "form-8865-schedule-o.0.part1.3a_percent_before_transfer": "40",
+      "form-8865-schedule-o.0.part1.3b_percent_after_transfer": "45",
+    },
+    renderedChecked: [
+      "form-8865-schedule-o.0.header.1a_section_721c_partnership_yes",
+      "form-8865-schedule-o.0.header.1b_gain_deferral_method_yes",
+      "form-8865-schedule-o.0.header.2_platform_contribution_no",
+      "form-8865-schedule-o.0.part3.904f3_gain_recognition_no",
+    ],
+  },
   "form-1040": {
     engineFields: {
       // Line 1a — Total amount from Form(s) W-2, box 1

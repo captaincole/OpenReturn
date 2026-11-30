@@ -27,16 +27,18 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-g.0.part1.1_col_6a": 1500000,
       // Line 1, column (6)(c) — 1,500,000 − 500,000
       "form-8865-schedule-g.0.part1.1_col_6c": 1000000,
-      // Line 2, column (6)(c) — 1,200,000 − 700,000
-      "form-8865-schedule-g.0.part1.2_col_6c": 500000,
+      // Line 2, column (6)(c) — 1,200,000 − 780,000
+      "form-8865-schedule-g.0.part1.2_col_6c": 420000,
+      // Part II line 2, column (a) — contributed this year: column 6(c)
+      "form-8865-schedule-g.0.part2.2_col_a": 420000,
       // Line 4, column (6)(a) — Fair market value on the date of contribution
       "form-8865-schedule-g.0.part1.4_col_6a": 900000,
       // Line 4a, column (6)(a) — lines 5 to 16: 800,000 + 700,000 + … + 250,000
       "form-8865-schedule-g.0.part1.4a_col_6a": 5890000,
       // Line 4a, column (6)(b) — Basis on the date of contribution
-      "form-8865-schedule-g.0.part1.4a_col_6b": 3730000,
-      // Line 4a, column (6)(c) — 5,890,000 − 3,730,000
-      "form-8865-schedule-g.0.part1.4a_col_6c": 2160000,
+      "form-8865-schedule-g.0.part1.4a_col_6b": 3700000,
+      // Line 4a, column (6)(c) — 5,890,000 − 3,700,000
+      "form-8865-schedule-g.0.part1.4a_col_6c": 2190000,
       // Part II line 1, column (a) — stated start of the year
       "form-8865-schedule-g.0.part2.1_col_a": 905000,
       // Part II line 1, column (b) — (905,000 − (100,000 − 25,000)) × 80%
@@ -54,19 +56,19 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Part II line 4, column (d) — as Schedule H Part I row 2
       "form-8865-schedule-g.0.part2.4_col_d": 83250,
       // Total row, column (a) — all sixteen properties
-      "form-8865-schedule-g.0.part2.total_col_a": 4137300,
+      "form-8865-schedule-g.0.part2.total_col_a": 4103700,
       // Total row, column (b) — all sixteen properties
-      "form-8865-schedule-g.0.part2.total_col_b": 2123419,
+      "form-8865-schedule-g.0.part2.total_col_b": 2108419,
       // Total row, column (c) — Remedial income allocated to U.S. transferor
-      "form-8865-schedule-g.0.part2.total_col_c": 120972,
+      "form-8865-schedule-g.0.part2.total_col_c": 118838,
       // Total row, column (d) — 412,350 + 83,250 + 18,726 (Schedule H Part I)
       "form-8865-schedule-g.0.part2.total_col_d": 514326,
       // Total row, column (e) — 120,000 + 30,000 + 20,938 (Schedule H Part V)
       "form-8865-schedule-g.0.part2.total_col_e": 170938,
       // Part IV line 1, column 3(a) — 60% of the book recovery of 100,000
       "form-8865-schedule-g.1.part4.1_col_3a": 60000,
-      // Part IV line 2, column 3(b) — 60% of the tax recovery of 46,665
-      "form-8865-schedule-g.1.part4.2_col_3b": 27999,
+      // Part IV line 2, column 3(b) — 60% of the tax recovery of 52,000
+      "form-8865-schedule-g.1.part4.2_col_3b": 31200,
     },
     renderedText: {
       "form-8865-schedule-g.0.header.name_of_filer": "Bruan Vessant",
@@ -91,6 +93,45 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8865-schedule-g.1.part5.2_termination_event_yes",
       "form-8865-schedule-g.1.part5.3_successor_event_yes",
       "form-8865-schedule-g.1.part5.6a_additional_721c_property_yes",
+    ],
+  },
+  /*
+   * Schedule O from his answers (scheduleO.ts): the three properties of his
+   * January 10, 2025 contribution, lines 2, 5 and 12 of his Schedule G.
+   * Section 721(c) property under the gain deferral method: column (g) is 0.
+   */
+  "form-8865-schedule-o": {
+    engineFields: {
+      // Row 10 (Tangible property used in trade or business), column (c) — the polishing machine
+      "form-8865-schedule-o.0.part1.row_10_col_c": 800000,
+      // Row 10, column (g) — gain deferral method applied
+      "form-8865-schedule-o.0.part1.row_10_col_g": 0,
+      // Row 18 (Intangible property, other than section 197(f)(9)), column (c) — the lens-coating patent
+      "form-8865-schedule-o.0.part1.row_18_col_c": 1200000,
+      // Row 19, column (d) — the anti-glare trademark's basis
+      "form-8865-schedule-o.0.part1.row_19_col_d": 220000,
+      // Totals, column (c) — 800,000 + 1,200,000 + 400,000: his Form 8865 contribution
+      "form-8865-schedule-o.0.part1.total_col_c": 2400000,
+      // Totals, column (d) — 640,000 + 780,000 + 220,000
+      "form-8865-schedule-o.0.part1.total_col_d": 1640000,
+      // Totals, column (g) — Gain recognized on transfer
+      "form-8865-schedule-o.0.part1.total_col_g": 0,
+    },
+    renderedText: {
+      "form-8865-schedule-o.0.header.name_of_transferor": "Bruan Vessant",
+      "form-8865-schedule-o.0.part1.row_10_col_a": "01/10/2025",
+      "form-8865-schedule-o.0.part1.row_18_col_b": "Lens-coating patent",
+      "form-8865-schedule-o.0.part1.row_18_col_f": "Remedial",
+      "form-8865-schedule-o.0.part1.3a_percent_before_transfer": "50",
+      "form-8865-schedule-o.0.part1.3b_percent_after_transfer": "60",
+      "form-8865-schedule-o.0.part1.supplemental_info_line_4":
+        "Section 721(c) property: row 10, row 18, row 19; the gain deferral method is applied",
+    },
+    renderedChecked: [
+      "form-8865-schedule-o.0.header.1a_section_721c_partnership_yes",
+      "form-8865-schedule-o.0.header.1b_gain_deferral_method_yes",
+      "form-8865-schedule-o.0.header.2_platform_contribution_no",
+      "form-8865-schedule-o.0.part3.904f3_gain_recognition_no",
     ],
   },
   "form-8865-schedule-h": {

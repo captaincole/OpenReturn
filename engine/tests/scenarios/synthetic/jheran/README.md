@@ -19,7 +19,9 @@ The facts list the properties out of order; the form lists them by value. Schedu
 
 **Schedule H.** The three events of column 7 file his Schedule H (`events.ts`): Part I, the partial acceleration of June 30 (a cash distribution to his mother with a section 754 election, so a section 734 basis increase of $150,000 and no section 731(a) gain); Part IV, the sale of December 31 (7% sold, 63% kept); Part V, the land to Kestrel Holdings Pte. Ltd. on November 3. Each event names its property by its id on Schedule G, and column (a) prints its Schedule G line. Every amount matches Schedule G Part II.
 
-Forms checked: Schedule G (Form 8865), Schedule H (Form 8865), Form 8865, Form 1040.
+**Schedule O.** The trademarks and the land were contributed on January 6, 2025, $2,100,000, the contribution of his Form 8865; his capital went from 60% to 70%. Section 721(c) property under the gain deferral method: column (g) is 0.
+
+Forms checked: Schedule G (Form 8865), Schedule H (Form 8865), Schedule O (Form 8865), Form 8865, Form 1040.
 
 ## Hand check
 

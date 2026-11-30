@@ -12,9 +12,11 @@ import {
   makeForeignPartnershipScheduleGKey,
   makeForeignPartnershipScheduleHKey,
   makeForeignPartnershipStatementsKey,
+  makeForeignPartnershipTransferKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
   type ForeignPartnershipStatementsFactValue,
+  type ForeignPartnershipTransferFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -123,6 +125,47 @@ const tamarindStatements: ForeignPartnershipStatementsFactValue = {
   netIncomePerBooks: 328769,
 };
 
+/*
+ * His Schedule O answers: the two properties he contributed on January 6,
+ * 2025, lines 2 and 4 of his Schedule G ($2,100,000, his Form 8865
+ * contribution). Section 721(c) property under the gain deferral method: the
+ * remedial method, and no gain recognized.
+ */
+const UNDER_GAIN_DEFERRAL = {
+  transferDate: "2025-01-06",
+  section704cMethod: "remedial",
+  section721cProperty: true,
+  usedPredominantlyAbroad: false,
+} as const;
+
+const tamarindScheduleO: ForeignPartnershipTransferFactValue = {
+  transfers: [
+    {
+      ...UNDER_GAIN_DEFERRAL,
+      kind: "intangible_other",
+      description: "U.S. trademark registrations",
+      generalDescription: "U.S. trademark registrations for the Balisande optics line",
+      fairMarketValue: 1500000,
+      basis: 300000,
+      recoveryPeriod: "15 years",
+    },
+    {
+      ...UNDER_GAIN_DEFERRAL,
+      kind: "tangible_business_property",
+      description: "Land, 2200 Commerce Street, Dallas",
+      generalDescription: "Land under the warehouse at 2200 Commerce Street, Dallas, Texas",
+      fairMarketValue: 600000,
+      basis: 250000,
+    },
+  ],
+  // 60% before the contribution; 70% after, as on his Form 8865.
+  interestsBefore: { capital: 60 },
+  interestsAfter: { capital: 70 },
+  platformContribution: false,
+  investmentCompanyPartnership: false,
+  deMinimisException: false,
+};
+
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: JHERAN_USER_ID, taxYear: JHERAN_TAX_YEAR, suffix, value });
 
@@ -160,6 +203,12 @@ export const jheranFacts: TaxFactRow[] = [
     makeForeignPartnershipScheduleGKey("tamarind"),
     tamarindScheduleG,
     "Stated by Jheran from the partnership's 2025 section 721(c) statement.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipTransferKey("tamarind"),
+    tamarindScheduleO,
+    "Stated by Jheran from his January 2025 contribution agreement.",
   ),
   fact(
     "foreign",
