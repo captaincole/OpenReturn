@@ -15,6 +15,7 @@ import { SYLVASE_TAX_YEAR, SYLVASE_USER_ID, sylvaseFacts } from "./facts.js";
 
 const FORM_IDS = [
   "form-5713-schedule-a",
+  "form-5713-schedule-c",
   "form-5713",
   "schedule-b",
   "schedule-2",

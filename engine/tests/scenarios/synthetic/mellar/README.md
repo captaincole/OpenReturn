@@ -6,9 +6,9 @@ He is a water systems engineer with one W-2 and takes the standard deduction. Th
 
 His own work, Saltmarsh Fluid Controls Ltd (a foreign corporation he controls, a CFC) and Redcliff Water Projects LP (a partnership) have seven operations: Kuwait, Saudi Arabia, Qatar and Iraq (Form 5713 line 8), Oman (line 9), and two in Azerbaijan (line 10, a boycott of Armenia). He made one boycott agreement in Kuwait and owns IC-DISC stock. He figures the loss of tax benefits by specifically attributing taxes and income, so he files Schedule B (Form 5713). The Qatar operation is separate from the boycott: he rebuts the presumption, so it is not on Schedule B.
 
-His answers are three stated facts: `international_boycott.report`, `international_boycott.loss_method` and `international_boycott.attributed_amounts`. The scenario isolates Form 5713 and Schedule B. It does not file the Schedule C (Form 5713), Forms 1116, 5471 and 8865, or the income items such a person would also report. He claims no foreign tax credit.
+His answers are three stated facts: `international_boycott.report`, `international_boycott.loss_method` and `international_boycott.attributed_amounts`. The scenario isolates Form 5713 and Schedules B and C. It does not file Forms 1116, 5471 and 8865, or the income items such a person would also report. He claims no foreign tax credit, so Schedule C (Form 5713) fills lines 1b, 3b and 4b only, from both schedules' line o.
 
-Forms that file: Form 1040, Form 5713, Schedule B (Form 5713) in two copies. Its golden PDF holds the first copy; the unit tests check the second.
+Forms that file: Form 1040, Form 5713, Schedule B (Form 5713) in two copies, Schedule C (Form 5713). Schedule B's golden PDF holds the first copy; the unit tests check the second.
 
 ## Inputs
 
@@ -39,3 +39,7 @@ Forms that file: Form 1040, Form 5713, Schedule B (Form 5713) in two copies. Its
 | Sch B copy 2 rows a, b | Azerbaijan: CFC income 6,820.55; taxes 880 | 6,821; 880 |
 | Sch B copy 2 line o | (4) 880; (5) 6,821 | 880; 6,821 |
 | Totals for Schedule C | lines 2b, 3b, 4b: both copies' line o | 6,355; 30,321; 10,400 |
+| Sch C line 1b | the attributable method | checked |
+| Sch C line 3b | line o, column (5), both schedules: 23,500 + 6,821 | 30,321 |
+| Sch C line 4b | line o, column (6) | 10,400 |
+| Sch C line 2b | no foreign tax credit (Form 5713 line 7d) | blank |

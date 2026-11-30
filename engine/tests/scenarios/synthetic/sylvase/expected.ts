@@ -159,30 +159,59 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.16": 40993,
       // Line 18 — Add lines 16 and 17
       "form-1040.line.18": 40993,
+      // Lines 20, 21 — Schedule 3 line 8: the election's credit after the boycott reduction
+      "form-1040.line.20": 141,
+      "form-1040.line.21": 141,
+      // Line 22 — 40,993 − 141
+      "form-1040.line.22": 40852,
       // Line 23 — Other taxes, from Schedule 2, line 21: 108 + 237
       "form-1040.line.23": 345,
-      /*
-       * Lines 20 to 22, 24 and 34 to 37 wait for the boycott reduction of the
-       * $187 credit (Schedule 3 below), so none is locked.
-       * Line 25a — Federal income tax withheld from Form(s) W-2
-       */
+      // Line 24 — 40,852 + 345. Total tax
+      "form-1040.line.24": 41197,
+      // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 41800,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 41800,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 41800,
+      // Lines 34, 35a — 41,800 − 41,197, overpaid and refunded
+      "form-1040.line.34": 603,
+      "form-1040.line.35a": 603,
     },
-    renderedBlank: ["form-1040.line.20", "form-1040.line.21"],
   },
   /*
-   * Line 1 is a named gap: her agreements (Form 5713 line 12) reduce the $187
-   * credit by the factor on line 3 of the first Schedule A
-   * (irs-1116-inst-2025::sec::line-12-2::b04, b05), and Schedule C (Form
-   * 5713), which applies it, is not joined yet (QUESTIONS.md, "Links to join").
+   * Line 1: her agreements (Form 5713 line 12) reduce the $187 credit by the
+   * factors of both Schedules A added, 0.2339 + 0.0132 = 0.2471
+   * (irs-1116-inst-2025::sec::line-12-2::b04, b05; decision
+   * 5713-schedule-c-2): 187 × 0.2471 = 46.21, so 187 − 46.
    */
   "schedule-3": {
-    engineFields: {},
-    renderedBlank: ["schedule-3.0.line.1", "schedule-3.0.line.8"],
+    engineFields: {
+      "schedule-3.0.line.1": 141,
+      "schedule-3.0.line.8": 141,
+    },
+  },
+  /* Schedule C (Form 5713): the factor method, line 2a only (no CFC, no IC-DISC, no Form 8873). */
+  "form-5713-schedule-c": {
+    engineFields: {
+      // Line 2a(1) — the election's credit before the reduction
+      "form-5713-schedule-c.0.line.2a1_foreign_tax_credit_before_adjustment": 187,
+      // Line 2a(3) — 187 × 0.2471 = 46.21
+      "form-5713-schedule-c.0.line.2a3_foreign_tax_credit_reduction": 46,
+      // Line 2a(4) — 187 − 46
+      "form-5713-schedule-c.0.line.2a4_adjusted_foreign_tax_credit": 141,
+    },
+    renderedText: {
+      // Line 2a(2) — both Schedules A added: 0.2339 + 0.0132
+      "form-5713-schedule-c.0.line.2a2_boycott_factor": "0.2471",
+    },
+    renderedChecked: ["form-5713-schedule-c.0.line.1a_boycott_factor_method"],
+    renderedBlank: [
+      "form-5713-schedule-c.0.line.1b_specifically_attributable_method",
+      "form-5713-schedule-c.0.line.2b_specifically_attributable_amount",
+      "form-5713-schedule-c.0.line.3a5_subpart_f_boycott_income",
+      "form-5713-schedule-c.0.line.4a3_ic_disc_boycott_income",
+    ],
   },
   // Ordinary dividends over $1,500; Part III answered No (decisions.ts).
   "schedule-b": {
