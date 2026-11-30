@@ -24,6 +24,7 @@ import { figuredForm8814, form8814Totals } from "../8814/totals.js";
 import { resolve8853Info } from "../8853/resolveInfo.js";
 import { form8853Reaches, SCHEDULE_1_LINES } from "../8853/results.js";
 import { resolve8889Info } from "../8889/resolveInfo.js";
+import { form8992ScheduleOneFallback } from "../8992/receivers.js";
 import { canceledDebtIncomeOf, canceledDebts } from "../982/resolveInfo.js";
 import { netProfit } from "../schedule-c/lines.js";
 import { resolveScheduleEInfo } from "../schedule-e/resolveInfo.js";
@@ -135,6 +136,8 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
       form8621Fallback(inputs),
       // Lines 8n and 8z: Form 5471 Schedule I lines 1 through 4 and line 6 (federal/5471/receivers.ts).
       form5471ScheduleOneFallback(inputs),
+      // Line 8o: Form 8992, Part II, line 5 (federal/8992/receivers.ts).
+      form8992ScheduleOneFallback(inputs),
       form4797Fallback(inputs),
       canceledDebt.fallback,
       // Schedule F line 34 goes on line 6 (irs-1040sf-inst-2025::sec::line-34::b02).

@@ -3,19 +3,26 @@
  * files his own return with one W-2. The return also carries his answers about
  * Montebrisa Vineyards S.a.s., a made-up Italian partnership he controls, and
  * the partnership's own statements in euros, so that his Form 8865 prints with
- * nearly every line filled. No amount of the partnership reaches his own forms.
+ * nearly every line filled, and his Schedule G answers about the property he
+ * contributed under the gain deferral method. No amount of the partnership reaches his own forms.
  */
 
 import {
   makeForeignPartnershipFactKey,
+  makeForeignPartnershipScheduleGKey,
+  makeForeignPartnershipSchedulePKey,
   makeForeignPartnershipStatementsKey,
+  makeForeignPartnershipTransferKey,
   makeW2FactKey,
   type ForeignPartnershipFactValue,
+  type ForeignPartnershipSchedulePFactValue,
   type ForeignPartnershipStatementsFactValue,
+  type ForeignPartnershipTransferFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
+import { montebrisaScheduleG } from "./scheduleG.js";
 import { montebrisaStatements } from "./statements.js";
 
 export const BRYNE_USER_ID = "bryne-integration";
@@ -156,10 +163,61 @@ const montebrisa: ForeignPartnershipFactValue = {
   ],
 };
 
+/*
+ * His Schedule O answers: the building he contributed on March 3, 2025, line 2
+ * of his Schedule G. Section 721(c) property under the gain deferral method:
+ * the remedial method. The building was used in his business in Italy, so
+ * section 904(f)(3) asks his overall foreign loss: he has none, and no gain is
+ * recognized. His capital went from 40% to 45%; the purchase of 15% in
+ * September (Schedule P) brought it to 60%.
+ */
+const montebrisaScheduleO: ForeignPartnershipTransferFactValue = {
+  transfers: [
+    {
+      kind: "tangible_business_property",
+      transferDate: "2025-03-03",
+      description: "Wine cellar building, Montalcino",
+      generalDescription: "Wine cellar building at Localita Poggio Alto 3, Montalcino, Italy",
+      fairMarketValue: 150000,
+      basis: 90000,
+      recoveryPeriod: "30 years",
+      section704cMethod: "remedial",
+      section721cProperty: true,
+      usedPredominantlyAbroad: true,
+    },
+  ],
+  interestsBefore: { capital: 40 },
+  interestsAfter: { capital: 45 },
+  investmentCompanyPartnership: false,
+  deMinimisException: false,
+  foreignLossBalance: 0,
+};
+
 const idFact = (suffix: string, value: string) =>
   identityFact({ userId: BRYNE_USER_ID, taxYear: BRYNE_TAX_YEAR, suffix, value });
 
 const statements: ForeignPartnershipStatementsFactValue = montebrisaStatements;
+
+/*
+ * His Schedule P (made up): the purchase of 15% from a partner who left, his
+ * section 6046A event (irs-8865-inst-2025::sec::acquisitions-dispositions-and::b01).
+ * He paid 255,000 euros; his basis is that price in dollars on the day. The
+ * contribution of the building is reported under Category 3, so it is not a
+ * Schedule P row (irs-8865-inst-2025::sec::exceptions-to-filing::b06).
+ */
+const scheduleP: ForeignPartnershipSchedulePFactValue = {
+  acquisitions: [
+    {
+      from: { name: "Corrado Belvento", address: "Via del Castello 9, Montalcino, Siena, Italy" },
+      date: "09/12/2025",
+      fairMarketValue: 255000,
+      currency: "EUR",
+      basis: 298707,
+      percentBefore: 45,
+      percentAfter: 60,
+    },
+  ],
+};
 
 export const bryneFacts: TaxFactRow[] = [
   idFact("name.first", BRYNE.firstName),
@@ -184,5 +242,23 @@ export const bryneFacts: TaxFactRow[] = [
     makeForeignPartnershipStatementsKey("montebrisa"),
     statements,
     "Stated by Bryne from Montebrisa Vineyards' 2025 financial statements, in euros.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipScheduleGKey("montebrisa"),
+    montebrisaScheduleG,
+    "Stated by Bryne from Montebrisa Vineyards' 2025 section 721(c) records.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipSchedulePKey("montebrisa"),
+    scheduleP,
+    "Stated by Bryne from his 2025 purchase agreement for the 15% interest.",
+  ),
+  fact(
+    "foreign",
+    makeForeignPartnershipTransferKey("montebrisa"),
+    montebrisaScheduleO,
+    "Stated by Bryne from his March 2025 contribution agreement with Montebrisa Vineyards.",
   ),
 ];

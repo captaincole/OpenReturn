@@ -277,6 +277,7 @@ describe("Parts III and IV", () => {
       line28: 7828,
       line32: 11103,
       line33: 11103,
+      line34: 0,
       line35: 11103,
     });
     expect(partIVLines(3000, 4000, 5000).line33).toBe(5000);
