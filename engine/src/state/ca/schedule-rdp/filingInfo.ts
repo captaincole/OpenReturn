@@ -1,3 +1,30 @@
+import type { RdpAdjustmentLine, RdpPartnerReturnValue } from "../../../facts/index.js";
+import type { Schedule1FilingInfo } from "../../../federal/schedule-1/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import type { RdpMode } from "./lines.js";
 
-export interface ScheduleRdpFilingInfo extends BaseFilingInfo {}
+/* What the worksheet reads besides this filing's own computed lines (resolveInfo.ts). */
+export interface ScheduleRdpScope {
+  mode: RdpMode;
+  /* The other partner's own federal return (facts/kinds/caRdp.ts); joint only. */
+  partner?: RdpPartnerReturnValue;
+  /* The column C adjustments the couple states. */
+  stated: Partial<Record<RdpAdjustmentLine, number>>;
+  /* The stated lines this filing must answer; column D waits for each. */
+  required: RdpAdjustmentLine[];
+}
+
+/*
+ * Line 21 for the couple starts from this filing's 1098-E interest and its own
+ * line 21 gaps (federal/schedule-1/studentLoanInterest.ts).
+ */
+export interface ScheduleRdpFilingInfo
+  extends
+    BaseFilingInfo,
+    Pick<
+      Schedule1FilingInfo,
+      "studentLoanInterestPaid" | "studentLoanBox2Checked" | "studentLoanClaimedAsDependent"
+    > {
+  /* Set while the worksheet files. */
+  scheduleRdp?: ScheduleRdpScope;
+}

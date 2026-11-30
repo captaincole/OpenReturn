@@ -11,6 +11,7 @@ import { defineForm, type FormSpec } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { gapFor } from "../540nr/form540NRBinding.js";
+import { gapsOnRdpFiling, RDP_ON_FORM_540NR } from "../schedule-rdp/rdpFiling.js";
 import catalog from "./catalog.json";
 import { columnDOf, columnEOf, columnEValue, type PartIILine } from "./columns.js";
 import type { ScheduleCa540NRFilingInfo } from "./filingInfo.js";
@@ -137,7 +138,11 @@ function specOf(): Pick<Spec, "bindings" | "unsupported"> {
     if ("bind" in rule) bindings[field] = rule.bind;
     else unsupportedFields[field] = rule.unsupported;
   }
-  return { bindings: bindings as Spec["bindings"], unsupported: unsupportedFields };
+  // An RDP filing is a named gap on every line (schedule-rdp/rdpFiling.ts).
+  return {
+    bindings: gapsOnRdpFiling(bindings, RDP_ON_FORM_540NR) as Spec["bindings"],
+    unsupported: unsupportedFields,
+  };
 }
 
 export function register(): void {

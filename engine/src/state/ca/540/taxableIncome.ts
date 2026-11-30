@@ -2,15 +2,35 @@
 
 import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import { atLeast, roundDollars, sum } from "../../../money.js";
+import { unsupported } from "../../../types.js";
 import { partIIUnsupported } from "../schedule-ca/increasedStandard.js";
+import { filesScheduleRdp, isRdpFiling } from "../schedule-rdp/rdpFiling.js";
+import { rdpFederalAgi } from "../schedule-rdp/results.js";
 import type { Form540Line } from "./form540Binding.js";
 
 // MANUAL EDIT: round the W-2 box 16 sum to the nearest dollar.
 export const line12StateWages: Form540Line<"line.12_state_wages"> = (_, info) =>
   roundDollars(info.w2StateWages);
 
-export const line13FederalAgi: Form540Line<"line.13_federal_agi"> = (form) =>
-  sum(form["form-1040.line.11b"]);
+/*
+ * The first method of ftb-pub-737-2025::sec::ftb-pub-737-2025-page-3::b04
+ * (combine the two federal AGIs) is not figured: an RDP filing always takes
+ * Schedule RDP, whose line 27 column D is that sum when nothing is adjusted.
+ */
+const RDP_WITHOUT_SCHEDULE_RDP =
+  "An RDP filing whose California status differs from the federal one, with Schedule RDP decided not to file: line 13 combines both partners' federal AGIs, which the engine figures only on Schedule RDP (line 27, column D).";
+
+/*
+ * MANUAL EDIT: an RDP filing takes "the amount from the California RDP
+ * Adjustments Worksheet, line 27, column D"
+ * (ca-540-inst-2025::sec::line-13-federal-adjusted-gross-income-agi-from-federal-form-1040-or-form-1040-sr-line-11b::b02);
+ * every other return its Form 1040 line 11b.
+ */
+export const line13FederalAgi: Form540Line<"line.13_federal_agi"> = (form, info) => {
+  if (filesScheduleRdp(info)) return rdpFederalAgi(form, info);
+  if (isRdpFiling(info)) return unsupported(RDP_WITHOUT_SCHEDULE_RDP);
+  return sum(form["form-1040.line.11b"]);
+};
 
 /*
  * The amount Form 540 line 14 or 16 takes from Schedule CA line 27: its own
@@ -65,8 +85,8 @@ export const line18Deductions: Form540Line<"line.18_deductions"> = (form, info) 
   const partIIOpen =
     info.increasedStandardDeduction !== false && info.mustFile?.["schedule-ca"]?.value === true;
   if (partIIOpen) return partIIUnsupported(info);
-  return info.filingStatus
-    ? lookupStandardDeduction("state-ca", 2025, info.filingStatus)
+  return info.californiaFilingStatus
+    ? lookupStandardDeduction("state-ca", 2025, info.californiaFilingStatus)
     : undefined;
 };
 

@@ -27,6 +27,7 @@ import { movingExpenseBindings } from "./movingExpenses.js";
 import { naturalHeritageBindings } from "./naturalHeritage.js";
 import { nolDeductionBindings } from "./nolDeduction.js";
 import { otherGainsBindings } from "./otherGains.js";
+import { withRdpColumnA } from "./rdpColumnA.js";
 import { sectionCBindings } from "./sectionC.js";
 import { sectionInclusionBindings } from "./sectionInclusion.js";
 import { treatyExemptionBindings } from "./treatyExemption.js";
@@ -751,8 +752,10 @@ export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
 };
 
 export function register(): void {
+  // MANUAL EDIT: an RDP filing takes column A from Schedule RDP (rdpColumnA.ts).
+  const spec = withRdpColumnA(SCHEDULE_CA_BINDINGS, SCHEDULE_CA_UNSUPPORTED);
   defineForm<ScheduleCa, ScheduleCaFilingInfo>("schedule-ca", {
-    bindings: SCHEDULE_CA_BINDINGS,
-    unsupported: SCHEDULE_CA_UNSUPPORTED,
+    bindings: spec.bindings,
+    unsupported: spec.unsupported,
   });
 }

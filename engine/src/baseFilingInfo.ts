@@ -19,6 +19,13 @@ export interface BaseFilingInfo {
   missingInputs?: Readonly<Record<string, readonly string[]>>;
 
   filingStatus?: FilingStatus;
+  /*
+   * The filing status of the California return: the fact `filing_status.california`
+   * when stated, else the federal one. A registered domestic partner files the
+   * federal return single and the California return married/RDP
+   * (facts/kinds/caRdp.ts). Form 540 reads this one.
+   */
+  californiaFilingStatus?: FilingStatus;
 
   taxpayerFirstName?: string;
   taxpayerMiddleInitial?: string;

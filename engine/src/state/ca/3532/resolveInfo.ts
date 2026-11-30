@@ -4,7 +4,7 @@ import {
   type LivedWithSpousePeriod,
 } from "../../../facts/index.js";
 import {
-  filingStatusOf,
+  californiaFilingStatusOf,
   missingInputs,
   resolveMustFile,
   type ResolverInputs,
@@ -23,15 +23,16 @@ import {
  * ca-3532-inst-2025::sec::general-information::b02: "California requires taxpayers
  * who use head of household (HOH) filing status to file form FTB 3532 ... Attach
  * the completed form FTB 3532 to your Form 540 ... if you claim HOH filing status."
- * The engine's California filing status is the federal one (Form 540's "different
- * from federal" box is not modeled), so the form files with the 540 when the
- * filing status is head of household.
+ * The form files with the 540 when the California filing status is head of
+ * household. That status is the federal one unless the filing states another
+ * (a registered domestic partner: federal head of household, California
+ * married/RDP, facts/kinds/caRdp.ts).
  */
 export function resolve3532Info(inputs: ResolverInputs): Form3532FilingInfo {
   // Form 540 2EZ too: "California requires taxpayers who use head of household filing status to file form FTB 3532" (ca-540-2ez-booklet-2025::sec::head-of-household::b02).
   const files540 =
     inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true || files540TwoEZ(inputs);
-  const headOfHousehold = filingStatusOf(inputs) === "head_of_household";
+  const headOfHousehold = californiaFilingStatusOf(inputs) === "head_of_household";
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_3532",
     fallbacks: [

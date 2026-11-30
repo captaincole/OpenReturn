@@ -58,6 +58,7 @@ import {
   headerSpouseSsn,
   headerSsn,
   headerState,
+  headerStatusDiffersFromFederal,
   headerZip,
   line3MfsSpouseRdpName,
   line5SpouseRdpYearOfDeath,
@@ -79,6 +80,7 @@ import {
   line77FosterYouthTaxCredit,
   line78TotalPayments,
 } from "./payments.js";
+import { withForm540RdpGaps } from "./rdpFiling.js";
 import {
   line100TaxDue,
   line111AmountYouOwe,
@@ -124,7 +126,8 @@ import type { Form540 } from "./types.js";
 
 export function register(): void {
   defineForm<Form540, Form540FilingInfo>("form-540", {
-    bindings: {
+    // An RDP filing: the lines Schedule RDP cannot settle are named gaps (rdpFiling.ts).
+    bindings: withForm540RdpGaps({
       // Header: names, SSNs, address and residence (header.ts).
       "header.first_name": headerFirstName,
       "header.middle_initial": headerMiddleInitial,
@@ -152,6 +155,7 @@ export function register(): void {
       "header.filing_status": headerFilingStatus,
       "header.spouse_rdp_year_of_death": line5SpouseRdpYearOfDeath,
       "header.mfs_spouse_rdp_name_and_ssn": line3MfsSpouseRdpName,
+      "header.ca_filing_status_differs_from_federal": headerStatusDiffersFromFederal,
 
       // Exemptions, lines 7 to 9 (exemptions.ts).
       "line.7_personal_exemption_count": line7PersonalExemptionCount,
@@ -252,7 +256,7 @@ export function register(): void {
       // Signing (signing.ts).
       "signing.taxpayer_email": signingTaxpayerEmail,
       "signing.taxpayer_phone": signingTaxpayerPhone,
-    },
+    }),
 
     /*
      * MANUAL EDIT: FTB prints the page-2 SSN dashed (maxLength 11). The cast
@@ -295,8 +299,6 @@ export function register(): void {
         "No MFJ scenario ingested, and no prior-name fact key exists for the spouse.",
       "header.residence_street_address":
         "No separate principal-residence street address fact exists; the identity address facts represent the mailing address. A distinct principal-residence address scenario has no ingestion path yet.",
-      "header.ca_filing_status_differs_from_federal":
-        "No scenario yet where CA filing status differs from federal (e.g. RDP adjustments, community property MFS). MVP only handles matching statuses; this checkbox would require a dedicated ca_filing_status_differs decision.",
       "header.qualifying_surviving_spouse_instructions_ref":
         "Static instructions reference label on the form; no computable value — no scenario for QSS filing status with deceased spouse data ingested.",
       "header.claimed_as_dependent":

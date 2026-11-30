@@ -1,4 +1,9 @@
-import { getQofInvestmentFacts, isW2FactKey, type W2FactValue } from "./facts/index.js";
+import {
+  CA_FILING_STATUS_KEY,
+  getQofInvestmentFacts,
+  isW2FactKey,
+  type W2FactValue,
+} from "./facts/index.js";
 import { partitionTrades, type PartitionedTrades } from "./federal/8949/partitionTrades.js";
 import { qofForm8949FactKeys } from "./federal/8997/lines.js";
 import type { MustFileResolution } from "./filingInfo.js";
@@ -211,6 +216,15 @@ const FILING_STATUSES: ReadonlySet<unknown> = new Set<FilingStatus>([
 export function filingStatusOf(inputs: ResolverInputs): FilingStatus | undefined {
   const raw = inputs.decisionByKey.get("decisions.scope.filing_status");
   return FILING_STATUSES.has(raw) ? (raw as FilingStatus) : undefined;
+}
+
+/*
+ * The California return's filing status: the stated California status when it
+ * is a filing status, else the federal one (facts/kinds/caRdp.ts).
+ */
+export function californiaFilingStatusOf(inputs: ResolverInputs): FilingStatus | undefined {
+  const raw = inputs.factByKey.get(CA_FILING_STATUS_KEY);
+  return FILING_STATUSES.has(raw) ? (raw as FilingStatus) : filingStatusOf(inputs);
 }
 
 export function hasW2(inputs: ResolverInputs): boolean {

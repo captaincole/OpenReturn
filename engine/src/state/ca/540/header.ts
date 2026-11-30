@@ -24,19 +24,19 @@ export const headerFirstName: Form540Line<"header.first_name"> = (_, info) =>
 export const headerMiddleInitial: Form540Line<"header.middle_initial"> = (_, info) =>
   info.taxpayerMiddleInitial;
 export const headerSpouseMiddleInitial: Form540Line<"header.spouse_middle_initial"> = (_, info) =>
-  info.filingStatus === "married_filing_jointly" ? info.spouseMiddleInitial : undefined;
+  info.californiaFilingStatus === "married_filing_jointly" ? info.spouseMiddleInitial : undefined;
 export const headerSpouseFirstName: Form540Line<"header.spouse_first_name"> = (_, info) =>
-  info.filingStatus === "married_filing_jointly" ? info.spouseFirstName : undefined;
+  info.californiaFilingStatus === "married_filing_jointly" ? info.spouseFirstName : undefined;
 export const headerSpouseLastName: Form540Line<"header.spouse_last_name"> = (_, info) =>
-  info.filingStatus === "married_filing_jointly" ? info.spouseLastName : undefined;
+  info.californiaFilingStatus === "married_filing_jointly" ? info.spouseLastName : undefined;
 
 export const headerLastName: Form540Line<"header.last_name"> = (_, info) => info.taxpayerLastName;
 export const headerSsn: Form540Line<"header.ssn"> = (_, info) => info.taxpayerSSN;
 
 // MANUAL EDIT: MFS puts the spouse's SSN in the header and full name on line 3.
 export const headerSpouseSsn: Form540Line<"header.spouse_ssn"> = (_, info) =>
-  info.filingStatus === "married_filing_separately" ||
-  info.filingStatus === "married_filing_jointly"
+  info.californiaFilingStatus === "married_filing_separately" ||
+  info.californiaFilingStatus === "married_filing_jointly"
     ? info.spouseSSN
     : undefined;
 
@@ -55,7 +55,7 @@ export const headerDateOfBirth: Form540Line<"header.date_of_birth"> = (_, info) 
  * next to the spouse's header name, which is for a joint return only.
  */
 export const headerSpouseDateOfBirth: Form540Line<"header.spouse_date_of_birth"> = (_, info) =>
-  info.filingStatus === "married_filing_jointly" ? info.spouseDateOfBirth : undefined;
+  info.californiaFilingStatus === "married_filing_jointly" ? info.spouseDateOfBirth : undefined;
 export const headerCountyAtFiling: Form540Line<"header.county_at_filing"> = (_, info) =>
   info.homeAddressCounty;
 
@@ -75,21 +75,42 @@ export const headerResidenceState: Form540Line<"header.residence_state"> = (_, i
 export const headerResidenceZip: Form540Line<"header.residence_zip"> = (_, info) =>
   info.mailingSameAsResidence ? undefined : info.homeAddressZip;
 
-// MANUAL EDIT: the 540 catalog's married and QSS options carry "rdp".
+/*
+ * MANUAL EDIT: the 540 catalog's married and QSS options carry "rdp". Form 540
+ * prints the California filing status, which a registered domestic partner's
+ * return does not share with the federal one (facts/kinds/caRdp.ts).
+ */
 export const headerFilingStatus: Form540Line<"header.filing_status"> = (_, info) =>
-  info.filingStatus ? CA_FILING_STATUS_OPTION[info.filingStatus] : undefined;
+  info.californiaFilingStatus ? CA_FILING_STATUS_OPTION[info.californiaFilingStatus] : undefined;
+
+/*
+ * MANUAL EDIT: "If your California filing status is different from your
+ * federal filing status, check the box here"
+ * (ftb-pub-737-2025::sec::filing-status::b01). Unchecked when the two match.
+ */
+export const headerStatusDiffersFromFederal: Form540Line<
+  "header.ca_filing_status_differs_from_federal"
+> = (_, info) =>
+  info.californiaFilingStatus === undefined || info.filingStatus === undefined
+    ? undefined
+    : info.californiaFilingStatus !== info.filingStatus;
 
 // MANUAL EDIT: line 5, the year the spouse/RDP died (identity.spouse.year_of_death).
 export const line5SpouseRdpYearOfDeath: Form540Line<"header.spouse_rdp_year_of_death"> = (
   _,
   info,
-) => (info.filingStatus === "qualifying_surviving_spouse" ? info.spouseYearOfDeath : undefined);
+) =>
+  info.californiaFilingStatus === "qualifying_surviving_spouse"
+    ? info.spouseYearOfDeath
+    : undefined;
 
 export const line3MfsSpouseRdpName: Form540Line<"header.mfs_spouse_rdp_name_and_ssn"> = (
   _,
   info,
 ) =>
-  info.filingStatus === "married_filing_separately" && info.spouseFirstName && info.spouseLastName
+  info.californiaFilingStatus === "married_filing_separately" &&
+  info.spouseFirstName &&
+  info.spouseLastName
     ? `${info.spouseFirstName} ${info.spouseLastName}`
     : undefined;
 

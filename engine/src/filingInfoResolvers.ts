@@ -57,6 +57,7 @@ import { resolveScheduleSEInfo } from "./federal/schedule-se/resolveInfo.js";
 import type { BaseFilingInfo } from "./filingInfo.js";
 import { sumOrBlank, type Money } from "./money.js";
 import {
+  californiaFilingStatusOf,
   factsInCategory,
   filingStatusOf,
   hasW2,
@@ -92,6 +93,7 @@ export function resolveBaseInfo(inputs: ResolverInputs): BaseFilingInfo {
 
   return {
     filingStatus,
+    californiaFilingStatus: californiaFilingStatusOf(inputs),
     taxpayerFirstName: text(inputs, "identity.name.first"),
     taxpayerMiddleInitial: text(inputs, "identity.name.middle_initial"),
     taxpayerLastName: text(inputs, "identity.name.last"),
@@ -120,15 +122,18 @@ export function resolveBaseInfo(inputs: ResolverInputs): BaseFilingInfo {
   };
 }
 
-/* Form 540 line 5: a qualifying surviving spouse/RDP enters the year the spouse died. */
+/*
+ * Form 540 line 5: a qualifying surviving spouse/RDP enters the year the spouse
+ * died. Form 540 reads the California filing status (facts/kinds/caRdp.ts).
+ */
 function spouseYearOfDeathInput(inputs: ResolverInputs): Record<string, unknown> {
-  if (filingStatusOf(inputs) !== "qualifying_surviving_spouse") return {};
+  if (californiaFilingStatusOf(inputs) !== "qualifying_surviving_spouse") return {};
   return { [SPOUSE_KEYS.yearOfDeath]: text(inputs, SPOUSE_KEYS.yearOfDeath) };
 }
 
 /* Form 540 line 9: on a joint return the spouse's age adds a senior exemption. */
 function spouseDobInput(inputs: ResolverInputs): Record<string, unknown> {
-  if (filingStatusOf(inputs) !== "married_filing_jointly") return {};
+  if (californiaFilingStatusOf(inputs) !== "married_filing_jointly") return {};
   return { [SPOUSE_KEYS.dob]: text(inputs, SPOUSE_KEYS.dob) };
 }
 
