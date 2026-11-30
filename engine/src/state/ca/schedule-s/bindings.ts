@@ -3,6 +3,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { OtherStateCreditInput, ScheduleSFilingInfo } from "./filingInfo.js";
 import { PART_I_ROWS, partIRows, ratioText, type PartIRow, type ScheduleSLines } from "./lines.js";
 import { copyLines } from "./returnAmounts.js";
@@ -92,5 +93,7 @@ export function scheduleSBindings(): Bindings {
 }
 
 export function register(): void {
-  defineForm<ScheduleS, ScheduleSFilingInfo>("schedule-s", { bindings: scheduleSBindings() });
+  defineForm<ScheduleS, ScheduleSFilingInfo>("schedule-s", {
+    bindings: withRdpPartnerGaps(scheduleSBindings()),
+  });
 }

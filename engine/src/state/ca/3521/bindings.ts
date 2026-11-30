@@ -16,6 +16,7 @@ import {
   passiveCreditsUsed,
 } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { line11Cell, line9Cell, passiveLineGap } from "./available.js";
 import type { Form3521FilingInfo, HousingFigures } from "./filingInfo.js";
 import {
@@ -142,6 +143,11 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3521, Info>("form-3521", {
-    bindings: { ...header, ...partI, ...partII, ...(partIIIBindings as Bindings) },
+    bindings: withRdpPartnerGaps({
+      ...header,
+      ...partI,
+      ...partII,
+      ...(partIIIBindings as Bindings),
+    }),
   });
 }

@@ -13,6 +13,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { isGap } from "../../../federal/3800/cells.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
   historicRehabCreditAvailable,
   historicRehabCreditUsed,
@@ -148,5 +149,7 @@ const header: Bindings = {
 };
 
 export function register(): void {
-  defineForm<Form3835, Info>("form-3835", { bindings: { ...header, ...lines } });
+  defineForm<Form3835, Info>("form-3835", {
+    bindings: withRdpPartnerGaps({ ...header, ...lines }),
+  });
 }

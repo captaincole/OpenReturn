@@ -13,6 +13,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { ISODate, isoDate } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { donationsOnCopy } from "./copies.js";
 import {
   freshFruitCreditOffered,
@@ -168,6 +169,6 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3814, Form3814FilingInfo>("form-3814", {
-    bindings: { ...header, ...partIRows(), ...partII },
+    bindings: withRdpPartnerGaps({ ...header, ...partIRows(), ...partII }),
   });
 }

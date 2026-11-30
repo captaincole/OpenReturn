@@ -15,6 +15,7 @@ import { namesOnReturn } from "../../../federal/returnNames.js";
 import { atLeast, numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { ScheduleXFilingInfo } from "./filingInfo.js";
 import {
   EXPLANATION_CHARACTER_LIMIT,
@@ -202,7 +203,7 @@ export function scheduleXBindings(): Bindings {
 
 export function register(): void {
   defineForm<ScheduleX, ScheduleXFilingInfo>("schedule-x", {
-    bindings: scheduleXBindings(),
+    bindings: withRdpPartnerGaps(scheduleXBindings()),
     formatters: {
       // The field holds 11 characters: the SSN prints dashed.
       "0.header.ssn_or_itin": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),

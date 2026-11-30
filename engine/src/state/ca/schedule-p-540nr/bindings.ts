@@ -14,6 +14,7 @@ import { unsupported } from "../../../types.js";
 import { gapFor } from "../540nr/form540NRBinding.js";
 import { SCHEDULE_P_BINDINGS, SCHEDULE_P_UNSUPPORTED } from "../schedule-p/bindings.js";
 import type { ScheduleP } from "../schedule-p/types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import catalog from "./catalog.json";
 import type { ScheduleP540NRFilingInfo } from "./filingInfo.js";
 import {
@@ -124,7 +125,10 @@ function specOf(): Pick<Spec, "bindings" | "unsupported"> {
     if ("bind" in rule) bindings[field] = rule.bind;
     else unsupportedFields[field] = rule.unsupported;
   }
-  return { bindings: bindings as Spec["bindings"], unsupported: unsupportedFields };
+  return {
+    bindings: withRdpPartnerGaps(bindings) as Spec["bindings"],
+    unsupported: unsupportedFields,
+  };
 }
 
 export function register(): void {

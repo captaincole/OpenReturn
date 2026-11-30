@@ -14,6 +14,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { ratioText } from "../schedule-s/lines.js";
 import { meaCreditOnReturn } from "./creditUsed.js";
 import { hasMeaCredit, meaReturnGap, partIIOf, partIOf, type Info } from "./figures.js";
@@ -180,6 +181,12 @@ const entityOnly: Bindings = Object.fromEntries(
 
 export function register(): void {
   defineForm<Form3808, Info>("form-3808", {
-    bindings: { ...header, ...partsIAndII, ...scheduleZPartI, ...scheduleZPartII, ...entityOnly },
+    bindings: withRdpPartnerGaps({
+      ...header,
+      ...partsIAndII,
+      ...scheduleZPartI,
+      ...scheduleZPartII,
+      ...entityOnly,
+    }),
   });
 }

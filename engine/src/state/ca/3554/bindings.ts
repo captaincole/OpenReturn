@@ -10,6 +10,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank, roundToPlaces, wholePart } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { HeadCountLines, OwnCreditLines } from "./creditLines.js";
 import { newEmploymentCreditUsed, newEmploymentLines, type Info } from "./creditUsed.js";
 import type { Form3554FilingInfo } from "./filingInfo.js";
@@ -177,7 +178,7 @@ const FOUR_PLACE_LINES = [
 
 export function register(): void {
   defineForm<Form3554, Form3554FilingInfo>("form-3554", {
-    bindings: { ...header, ...items, ...partI, ...partII },
+    bindings: withRdpPartnerGaps({ ...header, ...items, ...partI, ...partII }),
     formatters: Object.fromEntries(FOUR_PLACE_LINES.map((id) => [id, fourPlaces])),
   });
 }

@@ -9,6 +9,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
   agTransportCreditOffered,
   agTransportCreditUsed,
@@ -85,5 +86,7 @@ const header: Bindings = {
 };
 
 export function register(): void {
-  defineForm<Form3547, Form3547FilingInfo>("form-3547", { bindings: { ...header, ...lines } });
+  defineForm<Form3547, Form3547FilingInfo>("form-3547", {
+    bindings: withRdpPartnerGaps({ ...header, ...lines }),
+  });
 }

@@ -4,6 +4,7 @@ import { defineForm, type BindingFn } from "../../../defineForm.js";
 import { METHOD_TEXT, RECOVERY_YEARS } from "../../../federal/4562/assets.js";
 import { unsupported } from "../../../types.js";
 import { ISODate, isoDate, SSN } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3885AFilingInfo } from "./filingInfo.js";
 import {
   CA_SECTION_179_GAP,
@@ -87,7 +88,7 @@ const line9Rows = rowBindings<CaliforniaAmortizationRow>("9", (figures) => figur
 
 export function register(): void {
   defineForm<Form3885A, Form3885AFilingInfo>("form-3885a", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       "0.header.name": (_, info) =>
         info.taxpayerFirstName && info.taxpayerLastName
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
@@ -120,6 +121,6 @@ export function register(): void {
       "0.line.13_federal_amortization": total((figures) => figures.line13),
       "0.line.14a_california_more": total((figures) => figures.line14a),
       "0.line.14b_california_less": total((figures) => figures.line14b),
-    },
+    }),
   });
 }

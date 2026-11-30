@@ -6,6 +6,7 @@ import {
   netGainFromDispositions,
 } from "../../../federal/4952/lines.js";
 import { atLeast, numberOrBlank, roundDollars, sumOrBlank } from "../../../money.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3526FilingInfo } from "./filingInfo.js";
 import type { Form3526 } from "./types.js";
 
@@ -18,7 +19,7 @@ import type { Form3526 } from "./types.js";
  */
 export function register(): void {
   defineForm<Form3526, Form3526FilingInfo>("form-3526", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       // ca-3526-inst-2025::sec::face-page-1::b01: "Name(s) as shown on tax return". No combined-name fact; first + last.
       "0.header.taxpayer_name": (_, info) =>
         info.taxpayerFirstName && info.taxpayerLastName
@@ -163,6 +164,6 @@ export function register(): void {
         if (line8 === undefined || line9 === undefined) return undefined;
         return Math.max(line8, line9) - Math.min(line8, line9);
       },
-    },
+    }),
   });
 }

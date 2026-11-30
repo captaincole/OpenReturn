@@ -10,6 +10,7 @@
 import { defineForm, type FormSpec } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { SSN } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { fromContext } from "./context.js";
 import type { Form3801FilingInfo } from "./filingInfo.js";
 import type { Form3801Lines } from "./lines.js";
@@ -73,7 +74,7 @@ export function form3801Bindings(): Bindings {
 
 export function register(): void {
   defineForm<Form3801, Form3801FilingInfo>("form-3801", {
-    bindings: form3801Bindings(),
+    bindings: withRdpPartnerGaps(form3801Bindings()),
     formatters: {
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
     },

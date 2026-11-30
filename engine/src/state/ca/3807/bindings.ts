@@ -13,6 +13,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { ratioText } from "../schedule-s/lines.js";
 import { lambraCreditUsed } from "./creditUsed.js";
 import {
@@ -235,6 +236,12 @@ const entityOnly: Bindings = Object.fromEntries(
 
 export function register(): void {
   defineForm<Form3807, Info>("form-3807", {
-    bindings: { ...header, ...partI, ...scheduleZPartI, ...scheduleZPartII, ...entityOnly },
+    bindings: withRdpPartnerGaps({
+      ...header,
+      ...partI,
+      ...scheduleZPartI,
+      ...scheduleZPartII,
+      ...entityOnly,
+    }),
   });
 }

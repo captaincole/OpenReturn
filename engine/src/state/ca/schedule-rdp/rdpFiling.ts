@@ -69,3 +69,29 @@ export const gapsOnRdpFiling = <TBindings extends object>(
   bindings: TBindings,
   reason: string,
 ): TBindings => withRdpFilingGaps(bindings, keepsNothing, () => reason);
+
+/*
+ * Every other California form that figures income, deductions, credits,
+ * payments or tax: each amount would be this filing's alone, and the couple's
+ * return needs both partners' (QUESTIONS.md, "Pattern change", proposal 2).
+ */
+export const RDP_PARTNER_CALIFORNIA_AMOUNTS =
+  "An RDP filing: a registered domestic partners' California return needs the other partner's California amounts on this form, which the engine does not hold.";
+
+/* The parts of a form that name the people on the return, not an amount. */
+const IDENTITY_PARTS = new Set(["header", "signing"]);
+
+/* "0.header.ssn" and "header.ssn" are header fields; "0.line.1" is not. */
+const isIdentityField = (key: string): boolean =>
+  key
+    .split(".")
+    .slice(0, 2)
+    .some((part) => IDENTITY_PARTS.has(part));
+
+/*
+ * A California form's bindings on an RDP filing: the header and signing
+ * fields stay, every other field is a named gap. On every other return each
+ * binding is unchanged.
+ */
+export const withRdpPartnerGaps = <TBindings extends object>(bindings: TBindings): TBindings =>
+  withRdpFilingGaps(bindings, isIdentityField, () => RDP_PARTNER_CALIFORNIA_AMOUNTS);

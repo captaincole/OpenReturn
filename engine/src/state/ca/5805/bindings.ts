@@ -2,12 +2,13 @@
 
 import { defineForm } from "../../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../../money.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form5805FilingInfo } from "./filingInfo.js";
 import type { Form5805 } from "./types.js";
 
 export function register(): void {
   defineForm<Form5805, Form5805FilingInfo>("form-5805", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       // MANUAL EDIT: Part II short method. Percent lines round to the nearest dollar.
       "0.header.name": (_, info) =>
         info.taxpayerFirstName && info.taxpayerLastName
@@ -255,7 +256,7 @@ export function register(): void {
           form["3.part3.line_21_col_c"],
           form["3.part3.line_22_col_c"] === undefined ? 0 : -form["3.part3.line_22_col_c"],
         ),
-    },
+    }),
 
     unsupported: {
       "0.part1.line_1_waiver_requested":

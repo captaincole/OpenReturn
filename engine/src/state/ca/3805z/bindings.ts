@@ -14,6 +14,7 @@ import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { isUnsupportedResult } from "../3801/context.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { enterpriseZoneCreditUsed } from "./creditUsed.js";
 import {
   enterpriseZoneReturnGap,
@@ -216,6 +217,12 @@ const entityOnly: Bindings = Object.fromEntries(
 
 export function register(): void {
   defineForm<Form3805Z, Form3805ZFilingInfo & Info>("form-3805z", {
-    bindings: { ...header, ...sideOne, ...scheduleZPartI, ...scheduleZPartII, ...entityOnly },
+    bindings: withRdpPartnerGaps({
+      ...header,
+      ...sideOne,
+      ...scheduleZPartI,
+      ...scheduleZPartII,
+      ...entityOnly,
+    }),
   });
 }

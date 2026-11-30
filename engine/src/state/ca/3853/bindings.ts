@@ -5,6 +5,7 @@ import { namesOnReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN, ssnOf } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { fullYearCode } from "./codes.js";
 import type { Ca3853Member, Form3853FilingInfo } from "./filingInfo.js";
 import { isrPenalty } from "./isrPenalty.js";
@@ -185,13 +186,13 @@ function idFormatters(): Record<string, (value: unknown) => string> {
 
 export function register(): void {
   defineForm<Form3853, Info>("form-3853", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       "0.header.name": (_, info) => namesOnReturn(info),
       "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
       ...rowBindings(),
       "0.part2.1_income_below_filing_threshold": (form, info) => partIIBox(reader(form), info),
       "1.part4.1_shared_responsibility_penalty": (form, info) => isrPenalty(reader(form), info),
-    },
+    }),
     formatters: idFormatters(),
   });
 }

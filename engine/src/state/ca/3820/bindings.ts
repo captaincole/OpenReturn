@@ -13,6 +13,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { formOnCopy, type FormOnCopy } from "./copies.js";
 import {
   highRoadClaimedByForm,
@@ -163,7 +164,7 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3820, Form3820FilingInfo>("form-3820", {
-    bindings: { ...header, ...partI, ...partII },
+    bindings: withRdpPartnerGaps({ ...header, ...partI, ...partII }),
     formatters: {
       "0.header.id_number": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
     },

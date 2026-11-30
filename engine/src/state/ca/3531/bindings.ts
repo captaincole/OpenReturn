@@ -14,6 +14,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { isGap } from "../../../federal/3800/cells.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { CompetesLines } from "./creditUsed.js";
 import {
   competesCreditAvailable,
@@ -144,10 +145,10 @@ const lines: Bindings = {
 
 export function register(): void {
   defineForm<Form3531, Info>("form-3531", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       ...header,
       "0.header.name_on_return": (_, info) => namesOnReturn(info),
       ...lines,
-    },
+    }),
   });
 }

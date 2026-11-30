@@ -10,6 +10,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import {
   carryoverPastPeriod,
   certificateFigures,
@@ -200,7 +201,7 @@ const partIVBindings: Bindings = {
 
 export function register(): void {
   defineForm<Form3541, Form3541FilingInfo>("form-3541", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       ...header,
       ...programBoxes,
       ...electionBox,
@@ -208,6 +209,6 @@ export function register(): void {
       ...partII,
       ...partIII,
       ...partIVBindings,
-    },
+    }),
   });
 }
