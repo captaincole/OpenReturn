@@ -2,11 +2,13 @@
  * A made-up taxpayer (README.md): every name and amount is invented. No input
  * documents: the facts are the W-2 boxes as the document would print them,
  * and the answers she states about the two foreign companies she owns, from
- * their books (Form 5471 and Schedule I-1 have no input document).
+ * their books and her adviser's work (Form 5471, Schedule I-1 and Schedule A
+ * (Form 8992) have no input document).
  */
 
 import {
   FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
   makeW2FactKey,
@@ -19,10 +21,12 @@ import {
   ALL_NO_OTHER_INFORMATION,
   BRIGHTWATER_BALANCE_SHEET,
   BRIGHTWATER_INCOME_STATEMENT,
+  BRIGHTWATER_SCHEDULE_A_SHARES,
   BRIGHTWATER_SHAREHOLDER_INCOME,
   BRIGHTWATER_TESTED_INCOME,
   KESTREL_BALANCE_SHEET,
   KESTREL_INCOME_STATEMENT,
+  KESTREL_SCHEDULE_A_SHARES,
   KESTREL_SHAREHOLDER_INCOME,
   KESTREL_TESTED_INCOME,
 } from "./corporations.js";
@@ -183,5 +187,17 @@ export const moghedienFacts: TaxFactRow[] = [
     testedIncomeKey(BRIGHTWATER),
     BRIGHTWATER_TESTED_INCOME,
     "Stated by Moghedien from her adviser's 2025 Schedule I-1 workpapers for Brightwater Lens Works.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey(KESTREL),
+    KESTREL_SCHEDULE_A_SHARES,
+    "Stated by Moghedien from her adviser's 2025 pro rata share computation for Kestrel Instruments.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey(BRIGHTWATER),
+    BRIGHTWATER_SCHEDULE_A_SHARES,
+    "Stated by Moghedien from her adviser's 2025 pro rata share computation for Brightwater Lens Works.",
   ),
 ];

@@ -69,6 +69,11 @@ export interface Form8992Amounts {
   };
 }
 
+/* Columns (c) and (d): Schedule I-1 line 6 above 0 in (c), below 0 in (d) as a positive amount (schedule-a::b03). */
+export function testedIncomeColumns(line6: number): ColumnAmounts {
+  return { c: line6 > 0 ? line6 : undefined, d: line6 < 0 ? -line6 : undefined };
+}
+
 /*
  * The stated amounts in their columns, before rounding (schedule-a::b03 to ::b05):
  * line 6 above 0 goes in (c) with its share in (e) and its QBAI in (g); below 0
@@ -81,8 +86,7 @@ export function statedColumns(value: ScheduleARowValue): ColumnAmounts {
   const income = line6 > 0;
   const loss = line6 < 0;
   return {
-    c: income ? line6 : undefined,
-    d: loss ? -line6 : undefined,
+    ...testedIncomeColumns(line6),
     e: income ? value.proRataShare : undefined,
     f: loss ? value.proRataShare : undefined,
     g: income ? value.proRataShareOfQbai : undefined,

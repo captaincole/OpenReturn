@@ -66,11 +66,13 @@ export function form8992ScheduleOneFallback(inputs: ResolverInputs): MustFileFal
  * line 8o, and it is never more than Part I line 1, the CFCs' pro rata shares
  * of tested income (irs-8992-face-2025::sec::face-part-i::b01). Line 6 comes
  * from Schedule I-1 when the CFC's answers are stated there (sources.ts).
+ * While a share is not stated, the CFC's own line 6 bounds it: a share is
+ * never more than line 6 (8992-schedule-a/rows.ts).
  */
 export function form8992IncomeUpperBound(inputs: ResolverInputs): number {
   return sum(
     ...scheduleARowSources(inputs)
       .filter((row) => (row.value.testedIncomeOrLoss ?? 0) > 0)
-      .map((row) => atLeast(0, row.value.proRataShare)),
+      .map((row) => atLeast(0, row.value.proRataShare ?? row.value.testedIncomeOrLoss)),
   );
 }

@@ -270,16 +270,26 @@ describe("what Schedule A (Form 8992) can read", () => {
   });
 });
 
-describe("no facts, nothing changes", () => {
-  it("Form 1040 and Schedule 1 have the same values with and without the Schedule I-1 answers", () => {
+describe("what the answers change", () => {
+  it("Form 5471 has the same values with and without the Schedule I-1 answers", () => {
     const withAnswers = evaluate(base.facts).result;
     const without = evaluate(factsWith({}, [KESTREL_PART, BRIGHTWATER_PART])).result;
-    for (const formId of ["form-1040", "schedule-1", "form-5471"]) {
-      const valuesOf = (result: typeof withAnswers) =>
-        result.forms
-          .get(formId)
-          ?.fields.map((field) => [field.fieldId, JSON.stringify(field.result)]);
-      expect(valuesOf(without)).toEqual(valuesOf(withAnswers));
-    }
+    const valuesOf = (result: typeof withAnswers) =>
+      result.forms
+        .get("form-5471")
+        ?.fields.map((field) => [field.fieldId, JSON.stringify(field.result)]);
+    expect(valuesOf(without)).toEqual(valuesOf(withAnswers));
+  });
+
+  it("without them, Schedule A (Form 8992) has no line 6, so line 8o and Form 1040 line 8 wait", () => {
+    const { result } = evaluate(factsWith({}, [KESTREL_PART, BRIGHTWATER_PART]));
+    expect(result.filingInfo.missingInputs?.["form-8992-schedule-a"]).toEqual([
+      "cfc_tested_item.kestrel-instruments",
+      "cfc_tested_item.brightwater-lens-works",
+    ]);
+    const line8 = result.forms
+      .get("form-1040")
+      ?.fields.find((field) => field.fieldId === "form-1040.line.8")?.result;
+    expect(line8?.ok).toBe(false);
   });
 });
