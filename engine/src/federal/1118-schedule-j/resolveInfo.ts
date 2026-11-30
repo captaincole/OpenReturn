@@ -8,7 +8,7 @@ import {
   type Form1118ScheduleJValue,
 } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { isCategoryComplete, isFilerComplete } from "../1118/resolveInfo.js";
+import { isCategoryComplete, isFilerComplete } from "../1118/complete.js";
 import { scheduleJFigures } from "./figures.js";
 import type { Form1118ScheduleJFilingInfo } from "./filingInfo.js";
 

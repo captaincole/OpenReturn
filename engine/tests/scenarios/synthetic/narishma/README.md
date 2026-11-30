@@ -42,4 +42,4 @@ Lines 7 and 9 have no amount: no category has income left on line 6. `mandelain`
 | 1040 line 16 | the section 962 tax is not computed | gap |
 | 1040 lines 18, 22, 24, 37 | they read line 16 | blank |
 
-Form 1118, Schedule B, Part II, line 7 of each copy is stated as the category's line 11 above (`form1118.ts`), until Form 1118 reads Schedule J (`federal/1118-schedule-j/QUESTIONS.md`, Links to join).
+Form 1118, Schedule B, Part II, line 7 of each copy is the category's line 11 above: Form 1118 reads it from Schedule J (`federal/1118/links.ts`).

@@ -11,6 +11,7 @@ import {
   FORM_1118_FILER_KEY,
   makeForm1118CategoryFactKey,
   makeForm1118ScheduleIFactKey,
+  makeForm1118ScheduleKFactKey,
   type Form1118ScheduleIValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -18,6 +19,7 @@ import { form1118ScheduleIBindings } from "../../../../src/federal/1118-schedule
 import catalogJson from "../../../../src/federal/1118-schedule-i/catalog.json";
 import type { Form1118ScheduleIFilingInfo } from "../../../../src/federal/1118-schedule-i/filingInfo.js";
 import { form1118ScheduleIResults } from "../../../../src/federal/1118-schedule-i/results.js";
+import type { Form1118FilingInfo } from "../../../../src/federal/1118/filingInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { catalog } from "../../../../src/registry.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
@@ -77,10 +79,15 @@ function evaluate(facts: TaxFactRow[] = base.facts, decisions: AIDecisionRow[] =
   return { result, info, files, copyOf, missing: result.filingInfo.missingInputs?.[FORM] ?? [] };
 }
 
+/*
+ * Every form outside the Form 1118 family: Form 1118 takes this schedule's
+ * two results, and without them its general category has excess foreign
+ * taxes, which files Schedule K.
+ */
 function otherForms(run: ReturnType<typeof evaluate>): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [formId, form] of run.result.forms) {
-    if (formId === FORM) continue;
+    if (formId.startsWith("form-1118")) continue;
     out[`${formId}.mustFile`] = JSON.stringify(form.mustFile);
     for (const each of form.fields) out[each.fieldId] = JSON.stringify(each.result);
   }
@@ -223,8 +230,67 @@ describe("every field has a rule", () => {
   });
 });
 
+describe("Form 1118 reads the two results (irs-1118-inst-2025::sec::line-5::b01)", () => {
+  /* One cell of a Form 1118 copy, by category. */
+  const form1118Cell = (run: ReturnType<typeof evaluate>, categoryKey: string, cell: string) =>
+    (run.result.filingInfo as Form1118FilingInfo).form1118?.copies.find(
+      (copy) => copy.key === categoryKey,
+    )?.cells[cell];
+  const LINE_B = "6.sched_g_part1.b_foreign_oil_gas_taxes";
+  const LINE_5 = "1.sched_b_part2.5_carryover_of_foreign_taxes";
+  const LINE_3 = "1.sched_b_part2.3_reductions_of_taxes";
+
+  it("Schedule G line B is Part II line 4; Part II line 5 is Part III line 3", () => {
+    const run = evaluate();
+    expect(form1118Cell(run, GENERAL_CATEGORY, LINE_B)).toBe(1_065_000);
+    expect(form1118Cell(run, GENERAL_CATEGORY, LINE_3)).toBe(1_065_000);
+    expect(form1118Cell(run, BRANCH_CATEGORY, LINE_5)).toBe(24_750);
+    // A line 4 of 0 reduces nothing: line B stays blank.
+    expect(form1118Cell(run, BRANCH_CATEGORY, LINE_B)).toBeUndefined();
+  });
+
+  it("line 5 adds Schedule K, line 3, column (xiv) to Part III line 3", () => {
+    const branchK = {
+      ...base.facts.find((fact) => fact.key === BRANCH_I)!,
+      id: "k-branch",
+      key: makeForm1118ScheduleKFactKey("branch"),
+      value: { priorCarryovers: [{ precedingYear: 2, amount: 1_000 }] },
+    };
+    const run = evaluate([...base.facts, branchK]);
+    expect(form1118Cell(run, BRANCH_CATEGORY, LINE_5)).toBe(25_750);
+  });
+
+  it("without Schedule I the stated answers stay; with it they are not read", () => {
+    const without = evaluate(withoutScheduleI);
+    expect(form1118Cell(without, GENERAL_CATEGORY, LINE_B)).toBeUndefined();
+    expect(form1118Cell(without, BRANCH_CATEGORY, LINE_5)).toBeUndefined();
+    const stated = { ...GENERAL, reductions: { foreignOilAndGas: 5 } };
+    expect(
+      form1118Cell(evaluate(replacing(GENERAL_CATEGORY, stated)), GENERAL_CATEGORY, LINE_B),
+    ).toBe(1_065_000);
+  });
+
+  it("a Schedule I gap is the gap of the Form 1118 lines that take it, and of Part III", () => {
+    const value = { ...GENERAL_SCHEDULE_I, rows: [...GENERAL_SCHEDULE_I.rows, { country: "QA" }] };
+    const run = evaluate(replacing(GENERAL_I, value));
+    for (const cell of [LINE_B, LINE_3, "1.sched_b_part2.6_total_foreign_taxes"]) {
+      expect(form1118Cell(run, GENERAL_CATEGORY, cell)).toMatchObject({ unsupported: true });
+    }
+    expect((run.result.filingInfo as Form1118FilingInfo).form1118?.summaryGap).toContain(
+      "Schedule I (Form 1118)",
+    );
+  });
+
+  it("a Schedule I that waits makes Form 1118 wait for the same answer", () => {
+    const value = { ...GENERAL_SCHEDULE_I, rows: [{ extractionIncome: 1 }] };
+    const run = evaluate(replacing(GENERAL_I, value));
+    expect(run.result.filingInfo.missingInputs?.["form-1118"]).toEqual([GENERAL_I]);
+    expect((run.result.filingInfo as Form1118FilingInfo).form1118).toBeUndefined();
+  });
+});
+
 describe("nothing else changes", () => {
-  it("with or without the Schedule I facts, every other form is the same", () => {
+  it("with or without the Schedule I facts, every form outside Form 1118 is the same", () => {
     expect(otherForms(evaluate(withoutScheduleI))).toEqual(otherForms(evaluate()));
   });
 

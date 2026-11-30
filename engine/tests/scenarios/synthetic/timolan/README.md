@@ -10,7 +10,7 @@ An individual attaches Form 1118 only with a section 962 election, so the engine
 
 Forms that file: Form 1040, Form 1118 (two copies), Schedule I (Form 1118) (two copies: the general category, then the foreign branch category). The scenario checks all three.
 
-Form 1118 takes two amounts from Schedule I, which are stated answers until a join connects them (`federal/1118-schedule-i/QUESTIONS.md`, "Links to join"). The facts state them with the Schedule I results: Schedule G line B of the general category is 1,065,000 (Part II line 4), and Schedule B, Part II, line 5 of the foreign branch category is 24,750 (Part III line 3). Form 1118's Schedule A prints three lines, so the general category's Schedule A holds only the first three Schedule I countries, and its taxes (1,350,000) are less than Schedule I's (2,010,000).
+Form 1118 reads two amounts from Schedule I (`federal/1118/links.ts`): Schedule G line B of the general category is 1,065,000 (Part II line 4), and Schedule B, Part II, line 5 of the foreign branch category is 24,750 (Part III line 3). The foreign branch category's Part II line 4 is 0, so its line B stays blank. Form 1118's Schedule A prints three lines, so the general category's Schedule A holds only the first three Schedule I countries, and its taxes (1,350,000) are less than Schedule I's (2,010,000).
 
 ## What it covers
 

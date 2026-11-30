@@ -39,14 +39,14 @@ The statute against the form, for `docs/law-findings.md` (no row: the form's ins
 
 ## Links to join
 
-Form 1118 reads these two results. Its lines are stated answers now; a join connects them after Schedules I, J, K and L merge. `results.ts` exports `form1118ScheduleIResults(inputs)`: a map from each category fact key (`corporate_ftc.category.<slug>`) to its results. It is empty when the schedule does not file or waits for an answer. A copy with a gap carries `gap`, and both results are then blank.
+Form 1118 reads these two results (joined 2026-11-29, `federal/1118/links.ts`). `results.ts` exports `form1118ScheduleIResults(inputs)` and `scheduleIResultsOf(info)`: a map from each category fact key (`corporate_ftc.category.<slug>`) to its results. It is empty when the schedule does not file or waits for an answer. A copy with a gap carries `gap`, and both results are then blank.
 
-| Form 1118 line | From Schedule I | Export field | Form 1118 stated answer today |
+| Form 1118 line | From Schedule I | Export field | Form 1118 stated answer, read only without a Schedule I for the category |
 | --- | --- | --- | --- |
 | Schedule G, line B, of the same category | Part II, line 4 | `foreignOilAndGasReduction` | `reductions.foreignOilAndGas` |
 | Schedule B, Part II, line 5, of the same category (with Schedule K line 3 column (xiv)) | Part III, line 3 | `carryoverUsed` | part of `carryover` |
 
-The bindings read the same copies through `form1118ScheduleI` on the filing info. The `timolan` scenario states both Form 1118 answers with the Schedule I results (1,065,000 on the general category's Schedule G line B, 24,750 in the foreign branch category's line 5), so the join changes none of its values.
+A line 4 of 0 leaves line B blank (Form 1118's QUESTIONS.md, item 18). While the schedule waits, Form 1118 waits for the same answers; a copy's gap is the gap of line B or line 5 and of the Form 1118 lines that use them. The `timolan` scenario states neither Form 1118 answer now: line B of the general category (1,065,000) and line 5 of the foreign branch category (24,750) come from this schedule, and no value changed.
 
 ## Proposals for a discussion
 

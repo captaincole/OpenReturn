@@ -22,17 +22,13 @@ export const FILER: Form1118FilerValue = {
 
 /*
  * Schedule B, Part II, line 7 of each copy is Schedule J, Part I, line 11
- * (irs-1118-inst-2025::sec::line-7::b01). Form 1118 takes it as a stated
- * answer until it reads Schedule J (QUESTIONS.md of the schedule, Links to
- * join); each amount here is the schedule's line 11
- * (tests/unit/federal/1118-schedule-j/form.test.ts checks mandelain's).
+ * (irs-1118-inst-2025::sec::line-7::b01): Form 1118 reads it from Schedule J.
  */
 export const FOREIGN_BRANCH: Form1118CategoryValue = {
   code: "FB",
   rows: [
     { identifyingNumber: "Branch", country: "MX", sales: 900_000, deductions: { sales: 800_000 } },
   ],
-  scheduleJIncome: 50_000,
 };
 
 export const PASSIVE: Form1118CategoryValue = {
@@ -44,7 +40,6 @@ export const PASSIVE: Form1118CategoryValue = {
       deductions: { rentalDepreciation: 220_000, rentalOther: 140_000 },
     },
   ],
-  scheduleJIncome: 0,
 };
 
 /* Last year's Schedule J ending balances: one overall foreign loss account and one overall domestic loss account. */

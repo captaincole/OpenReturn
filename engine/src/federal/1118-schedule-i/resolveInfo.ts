@@ -9,7 +9,7 @@ import {
   type Form1118ScheduleIRow,
 } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { isCategoryComplete } from "../1118/resolveInfo.js";
+import { isCategoryComplete } from "../1118/complete.js";
 import { scheduleICopy, type ScheduleICopy } from "./figures.js";
 import type { Form1118ScheduleIFilingInfo } from "./filingInfo.js";
 

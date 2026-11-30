@@ -114,7 +114,7 @@ export interface Form1118ScheduleE {
 export interface Form1118Reductions {
   /* Line A: section 901(e), foreign mineral income (a separate schedule). */
   section901e?: number;
-  /* Line B: foreign oil and gas taxes, from Schedule I (Form 1118), Part II, line 4. */
+  /* Line B: foreign oil and gas taxes, Schedule I (Form 1118), Part II, line 4; read only when the category has no Schedule I (Form 1118 reads the schedule). */
   foreignOilAndGas?: number;
   /* Line C: the boycott reduction, from Schedule C (Form 5713), line 2b. */
   boycott?: number;

@@ -33,17 +33,17 @@ Schedule J moves income between the separate categories of Form 1118 and U.S. in
 
 ### Proposals for a discussion
 
-1. **Form 1118 reads line 11 itself.** Before: Form 1118, Schedule B, Part II, line 7 takes `scheduleJIncome`, a stated answer of each category, and Schedule J exports `scheduleJNumeratorOf(figures, categoryKey)` that nothing reads. After: Form 1118's resolver reads Schedule J's figures while Schedule J's line 1 reads Form 1118's Schedule A, so the two resolvers call each other's pure functions, which changes how Form 1118 is evaluated.
+1. **Form 1118 reads line 11 itself.** Done (2026-11-29), with no circle: Form 1118's resolver reads this schedule's resolver (`federal/1118/links.ts`), and this schedule's line 1 reads Form 1118's pure figures (`form1118Figures`), never its resolver. Line 1 reads only Schedule A and line 8c, which do not use line 7, so the figures it reads are the ones Form 1118 prints.
 2. **Who files from amounts.** Before: Schedule J files only from its own fact or decision. After: with the link joined, it also files when Form 1118 shows a category loss or a U.S. loss, as Form 1118 line 7 describes, which changes the must-file rule of the parent form's family.
 
 ## Links to join
 
 | Line | From | Exported as | Stated today as |
 | --- | --- | --- | --- |
-| Form 1118, Schedule B, Part II, line 7 (each category) | Schedule J, Part I, line 11, the category's column | `scheduleJNumeratorOf(info.form1118ScheduleJ, categoryKey)` in `federal/1118-schedule-j/figures.ts` | `scheduleJIncome` on each `corporate_ftc.category.<slug>` |
+| Form 1118, Schedule B, Part II, line 7 (each category) | Schedule J, Part I, line 11, the category's column | `figures.numerators` (`scheduleJNumeratorOf` in `federal/1118-schedule-j/figures.ts`) | joined (2026-11-29, `federal/1118/links.ts`); `scheduleJIncome` is read only when the schedule does not file |
 | Schedule J, Part I, line 1 | Form 1118, Schedule A, totals of column 17, and Schedule B, Part II, line 8c | read from `form1118Figures` (no change to Form 1118) | joined |
 
-The scenarios `mandelain`, `narishma` and `tigraine` state each `scheduleJIncome` as its line 11; a unit test (`form.test.ts`) checks that they agree.
+While Schedule J waits, Form 1118 waits for the same answers; a Schedule J gap is the gap of Form 1118 lines 7, 9, 11, 13 and 14 in every category, and of Part III. The scenarios `mandelain`, `narishma` and `tigraine` no longer state `scheduleJIncome`; a unit test (`form.test.ts`) checks that Form 1118 line 7 of each category is the schedule's line 11, and no value changed.
 
 ## For docs/law-findings.md
 

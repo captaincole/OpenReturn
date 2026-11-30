@@ -8,12 +8,13 @@ import {
   FORM_1118_FILER_KEY,
   FORM_1118_SCHEDULE_H_KEY,
   makeForm1118CategoryFactKey,
+  makeForm1118ScheduleKFactKey,
   makeW2FactKey,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
-import { FILER, GENERAL, GLOBAL_INTANGIBLE, SCHEDULE_H } from "./form1118.js";
+import { FILER, GENERAL, GENERAL_CARRYOVER, GLOBAL_INTANGIBLE, SCHEDULE_H } from "./form1118.js";
 
 export const MORIDIN_USER_ID = "moridin-integration";
 export const MORIDIN_TAX_YEAR = 2025;
@@ -87,6 +88,12 @@ export const moridinFacts: TaxFactRow[] = [
   fact("wages", makeW2FactKey("shayol-ridge"), w2, "W-2 from Shayol Ridge Instruments Inc."),
   fact("foreign", FORM_1118_FILER_KEY, FILER, `${BOOKS}: Form 1120 taxable income and tax.`),
   fact("foreign", makeForm1118CategoryFactKey("general"), GENERAL, `${BOOKS}: general category.`),
+  fact(
+    "foreign",
+    makeForm1118ScheduleKFactKey("general"),
+    GENERAL_CARRYOVER,
+    "Verbal, 2026-11-29: the corporation's 2024 Schedule K (Form 1118), general category.",
+  ),
   fact(
     "foreign",
     makeForm1118CategoryFactKey("gilti"),

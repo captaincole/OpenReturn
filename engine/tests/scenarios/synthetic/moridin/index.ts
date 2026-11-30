@@ -13,7 +13,7 @@ import { moridinDecisions } from "./decisions.js";
 import { moridinExpected } from "./expected.js";
 import { MORIDIN_TAX_YEAR, MORIDIN_USER_ID, moridinFacts } from "./facts.js";
 
-const FORM_IDS = ["form-1118", "form-1040"];
+const FORM_IDS = ["form-1118-schedule-k", "form-1118", "form-1040"];
 
 export const moridinScenario: Scenario = {
   name: "moridin",

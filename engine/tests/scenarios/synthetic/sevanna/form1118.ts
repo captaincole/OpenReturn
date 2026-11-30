@@ -35,8 +35,7 @@ export const GENERAL: Form1118CategoryValue = {
       taxes: { ...PAID, services: 190_000 },
     },
   ],
-  // Schedule K, line 3, column (xiv) (GENERAL_CARRYOVER below).
-  carryover: 33_050,
+  // Part II line 5 is Schedule K, line 3, column (xiv) (GENERAL_CARRYOVER below).
 };
 
 /* Line 9: 0.05; line 13: 105,000. Taxes 112,000: excess foreign taxes of 7,000. */
@@ -63,8 +62,7 @@ export const PASSIVE: Form1118CategoryValue = {
       taxes: { ...PAID, interest: 50_000 },
     },
   ],
-  // Schedule K, line 3, column (xiv) (PASSIVE_CARRYOVER below).
-  carryover: 4_400,
+  // Part II line 5 is Schedule K, line 3, column (xiv) (PASSIVE_CARRYOVER below).
 };
 
 /* The general category's carryover history: five prior years with an amount, every kind of adjustment. */

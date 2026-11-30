@@ -119,9 +119,19 @@ export interface Form1118CategoryValue {
   releasedSuspendedTaxes?: number;
   /* Part II line 4: the tax of reclassified high-taxed income, positive or negative. Absent: none. */
   highTaxKickout?: number;
-  /* Part II line 5: Schedule K (Form 1118), line 3, column (xiv), plus Schedule I (Form 1118), Part III, line 3. Absent: none. */
+  /*
+   * Part II line 5's carryover from earlier years with no Schedule K answers
+   * yet. Line 5 is Schedule K (Form 1118), line 3, column (xiv), plus
+   * Schedule I (Form 1118), Part III, line 3 (federal/1118/links.ts), so a
+   * carryover here files Schedule K, which asks for its history; this amount
+   * is read only when Schedule K does not file for the category. Absent: none.
+   */
   carryover?: number;
-  /* Part II line 7 when Schedule J (Form 1118) is required: its Part I, line 11, for this category. Absent: not required. */
+  /*
+   * Part II line 7 when Schedule J (Form 1118) is required. Form 1118 reads
+   * Schedule J, Part I, line 11 when Schedule J files; this amount is read
+   * only when it does not. Absent: not required.
+   */
   scheduleJIncome?: number;
   /* Part II line 12: the section 960(c)(1) increase. Absent: none. */
   limitationIncrease?: number;
