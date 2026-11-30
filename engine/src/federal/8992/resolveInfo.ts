@@ -1,6 +1,6 @@
-import { getCfcTestedItemFacts } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { resolve8992ScheduleAInfo } from "../8992-schedule-a/resolveInfo.js";
+import { scheduleARowSources } from "../8992-schedule-a/sources.js";
 import type { Form8992FilingInfo } from "./filingInfo.js";
 import { form8992Lines } from "./lines.js";
 
@@ -18,7 +18,9 @@ const WITHOUT_SCHEDULE_A =
  * used by a U.S. shareholder to calculate the amount of the GILTI inclusion"
  * (irs-8992-inst-2025::sec::general-instructions::b01; ::who-must-file::b01).
  * The filer here is an individual. It files by its decision; else when a CFC's
- * tested items are stated (cfc_tested_item.*, one Schedule A row each); else
+ * tested items are stated (cfc_tested_item.*, one Schedule A row each), or
+ * its Schedule I-1 answers with the filer in Category 5a or 5b, a U.S.
+ * shareholder who owns section 958(a) stock (8992-schedule-a/sources.ts); else
  * when Schedule A files by its own decision, since "Form 8992 and Schedule A
  * (Form 8992)" are attached together (::when-and-where-to-file::b01).
  *
@@ -26,14 +28,14 @@ const WITHOUT_SCHEDULE_A =
  * waits for the answers Schedule A waits for and lists them too.
  */
 export function resolve8992Info(inputs: ResolverInputs): Form8992FilingInfo {
-  const facts = getCfcTestedItemFacts(inputs.facts);
+  const rows = scheduleARowSources(inputs);
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
       {
-        rule: "a U.S. shareholder states a CFC's tested items: Form 8992 figures the GILTI inclusion (general-instructions::b01)",
-        value: facts.length > 0,
-        triggeredByFactKeys: facts.map((fact) => fact.key),
+        rule: "a U.S. shareholder states a CFC's tested items, or a Category 5a or 5b filer its Schedule I-1 answers: Form 8992 figures the GILTI inclusion (general-instructions::b01, who-must-file::b01)",
+        value: rows.length > 0,
+        triggeredByFactKeys: rows.flatMap((row) => row.triggerKeys),
       },
       {
         rule: "Schedule A (Form 8992) files, and it is attached to Form 8992 (when-and-where-to-file::b01)",

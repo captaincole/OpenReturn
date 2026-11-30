@@ -7,9 +7,9 @@ She is an optical engineer (one W-2). She owns all the stock of two companies, s
 - **Kestrel Instruments Pte. Ltd.**, a Singapore instrument wholesaler, books in Singapore dollars. It has tested income. It rents out a warehouse in Tacoma (effectively connected income, on its own U.S. return), resells lenses it buys from Brightwater (subpart F income), and earns royalties in Japan that are taxed above 18.9% (the high-tax exception). It lent money to Brightwater.
 - **Brightwater Lens Works Ltd**, an English lens maker, books in pounds. It has a tested loss. Its interest income from UK government bonds is passive category income.
 
-So she files two Forms 5471 and two Schedules I-1. Each Schedule I-1 uses the IRS yearly average for 2025: SGD 1.307 and GBP 0.759 (decision 5471-schedule-i-1-1). Kestrel's subpart F income reaches Schedule 1 line 8n through Form 5471 Schedule I. GILTI itself (Schedule 1 line 8o) is not on the return: Form 8992 has no rules yet, and line 8o is a named gap. The return is federal only: Washington has no income tax. She takes the standard deduction.
+So she files two Forms 5471 and two Schedules I-1. Each Schedule I-1 uses the IRS yearly average for 2025: SGD 1.307 and GBP 0.759 (decision 5471-schedule-i-1-1). Kestrel's subpart F income reaches Schedule 1 line 8n through Form 5471 Schedule I. As a Category 5a filer she is a U.S. shareholder who owns the stock of each CFC, so she files Form 8992 and its Schedule A, and the GILTI inclusion reaches Schedule 1 line 8o. Schedule A reads each company's name, EIN or reference ID and line 6 from its Form 5471 and Schedule I-1; she states only her pro rata shares (`cfc_tested_item.<slug>`). She owns all the stock all year, so each share is 100% of the Schedule I-1 dollars. The return is federal only: Washington has no income tax. She takes the standard deduction.
 
-Every amount of the companies is her stated answer, from their books and her adviser's work papers. The Schedule C and F dollars are stated (decision 5471-1). No input documents: Schedule I-1 has none.
+Every amount of the companies is her stated answer, from their books and her adviser's work papers. The Schedule C and F dollars are stated (decision 5471-1). No input documents: Schedule I-1 and Schedule A (Form 8992) have none.
 
 ## Inputs
 
@@ -19,6 +19,8 @@ Every amount of the companies is her stated answer, from their books and her adv
 | Kestrel Schedule I-1 (SGD) | gross income 2,860,000; exclusions 120,000, 210,000, 95,000; deductions 1,965,000; taxes 79,900; quarter closes 1,240,000, 1,212,000, 1,288,000, 1,260,000; interest expense 64,000; interest income 18,500 |
 | Brightwater Schedule I-1 (GBP) | gross income 410,000; deductions 525,000; quarter closes 300,000, 320,000, 340,000, 360,000; interest expense 45,000; interest income 3,200 |
 | Kestrel Schedule I | 1f $114,767 |
+| Kestrel shares (Schedule A) | 100%: tested income $359,602, QBAI $956,389, interest income $14,155, interest expense $48,967 |
+| Brightwater shares (Schedule A) | 100%: tested loss $151,515, tested loss QBAI amount $43,478, interest income $4,216, interest expense $15,810 |
 
 ## Hand check, Schedule I-1
 
@@ -35,14 +37,33 @@ Every amount of the companies is her stated answer, from their books and her adv
 | 10c | 10a − 10b, not below 0 | 18,500; 14,155 | 3,200; 4,216 |
 | Rate | IRS 2025 yearly average, four places | 1.3070 | 0.7590 |
 
+## Hand check, Schedule A (Form 8992) and Form 8992
+
+| Line | Rule | Value |
+| --- | --- | --- |
+| Schedule A row 1 (c), (e) | Kestrel line 6; 100% | 359,602; 359,602 |
+| Schedule A row 1 (g), (i), (j) | Kestrel lines 8, 10c, 9d; 100% | 956,389; 14,155; 48,967 |
+| Schedule A row 2 (d), (f) | Brightwater line 6, a loss; 100% | (151,515); (151,515) |
+| Schedule A row 2 (h), (i), (j) | Brightwater lines 9c, 10c, 9d; 100% | (43,478); 4,216; 15,810 |
+| Schedule A line 1 (i), (j) | 14,155 + 4,216; 48,967 + 15,810 | 18,371; 64,777 |
+| Schedule A (k), (l) | 359,602 ÷ 359,602; 1.0000 × Form 8992 line 5 | 1.0000; 158,854 |
+| 8992 Part I lines 1, 2, 3 | Schedule A line 1 (e); (f); 1 − 2 | 359,602; 151,515; 208,087 |
+| 8992 Part II line 1 | Part I line 3 | 208,087 |
+| 8992 Part II line 2 | 10% × 956,389 = 95,638.90 | 95,639 |
+| 8992 Part II lines 3a, 3b, 3c | Schedule A line 1 (j); (i); 3a − 3b | 64,777; 18,371; 46,406 |
+| 8992 Part II line 4 | 95,639 − 46,406 | 49,233 |
+| 8992 Part II line 5 | 208,087 − 49,233 | 158,854 |
+
 ## Hand check, the return
 
 | Line | Rule | Value |
 | --- | --- | --- |
 | Schedule 1 line 8n | Kestrel Schedule I 1f | 114,767 |
-| 1040 line 9, 11a | 148,000 + 114,767 | 262,767 |
-| 1040 line 15 | 262,767 − 15,750 | 247,017 |
-| 1040 line 16 | single rates: 40,199 + (247,017 − 197,300) × 32% = 56,108.44 | 56,108 |
-| 1040 line 37 | 56,108 − 24,600 | 31,508 |
+| Schedule 1 line 8o | Form 8992 Part II line 5 | 158,854 |
+| Schedule 1 lines 9, 10 | 114,767 + 158,854 | 273,621 |
+| 1040 line 9, 11a | 148,000 + 273,621 | 421,621 |
+| 1040 line 15 | 421,621 − 15,750 | 405,871 |
+| 1040 line 16 | single rates: 57,231.00 + (405,871 − 250,525) × 35% = 111,602.10 | 111,602 |
+| 1040 line 37 | 111,602 − 24,600 | 87,002 |
 
 The goldens hold copy 1 of each form. The full render (both copies) was read page by page: every value sits in its box. The unit tests check copy 2 (`tests/unit/federal/5471-schedule-i-1/form.test.ts`).
