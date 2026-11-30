@@ -1,8 +1,13 @@
 # Open questions: Form 7203
 
 Each question has its source and the default the code uses now. The
-computation is `figureBasis` in `federal/passThrough/basis.ts`; the corpus
-has the December 2022 revision of the instructions (`irs-7203-inst-2025`).
+computation is `figureBasis` in `federal/passThrough/basis.ts`, with Part I in
+`stockBasis.ts` and Part II in `debtBasis.ts`; the corpus has the December
+2022 revision of the instructions (`irs-7203-inst-2025`). The instructions
+print no example with numbers, so the tests use the examples of the
+regulations they cite (`tests/unit/federal/7203/examples.test.ts`).
+DECISIONS.md holds the one rule where two texts conflict (7203-1, the
+election's order against the loans).
 
 1. **Who files: "an aggregate loss".** The form is filed by a shareholder
    "claiming a deduction for their share of an aggregate loss ... (including
@@ -12,51 +17,114 @@ has the December 2022 revision of the instructions (`irs-7203-inst-2025`).
    loss or deduction item (a charitable contribution included), any carried
    basis loss, a distribution, a loan repayment or a disposal files it, one
    copy for each such K-1. A K-1 with only income and nondeductible expenses
-   does not.
-2. **The order of nondeductible expenses and losses.** Nondeductible expenses
-   come off before losses unless the shareholder elects the reverse order
-   under Regulations section 1.1367-1(g) (::basis-limitations::b02 to ::b04).
-   Default: no election (item E blank and unsupported); no fact records one.
-3. **One total for the loans.** Each formal note takes its own column, and an
-   open account another (::part-ii::b01). Default: the holding gives one total
-   (balance at the start, new loans, debt basis at the start), printed in
-   column (d) only; columns (a) to (c) and the formal note and open account
-   boxes are unsupported. Absent loan answers mean no loans; a shareholder
-   with loans and no debt basis answer waits.
-4. **A loan repayment.** Part II Section C figures the gain on a repayment of
-   a loan with reduced basis (::line-34::b01). Default: a K-1 with box 16 code
-   E is unsupported, so lines 19, 25, 26 and 32 to 34 are never filled.
-5. **A distribution above stock basis.** "If the amount of the distribution
-   is more than the stock basis before distributions, report the excess amount
-   as a capital gain on Form 8949 ... and Schedule D" (::line-6::b01). The
-   engine adds no Form 8949 row from a K-1 (it needs the holding period, box
-   C or F, irs-8949-inst-2025::sec::part-ii::b14). Default: Form 7203 still
-   prints, and the K-1 stops at the basis stage with the gain in its reason.
-6. **Debt basis restoration.** The net increase is line 4 less lines 6, 9 and
-   13 and line 47 columns (a) and (b), and restores debt basis up to the face
-   of the loan (::line-23::b01, ::line-4::b01). Default: as written, on the
-   one total (line 16 less line 21); with several loans the rule's order (a
-   repaid debt first, then in proportion) does not arise.
-7. **Lines 8 to 14 when line 7 is 0.** The form says to skip them and enter 0
-   on line 15, while line 28 still takes nondeductible expenses "in excess of
-   stock basis (line 9 minus line 7)" (::line-28::b01). Default: lines 8a to
-   14 print blank, and line 28 uses the K-1's nondeductible expenses less line
-   7.
-8. **Rounding the proportion.** Part III allocates "on a pro rata basis"
-   (::part-iii::b01, Regulations section 1.1366-2(a)(4)) and says column (c)
-   "can't exceed" line 10 (::part-iii::b02); no block says how to round.
-   Default: whole dollars, each running total rounded once
-   (`prorateDollars` in `money.ts`), so the parts add up to the basis exactly.
-9. **Line 38 holds two items.** "Net capital loss" is one line, but short-term
-   and long-term losses keep their character when carried (::part-iii::b01).
-   Default: each is its own row in the computation, and line 38 prints their
-   sum; the holding carries them as `netShortTermCapitalLoss` and
-   `netLongTermCapitalLoss`.
-10. **Stock blocks and partial sales.** One form can cover all shares; a
-    partial sale or redemption needs two forms (::item-c::b01, ::line-13::b01).
-    Default: one form for all of the stock (item C blank); fewer shares at the
-    end of the year than at the start stops the K-1 at the basis stage.
-11. **Items whose basis effect is not modeled.** Credits (line 8c), credit
-    recapture (line 3l), depletion (lines 3j, 8b) and a box the table does
-    not know. Default: the computation is unsupported and names the item; such
-    a K-1 also has an item with no route.
+   does not. No dollars change.
+2. **The election's carryover.** Under the section 1.1367-1(g) election,
+   nondeductible expenses above the stock and debt basis carry to next year
+   (::basis-limitations::b03). The form has no line for the amount carried.
+   Default: the computation keeps it (`nondeductibleCarryover`); next year
+   the owner states it as `carriedNondeductibleExpenses`, which joins line 13
+   (::line-13::b01). Without the election the answer is not read.
+3. **The loans.** "You must account for each formal note ... in its own
+   column", and an open account is one more (::part-ii::b01). Default: the
+   `loans` list of the Form 7203 answers fact (`stock_basis.<K-1 key>`,
+   `facts/kinds/stockBasisAnswers.ts`) gives one column each, in the order
+   given. The holding's older answers (one total for all loans) are read as
+   one loan in column (a) with both kind boxes blank. No dollars change: the
+   totals are the same. The answers have their own fact because Cade's
+   holding tool lists every holding field; Cade cannot record the new fact
+   yet.
+4. **More than three loans.** "If you have more than three loans, use
+   additional copies of Part II. List the total sum of all loans on the first
+   page only" (::part-ii::b01). Default: column (d) adds every loan; columns
+   (a) to (c) are a gap, because the engine prints no extra Part II. No
+   dollars change.
+5. **The repayment on the K-1 and the loans.** Box 16 code E gives one total;
+   line 19 is "the amount of principal repayment specific to each loan"
+   (::line-19::b01). Default: each loan's stated `principalRepaid`; with one
+   loan and none stated, the K-1's total; with two or more and none stated,
+   the form waits for the holding. A stated split that differs from the K-1
+   total is used as stated.
+6. **An open account's netting.** "Advances and repayments ... on an open
+   account are netted at the close of the ... tax year" (::line-17::b01,
+   ::line-19::b02). Default: an open account's `newLoans` and
+   `principalRepaid` are netted; a formal note's are not. An open account
+   above $25,000 at the end of the year becomes a formal note next year
+   (::part-ii::b01); the owner states the next year's kind.
+7. **Line 25's places.** The box gives no places and the instructions say
+   only "Divide line 24 by line 18". Default: four places, and line 26 is
+   line 19 times line 25 as printed, rounded to the dollar. It changes a
+   dollar only when the ratio has more than four places.
+8. **Lines 19, 25, 26 and 32 to 34 without a repayment.** Section C is the
+   "Gain on Loan Repayment". Default: these lines print only for a loan with
+   a repayment (line 19 above 0); line 34 prints 0 when the repayment has its
+   full basis. No dollars change.
+9. **The order of the restoration among repaid loans.** "The net increase is
+   applied first to restore the reduction of basis in any debt repaid in the
+   tax year ... Any remaining net increase is applied to each debt in
+   proportion to its reduced basis" (::line-4::b01). Default: when the net
+   increase does not cover every repaid loan, it is shared among them in
+   proportion to their reductions too. Regulations section 1.1367-2(c)(2)
+   says no more.
+10. **A gain on a repayment, and a distribution above basis.** Line 34's gain
+    is a capital gain on Form 8949 for a formal note and ordinary income on
+    Form 4797 for an open account (::line-34::b01); line 6 above line 5 is a
+    capital gain (::line-6::b01). Default: Form 7203 prints the lines, and
+    the K-1 stops at the basis stage with the gain in its reason, so the
+    return cannot look finished. See the proposal below.
+11. **Lines 3j, 3l, 3m, 8b, 8c and 13.** No K-1 box gives these amounts: line
+    3j is the owner's figure from box 15 code C (::line-3j::b01), 8b the oil
+    and gas depletion the owner claimed (::line-8b::b01), 8c and 3l the
+    section 50(c) amounts. Default: they are the owner's stated answers
+    (`adjustments` in the Form 7203 answers fact); absent means none. A K-1 with a box 13 credit
+    waits for 8c, and one with box 17 code G (recapture of the investment
+    credit) waits for 3l; 0 is an answer. A box 15 code C item still has no
+    route, so its K-1 stops on Schedule E (README.md of passThrough).
+12. **Lines 8 to 14 when line 7 is 0.** The form says to skip them and enter 0
+    on line 15, while line 28 still takes nondeductible expenses "in excess of
+    stock basis (line 9 minus line 7)" (::line-28::b01). Default: lines 8a to
+    14 print blank, and line 28 uses lines 8a to 8c less line 7.
+13. **Line 13 after the losses.** The form takes line 13 off line 10 after
+    line 11 (lines 14 and 15), so other decreases come after the losses.
+    Default: as printed; an amount that line 10 less line 11 does not cover
+    reduces nothing (line 15 is never below 0). It changes no allowed loss.
+14. **Rounding the proportion.** Part III allocates "on a pro rata basis"
+    (::part-iii::b01, Regulations section 1.1366-2(a)(4)) and says column (c)
+    "can't exceed" line 10 (::part-iii::b02); no block says how to round.
+    Default: whole dollars, each running total rounded once
+    (`prorateDollars` in `money.ts`), so the parts add up to the basis
+    exactly. The loans' share of lines 28 and 30 is rounded the same way.
+15. **Line 38 holds two items.** "Net capital loss" is one line, but
+    short-term and long-term losses keep their character when carried
+    (::part-iii::b01). Default: each is its own row in the computation, and
+    line 38 prints their sum; the holding carries them as
+    `netShortTermCapitalLoss` and `netLongTermCapitalLoss`.
+16. **Stock blocks and partial sales.** One form can cover all shares; a
+    partial sale or redemption needs two forms (::item-c::b01,
+    ::line-13::b01). Default: one form for all of the stock, item C blank;
+    fewer shares at the end of the year than at the start makes item C and
+    line 13 a gap and stops the K-1 at the basis stage.
+
+## Confidence by field group
+
+| Field group | Confidence |
+| --- | --- |
+| Header, items A, B, D | stated rule |
+| Item C, line 13 with a partial sale | stated rule; the partial sale is unsupported |
+| Item E and the election's lines (8a to 8c blank, 13, 28) | own reading (DECISIONS.md 7203-1) |
+| Part I lines 1 to 15 | published example with numbers (1.1367-1(h) Example 2) |
+| Lines 3j, 3l, 3m, 8b, 8c | stated rule, owner's answers |
+| Part II Section A and B, lines 16 to 24 and 27 to 31 | published example with numbers (1.1367-2(e) Examples 1 to 5) |
+| Line 23 with several loans | published example with numbers (1.1367-2(e) Example 2) |
+| Lines 25, 26 and Section C, lines 32 to 34 | published example with numbers (1.1367-2(e) Examples 3 and 7); line 25's places own reading |
+| More than three loans, columns (a) to (c) | unsupported |
+| Part III, every row and column | published example with numbers (1.1366-2(a)(6) Example 2) and the scenarios |
+
+## Proposals for a discussion
+
+- **Gains the basis computation finds.** A distribution above stock basis
+  (line 6 above line 5) and a gain on a loan repayment (line 34) are amounts
+  the return must report: on Form 8949 and Schedule D, or on Form 4797 for an
+  open account. Today the K-1 stops at the basis stage. A proposal: a route
+  from the basis stage to Form 8949 (box C or F, with the holding period of
+  the stock or of the note as a holding answer) and to Form 4797 Part II.
+  That is a new source of rows for two other forms, so it needs a decision.
