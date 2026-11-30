@@ -4,7 +4,9 @@ Moridin Tavrenhal is single and lives in Midland, Texas. Every name and amount h
 
 He is the tax director of Shayol Ridge Instruments Inc, a made-up domestic corporation, and has one W-2 from it. He prepares the corporation's Form 1118, its foreign tax credit. Form 1118 belongs to the corporation's Form 1120, which the engine does not prepare. The decision `decisions.scope.must_file_1118` files it. The return is federal only: Texas has no income tax.
 
-An individual files Form 1118 for himself only with a section 962 election. That return would use a few of these lines (Schedule A columns 3(a), 3(b) and 13(c), Schedules C and D). This scenario fills the corporation's form instead, so that most lines hold an amount. The packet is a test fixture, not a real filing: Moridin makes no section 962 election, so his real return holds Form 1040 only, and the corporation's Form 1118 goes with its Form 1120 ("Attach to the corporation's tax return", `irs-1118-face-2025::sec::face-header::b01`). Form 1118 sends nothing to his Form 1040.
+An individual files Form 1118 for himself only with a section 962 election. That return would use a few of these lines (Schedule A columns 3(a), 3(b) and 13(c), Schedules C and D). This scenario fills the corporation's form instead, so that most lines hold an amount. The packet is a test fixture, not a real filing: a real corporation's Form 1118 goes with its Form 1120 ("Attach to the corporation's tax return", `irs-1118-face-2025::sec::face-header::b01`). Form 1118 sends no amount to his Form 1040.
+
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
 
 Forms that file: Form 1040, Form 1118 (two copies: the general category, then the section 951A category).
 
@@ -46,5 +48,5 @@ Forms that file: Form 1040, Form 1118 (two copies: the general category, then th
 | Part III lines 1, 4, 7, 10 | 112,928 + 159,490 | 112,928; 159,490; 272,418; 272,418 |
 | 1040 lines 1a, 11a | W-2 box 1 | 185,000 |
 | 1040 line 15 | 185,000 − 15,750 | 169,250 |
-| 1040 line 16 | 1,192.50 + 4,386 + 12,072.50 + 15,816 (24% bracket) | 33,467 |
-| 1040 line 37 | 33,467 − 32,000 | 1,467 |
+| 1040 line 16 | the section 962 tax is not computed | gap |
+| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |

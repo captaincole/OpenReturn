@@ -4,7 +4,9 @@ Someryn Vashendre is single and lives in Austin, Texas. Every name, rate and amo
 
 She is the international tax manager of Tremalking Freight Lines Inc, a made-up domestic corporation, and has one W-2 from it. She prepares the corporation's Form 1118 and its Schedule L, the report of 2025 changes to the foreign taxes of its 2023 and 2024 returns. Form 1118 belongs to the corporation's Form 1120, which the engine does not prepare. The decision `decisions.scope.must_file_1118` files Form 1118; Schedule L files with it because its fact reports changes. The return is federal only: Texas has no income tax.
 
-The packet is a test fixture, not a real filing, as for `moridin`: Someryn makes no section 962 election, so her real return holds Form 1040 only, and the corporation's Form 1118 and Schedule L go with its Form 1120. Schedule L sends nothing to her Form 1040.
+The packet is a test fixture, not a real filing, as for `moridin`: a real corporation's Form 1118 and Schedule L go with its Form 1120. Schedule L sends no amount to her Form 1040.
+
+The engine prepares only an individual's return, so a Form 1118 on it means the return has a section 962 election; the engine does not compute its tax, so Form 1040 line 16 is a named gap, and lines 18 to 37 are blank.
 
 Forms that file: Form 1040, Form 1118 (one general copy with one branch line, so that it files), Schedule L (Form 1118). Each is checked.
 
@@ -42,5 +44,5 @@ Forms that file: Form 1040, Form 1118 (one general copy with one branch line, so
 | 1118 Schedule B Part II line 14, Part III line 10 | smaller of 285,000 and 315,000 | 285,000 |
 | 1040 lines 1a, 11a | W-2 box 1 | 168,000 |
 | 1040 line 15 | 168,000 − 15,750 | 152,250 |
-| 1040 line 16 | 1,192.50 + 4,386 + 12,072.50 + 11,736 (24% bracket) | 29,387 |
-| 1040 line 37 | 29,387 − 27,500 | 1,887 |
+| 1040 line 16 | the section 962 tax is not computed | gap |
+| 1040 lines 18, 22, 24, 37 | they read line 16 | blank |

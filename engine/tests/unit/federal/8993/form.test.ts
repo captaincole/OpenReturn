@@ -1,7 +1,7 @@
 /*
  * Form 8993 on a whole return: only the explicit decision files it, a decision
  * with no section 250 fact waits for the fact, the header names the filer,
- * and nothing reaches Form 1040. The synthetic tamra scenario is the base.
+ * and no amount reaches Form 1040: its filing makes line 16 the section 962 gap. The synthetic tamra scenario is the base.
  */
 
 import { describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import {
   type Section250DeductionFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import { SECTION_962_TAX_REASON } from "../../../../src/federal/section962.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { tamraScenario as base } from "../../../scenarios/synthetic/tamra/index.js";
@@ -43,8 +44,10 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
     const found = form(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
     return found?.ok ? found.value : undefined;
   };
-  const fields1040 = () =>
-    JSON.stringify(form("form-1040")?.fields.map((each) => [each.fieldId, each.result]));
+  const fields1040 = (): Record<string, string> =>
+    Object.fromEntries(
+      (form("form-1040")?.fields ?? []).map((each) => [each.fieldId, JSON.stringify(each.result)]),
+    );
   return { files, value, missing: form("form-8993")?.missingInputs, fields1040 };
 }
 
@@ -131,14 +134,30 @@ describe("Form 8993 header", () => {
   });
 });
 
-describe("Form 8993 reaches no other form", () => {
-  it("Form 1040 is the same with and without the form", () => {
+/* Form 1040 line 16, its box 3 and the lines that read it: a gap or blank with the election (federal/section962.ts). */
+const SECTION_962_GAP_FIELDS = [
+  "form-1040.line.16_from_other_form",
+  "form-1040.line.16_other_form_number",
+  "form-1040.line.16",
+  "form-1040.line.18",
+  "form-1040.line.22",
+  "form-1040.line.24",
+  "form-1040.line.34",
+  "form-1040.line.35a",
+];
+
+describe("Form 8993 sends no amount to another form", () => {
+  it("Form 1040 is the same with and without the form, but for the section 962 gap on line 16", () => {
     const filed = evaluate(base.facts);
     const notFiled = evaluate(
       base.facts.filter((fact) => !isSection250(fact)),
       withoutDecision,
     );
     expect(notFiled.files("form-8993")).toBe(false);
-    expect(filed.fields1040()).toBe(notFiled.fields1040());
+    const before = notFiled.fields1040();
+    const after = filed.fields1040();
+    const changed = Object.keys(after).filter((key) => after[key] !== before[key]);
+    expect(changed).toEqual(SECTION_962_GAP_FIELDS);
+    expect(JSON.parse(after["form-1040.line.16"]!).reason).toBe(SECTION_962_TAX_REASON);
   });
 });
