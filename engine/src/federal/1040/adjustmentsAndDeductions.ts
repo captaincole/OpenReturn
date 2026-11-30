@@ -2,7 +2,6 @@
 
 import type { FormAccessor } from "../../defineForm.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
-import { unsupported } from "../../types.js";
 import { deductionGap, standardDeductionShare } from "../4563/receivers.js";
 import { nonresidentAlienGap } from "../4563/results.js";
 import { awaitsSchedule1A, standardDeduction } from "./deductions.js";
@@ -10,9 +9,6 @@ import type { Form1040FilingInfo } from "./filingInfo.js";
 import type { Form1040 } from "./types.js";
 
 type Form = FormAccessor<Form1040>;
-
-const QUALIFIED_TIPS_GAP =
-  "The return has employee cash tips, and the 2025 deduction for qualified tips (Schedule 1-A Part II) is not modeled: no fact says the tips came from a listed tipped occupation.";
 
 // MANUAL EDIT: line 10 = Schedule 1 line 26; blank when Schedule 1 is not filed.
 export function line10(form: Form) {
@@ -87,14 +83,10 @@ export function line13a(form: Form) {
 
 /*
  * MANUAL EDIT: line 13b = Schedule 1-A line 38; blank when Schedule 1-A is not filed.
- * Employee cash tips may be qualified tips (irs-1040-inst-2025::sec::part-ii::b01),
- * and Part II is not modeled, so the line shows the gap. A married filer
- * must file jointly to claim it, so a separate return has no gap.
+ * Employee cash tips may be qualified tips (irs-1040-inst-2025::sec::part-ii::b01):
+ * Schedule 1-A asks which are, and waits for the answer (schedule-1-a/answers.ts).
  */
-export function line13b(form: Form, info: Form1040FilingInfo) {
-  if (info.employeeCashTips && info.filingStatus !== "married_filing_separately") {
-    return unsupported(QUALIFIED_TIPS_GAP);
-  }
+export function line13b(form: Form) {
   const value = form["schedule-1-a.1.line.38_total_additional_deductions"];
   return typeof value === "number" ? value : undefined;
 }
