@@ -204,14 +204,33 @@ export function propertyLines(property: ScheduleGProperty): PropertyLines {
  * (irs-8865-inst-2025::sec::general-instructions-2::b01). Equal values keep
  * the order recorded.
  */
-export function inLineOrder(properties: readonly ScheduleGProperty[]): PropertyLines[] {
+export function propertiesInLineOrder(
+  properties: readonly ScheduleGProperty[],
+): ScheduleGProperty[] {
   return properties
-    .map((property, index) => ({ lines: propertyLines(property), index }))
-    .sort(
-      (first, second) =>
-        second.lines.fairMarketValue - first.lines.fairMarketValue || first.index - second.index,
-    )
-    .map((entry) => entry.lines);
+    .map((property, index) => ({ property, value: roundDollars(property.fairMarketValue), index }))
+    .sort((first, second) => second.value - first.value || first.index - second.index)
+    .map((entry) => entry.property);
+}
+
+export const inLineOrder = (properties: readonly ScheduleGProperty[]): PropertyLines[] =>
+  propertiesInLineOrder(properties).map(propertyLines);
+
+/*
+ * The line of the property whose id is `id`, counted from 1 in the order of
+ * Part I; lines 5 and later are the lines of the attached statement, in the
+ * same order (irs-8865-inst-2025::sec::schedule-h-form-8865-acceleration::b01:
+ * "enter the line number from the attached statement on which that property
+ * was identified"). Undefined when no property, or more than one, has the id.
+ */
+export function lineOfProperty(
+  properties: readonly ScheduleGProperty[],
+  id: string,
+): number | undefined {
+  const lines = propertiesInLineOrder(properties)
+    .map((property, index) => ({ id: property.id, line: index + 1 }))
+    .filter((entry) => entry.id === id);
+  return lines.length === 1 ? lines[0]?.line : undefined;
 }
 
 /*

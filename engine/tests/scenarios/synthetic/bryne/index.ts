@@ -11,7 +11,13 @@ import { bryneDecisions } from "./decisions.js";
 import { bryneExpected } from "./expected.js";
 import { BRYNE_TAX_YEAR, BRYNE_USER_ID, bryneFacts } from "./facts.js";
 
-const FORM_IDS = ["form-8865", "form-8865-schedule-p", "form-1040"];
+const FORM_IDS = [
+  "form-8865",
+  "form-8865-schedule-g",
+  "form-8865-schedule-p",
+  "form-8865-schedule-o",
+  "form-1040",
+];
 
 export const bryneScenario: Scenario = {
   name: "bryne",
