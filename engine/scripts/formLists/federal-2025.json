@@ -872,7 +872,7 @@
       "name": "Form 8845",
       "title": "Indian Employment Credit (no title in IRS listing)",
       "kind": "ended",
-      "note": "The credit ended for tax years that start after 2021, and the IRS issued no 2025 form.",
+      "note": "The credit ended for tax years that start after 2021: a 2025 return cannot claim a new credit.",
       "maxPerReturn": "unbounded"
     },
     {
