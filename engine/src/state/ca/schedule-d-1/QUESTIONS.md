@@ -158,6 +158,15 @@ the author, waiting for a person's review").
     recapture counts like a sale with California amounts: the schedule files
     when a line it sends on differs from federal Form 4797. Changes dollars: no.
 
+22. **Remaining section 1252 recapture on old farmland.** Not now: the
+    installment sale fact's `remainingRecapture` is a stated amount, read by
+    federal Form 6252 too, so a check belongs on the shared fact kind. "Skip
+    line 27 if you dispose of such farmland during the 10th or later year after
+    you acquired it" (`irs-4797-inst-2025::sec::line-27::b01`); the engine does
+    not check a stated recapture against that date. The `kwamesa` orchard was
+    moved to a 2017 purchase (7th year) so its $6,000 can arise. Changes
+    dollars: no, if the stated amount is right.
+
 ## Pattern change
 
 None. Before: a California form that mirrors a federal form already called the

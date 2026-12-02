@@ -92,15 +92,18 @@ const van: BusinessPropertySaleFactValue = {
 };
 
 /*
- * The orchard parcel, sold in 2023 on installments. Its soil and water
- * conservation expenses leave $6,000 of section 1252 recapture to report as
- * payments come in. Its California basis is $10,000 lower (a 2010 exchange
- * whose California deferred gain was larger).
+ * The orchard parcel, sold in 2023 on installments, in the 7th year after she
+ * acquired it. Section 1252 recapture applies only to farmland sold before the
+ * 10th year ("Skip line 27 if you dispose of such farmland during the 10th or
+ * later year after you acquired it.", irs-4797-inst-2025::sec::line-27::b01).
+ * Its soil and water conservation expenses leave $6,000 of that recapture (60%
+ * in the 7th year) to report as payments come in. Its California basis is
+ * $10,000 lower (a 2017 exchange whose California deferred gain was larger).
  */
 export const orchard: InstallmentSaleFactValue = {
   description: "Orchard parcel, 22 acres, Durham CA",
   propertyCode: 3,
-  dateAcquired: "2010-02-01",
+  dateAcquired: "2017-02-01",
   dateSold: "2023-09-15",
   use: "business",
   nonSection1411TradeOrBusiness: false,

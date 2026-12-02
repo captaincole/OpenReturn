@@ -12,9 +12,10 @@ hand against the form and its instructions, then locked the engine's output.
 - She sold the business's refrigerated van for $41,000. Cost $40,000. The
   federal schedule took the special allowance ($40,000); California allows
   none, so its depreciation was $25,000.
-- She sold an orchard parcel in 2023 on installments. In 2025 she got $20,000.
-  $6,000 of section 1252 recapture is left. Her California basis is $70,000,
-  not $80,000 (an older exchange).
+- She sold an orchard parcel in 2023 on installments, in the 7th year after
+  she acquired it in 2017 (section 1252 recapture ends in the 10th year). In
+  2025 she got $20,000. $6,000 of section 1252 recapture is left. Her
+  California basis is $70,000, not $80,000 (an older exchange).
 - She traded two business properties in like-kind exchanges, both inside
   California:
   - A storage lot (basis $100,000; California $112,000) for a lot worth
