@@ -367,8 +367,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-p-540nr.0.line.14_total_adjustments_preferences": 137756,
       // Line 15. Enter taxable income from Form 540N R, line 19. See instructions.
       "schedule-p-540nr.0.line.15_taxable_income": 44975,
-      // Line 17 is blank: receipts of $1,346,000, not a qualified taxpayer.
-      // Line 19. Combine line 14 through line 18.
+      /*
+       * Line 17 is blank: receipts of $1,346,000, not a qualified taxpayer.
+       * Line 19. Combine line 14 through line 18.
+       */
       "schedule-p-540nr.0.line.19_combine_lines_14_through_18": 182731,
       // Line 21. Alternative Minimum Taxable Income. Subtract line 20 from line 19 (if married/R D
       "schedule-p-540nr.0.line.21_alternative_minimum_taxable_income": 182731,
@@ -380,8 +382,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-p-540nr.1.line.24_total_tentative_minimum_tax": 6299,
       // Line 25. California adjusted gross income (A G I) from Schedule C A (540N R), Part IV, lin
       "schedule-p-540nr.1.line.25_california_agi": 38314,
-      // Line 27 is blank: no Part I line 17 (not a qualified taxpayer).
-      // Line 28. Combine line 25 through line 27.
+      /*
+       * Line 27 is blank: no Part I line 17 (not a qualified taxpayer).
+       * Line 28. Combine line 25 through line 27.
+       */
       "schedule-p-540nr.1.line.28_combine_lines_25_through_27": 38314,
       // Line 29j. Intangible drilling costs.
       "schedule-p-540nr.1.line.29j_intangible_drilling_costs": 600,
