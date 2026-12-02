@@ -200,20 +200,20 @@ describe("the six credit forms on one return", () => {
 describe("the six credit forms next to the four credits of main", () => {
   const run = evaluate([...wagesOnly, ...SIX_FORMS, ...MAIN_FORMS]);
 
-  it("Section A2 has five credits for three lines, and names the gap", () => {
-    // 234, 238, 205, 204 and 240: the engine fills lines 6 to 8 only.
-    for (const line of [6, 7, 8]) {
+  it("Section A2 has five credits for four lines, and names the gap", () => {
+    // 234, 238, 205, 204 and 240: the form has lines 6 to 9.
+    for (const line of [6, 7, 8, 9]) {
       expect(run.gap("schedule-p", `2.part3.${line}_credit_used_col_b`)).toContain(
-        "more Section A2 credits than lines 6 to 8 hold",
+        "more Section A2 credits than lines 6 to 9 hold",
       );
     }
   });
 
-  it("Section B2 has five credits for three lines, and names the gap", () => {
-    // 235, 243, 213, 183 and 172.
-    for (const line of [16, 17, 18]) {
+  it("Section B2 has five credits for four lines, and names the gap", () => {
+    // 235, 243, 213, 183 and 172: the form has lines 16 to 19.
+    for (const line of [16, 17, 18, 19]) {
       expect(run.gap("schedule-p", `3.part3.${line}_credit_used_col_b`)).toContain(
-        "need more than the three Section B2 lines 16 to 18",
+        "more Section B2 credits than lines 16 to 19 hold",
       );
     }
   });

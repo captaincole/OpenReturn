@@ -16,6 +16,7 @@ export const LINE_10_SUBTRACTIONS_BEFORE_NOL = [
   "0.line.5b_subtractions",
   "0.line.6b_subtractions",
   "0.line.7a_subtractions",
+  "0.line.b1_subtractions",
   "0.line.b3_subtractions",
   "0.line.b4_subtractions",
   "0.line.b5_subtractions",

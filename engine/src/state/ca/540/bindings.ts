@@ -16,6 +16,7 @@ import {
   line44CreditCode,
   line44CreditName,
   line45SchedulePCredits,
+  line46RentersCredit,
   line47TotalCredits,
   line48TaxAfterCredits,
 } from "./credits.js";
@@ -218,6 +219,7 @@ export function register(): void {
       "line.44_credit_code": line44CreditCode,
       "line.44_credit_amount": line44CreditAmount,
       "line.45_schedule_p_credits": line45SchedulePCredits,
+      "line.46_renters_credit": line46RentersCredit,
       "line.47_total_credits": line47TotalCredits,
       "line.48_tax_after_credits": line48TaxAfterCredits,
 
@@ -303,8 +305,6 @@ export function register(): void {
         "Static instructions reference label on the form; no computable value — no scenario for QSS filing status with deceased spouse data ingested.",
       "header.claimed_as_dependent":
         "No scenario yet where the taxpayer themselves is claimed as a dependent by another person — no fact or decision models this.",
-      "line.46_renters_credit":
-        "Nonrefundable Renter's Credit eligibility requires income limits, rent paid, landlord details, and rental address data — no fact ingestion path or scenario built for this yet.",
       "line.73_withholding_592b_593":
         "Form 592-B and 593 withholding (partnership/LLC/real estate withholding) requires separate fact ingestion — no ingestion path or scenario built yet.",
       "line.98_applied_to_2026_estimated_tax":

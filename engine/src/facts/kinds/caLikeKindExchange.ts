@@ -8,7 +8,11 @@
  * (ca-3840-inst-2025::sec::part-i-properties-given-up::b01, b02;
  * part-ii-properties-received::b01; general-question-a-through-question-c::b01).
  * The taxpayer states each answer: no official document prints them.
+ * Schedule D-1 reads the California basis and recapture too: its lines 5 and 16
+ * take Form 8824 "using California amounts" (ca-540-sched-d1-inst-2025::sec::b-special-rules::b01).
  */
+
+import type { ExchangeRecapture } from "./likeKindExchange.js";
 
 type FactRow = { key: string; value: unknown; category: string };
 
@@ -39,6 +43,14 @@ export interface CaExchangePropertyGivenUp extends CaExchangePropertyPlace {
    * part-i-properties-given-up::b02). Absent: the same as the federal basis.
    */
   californiaAdjustedBasis?: number;
+  /*
+   * The depreciation records of the property given up under California law, for
+   * Form 8824 line 21 with California amounts (Schedule D-1 line 16), when they
+   * are not the federal fact's `recapture`. Absent: the same as federal.
+   * Schedule D-1 asks for it when the California basis differs and the federal
+   * fact has recapture (schedule-d-1/received.ts).
+   */
+  californiaRecapture?: ExchangeRecapture;
 }
 
 export interface CaLikeKindExchangeFactValue {
@@ -108,6 +120,19 @@ function isPlace(value: unknown): value is CaExchangePropertyPlace {
   );
 }
 
+const RECAPTURE_AMOUNTS = [
+  "section1245Depreciation",
+  "section1250OrdinaryIfSold",
+  "section1250Depreciation",
+] as const;
+
+/* The California recapture: absent, or the federal fact's recapture shape. */
+const isOptionalRecapture = (value: unknown): boolean =>
+  value === undefined ||
+  (isRecord(value) &&
+    RECAPTURE_AMOUNTS.every((field) => isOptionalAmount(value[field])) &&
+    (value.section1252To1255 === undefined || typeof value.section1252To1255 === "boolean"));
+
 function isCaExchange(value: unknown): value is CaLikeKindExchangeFactValue {
   if (!isRecord(value)) return false;
   const givenUp = value.givenUp;
@@ -116,6 +141,7 @@ function isCaExchange(value: unknown): value is CaLikeKindExchangeFactValue {
     isRecord(givenUp) &&
     typeof givenUp.priorDeferredExchange === "boolean" &&
     isOptionalAmount(givenUp.californiaAdjustedBasis) &&
+    isOptionalRecapture(givenUp.californiaRecapture) &&
     isPlace(value.received) &&
     typeof value.recognizedIn2025 === "boolean" &&
     (value.apportionmentPercent === undefined ||

@@ -15,14 +15,20 @@ const BEHAVIORAL_HEALTH_TAX_RATE = 0.01;
 
 /*
  * MANUAL EDIT: Schedule P (540) Part II line 26: "If more than zero, enter
- * here and on Form 540, line 61" (ca-540-sched-p-inst-2025, the form text;
- * ca-540-inst-2025::sec::line-61-alternative-minimum-tax-amt::b01). Blank
- * when the schedule is not completed or owes nothing.
+ * here and on Form 540, line 61 ... (Exception: If you have carryover credit
+ * for solar energy or commercial solar energy, first enter the result on Side
+ * 4, Part III, Section C, line 23 or 24)", and Part III line 25: "Adjusted
+ * AMT. Enter the balance from line 24, column (c) here and on Form 540, line
+ * 61" (the form; ca-540-inst-2025::sec::line-61-alternative-minimum-tax-amt::b01).
+ * Line 25 is line 26 less the Section C credits, so it is line 26 when there
+ * are none. Blank when the schedule is not completed or owes nothing.
  */
+const ADJUSTED_AMT = "schedule-p.3.part3.25_adjusted_amt_col_c";
+
 export const line61AlternativeMinimumTax: Form540Line<"line.61_alternative_minimum_tax"> = (
   form,
 ) => {
-  const amt = form["schedule-p.1.line.26_alternative_minimum_tax"];
+  const amt = form[ADJUSTED_AMT];
   return typeof amt === "number" && amt > 0 ? amt : undefined;
 };
 
@@ -111,8 +117,7 @@ export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => 
     form["line.63_other_taxes_credit_recapture"] === undefined;
   // Schedule P completed with its AMT still unknown (Part I line 7 waiting): the same.
   const amtUnknown =
-    info.mustFile?.["schedule-p"]?.value === true &&
-    form["schedule-p.1.line.26_alternative_minimum_tax"] === undefined;
+    info.mustFile?.["schedule-p"]?.value === true && form[ADJUSTED_AMT] === undefined;
   // MANUAL EDIT: FTB 5870A Part III files with its tax still unknown (a wait or a gap): the same.
   const trusts = trustBehavioralHealthTax(info);
   const trustTaxUnknown = trusts === "waits" || typeof trusts === "object";

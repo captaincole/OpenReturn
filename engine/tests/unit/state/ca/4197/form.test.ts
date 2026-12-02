@@ -19,7 +19,6 @@ import { evaluateScenario } from "../../../../../src/index.js";
 import { getFormSpec } from "../../../../../src/registry.js";
 import { form4197Bindings } from "../../../../../src/state/ca/4197/bindings.js";
 import {
-  COST_OF_GOODS_SOLD_GAP,
   FARM_CALIFORNIA_GAP,
   RETURN_WIDE_ADJUSTMENT_GAP,
 } from "../../../../../src/state/ca/4197/cannabisActivities.js";
@@ -174,9 +173,21 @@ describe("FTB 4197 Part I, CBIS", () => {
     expect(run.value("0.part1.1_deductions_claimed_col_b")).toBe(79000);
   });
 
-  it("column (b) is a gap for a business that sells goods (Part III)", () => {
-    const run = evaluate(withFacts({ [LAB_KEY]: { ...LAB, sellsGoods: true } }));
-    expect(reasonOf(run.field("0.part1.1_deductions_claimed_col_b"))).toBe(COST_OF_GOODS_SOLD_GAP);
+  it("column (b) leaves out the cost of goods sold of a business that sells goods (Part III)", () => {
+    const goods = {
+      ...LAB,
+      sellsGoods: true,
+      costOfGoodsSold: {
+        inventoryMethods: ["cost" as const],
+        inventoryChange: false,
+        beginningInventory: 0,
+        purchases: 5000,
+        endingInventory: 1000,
+      },
+    };
+    const run = evaluate(withFacts({ [LAB_KEY]: goods }));
+    // Line 28 only: the $4,000 of Part III is not a deduction (ca-4197-inst-2025::sec::column-a::b02).
+    expect(run.value("0.part1.1_deductions_claimed_col_b")).toBe(78000);
   });
 
   it("column (b) is a gap while Schedule CA line 3 takes a return-wide amount", () => {

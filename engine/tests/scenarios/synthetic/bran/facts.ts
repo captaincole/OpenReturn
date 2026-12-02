@@ -53,6 +53,7 @@ const works: BusinessFactValue = {
   materiallyParticipated: true,
   startedThisYear: false,
   paymentsRequire1099: true,
+  filedRequired1099: true,
   sellsGoods: false,
   grossReceipts: 6400000,
   expenses: {

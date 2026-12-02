@@ -40,7 +40,8 @@ export interface ScheduleAFilingInfo
   /**
    * The 1098 interest is stated but line 8a cannot print it yet: the principal is
    * over the acquisition-debt limit (Pub. 936 is not modeled) or an answer the
-   * limit needs is missing. Lines 8e, 10 and 17 wait with it.
+   * limit needs is missing, or the line 8 box is checked for the Form 1098 loan.
+   * Lines 8e, 10 and 17 wait with it.
    */
   mortgageInterestWaits?: boolean;
   /**
@@ -49,8 +50,17 @@ export interface ScheduleAFilingInfo
    */
   mortgageCreditGap?: string;
 
+  /** Line 8's box: not all proceeds of a home mortgage went to buy, build or improve the home. */
+  proceedsNotAllForHome?: boolean;
+  /** Why line 8a cannot print: the box is checked for the Form 1098 loan (Pub. 936 is not modeled). */
+  mixedUseGap?: string;
+
   /** Line 8b. */
   mortgageInterestNotForm1098?: number;
+  /** Next to line 8b: the seller's name, identifying number and address. */
+  sellerIdentification?: string;
+  /** Why the line 8b identification cannot print: another borrower's Form 1098 needs a statement. */
+  sharedForm1098Gap?: string;
 
   /** Line 8c. */
   pointsNotForm1098?: number;

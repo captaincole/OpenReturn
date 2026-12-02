@@ -51,6 +51,7 @@ Each item is a place where the form and its instructions do not settle a rule. T
 - delphine: line 13b is now unsupported. Her line 15 stays 56,200, but she is a server (wait staff, TTOC 102) with MAGI under $150,000, so the true deduction is about $13,600 to $18,510. Her taxable income is overstated until Part II is built.
 - To build Part II, a person decides: (a) a fact for the occupation (TTOC) of each job, which Cade must ask; (b) which of the four employee methods to use (W-2 box 7, Forms 4070, W-2 box 14, or Form 4137 column (c); qualified-tips::b10, b11); (c) whether line 4b is all of column (c) or only the unreported part, since Example 2 (qualified-tips::b12) adds Form 4137 line 4 to box 7; (d) the Qualified Tips From More Than One Employer Worksheet, which the corpus does not hold as text (delphine has three employers).
 - Changes dollars: yes, for a filer in a listed occupation.
+- Update (2026-11-29): Schedule 1-A Part II is built. Each job's qualified tips are a stated answer, and line 13b is no longer a gap: Schedule 1-A asks for the answer instead (`federal/schedule-1-a/QUESTIONS.md` items 1 and 2, decision schedule-1-a-1).
 
 ## 9. Line 4 from rounded lines 2 and 3
 

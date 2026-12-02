@@ -4,7 +4,6 @@ import {
   californiaRecapture,
   getForm1099SFacts,
   readBusinessPropertySaleFacts,
-  readInstallmentSaleFacts,
   readSection179RecaptureFacts,
   type BusinessPropertySaleFact,
   type Section179RecaptureFact,
@@ -25,20 +24,25 @@ import {
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import { resolve3801Info } from "../3801/resolveInfo.js";
-import { SCHEDULE_D1_GAP, salesForScheduleD1 } from "../3805e/totals.js";
 import { californiaSale, californiaSaleGap, differsForCalifornia } from "./california.js";
 import type { ScheduleD1FilingInfo } from "./filingInfo.js";
 import {
   differsFromFederal,
+  federalHasUntakenPart,
   recaptureDifference,
   scheduleD1Lines,
   type CaliforniaDifference,
   type ScheduleD1Lines,
 } from "./lines.js";
+import {
+  californiaExchanges,
+  californiaInstallment,
+  type CaliforniaExchanges,
+  type CaliforniaInstallment,
+} from "./received.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_d_1";
 const FILES_540_KEY = "decisions.scope.must_file_ca_540";
-const FTB_3805E_KEY = "decisions.scope.must_file_3805e";
 
 /* The facts that state a California amount that is not the federal one. */
 function differingKeys(
@@ -61,31 +65,22 @@ function differingKeys(
   ];
 }
 
-/*
- * FTB 3805E amounts bound for lines 4 and 15, which this schedule does not take:
- * an installment sale that sends one (3805e/totals.ts), or FTB 3805E filing by
- * decision with no installment sale fact to tell. A capital asset sale with no
- * ordinary gain sends nothing here (its gain goes to Schedule D (540) line 1).
- */
-function installmentGapOf(inputs: ResolverInputs): string | undefined {
-  const read = readInstallmentSaleFacts(inputs.facts);
-  const joint = filingStatusOf(inputs) === "married_filing_jointly";
-  const sent = salesForScheduleD1(read.sales, joint);
-  if (sent.length > 0) return `${sent.join(", ")}: ${SCHEDULE_D1_GAP}`;
-  if (read.malformedKeys.length > 0) {
-    return `Malformed installment sale fact(s): ${read.malformedKeys.join(", ")}. FTB 3805E's amounts for lines 4 and 15 are not known.`;
-  }
-  if (inputs.decisionByKey.get(FTB_3805E_KEY) === true && read.sales.length === 0) {
-    return "FTB 3805E files by decision with no installment sale fact, so its amounts for lines 4 and 15 are not known.";
-  }
-  return undefined;
+const CASUALTY_GAP =
+  "Federal Form 4797 line 7 or 17 holds an amount from a part Schedule D-1 does not take: a Form 4684 Section B casualty or theft amount for line 3 or 14, which this schedule takes from federal Form 4684 'using California amounts' (ca-540-sched-d1-inst-2025::sec::b-special-rules::b01). Lines 3, 14 and 7 to 21 are a gap.";
+
+/* The amounts other forms send (received.ts) and the gap of a federal part this schedule does not take. */
+interface Received {
+  installment: CaliforniaInstallment;
+  exchanges: CaliforniaExchanges;
+  casualtyGap?: string;
 }
 
 /*
  * Why lines 7–21 cannot be figured: the federal form's reason (a K-1 section
- * 1231 item, Form 6252 or 8824), an FTB 3805E amount (lines 4 and 15), or a loss on
- * line 2 or 10 while FTB 3801 files: "get form FTB 3801 ... to see how much of
- * the loss is allowed before entering it on Schedule D-1"
+ * 1231 item, Form 6252 or 8824), a federal part this schedule does not take, an
+ * FTB 3805E or Form 8824 gap (lines 4, 5, 10, 15 and 16), or a loss on line 2 or
+ * 10 while FTB 3801 files: "get form FTB 3801 ... to see how much of the loss is
+ * allowed before entering it on Schedule D-1"
  * (ca-540-sched-d1-inst-2025::sec::b-special-rules::b07). FTB 3801 reads no
  * Schedule D-1 amount, so the loss is a gap.
  */
@@ -93,10 +88,11 @@ function summaryGapOf(
   inputs: ResolverInputs,
   federal: Form4797FilingInfo,
   placed: PlacedProperty[],
+  received: Received,
 ): string | undefined {
-  if (federal.form4797SummaryGap) return federal.form4797SummaryGap;
-  const installmentGap = installmentGapOf(inputs);
-  if (installmentGap) return installmentGap;
+  const receivedGap =
+    received.casualtyGap ?? received.installment.gap ?? received.exchanges.receipt.gap;
+  if (federal.form4797SummaryGap ?? receivedGap) return federal.form4797SummaryGap ?? receivedGap;
   const losses = placed.flatMap((each) =>
     each.part !== "part_iii" && each.row.gainOrLoss < 0 ? [each.row.description] : [],
   );
@@ -162,13 +158,28 @@ interface Figured {
   lines?: ScheduleD1Lines;
   partIVGap?: ScheduleD1FilingInfo["scheduleD1PartIVGap"];
   recapture?: CaliforniaDifference;
+  received?: Received;
+}
+
+function receivedOf(inputs: ResolverInputs, federal: Form4797FilingInfo): Received {
+  const untaken = federal.form4797 !== undefined && federalHasUntakenPart(federal.form4797);
+  return {
+    installment: californiaInstallment(inputs),
+    exchanges: californiaExchanges(inputs),
+    casualtyGap: untaken ? CASUALTY_GAP : undefined,
+  };
 }
 
 /* The schedule with California amounts, and whether it differs from federal Form 4797. */
 function figure(inputs: ResolverInputs, federal: Form4797FilingInfo): Figured {
   const sales = readBusinessPropertySaleFacts(inputs.facts).sales;
   const recaptures = readSection179RecaptureFacts(inputs.facts).recaptures;
-  const keys = differingKeys(inputs, sales, recaptures);
+  const received = receivedOf(inputs, federal);
+  const keys = [
+    ...differingKeys(inputs, sales, recaptures),
+    ...received.installment.differingKeys,
+    ...received.exchanges.differingKeys,
+  ];
   const forms = getForm1099SFacts(inputs.facts);
   const shared = sharedForms(sales);
   const prices = sales.map((sale) => priceOf(sale, forms, shared));
@@ -178,6 +189,7 @@ function figure(inputs: ResolverInputs, federal: Form4797FilingInfo): Figured {
   const placed = sales.map((sale, index) =>
     placeProperty(californiaSale(sale.value), prices[index] ?? 0),
   );
+  const { receipt } = received.exchanges;
   const lines = scheduleD1Lines({
     properties: placed,
     reportedProceeds: reportedProceeds(sales, forms),
@@ -185,6 +197,9 @@ function figure(inputs: ResolverInputs, federal: Form4797FilingInfo): Figured {
       num(inputs, SECTION_1231_KEYS.californiaNonrecapturedLosses) ??
       num(inputs, SECTION_1231_KEYS.nonrecapturedLosses),
     recaptures: recaptures.map((each) => californiaRecapture(each.value)),
+    installment: received.installment.amounts,
+    likeKindExchanges: { line5: receipt.line5, line16: receipt.line16 },
+    exchangeWaits: received.exchanges.waitingKeys.length > 0,
     federalLine18b: federal.form4797?.line18b,
     federalWaits: federal.form4797?.waitsForLine8 ?? false,
   });
@@ -194,9 +209,27 @@ function figure(inputs: ResolverInputs, federal: Form4797FilingInfo): Figured {
     keys,
     files: keys.length > 0 && differs,
     lines,
-    summaryGap: summaryGapOf(inputs, federal, placed),
+    summaryGap: summaryGapOf(inputs, federal, placed, received),
     ...recaptureFigures(inputs, recaptures),
+    received,
   };
+}
+
+/*
+ * What the schedule asks: line 8 when its own line 7 waits for it (not while an
+ * FTB 3805E sale or an exchange waits: FTB 3805E asks for its sale), and each
+ * exchange's California recapture.
+ */
+function asksOf(figured: Figured | undefined): string[] {
+  const received = figured?.received;
+  const otherWait =
+    received?.installment.amounts.waits === true ||
+    (received?.exchanges.waitingKeys.length ?? 0) > 0;
+  const line8 = figured?.lines?.waitsForLine8 === true && !otherWait;
+  return [
+    ...(line8 ? [SECTION_1231_KEYS.nonrecapturedLosses] : []),
+    ...(received?.exchanges.waitingKeys ?? []),
+  ];
 }
 
 /*
@@ -242,10 +275,10 @@ export function resolveScheduleD1Info(inputs: ResolverInputs): ScheduleD1FilingI
   const californiaSection1231Gain = figured && section1231Gain(figured, federal);
   if (resolution.value !== true)
     return { mustFile: { "schedule-d-1": resolution }, californiaSection1231Gain };
-  const waits = figured?.lines?.waitsForLine8 === true;
+  const received = figured?.received;
   return {
     mustFile: { "schedule-d-1": resolution },
-    missingInputs: { "schedule-d-1": waits ? [SECTION_1231_KEYS.nonrecapturedLosses] : [] },
+    missingInputs: { "schedule-d-1": asksOf(figured) },
     scheduleD1: figured?.lines,
     scheduleD1Gap:
       figured?.gap ??
@@ -253,6 +286,9 @@ export function resolveScheduleD1Info(inputs: ResolverInputs): ScheduleD1FilingI
         ? "Schedule D-1 files by decision, but Form 4797 does not file on a Form 540 return."
         : undefined),
     scheduleD1SummaryGap: figured?.summaryGap,
+    scheduleD1InstallmentGaps: received?.installment.gaps,
+    scheduleD1ExchangeGap: received?.exchanges.receipt.gap,
+    scheduleD1CasualtyGap: received?.casualtyGap,
     scheduleD1PartIVGap: figured?.partIVGap,
     californiaSection1231Gain,
     scheduleD1Recapture: figured?.recapture,
