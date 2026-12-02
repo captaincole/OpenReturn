@@ -39,6 +39,8 @@ export interface Schedule3PartTwoInfo extends BaseFilingInfo {
   schedule3UndistributedGainsTax?: number;
   /* Line 13b: the section 1341 credit; undefined with none, or while it waits. */
   schedule3ClaimOfRightCredit?: number;
+  /* Why line 13b is unsupported: the stated method is the Schedule A deduction (Method 1). */
+  schedule3ClaimOfRightGap?: string;
   /* Line 13b waits for the earlier year's tax, as filed or refigured. */
   schedule3ClaimOfRightWaits?: boolean;
   /* Why line 13d is unsupported: Form 965-A has a 2025 triggering event. */

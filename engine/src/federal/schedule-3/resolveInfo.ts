@@ -146,8 +146,10 @@ export function resolveSchedule3Info(inputs: ResolverInputs): Schedule3FilingInf
       },
       {
         rule: "fallback: a repayment over $3,000 under a claim of right takes the section 1341 credit (line 13b)",
+        /* The Method 1 gap files the schedule too, as line 11's does, so Form 1040 line 31 shows it. */
         value:
           partTwo.schedule3ClaimOfRightCredit !== undefined ||
+          partTwo.schedule3ClaimOfRightGap !== undefined ||
           partTwo.schedule3ClaimOfRightWaits === true,
         triggeredByFactKeys: [CLAIM_OF_RIGHT_KEYS.repaid],
       },

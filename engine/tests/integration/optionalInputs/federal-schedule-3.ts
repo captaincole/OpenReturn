@@ -9,7 +9,7 @@ export const OPTIONAL: Array<[RegExp, string]> = [
   [
     /^claim_of_right\.repaid$/,
     "an answer Cade records only when the user repaid in 2025 an amount included in income in " +
-      "an earlier year (Schedule 3 line 13b); with none there is no credit, and the earlier " +
-      "year's taxes it then needs are listed as missing inputs",
+      "an earlier year (Schedule 3 line 13b); with none there is no credit, and the method and " +
+      "the earlier year's taxes it then needs are listed as missing inputs",
   ],
 ];

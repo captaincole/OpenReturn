@@ -54,9 +54,14 @@ export function line11(info: BaseFilingInfo): Line {
 export const line13a = (info: BaseFilingInfo): number | undefined =>
   own(info).schedule3UndistributedGainsTax;
 
-/* Line 13b: the section 1341 credit (resolvePartTwo.ts); blank while it waits. */
-export const line13b = (info: BaseFilingInfo): number | undefined =>
-  own(info).schedule3ClaimOfRightCredit;
+/*
+ * Line 13b: the section 1341 credit (resolvePartTwo.ts); blank while it waits;
+ * the gap when the stated method is the Schedule A deduction.
+ */
+export function line13b(info: BaseFilingInfo): Line {
+  const gap = own(info).schedule3ClaimOfRightGap;
+  return gap !== undefined ? unsupported(gap) : own(info).schedule3ClaimOfRightCredit;
+}
 
 /* Whether the return makes an elective payment election on Form 3800 (Part III column (h)). */
 const electivePaymentOnReturn = (info: BaseFilingInfo): boolean =>

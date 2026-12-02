@@ -4,7 +4,7 @@ Rafela Dunmarrow is single and lives in Henderson, Nevada. Every name and amount
 
 Rafela is a hydrologist for a water utility (a W-2). She is a limited partner in an investment partnership that holds mutual fund shares. A fund kept its long-term gains and paid tax on them, so the partnership got a Form 2439 and passed her share through: box 9a holds the gain and box 15 code H the tax the fund paid, 21% of the gain. "Report these taxes on Schedule 3 (Form 1040), Part II, line 13a" (`irs-1065k1-inst-2025::sec::box-15-credits::b04`).
 
-In 2024 her employer paid her a $6,500 retention bonus. She left early in 2025 and repaid it. The bonus was in her 2024 wages, so the repayment is a claim-of-right repayment over $3,000 (Pub. 525). She takes the standard deduction, so the credit (Method 2) gives less tax than a deduction. Her 2024 return showed $10,250 of tax; refigured without the bonus, $8,820. She also paid $1,200 with her extension request.
+In 2024 her employer paid her a $6,500 retention bonus. She left early in 2025 and repaid it. The bonus was in her 2024 wages, so the repayment is a claim-of-right repayment over $3,000 (Pub. 525). She takes the standard deduction, so the credit (Method 2) gives less tax than a deduction, and she states the method "credit". Her 2024 return showed $10,250 of tax; refigured without the bonus, $8,820. She also paid $1,200 with her extension request.
 
 The return is federal only: Nevada has no income tax.
 
@@ -26,7 +26,7 @@ Forms that file: Form 1040, Schedules 1, 3, D and E. Schedule E lists the partne
 | W-2, Mojave Basin Water Authority | box 1 $96,000; box 2 $11,800 |
 | K-1, Sandstone Ridge Investors LP (00-0002439) | box 9a $8,400; box 15 H $1,764 |
 | Holding | limited partner, does not materially participate; all at risk; basis at the start $60,000 |
-| Claim of right | repaid $6,500; 2024 tax $10,250; refigured $8,820 |
+| Claim of right | repaid $6,500; method: credit; 2024 tax $10,250; refigured $8,820 |
 | Extension payment | $1,200 |
 
 ## Documents

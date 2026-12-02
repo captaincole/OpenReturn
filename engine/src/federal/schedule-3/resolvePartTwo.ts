@@ -6,8 +6,10 @@
 
 import {
   CLAIM_OF_RIGHT_KEYS,
+  CLAIM_OF_RIGHT_METHODS,
   ESTIMATED_TAX_KEYS,
   isW2FactKey,
+  type ClaimOfRightMethod,
   type W2FactValue,
 } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
@@ -15,6 +17,7 @@ import {
   factsInCategory,
   missingInputs,
   num,
+  text,
   w2Owner,
   type ResolverInputs,
 } from "../../resolverInputs.js";
@@ -75,10 +78,39 @@ function undistributedGainsTax(inputs: ResolverInputs): number | undefined {
   return total > 0 ? total : undefined;
 }
 
-/* Line 13b: the section 1341 credit, or the earlier year's taxes it waits for. */
-function claimOfRight(inputs: ResolverInputs): { credit?: number; missing: string[] } {
+export const CLAIM_OF_RIGHT_DEDUCTION_GAP =
+  "The repayment under a claim of right gives less tax as a Schedule A line 16 deduction (Pub. 525 Method 1: irs-pub-525-2025::sec::other-income::b44), and the engine does not put the repayment on Schedule A line 16 (schedule-3/QUESTIONS.md, proposal 2).";
+
+const methodOf = (inputs: ResolverInputs): ClaimOfRightMethod | undefined =>
+  CLAIM_OF_RIGHT_METHODS.find((method) => method === text(inputs, CLAIM_OF_RIGHT_KEYS.method));
+
+/*
+ * Line 13b: the section 1341 credit, or the answers it waits for. "Figure your
+ * tax under both methods and compare the results. Use the method (deduction or
+ * credit) that results in less tax" (irs-pub-525-2025::sec::other-income::b44):
+ * the stated method first; with the deduction, the gap, since line 13b is
+ * blank but the deduction it replaces is not figured; with the credit, the two
+ * earlier-year taxes.
+ *
+ * DECISION (2026-12-02, by the author, schedule-3-1): Pub. 525 says "(If the
+ * year of repayment is 2024, and you're taking the credit, enter the credit on
+ * Schedule 3 (Form 1040), line 13b ...)" (irs-pub-525-2025::sec::other-income::b45);
+ * its Example 40 repays "In 2025" (::b45), and the Form 1040 instructions put
+ * the credit on line 13b with no year (irs-1040-inst-2025::sec::line-13b-2::b01).
+ * The engine follows the second: a 2025 repayment takes the credit on the
+ * 2025 line 13b, because section 1341(a) sets the tax "for the taxable year"
+ * of the repayment (usc-26-2025::sec::s1341::a-cont).
+ */
+function claimOfRight(inputs: ResolverInputs): {
+  credit?: number;
+  gap?: string;
+  missing: string[];
+} {
   const repaid = num(inputs, CLAIM_OF_RIGHT_KEYS.repaid);
   if (repaid === undefined || !repaymentTakesCredit(repaid)) return { missing: [] };
+  const method = methodOf(inputs);
+  if (method === undefined) return { missing: [CLAIM_OF_RIGHT_KEYS.method] };
+  if (method === "deduction") return { gap: CLAIM_OF_RIGHT_DEDUCTION_GAP, missing: [] };
   const earlierYearTax = num(inputs, CLAIM_OF_RIGHT_KEYS.earlierYearTax);
   const refigured = num(inputs, CLAIM_OF_RIGHT_KEYS.earlierYearTaxRefigured);
   if (earlierYearTax === undefined || refigured === undefined) {
@@ -127,6 +159,7 @@ export function resolveSchedule3PartTwo(inputs: ResolverInputs): Schedule3PartTw
     schedule3ExcessSocialSecurityGap: "gap" in excess ? excess.gap : undefined,
     schedule3UndistributedGainsTax: undistributedGainsTax(inputs),
     schedule3ClaimOfRightCredit: repayment.credit,
+    schedule3ClaimOfRightGap: repayment.gap,
     schedule3ClaimOfRightWaits: repayment.missing.length > 0 ? true : undefined,
     schedule3DeferredSection965Gap: deferredSection965Gap(inputs),
     claimOfRightMissing: repayment.missing,

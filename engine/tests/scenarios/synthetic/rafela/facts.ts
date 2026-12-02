@@ -139,6 +139,7 @@ export const rafelaFacts: TaxFactRow[] = [
    * a Schedule A deduction: she takes the standard deduction.
    */
   fact("other", CLAIM_OF_RIGHT_KEYS.repaid, 6500, VERBAL),
+  fact("other", CLAIM_OF_RIGHT_KEYS.method, "credit", VERBAL),
   fact("other", CLAIM_OF_RIGHT_KEYS.earlierYearTax, 10250, "2024 Form 1040 line 24, her copy."),
   fact(
     "other",

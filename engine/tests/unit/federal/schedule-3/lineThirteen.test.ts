@@ -17,7 +17,10 @@ import {
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { line13c, line13z } from "../../../../src/federal/schedule-3/partTwo.js";
-import { DEFERRED_965_GAP } from "../../../../src/federal/schedule-3/resolvePartTwo.js";
+import {
+  CLAIM_OF_RIGHT_DEDUCTION_GAP,
+  DEFERRED_965_GAP,
+} from "../../../../src/federal/schedule-3/resolvePartTwo.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { feraneScenario as ferane } from "../../../scenarios/synthetic/ferane/index.js";
@@ -191,6 +194,53 @@ describe("line 13b: the section 1341 credit", () => {
     expect(run.line("14")).toBeUndefined();
     expect(run.line("15")).toBeUndefined();
     expect(run.value("form-1040", "line.31")).toBeUndefined();
+  });
+
+  it("asks the method first, and asks the earlier year's taxes only with the credit", () => {
+    const run = evaluate(
+      factsWith({
+        [CLAIM_OF_RIGHT_KEYS.method]: undefined,
+        [CLAIM_OF_RIGHT_KEYS.earlierYearTax]: undefined,
+        [CLAIM_OF_RIGHT_KEYS.earlierYearTaxRefigured]: undefined,
+      }),
+    );
+    expect(run.files("schedule-3")).toBe(true);
+    expect(run.missing).toEqual([CLAIM_OF_RIGHT_KEYS.method]);
+    expect(run.line("13b")).toBeUndefined();
+    expect(run.line("14")).toBeUndefined();
+    expect(run.value("form-1040", "line.31")).toBeUndefined();
+  });
+
+  it("Pub. 525 Example 40 with the credit: 2024 tax $1,571, refigured $1,003, line 13b $568", () => {
+    const run = evaluate(
+      factsWith({
+        [CLAIM_OF_RIGHT_KEYS.repaid]: 5000,
+        [CLAIM_OF_RIGHT_KEYS.earlierYearTax]: 1571,
+        [CLAIM_OF_RIGHT_KEYS.earlierYearTaxRefigured]: 1003,
+      }),
+    );
+    expect(run.line("13b")).toBe(568);
+    expect(run.line("14")).toBe(1764 + 568);
+  });
+
+  it("Pub. 525 Example 40 with the deduction (less tax): line 13b is the Method 1 gap, through Form 1040 line 31", () => {
+    // irs-pub-525-2025::sec::other-income::b46: "You pay less tax using method 1".
+    const run = evaluate(
+      factsWith({
+        [CLAIM_OF_RIGHT_KEYS.repaid]: 5000,
+        [CLAIM_OF_RIGHT_KEYS.method]: "deduction",
+        [CLAIM_OF_RIGHT_KEYS.earlierYearTax]: undefined,
+        [CLAIM_OF_RIGHT_KEYS.earlierYearTaxRefigured]: undefined,
+      }),
+    );
+    expect(run.files("schedule-3")).toBe(true);
+    expect(run.missing).toEqual([]);
+    const gap = run.field("schedule-3", "0.line.13b") as { reason?: string } | undefined;
+    expect(isGap(gap)).toBe(true);
+    expect(gap?.reason).toBe(CLAIM_OF_RIGHT_DEDUCTION_GAP);
+    expect(isGap(run.field("schedule-3", "0.line.14"))).toBe(true);
+    expect(isGap(run.field("schedule-3", "0.line.15"))).toBe(true);
+    expect(isGap(run.field("form-1040", "line.31"))).toBe(true);
   });
 
   it("a refigured tax at or above the tax shown gives no credit", () => {

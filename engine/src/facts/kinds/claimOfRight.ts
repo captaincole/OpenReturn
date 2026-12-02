@@ -11,12 +11,19 @@
  * benefits take the same credit (irs-pub-915-2025::sec::repayments-more-than-gross::b03);
  * with more than one earlier year, each amount is the total of those years.
  *
- * Each value is a number the taxpayer states, category "other". No information
- * return reports them: the earlier year's tax is on that year's return, and the
- * refigured tax is the taxpayer's own figure. Cade records the two taxes only
- * when Method 2 gives less tax than Method 1 (a Schedule A line 16 deduction;
- * schedule-3/QUESTIONS.md).
+ * Each value is a number the taxpayer states, category "other", except the
+ * method, a stated choice. No information return reports them: the earlier
+ * year's tax is on that year's return, and the refigured tax is the taxpayer's
+ * own figure. "Figure your tax under both methods and compare the results. Use
+ * the method (deduction or credit) that results in less tax" (::b44): the
+ * engine figures a return once, so the method is the answer of that
+ * comparison, and the two taxes are asked only with the credit
+ * (schedule-3/QUESTIONS.md).
  */
+
+/* The two methods of Pub. 525: Method 1, the Schedule A line 16 deduction; Method 2, the credit. */
+export const CLAIM_OF_RIGHT_METHODS = ["deduction", "credit"] as const;
+export type ClaimOfRightMethod = (typeof CLAIM_OF_RIGHT_METHODS)[number];
 
 export const CLAIM_OF_RIGHT_KEYS = {
   /*
@@ -26,6 +33,11 @@ export const CLAIM_OF_RIGHT_KEYS = {
    * (irs-pub-525-2025::sec::other-income::b44).
    */
   repaid: "claim_of_right.repaid",
+  /*
+   * "deduction" or "credit" (CLAIM_OF_RIGHT_METHODS): the method that gives
+   * less tax, asked for a repayment over $3,000.
+   */
+  method: "claim_of_right.method",
   /* Method 2 step 3: "the tax shown on your return for the earlier year". */
   earlierYearTax: "claim_of_right.earlier_year_tax",
   /*
