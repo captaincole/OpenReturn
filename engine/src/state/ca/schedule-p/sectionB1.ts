@@ -68,7 +68,13 @@ export const NO_RENTERS_RECORD = unsupported(
   "Nonrefundable Renter's Credit eligibility requires income limits, rent paid, landlord details, and rental address data — no fact ingestion path or scenario built for this yet.",
 );
 
-const statusOf = (info: SchedulePFilingInfo): FilingStatus | undefined =>
+/* What the household credits' filing status tests read; Form 540NR lines 51 and 52 run them too. */
+type HouseholdClaimInfo = Pick<
+  SchedulePFilingInfo,
+  "caHouseholdCredits" | "californiaFilingStatus" | "filingStatus"
+>;
+
+const statusOf = (info: HouseholdClaimInfo): FilingStatus | undefined =>
   info.californiaFilingStatus ?? info.filingStatus;
 
 const files540NR = (info: SchedulePFilingInfo) => info.mustFile?.["form-540nr"]?.value === true;
@@ -92,7 +98,7 @@ export const claimsHouseholdCredit = (info: SchedulePFilingInfo) => {
  * Dependent Parent, claim only one" (::credit-for-dependent-parent-code-173::b01):
  * both use one worksheet, so they are equal, and the engine takes line 12.
  */
-function claimsJointCustody(info: SchedulePFilingInfo): boolean {
+export function claimsJointCustody(info: HouseholdClaimInfo): boolean {
   const status = statusOf(info);
   return (
     info.caHouseholdCredits?.jointCustodyHeadOfHousehold === true &&
@@ -100,7 +106,7 @@ function claimsJointCustody(info: SchedulePFilingInfo): boolean {
   );
 }
 
-function claimsDependentParent(info: SchedulePFilingInfo): boolean {
+export function claimsDependentParent(info: HouseholdClaimInfo): boolean {
   return (
     info.caHouseholdCredits?.dependentParent === true &&
     statusOf(info) === "married_filing_separately" &&

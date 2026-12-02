@@ -1,7 +1,10 @@
 /* Form 540NR payments: lines 81 to 88. */
 
 import { roundDollars, sum } from "../../../money.js";
-import { line72CaEstimatedTaxPayments as form540EstimatedPayments } from "../540/payments.js";
+import {
+  line72CaEstimatedTaxPayments as form540EstimatedPayments,
+  line73Withholding592B593 as form540Withholding592B593,
+} from "../540/payments.js";
 import { gapFor, type Form540NRLine } from "./form540NRBinding.js";
 import { fromForm540 } from "./fromForm540.js";
 
@@ -20,6 +23,29 @@ export const line82CaEstimatedTaxPayments = fromForm540<
   "2.line.82_ca_estimated_tax_payments",
   "line.72_ca_estimated_tax_payments"
 >(form540EstimatedPayments);
+
+/*
+ * Line 83: "If you were a nonresident who received California source income
+ * or sold California real estate, enter the total California tax withheld from
+ * your Forms 592-B and 593 ... Do not include withholding from other forms on
+ * this line" (::line-83::b01, ::b02). Form 540 line 73's rule on the same
+ * stated totals (facts/kinds/caReturnAmounts.ts); blank with none.
+ */
+export const line83Withholding592B593 = fromForm540<
+  "2.line.83_withholding_592b_593",
+  "line.73_withholding_592b_593"
+>(form540Withholding592B593);
+
+/*
+ * Line 84: "Enter your Refundable Program 4.0 California Motion Picture and
+ * Television Production Credit from form FTB 3541 ... line 25"
+ * (::line-84-refundable-program-4-0-california-motion-picture::b01). FTB 3541
+ * is the only source and is figured for Form 540 only: a named gap when the
+ * return needs it, blank otherwise (nothing to enter without the form).
+ */
+export const line84MotionPictureProductionCredit: Form540NRLine<
+  "2.line.84_motion_picture_production_credit"
+> = (_, info) => gapFor(info, "form-3541");
 
 /*
  * Lines 85 to 87: FTB 3514's credits (::line-85-earned-income-tax-credit-eitc::b01,
@@ -48,4 +74,4 @@ const PAYMENT_LINES = [
 
 // Line 88: "Add line 81 through line 87. These are your total payments" (the form).
 export const line88TotalPayments: Form540NRLine<"2.line.88_total_payments"> = (form, info) =>
-  gapFor(info, "form-3514") ?? sum(...PAYMENT_LINES.map((line) => form[line]));
+  gapFor(info, "form-3514", "form-3541") ?? sum(...PAYMENT_LINES.map((line) => form[line]));

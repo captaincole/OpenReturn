@@ -4,24 +4,20 @@
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.js";
 import { numberOrBlank, sum, sumOrBlank } from "../../money.js";
-import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
 import {
   activitiesByPart,
-  form4797GapOf,
   overallOf,
   passiveActivities,
   ROWS_PER_PART,
-  rowsOverflowGap,
   type ActivityPart,
   type PassiveActivity,
 } from "./activities.js";
-import { part7OverflowGap } from "./allocation.js";
 import { allocationBindings } from "./allocationBindings.js";
 import type { Form8582FilingInfo } from "./filingInfo.js";
+import { form8582GapOf } from "./formGaps.js";
 import { modifiedAgi } from "./magi.js";
-import { magiWithK1Gap } from "./magiGap.js";
 // MANUAL EDIT: Part II amounts (form lines 5 and 8; line-5::b01, line-8::b01 for MFS living apart).
 import {
   ALLOWANCE_THRESHOLD,
@@ -201,7 +197,8 @@ const partsIIAndIII: Record<string, Fn> = {
  * may be passive is not on the form (passThrough/form8582Rows.ts), or a passive
  * rental's Form 4797 amounts are not known, every line past the header is that
  * gap, which names the K-1 or the sale; so is a part with more rows than it
- * prints (activities.ts, allocation.ts).
+ * prints (activities.ts, allocation.ts). formGaps.ts holds the gaps; Form 4797
+ * reads the same ones before it takes an allowed loss (4797/passiveLimit.ts).
  */
 function withFormGaps(bindings: Record<string, Fn>): Record<string, Fn> {
   return Object.fromEntries(
@@ -211,16 +208,8 @@ function withFormGaps(bindings: Record<string, Fn>): Record<string, Fn> {
       const allocates = ALLOCATION_PARTS.some((prefix) => fieldId.startsWith(prefix));
       return [
         fieldId,
-        (form, info) => {
-          const line21 = (column: string) => form[`schedule-e.0.line.21_income_or_loss_${column}`];
-          const gap =
-            info.passiveK1Activities?.gap ?? form4797GapOf(info) ?? rowsOverflowGap(info, line21);
-          if (gap) return unsupported(gap);
-          const magiGap = readsLine6 ? magiWithK1Gap((id) => form[id], info) : undefined;
-          if (magiGap) return magiGap;
-          const part7Gap = allocates ? part7OverflowGap((id) => form[id], info) : undefined;
-          return part7Gap ? unsupported(part7Gap) : binding(form, info);
-        },
+        (form, info) =>
+          form8582GapOf((id) => form[id], info, { readsLine6, allocates }) ?? binding(form, info),
       ];
     }),
   );

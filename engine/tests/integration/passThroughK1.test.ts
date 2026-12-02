@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluateScenario, pendingInputs } from "../../src";
 import {
+  NET_INVESTMENT_INCOME_KEYS,
   PRIOR_YEAR_KEYS,
   isInterestFactKey,
   isK1FactKey,
@@ -413,16 +414,31 @@ describe("a trust K-1's items join the beneficiary's own lines (mat)", () => {
     expect(rental.value("schedule-2.0.line.12_net_investment_income_tax")).toBe(228);
   });
 
-  it("makes Form 8960 lines 7 and 13 unsupported for a box 14 code H adjustment", () => {
-    const codeH = run(
-      matScenario,
-      raiseWages(withBoxes({ box: "14", code: "H", amount: -300 }), 40000),
-    );
-    for (const line of ["7", "13"]) {
-      const field = codeH.field(`form-8960.0.line.${line}`);
-      expect(field?.ok === false && field.reason).toContain("box 14 code H");
-    }
+  /*
+   * Box 14 code H: "Enter the amount from box 14, code H, of Schedule K-1 (Form
+   * 1041)" on line 7; a negative amount changes MAGI on line 13 only as the trust
+   * indicates (irs-8960-inst-2025::sec::line-7-other-modifications-to-investment-income::b04),
+   * so line 13 waits for that stated change.
+   */
+  it("puts a box 14 code H adjustment on Form 8960 line 7, and line 13 waits for the MAGI change", () => {
+    const facts = raiseWages(withBoxes({ box: "14", code: "H", amount: -300 }), 40000);
+    const codeH = run(matScenario, facts);
+    expect(codeH.value("form-8960.0.line.7")).toBe(-300);
+    expect(codeH.value("form-8960.0.line.13")).toBeUndefined();
     expect(codeH.value("form-8960.0.line.17")).toBeUndefined();
+    expect(pendingInputs(codeH.result).pendingFacts).toContain(
+      NET_INVESTMENT_INCOME_KEYS.trustMagiAdjustment,
+    );
     expect(codeH.value("form-1040.line.11a")).toBe(301270);
+    const stated = run(matScenario, [
+      ...facts,
+      {
+        ...priorYear(NET_INVESTMENT_INCOME_KEYS.trustMagiAdjustment, -300),
+        category: "investment_income",
+      },
+    ]);
+    expect(stated.value("form-8960.0.line.13")).toBe(
+      (stated.value("form-1040.line.11b") as number) - 300,
+    );
   });
 });

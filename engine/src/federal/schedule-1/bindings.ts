@@ -48,15 +48,15 @@ export function register(): void {
        * (irs-4684-inst-2025::sec::line-31::b01, line-38a::b01); with neither
        * each keeps the reason it had.
        */
-      "0.line.4": (_, info) => {
-        if (form4797Files(info)) return scheduleOneLine4(info);
+      "0.line.4": (form, info) => {
+        if (form4797Files(info)) return scheduleOneLine4(info, (fieldId) => form[fieldId]);
         const casualty = scheduleOneLine4FromForm4684(info);
         if (casualty.amount !== undefined || casualty.waits) return casualty.amount;
         return unsupported(NO_FORM_4797_LINE_4);
       },
-      "0.line.4_form_4797": (_, info) => {
+      "0.line.4_form_4797": (form, info) => {
         if (!form4797Files(info)) return unsupported(NO_FORM_4797_BOX);
-        return typeof scheduleOneLine4(info) === "number" ? true : undefined;
+        return typeof form["0.line.4"] === "number" ? true : undefined;
       },
       "0.line.4_form_4684": (_, info) => {
         if (form4797Files(info)) return undefined;
@@ -183,8 +183,10 @@ export function register(): void {
         const partGap = partIGap(form, info);
         if (partGap !== undefined) return partGap;
         if (info.stateRefundWaits || info.medicaidWaiverWaits) return undefined;
-        // A Form 4797 gap on line 4 (a passive loss before Form 8582) reaches line 10: sum() would add it as 0.
-        const line4 = form4797Files(info) ? scheduleOneLine4(info) : undefined;
+        // A Form 4797 gap on line 4 (one of its own, or Form 8582's for a passive loss) reaches line 10: sum() would add it as 0.
+        const line4 = form4797Files(info)
+          ? scheduleOneLine4(info, (fieldId) => form[fieldId])
+          : undefined;
         if (isUnsupported(line4)) return line4;
         return (info.hasBusiness === true && form["0.line.3"] === undefined) ||
           (info.hasFarm === true && form["0.line.6"] === undefined) ||
