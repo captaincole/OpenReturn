@@ -112,8 +112,8 @@ sentence of each item says "Done", or why the rest waits.
     nothing asked. Two over-asks remain: a return whose wages are below the
     bound but has no NOL, and a 2023 column that would absorb the loss
     before the 2024 return is asked. No dollars. Not now for the rest:
-    asking from a line is a change to how forms are evaluated (Proposals,
-    below).
+    asking from a line is a change to how forms are evaluated (Pattern
+    change, below).
 13. **Line 26, "for any preceding tax year".** Default: the test runs per
     column, and "had items based on AGI" is read as a line 6 amount other
     than 0. The other refigure is a gap; so are gifts other than cash to 60%
@@ -157,9 +157,9 @@ sentence of each item says "Done", or why the rest waits.
     foreign-address fields as gaps, so this attachment does not repeat them.
     No dollars. Done.
 
-## Proposals for a discussion
+## Pattern change
 
-These are pattern changes.
+These are the proposals for a discussion.
 
 - **Asking from a line.** Before: a form's missing inputs come only from its
   resolver, which runs before any line, so Part II's answers are asked from
