@@ -1,8 +1,11 @@
+import type { NonresidentSpouseElection } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form4797FilingInfo } from "../4797/filingInfo.js";
+import type { Form5471FilingInfo } from "../5471/filingInfo.js";
 import type { Form6252FilingInfo } from "../6252/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
+import type { Form8992FilingInfo } from "../8992/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { RentalProperty } from "../schedule-e/filingInfo.js";
 
@@ -13,7 +16,9 @@ export interface Form8960FilingInfo
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form8621FilingInfo, "form8621Totals">,
     Pick<Form4797FilingInfo, "form4797Activities">,
-    Pick<Form6252FilingInfo, "form6252Totals"> {
+    Pick<Form6252FilingInfo, "form6252Totals">,
+    Pick<Form5471FilingInfo, "form5471">,
+    Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap"> {
   /** Every Schedule C business has line G "Yes" (materially participated): its income is nonpassive. */
   scheduleCNonpassive?: boolean;
   /** Line 5b: the fact keys of the Schedule C businesses with line G "Yes" (line5b.ts). */
@@ -30,4 +35,20 @@ export interface Form8960FilingInfo
   passThroughBusiness?: Receipt;
   /** Lines 7 and 13: each K-1's net investment income adjustment (Schedule K-1 (Form 1041) box 14 code H). */
   passThroughNetInvestmentAdjustment?: Receipt;
+  /** Line 3: the 1099-R box 2a amounts with code D in box 7, or "undetermined" when one leaves box 2a blank (box 2b). */
+  nonqualifiedAnnuities?: number[] | "undetermined";
+  /** Line 5c: the Lines 5a–5d Worksheet line 3(d) the taxpayer states. */
+  partnershipDispositionAdjustment?: number;
+  /** Line 7: the other modifications the taxpayer states. */
+  otherModifications?: number;
+  /** Line 13: the MAGI change a trust indicated for a negative box 14 code H amount. */
+  trustMagiAdjustment?: number;
+  /** Line 9c: the allowed miscellaneous investment expenses the taxpayer states. */
+  allowedMiscInvestmentExpenses?: number;
+  /** The section 1.1411-10(g) box: the election stated for the CFC stock on this return. */
+  cfcSection1411gElection?: boolean;
+  /** The section 6013(g) or (h) box: the couple's election, on a joint return only. */
+  nonresidentSpouseElection?: NonresidentSpouseElection;
+  /** Whether the couple applies that election for the NIIT; undefined while not stated. */
+  jointElectionAppliedForNiit?: boolean;
 }

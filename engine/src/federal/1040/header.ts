@@ -149,6 +149,27 @@ export const headerMfsSpouseFullName = (_: unknown, info: Form1040FilingInfo) =>
     : undefined;
 
 /*
+ * MANUAL EDIT: "If you and your spouse are making either of these choices to
+ * be treated as U.S. residents for 2025, check the box in the Filing Status
+ * section and enter the name of the nonresident spouse or dual-status
+ * spouse(s)" (irs-1040-inst-2025::sec::married-filing-jointly::b03); the
+ * choices are the section 6013(g) and (h) elections (::b02, ::b03). Checked on
+ * a joint return with the couple's stated election; the name is the spouse's,
+ * as no fact says which spouse was the nonresident (federal/8960/QUESTIONS.md).
+ * The statement the election needs is not written.
+ */
+const treatsSpouseAsResident = (info: Form1040FilingInfo) =>
+  joint(info) && info.nonresidentSpouseElection !== undefined;
+
+export const headerNonresidentAlienSpouse = (_: unknown, info: Form1040FilingInfo) =>
+  treatsSpouseAsResident(info) ? true : undefined;
+
+export const headerNonresidentAlienSpouseName = (_: unknown, info: Form1040FilingInfo) =>
+  treatsSpouseAsResident(info) && info.spouseFirstName && info.spouseLastName
+    ? `${info.spouseFirstName} ${info.spouseLastName}`
+    : undefined;
+
+/*
  * MANUAL EDIT: the form's text: MFS or HOH, and lived apart the last 6 months
  * (living apart all year covers it) or legally separated and apart at year end
  * (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b08).
