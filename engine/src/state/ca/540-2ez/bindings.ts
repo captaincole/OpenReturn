@@ -49,8 +49,10 @@ export function register(): void {
     // An RDP filing is a named gap on every line (schedule-rdp/rdpFiling.ts).
     bindings: gapsOnRdpFiling(
       {
-        // Side 1: names, address, residence, filing status, line 6 (header.ts; the
-        // AMENDED box and the stated header answers in headerAnswerLines.ts).
+        /*
+         * Side 1: names, address, residence, filing status, line 6 (header.ts; the
+         * AMENDED box and the stated header answers in headerAnswerLines.ts).
+         */
         "0.header.is_amended_return": answers.isAmendedReturn,
         "0.header.first_name": header.firstName,
         "0.header.middle_initial": header.middleInitial,
