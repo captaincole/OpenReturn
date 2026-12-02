@@ -21,6 +21,7 @@ import type { Schedule1FilingInfo } from "./filingInfo.js";
 import { foreignExclusionHold, line24j, line8d } from "./foreignExclusion.js";
 import { line14, storageFeesOnlyBox } from "./movingExpenses.js";
 import { line8a, line8aHold } from "./nolDeduction.js";
+import { line25Gap, line7, partIGap, remainingBindings } from "./remainingBindings.js";
 import { line21 } from "./studentLoanInterest.js";
 import type { Schedule1 } from "./types.js";
 
@@ -34,8 +35,8 @@ export function register(): void {
     bindings: {
       // MANUAL EDIT: line 3 = Schedule C line 31, every business (the engine evaluates one Schedule C copy).
       "0.line.3": (_, info) => info.businessIncome,
-      // MANUAL EDIT: line 7 = 1099-G box 1 (irs-1040-inst-2025::sec::line-7::b01).
-      "0.line.7": (_, info) => roundDollars(info.unemploymentCompensation),
+      // MANUAL EDIT: line 7 = 1099-G box 1 less a 2025 repayment (irs-1040-inst-2025::sec::line-7::b01; remainingBindings.ts).
+      "0.line.7": line7,
       // MANUAL EDIT: line 8b = W-2G box 1. Winnings with no W-2G have no fact and are not included.
       "0.line.8b": (_, info) => roundDollars(info.gamblingWinnings),
       // MANUAL EDIT: line 8c = the taxable part of the nonbusiness canceled debts, after Form 982 (canceledDebt.ts).
@@ -84,6 +85,8 @@ export function register(): void {
       },
       // MANUAL EDIT: lines 2a, 2b, 8h, 8i, 8k, 8z, 16, 19a–20 and 24a–24i from the answers (answerBindings.ts).
       ...answerBindings(),
+      // MANUAL EDIT: lines 1, 7's repayment, 8j–8v, 24b, 24c, 24g, 24k, 24z and the header (remainingBindings.ts).
+      ...remainingBindings(),
       // MANUAL EDIT: line 8g = the Alaska Permanent Fund dividend (irs-pub-525-2025::sec::other-income::b01).
       "0.line.8g": (_, info) => roundDollars(info.alaskaPermanentFundDividends),
       // MANUAL EDIT: line 8n = Form 5471 Schedule I lines 1 through 4 of every copy (federal/5471/receivers.ts).
@@ -107,6 +110,8 @@ export function register(): void {
           form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
+        // Line 8s waits on the part of a W-2 box 12 code II in box 1 (statedLines.ts): line 9 waits with it.
+        if (info.medicaidWaiverWaits) return undefined;
         return (
           sum(
             form["0.line.8b"],
@@ -174,6 +179,10 @@ export function register(): void {
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
         // MANUAL EDIT: a farm's line 34 gap reaches line 10; a farm whose line 34 waits makes it wait.
         if (info.farmIncomeGap) return unsupported(info.farmIncomeGap);
+        // MANUAL EDIT: a gap on line 1 or 7 reaches line 10 (sum() would add it as 0); a refund that waits makes it wait.
+        const partGap = partIGap(form, info);
+        if (partGap !== undefined) return partGap;
+        if (info.stateRefundWaits || info.medicaidWaiverWaits) return undefined;
         // A Form 4797 gap on line 4 (one of its own, or Form 8582's for a passive loss) reaches line 10: sum() would add it as 0.
         const line4 = form4797Files(info)
           ? scheduleOneLine4(info, (fieldId) => form[fieldId])
@@ -225,6 +234,10 @@ export function register(): void {
         // MANUAL EDIT: line 24j holds the total while Form 2555 waits or is a gap.
         const hold = foreignExclusionHold(form, info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
+        // MANUAL EDIT: a gap on line 24b, 24c or 24k reaches line 25; a trust K-1 that waits makes it wait.
+        const partGap = line25Gap(form, info);
+        if (partGap !== undefined) return partGap;
+        if (info.section67eWaits) return undefined;
         return sum(
           form["1.line.24a"],
           form["1.line.24b"],
@@ -244,6 +257,10 @@ export function register(): void {
         // MANUAL EDIT: line 25 holds while Form 2555 waits; line 26 holds with it.
         const hold = foreignExclusionHold(form, info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
+        // MANUAL EDIT: line 25's own gap (24b, 24c, 24k) and wait (24k) reach line 26.
+        const line25 = line25Gap(form, info);
+        if (line25 !== undefined) return line25;
+        if (info.section67eWaits) return undefined;
         return sum(
           form["1.line.11"],
           form["1.line.12"],
@@ -262,34 +279,6 @@ export function register(): void {
       },
     },
 
-    unsupported: {
-      "0.header.name":
-        "No combined full-name fact exists and lookupFact reads only one fact; it needs a first+last concatenation rule.",
-      "0.header.form_1099k_error_amount":
-        "No fact for a 1099-K amount in error or for personal items sold at a loss; a 1099-K that names no business stays open on Schedule C.",
-      "0.line.1": "No 1099-G or state-refund taxability worksheet scenario yet.",
-      "0.line.7_repaid_checkbox":
-        "No fact for a repayment of unemployment compensation; Cade says a repayment is not supported.",
-      "0.line.7_amount_repaid":
-        "No fact for a repayment of unemployment compensation; Cade says a repayment is not supported.",
-      "0.line.8j": "No hobby (not-for-profit activity) income scenario yet.",
-      "0.line.8l": "No personal-property rental income scenario yet.",
-      "0.line.8m": "No Olympic/Paralympic medal or USOC prize money scenario yet.",
-      "0.line.8q": "No ABLE account (Form 1099-QA) ingestion yet.",
-      "0.line.8r": "No scholarship/fellowship grant (Form 1098-T) ingestion yet.",
-      "0.line.8s": "No Medicaid waiver payment scenario yet (W-2 box 12 code II not modeled).",
-      "0.line.8t":
-        "No nonqualified deferred comp / nongovernmental 457 pension scenario yet (W-2 box 11 not routed).",
-      "0.line.8u": "No incarcerated-wages scenario yet.",
-      "0.line.8v":
-        "No ingestion for digital-asset ordinary income (staking, mining, forks) yet; 1099-DA covers only dispositions.",
-      "1.line.24b": "No personal-property rental scenario (line 8l) yet.",
-      "1.line.24c": "No Olympic/Paralympic medal or USOC prize scenario (line 8m) yet.",
-      "1.line.24g": "No chaplain 403(b) contribution scenario or facts yet.",
-      "1.line.24k":
-        "No Schedule K-1 (Form 1041) ingestion yet for box 11 code A excess deductions.",
-      "1.line.24z_type": "No write-in other-adjustment scenario or facts yet.",
-      "1.line.24z": "No write-in other-adjustment scenario or facts yet.",
-    },
+    unsupported: {},
   });
 }

@@ -37,13 +37,17 @@ import { passAll, perEntity, unsupportedFor } from "./stageHelpers.js";
  * A loss or deduction from the trade or business: not portfolio, and not a
  * charitable contribution, which the owner deducts on Schedule A
  * (irs-1120sk1-inst-2025::sec::box-12-other-deductions::b06), not from the activity.
+ * A trust's excess deductions on termination that are section 67(e) expenses
+ * are the trust's own costs, an adjustment to income on Schedule 1 line 24k
+ * (irs-1041k1-inst-2025::sec::box-11-code-a-excess-deductions-on::b01), not from the activity either.
  */
 export const activityLosses = (items: PassThroughItem[]) =>
   items.filter(
     (item) =>
       isLossOrDeduction(item.type, item.amount) &&
       !isPortfolio(item.type) &&
-      item.type !== "charitable_contribution",
+      item.type !== "charitable_contribution" &&
+      item.type !== "section_67e_termination_deduction",
   );
 
 /*

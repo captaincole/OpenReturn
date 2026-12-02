@@ -3,6 +3,7 @@
 export * from "./kinds/accountingMethodChange.js";
 export * from "./kinds/activitiesOnReturn.js";
 export * from "./kinds/additionalDeductions.js";
+export * from "./kinds/additionalTaxes.js";
 export * from "./kinds/adjustments.js";
 export * from "./kinds/adoption.js";
 export * from "./kinds/advancedManufacturing.js";
@@ -269,6 +270,7 @@ export * from "./kinds/smallEmployerHealthCredit.js";
 export * from "./kinds/smallEmployerPlan.js";
 export * from "./kinds/socialSecurity.js";
 export * from "./kinds/spouse.js";
+export * from "./kinds/stateRefund.js";
 export * from "./kinds/stockBasisAnswers.js";
 export * from "./kinds/straddle.js";
 export * from "./kinds/studentLoanInterest.js";

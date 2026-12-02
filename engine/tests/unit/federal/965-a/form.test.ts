@@ -25,8 +25,6 @@ import { wrenScenario as wren } from "../../../scenarios/synthetic/wren/index.js
 type Base = typeof ferane;
 
 const LINE_20 = "1.line.20_section_965_net_tax_liability_installment";
-const OLD_LINE_20 =
-  "No section 965 / Form 965-A scenario yet; the deferred installment amount is informational and is not added into line 21.";
 const KEY_2018 = makeSection965InclusionFactKey(2018);
 const KEY_2017 = makeSection965InclusionFactKey(2017);
 const KEY_2020 = makeSection965InclusionFactKey(2020);
@@ -80,15 +78,14 @@ const isGap = (result: unknown) =>
 const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason;
 
 describe("Form 965-A: no facts, nothing changes", () => {
-  it("a return with no section 965 facts files no Form 965-A and keeps Schedule 2 line 20's old reason", () => {
+  it("a return with no section 965 facts files no Form 965-A, and Schedule 2 line 20 is blank", () => {
     expect(evaluate(wren).files("form-965-a")).toBe(false);
     // bain files Schedule 2 for other taxes and has no section 965 fact.
-    const { files, field } = evaluate(bain);
+    const { files, field, value } = evaluate(bain);
     expect(files("form-965-a")).toBe(false);
     expect(files("schedule-2")).toBe(true);
-    const line20 = field("schedule-2", LINE_20);
-    expect(isGap(line20)).toBe(true);
-    expect(reasonOf(line20)).toBe(OLD_LINE_20);
+    expect(isGap(field("schedule-2", LINE_20))).toBe(false);
+    expect(value("schedule-2", LINE_20)).toBeUndefined();
   });
 
   it("the decision false keeps the form off, and Schedule 2 with it", () => {

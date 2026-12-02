@@ -13,6 +13,10 @@ export const ADJUSTMENT_KEYS = {
   alimonyPaidAgreementExcludes: "adjustments.alimony_paid_agreement_excludes",
   /* Line 24a: jury duty pay given to the employer, because the employer paid the salary. */
   juryDutyPayToEmployer: "adjustments.jury_duty_pay_to_employer",
+  /* Line 24b: the deductible expenses of the personal property rental on line 8l. */
+  personalPropertyRentalExpenses: "adjustments.personal_property_rental_expenses",
+  /* Line 24g: contributions by a chaplain to a section 403(b) plan (Pub. 517). */
+  chaplain403bContributions: "adjustments.chaplain_403b_contributions",
   /* Line 24d: reforestation amortization and expenses. */
   reforestation: "adjustments.reforestation",
   /* Line 24e: repayment of supplemental unemployment benefits under the Trade Act of 1974. */
