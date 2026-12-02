@@ -8,11 +8,14 @@
  */
 
 import type {
+  CfcTestedItemValue,
   ForeignCorporationBalanceSheet,
+  ForeignCorporationDistributionsFactValue,
   ForeignCorporationFactValue,
   ForeignCorporationIncomeStatement,
   ForeignCorporationOtherInformation,
   ForeignCorporationShareholderIncome,
+  ForeignCorporationTestedIncomeValue,
 } from "../../../../src/facts/index.js";
 
 export const BORNHALD = {
@@ -216,3 +219,80 @@ export const HONG_KONG: ForeignCorporationFactValue = {
   otherInformation: otherInformation(),
   shareholderIncome: NO_SHAREHOLDER_INCOME,
 };
+
+/*
+ * Separate Schedule I-1 of each company, from the same books (README.md).
+ * Neither has subpart F income, so no exclusion: line 1 is Schedule C line
+ * 10 and line 5 is Schedule C lines 11 to 21a. No high-tax election.
+ */
+
+/*
+ * Cascadia, in Canadian dollars. Line 1: 4,800,000 − 60,000 − 3,150,000 +
+ * 18,000 + 25,000 = 1,633,000. Line 5: 1,097,600 of deductions and 130,000 of
+ * income tax. Its interest income is the Hong Kong company's interest
+ * (Schedule M line 11, column (d)): related-party interest that is not
+ * foreign personal holding company income (section 954(c)(6)), so it stays
+ * in tested income.
+ */
+export const CASCADIA_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
+  includesPassiveCategoryIncome: false,
+  grossIncome: 1633000,
+  allocableDeductions: 1227600,
+  testedForeignIncomeTaxes: 130000,
+  /*
+   * Schedule F lines 8a less 8b in dollars (600,000 at the start, 599,200 at
+   * the end), a straight line through the four quarter closes, at 1.398.
+   */
+  specifiedTangibleProperty: [
+    { adjustedBasis: 838520 },
+    { adjustedBasis: 838241 },
+    { adjustedBasis: 837961 },
+    { adjustedBasis: 837682 },
+  ],
+  // Schedule C line 13 and line 5; none is qualified interest.
+  interestExpense: 12600,
+  interestIncome: 18000,
+};
+
+/*
+ * The Hong Kong company, in U.S. dollars. Line 1: 1,240,000 − 790,000 +
+ * 61,000 = 511,000. Line 5: 374,876 of deductions and 22,600 of income tax.
+ */
+export const HONG_KONG_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
+  includesPassiveCategoryIncome: false,
+  grossIncome: 511000,
+  allocableDeductions: 397476,
+  testedForeignIncomeTaxes: 22600,
+  // Schedule F lines 8a less 8b (42,000 at the start, 33,000 at the end), on a straight line.
+  specifiedTangibleProperty: [
+    { adjustedBasis: 39750 },
+    { adjustedBasis: 37500 },
+    { adjustedBasis: 35250 },
+    { adjustedBasis: 33000 },
+  ],
+  // Its interest to Cascadia (Schedule C line 13).
+  interestExpense: 12876,
+};
+
+/*
+ * Schedule A (Form 8992): her pro rata shares (Regulations section
+ * 1.951A-1(d)). One class of stock, held all year: 60% of Cascadia's
+ * Schedule I-1 dollars (line 6 $289,986, line 8 $599,500, line 10c $12,876,
+ * line 9d $9,013), kept to the cent, and 100% of the Hong Kong company's
+ * (line 6 $113,524, line 8 $36,375, line 9d $12,876).
+ */
+export const CASCADIA_SCHEDULE_A_SHARES: CfcTestedItemValue = {
+  proRataShare: 173991.6,
+  proRataShareOfQbai: 359700,
+  proRataShareOfTestedInterestIncome: 7725.6,
+  proRataShareOfTestedInterestExpense: 5407.8,
+};
+
+export const HONG_KONG_SCHEDULE_A_SHARES: CfcTestedItemValue = {
+  proRataShare: 113524,
+  proRataShareOfQbai: 36375,
+  proRataShareOfTestedInterestExpense: 12876,
+};
+
+// Schedule R: neither company made a distribution in 2025 (its retained earnings grow by the year's income).
+export const NO_DISTRIBUTIONS: ForeignCorporationDistributionsFactValue = { distributions: [] };
