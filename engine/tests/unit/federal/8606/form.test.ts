@@ -82,8 +82,10 @@ describe("Form 8606 for each spouse", () => {
         },
       }),
     );
-    // Line 23: 15,000 − 4,500 = 10,500; line 24: 6,000 + 7,050 = 13,050; line 25a: 0.
-    // Line 4b keeps 12,909 + 17,540 + 50; the stated $6,000 alone would add $4,500.
+    /*
+     * Line 23: 15,000 − 4,500 = 10,500; line 24: 6,000 + 7,050 = 13,050; line 25a: 0.
+     * Line 4b keeps 12,909 + 17,540 + 50; the stated $6,000 alone would add $4,500.
+     */
     expect(bigger.value("form-1040", "line.4a")).toBe(59050);
     expect(bigger.value("form-1040", "line.4b")).toBe(30499);
   });
