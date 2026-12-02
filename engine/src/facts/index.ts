@@ -175,6 +175,7 @@ export * from "./kinds/governmentPayments.js";
 export * from "./kinds/guamCnmiAllocation.js";
 export * from "./kinds/headOfHousehold.js";
 export * from "./kinds/homeEnergy.js";
+export * from "./kinds/homeOffice.js";
 export * from "./kinds/householdEmployment.js";
 export * from "./kinds/hsaCoverage.js";
 export * from "./kinds/hsaDistribution.js";
