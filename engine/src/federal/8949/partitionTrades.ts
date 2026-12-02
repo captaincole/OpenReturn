@@ -7,7 +7,7 @@ import {
 } from "../../facts/index.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
 import type { BoxedTrade } from "./copyPlan.js";
-import { rowAdjustment } from "./lines.js";
+import { netProceedsOfUnreportedSale, rowAdjustment } from "./lines.js";
 
 /*
  * Mirrors facts/kinds/trade.ts. parseTradeFact() needs a full TaxFactRow,
@@ -59,16 +59,18 @@ export function partitionTrades(
     if (quantity === undefined && !printsShareCount(printed.description)) {
       missingQuantityKeys.push(`${row.key}.quantity`);
     }
-    const trade: TradeFactValue = { ...printed, quantity };
-    const decided = decisionByKey.get(makeForm8949BoxDecisionKey(trade.tradeId));
-    const longTerm = typeof decided === "string" ? isLongTermBox(decided) : isLongTermTrade(trade);
-    (longTerm ? long : short).push(trade);
+    const statedTrade: TradeFactValue = { ...printed, quantity };
+    const decided = decisionByKey.get(makeForm8949BoxDecisionKey(statedTrade.tradeId));
+    const longTerm =
+      typeof decided === "string" ? isLongTermBox(decided) : isLongTermTrade(statedTrade);
     const box: Form8949Box =
       typeof decided === "string"
         ? (decided as Form8949Box)
         : longTerm
           ? "partII.boxD"
           : "partI.boxA";
+    const trade = netProceedsOfUnreportedSale(statedTrade, box);
+    (longTerm ? long : short).push(trade);
     const basis = trade.costBasis ?? stated.get(`${row.key}.reported_basis`);
     // A sale in a foreign currency not converted has no amounts (incomeInDollars.ts).
     const rateGap = exchangeRateGap(printed);

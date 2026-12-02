@@ -4,7 +4,7 @@
  * irs-8949-inst-2025.
  */
 
-import type { Form8949Box } from "../../facts/index.js";
+import type { Form8949Box, TradeFactValue } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 
 /*
@@ -127,6 +127,44 @@ export function rowAdjustment(
  */
 export function columnGTotal(amounts: readonly (number | undefined)[]): number {
   return roundDollars(sum(...amounts));
+}
+
+/*
+ * Boxes I and L: digital asset sales "for which you can't check box A, B, G or
+ * H because you didn't receive a Form 1099-B or Form 1099-DA"
+ * (sec::part-i::b03, b04; sec::part-ii::b03 for box L).
+ */
+const NO_STATEMENT_DIGITAL_BOXES: ReadonlySet<Form8949Box> = new Set<Form8949Box>([
+  "partI.boxI",
+  "partII.boxL",
+]);
+
+/*
+ * Column (d) of a sale with no statement: "If you didn't receive a Form 1099-B,
+ * Form 1099-DA, or Form 1099-S (or substitute statement) for a transaction,
+ * enter in column (d) the net proceeds. The net proceeds equal the gross
+ * proceeds minus any selling expenses" (sec::part-ii::b17). Code E is for a
+ * sale where "You received a Form 1099-B, Form 1099-DA, or Form 1099-S"
+ * (b33). A box I or L sale stated with code E alone therefore prints its
+ * proceeds net of the expense, and columns (f) and (g) stay blank; its gain
+ * does not change. A box C or F sale may have a Form 1099-S, so its code E
+ * stands as stated (QUESTIONS.md). With more than one code the stated amount
+ * is the net of all of them and is not split (QUESTIONS.md item 4).
+ */
+export function netProceedsOfUnreportedSale(
+  trade: TradeFactValue,
+  box: Form8949Box,
+): TradeFactValue {
+  if (!NO_STATEMENT_DIGITAL_BOXES.has(box)) return trade;
+  if (trade.adjustmentCode === undefined || trade.adjustmentAmount === undefined) return trade;
+  const parsed = columnFCode(trade.adjustmentCode);
+  if ("gap" in parsed || parsed.code !== "E") return trade;
+  return {
+    ...trade,
+    proceeds: sum(trade.proceeds, trade.adjustmentAmount),
+    adjustmentCode: undefined,
+    adjustmentAmount: undefined,
+  };
 }
 
 /*

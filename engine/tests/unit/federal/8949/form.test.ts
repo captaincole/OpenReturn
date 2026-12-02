@@ -103,16 +103,19 @@ describe("the jonan return", () => {
   it("Schedule D column (g) takes each box pair's total", () => {
     expect(run.value("schedule-d", "0.line.1b_adjustments")).toBe(765);
     expect(run.value("schedule-d", "0.line.2_adjustments")).toBe(-12);
-    expect(run.value("schedule-d", "0.line.3_adjustments")).toBe(-150);
+    // No box C or I row has an adjustment: the box C and I sales print net proceeds.
+    expect(run.value("schedule-d", "0.line.3_adjustments")).toBeUndefined();
+    expect(run.value("schedule-d", "0.line.3_proceeds")).toBe(6350);
     expect(run.value("schedule-d", "0.line.8b_adjustments")).toBe(260);
     expect(run.value("schedule-d", "0.line.9_adjustments")).toBe(-2000);
-    expect(run.value("schedule-d", "0.line.10_adjustments")).toBe(-5050);
+    expect(run.value("schedule-d", "0.line.10_adjustments")).toBe(-5000);
+    expect(run.value("schedule-d", "0.line.10_proceeds")).toBe(29450);
   });
 
   it("each Schedule D line's (h) is (d) − (e) + (g) (irs-8949-inst-2025::sec::line-2::b01)", () => {
     for (const line of ["1b", "2", "3", "8b", "9", "10"]) {
       const amount = (column: string) =>
-        run.value("schedule-d", `0.line.${line}_${column}`) as number;
+        (run.value("schedule-d", `0.line.${line}_${column}`) as number | undefined) ?? 0;
       expect(amount("gain_loss")).toBe(amount("proceeds") - amount("cost") + amount("adjustments"));
     }
   });
@@ -144,8 +147,11 @@ describe("no adjustment, nothing changes", () => {
     }
     expect(run.value("schedule-d", "0.line.3_adjustments")).toBeUndefined();
     expect(run.value("schedule-d", "0.line.10_adjustments")).toBeUndefined();
-    // 19,613 less every adjustment: 765 − 12 − 150 + 260 − 2,000 − 5,050 = −6,187.
-    expect(run.value("schedule-d", "1.line.16_combined_gain_loss")).toBe(19613 + 6187);
+    /*
+     * 19,613 less every adjustment, 765 − 12 + 260 − 2,000 − 5,000 = −5,987, and less the
+     * box L fee the engine nets into proceeds (−50): with no code E, (d) is 9,500.
+     */
+    expect(run.value("schedule-d", "1.line.16_combined_gain_loss")).toBe(19613 + 5987 + 50);
   });
 });
 
@@ -185,6 +191,29 @@ describe("column (a) of a digital asset (irs-8949-inst-2025::sec::part-ii::b15)"
     expect(run.value("form-8949", "0.part1.box_g_short_term_1099da_basis_reported")).toBe(true);
     expect(run.value("form-8949", "0.part1.box_a_short_term_basis_reported")).toBeUndefined();
     expect(run.value("schedule-d", "0.line.1b_proceeds")).toBe(5000);
+  });
+});
+
+describe("a digital asset sale with no Form 1099-DA (irs-8949-inst-2025::sec::part-ii::b17)", () => {
+  it("prints its net proceeds in (d), (f) and (g) blank, and Schedule D line 3 the same", () => {
+    const run = oneSale(
+      {
+        description: "DOT (Polkadot)",
+        quantity: 30,
+        proceeds: 1500,
+        costBasis: 1800,
+        adjustmentCode: "E",
+        adjustmentAmount: -25,
+      },
+      "partI.boxI",
+    );
+    expect(run.value("form-8949", "0.part1.row1_proceeds")).toBe(1475);
+    expect(run.value("form-8949", "0.part1.row1_adjustment_code")).toBeUndefined();
+    expect(run.value("form-8949", "0.part1.row1_adjustment_amount")).toBeUndefined();
+    expect(run.value("form-8949", "0.part1.row1_gain_loss")).toBe(-325);
+    expect(run.value("form-8949", "0.part1.totals_proceeds")).toBe(1475);
+    expect(run.value("schedule-d", "0.line.3_proceeds")).toBe(1475);
+    expect(run.value("schedule-d", "0.line.3_gain_loss")).toBe(-325);
   });
 });
 

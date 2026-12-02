@@ -5,13 +5,56 @@
  */
 
 import { describe, expect, it } from "vitest";
+import type { TradeFactValue } from "../../../../src/facts/index.js";
 import {
   columnFCode,
   columnGTotal,
   columnH,
+  netProceedsOfUnreportedSale,
   rowAdjustment,
   zeroAmountAllowed,
 } from "../../../../src/federal/8949/lines.js";
+
+describe("column (d) with no statement: net proceeds (sec::part-ii::b17, b33)", () => {
+  const wallet: TradeFactValue = {
+    tradeId: "w-1",
+    description: "BTC (Bitcoin)",
+    quantity: 0.1,
+    dateSold: "12/01/25",
+    proceeds: 9500,
+    costBasis: 4000,
+    adjustmentCode: "E",
+    adjustmentAmount: -50,
+  };
+
+  it("a box L sale with code E alone prints (d) 9,500 − 50 = 9,450 and no (f) or (g)", () => {
+    const net = netProceedsOfUnreportedSale(wallet, "partII.boxL");
+    expect(net.proceeds).toBe(9450);
+    expect(net.adjustmentCode).toBeUndefined();
+    expect(net.adjustmentAmount).toBeUndefined();
+    expect(columnH(net.proceeds, 4000, 0)).toBe(columnH(9500, 4000, -50));
+  });
+
+  it("a box I sale too, with cents kept: 1,500 − 12.40 = 1,487.60", () => {
+    const net = netProceedsOfUnreportedSale(
+      { ...wallet, proceeds: 1500, adjustmentCode: "e", adjustmentAmount: -12.4 },
+      "partI.boxI",
+    );
+    expect(net.proceeds).toBeCloseTo(1487.6, 10);
+  });
+
+  it("keeps code E on a box H or C sale: a Form 1099-DA or 1099-S may report it", () => {
+    expect(netProceedsOfUnreportedSale(wallet, "partI.boxH")).toBe(wallet);
+    expect(netProceedsOfUnreportedSale(wallet, "partI.boxC")).toBe(wallet);
+  });
+
+  it("keeps a stated net amount of more than one code, and a code with no amount", () => {
+    const twoCodes = { ...wallet, adjustmentCode: "EL" };
+    expect(netProceedsOfUnreportedSale(twoCodes, "partII.boxL")).toBe(twoCodes);
+    const noAmount = { ...wallet, adjustmentAmount: undefined };
+    expect(netProceedsOfUnreportedSale(noAmount, "partII.boxL")).toBe(noAmount);
+  });
+});
 
 describe("column (h), the instructions' examples (sec::part-ii::b40, b41)", () => {
   it("Example 1—Gain: (d) $6,000, (e) $2,000 → $4,000", () => {

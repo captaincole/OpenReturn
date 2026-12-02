@@ -157,12 +157,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-d.0.line.2_adjustments": -12,
       // Line 2 — Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box B
       "schedule-d.0.line.2_gain_loss": 1588,
-      // Line 3 — Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 wit
-      "schedule-d.0.line.3_proceeds": 6500,
+      /*
+       * Line 3 — Proceeds (sales price). Box C and I sales have no statement: their net
+       * proceeds, 4,850 + 1,500 (irs-8949-inst-2025::sec::part-ii::b17).
+       */
+      "schedule-d.0.line.3_proceeds": 6350,
       // Line 3 — Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 with
       "schedule-d.0.line.3_cost": 5800,
-      // Line 3 — Adjustments to gain or loss from Form(s) 8949, Part I, line 2, column (g) — Total
-      "schedule-d.0.line.3_adjustments": -150,
       // Line 3 — Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box C
       "schedule-d.0.line.3_gain_loss": 550,
       // Line 7 — Net short-term capital gain or (loss). Combine lines 1a through 6 in column (h)
@@ -183,12 +184,15 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-d.0.line.9_adjustments": -2000,
       // Line 9 — Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box E
       "schedule-d.0.line.9_gain_loss": 900,
-      // Line 10 — Proceeds (sales price) — Totals for all transactions reported on Form(s) 8949 wi
-      "schedule-d.0.line.10_proceeds": 29500,
+      /*
+       * Line 10 — Proceeds (sales price): 20,000 + the box L sale's net proceeds,
+       * 9,500 − 50 (no Form 1099-DA: no code E).
+       */
+      "schedule-d.0.line.10_proceeds": 29450,
       // Line 10 — Cost (or other basis) — Totals for all transactions reported on Form(s) 8949 wit
       "schedule-d.0.line.10_cost": 12000,
-      // Line 10 — Adjustments to gain or loss from Form(s) 8949, Part II, line 2, column (g) — Tot
-      "schedule-d.0.line.10_adjustments": -5050,
+      // Line 10 — Adjustments: the code R row only.
+      "schedule-d.0.line.10_adjustments": -5000,
       // Line 10 — Gain or (loss) — Totals for all transactions reported on Form(s) 8949 with Box F
       "schedule-d.0.line.10_gain_loss": 12450,
       // Line 15 — Net long-term capital gain or (loss). Combine lines 8a through 14 in column (h)
@@ -199,11 +203,12 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     renderedText: {
       "schedule-d.0.line.1b_adjustments": "765",
       "schedule-d.0.line.2_adjustments": "-12",
-      "schedule-d.0.line.3_adjustments": "-150",
       "schedule-d.0.line.8b_adjustments": "260",
       "schedule-d.0.line.9_adjustments": "-2,000",
-      "schedule-d.0.line.10_adjustments": "-5,050",
+      "schedule-d.0.line.10_adjustments": "-5,000",
     },
+    // No box C or I row has an adjustment.
+    renderedBlank: ["schedule-d.0.line.3_adjustments"],
   },
   "form-1040": {
     engineFields: {

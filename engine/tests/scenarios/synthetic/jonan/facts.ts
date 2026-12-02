@@ -140,17 +140,18 @@ export const JONAN_SALES: JonanSale[] = [
     costBasis: 2600,
     adjustmentCode: "T",
   }),
-  // Box C: private shares he sold himself, with a $150 transfer fee (code E).
+  /*
+   * Box C: private shares he sold himself for $5,000, with a $150 transfer fee. With no
+   * statement, column (d) takes the net proceeds (irs-8949-inst-2025::sec::part-ii::b17): $4,850.
+   */
   sale("own-records", "partI.boxC", OWN_RECORDS, {
     tradeId: "own-c-01",
     description: "LANTERN ROBOTICS LLC UNITS",
     quantity: 200,
     dateAcquired: "01/15/25",
     dateSold: "10/30/25",
-    proceeds: 5000,
+    proceeds: 4850,
     costBasis: 4000,
-    adjustmentCode: "E",
-    adjustmentAmount: -150,
   }),
   // Box G: a digital asset, basis reported, no adjustment.
   sale("tear-coin", "partI.boxG", EXCHANGE, {
@@ -251,7 +252,10 @@ export const JONAN_SALES: JonanSale[] = [
     costBasis: 1000,
     adjustmentCode: "T",
   }),
-  // Box L: a digital asset from his own wallet, a $50 transaction cost (code E).
+  /*
+   * Box L: a digital asset from his own wallet, a $50 transaction cost stated as code E. With no
+   * Form 1099-DA the engine prints the net proceeds, $9,450, and leaves (f) and (g) blank.
+   */
   sale("own-wallet", "partII.boxL", OWN_RECORDS, {
     tradeId: "own-l-01",
     description: "BTC (Bitcoin)",
