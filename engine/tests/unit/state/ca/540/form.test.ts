@@ -336,11 +336,17 @@ describe("the renter's credit", () => {
     expect(run.pending).toEqual([]);
   });
 
-  it("is a gap with Schedule P (540) completed, and lines 47 and 48 carry it", () => {
+  it("with Schedule P (540) completed, is its Section B1 line 15 column (b)", () => {
     const run = evaluate(base.facts, [decision("decisions.scope.must_file_schedule_p", true)]);
-    expect(run.gap("line.46_renters_credit")).toBe(true);
-    expect(run.gap("line.47_total_credits")).toBe(true);
-    expect(run.gap("line.48_tax_after_credits")).toBe(true);
+    const scheduleP = run.result.forms
+      .get("schedule-p")
+      ?.fields.find(
+        (each) => each.fieldId === "schedule-p.2.part3.15_renters_credit_used_col_b",
+      )?.result;
+    expect(scheduleP?.ok ? scheduleP.value : undefined).toBe(120);
+    expect(run.line("line.46_renters_credit")).toBe(120);
+    expect(run.line("line.47_total_credits")).toBe(120);
+    expect(run.line("line.48_tax_after_credits")).toBe(1_638 - 120);
   });
 });
 

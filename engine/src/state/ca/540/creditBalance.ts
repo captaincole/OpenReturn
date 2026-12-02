@@ -2,7 +2,8 @@
  * The Form 540 tax that is left for a credit after the credits Schedule P
  * (540) Part III applies before it, for a return with no Schedule P: line 35
  * less line 40 (Section A1), the credit for prior year AMT (Section A2 line
- * 10) and the renter's credit (line 46, Section B1)
+ * 10), the household credits (Section B1 lines 12 to 14) and the renter's
+ * credit (line 46, Section B1)
  * (ca-540-sched-p-inst-2025::sec::credit-table::b01, ::to-complete-part-iii::b01).
  * FTB 3801-CR's credits (Section B2) and FTB 3804-CR's (Section B4) read it.
  * `read` takes a full field id; undefined while a credit it reads waits.
@@ -11,6 +12,7 @@
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { files3510, priorYearAmtCreditUsed, priorYearAmtCreditWaits } from "../3510/creditUsed.js";
+import { householdCreditsOnReturn } from "../schedule-p/sectionB1.js";
 
 type ReadField = (fieldId: string) => unknown;
 
@@ -33,8 +35,12 @@ export function creditsBeforeSectionB2(
   const childCare = childCareCreditTaken(read, info);
   if (childCare === undefined || priorYearAmtCreditWaits(read, info)) return undefined;
   const priorYearAmt = files3510(info) ? (priorYearAmtCreditUsed(read) ?? 0) : 0;
+  // Section B1 lines 12 to 14 (schedule-p/sectionB1.ts); a gap there is Form 540's to show.
+  const household = householdCreditsOnReturn(read, info);
+  if (household === undefined) return undefined;
+  const householdUsed = Array.isArray(household) ? household.map((credit) => credit.amount) : [];
   const renters = numberOrBlank(read("form-540.line.46_renters_credit")) ?? 0;
-  return [childCare, priorYearAmt, renters];
+  return [childCare, priorYearAmt, ...householdUsed, renters];
 }
 
 /* Line 35 less the credits before Section B2, not less than 0. */

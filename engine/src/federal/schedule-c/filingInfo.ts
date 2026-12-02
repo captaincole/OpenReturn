@@ -8,4 +8,6 @@ export interface ScheduleCFilingInfo extends BaseFilingInfo {
   businessKeys?: string[];
   /* Which business this copy is for (renderCopies sets it); absent means the first. */
   scheduleCCopyIndex?: number;
+  /* A W-2 on the return has box 13 "Statutory employee" checked (line 1's box). */
+  statutoryEmployeeW2?: boolean;
 }

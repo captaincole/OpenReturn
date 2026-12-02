@@ -20,6 +20,12 @@ export interface ScheduleD1FilingInfo extends BaseFilingInfo {
   scheduleD1Gap?: string;
   /* Why lines 7–21 cannot be figured (a K-1 section 1231 item, FTB 3805E or Form 8824, a passive loss). */
   scheduleD1SummaryGap?: string;
+  /* Why line 4 or line 15 (FTB 3805E) is a gap. */
+  scheduleD1InstallmentGaps?: { line4?: string; line15?: string };
+  /* Why lines 5 and 16 (Form 8824 with California amounts) are a gap. */
+  scheduleD1ExchangeGap?: string;
+  /* Why lines 3, 14 and 18a are a gap: federal Form 4797 holds a part this schedule does not take. */
+  scheduleD1CasualtyGap?: string;
   /* Why a Part IV column's line 38 cannot reach Schedule CA. */
   scheduleD1PartIVGap?: { section179?: string; section280f?: string };
   /* Which copy this render prints (copies.ts); absent means the first. */

@@ -68,6 +68,15 @@ Done (defaults the engine applies):
   number of copies.
 - **Form 540NR.** Its line 10 copies Form 540's rows and count, so "no id" and
   the leave-off rule apply the same way.
+- **The signature date is blank by rule** (2026-12-01). "The taxpayer
+  completing this form and claiming the dependent exemption credit is required
+  to sign and date" (`::company::b01`). The date goes with the act of signing:
+  the taxpayer writes it by hand on the printed form, after the engine
+  prepares it, as with the signature (which has no box on the form). A date
+  the engine wrote earlier would be a guess. No dollars. Other California
+  forms still mark their signing date unsupported (Form 540, 540NR, 540 2EZ,
+  FTB 3504, 3840, 3872); the same reading would clear them, in their own
+  pull requests.
 
 Not now:
 
@@ -85,9 +94,6 @@ Not now:
   `::supporting-documentation::b01` to `::b03`). The engine does not know the
   filing date, and the documents are copies it never reads; Cade checks them
   with the taxpayer. The FTB can deny the credit when they fail.
-- **The signature date is unsupported.** "The taxpayer completing this form
-  and claiming the dependent exemption credit is required to sign and date"
-  (`::company::b01`). No fact holds the date it is signed, as on Form 540.
 - **Form 540 2EZ.** The form files with a 540 2EZ decision too, but Form 540
   2EZ has no rules yet, so its line 8 does not print "no id". That waits for
   Form 540 2EZ's own rules.
@@ -150,7 +156,7 @@ checked"), so the $475 stays on line 10; the FTB can deny it.
 | Lines 5 and 6 addresses                                           | Stated rule (line 5 optional: own reading)       |
 | Line 7 citizenship, tax number, document boxes and first document | Stated rule                                      |
 | Line 7 school or company                                          | Stated rule                                      |
-| Signature date                                                    | Unsupported                                      |
+| Signature date                                                    | Stated rule (blank: dated by hand when signed)   |
 | Form 540 line 10 "no id", "Died", count                           | Stated rule; the leave-off case is decision A154 |
 
 No field has a published example with numbers: the form has no amounts.

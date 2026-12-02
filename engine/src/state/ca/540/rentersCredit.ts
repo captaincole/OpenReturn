@@ -10,20 +10,10 @@
  */
 
 import { numberOrBlank } from "../../../money.js";
-import { unsupported, type Unsupported } from "../../../types.js";
+import { rentersCreditOnReturn } from "../schedule-p/sectionB1.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
 import { claimableOnReturn, rentersCredit, type RentersCreditOutcome } from "./lines.js";
-
-/*
- * With Schedule P (540) completed the credit goes through its Section B1 line
- * 15 ("Nonrefundable Renter's", the Credit Table,
- * ca-540-sched-p-inst-2025::sec::credit-table::b02), which the engine does not
- * fill yet.
- */
-const WITH_SCHEDULE_P = unsupported(
-  "The renter's credit with Schedule P (540) completed goes through its Section B1 line 15 (ca-540-sched-p-inst-2025::sec::credit-table::b02), whose columns the engine does not figure yet.",
-);
 
 /*
  * The record's outcome; undefined when no record is stated: the credit is
@@ -52,19 +42,28 @@ export function rentersCreditOutcome(
 export const rentersCreditWaits = (form: Form540Form, info: Form540FilingInfo): boolean =>
   rentersCreditOutcome(form, info) === "waiting";
 
-/* The gap of a credit that goes through Schedule P (540); lines 47 and 48 carry it. */
-export function rentersCreditGap(
-  form: Form540Form,
-  info: Form540FilingInfo,
-): Unsupported | undefined {
-  const outcome = rentersCreditOutcome(form, info);
-  const withScheduleP = info.mustFile?.["schedule-p"]?.value === true;
-  return typeof outcome === "number" && outcome > 0 && withScheduleP ? WITH_SCHEDULE_P : undefined;
-}
-
-/* Line 46: the record's amount; blank with no credit or while an answer waits. */
+/*
+ * Line 46. With Schedule P (540) completed: its Section B1 line 15 column (b),
+ * "Enter the total amount of nonrefundable renter's credit from column (b),
+ * Section B1 on Form 540, line 46"
+ * (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01;
+ * schedule-p/sectionB1.ts). Without it: the record's amount, blank with no
+ * credit or while an answer waits.
+ *
+ * With no record at all the line is blank and nothing is asked. The line's
+ * text makes the record depend on a fact only the taxpayer knows: "If you paid
+ * rent for at least six months in 2025 on your principal residence located in
+ * California, you may qualify to claim the nonrefundable renter's credit ...
+ * Complete the Nonrefundable Renter's Credit Qualification Record"
+ * (ca-540-inst-2025::sec::line-46-nonrefundable-renter-s-credit::b01). A
+ * filer who did not pay rent has no record to complete, and no text asks the
+ * record of every filer. A record that is started is asked until each
+ * question it reaches is answered (answers.ts).
+ */
 export const line46RentersCredit: Form540Line<"line.46_renters_credit"> = (form, info) => {
+  if (info.mustFile?.["schedule-p"]?.value === true) {
+    return rentersCreditOnReturn((fieldId) => form[fieldId], info);
+  }
   const outcome = rentersCreditOutcome(form, info);
-  if (typeof outcome !== "number") return undefined;
-  return rentersCreditGap(form, info) ?? outcome;
+  return typeof outcome === "number" && outcome > 0 ? outcome : undefined;
 };

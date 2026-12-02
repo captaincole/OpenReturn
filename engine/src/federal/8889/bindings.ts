@@ -3,6 +3,7 @@
 import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
+import { hsaAbsorbedPriorExcess } from "../5329/receivers.js";
 import { archerSpouseSelfOnly, files8853, form8853Total } from "../8853/results.js";
 import type { Form8889FilingInfo } from "./filingInfo.js";
 import type { Form8889 } from "./types.js";
@@ -42,11 +43,18 @@ export function register(): void {
       // The spouse split for family coverage is not modeled.
       "0.line.6_adjusted_limit_separate_hsa": (form) => form["0.line.5_subtract_line4_from_line3"],
       "0.line.9_employer_contributions": (_, info) => roundDollars(info.hsaEmployerContributions),
+      /*
+       * MANUAL EDIT: plus the prior-year excess this year's room absorbs: "Also
+       * include on your 2025 Form 8889, line 13, the smaller of: Form 5329,
+       * line 43; or The excess, if any, of Form 5329, line 42, over Form 5329,
+       * line 44" (irs-5329-inst-2025::sec::line-43::b01). The taxpayer's Form
+       * 5329 is its first copy.
+       */
       "0.line.13_hsa_deduction": (form) => {
         const own = form["0.line.2_hsa_contributions"];
         const room = form["0.line.12_subtract_line11_from_line8"];
         return typeof own === "number" && typeof room === "number"
-          ? Math.min(own, room)
+          ? Math.min(own, room) + hsaAbsorbedPriorExcess(form)
           : undefined;
       },
       /*
