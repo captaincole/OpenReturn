@@ -20,7 +20,11 @@ import type { ScheduleCaFilingInfo } from "./filingInfo.js";
 import { foreignExclusionBindings } from "./foreignExclusion.js";
 import { form8853Bindings } from "./form8853.js";
 import { partIIUnsupported } from "./increasedStandard.js";
-import { CA_MISC_FLOOR_RATE, caItemizedLine29 } from "./itemizedWorksheet.js";
+import {
+  CA_MISC_FLOOR_RATE,
+  caItemizedLine29,
+  gamblingLossesOnScheduleALine16,
+} from "./itemizedWorksheet.js";
 import { LINE_10_SUBTRACTIONS_BEFORE_NOL } from "./line10.js";
 import { line5bSubtractions } from "./lumpSum.js";
 import { mortgageCreditBindings } from "./mortgageCredit.js";
@@ -577,6 +581,10 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
       scheduleALine9: form["schedule-a.0.line.9_investment_interest"],
       scheduleALine15: form["schedule-a.0.line.15_casualty_theft_loss"],
       scheduleALine16: form["schedule-a.0.line.16_other_itemized_deductions_amount"],
+      gamblingLossesOnLine16: gamblingLossesOnScheduleALine16(
+        info.gamblingLosses,
+        form["schedule-1.0.line.8b"],
+      ),
     });
   },
   // MANUAL EDIT: the larger of the CA standard deduction and line 29. Form 540 line 18 reads this field.

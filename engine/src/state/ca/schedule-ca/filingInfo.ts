@@ -33,7 +33,8 @@ export interface ScheduleCaFilingInfo
     Form3801FilingInfo,
     Pick<Form2106FilingInfo, "form2106Totals" | "form2106TotalsGap">,
     Pick<Form8889FilingInfo, "hsaEmployerContributions">,
-    Pick<ScheduleAFilingInfo, "increasedStandardDeduction" | "disasterLossGap">,
+    // Line 29: the Itemized Deductions Worksheet takes the gambling losses out of line 16.
+    Pick<ScheduleAFilingInfo, "increasedStandardDeduction" | "disasterLossGap" | "gamblingLosses">,
     Pick<ScheduleDCaFilingInfo, "scheduleDCaFigures">,
     Pick<Form3803FilingInfo, "childIncomeLine8z">,
     Pick<ScheduleFFilingInfo, "farms">,

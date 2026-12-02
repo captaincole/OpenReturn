@@ -90,6 +90,59 @@ the engine applies, and whether the default can change a dollar amount.
 - Changes dollars: yes, for the minimum tax of a taxpayer with foreign
   property taxes.
 
+## 9. Blind fill (2026-12-01)
+
+A preparer filled 13 cases by hand from the blank form and the
+instructions only: line 2 column B, lines 2a and 19a column C, and Part II
+line 4 column C. Every value matches the engine. The preparer's doubts are
+items 2 and 6 here and decision schedule-ca-1: the HSA bills and the
+self-employed insurance join line 1 before the one 7.5% floor (the literal
+HSA sentence alone gives $0 in three cases), and the Form 8815 exclusion is
+not subtracted again. The line 19a sentence "Enter on line 19a the same
+amount entered on your federal Schedule 1 line 19a"
+(`ca-540-sched-ca-inst-2025::sec::line-19a-line-19b-and-line-19c::b01`)
+is about column A; column C takes the alimony the federal return does not
+deduct. No doubt changes a dollar amount.
+
+## Second opinions
+
+Compared with PolicyEngine-US 2.162.1 (commit 50af7fba), its California
+income tax variables and parameters. The FTB text decides each lead.
+
+- **Same:** the line 29 thresholds ($252,203, $378,310, $504,411), the
+  worksheet rates (80%, 6%), the 2% floor of line 24 on federal AGI, the
+  standard deduction ($5,706, $11,412), the HSA additions (line 1a column C,
+  line 13 column B), and the line 2 column B subtraction of U.S. interest.
+- **Fixed: gambling losses in worksheet line 2.** The worksheet: "Add the
+  amounts on federal Schedule A (Form 1040), line 4, line 9, and line 15
+  plus any gambling losses included on line 16, if applicable"
+  (`ca-540-sched-ca-inst-2025::sec::itemized-deductions-worksheet::b01`).
+  PolicyEngine leaves gambling losses out of the limited deductions. The
+  engine left line 29 blank whenever Schedule A line 16 held an amount, and
+  line 30 then took the standard deduction. Now line 2 adds the gambling
+  part of line 16 (the losses up to Schedule 1 line 8b). Example: single,
+  federal AGI $352,203, line 28 $50,000, all of it $47,000 of gambling
+  losses on line 16 plus $3,000 of other deductions: line 29 was blank
+  (line 30 $5,706), and is now $47,600. No scenario changes.
+- **Different, the text decides: California amounts in worksheet line 2.**
+  PolicyEngine takes California's casualty loss and FTB 3526 investment
+  interest out of the limited deductions. The worksheet names federal
+  Schedule A lines 9 and 15, so the engine keeps the federal amounts. The
+  dollars differ only when line 9 or line 15 has a column B or C entry.
+- **Different, a gap here: the 50% limit on line 11.** "California limits
+  the amount of your deduction to 50% of your federal AGI"
+  (`ca-540-sched-ca-inst-2025::sec::line-11-gifts-by-cash-or-check::b01`).
+  PolicyEngine figures the 50%, 30% and 20% limits. The engine keeps line
+  11 column B a gap (proposal 1), and federal Schedule A applies no AGI
+  limit either, so neither side can be compared here.
+- **Different, stated here:** PolicyEngine figures a California casualty
+  loss for a loss outside a federal disaster (line 15, proposal 2); the
+  engine takes the stated difference. PolicyEngine does not separate
+  California lottery losses (line 16 column B); the engine takes them as a
+  stated amount.
+- No other open-source project with California Schedule CA rules was
+  reachable from the repo (the IRS Direct File tax logic is federal only).
+
 ## Confidence by field group
 
 | Field group | Confidence |
