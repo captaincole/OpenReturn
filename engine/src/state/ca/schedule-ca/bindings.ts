@@ -2,6 +2,7 @@
 
 import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import { defineForm, type FormAccessor, type FormSpec } from "../../../defineForm.js";
+import { sumOverCopies } from "../../../federal/8889/results.js";
 import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { answerLines } from "./answerLines.js";
@@ -201,10 +202,11 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   /*
    * MANUAL EDIT: HSA distributions not used for qualified medical expenses and
    * included in federal income are not taxable for California
-   * (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b03): Form 8889 line 16.
+   * (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b03): Form 8889 line 16
+   * of each spouse's form (federal/8889/results.ts).
    */
-  "1.line.b8f_subtractions": (form) =>
-    amountIfNonzero(form["form-8889.0.line.16_taxable_hsa_distributions"]),
+  "1.line.b8f_subtractions": (_, info) =>
+    amountIfNonzero(sumOverCopies(info, "0.line.16_taxable_hsa_distributions")),
   "2.line.b9a_subtractions": (form) =>
     sumOrBlank(...OTHER_INCOME_SUBTRACTIONS.map((id) => form[id])),
   /*

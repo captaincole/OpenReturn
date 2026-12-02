@@ -1,0 +1,83 @@
+# Form 8889 (2025): open questions
+
+Each item is a place where the form and its instructions do not settle a rule. The engine applies the default shown. Block ids are in `irs-8889-inst-2025` unless named.
+
+## 1. Line 3: the coverage on December 1
+
+- Source: "You are treated as having the same HDHP coverage for the entire year as you had on the first day of the last month" (`::line-3::b01`, rule 2); line 1: "check the box for the plan that was in effect for a longer period ... If, on the first day of the last month ... you had family coverage, check the 'family' box" (`::line-1::b01`).
+- Doubt: no separate answer gives the December 1 coverage.
+- Default: under the last-month rule, the December coverage is the line 1 coverage. A person self-only on December 1 after a longer family period would get the family amount.
+- Changes dollars: yes, in that rare case (line 3).
+
+## 2. Line 6: the steps when family coverage is not every month
+
+- Source: Step 4, "Determine any other contribution limits that apply for the tax year and add that amount to the result in Step 3" (`::line-6::b02`).
+- Doubt: the text does not name the other limits, nor say whether line 4 reduces them.
+- Default: the self-only months' chart amounts (with the $1,000 at 55, decision 8889-1); line 4 is subtracted only in Step 1.
+- Changes dollars: yes (line 6).
+
+## 3. Line 6: spouses whose family months differ
+
+- Source: "if you and your spouse are both eligible individuals and either of you has an HDHP with family coverage, you both are treated as having only the family coverage plan" (`::how-to-complete-part-i::b01`).
+- Doubt: the engine holds a count of months, not which months. When one spouse has family coverage for part of the year and the other has self-only months, the overlap is unknown.
+- Default: family every month for one spouse makes every eligible month of the other family. The case above is unsupported, with its reason, on line 3.
+- Changes dollars: no for the cases the engine computes.
+
+## 4. Line 18: the 2024 limits
+
+- Source: "You can use the Line 3 Limitation Chart and Worksheet ... for the year the contribution was made" (`::line-18::b01`).
+- Doubt: the 2024 instructions are not in the corpus. The engine uses the 2024 Form 8889 line 3 amounts: $4,150 self-only, $8,300 family, and $1,000 at 55 (`lines.ts`, LIMITS_2024).
+- Default: the stated fact gives the 2024 months by coverage, the total contributed for 2024, and the share of the 2024 family limit. The redetermined amount is the 2024 chart for those months; the family amount is multiplied by the share; the $1,000 is not shared (`::line-3::b02`, rule 6).
+- Changes dollars: yes (line 18). A failure in December 2025 of the 2025 testing period would use the 2025 limits; the fact names only the 2024 contributions.
+
+## 5. Line 17b: blank or 0
+
+- Source: "Enter on line 17b only 20% (0.20) of any amount included on line 16 that does not meet any of the exceptions" (`::exceptions-to-the-additional-20-tax::b01`).
+- Doubt: when every taxable distribution meets an exception, line 17b could print 0 or stay blank.
+- Default: blank, and Schedule 2 line 17c stays blank. Line 21 is blank too when line 20 is 0.
+- Changes dollars: no.
+
+## 6. Line 17a: the date the exception begins
+
+- Source: "The additional 20% tax does not apply to distributions made after the account beneficiary: Dies, Becomes disabled or Turns age 65" (`::exceptions-to-the-additional-20-tax::b01`).
+- Doubt: the 65th birthday is read from the date of birth (65 on or before December 31, 2024 means every 2025 distribution comes after it). For a birthday or a disability in 2025, the taxable part paid before it is a stated amount (`hsa.taxable_before_exception`), because line 15's medical expenses are not tied to one distribution.
+- Default: the stated part, capped at line 16. Death is not modeled: a beneficiary's own return after the account holder's death is out of scope (`::death-of-account-beneficiary::b01`).
+- Changes dollars: yes (line 17b), when the stated part is wrong.
+
+## 7. Line 6 on a separate return
+
+- Source: "Spouses who have separate HSAs and had family coverage under an HDHP at any time during 2025" (`::line-6::b01`); line 1, "regardless of whether you file jointly or separately".
+- Doubt: a separate return does not show whether the spouse has an HSA.
+- Default: with a family month on a separate return, the engine asks for the taxpayer's percent of the family limit (`hsa.family_limit_share`, 100 when the spouse has no HSA). On a joint return with no stated percent, the split is equal.
+- Changes dollars: yes (line 6).
+
+## 8. Line 4 with no Form 8853
+
+- Source: "Before you begin: Complete Form 8853 ... if required" (the 8889 form).
+- Default: blank when Form 8853 does not file (it was a gap before). The spouse's copy is a gap when Form 8853 files, because Form 8853 does not split lines 1 and 2 by spouse.
+- Changes dollars: no.
+
+## 9. Schedule CA: Part III income
+
+- Source: "Distributions from an HSA not used for qualified medical expenses, and included in federal income, are not taxable for California purposes" (`ca-540-sched-ca-inst-2025::sec::line-8-other-income::b03`).
+- Doubt: the California instruction names only distributions. Form 8889 line 20 (the last-month rule and a failed funding distribution) is in Schedule 1 line 8f too.
+- Default: Schedule CA line 8f column B takes line 16 of each Form 8889, not line 20. Not changed in this form's work.
+- Changes dollars: yes, for a California filer with Part III income.
+
+## Confidence by field group
+
+| Fields | Confidence |
+| --- | --- |
+| Header, lines 1, 2, 9, 14a, 14b | stated rule |
+| Line 3 (chart, last-month rule) | published example with numbers (Pub. 969 Examples 1 and 2, the Medicare example) |
+| Lines 4, 5, 8, 11, 12, 13, 14c, 15, 16 | stated rule |
+| Line 6 (split) | published example with numbers for the equal family split (Pub. 969 $10,550); own reading for the steps |
+| Line 7 | stated rule |
+| Line 10 | stated rule |
+| Lines 17a, 17b | stated rule; own reading for the part before the exception |
+| Line 18 | published example with numbers (Pub. 969 Examples 1 and 2, with the 2025 amounts); own reading for the 2024 amounts and the share |
+| Lines 19, 20, 21 | stated rule |
+
+## Proposals for a discussion
+
+- A qualified HSA funding distribution comes from an IRA. Form 1040 line 4b should leave it out and line 4c box 3 should say "HFD" (`irs-1040-inst-2025::sec::attach-form-s-1099-r-to::b04`, `::line-4c::b01`). Form 1040 does not do this today: its line 4c box 3 is unsupported, the catalog types the box 3 entry as an amount, not the "HFD" text, and Form 8606 would need the distribution left out too. This work fills Form 8889 line 10 from a stated amount and leaves Form 1040 alone; the carlinya scenario has no 1099-R for that reason. A change would add the amount to the IRA fact (as a rollover is), take it off line 4b, check box 3, and decide the box 3 entry's type.

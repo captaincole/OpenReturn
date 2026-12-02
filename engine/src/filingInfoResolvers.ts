@@ -25,9 +25,8 @@ import { form8697ReachesSchedule2, resolve8697Info } from "./federal/8697/resolv
 import { sendsToScheduleD } from "./federal/8824/receivers.js";
 import { resolve8824Info } from "./federal/8824/resolveInfo.js";
 import { resolve8828Info } from "./federal/8828/resolveInfo.js";
-import { resolve8853Info } from "./federal/8853/resolveInfo.js";
-import { SCHEDULE_2_LINES, form8853Reaches } from "./federal/8853/results.js";
 import { form8866ReachesSchedule2, resolve8866Info } from "./federal/8866/resolveInfo.js";
+import { healthAccountsReachSchedule2 } from "./federal/8889/schedule2.js";
 import { resolve8919Info } from "./federal/8919/resolveInfo.js";
 import { cleanVehicleSchedules } from "./federal/8936/resolveInfo.js";
 import { planForm8949Copies, totalsByBox } from "./federal/8949/copyPlan.js";
@@ -453,8 +452,8 @@ export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInf
     resolveScheduleHInfo(inputs).mustFile?.["schedule-h"]?.value,
     resolve6251Info(inputs).mustFile?.["form-6251"]?.value,
     resolve8962Info(inputs).mustFile?.["form-8962"]?.value,
-    // Form 8853 lines 9b and 13b (lines 17e and 17f).
-    form8853Reaches(resolve8853Info(inputs), SCHEDULE_2_LINES),
+    // Form 8853 lines 9b and 13b (lines 17e and 17f), Form 8889 lines 17b and 21 (lines 17c and 17d).
+    healthAccountsReachSchedule2(inputs),
     scheduleTwoNeededForEarlyDistributions(inputs),
     // A clean vehicle credit transferred to the dealer may be repaid on line 1b or 1c.
     cleanVehicleSchedules(inputs).repayment,
@@ -482,7 +481,7 @@ export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInf
       ? []
       : [
           {
-            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 8697 or Form 8866 has look-back interest owed (line 17n), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20)",
+            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 8697 or Form 8866 has look-back interest owed (line 17n), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20), or Form 8889 has an additional tax (lines 17c and 17d)",
             value: required,
           },
         ],
