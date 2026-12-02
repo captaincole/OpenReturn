@@ -148,6 +148,18 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-1.1.line.26": 9300,
     },
   },
+  "form-8606": {
+    engineFields: {
+      // Line 19 — Nonqualified distributions from Roth IRAs (the code J 1099-R)
+      "form-8606.1.line.19_nonqualified_roth_distributions": 600,
+      // Line 21 — Subtract line 20 from line 19
+      "form-8606.1.line.21_line_19_minus_line_20": 600,
+      // Line 22 — Basis in Roth IRA contributions
+      "form-8606.1.line.22_basis_roth_contributions": 10000,
+      // Line 23 — Subtract line 22 from line 21. If zero or less, enter -0-
+      "form-8606.1.line.23_line_21_minus_line_22": 0,
+    },
+  },
   "form-8889": {
     engineFields: {
       // Line 2 — HSA contributions you made for 2025

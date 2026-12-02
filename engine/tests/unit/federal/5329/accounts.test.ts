@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 import {
   HSA_COVERAGE_KEYS,
   SPOUSE_KEYS,
+  makeBusinessFactKey,
+  makePartnershipK1FactKey,
   makeRetirementDistributionFactKey,
   makeTaxFavoredAccountsFactKey,
   makeTraditionalIraFactKey,
@@ -165,6 +167,68 @@ describe("Form 5329 Part III from the facts", () => {
       traditional({ contributions: 5000 }),
     ]);
     expect(result.accounts?.partIII).toEqual({ kind: "gap", reason: COMPENSATION_GAP });
+  });
+
+  /*
+   * Net earnings from self-employment are compensation
+   * (irs-pub-590a-2025::sec::can-you-contribute-to-a-roth::b02), as Schedule 1
+   * line 20 reads them: Schedule SE line 6 less Schedule 1 lines 15 and 16.
+   */
+  const shop = (grossReceipts: number): Fact => ({
+    key: makeBusinessFactKey("shop"),
+    category: "self_employment",
+    value: {
+      owner: "taxpayer",
+      activity: "Repairs",
+      accountingMethod: "cash",
+      materiallyParticipated: true,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts,
+    },
+  });
+
+  it("a Schedule C filer with no W-2 within the limit files no Form 5329", () => {
+    const facts = [shop(90000), dob("05/05/1981"), traditional({ contributions: 5000 })];
+    const result = resolve(facts);
+    expect(result.files).toBe(false);
+    expect(result.schedule2).toBe(false);
+    const roth = resolve([
+      shop(90000),
+      dob("05/05/1981"),
+      accountsFact({ rothIraContributions: 5000 }),
+    ]);
+    expect(roth.accounts?.partIV.kind).toBe("lines");
+  });
+
+  it("self-employment compensation under the limit: $6,000 of profit, $5,000 contributed", () => {
+    // Line 3 6,000; line 4a 5,541; line 13 at most 424 (687 + 161, halved):
+    // compensation 6,000 − 424 = 5,576 (decision 5329-4), no excess.
+    const within = resolve([shop(6000), dob("05/05/1981"), traditional({ contributions: 5000 })]);
+    expect(within.files).toBe(false);
+    // $6,000 contributed: $424 over the 5,576 of compensation.
+    const over = resolve([shop(6000), dob("05/05/1981"), traditional({ contributions: 6000 })]);
+    expect(linesOf(over.accounts?.partIII).excess2025).toBe(424);
+  });
+
+  it("a profit under Schedule SE's $400 is compensation all the same", () => {
+    // $300 of profit: no self-employment tax, and $300 of compensation (irs-pub-590a-2025::sec::what-is-compensation::b03).
+    const over = resolve([shop(300), dob("05/05/1981"), traditional({ contributions: 1000 })]);
+    expect(linesOf(over.accounts?.partIII).excess2025).toBe(700);
+  });
+
+  it("a K-1 without self-employment earnings is not compensation; one with box 14 code A is a gap", () => {
+    const k1 = (boxes: object[]): Fact => ({
+      key: makePartnershipK1FactKey("oak"),
+      category: "k1",
+      value: { form: "1065", entityName: "Oak Partners", entityEin: "00-0000002", boxes },
+    });
+    const facts = [w2(4000), dob("05/05/1990"), traditional({ contributions: 5000 })];
+    const plain = resolve([...facts, k1([{ box: "1", amount: 3000 }])]);
+    expect(linesOf(plain.accounts?.partIII).excess2025).toBe(1000);
+    const earnings = resolve([...facts, k1([{ box: "14", code: "A", amount: 3000 }])]);
+    expect(earnings.accounts?.partIII).toEqual({ kind: "gap", reason: COMPENSATION_GAP });
   });
 
   it("a joint return under the two limits is the spousal IRA gap", () => {

@@ -13,7 +13,7 @@ import { gabrelleDecisions } from "./decisions.js";
 import { gabrelleExpected } from "./expected.js";
 import { GABRELLE_TAX_YEAR, GABRELLE_USER_ID, gabrelleFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5329", "schedule-2", "schedule-1", "form-8889", "form-1040"];
+const FORM_IDS = ["form-5329", "schedule-2", "schedule-1", "form-8606", "form-8889", "form-1040"];
 
 export const gabrelleScenario: Scenario = {
   name: "gabrelle",

@@ -33,7 +33,7 @@ Coverdell, QTP or ABLE amount is in income. The total goes to Schedule 2 line
 adds to the IRA deduction (Schedule 1 line 20). The Roth IRA limit is 0:
 the modified AGI of $178,900 is past $165,000 (Pub. 590-A Worksheet 2-1).
 
-Forms checked: Form 5329, Schedule 2, Schedule 1, Form 8889, Form 1040.
+Forms checked: Form 5329, Schedule 2, Schedule 1, Form 8606, Form 8889, Form 1040.
 
 ## Hand check
 
@@ -52,6 +52,7 @@ Forms checked: Form 5329, Schedule 2, Schedule 1, Form 8889, Form 1040.
 | 5329 lines 42–49 | 300; 0; 0; 0; 300; 700; 1,000; 60 | 5,000 − 4,300 (Form 8889 line 12); 6% of 1,000 |
 | 5329 lines 50–51 | 2,000; 120 | 21,000 − 19,000; 6% of 2,000 |
 | 5329 lines 52a–55 | 1,200; 3,000; 200; 1,000; 100; 375; 475 | 10% of 1,000; 25% of (2,000 − 500 waived) |
+| 8606 lines 19, 21–23 | 600; 600; 10,000; 0 | the code J row; her stated Roth basis covers it |
 | Schedule 2 line 8, 21 | 1,171 | 150 + 150 + 174 + 18 + 24 + 60 + 120 + 475 |
 | Form 8889 lines 2, 3, 12, 13 | 5,000; 4,300; 4,300; 4,300 | self-only, 12 months |
 | Schedule 1 line 13 | 4,300 | Form 8889 line 13 |
