@@ -6,7 +6,7 @@
 
 import type { BindingFn, FormatterFn } from "../../defineForm.js";
 import type { Form8949Box } from "../../facts/index.js";
-import { formatDollars, roundDollars, sum } from "../../money.js";
+import { formatDollars, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported } from "../../types.js";
 import type { ScheduleDFilingInfo } from "./filingInfo.js";
 import type { ScheduleD } from "./types.js";
@@ -54,7 +54,8 @@ function qofAmountOf(line: string, info: ScheduleDFilingInfo): number | undefine
  * adjustment the column is 0, so (h) = (d) − (e) + 0, and it prints blank:
  * "For most transactions, you don't need to complete columns (f) and (g) and
  * can leave them blank" (irs-8949-inst-2025::sec::part-ii::b30). A line with
- * no sale and no QOF row is blank.
+ * no sale and no QOF row is blank; lines 3 and 10 are blank with no adjusted
+ * row and no QOF row (the rule of Form 8949's column (g) total).
  */
 function boxBindings(line: string, boxes: Form8949Box[]): Record<string, Fn> {
   const totalsOf = (info: ScheduleDFilingInfo) =>
@@ -78,9 +79,13 @@ function boxBindings(line: string, boxes: Form8949Box[]): Record<string, Fn> {
     const gap = gapOf(info) ?? qofGapOf(line, info);
     if (gap !== undefined) return unsupported(gap);
     if (waits(info)) return undefined;
-    const qof = qofAmountOf(line, info);
-    if (totalsOf(info).length === 0 && qof === undefined) return undefined;
-    return roundDollars(sum(...boxes.map((box) => info.form8949Adjustments?.[box]), qof));
+    const rows = boxes.map((box) => info.form8949Adjustments?.[box]);
+    if (QOF_TERM[line] === undefined) {
+      return totalsOf(info).length > 0 ? roundDollars(sum(...rows)) : undefined;
+    }
+    // Lines 3 and 10: only an adjusted row or a QOF row prints an amount.
+    const adjusted = rows.some((amount) => amount !== undefined);
+    return sumOrBlank(adjusted ? roundDollars(sum(...rows)) : undefined, qofAmountOf(line, info));
   };
   return {
     [`0.line.${line}_proceeds`]: column("proceeds"),
@@ -114,12 +119,15 @@ function boxBindings(line: string, boxes: Form8949Box[]): Record<string, Fn> {
  */
 const blankByChoice: Fn = () => undefined;
 
-/* Column (g) of a box line prints blank at 0 (boxBindings). */
+/*
+ * Column (g) of lines 1b, 2, 8b and 9 prints blank at 0 (boxBindings); lines 3
+ * and 10 are blank with no adjusted row and no QOF row.
+ */
 export function adjustmentFormatters(): Partial<Record<keyof ScheduleD, FormatterFn<unknown>>> {
   const blankAtZero: FormatterFn<unknown> = (value) =>
     value === 0 ? "" : formatDollars(value as number);
   return Object.fromEntries(
-    BOX_LINES.map(([line]) => [`0.line.${line}_adjustments`, blankAtZero]),
+    ["1b", "2", "8b", "9"].map((line) => [`0.line.${line}_adjustments`, blankAtZero]),
   ) as Partial<Record<keyof ScheduleD, FormatterFn<unknown>>>;
 }
 
