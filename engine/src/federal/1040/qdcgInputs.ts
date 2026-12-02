@@ -66,9 +66,9 @@ const positiveOrZero = (value: unknown): number =>
 /*
  * MANUAL EDIT: the Schedule D Tax Worksheet takes the place of the QDCG
  * worksheet when Schedule D line 18 or 19 is more than zero and lines 15 and 16
- * are gains (irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b01). Line 19
- * has an amount only on a Yes to line 17 (both gains); line 18 is never figured
- * (it is unsupported), so it counts as zero. Undefined: use the QDCG worksheet.
+ * are gains (irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b01). Lines 18
+ * and 19 have an amount only on a Yes to line 17 (both gains). Undefined: use
+ * the QDCG worksheet.
  */
 export function scheduleDWorksheetTax(
   form: ReturnAccessor,
@@ -96,7 +96,8 @@ export function scheduleDWorksheet(
     positiveOrZero(form["schedule-d.1.line.19_unrecaptured_sec1250_gain"]) -
       left.unrecapturedSection1250Gain,
   );
-  if (line19 === 0) return undefined;
+  const line18 = positiveOrZero(form["schedule-d.1.line.18_rate_gain_worksheet_amount"]);
+  if (line19 === 0 && line18 === 0) return undefined;
   const lessGain = (value: unknown) => atLeast(0, positiveOrZero(value) - left.netCapitalGain);
   return computeScheduleDTax({
     taxableIncome,
@@ -105,7 +106,7 @@ export function scheduleDWorksheet(
     form4952Line4e: positiveOrZero(form["form-4952.0.line.4e_smaller_net_gain_or_capital_gain"]),
     scheduleDLine15: lessGain(form["schedule-d.0.line.15_net_long_term_gain_loss"]),
     scheduleDLine16: lessGain(form["schedule-d.1.line.16_combined_gain_loss"]),
-    scheduleDLine18: positiveOrZero(form["schedule-d.1.line.18_rate_gain_worksheet_amount"]),
+    scheduleDLine18: line18,
     scheduleDLine19: line19,
     filingStatus,
   });

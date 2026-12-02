@@ -5,7 +5,7 @@
  * summary is one, and blank while the line 8 answer is missing.
  */
 
-import { atLeast, numberOrBlank, roundDollars } from "../../money.js";
+import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { unrecapturedSection1250Gain } from "../../worksheets/unrecapturedSection1250.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
@@ -47,6 +47,12 @@ export interface WorksheetReturnAmounts {
   installmentNotInPartI?: number;
   /* A Form 6252 amount for the worksheet waits for an answer: the line is blank. */
   installmentWaits?: boolean;
+  /* Worksheet line 5: a K-1 from a partnership or an S corporation. */
+  partnershipOrSCorporation?: number;
+  /* Worksheet line 11, besides Form 1099-DIV box 2b: a K-1 from an estate or a trust. */
+  estateOrTrust?: number;
+  /* Worksheet line 14: lines 1 through 4 of the 28% Rate Gain Worksheet, or 0. */
+  rate28Gain?: number;
 }
 
 /*
@@ -55,27 +61,33 @@ export interface WorksheetReturnAmounts {
  * Lines 4 and 12 take Form 6252's unrecaptured section 1250 gain
  * (irs-1040sd-inst-2025::sec::line-4::b01, line-12::b01; 6252/lines.ts). Line 10
  * and the rest of line 12 are 0: no partnership interest sale or other section
- * 1250 sale outside Part I has a fact.
+ * 1250 sale outside Part I has a fact. Without Form 4797 the worksheet skips
+ * lines 1 through 9: "If you aren't reporting a gain on Form 4797, line 7, skip
+ * lines 1 through 9 and go to line 10" (::b01).
  */
 export function scheduleDLine19FromForm4797(
   info: Form4797FilingInfo,
   amounts: WorksheetReturnAmounts,
 ): Amount {
-  const gap = summaryGap(info) ?? amounts.otherSourceGap;
+  const files = form4797Files(info);
+  const gap = (files ? summaryGap(info) : undefined) ?? amounts.otherSourceGap;
   if (gap) return gap;
-  const lines = info.form4797;
-  if (lines === undefined || lines.waitsForLine8 || amounts.installmentWaits) return undefined;
+  const lines = files ? info.form4797 : undefined;
+  if (files && (lines === undefined || lines.waitsForLine8)) return undefined;
+  if (amounts.installmentWaits) return undefined;
   const line7 = numberOrBlank(amounts.scheduleDLine7) ?? 0;
   const result = unrecapturedSection1250Gain({
-    form4797Line7Gain: lines.line7,
-    form4797Line8: lines.line8,
-    section1250Properties: info.form4797Section1250 ?? [],
+    form4797Line7Gain: lines?.line7,
+    form4797Line8: lines?.line8,
+    section1250Properties: files ? (info.form4797Section1250 ?? []) : [],
     installmentSales: amounts.installmentSales ?? 0,
-    partnershipOrSCorporation: 0,
+    partnershipOrSCorporation: amounts.partnershipOrSCorporation ?? 0,
     partnershipInterestSale: 0,
-    reportedOnStatements: roundDollars(amounts.dividendUnrecaptured1250 ?? 0),
+    reportedOnStatements: roundDollars(
+      sum(amounts.dividendUnrecaptured1250, amounts.estateOrTrust),
+    ),
     notInPartI: amounts.installmentNotInPartI ?? 0,
-    rate28Gain: 0,
+    rate28Gain: amounts.rate28Gain ?? 0,
     scheduleDLine7Loss: atLeast(0, -line7),
     longTermLossCarryover: numberOrBlank(amounts.scheduleDLine14) ?? 0,
   });
