@@ -58,7 +58,11 @@ function form8995(facts: TaxFactRow[]) {
     const field = form?.fields.find((each) => each.fieldId === `form-8995.0.${line}`);
     return field?.result.ok ? field.result.value : undefined;
   };
-  return { files: form?.mustFile.ok ? form.mustFile.value : undefined, value };
+  const isGap = (line: string) => {
+    const result = form?.fields.find((each) => each.fieldId === `form-8995.0.${line}`)?.result;
+    return result !== undefined && !result.ok && result.unsupported === true;
+  };
+  return { files: form?.mustFile.ok ? form.mustFile.value : undefined, value, isGap };
 }
 
 describe("Form 8995", () => {
@@ -94,6 +98,17 @@ describe("Form 8995", () => {
       200,
     ]);
     expect(["line.2", "line.4", "line.5"].map(form.value)).toEqual([350, 350, 70]);
+  });
+
+  it("counts a sixth business on line 2 and marks the missing statement on row v", () => {
+    // Six businesses, each under $400: no Schedule SE. line-2::b01 asks for a statement.
+    const ids = ["a", "b", "c", "d", "e", "f"];
+    const form = form8995(
+      ids.map((id, index) => business(id, { grossReceipts: 10 * (index + 1) })),
+    );
+    expect(form.files).toBe(true);
+    expect(form.isGap("line.1v_a")).toBe(true);
+    expect(["line.1v_b", "line.1v_c", "line.2"].map(form.value)).toEqual(["900456789", 50, 210]);
   });
 
   it("leaves the totals blank while a business's QBI is not known", () => {

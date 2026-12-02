@@ -66,9 +66,10 @@ describe("who files Form 2555", () => {
   it("no Form 2555 fact: no form, and every line that would take its results keeps its old value", () => {
     const run = evaluate(bair, without2555(bair));
     expect(run.files("form-2555")).toBe(false);
-    // Schedule 1 filed only for line 8d; Schedule 8812 line 2b keeps its old reason.
+    // Schedule 1 filed only for line 8d; Schedule 8812 line 2b is blank: nothing is excluded.
     expect(run.files("schedule-1")).toBe(false);
-    expect(run.isGap("schedule-8812", "0.line.2b_form_2555_lines_45_50")).toBe(true);
+    expect(run.isGap("schedule-8812", "0.line.2b_form_2555_lines_45_50")).toBe(false);
+    expect(run.value("schedule-8812", "0.line.2b_form_2555_lines_45_50")).toBeUndefined();
     expect(run.value("schedule-8812", "0.line.3_modified_agi")).toBe(229_800);
     // Line 16 is the plain QDCG worksheet: the wages are all taxed.
     expect(run.value("form-1040", "line.11b")).toBe(229_800);

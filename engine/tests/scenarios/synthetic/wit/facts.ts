@@ -51,6 +51,7 @@ const windWorks: BusinessFactValue = {
   materiallyParticipated: true,
   startedThisYear: false,
   paymentsRequire1099: true,
+  filedRequired1099: true,
   sellsGoods: false,
   grossReceipts: 468000,
   expenses: {

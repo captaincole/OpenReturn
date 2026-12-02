@@ -41,7 +41,7 @@ import {
   type BusinessExpenses,
   type BusinessFactValue,
 } from "./business.js";
-import { placesPersonalProperty, type ScopedDepreciation } from "./depreciation.js";
+import { hasSection179, placesPersonalProperty, type ScopedDepreciation } from "./depreciation.js";
 import { empowermentZoneFigures } from "./empowermentZone.js";
 import { paidLeaveFigures, wageCreditsBesideForm8994 } from "./paidFamilyLeave.js";
 import { statedRentalsOnReturn, type RentalFactValue } from "./rental.js";
@@ -53,32 +53,49 @@ import { workOpportunityCreditByActivity } from "./workOpportunity.js";
 type FactRow = { key: string; value: unknown; category: string };
 type Activity = { key: string; value: BusinessFactValue | RentalFactValue };
 
-function activitiesWithPersonalProperty(facts: ReadonlyArray<FactRow>, joint: boolean): number {
+/* How many of the return's activities pass the test: the depreciation scope a Form 4562 spans. */
+function activitiesWith(
+  facts: ReadonlyArray<FactRow>,
+  joint: boolean,
+  test: (depreciation: BusinessFactValue["depreciation"]) => boolean = placesPersonalProperty,
+): number {
   const activities: Activity[] = [
     ...statedBusinessesOnReturn(facts, joint).businesses,
     ...statedRentalsOnReturn(facts, joint).properties,
   ];
-  return activities.filter((activity) => placesPersonalProperty(activity.value.depreciation))
-    .length;
+  return activities.filter((activity) => test(activity.value.depreciation)).length;
 }
 
-function marked<T extends Activity>(activities: T[], shared: boolean): T[] {
-  if (!shared) return activities;
-  return activities.map((activity) =>
-    placesPersonalProperty(activity.value.depreciation)
-      ? {
-          ...activity,
-          value: {
-            ...activity.value,
-            depreciation: {
-              ...activity.value.depreciation,
-              personalPropertyInOtherActivities: true,
-            } satisfies ScopedDepreciation,
-          },
-        }
-      : activity,
-  );
+const activitiesWithPersonalProperty = (facts: ReadonlyArray<FactRow>, joint: boolean) =>
+  activitiesWith(facts, joint);
+
+/*
+ * The return's depreciation scope on each activity: the mid-quarter test, and
+ * (Form 4562 line 12) a section 179 deduction that two or more activities share.
+ */
+function marked<T extends Activity>(
+  activities: T[],
+  shared: boolean,
+  section179Shared = false,
+): T[] {
+  if (!shared && !section179Shared) return activities;
+  return activities.map((activity) => {
+    const depreciation = activity.value.depreciation;
+    const personal = shared && placesPersonalProperty(depreciation);
+    const section179 = section179Shared && hasSection179(depreciation);
+    if (!personal && !section179) return activity;
+    const scoped: ScopedDepreciation = {
+      ...depreciation,
+      ...(personal ? { personalPropertyInOtherActivities: true } : {}),
+      ...(section179 ? { section179InOtherActivities: true } : {}),
+    };
+    return { ...activity, value: { ...activity.value, depreciation: scoped } };
+  });
 }
+
+/* Two or more activities have a section 179 election or carryover (Form 4562 line 12, the "Summary"). */
+const section179Shared = (facts: ReadonlyArray<FactRow>, joint: boolean) =>
+  activitiesWith(facts, joint, hasSection179) >= SHARED_TEST_MINIMUM;
 
 const SHARED_TEST_MINIMUM = 2;
 
@@ -476,7 +493,7 @@ export function businessesBeforeInterestLimit(facts: ReadonlyArray<FactRow>, joi
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   // Form 3115: the 2025 part of a section 481(a) adjustment, on line 6 or in Part V (federal/3115/placement.ts).
   const recaptured = withMethodChangeAdjustments(
-    withRecapture(marked(result.businesses, shared), facts, joint),
+    withRecapture(marked(result.businesses, shared, section179Shared(facts, joint)), facts, joint),
     facts,
   );
   // Form 8594: a purchase's Classes VI and VII amortization, or its gap (federal/8594/figures.ts).
@@ -575,7 +592,10 @@ export function rentalsOnReturn(facts: ReadonlyArray<FactRow>, joint: boolean) {
   const result = statedRentalsOnReturn(facts, joint);
   const shared = activitiesWithPersonalProperty(facts, joint) >= SHARED_TEST_MINIMUM;
   // Form 3115: a negative adjustment on line 19, a positive one a gap (federal/3115/placement.ts).
-  const changed = withRentalMethodChanges(marked(result.properties, shared), facts);
+  const changed = withRentalMethodChanges(
+    marked(result.properties, shared, section179Shared(facts, joint)),
+    facts,
+  );
   const credited = withHomeCredits(changed, facts);
   const deducted = withBuildingDeductions(credited, facts, joint, onLine19);
   // Form 8873 line 52 on line 19 (federal/8873/placement.ts).
