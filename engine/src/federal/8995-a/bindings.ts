@@ -11,14 +11,10 @@ import {
   qualifiedDividendsPlusNetCapitalGain,
   taxableIncomeBeforeQbi,
 } from "../qbi/lines.js";
+import { namesOnReturn } from "../returnNames.js";
 import type { Form8995AFilingInfo } from "./filingInfo.js";
 import { aboveThreshold, needsScheduleA, partIBusinesses, qbiLimits } from "./lines.js";
-import {
-  line29Carryforward,
-  line30Combined,
-  line40CarriedForward,
-  namesShownOnReturn,
-} from "./reitPtp.js";
+import { line29Carryforward, line30Combined, line40CarriedForward } from "./reitPtp.js";
 import {
   AGGREGATION_GAP,
   isAggregated,
@@ -312,7 +308,8 @@ export function register(): void {
           ? Math.min(line32, line36)
           : undefined;
       },
-      "0.header.name": (_, info) => namesShownOnReturn(info),
+      // "Name(s) shown on return" (irs-8995a-face-2025::sec::face-header::b01): the shared rule.
+      "0.header.name": (_, info) => namesOnReturn(info),
       "0.header.taxpayer_id": (_, info) => info.taxpayerSSN,
       // MANUAL EDIT: Parts I and II, one column per Part I business (partIBusinesses).
       "0.part1.business_a_name": (form, info) => businessIn(form, info, "a")?.name,

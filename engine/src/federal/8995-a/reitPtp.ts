@@ -1,4 +1,4 @@
-/* Form 8995-A Part IV, the REIT/PTP lines 29, 30 and 40, and the name above Part I: pure arithmetic. */
+/* Form 8995-A Part IV, the REIT/PTP lines 29, 30 and 40: pure arithmetic. */
 
 import { atLeast, roundDollars, sum } from "../../money.js";
 
@@ -35,26 +35,4 @@ export function line40CarriedForward(
 ): number | undefined {
   if (line28 === undefined && line29 === undefined) return undefined;
   return atLeast(0, sum(line29) - sum(line28));
-}
-
-export interface ReturnNames {
-  filingStatus?: string;
-  taxpayerFirstName?: string;
-  taxpayerLastName?: string;
-  spouseFirstName?: string;
-  spouseLastName?: string;
-}
-
-/*
- * "Name(s) shown on return" (irs-8995a-face-2025::sec::face-header::b01): the
- * taxpayer's name, and on a joint return the spouse's too, as Form 8995 prints it.
- * Blank while the taxpayer's first or last name is missing.
- */
-export function namesShownOnReturn(names: ReturnNames): string | undefined {
-  if (!names.taxpayerFirstName || !names.taxpayerLastName) return undefined;
-  const taxpayer = `${names.taxpayerFirstName} ${names.taxpayerLastName}`;
-  const joint = names.filingStatus === "married_filing_jointly";
-  return joint && names.spouseFirstName && names.spouseLastName
-    ? `${taxpayer} and ${names.spouseFirstName} ${names.spouseLastName}`
-    : taxpayer;
 }

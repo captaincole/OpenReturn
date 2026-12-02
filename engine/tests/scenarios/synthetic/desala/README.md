@@ -34,7 +34,7 @@ Forms that file: Form 1040, Schedules 1, 2, B, C and SE, Forms 8959, 8960 and 89
 | --- | --- | --- |
 | Schedule C lines 28, 31 | 12,000 + 36,000 + 140,000 + 8,000 + 60,000; 520,000 − 256,000 | 256,000; 264,000 |
 | Schedule SE lines 4a, 10, 11, 13 | × 0.9235; 176,100 × 12.4%; × 2.9%; half of 28,906 | 243,804; 21,836; 7,070; 14,453 |
-| 8995-A name | joint return | Desala Tarrowind and Halvor Tarrowind |
+| 8995-A name | joint return | Desala Tarrowind & Halvor Tarrowind |
 | 8995-A lines 2, 3 | 264,000 − 14,453; × 20% | 249,547; 49,909 |
 | 8995-A lines 4 to 10 | 60,000; 30,000; 15,000; 200,000; 5,000; 20,000; greater of 30,000 and 20,000 | 30,000 on line 10 |
 | 8995-A lines 11, 13, 15, 16, 27 | smaller of 49,909 and 30,000; above the range, no Part III | 30,000 |

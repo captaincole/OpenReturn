@@ -15,7 +15,6 @@ import {
   line29Carryforward,
   line30Combined,
   line40CarriedForward,
-  namesShownOnReturn,
 } from "../../../../src/federal/8995-a/reitPtp.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
@@ -60,28 +59,6 @@ describe("Form 8995-A lines 30 and 40: the two sides of lines 28 and 29", () => 
         expect(income - carried).toBe(line28 - (line29 ?? 0));
       }
     }
-  });
-});
-
-describe("Form 8995-A name(s) shown on return", () => {
-  it.each([
-    ["single", { filingStatus: "single" }, "Desala Tarrowind"],
-    [
-      "joint: both spouses",
-      { filingStatus: "married_filing_jointly" },
-      "Desala Tarrowind and Halvor Tarrowind",
-    ],
-    ["separate: the filer only", { filingStatus: "married_filing_separately" }, "Desala Tarrowind"],
-    ["no last name: blank", { taxpayerLastName: undefined }, undefined],
-  ] as Array<[string, object, string | undefined]>)("%s", (_, change, expected) => {
-    const names = {
-      taxpayerFirstName: "Desala",
-      taxpayerLastName: "Tarrowind",
-      spouseFirstName: "Halvor",
-      spouseLastName: "Tarrowind",
-      ...change,
-    };
-    expect(namesShownOnReturn(names)).toBe(expected);
   });
 });
 
@@ -132,7 +109,7 @@ describe("Form 8995-A Part IV on a whole return (desala)", () => {
     expect(line("1.line.31")).toBe(0);
     expect(line("1.line.39")).toBe(30000);
     expect(line("1.line.40")).toBe(2000);
-    expect(line("0.header.name")).toBe("Desala Tarrowind and Halvor Tarrowind");
+    expect(line("0.header.name")).toBe("Desala Tarrowind & Halvor Tarrowind");
     expect(value("form-1040", "line.13a")).toBe(30000);
   });
 
