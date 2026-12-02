@@ -54,6 +54,36 @@ so the form has no `DECISIONS.md`.
 - Default: the fact holds a list, and each listed method checks its box.
 - Changes dollars: no.
 
+### 6. Which Part III line a cost goes on (lines 36, 38, 39)
+
+- Source: line 36 "includes the cost of all raw materials or parts purchased
+  for manufacture into a finished product"
+  (`irs-pub-334-2025::sec::line-36-purchases-less-cost-of::b01`); line 38
+  "Materials and supplies, such as hardware and chemicals, used in
+  manufacturing goods" (`irs-pub-334-2025::sec::line-39-other-costs::b01`);
+  line 39 "Containers and packages that are an integral part of the product
+  ... Freight-in" (`irs-pub-334-2025::sec::line-39-other-costs-2::b01`).
+- Default: the taxpayer states each amount on its line; the engine does not
+  move a cost between lines. The fact kind's comments name the Pub. 334 rule
+  for each line. The blind fill put a maker's lumber on line 38 and packaging
+  that is part of the product on line 38; Pub. 334 puts them on lines 36 and
+  39.
+- Changes dollars: on lines 36, 38 and 39 only (a furniture maker: $48,000
+  of lumber and hardware on line 36 or line 38). Lines 40, 42, 4 and 5 do not
+  change.
+
+### 7. Line 40 adds rounded lines
+
+- Source: "Add lines 35 through 39" (the form face); the 1040 rule "include
+  cents when adding the amounts and round off only the total" is written for
+  amounts from documents.
+- Default: each Part III line is rounded, and line 40 adds the rounded lines
+  (CLAUDE.md: a line that the form defines as arithmetic on other lines uses
+  their rounded values). The blind fill did the same.
+- Changes dollars: by $1 at most per half-dollar line. Lines of $2,000.50,
+  $9,999.50 and $15,000.50 give line 40 $27,002; adding the cents first gives
+  $27,001.
+
 ## Proposals for a discussion
 
 ### A. Statutory employees (line 1's box)
@@ -79,6 +109,20 @@ so the form has no `DECISIONS.md`.
   Part III still compute.
 - Proposal: a shared way to print an attached statement. It would serve
   these two boxes, line 35 (item 1) and the Part V rows past the ninth.
+
+## Second opinions
+
+- PolicyEngine-US 2.155.7 (commit edf32cac4b): it does not model Schedule C.
+  Its `self_employment_income` is a bare input (the net profit), which
+  `taxable_self_employment_income` reads for Schedule SE and
+  `qualified_business_income` reads for Form 8995. It has no gross receipts,
+  no Part III, no vehicle questions and no statutory employee box, so it
+  cannot check these lines. Its net-profit path (one amount to Schedule SE and
+  QBI) matches the engine's one path from line 31.
+- No other reference implementation is named in the repository.
+- Blind fill (14 cases, lines 3, 4, 5, 35 to 42): every line 3, 4, 5, 40, 41
+  and 42 agrees. The differences are where a stated cost goes (item 6) and
+  line 36 blank against 0 for a bakery with no purchases.
 
 ## Confidence
 

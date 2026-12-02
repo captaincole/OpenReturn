@@ -15,13 +15,26 @@ export interface BusinessCostOfGoodsSold {
   inventoryChange?: boolean;
   /* Line 35: inventory at the beginning of the year (0 when none). */
   beginningInventory?: number;
-  /* Line 36: purchases of goods for sale, before the cost of items withdrawn for personal use. */
+  /*
+   * Line 36: purchases of goods for sale, before the cost of items withdrawn for personal use.
+   * A maker's raw materials and parts go here (irs-pub-334-2025::sec::line-36-purchases-less-cost-of::b01:
+   * "this includes the cost of all raw materials or parts purchased for manufacture into a finished product").
+   */
   purchases?: number;
   /* Line 36: the cost of items withdrawn for personal use, subtracted from purchases. */
   personalWithdrawals?: number;
-  costOfLabor?: number; // 37
-  materialsAndSupplies?: number; // 38
-  otherCosts?: number; // 39
+  /* Line 37: direct and indirect labor of a maker (irs-pub-334-2025::sec::line-37-cost-of-labor::b01). */
+  costOfLabor?: number;
+  /*
+   * Line 38: materials and supplies used in making the goods (irs-pub-334-2025::sec::line-39-other-costs::b01:
+   * "Materials and supplies, such as hardware and chemicals, used in manufacturing goods").
+   */
+  materialsAndSupplies?: number;
+  /*
+   * Line 39: other costs, such as containers that are part of the product and freight-in
+   * (irs-pub-334-2025::sec::line-39-other-costs-2::b01).
+   */
+  otherCosts?: number;
   /* Line 41: inventory at the end of the year (0 when none). */
   endingInventory?: number;
 }
