@@ -183,8 +183,10 @@ export function accountsOf(
 ): Form5329Accounts {
   const answers = readTaxFavoredAccountsFact(inputs.factByKey, owner);
   const notOnLine19 = readRothIraFact(inputs.factByKey, owner)?.notOnLine19 ?? 0;
-  // MANUAL EDIT: a taxable ABLE distribution stated for Schedule 1 line 8q files Part II too, on the taxpayer's form:
-  // "You received taxable distributions from Coverdell ESAs, QTPs, or ABLE accounts" (irs-5329-inst-2025::sec::who-must-file::b02).
+  /*
+   * MANUAL EDIT: a taxable ABLE distribution stated for Schedule 1 line 8q files Part II too, on the taxpayer's form:
+   * "You received taxable distributions from Coverdell ESAs, QTPs, or ABLE accounts" (irs-5329-inst-2025::sec::who-must-file::b02).
+   */
   const ableOnLine8q =
     owner === "taxpayer" && (num(inputs, OTHER_INCOME_KEYS.ableTaxableDistributions) ?? 0) > 0;
   return {
