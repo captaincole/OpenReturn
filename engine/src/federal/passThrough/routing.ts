@@ -101,6 +101,8 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     other_tax_exempt_income: "form_7203",
     nondeductible_expenses: "form_7203",
     distribution: "form_7203",
+    // irs-1120sk1-inst-2025::sec::box-16-items-affecting-shareholder-basis::b02: code E, Form 7203 Part II; a gain stops the K-1 (basis.ts)
+    loan_repayment: "form_7203",
     // irs-1120sk1-inst-2025::sec::box-16-items-affecting-shareholder-basis::b02: code F; Form 1116 reads Schedule K-3 instead
     foreign_tax_paid: "schedule_3_line_1",
     // irs-1120sk1-inst-2025::sec::box-17-other-information::b11

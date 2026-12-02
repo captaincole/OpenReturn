@@ -57,6 +57,7 @@ export const battery: BusinessFactValue = {
   materiallyParticipated: true,
   startedThisYear: false,
   paymentsRequire1099: true,
+  filedRequired1099: true,
   sellsGoods: false,
   grossReceipts: 3900000,
   expenses: {

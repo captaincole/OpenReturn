@@ -60,7 +60,7 @@ layers, and each layer reads only the one before it.
 | 1120-S | box 7, box 8a net short-term and long-term gain or allowed loss | `schedule_d_line_5`, `schedule_d_line_12` | Schedule D lines 5 and 12 |
 | 1120-S | box 12 charitable contributions, allowed | `schedule_a_line_11` | Schedule A line 11 for code A (cash, 60%); any other code is unsupported there |
 | 1120-S | box 16 code A tax-exempt interest | `form_1040_line_2a` | Form 1040 line 2a |
-| 1120-S | box 16 codes B, C, D | `form_7203` | the basis computation only (Form 7203 lines 3k, 8a, 6) |
+| 1120-S | box 16 codes B, C, D, E | `form_7203` | the basis computation only (Form 7203 lines 3k, 8a, 6, and Part II line 19); a gain on the repayment stops the K-1 |
 | 1120-S | box 16 code F foreign taxes | `schedule_3_line_1` | unsupported there: the credit comes from Schedule K-3, which the engine does not read; Form 7203 line 46 still takes it |
 | 1120-S | box 17 code V statement | `qbi` | one more business on Form 8995 or 8995-A (`qbi/`), its QBI scaled to the allowed loss |
 | 1120-S, 1065 | box 17 code AC, box 20 code AG: gross receipts for section 448(c) | `no_line` | none: it informs Form 8990 only |
@@ -152,10 +152,17 @@ fact holds the owner's estimates and nothing stops.
 - QBI counts only the allowed loss: the statement's QBI is scaled to the part
   of the business losses the limits allow, and a net QBI loss carries forward
   on Form 8995 line 16.
-- Not yet: a distribution above stock basis (a capital gain on Form 8949), a
-  loan repayment (Form 7203 Part II Section C), a sale of stock, the section
-  1.1367-1(g) election, and a carried loss on Form 8995-A. Each is unsupported
-  with a reason. With an excess business loss and two or more businesses
+- Every Form 7203 line (scenario `coiren`): one Part II column for each loan
+  in the `loans` list of the Form 7203 answers (the fact
+  `stock_basis.<K-1 key>`, `facts/kinds/stockBasisAnswers.ts`, set on the
+  entity as `stockBasis`; `debtBasis.ts`), the restoration of a
+  reduced loan basis, a loan repayment (box 16 code E) and its gain (Section
+  C), the section 1.1367-1(g) election, and the owner's stated adjustments
+  for lines 3j, 3l, 3m, 8b, 8c and 13 (`stockBasis.ts`). A K-1 with a credit
+  waits for the line 8c answer.
+- Not yet: the gain of a distribution above stock basis or of a loan
+  repayment (Form 8949, Form 4797), a sale of stock, and a carried loss on
+  Form 8995-A. Each is unsupported with a reason. With an excess business loss and two or more businesses
   with a loss on Form 461, a QBI line that adds a losing business is a gap;
   with one, the excess comes off that business's QBI loss
   (`qbi/excessBusinessLoss.ts`).
