@@ -43,7 +43,14 @@ of `DECISIONS.md`.
    text says; the amount itself does not print. Dollars: no.
 5. **Rounding in Worksheet II.** Lines 11 and 13 keep cents and line 14 is
    rounded once, as Form 2210's worksheet. Installments and withholding
-   shares are whole dollars. Dollars: $1 at most.
+   shares are whole dollars. Dollars: $1 at most. The worksheet's cells are
+   "$" boxes with no rounding rule (`part-ii-figure-the-penalty-complete-line-10-through-line-13-of-each-column-before-going-to-the-next-column::b01`),
+   and no FTB text says to round each cell. A blind fill that rounded each
+   part of an underpayment got $1,221 where the engine gets $1,222 (exact
+   $1,221.56: withholding of $2,000, $3,000, $5,000 and $30,000 against
+   required installments of $13,500, $18,000, $0 and $13,500). The engine
+   keeps one rounding of the total, the rule the engine applies to every
+   total of computed rows.
 6. **The day the balance was paid.** Line 12 and Worksheet II count to "the
    date the amount ... was paid or 4/15/26, whichever is earlier". The
    taxpayer states the day (`ca_estimated_tax_penalty.underpayment_paid_on`);
@@ -95,7 +102,12 @@ of `DECISIONS.md`.
     table, not FTB 3800's tax. Rare; not handled.
 18. **Amended returns and fiscal years.** General Information J and the fiscal
     dates are not modeled: the engine has one calendar-year return.
-19. **jordan's Part III.** The rules before this change printed 0 in many Part
+19. **A waiver larger than the penalty.** "Subtract the amount you want
+    waived from the total penalty you figured" (`c-waiver-of-the-penalty::b02`)
+    sets no floor. The engine stops line 13 at 0 (`afterWaiver` in `form.ts`):
+    a $100 waiver against a $50 penalty prints 0, not -$50. A blind fill
+    did the same. Dollars: no refund comes from a waiver.
+20. **jordan's Part III.** The rules before this change printed 0 in many Part
     III boxes although jordan does not use the annualized method. Part III is
     now blank unless question 2 is Yes ("Use this schedule ONLY if you earned
     taxable income at an UNEVEN RATE").
@@ -115,6 +127,20 @@ of `DECISIONS.md`.
    on a return with no Form 540.
 3. **A statement for a long waiver explanation** (item 3): the engine writes
    no attached statements.
+
+## Second opinions
+
+- **PolicyEngine-US** (version 2.162.1, commit 50af7fba69): it does not
+  model FTB 5805 or California's estimated tax penalty; no variable or
+  parameter under `gov/states/ca` names an underpayment, an installment or
+  an estimated payment. Its behavioral health (mental health services) tax
+  is 1% of taxable income over $1,000,000, the same as Part III line 14b's
+  constants. No disagreement.
+- **IRS Direct File** fills federal returns only, so it has no FTB 5805 logic.
+- **A blind fill** of 14 cases from the blank form and instructions agreed
+  on every dollar but one: the rounding of Worksheet II (item 5). The other
+  differences were Part II line 8 printed as 0 where the engine leaves it
+  blank with no estimated payments.
 
 ## Confidence by field group
 
