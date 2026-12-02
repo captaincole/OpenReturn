@@ -13,6 +13,7 @@ import type { Form8919FilingInfo } from "../8919/filingInfo.js";
 import type { Form8936FilingInfo } from "../8936/filingInfo.js";
 import type { Form8978FilingInfo } from "../8978/filingInfo.js";
 import type { Form965AFilingInfo } from "../965-a/filingInfo.js";
+import type { Schedule2OwnInfo } from "./resolveInfo.js";
 
 /*
  * Line 5 adds a second Form 4137 (a spouse's) from its filers, and line 6 a
@@ -24,11 +25,13 @@ import type { Form965AFilingInfo } from "../965-a/filingInfo.js";
  * Form 8866's net interest owed. Line 17z reads Form 8978's line 14 total.
  * Line 16 adds Form 8611's copies.
  * Lines 1d–1f, 1y, 17a, 17z and 19 read the figured Form 4255. Line 20 reads
- * Form 965-A's Part II totals.
+ * Form 965-A's Part II totals. Line 4's boxes and lines 13, 14, 15, 17g to 17k,
+ * 17m and 17o read facts only (resolveInfo.ts).
  */
 export interface Schedule2FilingInfo
   extends
     BaseFilingInfo,
+    Partial<Schedule2OwnInfo>,
     Form1116FilingInfo,
     Form8936FilingInfo,
     Pick<Form4137FilingInfo, "form4137Filers">,

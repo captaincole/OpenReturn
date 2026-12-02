@@ -159,6 +159,15 @@ type Parts = ReturnType<typeof selfEmploymentParts>;
  */
 function mustFileAnswer(inputs: ResolverInputs, parts: Parts) {
   const { answers, line2, farm, methods, lines, regularKnown } = parts;
+  /*
+   * MANUAL EDIT: an approved Form 4029 ("In this case, don't file Schedule SE",
+   * irs-1040sse-inst-2025::sec::members-of-certain-religious-sects::b01), or income
+   * exempt under a social security agreement ("Don't complete Schedule SE",
+   * ::u-s-citizens-or-resident-aliens-living-outside::b02): Schedule 2 line 4 checks a box instead.
+   */
+  if (answers.form4029Approved === true || answers.socialSecurityAgreementExempt === true) {
+    return { decided: true, files: false };
+  }
   const churchFiles = (answers.churchEmployeeIncome ?? 0) >= CHURCH_EMPLOYEE_INCOME_THRESHOLD;
   const electionWaits = optionalMethodWaits(methods);
   const files = churchFiles || electionWaits || (regularKnown && filesScheduleSE(lines));
