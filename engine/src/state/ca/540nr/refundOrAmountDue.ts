@@ -9,10 +9,12 @@ import { atLeast, numberOrBlank } from "../../../money.js";
 import {
   line100TaxDue,
   line111AmountYouOwe,
+  line112InterestAndPenalties,
   line114TotalAmountDue,
   line115RefundOrNoAmountDue,
   line92FullYearHealthCoverage,
   line97OverpaidTax,
+  line98AppliedTo2026EstimatedTax,
   line99OverpaidTaxAvailable,
 } from "../540/refundOrAmountDue.js";
 import { gapFor, type Form540NRLine } from "./form540NRBinding.js";
@@ -53,6 +55,23 @@ export const line93IsrPenaltyBalance: Form540NRLine<"2.line.93_isr_penalty_balan
 export const line101OverpaidTax = fromForm540<"2.line.101_overpaid_tax", "line.97_overpaid_tax">(
   line97OverpaidTax,
 );
+/*
+ * Line 102: "Apply all or part of the amount on line 101 to your estimated tax
+ * for 2026" (::line-102-amount-you-want-applied-to-your::b01): Form 540 line
+ * 98's rule on the stated amount, never more than line 101, blank when the
+ * whole overpayment is refunded. On an amended return (Schedule X files):
+ * "Enter zero on amended Form 540NR, line 102 and get the instructions for
+ * Schedule X" (::amount-you-want-applied-to-your-2026-estimated-tax::b01).
+ */
+const form540Line98 = fromForm540<
+  "2.line.102_applied_to_2026_estimated_tax",
+  "line.98_applied_to_2026_estimated_tax"
+>(line98AppliedTo2026EstimatedTax);
+
+export const line102AppliedTo2026EstimatedTax: Form540NRLine<
+  "2.line.102_applied_to_2026_estimated_tax"
+> = (form, info) => (info.mustFile?.["schedule-x"]?.value === true ? 0 : form540Line98(form, info));
+
 export const line103OverpaidTaxAvailable = fromForm540<
   "2.line.103_overpaid_tax_available",
   "line.99_overpaid_tax_available"
@@ -64,6 +83,17 @@ export const line121AmountYouOwe = fromForm540<
   "4.line.121_amount_you_owe",
   "line.111_amount_you_owe"
 >(line111AmountYouOwe);
+
+/*
+ * Line 122: "Do not reduce the amount on line 101 or increase the amount on
+ * line 104 by any penalty or interest amounts. Enter on line 122 the amount of
+ * interest and penalties" (::interest-and-penalties::b01). Form 540 line 112's
+ * rule: the stated amount paid with the return; blank with none (the FTB bills).
+ */
+export const line122InterestAndPenalties = fromForm540<
+  "4.line.122_interest_and_late_penalties",
+  "line.112_interest_and_late_penalties"
+>(line112InterestAndPenalties);
 
 /*
  * Line 123: the penalty from FTB 5805 or FTB 5805F

@@ -68,7 +68,6 @@ function headerAnswers(inputs: ResolverInputs) {
     foreignAddress: record<ForeignAddressFactValue>(inputs, RETURN_HEADER_KEYS.foreignAddress),
     presidentialCampaignTaxpayer: boolean(inputs, keys.presidentialCampaignTaxpayer),
     presidentialCampaignSpouse: boolean(inputs, keys.presidentialCampaignSpouse),
-    residentSpouseChoice: text(inputs, keys.residentSpouseChoice),
   };
 }
 

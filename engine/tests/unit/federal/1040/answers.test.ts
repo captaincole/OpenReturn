@@ -12,6 +12,7 @@ import {
   CHILD_UNEARNED_INCOME_KEYS,
   EIC_KEYS,
   FEDERAL_RETURN_KEYS,
+  NET_INVESTMENT_INCOME_KEYS,
   RETURN_HEADER_KEYS,
   makeRefundDepositFactKey,
   makeRetirementDistributionFactKey,
@@ -162,9 +163,16 @@ describe("the header", () => {
     expect(run.value("header.other_additional")).toBeUndefined();
   });
 
+  /* The couple's section 6013(g) election, the one fact that Form 8960 also reads. */
+  const nonresidentSpouseElection = row(
+    "filing_status",
+    NET_INVESTMENT_INCOME_KEYS.nonresidentSpouseElection,
+    "section_6013g",
+  );
+
   it("the spouse's boxes print on a joint return only", () => {
     const run = evaluate(
-      factsWith({}, [row("other", keys.residentSpouseChoice, "Chanda Kalaba")]),
+      factsWith({}, [nonresidentSpouseElection]),
       decisionsWith("decisions.scope.filing_status", "married_filing_separately"),
     );
     expect(run.value("header.presidential_campaign_you")).toBe(true);
@@ -174,7 +182,7 @@ describe("the header", () => {
   });
 
   it("the choice to treat a nonresident spouse as a resident (married-filing-jointly::b03)", () => {
-    const run = evaluate(factsWith({}, [row("other", keys.residentSpouseChoice, "Chanda Kalaba")]));
+    const run = evaluate(factsWith({}, [nonresidentSpouseElection]));
     expect(run.value("header.nonresident_alien_spouse_checkbox")).toBe(true);
     expect(run.value("header.nonresident_alien_spouse_name")).toBe("Chanda Kalaba");
   });

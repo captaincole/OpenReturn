@@ -77,18 +77,3 @@ export const headerPresidentialCampaignYou = (_: unknown, info: Form1040FilingIn
   answers(info)?.presidentialCampaignTaxpayer === true ? true : undefined;
 export const headerPresidentialCampaignSpouse = (_: unknown, info: Form1040FilingInfo) =>
   joint(info) && answers(info)?.presidentialCampaignSpouse === true ? true : undefined;
-
-/*
- * "If you and your spouse are making either of these choices to be treated as
- * U.S. residents for 2025, check the box in the Filing Status section and
- * enter the name of the nonresident spouse or dual-status spouse(s)"; "To make
- * either choice for 2025, you and your spouse must file a joint return and
- * attach a statement" (married-filing-jointly::b03). A joint return only. The
- * signed statement is the couple's; the engine writes no attachment.
- */
-const residentSpouse = (info: Form1040FilingInfo) =>
-  joint(info) ? answers(info)?.residentSpouseChoice : undefined;
-export const headerNonresidentAlienSpouseCheckbox = (_: unknown, info: Form1040FilingInfo) =>
-  residentSpouse(info) !== undefined ? true : undefined;
-export const headerNonresidentAlienSpouseName = (_: unknown, info: Form1040FilingInfo) =>
-  residentSpouse(info);

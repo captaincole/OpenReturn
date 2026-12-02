@@ -24,11 +24,6 @@ export const FEDERAL_RETURN_KEYS = {
   /* Booleans: "If you want $3 to go to this fund, check the box" (presidential-election::b01). */
   presidentialCampaignTaxpayer: "federal_return.presidential_campaign.taxpayer",
   presidentialCampaignSpouse: "federal_return.presidential_campaign.spouse",
-  /*
-   * Text: the name of the nonresident or dual-status spouse when the couple
-   * chooses to be treated as U.S. residents for the year (married-filing-jointly::b03).
-   */
-  residentSpouseChoice: "federal_return.resident_spouse_choice",
   /* A boolean: the filer was a dual-status alien (line-12c::b01). */
   dualStatusAlien: "federal_return.dual_status_alien",
   /* A number: wages as a household employee not reported on a W-2 (line-1b::b01). */

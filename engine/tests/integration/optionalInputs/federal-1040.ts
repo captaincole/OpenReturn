@@ -7,7 +7,7 @@ export const OPTIONAL: Array<[RegExp, string]> = [
       "whether one was made is Cade's question",
   ],
   [
-    /^federal_return\.(filed_pursuant_9100_2|combat_zone|other_notation|presidential_campaign\.(taxpayer|spouse)|resident_spouse_choice|third_party_designee|ip_pin\.(taxpayer|spouse))$/,
+    /^federal_return\.(filed_pursuant_9100_2|combat_zone|other_notation|presidential_campaign\.(taxpayer|spouse)|third_party_designee|ip_pin\.(taxpayer|spouse))$/,
     "a Form 1040 header or signing answer that only some filers have (the boxes at the top of page 1, the $3 fund, the resident spouse choice, the designee, an IP PIN); no fact leaves the box blank, which the form allows (federal/1040/answers.ts)",
   ],
   [
