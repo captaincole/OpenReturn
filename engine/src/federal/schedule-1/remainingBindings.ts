@@ -8,6 +8,7 @@ import type { BindingFn, FormAccessor } from "../../defineForm.js";
 import { isUnsupported } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
+import { namesOnReturn } from "../returnNames.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 import {
   olympicAgiLimit,
@@ -19,8 +20,6 @@ import type { Schedule1 } from "./types.js";
 
 type Bindings = Partial<{ [K in keyof Schedule1]: BindingFn<Schedule1, Schedule1FilingInfo, K> }>;
 
-export const HEADER_NAME_HELD =
-  "The names print on every Schedule 1, so binding them changes the locked golden PDF of each of the 198 scenarios that file it, answer-key scenarios among them; a person decides when to regenerate them (QUESTIONS.md, proposal 1).";
 const REPAYMENT_WITHOUT_1099G =
   "A repayment of unemployment compensation larger than the 2025 Form 1099-G box 1 amounts repays an earlier year's compensation: Pub. 525, Repayments, decides how it is reported, and the engine does not model it.";
 const RENTAL_LOSS =
@@ -140,7 +139,8 @@ const stated = (amount: number | undefined) => {
 
 export function remainingBindings(): Bindings {
   return {
-    "0.header.name": () => unsupported(HEADER_NAME_HELD),
+    // "Name(s) shown on Form 1040": the shared rule of every federal schedule (returnNames.ts).
+    "0.header.name": (_, info) => namesOnReturn(info),
     // irs-1040-inst-2025::sec::form-s-1099-k::b01, b02: "add the incorrect amounts together and enter the total".
     "0.header.form_1099k_error_amount": (_, info) => stated(info.form1099KAmountInError),
     "0.line.1": line1,
