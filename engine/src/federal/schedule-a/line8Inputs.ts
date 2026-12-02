@@ -41,15 +41,32 @@ export function line8Answers(inputs: ResolverInputs): Line8Answers {
 }
 
 /*
- * Line 8b's interest asks whether some went to the seller, and a seller's
- * identification is asked once it did (line-8b::b02: "you may have to pay a
- * $50 penalty" without it). The box answers are optional: absent, all proceeds
- * went to the home.
+ * An answer about a loan whose interest is on line 8b: who was paid, the line 8
+ * box for that loan, or another borrower's Form 1098 for it. Each one exists
+ * only with line 8b interest, so line 8b's amount must be stated with it.
+ */
+function statesLine8bLoan(inputs: ResolverInputs): boolean {
+  return (
+    flag(inputs, MORTGAGE_KEYS.paidToSeller) !== undefined ||
+    flag(inputs, MORTGAGE_KEYS.otherProceedsNotAllForHome) === true ||
+    flag(inputs, MORTGAGE_KEYS.interestOnOtherPersonsForm1098) === true
+  );
+}
+
+/*
+ * Line 8b's amount is asked once an answer about its loan is stated; without
+ * it the line is blank and the deduction drops with nothing to ask. Line 8b's
+ * interest asks whether some went to the seller, and a seller's identification
+ * is asked once it did (line-8b::b02: "you may have to pay a $50 penalty"
+ * without it). The box answers are optional: absent, all proceeds went to the home.
  */
 export function line8bAnswers(inputs: ResolverInputs): Record<string, unknown> {
-  if ((num(inputs, MORTGAGE_KEYS.interestNotForm1098) ?? 0) <= 0) return {};
+  const interest = num(inputs, MORTGAGE_KEYS.interestNotForm1098);
+  const amount = statesLine8bLoan(inputs) ? { [MORTGAGE_KEYS.interestNotForm1098]: interest } : {};
+  if ((interest ?? 0) <= 0) return amount;
   const paidToSeller = flag(inputs, MORTGAGE_KEYS.paidToSeller);
   return {
+    ...amount,
     [MORTGAGE_KEYS.paidToSeller]: paidToSeller,
     ...(paidToSeller === true
       ? {

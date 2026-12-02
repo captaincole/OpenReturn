@@ -159,6 +159,16 @@ describe("the seller next to line 8b", () => {
     }
   });
 
+  it("asks line 8b's amount once an answer about its loan is stated", () => {
+    const { value, missing } = evaluate(base, without(MORTGAGE_KEYS.interestNotForm1098));
+    expect(missing).toContain(MORTGAGE_KEYS.interestNotForm1098);
+    expect(value("line.8b_mortgage_interest_not_form1098")).toBeUndefined();
+  });
+
+  it("does not ask line 8b's amount with no answer about a line 8b loan (kari)", () => {
+    expect(evaluate(kariScenario).missing).not.toContain(MORTGAGE_KEYS.interestNotForm1098);
+  });
+
   it("asks nothing about a seller with no line 8b interest", () => {
     const facts = without(MORTGAGE_KEYS.paidToSeller).map((row) =>
       row.key === MORTGAGE_KEYS.interestNotForm1098 ? { ...row, value: 0 } : row,

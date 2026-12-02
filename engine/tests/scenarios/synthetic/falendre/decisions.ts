@@ -10,6 +10,7 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 export const falendreDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Wages are over the single filing threshold."),
   dec("decisions.scope.filing_status", "single", "Not married at the end of 2025."),
+  dec("decisions.scope.must_file_schedule_a", true, "She itemizes on Schedule A."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
   dec(
     "decisions.scope.has_reportable_sales",
