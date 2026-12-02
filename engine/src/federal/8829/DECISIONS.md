@@ -1,0 +1,5 @@
+# Decisions: Form 8829
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8829-1 | 2026-12-01 | Form 8829 | Line 7 is the share of the home's costs the business deducts. A daycare facility used part of the time multiplies line 3 (the area share) by line 6 (the share of hours). Does it multiply the hours share as printed on line 6, or before it is rounded? | The form face, line 7: "multiply line 6 by line 3 (enter the result as a percentage)". | Pub. 587, Example 1: 50% by 34.25% is "17.12%" (`irs-pub-587-2025::sec::daycare-facility::b04`, `::b05`). Only the unrounded 3,000 / 8,760 gives 17.12%; the printed 34.25% gives 17.125%, or 17.13% rounded. | Text B, the IRS's own worked example of this line: line 3 times the unrounded hours share, rounded to two decimals of a percent. | About $1: on $9,250 of indirect expenses, 17.12% is $1,584 and 17.13% is $1,585. | `federal/8829/partI.ts` | Not checked. |

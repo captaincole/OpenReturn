@@ -6,6 +6,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
+import { ITEMIZE_KEY, waitsOnDeductionChoice, withDeductionChoiceHold } from "./deductionChoice.js";
 import type { Form8829FilingInfo } from "./filingInfo.js";
 import { homeOfficeActualOpen } from "./lines.js";
 
@@ -17,12 +18,18 @@ const MUST_FILE_KEY = "decisions.scope.must_file_8829";
  * each home. A business whose home office is by actual expenses
  * (homeOfficeActual) files it; one by the simplified method does not. The fact
  * waits while it does not say whether the taxpayer owns the home or whether all
- * the business's gross income is from the home (line 8).
+ * the business's gross income is from the home (line 8), and an owner's fact
+ * while it does not give the mortgage interest, the real estate taxes and Part
+ * III. An owner's mortgage interest and real estate taxes, and a casualty loss,
+ * also wait on the return's deduction choice (deductionChoice.ts).
  */
 export function resolve8829Info(inputs: ResolverInputs): Form8829FilingInfo {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
-  const withOffice = businessesOnReturn(inputs.facts, joint).businesses.filter(
-    (business) => business.value.homeOfficeActual !== undefined,
+  const withOffice = withDeductionChoiceHold(
+    businessesOnReturn(inputs.facts, joint).businesses.filter(
+      (business) => business.value.homeOfficeActual !== undefined,
+    ),
+    inputs,
   );
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
@@ -41,7 +48,10 @@ export function resolve8829Info(inputs: ResolverInputs): Form8829FilingInfo {
     mustFile: { "form-8829": resolution },
     missingInputs: {
       "form-8829": missingInputs(
-        Object.fromEntries(open.map((business) => [business.key, undefined])),
+        Object.fromEntries([
+          ...open.map((business) => [business.key, undefined]),
+          ...(waitsOnDeductionChoice(withOffice) ? [[ITEMIZE_KEY, undefined]] : []),
+        ]),
       ),
     },
     form8829Businesses: withOffice.map((business) => business.value),

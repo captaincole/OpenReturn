@@ -6,9 +6,18 @@
  */
 
 import {
+  FOREIGN_CORPORATION_DISTRIBUTIONS_PART,
+  FOREIGN_CORPORATION_SCHEDULE_H_PART,
+  FOREIGN_CORPORATION_SCHEDULE_Q_PART,
+  FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  FOREIGN_CORPORATION_TRANSACTIONS_PART,
+  makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationPartFactKey,
   makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
+  SCHEDULE_E_PART,
+  SCHEDULE_J_PART,
   type ForeignCorporationFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
@@ -21,6 +30,15 @@ import {
   CORRIB_SCHEDULE_P,
   CORRIB_SHAREHOLDER_INCOME,
 } from "./corporation.js";
+import {
+  CORRIB_SCHEDULE_E,
+  CORRIB_SCHEDULE_H,
+  CORRIB_SCHEDULE_I_1,
+  CORRIB_SCHEDULE_J,
+  CORRIB_SCHEDULE_M,
+  CORRIB_SCHEDULE_Q,
+  CORRIB_SCHEDULE_R,
+} from "./schedules.js";
 
 export const AELDRA_USER_ID = "aeldra-integration";
 export const AELDRA_TAX_YEAR = 2025;
@@ -144,5 +162,30 @@ export const aeldraFacts: TaxFactRow[] = [
     makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
     CORRIB_SCHEDULE_P,
     "Stated by Aeldra from her PTEP accounts and her adviser's dollar basis of the distribution.",
+  ),
+  ...(
+    [
+      [SCHEDULE_E_PART, CORRIB_SCHEDULE_E],
+      [FOREIGN_CORPORATION_SCHEDULE_H_PART, CORRIB_SCHEDULE_H],
+      [FOREIGN_CORPORATION_TESTED_INCOME_PART, CORRIB_SCHEDULE_I_1],
+      [SCHEDULE_J_PART, CORRIB_SCHEDULE_J],
+      [FOREIGN_CORPORATION_TRANSACTIONS_PART, CORRIB_SCHEDULE_M],
+      [FOREIGN_CORPORATION_SCHEDULE_Q_PART, CORRIB_SCHEDULE_Q],
+      [FOREIGN_CORPORATION_DISTRIBUTIONS_PART, CORRIB_SCHEDULE_R],
+    ] as const
+  ).map(([part, value]) =>
+    fact(
+      "foreign",
+      makeForeignCorporationPartFactKey("corrib-outdoor-supply", part),
+      value,
+      "Stated by Aeldra from Corrib Outdoor Supply Limited's 2025 accounts and her adviser's work papers.",
+    ),
+  ),
+  // Schedule A (Form 8992): Schedule I-1 line 6 is 0, so the row has no pro rata share to state.
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey("corrib-outdoor-supply"),
+    {},
+    "Stated by Aeldra: Corrib has no tested income or tested loss, so she has no pro rata share.",
   ),
 ];
