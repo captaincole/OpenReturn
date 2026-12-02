@@ -188,6 +188,55 @@ describe("the form: Part I and the method", () => {
     expect(penaltyMethod({ ...inputs, underpaymentPaidOn: day("2026-01-16") })).toBe("short");
   });
 
+  /* h-due-dates-for-estimated-tax-installments::b01: "The penalty is figured separately for each due date." */
+  const noWithholding = {
+    ...partII,
+    taxAfterCredits: 25000,
+    withholding: 0,
+    californiaAgi: 200000,
+    priorYearTaxShown: 20000,
+  };
+
+  it("equal 540-ES payments on the due dates pay April and June late: Worksheet II, $86", () => {
+    const quarters = ["2025-04-15", "2025-06-16", "2025-09-15", "2026-01-15"].map((date) => ({
+      day: day(date),
+      amount: 5000,
+    }));
+    const result = form5805({ partII: noWithholding, estimatedPayments: quarters });
+    expect(result.partII.line6).toBe(20000);
+    expect(result.method).toBe("regular");
+    expect(result.shortMethod).toBeUndefined();
+    /* Installments 6,000 / 8,000 / 0 / 6,000: 1,000 of April paid June 16, 4,000 of June paid September 15. */
+    expect(result.worksheet?.underpayments).toEqual([1000, 4000, 0, 0]);
+    expect(result.line13).toBe(86);
+  });
+
+  it("one catch-up payment on January 15, 2026 pays April and June late: Worksheet II, $495", () => {
+    const result = form5805({
+      partII: { ...noWithholding, priorYearTaxShown: 15000 },
+      estimatedPayments: [{ day: JANUARY_15, amount: 15000 }],
+    });
+    expect(result.method).toBe("regular");
+    expect(result.worksheet?.underpayments).toEqual([4500, 6000, 0, 0]);
+    expect(result.line13).toBe(495);
+  });
+
+  it("540-ES payments on the due dates that cover each installment keep the short method", () => {
+    const covering = [
+      { day: APRIL_15, amount: 6000 },
+      { day: JUNE_15, amount: 8000 },
+      { day: JANUARY_15, amount: 6000 },
+    ];
+    const result = form5805({
+      partII: noWithholding,
+      estimatedPayments: covering,
+      estimatedPaymentsTotal: 20000,
+    });
+    expect(result.method).toBe("short");
+    expect(result.shortMethod).toMatchObject({ line8: 20000, line10: 0 });
+    expect(result.line13).toBeUndefined();
+  });
+
   it("with withholding alone, Worksheet II gives the short method's penalty", () => {
     const short = form5805(inputs);
     const regular = form5805({ ...inputs, unevenWithholding: [18892, 25189, 0, 18891] });

@@ -97,11 +97,19 @@ function partIAnswers(inputs: Form5805Inputs, withholding: number): PartIAnswers
  * - The regular method (Worksheet II) may be used by anyone: "If you answered
  *   'No' to Question 2 in Part I and you cannot use the short method, go to
  *   Worksheet II" (ca-5805-face-2025::sec::face-part-ii::b02).
+ * - "You may not use the short method if ... You made any estimated tax payment
+ *   late" (short-method::b01), and "The penalty is figured separately for each
+ *   due date. Therefore, you may owe a penalty for an earlier installment due
+ *   date, even if you pay enough tax later to make up the underpayment"
+ *   (ca-5805-inst-2025::sec::h-due-dates-for-estimated-tax-installments::b01).
  * The engine uses the short method when every estimated payment counts on a
  * due date and nothing else rules it out (question 3, a late payment, a part
  * of the underpayment paid by January 15, 2026, an early return), and Worksheet II
- * otherwise. One rule every time: a payment between due dates is figured to
- * the day, never with the short method's larger penalty.
+ * otherwise. With 540-ES payments, the short method also needs each
+ * installment paid in full by its due date (`shortMethodHolds`): a later
+ * payment that makes up an earlier installment pays that installment late.
+ * One rule every time: a payment between due dates, or an installment paid
+ * late, is figured to the day with Worksheet II.
  */
 export function penaltyMethod(inputs: Form5805Inputs): PenaltyMethod {
   if (inputs.partIII) return "annualized";
@@ -144,10 +152,29 @@ function regular(inputs: Form5805Inputs, partII: PartIILines, installments: numb
   return { worksheet, line13: owes ? afterWaiver(worksheet.penalty, inputs.waiver) : undefined };
 }
 
+/* Each installment of line 6 (30%, 40%, 0% and 30%): Worksheet II line 1 without Part III. */
+const regularInstallments = (partII: PartIILines) =>
+  INSTALLMENT_SHARES.map((share) => roundDollars(partII.line6 * share));
+
+/*
+ * The short method with 540-ES payments on the due dates (DECISION 5805-2):
+ * only when no installment is underpaid on its due date, so that no payment
+ * pays an earlier installment late. With withholding alone it always holds.
+ */
+export function shortMethodHolds(inputs: Form5805Inputs, partII: PartIILines): boolean {
+  if (inputs.estimatedPayments.length === 0) return true;
+  const worksheet = worksheetII(
+    regularInstallments(partII),
+    worksheetPayments(inputs, partII.line3),
+  );
+  return worksheet.underpayments.every((amount) => amount === 0);
+}
+
 export function form5805(inputs: Form5805Inputs): Form5805Result {
   const partII = partIILines(inputs.partII);
   const partI = partIAnswers(inputs, partII.line3);
-  const method = penaltyMethod(inputs);
+  const allowed = penaltyMethod(inputs);
+  const method = allowed === "short" && !shortMethodHolds(inputs, partII) ? "regular" : allowed;
   const base = { partI, partII, method };
   if (partII.stopsAtLine4) return base;
   if (partI.line3Amounts && sum(...partI.line3Amounts) !== partII.line3) {
@@ -164,8 +191,7 @@ export function form5805(inputs: Form5805Inputs): Form5805Result {
     return { ...base, shortMethod, line13: shortMethod.line13 };
   }
   if (method === "regular") {
-    const installments = INSTALLMENT_SHARES.map((share) => roundDollars(partII.line6 * share));
-    return { ...base, ...regular(inputs, partII, installments) };
+    return { ...base, ...regular(inputs, partII, regularInstallments(partII)) };
   }
   const partIII =
     inputs.partIII && partIIILines({ ...inputs.partIII, requiredAnnualPayment: partII.line6 });

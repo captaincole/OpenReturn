@@ -118,7 +118,23 @@ describe("jordan: the short method", () => {
     expect(value(scenario, LINE_113)).toBe(44);
   });
 
-  it("540-ES payments on the due dates stay on the short method: line 8", () => {
+  it("540-ES payments on the due dates that cover each installment stay on the short method: line 8", () => {
+    const scenario = evaluate(
+      jordan,
+      factsWith(jordan, {
+        [CA_PAYMENT_KEYS.estimatedTax]: 1000,
+        [makeCaEstimatedTaxPaymentFactKey("april")]: { date: "2025-04-15", amount: 300 },
+        [makeCaEstimatedTaxPaymentFactKey("june")]: { date: "2025-06-16", amount: 400 },
+        [makeCaEstimatedTaxPaymentFactKey("january")]: { date: "2026-01-15", amount: 300 },
+      }),
+    );
+    expect(value(scenario, "form-5805.1.part2.line_8")).toBe(1000);
+    expect(value(scenario, "form-5805.1.part2.line_10")).toBe(0);
+    expect(value(scenario, "form-5805.1.part2.line_13")).toBeUndefined();
+    expect(value(scenario, LINE_113)).toBeUndefined();
+  });
+
+  it("540-ES payments on the due dates that leave June short move to Worksheet II", () => {
     const scenario = evaluate(
       jordan,
       factsWith(jordan, {
@@ -127,9 +143,16 @@ describe("jordan: the short method", () => {
         [makeCaEstimatedTaxPaymentFactKey("june")]: { date: "2025-06-16", amount: 300 },
       }),
     );
-    expect(value(scenario, "form-5805.1.part2.line_8")).toBe(600);
-    expect(value(scenario, "form-5805.1.part2.line_10")).toBe(307);
-    expect(value(scenario, "form-5805.1.part2.line_13")).toBe(15);
+    /*
+     * Installments 19,164 / 25,552 / 0 / 19,164; June has 25,517 and is $35
+     * short until January 15, 2026 (35 × 15 days × 8% + 35 × 199 days × 7%,
+     * ÷ 365 = $1.45), and January is $307 short to April 15, 2026 (307 × 90
+     * days × 7% ÷ 365 = $5.30): $6.75, so $7, where the short method gave $15.
+     */
+    expect(value(scenario, "form-5805.1.part2.line_8")).toBeUndefined();
+    expect(value(scenario, "form-5805.1.part2.line_10")).toBeUndefined();
+    expect(value(scenario, "form-5805.1.part2.line_13")).toBe(7);
+    expect(value(scenario, LINE_113)).toBe(7);
   });
 
   it("a payment between due dates moves the penalty to Worksheet II: lines 7 to 12 blank", () => {
