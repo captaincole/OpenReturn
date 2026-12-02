@@ -17,6 +17,42 @@ export const OTHER_INCOME_KEYS = {
   stockOptions: "other_income.stock_options",
   /* Line 8z: other taxable income, a list of { description, amount, treatyExempt? }. */
   otherItems: "other_income.other_items",
+  /*
+   * The entry space at the top of Schedule 1: the Form 1099-K box 1a amounts
+   * reported in error or for personal items sold at a loss, added over every
+   * Form 1099-K (a number).
+   */
+  form1099KAmountInError: "other_income.form_1099k_amount_in_error",
+  /* Line 7: unemployment compensation paid in 2025 and repaid in 2025, which 1099-G box 1 includes (a number). */
+  unemploymentRepaid: "other_income.unemployment_repaid",
+  /* Line 8j: gross income from an activity not engaged in for profit, a hobby (a number). */
+  hobbyIncome: "other_income.hobby_income",
+  /* Line 8l: income from renting personal property for profit, not in the business of renting it (a number). */
+  personalPropertyRental: "other_income.personal_property_rental",
+  /* Line 8m: the value of Olympic and Paralympic medals and the USOC prize money (a number). */
+  olympicMedalsAndPrizes: "other_income.olympic_medals_and_prizes",
+  /* Line 8q: the taxable part of the distributions from an ABLE account, as Pub. 907 figures it (a number). */
+  ableTaxableDistributions: "other_income.able_taxable_distributions",
+  /* Line 8r: scholarship and fellowship grants not on a W-2 that are taxable (a number). */
+  scholarshipsNotOnW2: "other_income.scholarships_not_on_w2",
+  /* Line 8s: nontaxable Medicaid waiver payments that W-2 box 1 includes, so they are on Form 1040 line 1a (a number). */
+  medicaidWaiverInW2Box1: "other_income.medicaid_waiver_in_w2_box1",
+  /*
+   * Line 8t: a pension or annuity from a nonqualified deferred compensation
+   * plan or a nongovernmental section 457 plan. The part W-2 box 1 includes
+   * comes off Form 1040 line 1a; the other part was paid with no W-2 (numbers).
+   */
+  nonqualifiedPensionInW2Box1: "other_income.nonqualified_pension_in_w2_box1",
+  nonqualifiedPensionNotOnW2: "other_income.nonqualified_pension_not_on_w2",
+  /*
+   * Line 8u: pay for work done as an inmate in a penal institution. The part
+   * W-2 box 1 includes comes off Form 1040 line 1a; the other part was paid
+   * with no W-2 (numbers).
+   */
+  inmateWagesInW2Box1: "other_income.inmate_wages_in_w2_box1",
+  inmateWagesNotOnW2: "other_income.inmate_wages_not_on_w2",
+  /* Line 8v: ordinary income from digital assets not reported elsewhere (staking, mining, forks) (a number). */
+  digitalAssetIncome: "other_income.digital_asset_income",
 } as const;
 
 /* One line 8z entry: the type of income as the taxpayer names it, and the amount. */

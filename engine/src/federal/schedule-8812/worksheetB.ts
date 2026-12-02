@@ -18,7 +18,11 @@
 import type { FormAccessor } from "../../defineForm.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { eicOutcome, type EicOutcomeInfo } from "../schedule-eic/outcome.js";
+import {
+  eicOutcome,
+  MEDICAID_WAIVER_CHOICE_GAP,
+  type EicOutcomeInfo,
+} from "../schedule-eic/outcome.js";
 import { SELF_EMPLOYED_EARNED_INCOME, selfEmployedForLine18a } from "./earnedIncomeGap.js";
 import type { Schedule8812FilingInfo } from "./filingInfo.js";
 import { bonaFidePuertoRicoResident, puertoRicoWithheldTaxes } from "./puertoRico.js";
@@ -44,11 +48,14 @@ export const PART_II_B_MINIMUM = 5_100;
  * Line 3 and Schedule 8812 line 18a, the Earned Income Chart
  * (irs-1040s8-inst-2025::sec::earned-income-chart-line-18a::b01): with no
  * self-employment, Form 1040 line 1z plus all nontaxable combat pay, less
- * Medicaid waiver payments (Schedule 1 line 8s, unsupported). With a business
- * or Schedule SE the worksheets differ and are not drafted: unsupported.
+ * Medicaid waiver payments unless the filer chooses to include them (Step 5
+ * line 2): no fact holds the choice, so a Schedule 1 line 8s amount is a gap.
+ * With a business or Schedule SE the worksheets differ and are not drafted:
+ * unsupported.
  */
 export function earnedIncome(form: Lines, info: WorksheetBInfo): number | Unsupported | undefined {
   if (selfEmployedForLine18a(form, info)) return unsupported(SELF_EMPLOYED_EARNED_INCOME);
+  if (sum(form["schedule-1.0.line.8s"]) > 0) return unsupported(MEDICAID_WAIVER_CHOICE_GAP);
   const line1z = numberOrBlank(form["form-1040.line.1z"]);
   if (line1z === undefined) return undefined;
   return atLeast(0, sum(line1z, roundDollars(info.w2NontaxableCombatPay)));
