@@ -12,7 +12,9 @@ import {
   type W2FactValue,
 } from "../../src/facts";
 import type { TaxFactRow } from "../../src/facts/rows";
+import { QOF_QUESTION_KEY } from "../../src/federal/schedule-d/salesInfo";
 import { sum } from "../../src/money";
+import { decisionRow } from "../helpers/fixtureBuilders";
 import { lanScenario } from "../scenarios/synthetic/lan";
 import { matScenario } from "../scenarios/synthetic/mat";
 import { minScenario } from "../scenarios/synthetic/min";
@@ -236,8 +238,25 @@ describe("a trust K-1's items join the beneficiary's own lines (mat)", () => {
     expect(mat.files("schedule-e")).toBe(false);
   });
 
-  it("is ready to file with nothing pending", () => {
-    expect(pendingInputs(mat.result)).toEqual({
+  /*
+   * Schedule D asks the question above Part I (a qualified opportunity fund
+   * disposal) through Form 8997's must-file decision; mat's scenario does not
+   * answer it, so this run adds the No (schedule-d/salesInfo.ts).
+   */
+  it("is ready to file with nothing pending once the QOF question is answered", () => {
+    const qofNo = decisionRow({
+      userId: matScenario.decisions[0].userId,
+      taxYear: matScenario.taxYear,
+      key: QOF_QUESTION_KEY,
+      decision: false,
+      rationale: "No qualified opportunity fund investment.",
+    });
+    const answered = run(
+      { ...matScenario, decisions: [...matScenario.decisions, qofNo] },
+      matScenario.facts,
+    );
+    expect(pendingInputs(mat.result).pendingDecisions).toEqual([QOF_QUESTION_KEY]);
+    expect(pendingInputs(answered.result)).toEqual({
       pendingDecisions: [],
       pendingFacts: [],
       pendingAssumptions: [],
