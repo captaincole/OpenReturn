@@ -22,9 +22,29 @@ const NO_QMID: readonly EnergyItemKind[] = ["insulation", "home_energy_audit"];
 
 export const needsQmid = (kind: EnergyItemKind): boolean => !NO_QMID.includes(kind);
 
+/*
+ * DECISION (2026-11-29, by the author, 5695-2): Line 17e's instruction skips
+ * only Section A: "If you check the 'Yes' box, skip lines 18a through 20d"
+ * (irs-5695-inst-2025::sec::line-17e::b01). The same block and the caution say
+ * the whole credit: "You cannot claim the credit for expenses related to the
+ * construction of a new home" (line-17e::b01) and "The energy efficient home
+ * improvement credit (Part II) is only available for existing homes"
+ * (who-can-take-the-credits::b02). The engine follows the second for each item:
+ * an item stated as related to the construction of the home counts on no line
+ * of Part II, Section B included, because the caution covers all of Part II.
+ */
+const forExistingHome = (item: EnergyImprovementItem): boolean =>
+  item.relatedToHomeConstruction !== true;
+
+/* Section B property a line 17e Yes leaves in doubt: it waits for the item's construction answer. */
+export const constructionAnswerWaits = (item: EnergyImprovementItem): boolean =>
+  !SECTION_A.includes(item.kind) &&
+  item.kind !== "home_energy_audit" &&
+  item.relatedToHomeConstruction === undefined;
+
 export function itemsOf(info: Form5695FilingInfo, kind: EnergyItemKind): EnergyImprovementItem[] {
   return (info.energyItems ?? [])
-    .filter((i) => i.kind === kind)
+    .filter((i) => i.kind === kind && forExistingHome(i))
     .sort((left, right) => right.cost - left.cost);
 }
 
@@ -125,7 +145,9 @@ export function sectionBHomes(info: Form5695FilingInfo): EnergyHomeAddress[] {
   if (!sectionBQualifies(info)) return [];
   const homes: EnergyHomeAddress[] = [];
   for (const invoice of info.energyInvoices ?? []) {
-    if (!invoice.items.some((item) => !SECTION_A.includes(item.kind))) continue;
+    if (!invoice.items.some((item) => !SECTION_A.includes(item.kind) && forExistingHome(item))) {
+      continue;
+    }
     const home = homeOf(info, invoice.home);
     if (home !== undefined && !homes.some((each) => sameHome(each, home))) homes.push(home);
   }

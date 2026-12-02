@@ -20,6 +20,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { barmellinScenario as base } from "../../../scenarios/synthetic/barmellin/index.js";
+import { morganScenario as morgan } from "../../../scenarios/synthetic/morgan/index.js";
 
 const isHomeEnergy = (fact: TaxFactRow) => fact.category === "home_energy";
 const otherFacts = base.facts.filter((fact) => !isHomeEnergy(fact));
@@ -82,6 +83,7 @@ function evaluate(
     missing: form?.missingInputs ?? [],
     line: (id: string) => value("form-5695", id),
     schedule3: (id: string) => value("schedule-3", id),
+    of: value,
   };
 }
 
@@ -200,6 +202,55 @@ describe("Part I branches", () => {
     ]);
   });
 
+  /*
+   * Line 14 with a qualifying child: "Include the amount in ... Schedule 8812
+   * ... Credit Limit Worksheet B, line 14, instead of the amount from Form 1040
+   * ... line 19" (irs-5695-inst-2025::sec::residential-clean-energy-credit-limit::b02).
+   * The base is morgan: joint, two children under 17, Form 1040 line 18 $16,248,
+   * Schedule 8812 line 12 $4,400. Worksheet B line 14 is $4,400 less the $3,400
+   * of additional credit (2 x $1,700) = $1,000, so line 14 is $16,248 - $1,000.
+   */
+  describe("line 14 with a qualifying child: Credit Limit Worksheet B line 14", () => {
+    const withChildren = (cost: number) => {
+      const solar: TaxFactRow = {
+        ...morgan.facts[0]!,
+        id: "f-solar",
+        category: "home_energy",
+        key: makeCleanEnergyPropertyFactKey("solar"),
+        value: { kind: "solar_electric", cost },
+      };
+      return evaluate([solar], morgan.facts, morgan.decisions);
+    };
+
+    it("$60,000 of solar: line 14 is $15,248, and the child tax credit becomes additional", () => {
+      const result = withChildren(60_000);
+      expect(["0.line.13", "0.line.14", "0.line.15", "0.line.16"].map(result.line)).toEqual([
+        18_000, 15_248, 15_248, 2_752,
+      ]);
+      expect(result.schedule3("0.line.5a")).toBe(15_248);
+      // Schedule 8812 line 13 (Worksheet A) subtracts Schedule 3 line 5a: $16,248 - $15,248.
+      expect(result.of("schedule-8812", "0.line.13_credit_limit_worksheet_a")).toBe(1_000);
+      expect(result.of("schedule-8812", "1.line.27_additional_child_tax_credit")).toBe(3_400);
+      expect(["line.19", "line.22", "line.28"].map((id) => result.of("form-1040", id))).toEqual([
+        1_000, 0, 3_400,
+      ]);
+    });
+
+    it("$20,000 of solar: line 15 is line 13, and the whole child tax credit stays on line 19", () => {
+      const result = withChildren(20_000);
+      expect(["0.line.13", "0.line.14", "0.line.15", "0.line.16"].map(result.line)).toEqual([
+        6_000,
+        15_248,
+        6_000,
+        undefined, // "If line 15 is less than line 13": it is not, so no carryforward
+      ]);
+      expect(result.of("schedule-8812", "0.line.13_credit_limit_worksheet_a")).toBe(10_248);
+      expect(["line.19", "line.22"].map((id) => result.of("form-1040", id))).toEqual([
+        4_400, 5_848,
+      ]);
+    });
+  });
+
   it("a battery with no capacity asks for the fact", () => {
     const key = makeCleanEnergyPropertyFactKey("battery");
     const result = evaluate([property("battery", { kind: "battery_storage", cost: 9_000 })]);
@@ -255,6 +306,39 @@ describe("Part II: joint occupancy and the yearly limits", () => {
       undefined,
       undefined,
     ]);
+  });
+
+  it("decision 5695-2: property related to building the home counts on no Part II line", () => {
+    const result = evaluate([
+      invoice("builder", [door(1_000), ac(3_000, { relatedToHomeConstruction: true })]),
+      ...answers({ newConstruction: true }),
+    ]);
+    expect(result.missing).not.toContain(makeEnergyInvoiceFactKey("builder"));
+    expect(["1.line.19a", "2.line.22a", "2.line.22d", "3.line.27"].map(result.line)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("decision 5695-2: a later air conditioner in a new home still counts", () => {
+    const result = evaluate([
+      invoice("builder", [door(1_000)]),
+      invoice("hvac", [ac(3_000, { relatedToHomeConstruction: false })]),
+      ...answers({ newConstruction: true }),
+    ]);
+    expect(["2.line.22d", "3.line.27", "3.line.28"].map(result.line)).toEqual([600, 600, 600]);
+  });
+
+  it("line 17e Yes: Section B property waits for its construction answer", () => {
+    const result = evaluate([
+      invoice("builder", [door(1_000)]),
+      invoice("hvac", [ac(3_000)]),
+      ...answers({ newConstruction: true }),
+    ]);
+    expect(result.missing).toContain(makeEnergyInvoiceFactKey("hvac"));
+    expect(result.missing).not.toContain(makeEnergyInvoiceFactKey("builder"));
   });
 
   it("line 21b No: Section B is skipped, but the audit of the main home counts (line 26)", () => {

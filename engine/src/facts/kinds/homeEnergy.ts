@@ -36,6 +36,13 @@ export interface EnergyImprovementItem {
    * enable (irs-5695-inst-2025::sec::line-25b::b01, b02: codes A to G).
    */
   enables?: EnergyItemKind[];
+  /*
+   * A stated answer: the item is related to the construction of the main home
+   * (irs-5695-inst-2025::sec::line-17e::b01: "You cannot claim the credit for
+   * expenses related to the construction of a new home"). Absent: an existing
+   * home. Asked for Section B property when line 17e is Yes (decision 5695-2).
+   */
+  relatedToHomeConstruction?: boolean;
 }
 
 /* A home's address, as Form 5695 prints it. */

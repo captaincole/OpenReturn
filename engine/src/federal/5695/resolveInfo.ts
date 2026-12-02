@@ -14,7 +14,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import type { Form5695FilingInfo } from "./filingInfo.js";
-import { hasEnablingProperty, hasSectionA, needsQmid } from "./partII.js";
+import { constructionAnswerWaits, hasEnablingProperty, hasSectionA, needsQmid } from "./partII.js";
 
 /*
  * A property fact waits while an answer inside it is missing: a battery's
@@ -30,9 +30,14 @@ function propertyWaits({ value }: CleanEnergyPropertyFact): boolean {
 /*
  * An invoice waits while an item of specified property has no QMID: "you must
  * provide a valid QMID for each item" (irs-5695-inst-2025::sec::part-ii::b01).
+ * With line 17e Yes, it also waits while an item of Section B property does not
+ * say whether it is related to the construction of the home (decision 5695-2).
  */
-function invoiceWaits(invoice: EnergyInvoiceFactValue): boolean {
-  return invoice.items.some((item) => needsQmid(item.kind) && !item.qmid);
+function invoiceWaits(invoice: EnergyInvoiceFactValue, newConstruction: boolean): boolean {
+  return invoice.items.some(
+    (item) =>
+      (needsQmid(item.kind) && !item.qmid) || (newConstruction && constructionAnswerWaits(item)),
+  );
 }
 
 export function resolve5695Info(inputs: ResolverInputs): Form5695FilingInfo {
@@ -99,7 +104,9 @@ export function resolve5695Info(inputs: ResolverInputs): Form5695FilingInfo {
       ? { [HOME_ENERGY_KEYS.enablingBothIn2025]: info.homeEnergyEnablingBothIn2025 }
       : {}),
     ...Object.fromEntries(
-      invoices.filter((row) => invoiceWaits(row.value)).map((row) => [row.key, undefined]),
+      invoices
+        .filter((row) => invoiceWaits(row.value, info.homeEnergyNewConstruction === true))
+        .map((row) => [row.key, undefined]),
     ),
     ...Object.fromEntries(property.filter(propertyWaits).map((row) => [row.key, undefined])),
   };
