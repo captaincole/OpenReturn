@@ -103,8 +103,9 @@ describe("the narenwin return", () => {
     expect(lines.value("schedule-1.1.line.24z_type")).toBeUndefined();
     expect(lines.gap("schedule-1.1.line.24z")).toBeUndefined();
   });
-  it("the names wait for a person: printing them changes every locked Schedule 1 golden", () => {
-    expect(lines.gap("schedule-1.0.header.name")).toContain("golden PDF");
+  it("prints the name shown on the return, by the rule Schedule 2 uses (returnNames.ts)", () => {
+    expect(lines.gap("schedule-1.0.header.name")).toBeUndefined();
+    expect(lines.value("schedule-1.0.header.name")).toBe("Narenwin Halvessa");
   });
 });
 

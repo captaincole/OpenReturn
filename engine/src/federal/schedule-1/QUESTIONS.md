@@ -62,11 +62,11 @@ Compared with PolicyEngine-US 2.162.1 (commit 50af7fba69), sparse checkout of `v
 
 ## Pattern change
 
-1. **The names at the top of Schedule 1.** Before: the binding returns a gap, because printing a name changes the locked golden PDF of each of the 198 scenarios that file Schedule 1, answer-key scenarios (tcb-*) among them. After: bind `namesOnReturn` (`federal/returnNames.ts`) and regenerate every Schedule 1 golden in one pull request that changes nothing else.
+1. **The names at the top of Schedule 1.** Done (2026-12-02). Before: the binding returned a gap, because printing a name changes the locked golden PDF of every scenario that files Schedule 1. After: the binding is `namesOnReturn` (`federal/returnNames.ts`), the rule Schedule 2 uses, and the Schedule 1 golden of each of the 205 scenarios that file it was regenerated in one pull request that changes nothing else.
 
 ## Proposals for a discussion
 
-1. The names at the top of Schedule 1: see "Pattern change" above.
+1. The names at the top of Schedule 1: done, see "Pattern change" above.
 2. **One stated answer for the earned income choices.** The EIC's combat pay election and its Medicaid waiver choice (item 12) are both gaps, because no fact records them. A boolean for each in the EIC answers would let Step 5, Schedule 8812 line 18a and Form 1040 line 1i figure them; the instructions say to figure the credit both ways before choosing (`step-5::b02`).
 
 ## Confidence by field group
