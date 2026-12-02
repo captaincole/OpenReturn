@@ -1,9 +1,9 @@
 # Law audit: findings
 
-This document lists where the engine's form rules and the official texts do not agree, across **52 audited forms** so far (44 federal, 8 California — Chunk 1's 16 forms, Chunk 2's 20-form core return spine, and Chunk 3's 16 forms completing **100% of all 43 Federal Tier 1 forms**). Nothing in the engine was changed. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
+This document lists where the engine's form rules and the official texts do not agree, across **68 audited forms** so far (44 federal, 24 California — **100% of all 43 Federal Tier 1 forms and 100% of all 22 California Tier 1 forms**, plus Schedule RDP, Form 8863, and FTB 3514). Nothing in the engine was changed. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
 
-- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Chunks 2–3 (Waves 1–5, 36 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587, 100% form-rule coverage).
-- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (1,227 law sections read so far).
+- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Chunks 2–4 (Waves 1–7, 52 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587, 100% form-rule coverage).
+- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (1,308 law sections read so far).
 
 ## How a finding was made
 
@@ -102,13 +102,25 @@ The instructions of these forms hold worked examples with their results. The mat
 | Form 1116 | 8 | 2 | 4 | 1 | 6 |
 | Form 2210 | 13 | 4 | 6 | 0 | 8 |
 | Form 2441 | 3 | 1 | 1 | 0 | 7 |
+| FTB 3461 | 7 | 0 | 2 | 0 | 0 |
+| FTB 3510 | 4 | 1 | 5 | 0 | 0 |
 | FTB 3514 | 4 | 1 | 3 | 0 | 1 |
+| FTB 3526 | 9 | 2 | 4 | 0 | 0 |
 | Form 3800 | 9 | 6 | 14 | 0 | 0 |
+| FTB 3801 | 5 | 1 | 1 | 0 | 1 |
+| FTB 3801-CR | 4 | 3 | 0 | 1 | 0 |
+| FTB 3803 | 5 | 3 | 3 | 0 | 0 |
+| FTB 3804-CR | 2 | 1 | 4 | 0 | 0 |
+| FTB 3805E | 4 | 1 | 1 | 0 | 0 |
+| FTB 3805P | 13 | 3 | 6 | 0 | 0 |
+| FTB 3840 | 3 | 2 | 5 | 0 | 2 |
+| FTB 3885A | 7 | 0 | 0 | 0 | 0 |
 | Form 4562 | 18 | 8 | 15 | 0 | 2 |
 | Form 4797 | 7 | 1 | 8 | 1 | 2 |
 | Form 4952 | 5 | 1 | 0 | 0 | 3 |
 | Form 5329 | 11 | 1 | 8 | 0 | 2 |
 | Form 5695 | 8 | 7 | 9 | 0 | 2 |
+| FTB 5805 | 9 | 1 | 1 | 0 | 1 |
 | Form 6198 | 3 | 3 | 9 | 2 | 7 |
 | Form 6251 | 4 | 0 | 4 | 0 | 5 |
 | Form 6252 | 1 | 6 | 4 | 0 | 0 |
@@ -141,13 +153,17 @@ The instructions of these forms hold worked examples with their results. The mat
 | Schedule CA (California) | 28 | 8 | 14 | 0 | 0 |
 | Schedule CA-540NR (California) | 17 | 3 | 5 | 1 | 1 |
 | Schedule D | 9 | 10 | 5 | 0 | 11 |
+| Schedule D-1 (California) | 4 | 5 | 4 | 0 | 0 |
+| Schedule D-540NR (California) | 3 | 0 | 2 | 0 | 4 |
 | Schedule D-CA (California) | 6 | 0 | 1 | 0 | 4 |
 | Schedule E | 11 | 1 | 4 | 0 | 1 |
 | Schedule H | 3 | 0 | 1 | 0 | 2 |
 | Schedule P (California) | 8 | 5 | 3 | 0 | 1 |
+| Schedule P-540NR (California) | 7 | 0 | 8 | 0 | 1 |
+| Schedule RDP (California) | 11 | 3 | 5 | 0 | 4 |
 | Schedule S (California) | 3 | 0 | 4 | 2 | 0 |
 | Schedule SE | 3 | 2 | 1 | 1 | 0 |
-| **All** | **420** | **144** | **231** | **23** | |
+| **All** | **517** | **170** | **282** | **24** | |
 
 ## Form 461
 
@@ -1775,6 +1791,215 @@ The instructions of these forms hold worked examples with their results. The mat
 - Who meets this: Every Form 2441, if the amendment applied to 2025; none if it starts in 2026. The statutory notes (effective dates) would settle it.
 - Code: `engine/src/federal/2441/lines.ts:47`
 
+## FTB 3461
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3461-F1** (high confidence). FTB 3461 auto-filing test omits California adjustments, business capital losses, and Form 4797 losses.
+
+- Text, `ca-3461-inst-2025::sec::b-who-must-file::b01`: "File form FTB 3461 if you are a noncorporate taxpayer and your net losses from all of your trades or businesses are more than $313,000 ($626,000 for married/RDP taxpayers filing a joint return)."
+- Text, `ca-rtc-2025::sec::s17560.5::b-1`: "(b)(1) Section 11012(a) of the Tax Cuts and Jobs Act, 2017 (Public Law 115-97), relating to limitation on excess business losses on noncorporate taxpayers, shall apply except as otherwise provided."
+- Text, `ca-rtc-2025::sec::s17560.5::c`: "(c)(1) The amendments to Section 461(l) of the Internal Revenue Code made by Section 2304(a) and (b) of Public Law 116-136, relating to the modification of limitation on losses for taxpayers other than corporations, shall not apply, except as otherwise provided."
+- Engine: mustFileOf calls businessLossesWithoutIncome(inputs) (shared with federal Form 461), summing only federal K-1 business losses, federal Schedule C losses, federal Schedule E Part I losses, federal Schedule F losses, and negative stated line 8. It excludes California Schedule CA subtractions (FTB 3885A higher CA depreciation, federal business credit wage add-backs on Schedule CA lines 3/6 col B, FTB 3801 larger CA passive losses on line 5 col B), business capital losses, and Form 4797 ordinary business losses. When these excluded losses push California net business losses above $313,000 ($626,000 MFJ) while federal gross losses stay at or below the threshold (leaving federal Schedule 1 line 8p blank), FTB 3461 does not file and Schedule CA line 8p column C (schedule-ca/excessBusinessLoss.ts:43-44) silently stays blank with no guard.
+- Effect: A single Form 540 filer with a $290,000 federal Schedule C loss and a $50,000 California FTB 3885A depreciation subtraction on Schedule CA line 3 column B has a $340,000 California net business loss and a $27,000 excess business loss, but FTB 3461 does not file and Schedule CA line 8p column C stays blank, understating California AGI by $27,000 (similarly, a $311,000 Schedule C loss plus a $3,000 business capital loss understates California AGI by $1,000, and a $400,000 Form 4797 ordinary loss alone understates California AGI by $87,000).
+- Who meets this: common
+- Code: `engine/src/state/ca/3461/resolveInfo.ts:32`
+- Note from the check: Cross-references schedule-ca-F3 and 461-F1/F2/F3; kept as FTB 3461's own mustFileOf bug (3461/resolveInfo.ts:32) adding California-specific business capital losses (R&TC § 17560.5(c)(1)) and FTB 3801 passive loss differences.
+
+**3461-F2** (high confidence). Line 11 capital split zeroes out positive business capital gains when line 3 is a net capital loss.
+
+- Text, `ca-rtc-2025::sec::s17560.5::c`: "(c)(1) The amendments to Section 461(l) of the Internal Revenue Code made by Section 2304(a) and (b) of Public Law 116-136, relating to the modification of limitation on losses for taxpayers other than corporations, shall not apply, except as otherwise provided."
+- Text, `usc-26-2025::sec::s461::l-3-A`: "(I) the aggregate gross income or gain of such taxpayer for the taxable year which is attributable to such trades or businesses"
+- Text, `ca-3461-inst-2025::sec::line-11::b01`: "Enter the combined amount of losses or deductions you reported on line 1 through line 8 that is not from a trade or business."
+- Engine: When line3 < 0, capitalSplit computes businessPart = Math.max(line3, Math.min(0, businessNet)), clamping any positive businessNet (a net trade-or-business capital gain) to 0 and putting only |line3| on line 11. This applies the federal CARES Act cap (IRC § 461(l)(3)(B)(ii), capping business capital gains at capital gain net income = $0 when there is a net capital loss) even though CA R&TC § 17560.5(c)(1) rejects CARES Act § 2304(b) and the same function sets businessPart = businessNet whenever line3 >= 0.
+- Effect: A single filer with a $400,000 Schedule C loss, a $5,000 business capital gain, and a $10,000 nonbusiness capital loss (net capital loss -$5,000, limited to -$3,000 on line 3, with $8,000 of nonbusiness loss absorbed on the return) gets $3,000 instead of $8,000 on line 11, leaving line 14a at -$400,000 instead of -$395,000 and overstating line 16 excess business loss and Schedule CA line 8p column C by $5,000 (creating a $5,000 cliff between line 3 = $0 and line 3 = -$1).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3461/lines.ts:74`
+
+**3461-F3** (high confidence). Part II uses federal business capital net against California line 3 without guarding Schedule D (540) adjustments.
+
+- Text, `ca-3461-inst-2025::sec::line-10::b01`: "Enter the combined amount of income or gain you reported on line 1 through line 8 that is not from a trade or business."
+- Text, `ca-3461-inst-2025::sec::line-11::b01`: "Enter the combined amount of losses or deductions you reported on line 1 through line 8 that is not from a trade or business."
+- Text, `ca-3461-inst-2025::sec::line-11::b01`: "if form FTB 3461, line 3 is a loss limited to ($3,000), determine the amount of the loss not from a trade or business as follows. • If the loss from your trade or business is less than ($3,000), enter the difference between ($3,000) and your trade or business loss."
+- Engine: partIIAmounts calls capitalSplit(partI.line3, figures.businessCapitalGain), combining California line 3 (which includes Schedule D (540) adjustments) with the federal stated business_loss_limit.business_capital_gain. There is no California-specific business capital input and no guard when Schedule D (540) adjusts line 3, so any California basis or carryover difference on a business capital asset is silently misclassified as nonbusiness gain on line 10 or nonbusiness loss on line 11.
+- Effect: A single filer with a $400,000 Schedule C loss who sells a business capital asset for a $10,000 federal gain and a $25,000 California gain (via Schedule D (540) basis adjustment) gets $25,000 on line 3 and $15,000 misclassified as nonbusiness gain on line 10, leaving line 14a at -$390,000 instead of -$375,000 and overstating line 16 excess business loss and California AGI by $15,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3461/figures.ts:161`
+
+**3461-F4** (high confidence). Line 5 California adjustment guard misses nonbusiness rentals with $0 federal income or loss.
+
+- Text, `ca-3461-inst-2025::sec::line-10::b01`: "Enter the combined amount of income or gain you reported on line 1 through line 8 that is not from a trade or business."
+- Text, `ca-3461-inst-2025::sec::line-11::b01`: "Enter the combined amount of losses or deductions you reported on line 1 through line 8 that is not from a trade or business."
+- Engine: partIIAmounts sets nonbusiness = [columns.income, columns.losses, k1.income, k1.losses].some((amount) => amount !== 0) and returns unsupported(LINE_5_SPLIT_GAP) only when nonbusiness && line5Adjusted(form, info). When a taxpayer owns a nonbusiness Schedule E rental property (tradeOrBusiness: false) whose federal Schedule E line 21 income and line 22 deductible loss (after federal Form 8582 passive limits) are both $0—such as a nonbusiness rental whose federal passive loss is fully suspended—nonbusiness is false, bypassing the guard and passing the nonbusiness rental's Schedule CA line 5 adjustment (from FTB 3801 or FTB 3885A) straight into line 14a as trade-or-business income or loss.
+- Effect: A single filer with a $400,000 Schedule C loss and a nonbusiness rental whose federal passive loss is fully suspended (Schedule E line 22 = $0) but for which California FTB 3801 allows a $10,000 passive loss on Schedule CA line 5 column B gets $0 on line 11 instead of backing out $10,000 (or returning unsupported), making line 14a -$410,000 instead of -$400,000 and overstating line 16 excess business loss and California AGI by $10,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/3461/figures.ts:157`
+
+**3461-F5** (medium confidence). Line 3 drops Schedule CA line 7a unsupported guard and sets columns B and C to $0 when Schedule D (540) does not file.
+
+- Text, `ca-3461-face-2025::sec::face-part-i::b01`: "3 Enter amount from Schedule CA (540), Part I, Section A, line 7a, column A minus column B, plus column C."
+- Engine: On Schedule CA (540) (schedule-ca/bindings.ts:330-332, schedule-ca/capitalGain.ts:26), line 7a columns B and C return unsupported whenever Schedule D (540) does not file because Schedule D (540) only auto-files for selected differences (omitting e.g. Form 8949 QOF deferrals and QSBS exclusions). In figures.ts:66-71, FTB 3461 line 3 bypasses that guard and substitutes 0 for columns B and C when schedule-d-ca does not file (and caAmount also treats undefined columns as 0 while schedule-d-ca waits on ca_capital_loss_carryover).
+- Effect: A single Form 540 filer with a $400,000 Schedule C loss and a $20,000 federal Form 8949 Qualified Opportunity Fund deferral on a business capital gain (to which California does not conform, with no California basis fact so Schedule D (540) does not file) gets $0 instead of +$20,000 for Schedule CA line 7a column C on FTB 3461 line 3, overstating line 16 excess business loss and California AGI by $20,000 (assuming California business capital gain reflects the $20,000 addition).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3461/figures.ts:69`
+- Note from the check: Cross-references schedule-d-ca-F1/F3/F4; also note caAmount (figures.ts:47) treats undefined columns B/C as 0 when Schedule D (540) waits on ca_capital_loss_carryover or hits form4797Gap.
+
+**3461-F6** (medium confidence). Line 8 copies federal Form 461 line 8 with no California-specific input or guard.
+
+- Text, `ca-3461-face-2025::sec::face-part-i::b01`: "8 Enter other income, gain, or losses from a trade or business not reported on line 1 through line 6."
+- Text, `ca-3461-inst-2025::sec::line-8::b01`: "Enter any other trade or business income, gain, or loss not reported on line 1 through line 6 that you reported on your tax return."
+- Engine: partIReads sets line8: figures?.federal.otherBusinessIncome ?? null, directly reusing the federal Form 461 line 8 fact (business_loss_limit.other_business_income) with no California-specific input and no guard when a Schedule 1 line 8 trade-or-business item has a different California amount on Schedule CA (540) line 8.
+- Effect: A single filer with a $400,000 Schedule C loss and $50,000 of federal other trade-or-business income on Schedule 1 line 8 that is excluded from California income on Schedule CA line 8z column B gets $50,000 on FTB 3461 line 8 instead of $0, making line 14a -$350,000 instead of -$400,000 and understating line 16 excess business loss and Schedule CA line 8p column C by $50,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3461/figures.ts:114`
+
+**3461-F7** (high confidence). Stale QUESTIONS.md comment claims Schedule F has no rules and line 6 is always unsupported when Schedule F files.
+
+- Text, `ca-3461-face-2025::sec::face-part-i::b01`: "6 Enter amount from Schedule CA (540), Part I, Section B, line 6, column A minus column B, plus column C."
+- Engine: QUESTIONS.md item 9 (lines 88-90) and its confidence table (line 142) state that Schedule F has no rules and that line 6 (and lines 9-17) is unsupported whenever Schedule F files. In fact, figures.ts:91-99 (line6) now computes line 6 from federal Schedule 1 line 6 minus Schedule CA line 6 column B plus column C (line6Column), returning unsupported only for specific unmodeled farm items (farm depreciation, unsplit employment credits, Form 8941, or unsupported Schedule F totals).
+- Effect: no dollars
+- Who meets this: common
+- Code: `engine/src/state/ca/3461/QUESTIONS.md:88`
+- Note from the check: Cross-references 461-F5; separate stale QUESTIONS.md (lines 88-90, 142) on form-3461 (also figures.ts:88 has a stale comment on Form 4797 and QUESTIONS.md:97 overstates the Form 540NR line 15 gap).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3461-F9** (high confidence). Line 17 instructions are unclear on whether prior-year adjustments included as income exclude previously absorbed carryovers.
+
+- Text, `ca-3461-face-2025::sec::face-part-iii::b02`: "if the amount on line 16 (positive number) is more than the excess business loss adjustment amount included as income in prior years from Schedule CA (540), then reduce line 16 amount (positive number) by the excess business loss adjustment amount included as income in prior years."
+- Text, `ca-3461-inst-2025::sec::line-17::b01`: "Enter the result on line 17 and enter this amount (positive number) on the applicable line of the 2025 schedule or form listed in line 16 instructions. This is your 2025 excess business loss adjustment amount included as income."
+- Text, `ca-3461-face-2025::sec::face-part-iii::b02`: "if the amount on line 16 (positive number) is less than the excess business loss adjustment amount included as income in prior years from Schedule CA (540), do not enter the amount from line 16 (positive number) on Schedule CA (540). You do not have an excess business loss adjustment for 2025."
+- Engine: line17 (lines.ts:126-134) subtracts the taxpayer-stated input ca_business_loss_limit.prior_year_adjustments_included from |line 16| when carryover > 0 and |line 16| > priorAdjustments, leaving line 17 blank when |line 16| <= priorAdjustments (resolving the text's silence on equality). The form and instructions do not clarify whether 'included as income in prior years' means only the unabsorbed portion remaining on line 14b or cumulative gross prior Schedule CA line 8p additions without reducing for carryovers already absorbed in intervening years; the engine accepts the stated number without reconciling it to line 14b.
+- Effect: A single filer who added back $100,000 on 2023 Schedule CA line 8p, absorbed $40,000 in 2024 (leaving $60,000 on 2025 line 14b), and has a $400,000 2025 business loss (line 14c = -$460,000, line 16 = -$147,000) owes an $87,000 add-back if subtracting only the unabsorbed $60,000, but only a $47,000 add-back if entering the cumulative $100,000 prior addition—a $40,000 difference in 2025 California AGI.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3461/lines.ts:126`
+
+**3461-F10** (high confidence). Line 11 capital loss note uses ambiguous signed notation and omits the $1,500 MFS limit and uncapped losses.
+
+- Text, `ca-3461-inst-2025::sec::line-11::b01`: "if form FTB 3461, line 3 is a loss limited to ($3,000), determine the amount of the loss not from a trade or business as follows. • If the loss from your trade or business is less than ($3,000), enter the difference between ($3,000) and your trade or business loss."
+- Text, `ca-3461-inst-2025::sec::line-11::b01`: "• Do not enter any loss amount on this line from Schedule D (540, 540NR, or 541) if the loss from your trade or business is equal to or greater than ($3,000)."
+- Text, `usc-26-2025::sec::s1211::b`: "plus (if such losses exceed such gains) the lower of— (1) $3,000 ($1,500 in the case of a married individual filing a separate return), or (2) the excess of such losses over such gains."
+- Engine: capitalSplit (lines.ts:74) compares loss magnitudes rather than signed numbers and generalizes the rule to any negative line 3—including the $1,500 married-filing-separately capital loss limit and uncapped net capital losses smaller than $3,000—setting businessPart = Math.max(line3, Math.min(0, businessNet)) and adding |line3 - businessPart| to line 11.
+- Effect: For a single filer with a -$3,000 line 3 consisting of a -$1,000 business capital loss and a -$4,000 nonbusiness capital loss, comparing loss magnitudes puts $2,000 on line 11 (reducing line 16 excess business loss by $2,000), whereas an algebraic reading of 'less than ($3,000)' would put $0 on line 11—a $2,000 difference in California AGI; for an MFS filer limited to -$1,500 on line 3 with a -$1,000 business capital loss, the instruction is silent while the engine puts $500 on line 11.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3461/lines.ts:74`
+
+## FTB 3510
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3510-F1** (high confidence). Part I skipped and line 29 forced to $0 when 2024 AMT is $0 with a carryover.
+
+- Text, `ca-3510-face-2025::sec::face-part-ii::b01`: "29 Net AMT on exclusions. Enter the amount from line 13. Form 540NR filers: enter the amount from Section B, line 27."
+- Text, `ca-3510-face-2025::sec::face-part-ii::b01`: "30 Adjusted net AMT. Subtract line 29 from line 28. If less than zero, enter as a negative amount."
+- Text, `ca-rtc-2025::sec::s17063::b`: "(b) For purposes of subdivision (a), the minimum tax credit shall be determined in accordance with Section 53 of the Internal Revenue Code, except as otherwise provided in this part."
+- Text, `usc-26-2025::sec::s53::d`: "(I) the amount of the net minimum tax for such taxable year, reduced by (II) the amount which would be the net minimum tax for such taxable year if the only adjustments and items of tax preference taken into account were those specified in clause (ii)."
+- Engine: When prior_year.ca_amt (line 28) is 0 or less, resolveInfo.ts:69 omits prior_year.ca_amt_exclusions from missingInputs, bindings.ts:32 leaves Part I blank, and lines.ts:204 hardcodes line 29 to 0 even if caPriorYearAmtExclusions is supplied. This prevents line 30 from being negative when 2024 negative deferral adjustments (e.g., an ISO sale) eliminated actual 2024 AMT while 2024 exclusion-only AMT was positive.
+- Effect: A taxpayer with a $10,000 AMT credit carryover from 2024 (line 31) who sold ISOs in 2024 so actual 2024 AMT was $0 (line 28), while 2024 exclusion-only AMT (Part I line 13) was $4,000: line 29 should be $4,000, line 30 should be -$4,000, and line 32 should be $6,000. The engine forces line 29 = $0 and line 30 = $0, overstating line 32 (and 2025 allowable credit on line 38 or carryover on line 39) by $4,000.
+- Who meets this: common among ISO holders who exercise in one year and sell shares in a later year
+- Code: `engine/src/state/ca/3510/lines.ts:204`
+
+**3510-F2** (high confidence). Line 34 silently treats unsupported or waiting Schedule P Section A1/A2 credits as $0.
+
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b05`: "Residents enter on line 34 the total of the following: • The exemption credits from Form 540, line 32 (or Form 541, line 22). • The amount of other allowable credits that are listed on your 2025 Schedule P (540 or 541), Section A1 and Section A2, column (b)."
+- Text, `ca-rtc-2025::sec::s17063::c`: "reduced by the sum of the credits allowable under this part, other than: (1) The credits described in paragraph (7) of subdivision (a) of Section 17039. (2) A credit that reduces the tax below the tentative minimum tax, as defined by Section 17062."
+- Engine: partII.ts:59-62 computes line 34 with sum(form['form-540.line.32_exemption_credits'], ...OTHER_SECTION_A_CREDITS.map((id) => form[id])). Because money.ts sum() ignores non-numeric values, any active Schedule P Part III Section A1/A2 credit that returns unsupported (such as >3 supported Section A2 credits triggering MORE_CREDITS_THAN_LINES on lines 6-8 in schedule-p/sectionA2.ts:223, or a form gap on FTB 3507 / Section A2 credit forms) or is waiting (undefined) is silently treated as $0 instead of propagating unsupported or waiting.
+- Effect: A 2025 Form 540 filer with $20,000 regular tax (line 31), $153 exemption credits (line 32), $14,000 TMT (Schedule P line 24), $6,000 available prior-year AMT credit (line 32), and $4,000 across four supported Section A2 credits (so Schedule P lines 6-8 return unsupported): line 34 treats the $4,000 as $0 ($153 instead of $4,153), making line 37 $5,847 instead of $1,847 and overstating the allowable credit on line 38 by $4,000 (while understating carryover on line 39 by $4,000).
+- Who meets this: rare, but reachable whenever a Form 540 filer combines FTB 3510 with 4+ supported Section A2 credits, an unsupported Section A1/A2 credit gap (e.g., FTB 3507 SMLLC gap), or a waiting Section A credit
+- Code: `engine/src/state/ca/3510/partII.ts:59`
+- Note from the check: Distinct from schedule-p-F6 (Schedule P tax-balance lookups): 3510/partII.ts:59-62 independently sums OTHER_SECTION_A_CREDITS with sum(...), turning active Section A1/A2 gaps (e.g., MORE_CREDITS_THAN_LINES on 4+ A2 credits or FTB 3507 SMLLC gap) and waiting credits into $0.
+
+**3510-F3** (high confidence). Cross-form numberOrBlank reads drop unsupported gaps on Form 540 line 31 and FTB 3510 line 32 into blanks.
+
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b04`: "Line 32 – If line 32 is zero or less, you do not have an AMT credit or an AMT credit to carry over. Do not complete the rest of this form. If line 32 is more than zero, enter the amount here and in column (a) of one of the following 2025 forms:"
+- Text, `ca-3510-face-2025::sec::face-part-ii::b01`: "33 Enter your 2025 regular tax from: Form 540, line 31; Form 540NR, line 37; or Form 541, line 21a"
+- Text, `ca-3510-face-2025::sec::face-part-ii::b01`: "38 Prior year AMT credit. Enter the smaller of line 32 or line 37 here and in column (b) of your 2025 Schedule P (540), Part III, line 10; Schedule P (540NR), Part III, line 10; or Schedule P (541), Part IV, line 9"
+- Engine: partII.ts:43 and partII.ts:56 wrap reads of form-3510 line 32 and form-540 line 31 in numberOrBlank(), turning unsupported objects (SECTION_B_NO_BASE on line 32, or FTB 3800/3803 gaps on Form 540 line 31) into undefined (blank) on lines 33-39. Downstream, schedule-p/partIII.ts:75,81 and 3510/creditUsed.ts:26 also wrap line 32 and line 38 in numberOrBlank(), leaving Schedule P line 10 blank so Schedule P line 11 and Section B credits proceed as if the prior-year AMT credit were $0, while Form 540 lines 43-45, 47, 48 and Schedule S line 2 stay blank forever as 'waiting'.
+- Effect: A 2025 Form 540 filer who filed 2024 Form 540NR (itemizing with line 16 <= 0 so FTB 3510 line 32 is unsupported) and claims a $5,000 Section B credit (e.g., FTB 3804-CR PTE credit) against $5,000 of tax on Schedule P: Schedule P line 10 becomes blank instead of unsupported, so Schedule P line 11 and line 21 silently compute $5,000 of PTE credit used assuming $0 prior-year AMT credit, while Form 540 lines 43-45, 47, and 48 stay blank instead of reporting the unsupported gap.
+- Who meets this: rare, reachable when a 2025 Form 540 filer hits SECTION_B_NO_BASE from a 2024 Form 540NR or an unsupported Form 540 line 31 gap
+- Code: `engine/src/state/ca/3510/partII.ts:43`
+
+**3510-F4** (medium confidence). Line 9 child-under-age-24 limit does not check taxpayer DOB (or Jan 1 birthday rule) or 2024 joint filing status.
+
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b03`: "Line 9 – Enter the smaller of (1) the amount by which line 5 exceeds line 8 or (2) the child's 2024 earned income plus $9,450,"
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b03`: "if the child did not file a joint return for 2024, at least one parent was alive at the end of 2024, and one of the following statements is true. 1. The child was under age 18 at the end of 2024."
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b03`: "If the child was born on January 1, 2007, the child is considered to be age 18 at the end of 2024. If the child was born on January 1, 2006, the child is considered to be age 19 at the end of 2024. If the child was born on January 1, 2001, the child is considered to be age 24 at the end of 2024."
+- Text, `usc-26-2025::sec::s1::g-2`: "(B) either parent of such child is alive at the close of the taxable year, and (C) such child does not file a joint return for the taxable year."
+- Engine: lines.ts:112-114 applies the child cap solely based on whether optional answers.childEarnedIncome is defined. Neither resolveInfo.ts nor lines.ts checks info.taxpayerDateOfBirth (including the Jan 1 birthday rules) to request or guard child eligibility/earned income when a filer was under age 24 at the end of 2024, nor does lines.ts check answers.filingStatus !== 'married_filing_jointly' before applying the cap. No 2024 living-parent, student, or support facts exist.
+- Effect: A 16-year-old child (taxpayerDateOfBirth in 2008) with a living parent, $0 2024 earned income, and $100,000 exclusion AMTI who omits optional childEarnedIncome receives the full $90,048 exemption instead of $9,450, overstating line 9 by $80,598 and reducing exclusion TMT (line 11) by $5,642 (overstating the prior-year AMT credit by up to $5,642). Conversely, supplying childEarnedIncome = $0 with 2024 filingStatus = married_filing_jointly wrongly caps line 9 at $9,450 instead of $120,065.
+- Who meets this: rare, reachable by any filer under age 24 with 2024 California AMT
+- Code: `engine/src/state/ca/3510/lines.ts:112`
+- Note from the check: Distinct from schedule-p-F13 (2025 Schedule P line 22): FTB 3510 Part I line 9 (3510/lines.ts:112) neither checks taxpayerDateOfBirth to require/guard the child limit nor blocks applying childEarnedIncome when 2024 filingStatus is married_filing_jointly.
+
+### Class 2: two texts disagree and the engine follows one
+
+**3510-F5** (high confidence). Line 2 instructions include Schedule P line 13i (pollution control facilities) as an exclusion, conflicting with IRC 53(d)(1)(B)(ii), R&TC 17063(b), and FTB 3510 Section C and Line 18.
+
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b01`: "combine your 2024 Schedule P (540 and 540NR), Part I, line 1 through line 7, line 13b, and line 13i."
+- Text, `ca-540-sched-p-face-2025::sec::face-part-i::b02`: "i Pollution control facilities"
+- Text, `ca-rtc-2025::sec::s17063::b`: "(b) For purposes of subdivision (a), the minimum tax credit shall be determined in accordance with Section 53 of the Internal Revenue Code, except as otherwise provided in this part."
+- Text, `usc-26-2025::sec::s53::d`: "(ii) Specified items.—The following are specified in this clause— (I) the adjustments provided for in subsection (b)(1) of section 56, and (II) the items of tax preference described in paragraphs (1), (5), and (7) of section 57(a)."
+- Text, `usc-26-2025::sec::s56::a-5`: "(5) Pollution control facilities.—In the case of any certified pollution control facility placed in service after December 31, 1986, the deduction allowable under section 169 (without regard to section 291) shall be determined under the alternative system of section 168(g)."
+- Text, `ca-3510-inst-2025::sec::c-exclusions-and-deferral-preferences::b01`: "Exclusions are those adjustments and preference items that cause a permanent difference in the amount of tax you pay. The adjustments and preference items include all of the following: • The standard deduction or itemized deductions. • Depletion."
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b04`: "Line 18 – Enter the adjustments and tax preference items treated as exclusions. Combine your 2024 Schedule P (540NR), Part II, lines 29a and 29h. Do not include any amount from line 29f. Instead, include the exclusion items from your 2024 Schedule K‑1 (541), line 12e, column (e)."
+- Engine: Follows the FTB 3510 Line 2 instructions and adds items.pollutionControl (2024 Schedule P Part I line 13i) to line 2 (lines.ts:64), while following the Line 18 instructions on Section B and omitting line 29o (pollution control facilities) from line 18 (lines.ts:173-175).
+- Effect: For a taxpayer with a $10,000 positive 2024 Schedule P line 13i pollution control facility adjustment (and AMTI above the exemption), following Line 2 instructions increases exclusion AMTI (line 4) by $10,000 and exclusion AMT (lines 11, 13, 29) by $700 (at 7%, or $875 in the 25% exemption phaseout range), reducing the available prior-year AMT credit (lines 30, 32) by $700 (or $875) compared to IRC 53(d)(1)(B)(ii) and R&TC 17063(b).
+- Who meets this: rare, affects taxpayers with certified pollution control facility amortization adjustments on 2024 Schedule P line 13i
+- Code: `engine/src/state/ca/3510/lines.ts:64`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3510-F6** (high confidence). 2024 AMT exemption and phaseout amounts on lines 5 and 6 for Single, HOH, MFJ, and QSS are not checkable in the library.
+
+- Text, `ca-3510-face-2025::sec::face-part-i::b01`: "5 Enter the amount from your 2024 Schedule P (540 or 540NR) Instructions for line 22 Exemption Worksheet, line 1. Schedule P (541) filers: enter $60,029"
+- Text, `ca-3510-face-2025::sec::face-part-i::b01`: "6 Enter the amount from your 2024 Schedule P (540 or 540NR) Instructions for line 22 Exemption Worksheet, line 3. Schedule P (541) filers: enter $225,115"
+- Text, `ca-rtc-2025::sec::s17062::b-7`: "(ii) Multiply the preceding taxable year exemption amounts and the phaseout of exemption amounts by the inflation adjustment factor determined in clause (i) and round off the resulting products to the nearest one dollar ($1)."
+- Engine: Hardcodes EXEMPTION_2024 in lines.ts:21-27: Single/HOH $90,048 (line 5) and $337,678 (line 6); MFJ/QSS $120,065 (line 5) and $450,238 (line 6); MFS $60,029 (line 5) and $225,115 (line 6). Only the MFS pair is confirmed by the 2025 FTB 3510 form face (which prints $60,029 and $225,115 for Form 541, equal to MFS under R&TC 17062(b)(5)(C)/(b)(6)(C)); the 2024 Schedule P instructions are absent from the library, so the Single/HOH and MFJ/QSS indexed amounts cannot be verified from the library.
+- Effect: no dollars
+- Who meets this: common (every Single, HOH, MFJ, or QSS filer completing Part I)
+- Code: `engine/src/state/ca/3510/lines.ts:21`
+
+**3510-F7** (high confidence). Line 3 instructions cite repealed R&TC 17276.2 and omit rules for computing 2024 AMTCNOLD and applying the 90% AMTI cap.
+
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b02`: "Determine your 2024 Alternative Minimum Tax Credit Net Operating Loss Deduction (AMTCNOLD) and the AMTCNOLD that may be carried over to other years by following the provisions set forth under R&TC Section 17276.2, 17276, 17276.21, 17276.22, and 17276.24 with appropriate modifications"
+- Text, `ca-rtc-2025::sec::s17276::text`: "Except as provided in Sections 17276.2, 17276.5, and 17276.6, as those sections read on November 30, 2014, and Sections 17276.1, 17276.4, and 17276.7, the deduction provided by Section 172 of the Internal Revenue Code, relating to net operating loss deduction, shall be modified as follows:"
+- Text, `usc-26-2025::sec::s56::d-1-A`: "(II) 90 percent of alternative minimum taxable income determined without regard to such deduction and the deduction under section 199,"
+- Engine: lines.ts:121 does not calculate AMTCNOLD or track carryovers and does not enforce IRC 56(d)(1)(A)(i)(II)'s 90% AMTI cap or the 2024 NOL suspension; it accepts the taxpayer's stated amtCreditNolDeduction directly (blank when absent or 0).
+- Effect: If a taxpayer with $100,000 combined lines 1-2 states an uncapped $100,000 AMTCNOLD rather than a 90%-capped $90,000 AMTCNOLD, line 4 drops from $10,000 to $0 (up to $700 difference in exclusion TMT at 7% if above exemption).
+- Who meets this: rare, affects taxpayers with both 2024 California AMT and a 2024 NOL deduction
+- Code: `engine/src/state/ca/3510/lines.ts:121`
+- Note from the check: Also accepts stated amtCreditNolDeduction without checking the 90% AMTI cap against lines 1+2.
+
+**3510-F8** (high confidence). Line 4 MFS/RDP-separate addback worksheet mislabels $465,231 and ambiguously cites 'line 4' in Step 5.
+
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b02`: "Married/RDP taxpayers filing separate California tax returns: Complete the following computation if line 4 is more than $465,231: 1. Enter the amount from line 4. 2. Maximum exemption amount $465,231."
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b02`: "3. Subtract line 2 from line 1. 4. Multiply line 3 by 25% (.25). 5. Enter the smaller of line 4 or $60,029. 6. Add line 1 and line 5. Enter the result here and replace the amount on form FTB 3510, line 4 with this amount."
+- Text, `usc-26-2025::sec::s55::d-2`: "25 percent of the excess of alternative minimum taxable income (determined without regard to this sentence) over the minimum amount of such income (as so determined) for which the exemption amount under paragraph (1)(C) is zero, or (ii) such exemption amount"
+- Engine: lines.ts:81-84 follows IRC 55(d)(2) and treats Step 5's 'line 4' as worksheet Step 4 (25% of excess over $465,231), adding min(roundDollars((combined - 465231) * 0.25), 60029) to line 4.
+- Effect: For a 2024 MFS filer with combined line 4 = $500,000, the engine's reading (worksheet Step 4) adds $8,692, whereas reading Step 5 literally as Form FTB 3510 line 4 would always add $60,029 — a $51,337 difference in exclusion AMTI and $3,594 difference in exclusion TMT at 7%.
+- Who meets this: rare, affects high-income 2024 MFS/RDP-separate filers with exclusion AMTI over $465,231
+- Code: `engine/src/state/ca/3510/lines.ts:83`
+
+**3510-F9** (high confidence). Section B instructions conflict on line 24 division by zero when line 4 or line 10 is 0 and are silent when line 16 <= 0.
+
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b02`: "Line 4 – If line 4 is zero and you paid 2024 AMT, all of the 2024 AMT is attributable to the deferral preferences. Enter -0- on line 13, then complete Part I, Section B, if applicable, and Part II to figure the credit available for 2025."
+- Text, `ca-3510-inst-2025::sec::specific-line-instructions::b03`: "Line 10 – If line 10 is -0- and you paid 2024 AMT, all of the 2024 AMT is attributable to the deferral preferences. Enter -0- on line 13, then complete Part I, Section B, if applicable, and Part II to figure the available credit for 2025."
+- Text, `ca-3510-face-2025::sec::face-part-i::b03`: "21 AMT itemized deduction percentage on exclusions. Divide line 20 by line 16. Do not enter more than 1.0000 21 _____ . ____ ____ ____ ____"
+- Text, `ca-3510-face-2025::sec::face-part-i::b03`: "24 CA AMT rate on exclusions. Divide line 11 by line 4. Do not enter more than 1.0000 24 _____ . ____ ____ ____ ____"
+- Engine: When line 4 = 0 or line 10 = 0 for a 2024 Form 540NR filer, lines.ts:125,128 leave line 11 and line 13 blank and lines.ts:184-185 set line 24 to 0.0000 (yielding line 27 = 0). When the 2024 Form 540NR filer itemized and line 16 <= 0, lines.ts:179 and bindings.ts:25,43 mark Section B and lines 28-32 unsupported (even when line 4 = 0 or line 10 = 0 already implies zero exclusion AMT).
+- Effect: no dollars
+- Who meets this: rare, affects 2024 Form 540NR filers with zero exclusion AMTI/taxable excess or non-positive line 16
+- Code: `engine/src/state/ca/3510/lines.ts:184`
+- Note from the check: Note also that lines.ts:179 triggers SECTION_B_NO_BASE unsupported when itemized and line 16 <= 0 even if line 4 = 0 or line 10 = 0 already establishes $0 exclusion AMT.
+
+**3510-F10** (high confidence). Form face line 28 says 'See instructions' but 2025 FTB 3510 instructions omit Line 28.
+
+- Text, `ca-3510-face-2025::sec::face-part-ii::b01`: "28 Enter the AMT from your 2024 Schedule P (540), Part II, line 26; Schedule P (540NR), Part II, line 45; or Schedule P (541), Part III, line 10. See instructions"
+- Engine: bindings.ts:54 enters the taxpayer's stated 2024 California AMT (prior_year.ca_amt), floored at 0; Specific Line Instructions in ca-3510-inst-2025 jump directly from Line 18 to Line 31 with no Line 28 instruction.
+- Effect: no dollars
+- Who meets this: common (every FTB 3510 filer)
+- Code: `engine/src/state/ca/3510/bindings.ts:54`
+
 ## FTB 3514
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -1862,6 +2087,163 @@ The instructions of these forms hold worked examples with their results. The mat
 - Effect: No dollars: the engine agrees with the instructions; only the statute layer is unchecked.
 - Who meets this: Every return with this form.
 - Code: `engine/src/state/ca/3514/limits.ts:9`
+
+## FTB 3526
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3526-F1** (high confidence). Filing exception ignores California miscellaneous investment fees and non-trade investment income.
+
+- Text, `ca-3526-inst-2025::sec::b-who-must-file::b01`: "Exception: You do not have to file form FTB 3526 if all of the following apply: • Your only investment income was from interest or dividends. • You have no other deductible expenses connected with the production of interest or dividends."
+- Text, `ca-3526-inst-2025::sec::b-who-must-file::b01`: "• Your investment interest expense is not more than your investment income. • You have no disallowed investment interest expense from 2024."
+- Engine: resolve3526Info checks `onlyInterestOrDividendIncome(inputs)` (which inspects only trade facts and Form 1099-DIV box 2a, ignoring Schedule E portfolio royalties and non-trade capital gains) and `investmentExpenses === 0` (the federal non-Schedule-A scalar `investment_interest.investment_expenses`), without checking California-deductible investment fees (`misc_deductions.investment_fees` on Schedule CA Part II line 21). Because federal law suspends miscellaneous itemized deductions, federal Form 4952 qualifies for its no-file exception (`federalFiles = false`), causing `mustFile['form-3526']` to resolve to `false` and suppressing FTB 3526 evaluation and Schedule CA Part II line 9 column B.
+- Effect: A California resident with $10,000 of 1099-INT box 1 interest, $8,000 of investment interest paid, $0 prior-year carryover, $0 non-Schedule-A investment expenses, $100,000 AGI, and $5,000 of California investment advisory fees ($3,000 allowed after the 2% AGI floor on Schedule CA Part II line 25) gets no FTB 3526 and no Schedule CA line 9 column B subtraction, deducting $8,000 instead of $7,000 on California (overstating California itemized deductions by $1,000 and omitting the $1,000 carryforward).
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/resolveInfo.ts:58`
+- Note from the check: Overlaps schedule-ca-F41 on California miscellaneous investment fees (misc_deductions.investment_fees), but adds a distinct FTB 3526 Who Must File exception bug: onlyInterestOrDividendIncome inspects only trade facts and Form 1099-DIV box 2a, ignoring Schedule E portfolio royalties and non-trade capital gains (e.g., K-1, FTB 3805E, Form 6781).
+
+**3526-F2** (high confidence). Must-file resolver triggers FTB 3526 without checking whether California Form 540 files, and comment overstates missingInputs.
+
+- Text, `ca-3526-inst-2025::sec::face-page-1::b01`: "Attach to Form 540, Form 540NR, or Form 541."
+- Text, `ca-3526-inst-2025::sec::b-who-must-file::b01`: "If you are an individual, estate, or trust and you claim a deduction for investment interest expense, you must complete and attach form FTB 3526 to your tax return."
+- Engine: Unlike other California form resolvers, `resolve3526Info` never checks `decisions.scope.must_file_ca_540 === true`, so `mustFile['form-3526']` evaluates to `true` even on federal-only returns with no California return (and on Form 540NR returns where `540nr/californiaForms.ts:86` treats FTB 3526 as Form-540-only). In addition, the comment at `resolveInfo.ts:43-44` states 'While an answer the exception needs is missing, the form files and asks, as Form 4952 does', whereas `missingInputs` at `resolveInfo.ts:81-85` asks only for `caDisallowedCarryover` and not `expensePaid` or `investmentExpenses`.
+- Effect: no dollars
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/resolveInfo.ts:64`
+- Note from the check: Verified: resolve3526Info never checks decisions.scope.must_file_ca_540 (causing FTB 3526 to fire on federal-only and Form 540NR returns, as noted in deductions/evaluate.ts:90), and missingInputs asks only for caDisallowedCarryover despite the comment at resolveInfo.ts:43-44, leaving investmentExpenses unasked when Form 4952 does not file.
+
+**3526-F3** (high confidence). Line 4e ignores federal Form 4952 line 4g election instead of applying it by default under R&TC § 17024.5(e)(1).
+
+- Text, `ca-rtc-2025::sec::s17024.5::e-1`: "A proper election filed with the Internal Revenue Service in accordance with the Internal Revenue Code or regulations issued by "the secretary" shall be deemed to be a proper election for purposes of this part, unless otherwise provided"
+- Text, `ca-rtc-2025::sec::s17024.5::e-3-A`: "(3)(A) Except as provided in subparagraph (B), in order to obtain treatment other than that elected for federal purposes, a separate election shall be filed at the time and in the manner required by the Franchise Tax Board."
+- Text, `ca-3526-inst-2025::sec::a-purpose::b01`: "This form allows you to make a separate California election to include net capital gain investment income in the calculation of the investment interest limitation. However, California taxes all income at the same rate."
+- Engine: Line 4e (`bindings.ts:85-93`) reads only `info.caElectedNetCapitalGain` and returns `undefined` (blank, treated as $0 by line 4f) whenever no separate California election is stated, and `resolve3526Info` never prompts for it. It never carries over the federal Form 4952 line 4g election (`investment_interest.elected_qualified_dividends_and_gain`).
+- Effect: A taxpayer with $0 interest/dividends, $10,000 net long-term capital gain (lines 4b and 4c = $10,000), $10,000 investment interest paid, a $10,000 federal Form 4952 line 4g election, and no separate California election gets $10,000 on Form 4952 line 8, but the engine computes FTB 3526 line 4e = blank ($0), line 8 = $0, line 10 = $10,000, and subtracts $10,000 on Schedule CA Part II line 9 column B — understating California itemized deductions by $10,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/bindings.ts:85`
+
+**3526-F4** (high confidence). Line 1 shares federal Form 4952 line 1 input with no California adjustment for R&TC § 17280 or § 17225 differences.
+
+- Text, `ca-3526-inst-2025::sec::line-1::b02`: "• Interest expense related to tax-exempt interest income under R&TC Section 17280."
+- Text, `ca-rtc-2025::sec::s17280::b`: "(2) Interest on indebtedness incurred or continued to purchase or carry obligations the interest on which is wholly exempt from the taxes imposed by this part."
+- Text, `ca-3526-inst-2025::sec::line-1::b01`: "Investment interest expense does not include: • Qualified residence interest."
+- Text, `ca-rtc-2025::sec::s17225::b`: "(b) Section 163(h)(3)(F) of the Internal Revenue Code, relating to special rules for taxable years 2018 to 2025, shall not apply."
+- Engine: `bindings.ts:31` binds FTB 3526 line 1 directly to `info.investmentInterestPaid` (`investment_interest.expense_paid`), the exact same scalar used for federal Form 4952 line 1, with no California-specific input, adjustment, or guard. As a result, federal/California differences on line 1 — such as interest on debt carrying U.S. obligations (taxable federally, disallowed in CA under R&TC § 17280), interest on debt carrying out-of-state municipal bonds (disallowed federally under IRC § 265, allowed in CA), or interest on up to $100,000 of home equity debt invested in securities (investment interest federally, qualified residence interest in CA under R&TC § 17225(b)) — cannot be represented without corrupting one of the two forms.
+- Effect: A California resident paying $4,000 of margin interest on debt used to carry U.S. Treasury bonds (included on federal Form 4952 line 1, disallowed in California under R&TC § 17280) with $10,000 of California taxable interest gets $4,000 on FTB 3526 line 1 and line 8 instead of $0 — overstating California itemized deductions by $4,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3526/bindings.ts:31`
+
+**3526-F5** (high confidence). Line 4a omits portfolio royalties and fails to guard out-of-state municipal interest; stale comment claims royalties have no fact kind.
+
+- Text, `ca-3526-inst-2025::sec::face-page-1::b01`: "4a Gross income from property held for investment (excluding any net gain from the disposition of property held for investment). See instructions."
+- Text, `ca-3526-inst-2025::sec::line-4a::b01`: "Enter your gross income from property held for investment. This includes income (not derived in the ordinary course of a trade or business) from interest, dividends, annuities, and royalties."
+- Engine: `resolveInfo.ts:53-55` sums only Form 1099-INT box 1 and Form 1099-DIV box 1a into `caGrossInvestmentIncome`, completely omitting portfolio royalty income (`rental.ts` `propertyType: 'royalties'`, `royaltyActivity: 'portfolio'`, `royaltiesReceived`, and Form 1099-MISC box 2) even though Schedule E royalties are fully accepted by the engine. It also ignores Form 1099-INT box 8 and Form 1099-DIV box 12 without guarding for California-taxable out-of-state municipal bond interest (which Schedule CA line 2b column C marks `unsupported`). The comment at `bindings.ts:48-49` is stale, stating 'Annuities, royalties and K-1 investment income have no fact kind yet.'
+- Effect: A taxpayer with $10,000 of portfolio royalties on Schedule E (`propertyType: 'royalties'`, `royaltyActivity: 'portfolio'`, `royaltiesReceived: 10000`), $0 1099-INT/DIV income, and $8,000 of investment interest paid gets line 4a = $0 and line 8 = $0 instead of line 4a = $10,000 and line 8 = $8,000 — understating California itemized deductions by $8,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/resolveInfo.ts:53`
+- Note from the check: Parallel to federal 4952-F2 in FTB 3526's own resolver and stale comment (bindings.ts:48-49), and adds the California-specific failure to guard California-taxable out-of-state municipal bond interest (Form 1099-INT box 8, Form 1099-DIV box 12).
+
+**3526-F6** (high confidence). Line 4a omits routed Schedule K-1 interest, dividends, and trust portfolio income; stale comment claims K-1 investment income has no fact kind.
+
+- Text, `ca-3526-inst-2025::sec::line-4a::b01`: "investment income reported to you on Schedules K-1 (100S, 541, 565, or 568), and net investment income from an estate or trust."
+- Engine: The engine accepts Schedule K-1 facts (Forms 1065, 1120-S, and 1041) and routes their interest income (`interest_list`), ordinary dividends (`dividend_list`), and Form 1041 box 5 other portfolio income (`schedule_e_part_iii`) with no `unsupported` guard (`federal/passThrough/routing.ts:82-84, 128-130, 168-170, 182`). However, `resolve3526Info` (`resolveInfo.ts:53-55`) sums only `account.*.interest` and `account.*.dividends`, silently dropping all routed K-1 investment income, while the stale comment at `bindings.ts:48-49` claims 'K-1 investment income have no fact kind yet.'
+- Effect: A partner with $10,000 of interest income on Schedule K-1 (Form 1065 box 5), $0 on Form 1099-INT/DIV, and $8,000 of investment interest paid gets FTB 3526 line 4a = $0 and line 8 = $0 instead of line 4a = $10,000 and line 8 = $8,000 — understating California itemized deductions by $8,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/resolveInfo.ts:53`
+- Note from the check: Parallel to federal 4952-F1 in FTB 3526's own separate resolver (resolveInfo.ts:53) and stale comment (bindings.ts:48-49), and also omits routed Form 1041 box 5 other_portfolio_income.
+
+**3526-F7** (high confidence). Lines 4b and 4c read federal Schedule D instead of California Schedule D (540), include non-investment Form 4797 gains, and have stale comments.
+
+- Text, `ca-3526-inst-2025::sec::line-4b::b01`: "Enter your net gain from the disposition of property held for investment. This is the excess of total gains over total losses from the disposition of property held for investment. When figuring this amount, include capital gain distributions from mutual funds."
+- Text, `ca-3526-inst-2025::sec::line-4c::b01`: "This is the excess of your net long-term capital gain over net short-term capital loss from the disposition of property held for investment. Capital gain distributions from mutual funds are treated as long-term capital gains."
+- Engine: `bindings.ts:58-72` calls `netGainFromDispositions` and `netCapitalGainFromDispositions` (`federal/4952/lines.ts:12-33`), which read federal `schedule-d` lines 16, 15, and 7 (else `form-1040.line.7a`) instead of California Schedule D (540) (`schedule-d-ca`), ignoring California basis differences (`.california_basis`), California capital loss carryovers (`CA_CAPITAL_LOSS_CARRYOVER_KEY`), and FTB 3805E installment sales that the engine already computes. Because federal Schedule D lines 15 and 16 include Form 4797 Part I section 1231 business property gains (line 11), lines 4b and 4c also erroneously include gains from non-investment business property. Comments at `bindings.ts:16` and `filingInfo.ts:5-6` also inaccurately state that the disposition lines read federal Form 4952.
+- Effect: A California resident with a short-term stock sale ($50,000 proceeds, $45,000 federal basis giving $5,000 federal ST gain, and $30,000 California basis giving $20,000 CA ST gain on Schedule D (540)), $0 other investment income, and $15,000 investment interest paid gets line 4b = $5,000, line 4d = $5,000, and line 8 = $5,000 instead of line 4b = $20,000, line 4d = $20,000, and line 8 = $15,000 — understating the California deduction by $10,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/bindings.ts:58`
+- Note from the check: Shares federal/4952/lines.ts non-investment Schedule D gain inclusion with 4952-F3, while adding the major California-specific bug of reading federal Schedule D instead of California Schedule D (540) (schedule-d-ca), plus stale comments at bindings.ts:16 and filingInfo.ts:5-6.
+
+**3526-F8** (high confidence). Line 5 drops California investment fees when investmentExpenses is absent or Schedule CA Part II is unsupported, omits royalty and 1099-INT/DIV expenses, and line 6 treats blank line 5 as $0.
+
+- Text, `ca-3526-inst-2025::sec::line-5::b01`: "Investment expenses are your allowed deductions, other than interest expense, directly connected with the production of investment income. For example, depreciation or depletion allowed on assets that produce investment income is an investment expense."
+- Text, `ca-3526-inst-2025::sec::line-5::b01`: "investment expenses that are included as a miscellaneous itemized deduction on Schedule CA (540), Part II, line 21 or Schedule CA (540NR), Part III, line 21, the 2% adjusted gross income limitation on Schedule CA (540), Part II, line 24 or Schedule CA (540NR), Part III, line 24"
+- Text, `ca-3526-inst-2025::sec::line-5::b02`: "If you reported investment expenses on a form or schedule other than federal Schedule A (Form 1040), Itemized Deductions, include those expenses when figuring investment expenses for line 5."
+- Engine: `bindings.ts:112-118` returns `undefined` whenever `info.investmentExpenses === undefined` (even when Schedule CA Part II line 21 and line 25 have allowed California investment fees), silently converts an `unsupported` Schedule CA Part II line 21 to `0` via `numberOrBlank(...) ?? 0`, returns `undefined` when `fees > 0 && line25 === undefined` (including when line 25 is `unsupported`), and omits portfolio royalty expenses from Schedule E (`rental.ts`) as well as Form 1099-INT box 5 / Form 1099-DIV box 6 investment expenses. Line 6 (`bindings.ts:127`) then converts any blank line 5 to `$0` via `?? 0` instead of waiting or propagating `unsupported`. The comment at `bindings.ts:108` ('blank while Part II's lines are not in') also conflicts with defaulting blank Schedule CA line 21 to 0.
+- Effect: A taxpayer with $10,000 of 1099-INT box 1 interest, $8,000 of investment interest paid, $5,000 of `misc_deductions.investment_fees` ($3,000 allowed on Schedule CA Part II line 25), and no `investment_interest.investment_expenses` fact gets line 5 = blank, line 6 = $10,000 (treating blank line 5 as $0), and line 8 = $8,000 instead of line 5 = $3,000, line 6 = $7,000, and line 8 = $7,000 — overstating California itemized deductions by $1,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/bindings.ts:112`
+
+**3526-F9** (high confidence). Line 9 stays blank instead of $0 when only a California prior-year carryover exists, wiping out line 10 and Schedule CA line 9 column C.
+
+- Text, `ca-3526-inst-2025::sec::face-page-1::b02`: "9 Enter the amount from federal Form 4952, line 8."
+- Text, `ca-3526-inst-2025::sec::line-10::b01`: "If line 8 is more than line 9, subtract line 9 from line 8. Enter the result on line 10 and on Schedule CA (540), Part II, line 9, column C, or Schedule CA (540NR), Part III, line 9, column C. Be sure to write "FTB 3526" on Schedule CA (540), Part II or Schedule CA (540NR), Part III, line 9."
+- Engine: `bindings.ts:152-154` reads `schedule-a.0.line.9_investment_interest` then falls back to `form-4952.0.line.8_investment_interest_deduction`, returning `undefined` when neither is a number. When a taxpayer has $0 current-year investment interest paid and $0 federal carryover, but has a prior-year California disallowed carryover (`ca_disallowed_carryover > 0`), federal Form 4952 does not file (`engine.ts:124-126` returns empty fields) and Schedule A line 9 is `undefined`. Consequently, FTB 3526 line 9 is `undefined` instead of `$0`, causing line 10 (`bindings.ts:164`) and Schedule CA Part II line 9 column C (`schedule-ca/bindings.ts:447`) to stay blank.
+- Effect: A California resident with $0 current-year investment interest paid, $0 federal carryover, $5,000 California prior-year carryover from 2024 FTB 3526 line 7, and $10,000 California interest gets FTB 3526 line 8 = $5,000, line 9 = blank, line 10 = blank, and Schedule CA Part II line 9 column C = blank — losing the entire $5,000 California deduction.
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/bindings.ts:152`
+
+### Class 2: two texts disagree and the engine follows one
+
+**3526-F10** (high confidence). Qualified dividends on line 4a: FTB 3526 instructions include all dividends while literal IRC § 163(d)(4)(B) as incorporated by R&TC § 17201(a) requires an election.
+
+- Text, `ca-3526-inst-2025::sec::line-4a::b01`: "Enter your gross income from property held for investment. This includes income (not derived in the ordinary course of a trade or business) from interest, dividends, annuities, and royalties."
+- Text, `usc-26-2025::sec::s163::d-4-B`: "Such term shall include qualified dividend income (as defined in section 1(h)(11)(B)) only to the extent the taxpayer elects to treat such income as investment income for purposes of this subsection."
+- Text, `ca-rtc-2025::sec::s17201::a`: "(a) Part VI of Subchapter B of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to itemized deductions for individuals and corporations, shall apply, except as otherwise provided."
+- Engine: The engine follows Form FTB 3526 instructions (`resolveInfo.ts:54`): it includes all Form 1099-DIV box 1a ordinary dividends (including qualified dividends) in line 4a without excluding qualified dividends or requiring an election (consistent with California's single rate schedule under R&TC § 17041(a) and R&TC § 17024.5(h)(7) 'other obvious differences').
+- Effect: A taxpayer with $10,000 of qualified dividends, $0 other investment income, $10,000 of investment interest expense, and no election gets $10,000 on line 4a and a $10,000 California deduction under FTB 3526 instructions (engine), versus $0 on line 4a and a $0 deduction under literal IRC § 163(d)(4)(B) as incorporated by R&TC § 17201(a) ($10,000 deduction difference).
+- Who meets this: common
+- Code: `engine/src/state/ca/3526/resolveInfo.ts:54`
+
+**3526-F11** (high confidence). At-risk limitation ordering: FTB 3526 line 8 instructions apply § 163(d) before § 465 while 26 CFR § 1.163-8T(m)(1)(iii) applies § 465 first.
+
+- Text, `ca-3526-inst-2025::sec::line-8::b01`: "After you figure the allowable investment interest expense on form FTB 3526, enter the portion attributable to the at-risk activity on federal Form 6198, line 4. Reduce form FTB 3526, line 8 by the same amount."
+- Text, `cfr-26-2025::sec::s1.163-8t::m-1-iii`: "Such interest expense is taken into account for purposes of applying the passive loss and nonbusiness interest limitations for the taxable year in which such interest expense is allowable under such deferral provision."
+- Text, `cfr-26-2025::sec::s1.163-8t::m-7`: "Deferral provisions include sections 267(a)(2), 465, 1277, and 1282."
+- Text, `ca-rtc-2025::sec::s17024.5::d`: "regulations promulgated in final form or issued as temporary regulations by "the secretary" shall be applicable as regulations under this part to the extent that they do not conflict with this part or with regulations issued by the Franchise Tax Board."
+- Engine: FTB 3526 line 8 (`bindings.ts:140-145`) computes `Math.min(line3, line6)` with no Form 6198 reduction (matching 26 CFR § 1.163-8T(m)(1)(iii) if § 465-deferred interest is excluded before line 1, while differing from FTB 3526 line 8 instructions). For K-1 activities with investment interest and amounts not at risk, `federal/passThrough/atRisk.ts:143-150` guards the K-1 as `unsupported`.
+- Effect: A taxpayer with $10,000 investment interest from an at-risk activity ($0 at risk), $10,000 other fully at-risk investment interest, and $10,000 net investment income deducts $10,000 currently under 26 CFR § 1.163-8T(m)(1)(iii), versus $5,000 currently under Form FTB 3526 line 8 instructions (moving the pro-rata $5,000 share of line 8 to Form 6198 where $0 is allowed) — a $5,000 deduction difference.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3526/bindings.ts:140`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3526-F12** (high confidence). Form FTB 3526 line 6 omits 'If zero or less, enter -0-' floor; engine floors net investment income at $0.
+
+- Text, `ca-3526-inst-2025::sec::face-page-1::b01`: "6 Net investment income. Subtract line 5 from line 4f."
+- Text, `usc-26-2025::sec::s163::d-4-A`: "(A) In general.—The term "net investment income" means the excess of— (i) investment income, over (ii) investment expenses."
+- Engine: `bindings.ts:124-128` floors line 6 at `$0` (`atLeast(0, line4f - (form['0.line.5_investment_expenses'] ?? 0))`), following the statutory 'excess of' reading of IRC § 163(d)(4)(A) (and federal Form 4952 line 6) rather than a literal reading of Form FTB 3526 line 6's text, which omits 'If zero or less, enter -0-'.
+- Effect: With line 3 = $1,000, line 4f = $200, and line 5 = $500, the engine (statutory zero-floor reading) gives line 6 = $0, line 7 = $1,000, and line 8 = $0, whereas a literal form-face reading would give line 6 = -$300, line 7 = $1,300, and line 8 = -$300 ($300 difference in deduction and carryforward).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3526/bindings.ts:124`
+
+**3526-F13** (high confidence). 2% AGI floor ordering rule ('smaller of Schedule CA line 21 or line 25') has no codified statutory or regulatory authority in the library.
+
+- Text, `ca-3526-inst-2025::sec::line-5::b02`: "Include on form FTB 3526, line 5, the smaller of either the investment expenses included on Schedule CA (540), Part II, line 21; Schedule CA (540NR), Part III, line 21; or the total on Schedule CA (540), Part II, line 25; Schedule CA (540NR), Part III, line 25."
+- Text, `usc-26-2025::sec::s163::d-4-C`: "(C) Investment expenses.—The term "investment expenses" means the deductions allowed under this chapter (other than for interest) which are directly connected with the production of investment income."
+- Text, `usc-26-2025::sec::s67::a`: "(a) General rule.—In the case of an individual, the miscellaneous itemized deductions for any taxable year shall be allowed only to the extent that the aggregate of such deductions exceeds 2 percent of adjusted gross income."
+- Engine: The engine follows Form FTB 3526 line 5 instructions (`bindings.ts:117`), adding `Math.min(fees, line25 ?? 0)` (allocating the 2% AGI floor to non-investment miscellaneous deductions before investment expenses). No codified statute or regulation in the library states this ordering rule.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/state/ca/3526/bindings.ts:117`
+
+**3526-F14** (high confidence). Publicly traded partnership net passive income inclusion on line 4a lacks codified statutory/regulatory authority in the library.
+
+- Text, `ca-3526-inst-2025::sec::line-4a::b01`: "Also, include on line 4a (or line 4b, if applicable) net passive income from a passive activity of a publicly traded partnership, as defined in IRC Section 469(k)(2),"
+- Text, `usc-26-2025::sec::s163::d-4-D`: "(D) Income and expenses from passive activities.—Investment income and investment expenses shall not include any income or expenses taken into account under section 469 in computing income or loss from a passive activity."
+- Text, `usc-26-2025::sec::s469::k-1`: "(1) In general.—This section shall be applied separately with respect to items attributable to each publicly traded partnership (and subsection (i) shall not apply with respect to items attributable to any such partnership)."
+- Engine: No codified statute or regulation in the library states that PTP net passive income is treated as IRC § 163(d) investment income, and literal IRC § 163(d)(4)(D) excludes income taken into account under § 469. The engine guards publicly traded partnership passive K-1s as `unsupported` in `federal/passThrough/passiveActivity.ts:121-123` and does not include PTP net passive income on FTB 3526 line 4a or 4b.
+- Effect: For a partner with $5,000 of PTP net passive income, $0 other investment income, and $5,000 of investment interest expense, the instructions' rule yields a $5,000 deduction whereas literal IRC § 163(d)(4)(D) yields $0 ($5,000 difference); the engine guards PTP passive K-1s as unsupported.
+- Who meets this: rare
+- Code: `engine/src/federal/passThrough/passiveActivity.ts:121`
+
+**3526-F15** (high confidence). 1986–1987 taxable bond premium transition rule on line 1 is not held in codified statute or regulations in the library.
+
+- Text, `ca-3526-inst-2025::sec::line-1::b01`: "Include amortization of bond premiums on taxable bonds purchased after October 22, 1986, but before January 1, 1988, unless you elected to offset amortizable bond premiums against the interest payments on the bond. A taxable bond is a bond on which the interest is includible in gross income."
+- Text, `usc-26-2025::sec::s171::e`: "the amount of any premium so allocated to any interest payment shall be applied against (and operate to reduce) the amount of such interest payment. For purposes of the preceding sentence, the term "taxable bond" means any bond the interest of which is not excludable from gross income."
+- Text, `cfr-26-2025::sec::s1.171-5::a`: "Sections 1.171-1 through 1.171-4 apply to bonds acquired on or after March 2, 1998."
+- Engine: The codified statute and regulations in the library do not contain the uncodified 1986–1987 transition rule treating un-offset bond premium as investment interest. The engine takes no bond purchase date or offset-election fact and relies on the taxpayer's stated `investment_interest.expense_paid` on line 1 (`bindings.ts:31`).
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/3526/bindings.ts:31`
 
 ## Form 3800
 
@@ -2176,6 +2558,901 @@ The instructions of these forms hold worked examples with their results. The mat
 - Who meets this: rare
 - Code: `engine/src/federal/3800/rows.ts:136`
 - Note from the check: Uncodified P.L. 111-240 § 2013 (2010 ESBC carryforwards on Part IV line 4y) is absent from the statute library (Class 3); carryoverGap in sources.ts:128-146 also lacks an originYear === 2010 validation check for line 4y (related to 3800-F11).
+
+## FTB 3801
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3801-F2** (high confidence). California at-risk limitation (Form 6198) is bypassed when a rental has federal net income but a California net loss.
+
+- Text, `ca-3801-inst-2025::sec::c-coordination-with-other-limitations::b01`: "Generally, losses from passive activities are subject to other limitations, such as basis and at-risk limitations, before they are subject to the passive loss limitations."
+- Text, `ca-3801-inst-2025::sec::c-coordination-with-other-limitations::b01`: "Complete federal Form 6198 using California amounts before completing form FTB 3801."
+- Text, `cfr-26-2025::sec::s1.469-2t::d-6-i`: "An item of deduction from a passive activity that is disallowed for a taxable year under section 704(d), 1366(d), or 465 is not a passive activity deduction for the taxable year."
+- Engine: amountsOf calls federal line21Amount and rentalLine21Gap (engine/src/federal/schedule-e/lines.ts:140-164), which check allInvestmentAtRisk only when federal netIncomeOrLoss is less than 0. When a rental property has federal net income >= 0 and a negative FTB 3885A depreciation adjustment producing a California net loss (californiaNet < 0), californiaRentals.ts never checks allInvestmentAtRisk (neither returning a gap when false nor waiting when undefined) and passes the full California loss to FTB 3801.
+- Effect: A single California resident ($80,000 MAGI) with an active-participation rental having $0 at risk (allInvestmentAtRisk: false), +$5,000 federal net income, and -$10,000 FTB 3885A adjustment (-$5,000 California net loss) gets $5,000 of allowed California loss on FTB 3801 and Schedule CA line 5 col. B instead of $0 allowed after Form 6198 at-risk limits, understating California taxable income by $5,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801/californiaRentals.ts:173`
+- Note from the check: Verified at engine/src/state/ca/3801/californiaRentals.ts:173-196 and engine/src/federal/schedule-e/lines.ts:140-164: allInvestmentAtRisk is checked only when federal netIncomeOrLoss < 0 and nowhere in engine/src/state/ca/, so a rental with federal net income >= 0 and a negative FTB 3885A adjustment (californiaNet < 0) bypasses California Form 6198 at-risk limits even when allInvestmentAtRisk is false or undefined.
+
+**3801-F3** (high confidence). FTB 3801 line 6 omits federal net passive income from federal MAGI when federal has net passive income and California has a passive loss.
+
+- Text, `ca-3801-inst-2025::sec::part-ii::b02`: "Enter your modified federal adjusted gross income from federal Form 8582, line 6."
+- Text, `ca-rtc-2025::sec::s17024.5::h-2`: "(2)(A) Except as provided in subparagraph (B), references to "adjusted gross income" for purposes of computing limitations based upon adjusted gross income, shall mean the amount required to be shown as adjusted gross income on the federal tax return for the same taxable year."
+- Text, `usc-26-2025::sec::s469::i-3-E`: "(iv) any passive activity loss or any loss allowable by reason of subsection (c)(7)."
+- Text, `irs-8582-inst-2025::sec::line-6::b01`: "To figure modified adjusted gross income, combine all the amounts used to figure adjusted gross income, except don't take into account: • Any passive activity loss as defined in section 469(d) (1),"
+- Engine: context.ts:67 calls federal modifiedAgi (engine/src/federal/8582/magi.ts:76-108), where readsLine21 skips every federally passive Schedule E Part I property (other than a recharacterized self-rental), removing passive income as well as passive losses. When California has a passive loss (opening FTB 3801 Part II) while federal has net passive income (so federal has no IRC § 469(d)(1) passive activity loss), federal net passive income is improperly excluded from FTB 3801 line 6.
+- Effect: A single California resident with $135,000 wages and one active-participation rental producing +$20,000 federal net income and -$10,000 California net loss has true federal AGI and MAGI of $155,000 (special allowance = $0). The engine omits the $20,000 federal passive income, computing line 6 = $135,000 and line 9 = $7,500, overstating allowed California passive losses by $7,500.
+- Who meets this: common
+- Code: `engine/src/federal/8582/magi.ts:76`
+- Note from the check: Verified at engine/src/state/ca/3801/context.ts:67 -> engine/src/federal/8582/magi.ts:76-108: unlike federal Form 8582 (where Part II opens only with a federal net passive loss), FTB 3801 Part II opens on a California passive loss even when federal has net passive income (and Form 8582 does not file); omitting federal net passive income understates FTB 3801 line 6 federal MAGI and overstates the line 9 special allowance (compare federal/8582-cr/returnInputs.ts:144-151, which adds net passive income back to modifiedAgi).
+
+**3801-F4** (high confidence). FTB 3801 line 6 silently treats unsupported or blocked upstream Form 1040, Schedule 1, and Schedule B amounts as $0.
+
+- Text, `ca-3801-inst-2025::sec::part-ii::b02`: "Enter your modified federal adjusted gross income from federal Form 8582, line 6."
+- Text, `ca-rtc-2025::sec::s17024.5::h-2`: "(2)(A) Except as provided in subparagraph (B), references to "adjusted gross income" for purposes of computing limitations based upon adjusted gross income, shall mean the amount required to be shown as adjusted gross income on the federal tax return for the same taxable year."
+- Text, `irs-8582-inst-2025::sec::line-6::b01`: "To figure modified adjusted gross income, combine all the amounts used to figure adjusted gross income, except don't take into account:"
+- Engine: makeFormAccessor (engine/src/defineForm.ts:143-146) returns undefined for any upstream field whose result is unsupported or blocked, and trackPendingReads (engine/src/pendingReads.ts:41) does not treat unsupported or non-pending blocked results as pending. modifiedAgi (engine/src/federal/8582/magi.ts:168-178, called by engine/src/state/ca/3801/context.ts:67) passes all read form-1040, schedule-1, and schedule-b fields into sum() (engine/src/money.ts:13-19), which silently counts undefined as 0 instead of propagating unsupported or waiting to FTB 3801 lines 6-9, 11, Parts VI-VIII, and Schedule CA line 5.
+- Effect: A single California resident with $100,000 wages, a $60,000 taxable pension whose form-1040.line.5b returns unsupported (true MAGI $160,000, special allowance $0), and a $20,000 active-participation rental loss gets FTB 3801 line 6 = $100,000 and line 9 = $20,000, silently overstating allowed California passive losses by $20,000 instead of reporting unsupported.
+- Who meets this: common
+- Code: `engine/src/federal/8582/magi.ts:168`
+- Note from the check: Verified at engine/src/state/ca/3801/context.ts:67, engine/src/federal/8582/magi.ts:168-178, engine/src/defineForm.ts:143-146, engine/src/pendingReads.ts:41, and engine/src/money.ts:13-19: unsupported or non-pending blocked upstream form-1040, schedule-1, and schedule-b fields return undefined without setting pending, and sum() silently coerces them to $0 in FTB 3801 line 6, propagating overstated allowed losses to lines 6-9, 11, Parts VI-VIII, and Schedule CA line 5.
+
+**3801-F5** (high confidence). Passive royalty on Schedule E Adjustment Worksheet blocks permanently when federal Form 8582 does not file.
+
+- Text, `ca-3801-inst-2025::sec::step-4-figuring-the-california-adjustment::b02`: "Remember to include nonpassive activity amounts when the nonpassive activities are reported on the same federal schedule as those activities that are passive for California."
+- Text, `ca-3801-inst-2025::sec::step-4-figuring-the-california-adjustment::b03`: "If you have an activity that is nonpassive for federal purposes and passive for California purposes (as in the case of rental real estate professionals), use the actual federal amounts allowed in column (d) of the California Adjustment Worksheets."
+- Text, `ca-3801-inst-2025::sec::individuals::b01`: "3. Subtract the Total amount of column (d) from the Total amount of column (c) and enter the difference on the Total line for column (e)."
+- Engine: For a royalty with property.passive === true, federalAfterLimits (engine/src/state/ca/3801/afterLimits.ts:69-72) unconditionally calls allowedLossForColumn (engine/src/federal/8582/allocation.ts:206-221), which reads form-8582.0.line.3_combined without first checking whether the royalty has any federal loss or prior-year carryover (as schedule-e/totals.ts:67 does). When federal Form 8582 does not file (for example, the royalty has federal net income and a California-only loss/carryover, or is paired with a real estate professional's rental loss that is nonpassive federally and passive for California), form-8582.0.line.3_combined is undefined, permanently blocking col. (d), line 2(d), line 2(e), and Schedule CA line 5.
+- Effect: A California resident ($180,000 MAGI) with a passive royalty (+$5,000 federal and California net income, $0 federal carryover) and a real estate professional rental (-$20,000 federal and California loss, nonpassive federally so Form 8582 does not file, passive for California so FTB 3801 allows $5,000 against royalty income) should report line 2(c) = $0, line 2(d) = -$15,000, and line 2(e) = +$15,000 on Schedule CA line 5 col. C. Because royalty col. (d) blocks, line 2(e) and Schedule CA line 5 stay blank, omitting the $15,000 California income addition.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801/afterLimits.ts:69`
+- Note from the check: Verified at engine/src/state/ca/3801/afterLimits.ts:69-72, engine/src/federal/8582/allocation.ts:206-221, and engine/src/federal/8582/activities.ts:235-243: for a federally passive royalty with no federal loss or carryover (activityLoss returns 0, not undefined), federalAfterLimits calls allowedLossForColumn without the === 0 guard in schedule-e/totals.ts:67, reading form-8582.0.line.3_combined (undefined when federal Form 8582 does not file) and permanently blocking col. (d), line 2(d), line 2(e), and Schedule CA line 5.
+
+**3801-F6** (high confidence). FTB 3801 does not adjust or guard for federal Section 179D (Form 7205) deductions on passive rental properties.
+
+- Text, `ca-3801-inst-2025::sec::general-information::b01`: "In general, for taxable years beginning on or after January 1, 2025, California law conforms to the Internal Revenue Code (IRC) as of January 1, 2025. However, there are continuing differences between California and federal law."
+- Text, `ca-rtc-2025::sec::s17257.2::text`: "Section 179D of the Internal Revenue Code, relating to energy efficient commercial buildings deduction, shall not apply."
+- Text, `ca-3801-face-2025::sec::face-part-iii::b02`: "Use this worksheet to figure California income (loss) from passive activities before application of passive activity loss (PAL) rules."
+- Engine: activitiesOnReturn.ts:580 adds a valid federal Form 7205 Section 179D deduction to Schedule E line 19 and reduces the rental asset's cost. While Schedule CA (540) line 5 guards info.caSection179d.rental with CA_SECTION_179D_GAP (engine/src/state/ca/schedule-ca/answerLines.ts:134), californiaRentals.ts:134-140 computes only FTB 3885A differences and never checks buildingDeductionKinds(facts).rental, so FTB 3801 omits the Section 179D nonconformity add-back and computes unguarded California passive losses and Part VII col. (c) carryovers as if California allowed Section 179D.
+- Effect: A California resident ($180,000 MAGI) with a commercial rental earning +$10,000 before Section 179D and claiming a $50,000 federal Form 7205 deduction (federal Schedule E line 21 = -$40,000) has +$10,000 California income and $0 California unallowed loss carryover. FTB 3801 reports -$40,000 California passive loss and $40,000 of erroneous California unallowed loss carryover in Part VII col. (c) (Schedule CA line 5 itself is guarded as unsupported).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801/californiaRentals.ts:134`
+- Note from the check: Verified at engine/src/state/ca/3801/californiaRentals.ts:134-140 and engine/src/facts/kinds/activitiesOnReturn.ts:520-545, 580: a valid Form 7205 IRC § 179D deduction is added to Schedule E line 19 without setting a gap, and unlike Schedule CA line 5 (schedule-ca/answerLines.ts:134), FTB 3801 neither adds it back under R&TC § 17257.2 nor guards buildingDeductionKinds(facts).rental, printing erroneous California passive losses, Part VII col. (c) carryovers, and line 3/line 9 amounts read by FTB 3801-CR.
+
+### Class 2: two texts disagree and the engine follows one
+
+**3801-F7** (high confidence). FTB 3801 face line 8 states a $25,000 cap without the statutory $12,500 cap for married/RDP filing separately living apart.
+
+- Text, `ca-3801-face-2025::sec::face-part-ii::b01`: "8 Multiply line 7 by 50% (.50). Do not enter more than $25,000"
+- Text, `usc-26-2025::sec::s469::i-5`: "in the case of any married individual filing a separate return, this subsection shall be applied by substituting— (i) "$12,500" for "$25,000" each place it appears,"
+- Text, `ca-rtc-2025::sec::s17551::a`: "(a) Subchapter E of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to accounting periods and methods of accounting, shall apply, except as otherwise provided."
+- Engine: Follows IRC § 469(i)(5)(A)(i) (incorporated by R&TC § 17551(a)) and federal Form 8582 line 8 instructions by setting MAX_ALLOWANCE_MFS_APART = 12500 (lines.ts:24, 102) rather than the $25,000 printed without qualification on Form FTB 3801 face line 8.
+- Effect: For a married-filing-separately taxpayer who lived apart all year with $40,000 MAGI and a $25,000 active rental real estate loss (line 5 = $75,000, line 7 = $35,000, 50% = $17,500), the engine/statute caps line 8 and line 9 at $12,500, whereas following Form FTB 3801 face line 8 literally yields $17,500 ($5,000 higher special allowance; up to $12,500 higher at $0-$25,000 MAGI).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801/lines.ts:102`
+- Note from the check: Verified at engine/src/state/ca/3801/lines.ts:24, 102: FTB 3801 face line 8 prints 'Do not enter more than $25,000' without any separate-return cap or 'see instructions' pointer (and FTB 3801 instructions have no Line 8 note), conflicting with IRC § 469(i)(5)(A)(i) (incorporated by R&TC § 17551(a)) and federal Form 8582 line 8 ($12,500 cap for MFS living apart all year); engine follows the statute ($12,500).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3801-F9** (high confidence). Instructions are silent on whether FTB 3801 must be filed when a passive activity has a federal loss but a California gain.
+
+- Text, `ca-3801-inst-2025::sec::b-who-must-file::b01`: "Form FTB 3801 is filed by individuals, estates, trusts, and S corporations that have losses (including prior year unallowed losses) from passive activities."
+- Text, `ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b01`: "Use form FTB 3801 to figure the total adjustment for line 5 if you have: • One or more passive activities that produce a loss."
+- Text, `ca-540-sched-ca-inst-2025::sec::line-5-rental-real-estate-royalties-partnerships-s-corporations-trusts-etc::b02`: "Use form FTB 3885A to figure the total adjustment for line 5 if you have: • Only nonpassive activities which produce either gains or losses (or combination of gains and losses). • Passive activities that produce gains."
+- Engine: needsForm (californiaRentals.ts:147-158) triggers FTB 3801 whenever a passive Schedule E property has either a California loss/carryover or a federal passive loss/carryover, so that Side 2 Adjustment Worksheet line 2(e) reconciles California net income against the federally allowed loss after federal Form 8582 rather than letting FTB 3885A alone add back the full depreciation difference on top of a federally disallowed loss.
+- Effect: For a California resident ($180,000 MAGI) with one passive rental having -$5,000 federal loss (disallowed by federal Form 8582, so federal Schedule E = $0) and +$8,000 FTB 3885A depreciation difference (California net income = +$3,000), filing FTB 3801 yields Schedule CA line 5 col. C = $3,000, whereas using FTB 3885A alone would enter $8,000 (overstating California taxable income by $5,000).
+- Who meets this: common
+- Code: `engine/src/state/ca/3801/californiaRentals.ts:147`
+- Note from the check: Verified at engine/src/state/ca/3801/californiaRentals.ts:147-158 (and QUESTIONS.md item 1): FTB 3801 'Who Must File' and Schedule CA line 5 instructions are silent/ambiguous on a passive activity with a federal loss (limited by Form 8582) and a California gain; the engine triggers FTB 3801 so Side 2 line 2(e) reconciles California gain against federally allowed amounts rather than letting FTB 3885A alone overstate California income.
+
+## FTB 3801-CR
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3801-cr-F2** (high confidence). FTB 3521 applies federal real estate professional exception and drops line 5 gaps from FTB 3801-CR.
+
+- Text, `ca-3801cr-inst-2025::sec::material-participation-in-real-property-business-irc-section-469-c-7::b01`: "California did not conform to this provision. For California purposes, all rental activities are treated as passive activities. Therefore, an election under IRC Section 469(c)(7) is inapplicable for purposes of California personal income or franchise tax"
+- Text, `ca-rtc-2025::sec::s17561::a`: "(a) Section 469(c)(7) of the Internal Revenue Code, relating to special rules for taxpayers in real property business, shall not apply."
+- Text, `ca-3521-inst-2025::sec::part-i-available-credit::b02`: "Line 7 – If any part of the amount on line 4 is from a passive activity, you must complete form FTB 3801‑CR, Passive Activity Credit Limitations, or form FTB 3802, Corporate Passive Activity Loss and Credit Limitations, to determine your allowable credit. Complete form FTB 3801-CR or form FTB 3802 before completing the rest of this form."
+- Engine: For a federal real estate professional owning a California low-income housing building on FTB 3521, 3521/resolveInfo.ts:43-44, 193-194 erroneously applies the federal IRC § 469(c)(7) exception (asserting 'which FTB 3801-CR follows'), sets passiveGap = PROFESSIONAL_GAP, and leaves figures.line5 undefined. Then 3521/passive.ts:47 returns [] whenever form.figures.line5 === undefined (also dropping STATED_TWICE_GAP and waiting states), so 3801-cr/resolveInfo.ts:21 neither triggers FTB 3801-CR for the building nor propagates FTB 3521's gap or waiting state onto FTB 3801-CR when another passive credit files the form.
+- Effect: A federal real estate professional owning a post-1989 California low-income housing building with a $10,000 FTB 3521 credit (and $3,000 of another passive credit): FTB 3801-CR silently omits the $10,000 credit from lines 3a, 3c, 5, and 17 (understating lines 5 and 17 by $10,000) without flagging a gap on FTB 3801-CR; if the building is the taxpayer's only passive credit, FTB 3801-CR fails to file at all and FTB 3521 blocks the $10,000 credit as unsupported instead of allowing it via FTB 3801-CR.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3521/passive.ts:47`
+
+**3801-cr-F3** (high confidence). No $5,000,000 California business credit cap or guard for passive Orphan Drug credit carryover (code 185).
+
+- Text, `ca-3801cr-inst-2025::sec::e-passive-activity-credit-carryovers::b01`: "Once the credit becomes allowable under the passive loss rule, it is subject to the other limitations applicable to the use of credits"
+- Text, `ca-rtc-2025::sec::s17039.4::a`: "for each taxable year beginning on or after January 1, 2024, and before January 1, 2030, the total of all business credits otherwise allowable under any provision of Chapter 2 (commencing with Section 17041), including the carryover of any business credit under a former provision of that chapter, for the taxable year shall not reduce the "net tax," as defined in Section 17039, by more than five million dollars ($5,000,000)."
+- Text, `ca-540-sched-p-inst-2025::sec::part-iii-credits-that-reduce-tax::b01`: "Business Credit Limitation – For taxable years beginning on or after January 1, 2024, and before January 1, 2027, there is a $5,000,000 limitation on the application of business credits. The total of all business credits including the carryover of any credit for the taxable year may not reduce the "net tax" by more than $5,000,000."
+- Engine: While 3523/creditUsed.ts:54 flags Form 540 line 35 above $5,000,000 as unsupported when FTB 3523 files for Research credits (code 183), 3801-cr/creditUsed.ts:229-317 (and schedule-p/sectionB2.ts) applies neither the $5,000,000 business credit cap nor an unsupported guard to passive Orphan Drug credit carryovers (code 185, former R&TC § 17057, not exempt under R&TC § 17039.4(c)) when FTB 3523 does not file (also admitted in QUESTIONS.md item 8).
+- Effect: A taxpayer with $6,000,000 Form 540 line 35 net tax, $6,000,000 tax on net passive income (line 6), and $6,000,000 passive Orphan Drug credit carryover (code 185) gets all $6,000,000 applied against 2025 California tax instead of the $5,000,000 statutory cap, understating 2025 California tax by $1,000,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801-cr/creditUsed.ts:265`
+- Note from the check: Related to schedule-p-F3, but distinct bug in state/ca/3801-cr/creditUsed.ts:265-317: usedUpToTaxLeft() applies passive Orphan Drug credit carryovers (code 185) directly on Form 540 without the R&TC § 17039.4 $5,000,000 cap or guard even when Schedule P (540) does not file.
+
+**3801-cr-F4** (medium confidence). Part IV line 21 does not cap basis-increase election amount at the unallowed credit carryover.
+
+- Text, `ca-3801cr-face-2025::sec::face-part-iv::b01`: "21 Amount of unallowed credit that reduced the property's basis for California purposes ▶"
+- Text, `ca-3801cr-inst-2025::sec::dispositions::b01`: "by the amount of the original basis reduction of the property to the extent that the credit has not been allowed under the passive activity rules."
+- Text, `usc-26-2025::sec::s469::j-9`: "by an amount equal to the portion of any unused credit allowable under this chapter which reduced the basis of such property for the taxable year in which such credit arose."
+- Engine: While federal/8582-cr/worksheets.ts:85 reduces column (b) by basisIncreaseElection.amount floored at 0, 3801-cr/bindings.ts:97-99 outputs roundDollars(carryover.basisIncreaseElection?.amount) directly on line 21 without capping it at carryover.amount (and line 18 checks true even if carryover.amount is 0).
+- Effect: A taxpayer disposing of an activity with $2,000 of remaining unallowed carryover who enters the original $5,000 basis reduction in basisIncreaseElection.amount gets $5,000 reported on Part IV line 21 instead of $2,000, overstating the elected basis increase by $3,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801-cr/bindings.ts:97`
+- Note from the check: Separate California binding bug in state/ca/3801-cr/bindings.ts:97-99 (parallel to federal 8582-cr-F13 in federal/8582-cr/bindings.ts:119-121); fixing federal Form 8582-CR does not cap FTB 3801-CR line 21 at carryover.amount.
+
+**3801-cr-F5** (high confidence). Stale comment in QUESTIONS.md item 6 claims no RDP fact exists and line 10 is unguarded.
+
+- Text, `ca-3801cr-inst-2025::sec::line-10::b01`: "For RDPs, enter your federal modified adjusted gross income from your refigured federal Form 8582-CR, line 10."
+- Text, `ca-3801cr-inst-2025::sec::registered-domestic-partners-rdp::b01`: "For purposes of California income tax, references to a spouse, husband, or wife also refer to a California RDP, unless otherwise specified."
+- Engine: QUESTIONS.md:52-55 states that 'the engine has no fact that says a spouse is an RDP, so line 10 is federal Form 8582-CR line 10 as built for the return.' This comment is stale: Schedule RDP and californiaFilingStatus now exist, and bindings.ts:112 wraps all non-header fields of Form FTB 3801-CR in withRdpPartnerGaps, returning unsupported(RDP_PARTNER_CALIFORNIA_AMOUNTS) on RDP filings.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801-cr/QUESTIONS.md:55`
+
+### Class 2: two texts disagree and the engine follows one
+
+**3801-cr-F6** (high confidence). Form face line 17 omits low-income housing special allowance required by R&TC § 17561(d)(1) and Important Information.
+
+- Text, `ca-3801cr-face-2025::sec::face-part-iii::b01`: "17 Passive Activity Credits Allowed. Add line 6 and line 16. See instructions if you have any credits from a publicly traded partnership."
+- Text, `ca-3801cr-inst-2025::sec::rental-real-estate-activities::b01`: "For taxable years beginning on or after January 1, 2020, the dollar limitation for the offset for rental real estate activities shall not apply to the low-income housing credit program. For more information, see California Revenue & Taxation Code (R&TC) Section 17561(d)(1)."
+- Text, `ca-rtc-2025::sec::s17561::d`: "(d)(1) For purposes of applying the provisions of Section 469(i) of the Internal Revenue Code, relating to the twenty-five thousand dollars ($25,000) offset for rental real estate activities, the dollar limitation specified in Section 469(i)(2) of the Internal Revenue Code, relating to dollar limitation, for the credit allowed under Section 17058, relating to low-income housing, shall not apply."
+- Text, `usc-26-2025::sec::s469::i-3-C`: "(C) Exception for low-income housing credit.—Subparagraph (A) shall not apply to any portion of the passive activity credit for any taxable year which is attributable to any credit determined under section 42."
+- Text, `usc-26-2025::sec::s469::i-6`: "(B) No participation requirement for low-income housing or rehabilitation credit.—Paragraphs (1) and (4)(A) shall be applied without regard to the active participation requirement in the case of— (i) any credit determined under section 42 for any taxable year"
+- Engine: Follows R&TC § 17561(d)(1), IRC § 469(i), and the Important Information instruction (lines.ts:51-58, 115-116), adding lowIncomeHousingOffsetOf(lines) (allowing lines 2c then 3c up to line 7 minus line 16 with no dollar cap or MAGI phase-out, except for MFS living together who are on Worksheet 4) onto line 17 in addition to lines 6 and 16 (relying on Schedule P / Form 540 to cap credit used at regular tax).
+- Effect: A taxpayer with $50,000 of post-1989 California low-income housing credit (line 3c), $0 net passive income (line 6), and $60,000 regular tax gets $50,000 allowed on line 17 under R&TC § 17561(d)(1) and the engine, whereas following the Form FTB 3801-CR face arithmetic (line 6 + line 16) literally would allow $0 ($50,000 higher 2025 California tax).
+- Who meets this: common
+- Code: `engine/src/state/ca/3801-cr/lines.ts:51`
+
+**3801-cr-F7** (high confidence). FTB 3801-CR General Information E cites a TMT floor contradicted by R&TC § 17039(c)(1) and Schedule P (540).
+
+- Text, `ca-3801cr-inst-2025::sec::e-passive-activity-credit-carryovers::b01`: "Once the credit becomes allowable under the passive loss rule, it is subject to the other limitations applicable to the use of credits, such as the limitation that credits may not reduce regular tax below tentative minimum tax."
+- Text, `ca-rtc-2025::sec::s17039::c-1`: "(c)(1) Notwithstanding any other provision of this part, no tax credit shall reduce the tax imposed under Section 17041 or 17048 plus the tax imposed under Section 17504 (relating to the separate tax on lump-sum distributions) below the tentative minimum tax, as defined by Section 17062, except the following credits:"
+- Text, `ca-rtc-2025::sec::s17039::c-1-E`: "(E) The credit allowed by Section 17052.12 (relating to research expenses)."
+- Text, `ca-rtc-2025::sec::s17039::c-1-V`: "(V) The credit allowed by former Section 17057 (relating to clinical testing expenses, repealed on December 1, 1993)."
+- Text, `ca-rtc-2025::sec::s17039::c-1-W`: "(W) The credit allowed by Section 17058 (relating to low-income housing)."
+- Engine: Follows R&TC § 17039(c)(1)(E), (V), and (W) and Schedule P (540) Credit Table (3801-cr/creditUsed.ts:227-274, schedule-p/sectionB2.ts), placing all three Form 3801-CR credits (codes 183, 185, and 172) in Schedule P (540) Section B2 with no tentative minimum tax floor.
+- Effect: With $15,000 regular tax, $12,000 tentative minimum tax, and $10,000 of passive research credit allowed by FTB 3801-CR, R&TC § 17039(c)(1)(E) and the engine allow all $10,000 (reducing tax to $5,000), whereas applying the TMT floor cited in FTB 3801-CR General Information E would allow only $3,000 ($7,000 higher 2025 tax).
+- Who meets this: common
+- Code: `engine/src/state/ca/3801-cr/creditUsed.ts:227`
+
+**3801-cr-F8** (high confidence). R&TC § 17561(b)(2) still lists targeted jobs credit carryover while FTB 3801-CR instructions omit it.
+
+- Text, `ca-3801cr-inst-2025::sec::c-who-must-file::b01`: "Orphan drug credit carryover – 185 Low-income housing – 172 Research – 183 Enter the code number for your credit on your tax return when you are able to claim the credit."
+- Text, `ca-3801cr-inst-2025::sec::specific-line-instructions::b01`: "Use only the credits subject to the California passive credit limitation rules (described in General Information C, Who Must File)."
+- Text, `ca-rtc-2025::sec::s17561::b`: "(b) Section 469(d)(2) of the Internal Revenue Code, relating to passive activity credits, is modified to refer to the following credits: (1) The credit for research expenses allowed by Section 17052.12. (2) The credit for certain wages paid (targeted jobs) allowed by Section 17053.7."
+- Engine: Follows the FTB 3801-CR instructions (3801-cr/sources.ts:58-63, facts/kinds/caPassiveCredit.ts:29-41), accepting only credit codes 172, 183, and 185 and dropping any other code.
+- Effect: A taxpayer carrying forward a $600 suspended passive targeted jobs credit from pre-1994 hires under IRC § 469(b) has $600 subject to Form 3801-CR under R&TC § 17561(b)(2), versus $0 accepted under General Information C and the engine.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801-cr/sources.ts:61`
+
+### Class 4: a possible loophole
+
+**3801-cr-F10** (high confidence). Independent line 6 and line 15 tax computations from full taxable income double-count top brackets and can release passive credits above total tax.
+
+- Text, `ca-3801cr-inst-2025::sec::line-6::b01`: "Figure the tax on net passive income as follows: A. Taxable income including net passive income B. Tax on line A C. Taxable income without net passive income D. Tax on line C E. Subtract line D from line B and enter the result on form FTB 3801-CR, line 6"
+- Text, `ca-3801cr-inst-2025::sec::line-15::b01`: "Figure the tax attributable to the amount on line 14 as follows: A. Taxable income B. Tax on line A C. Enter amount from form FTB 3801-CR, line 14 D. Subtract line C from line A E. Tax on line D F. Subtract line E from line B and enter the result on form FTB 3801-CR, line 15"
+- Text, `usc-26-2025::sec::s469::j-5`: "(5) Deduction equivalent.—The deduction equivalent of credits from a passive activity for any taxable year is the amount which (if allowed as a deduction) would reduce the regular tax liability for such taxable year by an amount equal to such credits."
+- Engine: Follows both line 6 and line 15 instructions verbatim (3801-cr/returnInputs.ts:49-53, form.ts:56, federal/8582-cr/lines.ts:100), computing Tax(TI) - Tax(max(0, TI - NPI)) for line 6 and Tax(TI) - Tax(max(0, TI - line 14)) for line 15 independently from full Form 540 line 19 taxable income without subtracting net passive income before computing line 15.
+- Effect: On $45,000 single California taxable income ($1,235 Form 540 line 31 regular tax; $1,082 line 35 net tax), positive net passive income and a $25,000 line 14 special allowance produce line 6 = $886 and line 15 = $946, summing to $1,832 on line 17—$597 more than total regular tax ($1,235). While Schedule P (540) column (b) caps current-year credit use at $1,082, the $750 excess is permanently released from IRC § 469 passive suspension into a nonpassive Schedule P column (d) carryover usable against nonpassive tax in later years regardless of MAGI or passive income.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3801-cr/returnInputs.ts:49`
+
+## FTB 3803
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3803-F1** (high confidence). No child-by-child election.
+
+- Text, `ca-3803-inst-2025::sec::c-how-to-make-the-election::b01`: "File a separate form FTB 3803 for each child whose income you choose to report on your return. You can make the election for one or more children and not for others."
+- Text, `usc-26-2025::sec::s1::g-7-B`: "(i) the gross income of each child to whom such election applies (to the extent the gross income of such child exceeds twice the amount described in paragraph (4)(A)(ii)(I)) shall be included in such parent's gross income for the taxable year,"
+- Engine: form3803Children checks a single return-wide boolean (decisions.scope.must_file_3803) and generates FTB 3803 for every child with a ChildInvestmentIncomeFact, with no per-child opt-in/opt-out and no guard when multiple children exist. In addition, form3803TotalsOf (children.ts:129-139) returns the first failing child's unsupported gap for the combined totals, blocking Form 540 line 31 and Schedule CA line 8z even for an eligible child if another child with an investment income fact is ineligible.
+- Effect: Parents in the 9.3% California bracket with two children—Child A ($2,500 interest, line 6 = $0, line 9 = $12) and Child B ($4,000 interest, line 6 = $1,300, line 9 = $14)—who want to elect FTB 3803 for Child A only (keeping Child B's fact on file, e.g., for federal Form 8814) have both children forced onto FTB 3803, adding $1,300 to parents' California AGI on Schedule CA line 8z col C (~$121 tax at 9.3%) plus $14 on Form 540 line 31 ($135 excess tax on the parents' return).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/children.ts:123`
+- Note from the check: Confirmed in children.ts:123-139: single boolean decisions.scope.must_file_3803 applies to all children with investment income facts and form3803TotalsOf blocks Form 540 line 31 and Schedule CA line 8z for all children if any one child has a gap. California FTB 3803 counterpart to 8814-F1 with separate code path and California tax impact.
+
+**3803-F2** (high confidence). Eligibility and joint-return checks missing.
+
+- Text, `ca-3803-inst-2025::sec::a-purpose::b01`: "• Does not file a joint return for 2025."
+- Text, `ca-3803-inst-2025::sec::b-parents-who-qualify-to-make-the-election::b01`: "• You and the child's other parent were married to each other or in an RDP but you file separate returns for 2025 AND you had the higher taxable income."
+- Text, `ca-3803-inst-2025::sec::b-parents-who-qualify-to-make-the-election::b01`: "• You were unmarried, treated as unmarried for state income tax purposes, or separated from the child's other parent by a divorce, separate maintenance decree, or termination of an RDP, and you had custody of your child for most of the year (you were the custodial parent)."
+- Text, `ca-3803-inst-2025::sec::b-parents-who-qualify-to-make-the-election::b01`: "But if you and your new spouse/RDP do not file a joint return, you qualify to make the election only if you had higher taxable income than your new spouse/RDP."
+- Text, `usc-26-2025::sec::s1::g-5`: "(A) in the case of parents who are not married (within the meaning of section 7703), the custodial parent (within the meaning of section 152(e)) of the child,"
+- Text, `usc-26-2025::sec::s1::g-5`: "(B) in the case of married individuals filing separately, the individual with the greater taxable income."
+- Text, `usc-26-2025::sec::s1::g-2`: "(C) such child does not file a joint return for the taxable year."
+- Engine: childForm and form3803Children process all filing statuses identically once decisions.scope.must_file_3803 is true and never check or guard parent qualification rules (MFS higher taxable income, unmarried/divorced custodial parent—even though DependentFactValue already stores form8332Release and monthsLivedWithYou—remarried MFS higher taxable income, or unmarried cohabiting parent higher income) or whether the child files a joint return.
+- Effect: If a married-filing-separately parent in the 6% California bracket (whose spouse has higher taxable income in the 9.3% bracket) elects FTB 3803 for a child with $4,000 interest, the engine adds $1,300 to the lower-income spouse's return (~$78 tax + $14 line 9 = $92) instead of blocking the election (versus ~$121 + $14 = $135 on the qualifying spouse's return, a $43 tax difference). Similarly, a noncustodial parent with form8332Release: true is silently allowed to report the child's $4,000 interest on FTB 3803.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/children.ts:7`
+- Note from the check: Confirmed in children.ts:7-10, 83-126: never checks whether the child files a joint return or parent qualification rules (MFS higher taxable income, unmarried/divorced custodial parent despite DependentFactValue.form8332Release and monthsLivedWithYou, remarried MFS, or cohabiting parents). California FTB 3803 counterpart to 8814-F2 and 8814-F3 with separate code path and independent California election.
+
+**3803-F3** (high confidence). Line 2 taxes CA-exempt fund dividends.
+
+- Text, `ca-rtc-2025::sec::s17145::a`: "is qualified to pay exempt-interest dividends to its shareholders if, at the close of each quarter of its taxable year, at least 50 percent of the value of its total assets consists of obligations which, when held by an individual, the interest therefrom is exempt from taxation by this state."
+- Text, `ca-rtc-2025::sec::s17145::c`: "(c) An exempt-interest dividend shall be treated by recipients thereof as an item of interest excludable from income."
+- Text, `ca-3803-inst-2025::sec::line-1b::b01`: "If your child received any interest income exempt from California tax, such as interest on United States savings bonds or California municipal bonds, enter the total tax-exempt interest on line 1b. Also, include any exempt-interest dividends your child received as a shareholder in a mutual fund"
+- Text, `ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b02`: "Certain mutual funds pay "exempt-interest dividends." If the mutual fund has at least 50% of its assets invested in tax-exempt U.S. obligations and/or in California or its municipal obligations, that amount of dividend is exempt from California tax. The proportion of dividends that are tax‑exempt will be shown on your annual statement or statement issued with federal Form 1099-DIV, Dividends and Distributions."
+- Engine: form3803InputsOf copies income.ordinaryDividends (federal Form 1099-DIV box 1a) directly onto line 2 without any subtraction or guard for California-exempt U.S. obligation dividends paid by a qualified mutual fund (>=50% U.S. obligations under R&TC § 17145), and adds only income.usObligationInterest (1099-INT box 3) to line 1b.
+- Effect: A child holding a U.S. Treasury money market mutual fund (>=50% U.S. obligations) paying $4,000 in Form 1099-DIV box 1a ordinary dividends (100% from U.S. obligations) has $0 California-taxable income under R&TC § 17145(c) ($4,000 on line 1b, $0 on line 2, $0 tax), but the engine puts $4,000 on line 2, generating $1,300 on line 6 (~$121 at a parent's 9.3% bracket) plus $14 on line 9—overstating California tax by ~$135.
+- Who meets this: common
+- Code: `engine/src/state/ca/3803/lines.ts:77`
+- Note from the check: Confirmed in lines.ts:71-80 and childInvestmentIncome.ts:26, 48-55: copies federal Form 1099-DIV box 1a ordinaryDividends onto line 2 without excluding or guarding California-exempt U.S. obligation dividends paid by qualified mutual funds (>=50% U.S. obligations under R&TC § 17145(a), (c)), which belong on line 1b.
+
+**3803-F4** (high confidence). Nominee amounts unexcluded (lines 1a–3).
+
+- Text, `ca-3803-inst-2025::sec::line-1a::b01`: "If your child received, as a nominee, interest that actually belongs to another person, write the amount and the initials "ND" (for "nominee distribution") on the dotted line to the left of line 1a. Do not include amounts received by your child as a nominee in the total entered on line 1a."
+- Text, `ca-3803-inst-2025::sec::line-2::b01`: "If your child received, as a nominee, ordinary dividends that actually belong to another person, write the amount and the initials "ND" on the dotted line to the left of line 2. Do not include amounts received as a nominee in the total for line 2."
+- Text, `ca-3803-inst-2025::sec::line-3::b01`: "If your child received, as a nominee, capital gain distributions that actually belong to another person, write the amount and the initials "ND" on the dotted line to the left of line 3. Do not include amounts received as a nominee in the total for line 3."
+- Engine: form3803InputsOf puts the child's full Form 1099-INT box 1 (taxableInterest) and Form 1099-DIV boxes 1a (ordinaryDividends) and 2a (capitalGainDistributions) onto lines 1a, 2, and 3, with no nominee subtraction field and no guard checking whether any part was received as a nominee.
+- Effect: A child with $3,700 on Form 1099-INT box 1 of which $1,000 was received as a nominee for another person has $2,700 of own income (line 6 = $0, line 9 = $14), but the engine puts $3,700 on line 1a and $1,000 on line 6, overstating the parent's California AGI by $1,000 (~$93 excess California tax at 9.3%).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/lines.ts:75`
+- Note from the check: Confirmed in lines.ts:75-78, bindings.ts:47, and childInvestmentIncome.ts:11-13: puts full Form 1099-INT box 1 and Form 1099-DIV boxes 1a and 2a onto lines 1a, 2, and 3 with no nominee exclusion input or guard.
+
+**3803-F5** (high confidence). Header omits RDP spouse name.
+
+- Text, `ca-3803-inst-2025::sec::specific-line-instructions::b01`: "Enter your name as shown on your tax return. If filing a joint return, include your spouse's/RDP's name but enter the SSN or ITIN of the person whose name is shown first on the return."
+- Engine: 0.header.taxpayer_name calls namesOnReturn(info) (which checks federal info.filingStatus === "married_filing_jointly") instead of namesOnCaliforniaReturn(info) (engine/src/federal/returnNames.ts:22, which checks info.californiaFilingStatus). Because withRdpPartnerGaps keeps header fields unguarded, on a California joint return of registered domestic partners (who file Single or HOH federally) only the primary partner's name prints.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/bindings.ts:36`
+- Note from the check: Confirmed in bindings.ts:36, 70, returnNames.ts:7-23, and rdpFiling.ts:82-97: 0.header.taxpayer_name calls federal namesOnReturn(info) instead of existing namesOnCaliforniaReturn(info) despite its own comment and explicit FTB 3803 instruction requiring spouse's/RDP's name on a joint return, while withRdpPartnerGaps leaves header fields unguarded; no dollar impact.
+
+### Class 2: two texts disagree and the engine follows one
+
+**3803-F6** (high confidence). Required-to-file vs >$1,350 statute.
+
+- Text, `ca-3803-inst-2025::sec::a-purpose::b01`: "• Is required to file a 2025 income tax return."
+- Text, `usc-26-2025::sec::s1::g-7-A`: "(ii) such gross income is more than the amount described in paragraph (4)(A)(ii)(I) and less than 10 times the amount so described,"
+- Text, `ca-rtc-2025::sec::s18501::a`: "(4) In the case of an individual described in Section 63(c)(5) of the Internal Revenue Code, relating to limitation on basic standard deduction in the case of certain dependents, a gross income from all sources that exceeds the amount of the standard deduction allowed under that section."
+- Engine: lineConditions checks only lines.line4 <= 1350 (marking lines 1a–9 unsupported at $1,350 or less) without checking whether a non-dependent child is actually required to file under R&TC § 18501, thus following IRC § 1(g)(7)(A)(ii) (and Form 540 line 31 instructions' > $1,350 threshold).
+- Effect: For a non-dependent 17-year-old child with $5,000 interest and $0 earned income, the statute (and engine) permits FTB 3803—adding $2,300 to the parent's California AGI (~$214 at 9.3%) plus $14 on line 9 (~$228 total tax)—whereas under the FTB 3803 instructions the child is not required to file under R&TC § 18501(a)(1)/(3) and cannot use FTB 3803 ($0 tax on the child's own return because $5,000 is below the $5,706 single standard deduction).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/children.ts:97`
+- Note from the check: Confirmed in children.ts:97: engine follows incorporated IRC § 1(g)(7)(A)(ii) and Form 540 line 31 instructions (line 4 > $1,350), conflicting with FTB 3803 instructions' 'required to file' condition under R&TC § 18501 for a non-dependent child with $1,351–$5,706 unearned income. California counterpart to 8814-F4 under California FTB 3803 instructions and R&TC §§ 17041(g), 18501.
+
+**3803-F7** (high confidence). Cohabiting parents: taxable income vs AGI.
+
+- Text, `ca-3803-inst-2025::sec::b-parents-who-qualify-to-make-the-election::b02`: "If you and the child's other parent were not married or in an RDP but you lived together during the year with the child, you qualify to make the election only if you are the parent with the higher taxable income."
+- Text, `usc-26-2025::sec::s1::g-5`: "(A) in the case of parents who are not married (within the meaning of section 7703), the custodial parent (within the meaning of section 152(e)) of the child, and"
+- Text, `cfr-26-2025::sec::s1.152-4::d-4`: "If a child is in the custody of one or both parents for more than one-half of the calendar year and the child resides with each parent for an equal number of nights during the calendar year, the parent with the higher adjusted gross income for the calendar year is treated as the custodial parent."
+- Engine: The engine implements neither rule (children.ts:7-10, 123-126) and defers parent qualification to decisions.scope.must_file_3803.
+- Effect: If unmarried cohabiting Parent A has $100,000 AGI and $70,000 taxable income (8% California bracket), Parent B has $90,000 AGI and $80,000 taxable income (9.3% California bracket), and the child has $10,700 interest (line 6 = $8,000): FTB instructions select Parent B ($8,000 × 9.3% + $14 = $758), whereas IRC § 1(g)(5)(A) and 26 CFR § 1.152-4(d)(4) select Parent A ($8,000 × 8% + $14 = $654), a $104 difference.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/children.ts:7`
+- Note from the check: Confirmed in children.ts:7-10, 123-126: FTB 3803 instructions ('higher taxable income') conflict with incorporated IRC § 1(g)(5)(A) and 26 CFR § 1.152-4(d)(4) ('higher AGI') for unmarried cohabiting parents; engine implements neither (unguarded omission tracked in 3803-F2). California FTB 3803 counterpart to 8814-F6.
+
+**3803-F8** (high confidence). Schedule CA line 2 reverses columns.
+
+- Text, `ca-3803-inst-2025::sec::line-6::b01`: "If you did not file federal Form 8814, enter the amount from form FTB 3803, line 6, on Schedule CA (540), Part I or Schedule CA (540NR), Part II, Section B, line 8z, column C and write "FTB 3803" on line 8z."
+- Text, `ca-540-sched-ca-inst-2025::sec::line-8-other-income::b16`: "If the amount of your child's income you are reporting on your California income tax return is different than the amount you reported on your federal income tax return, enter the difference on line 8z, column B or column C and write "FTB 3803" on line 8z."
+- Text, `ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b01`: "Enter in column B the interest you received from:"
+- Text, `ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b01`: "• Interest income from children under age 19 or full-time students under age 24 included on the child's federal tax return and reported on the California tax return by the parent. For more information, get form FTB 3803, Parents' Election to Report Child's Interest and Dividends."
+- Text, `ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b03`: "Enter in column C the interest you identified as tax-exempt interest on your federal Form 1040 or 1040-SR, line 2a, and which you received from:"
+- Text, `ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b03`: "• Interest income from children under age 19 or full-time students under age 24 included on the parent's federal tax return and reported on the California tax return by the child."
+- Engine: scheduleCaLine8zColumns (lines.ts:119-130) and schedule-ca/childIncome.ts follow FTB 3803 line 6 and Schedule CA line 8z instructions, entering the FTB 3803 line 6 minus Form 8814 line 6 difference on Schedule CA (540) line 8z column B (when California < federal) or column C (when California > federal).
+- Effect: For a parent electing FTB 3803 only (no federal Form 8814) for a child with $4,000 interest (FTB 3803 line 6 = $1,300), following FTB 3803 line 6 and Schedule CA line 8z (as the engine does) adds $1,300 to California AGI in column C; following Schedule CA line 2 column B literally would subtract $1,300 instead, a $2,600 California AGI swing (~$242 tax at 9.3%).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/lines.ts:119`
+- Note from the check: Confirmed in lines.ts:119-130 and schedule-ca/childIncome.ts: engine follows FTB 3803 line 6 and Schedule CA line 8z instructions, which directly conflict with Schedule CA line 2 instructions on both line placement and reversed column B/C signs. Distinct from schedule-ca-F15 (which addressed only the line 2a lead-in wording on col C).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3803-F10** (high confidence). Statute silent on Jan 1 rule.
+
+- Text, `ca-3803-inst-2025::sec::a-purpose::b01`: "A child born on January 1, 2007, is considered to be age 19 at the end of 2025. A child born on January 1, 2002, is considered to be age 24 at the end of 2025."
+- Text, `usc-26-2025::sec::s152::c-3`: "(i) has not attained the age of 19 as of the close of the calendar year in which the taxable year of the taxpayer begins, or"
+- Text, `cfr-26-2025::sec::s1.151-1::c-2`: "Accordingly, an individual whose sixty-fifth birthday falls on January 1 in a given year attains the age of 65 on the last day of the calendar year immediately preceding."
+- Engine: reachedAge (children.ts:70-71) uses bornBeforeJan2Of(dob, TAX_YEAR - age + 1), following the FTB 3803 instructions by treating a child born on or before January 1, 2007 as age 19 and born on or before January 1, 2002 as age 24 at the end of 2025.
+- Effect: For a non-student child born January 1, 2007 with $4,000 interest, following the instructions bars FTB 3803 (child files own return: $4,000 - $1,350 = $2,650 taxed at 1% = ~$27), whereas a literal calendar-date reading would treat the child as age 18 and allow FTB 3803 (~$121 at a parent's 9.3% rate + $14 = $135 if elected).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/children.ts:70`
+- Note from the check: Confirmed in children.ts:70-71: engine follows FTB 3803 instructions' January 1 birthday rule for ages 19 and 24 via bornBeforeJan2Of; statutory/regulatory authority (Rev. Rul. 2003-72 / common-law rule) is absent from the library outside 26 CFR § 1.151-1(c)(2) (age 65 only).
+
+**3803-F11** (high confidence). Federal § 3406 withholding unclear.
+
+- Text, `ca-3803-inst-2025::sec::a-purpose::b01`: "• Had no state income tax withheld from his or her income (backup withholding)."
+- Text, `usc-26-2025::sec::s1::g-7-A`: "no amount has been deducted and withheld under section 3406,"
+- Text, `ca-rtc-2025::sec::s18664::a-1`: "(a)(1) Section 3406 of the Internal Revenue Code, relating to the backup withholding, shall apply, except as otherwise provided."
+- Text, `ca-rtc-2025::sec::s18664::a-3`: "(A) Payment of interest and dividends."
+- Engine: answerConditions (children.ts:89) disqualifies the child only when (income.stateTaxWithheld ?? 0) > 0, ignoring income.federalTaxWithheld (federal backup withholding under IRC § 3406) and following the FTB 3803 instructions.
+- Effect: For a child with $4,000 interest, $960 federal backup withholding (Form 1099-INT box 4), and $0 California withholding, the engine allows FTB 3803 (parent includes $1,300 on line 6 and $14 on line 9), whereas a literal reading of incorporated IRC § 1(g)(7)(A)(iii) would bar FTB 3803 and require the child to file a separate California return.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/children.ts:89`
+- Note from the check: Confirmed in children.ts:89: engine checks only stateTaxWithheld > 0 and ignores federalTaxWithheld, following FTB 3803 instructions, while R&TC § 17041(g)(1) incorporates IRC § 1(g)(7)(A)(iii) (section 3406 backup withholding) and R&TC § 18664(a)(3)(A) excludes interest and dividends from California backup withholding.
+
+**3803-F12** (high confidence). Line 6 Schedule D allocation unclear.
+
+- Text, `ca-3803-inst-2025::sec::line-6::b01`: "If your child received capital gain distributions (shown on federal Form 1099-DIV, box 2a and box 2b) and you have other gains or losses to report on your Schedule D, California Capital Gain or Loss Adjustment, you must report part or all of your child's capital gain distributions on your Schedule D instead of on form FTB 3803, line 6."
+- Text, `ca-3803-face-2025::sec::face-part-i::b01`: "6 Subtract line 5 from line 4. See instructions for where to report this amount .6 |00"
+- Text, `usc-26-2025::sec::s1::g-7-B`: "(i) the gross income of each child to whom such election applies (to the extent the gross income of such child exceeds twice the amount described in paragraph (4)(A)(ii)(I)) shall be included in such parent's gross income for the taxable year,"
+- Engine: Form FTB 3803 line 6 itself (lines.ts:96, bindings.ts:58) prints line 4 minus $2,700 unchanged per the form face, while scheduleCaLine8z.ts:33-34 and schedule-ca/childIncome.ts:53-55 mark Schedule CA (540) line 8z columns B and C unsupported whenever Schedule D (540) files and a child's capital gain distributions reach line 6 on FTB 3803 or Form 8814.
+- Effect: For a parent with a $5,000 California capital loss on Schedule D (540) and a child with $3,000 interest and $3,000 capital gain distributions (line 4 = $6,000, line 6 = $3,300): prorating as on federal Form 8814 moves $1,650 to Schedule D (offsetting capital loss above the $3,000 limit), whereas moving all $3,000 of box 2a leaves $300 on line 6 and offsets an additional $1,350 of capital loss (~$126 tax difference at 9.3%); adding box 2b on top of box 2a would double-count unrecaptured § 1250 gain. The engine avoids a silent wrong Schedule CA amount by marking Schedule CA line 8z unsupported, though FTB 3803 line 6 still prints $3,300.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3803/scheduleCaLine8z.ts:33`
+- Note from the check: Confirmed in lines.ts:96, scheduleCaLine8z.ts:33-34, 63, and schedule-ca/childIncome.ts:53-55: FTB 3803 line 6 instructions omit any allocation formula for moving 'part or all' of child capital gain distributions to Schedule D, conflict with Form FTB 3803 face line 6, and erroneously cite Form 1099-DIV 'box 2a and box 2b' (box 2b is a subset of box 2a and California has no separate § 1250 rate). Engine prints line 4 minus $2,700 on line 6 and guards Schedule CA (540) line 8z as unsupported when Schedule D (540) files.
+
+## FTB 3804-CR
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3804-cr-F1** (high confidence). Prior-year PTE credit carryover from a disregarded SMLLC is not limited or guarded.
+
+- Text, `ca-rtc-2025::sec::s17039::g-1`: "(g)(1) With respect to any taxpayer that directly or indirectly owns an interest in a business entity that is disregarded for tax purposes pursuant to Section 23038 and any regulations thereunder, the amount of any credit or credit carryforward allowable for any taxable year attributable to the disregarded business entity shall be limited in accordance with paragraphs (2) and (3)."
+- Text, `ca-rtc-2025::sec::s17039::g-2`: "(2) The amount of any credit otherwise allowed under this part, including any credit carryover from prior years, that may be applied to reduce the taxpayer's "net tax," as defined in subdivision (a), for the taxable year shall be limited to an amount equal to the excess of the taxpayer's regular tax (as defined in Section 17062), determined by including income attributable to the disregarded business entity that generated the credit or credit carryover, over the taxpayer's regular tax (as defined in Section 17062), determined by excluding the income attributable to that disregarded business entity."
+- Text, `ca-3804cr-inst-2025::sec::e-limitations::b01`: "If a taxpayer owns an interest in a SMLLC that is a disregarded entity for tax purposes, the credit amount received from the disregarded entity that can be utilized is limited to the difference between the taxpayer's regular tax figured with the income of the disregarded entity, and the taxpayer's regular tax figured without the income of the disregarded entity."
+- Engine: pteCreditGap checks only (info.pteCreditRows ?? []).some((row) => row.throughDisregardedSmllc) (creditUsed.ts:53-55), and resolveInfo.ts:32 filters out any current-year row with credit <= 0 before populating pteCreditRows. The prior-year carryover fact (prior_year.ca_pte_elective_credit_carryover in caPteElectiveCredit.ts:50) is a plain number with no throughDisregardedSmllc flag. On a carryover-only return (or any return with no positive 2025 SMLLC row), a prior-year carryover attributable to a disregarded SMLLC bypasses DISREGARDED_SMLLC and offsets all Form 540 regular tax.
+- Effect: A Form 540 filer with a $10,000 prior-year PTE credit carryover from a disregarded SMLLC that has $0 income in 2025 and $12,000 regular tax on W-2 wages should be limited to $0 on Part II line 4 (with $10,000 carried over on line 5); the engine allows $10,000 on line 4, understating Form 540 tax by $10,000 and understating Part II line 5 carryover by $10,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3804-cr/creditUsed.ts:53`
+
+**3804-cr-F3** (high confidence). Header name_on_return omits the second partner on a joint California RDP return.
+
+- Text, `ca-3804cr-face-2025::sec::face-header::b01`: "Name(s) as shown on your California tax return (SMLLCs see instructions) □ SSN or ITIN □ FEIN"
+- Text, `ca-3804cr-inst-2025::sec::general-information::b03`: "Registered Domestic Partner (RDP) – For purposes of California income tax, references to a spouse, husband, or wife also refer to a California RDP, unless otherwise specified."
+- Text, `ca-rtc-2025::sec::s17021.7::b-1`: "(b)(1) Except as otherwise provided, the domestic partner or former domestic partner of a taxpayer shall be treated as the spouse or former spouse of that taxpayer for purposes of applying provisions of this part"
+- Engine: bindings.ts:126 wraps the form in withRdpPartnerGaps, which keeps header fields active (unguarded) on RDP filings (schedule-rdp/rdpFiling.ts:82-97), while 0.header.name_on_return (bindings.ts:120) calls namesOnReturn(info) (checking federal info.filingStatus) instead of namesOnCaliforniaReturn(info) (checking info.californiaFilingStatus). On a joint California RDP return with a non-joint federal filing status, 0.header.name_on_return prints only the primary taxpayer's name instead of both partners' names.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/state/ca/3804-cr/bindings.ts:120`
+
+### Class 2: two texts disagree and the engine follows one
+
+**3804-cr-F4** (high confidence). Form 540 general credit instructions conflict with FTB 3804-CR instructions and R&TC § 17039(c)(1)(AD) on the TMT limit.
+
+- Text, `ca-540-inst-2025::sec::special-credits-and-nonrefundable-credits::b01`: "In addition, the total amount you may claim for all credits is limited by tentative minimum tax (TMT); go to Box A to see if your credits are limited."
+- Text, `ca-3804cr-inst-2025::sec::general-information::b03`: "This credit can reduce regular tax below tentative minimum tax (TMT). For more information, get Schedule P (540, 540NR, or 541), Alternative Minimum Tax and Credit Limitations."
+- Text, `ca-3804cr-inst-2025::sec::e-limitations::b01`: "This credit can reduce regular tax below TMT (individuals and fiduciaries). For more information, get Schedule P (540, 540NR, or 541)."
+- Text, `ca-rtc-2025::sec::s17039::c-1-AD`: "(AD) For taxable years beginning on or after January 1, 2021, the credit allowed by Section 17052.10 (relating to the elective tax under the Small Business Relief Act)."
+- Engine: Follows FTB 3804-CR instructions, Schedule P (540) Section B4, and R&TC § 17039(c)(1)(AD): imposes no TMT floor on Part II line 4, allowing the credit to reduce regular tax down to $0 (creditUsed.ts:60-74, 136-147). (Note: the comment at creditUsed.ts:74 says 'the library does not hold it', though ca-rtc-2025::sec::s17039::c-1-AD is now in the corpus library.)
+- Effect: With $15,525 regular tax, $14,508 TMT, and $15,525 available PTE credit (and no earlier credits), the engine allows $15,525 on Part II line 4 and $0 carryover on line 5; following Form 540's blanket TMT-limit sentence literally would allow only $1,017 on line 4 and carry over $14,508 on line 5 ($14,508 higher current-year tax).
+- Who meets this: common
+- Code: `engine/src/state/ca/3804-cr/creditUsed.ts:60`
+- Note from the check: Analogous to 540nr-F29 (Form 540NR booklet vs. R&TC § 17039(c)(1)(T)), but distinct here for ca-540-inst-2025 vs. ca-3804cr-inst-2025 and R&TC § 17039(c)(1)(AD) (Form 540's audit has no TMT conflict finding). Also note the minor stale comment at creditUsed.ts:74 stating R&TC § 17039(c)(1)(AD) is not in the library, whereas ca-rtc-2025::sec::s17039::c-1-AD is now held.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3804-cr-F5** (medium confidence). Instruction statement 'A taxpayer and spouse/RDP may claim only one credit' is ambiguous with no statutory couple cap.
+
+- Text, `ca-3804cr-inst-2025::sec::e-limitations::b01`: "A taxpayer and spouse/RDP may claim only one credit."
+- Text, `ca-rtc-2025::sec::s17052.10::a`: "(a) For taxable years beginning on or after January 1, 2021, and before January 1, 2026, there shall be allowed to a qualified taxpayer a credit against the "net tax," as defined in Section 17039, in an amount equal to the qualified amount."
+- Text, `ca-rtc-2025::sec::s17039::e`: "(3) In the case of spouses who file separate returns, the credit may be taken by either or equally divided between them."
+- Engine: On a joint return, resolveInfo.ts:29-32 and bindings.ts:50-73 list and sum every recorded electing-entity credit fact for the return on one FTB 3804-CR without capping a couple at a single credit or entity (reading the instruction as barring double-claiming the same credit, aligned with R&TC § 17052.10(a) and § 17039(e)(3)).
+- Effect: For a married couple filing jointly where each spouse separately receives a $10,000 PTE credit from different electing PTEs, the engine allows $20,000; a literal one-credit-per-couple cap would disallow $10,000 and increase tax by $10,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/3804-cr/resolveInfo.ts:29`
+
+**3804-cr-F6** (high confidence). Trust-to-beneficiary pass-through of the PTE credit has no statutory or FTB-guideline source in the corpus library.
+
+- Text, `ca-3804cr-inst-2025::sec::b-definitions::b02`: "A trust that is a qualified taxpayer may pass-through all or a part of its credit to one or more of its beneficiaries."
+- Text, `ca-rtc-2025::sec::s17052.10::g`: "(g)(1) The Franchise Tax Board may adopt regulations that are necessary or appropriate to implement this section. (2) Chapter 3.5 (commencing with Section 11340) of Part 1 of Division 3 of Title 2 of the Government Code shall not apply to any regulation, rule, guideline, or procedure prescribed by the Franchise Tax Board pursuant to this section."
+- Engine: R&TC § 17052.10 contains no statutory trust pass-through rule and delegates implementing guidelines to FTB under § 17052.10(g), which are not in the corpus library. Following the FTB 3804-CR instructions, the engine accepts Schedule K-1 (541) credit facts for individual beneficiaries (caPteElectiveCredit.ts:25; bindings.ts:55), while guarding Form 541 fiduciary returns as unsupported on Part II line 4 (creditUsed.ts:42, 52).
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/state/ca/3804-cr/bindings.ts:55`
+
+**3804-cr-F7** (high confidence). Instruction disallowance clause uses conjunctive 'and' where R&TC § 17052.10(e)(1) disallows on any single failure.
+
+- Text, `ca-3804cr-inst-2025::sec::e-limitations::b01`: "The taxpayer is not allowed to claim the credit if the electing qualified PTE did not make the election, and did not pay the elective tax as required."
+- Text, `ca-rtc-2025::sec::s17052.10::e`: "(e)(1) Any disallowance of a credit under this section due to any of the following conditions shall be treated as a mathematical error appearing on the return: (A) Timely payment was not made under subdivision (b) of Section 19904. (B) Payments made for the taxable year exceed the elective tax computed under Part 10.4 (commencing with Section 19900). (C) No election was made or allowed under Part 10.4 (commencing with Section 19900)."
+- Engine: The engine takes no entity-level election or payment-timeliness inputs (bindings.ts:55; caPteElectiveCredit.ts:30) and relies on the taxpayer stating only allowed Schedule K-1 credits.
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/3804-cr/bindings.ts:55`
+
+**3804-cr-F8** (high confidence). Line 1 column (c) 'payment ... applicable to the same taxable year' wording is ambiguous for fiscal-year PTEs and credit measure.
+
+- Text, `ca-3804cr-inst-2025::sec::line-1-column-c-pte-elective-tax-credit-s::b01`: "The qualified taxpayer can only claim a credit for payment of the tax made by the electing qualified PTE that is applicable to the same taxable year."
+- Text, `ca-rtc-2025::sec::s17052.10::b-2`: "(2) "Qualified amount" means an amount equal to 9.3 percent of the sum of the qualified taxpayer's guaranteed payments as defined by Section 707(c) of the Internal Revenue Code, relating to guaranteed payments, and the qualified taxpayer's pro rata share or distributive share, as applicable"
+- Text, `ca-rtc-2025::sec::s17052.10::d`: "(d) Notwithstanding subdivision (a), a qualified taxpayer that is a partner, shareholder, or member of an electing qualified entity that makes the election under Section 19900 for their taxable year beginning on or after January 1, 2025, and before January 1, 2026, and files its return on a fiscal year basis pursuant to Section 18566, shall be allowed the credit pursuant to this section in the qualified taxpayer's taxable year beginning on or after January 1, 2026, and before January 1, 2027."
+- Engine: The engine takes no PTE fiscal-year or entity tax-payment inputs; bindings.ts:55-58 enters the taxpayer-stated 2025 Schedule K-1 credit directly.
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/3804-cr/bindings.ts:55`
+
+## FTB 3805E
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3805e-F1** (high confidence). Form 540NR installment sales unguarded.
+
+- Text, `ca-3805e-inst-2025::sec::general-information::b02`: "Beginning January 1, 2002, California taxes installment gains that a nonresident received from the sale of property based on where the property is sourced (e.g., located)."
+- Text, `ca-3805e-inst-2025::sec::purpose::b01`: "Use form FTB 3805E to report income from casual sales of real or personal property other than inventory if you will receive any payments (including installment payments from sales before 1980) in a taxable year after the year of sale."
+- Text, `ca-3805e-inst-2025::sec::line-26-and-line-37::b01`: "Capital Assets. Enter this amount on Schedule D (540 or 540NR), line 1, or on Schedule D (541, 565, 568) as short-term or long-term gain on lines identified as from form FTB 3805E."
+- Engine: mustFile3805E (engine/src/state/ca/3805e/resolveInfo.ts:28) checks only decisions.scope.must_file_ca_540 === true, so FTB 3805E never triggers for Form 540NR returns. form-3805e is omitted from FORMS_ONLY_WITH_540 (engine/src/state/ca/540nr/californiaForms.ts:53-87), and Schedule D-1's differingKeys (engine/src/state/ca/schedule-d-1/resolveInfo.ts:44-62) ignores installment sales. Although schedule-d-540nr/sources.ts:51-56 guards Form 540NR capital asset sales that send a gain to federal Schedule D, a Form 540NR business/ordinary installment sale with differing California amounts (or a capital asset sale with $0 federal gain and positive California gain) gets no FTB 3805E and no unsupported error, leaving Schedule CA (540NR) line 4 columns B and C blank ($0 adjustment).
+- Effect: A Form 540NR nonresident selling California business property for $200,000 ($100,000 federal basis, $60,000 California basis) receiving $50,000 in 2025 has $25,000 federal gain (50%) and $35,000 California gain (70%); Schedule CA (540NR) line 4 columns B and C stay blank, understating California total income (column D) by $10,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3805e/resolveInfo.ts:28`
+- Note from the check: Verified at engine/src/state/ca/3805e/resolveInfo.ts:28, engine/src/state/ca/540nr/californiaForms.ts:53-87, engine/src/state/ca/schedule-d-1/resolveInfo.ts:44-62, engine/src/state/ca/schedule-ca-540nr/bindings.ts:38-39, and engine/src/state/ca/schedule-ca/otherGains.ts:34-42: form-3805e never triggers on Form 540NR, is absent from FORMS_ONLY_WITH_540, and schedule-d-1's differingKeys ignores installment sales, leaving Schedule CA (540NR) line 4 cols B and C silently blank ($0 adjustment) for Form 540NR ordinary or short-term business installment sales (and recapture) with differing California amounts.
+
+**3805e-F2** (high confidence). IRC 453A and 453(l)(3) interest unguarded.
+
+- Text, `ca-3805e-inst-2025::sec::interest-on-deferred-tax::b01`: "• The property had a sales price over $150,000. • The aggregate balance of all nondealer installment obligations (arising during and outstanding at the close of the taxable year) is more than $5 million. Exception: These rules do not apply to dispositions of farm property"
+- Text, `ca-3805e-inst-2025::sec::interest-on-deferred-tax::b01`: "You must pay interest on the deferred tax from all installment obligations arising from the disposition of timeshares and residential lots. See IRC Section 453(l)."
+- Text, `ca-3805e-inst-2025::sec::how-to-report-the-interest::b01`: "Individuals should include the amount on Form 540, line 63 or Form 540NR, line 73. Write "IRC Section 453A interest" or "IRC Section 453 interest" and the amount on the dotted line to the left of the amount or include it according to your software's instructions."
+- Text, `ca-rtc-2025::sec::s17560::e`: "(e)(1) In the case of any installment obligation to which Section 453A of the Internal Revenue Code applies and which is outstanding as of the close of the taxable year, in lieu of the provisions of Section 453A(c)(1) of the Internal Revenue Code, the tax imposed by Section 17041 or 17048"
+- Text, `ca-rtc-2025::sec::s17560::d`: "(d)(1) In the case of any installment obligation to which Section 453(l)(2)(B) of the Internal Revenue Code applies, in lieu of the provisions of Section 453(l)(3)(A) of the Internal Revenue Code, the tax imposed under Section 17041 or 17048 for any taxable year for which payment is received"
+- Engine: InstallmentSaleFactValue (engine/src/facts/kinds/installmentSale.ts:72, 101, 122) accepts propertyCode 1 (timeshare or residential lot) and propertyCode 4 (nondealer other property) along with sellingPrice, liabilitiesAssumed, dateSold, and paymentsThisYear. Neither engine/src/state/ca/3805e/sale.ts nor Form 540 line 63 (engine/src/state/ca/540/otherTaxes.ts:83-96) or Form 540NR line 73 (engine/src/state/ca/540nr/otherTaxes.ts:59-67) computes or guards IRC § 453A or § 453(l)(3) deferred-tax interest, silently omitting it as $0.
+- Effect: A Form 540 filer with a 2025 propertyCode 4 installment sale for $7,000,000 ($1,000,000 basis, $1,000,000 paid in 2025, $6,000,000 year-end balance, $5,142,857 unrecognized gain) has an applicable percentage of 1/6; at California's 12.3% maximum R&TC § 17041 rate and a 7% IRC § 6621(a)(2) rate, Form 540 line 63 understates tax by about $7,380. Similarly, a prior-year propertyCode 1 timeshare/residential lot sale receiving a $50,000 payment (50% gross profit) in 2025 omits IRC § 453(l)(3) interest on Form 540 line 63.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3805e/sale.ts:123`
+- Note from the check: Verified at engine/src/facts/kinds/installmentSale.ts:26,72,101,122, engine/src/state/ca/3805e/sale.ts:123, engine/src/state/ca/540/otherTaxes.ts:71,83-96, and engine/src/state/ca/540nr/otherTaxes.ts:51,59-67. Cross-ref 540-F16 and 540nr-F35: while the IRC § 453A (R&TC § 17560(e)) prong overlaps those findings, 3805e-F2 is kept because it adds the distinct statutory violation for Cal. R&TC § 17560(d) / IRC § 453(l)(3) deferred-tax interest on propertyCode 1 timeshares and residential lots (which has no $5,000,000 threshold and was omitted from both 540-F16 and 540nr-F35).
+
+**3805e-F3** (high confidence). Pre-1981 marketable securities run Part III.
+
+- Text, `ca-3805e-face-2025::sec::face-header::b01`: "3 Was the property sold to a related party after December 31, 1980? If "Yes," complete Part III for the year of sale and 2 years after the year of the sale unless you received the final payment during the tax year. Yes No"
+- Engine: soldToRelatedParty (engine/src/state/ca/3805e/lines.ts:77-79) checks sale.dateSold >= '1981-01-01' so line 3 prints 'no' for a pre-1981 related-party sale, but californiaSaleForm (engine/src/state/ca/3805e/sale.ts:165) calls partIIIAnswers (engine/src/federal/6252/relatedParty.ts:66-76) without checking the 1981-01-01 cutoff. When marketableSecurities is true, outsideWindow returns false, so Part III (lines 27-37) still runs and line 37 is added to Schedule D (540) line 1.
+- Effect: On a related-party sale of marketable securities on June 15, 1980 for $100,000 ($40,000 basis, 0.6000 gross profit percentage, $0 prior/current payments) resold by the related party in 2025 for $100,000, line 3 prints 'No' yet Part III accelerates $60,000 of gain on line 37, overstating 2025 California capital gain by $60,000.
+- Who meets this: rare
+- Code: `engine/src/federal/6252/relatedParty.ts:75`
+- Note from the check: Verified at engine/src/state/ca/3805e/lines.ts:20,77-79, engine/src/state/ca/3805e/bindings.ts:83, engine/src/state/ca/3805e/sale.ts:165,169,186, engine/src/federal/6252/relatedParty.ts:66-76, and engine/src/state/ca/3805e/totals.ts:46,54: soldToRelatedParty checks dateSold >= '1981-01-01' so line 3 prints 'no' for a pre-1981 related-party sale, but partIIIAnswers omits that cutoff, so marketableSecurities: true still runs Part III and carries line 37 gain to Schedule D (540) line 1.
+
+**3805e-F5** (high confidence). Line 29e lacks separate California FTB determination.
+
+- Text, `ca-3805e-face-2025::sec::face-part-iii::b01`: "e It can be established to the satisfaction of the Franchise Tax Board that tax avoidance was not a principal purpose for either of the dispositions. If you check this box, attach an explanation."
+- Text, `ca-rtc-2025::sec::s17024.5::h-7`: "(7) Due account shall be made for differences in federal and state terminology, effective dates, substitution of "Franchise Tax Board" for "secretary" when appropriate, and other obvious differences."
+- Engine: LINE_29_BOXES (engine/src/state/ca/3805e/bindings.ts:134-139) maps the single shared federal secondDisposition.exception === 'no_tax_avoidance' field directly to California box 29e and skips lines 30-37, with no separate California FTB override in InstallmentSaleCaliforniaAmounts.
+- Effect: If a related-party resale of property sold for $100,000 ($40,000 basis, $0 payments) satisfies federal IRS non-tax-avoidance (federal box 29e checked) while having California state tax avoidance as a principal purpose (FTB not satisfied), the engine still checks California box 29e and skips lines 30-37, understating 2025 California gain by $60,000.
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/3805e/bindings.ts:138`
+- Note from the check: Verified at engine/src/state/ca/3805e/bindings.ts:134-139, engine/src/federal/6252/relatedParty.ts:95-96, and engine/src/facts/kinds/installmentSale.ts:38-39,52,152-164: FTB 3805E line 29e requires establishing non-tax-avoidance to the satisfaction of the Franchise Tax Board (Cal. R&TC § 17024.5(h)(7)), but the engine reuses the single shared federal secondDisposition.exception === 'no_tax_avoidance' flag with no California-specific override or guard.
+
+### Class 2: two texts disagree and the engine follows one
+
+**3805e-F6** (high confidence). Line 3 disagrees with 453(e)(2)(A) on marketable securities.
+
+- Text, `ca-3805e-face-2025::sec::face-header::b01`: "3 Was the property sold to a related party after December 31, 1980? If "Yes," complete Part III for the year of sale and 2 years after the year of the sale unless you received the final payment during the tax year. Yes No"
+- Text, `ca-3805e-face-2025::sec::face-part-iii::b01`: "a The second disposition was more than two years after the first disposition (other than dispositions of marketable securities). If this box is checked, enter the date of the disposition (mm/dd/yyyy)"
+- Text, `usc-26-2025::sec::s453::e-2`: "(A) In general.—Except in the case of marketable securities, paragraph (1) shall apply only if the date of the second disposition is not more than 2 years after the date of the first disposition."
+- Engine: Follows IRC § 453(e)(2)(A) and line 29a (engine/src/federal/6252/relatedParty.ts:66-68, engine/src/state/ca/3805e/sale.ts:153-165), completing Part III for related-party sales of marketable securities in every year after the year of sale until final payment is received.
+- Effect: On a 2021 related-party installment sale of marketable securities (not barred by § 453(k)(2)) for $100,000 ($40,000 basis, $0 payments) resold in 2025 for $100,000, the engine's reading (IRC § 453(e)(2)(A) and line 29a) accelerates $60,000 of gain on line 37, whereas following Form face line 3 literally ('year of sale and 2 years after the year of the sale') would skip Part III and yield $0 accelerated gain ($60,000 less in 2025).
+- Who meets this: rare
+- Code: `engine/src/state/ca/3805e/sale.ts:165`
+- Note from the check: Verified at engine/src/state/ca/3805e/sale.ts:153-165 (explicit author DECISION) and engine/src/federal/6252/relatedParty.ts:66-68. Cross-ref 6252-F5: kept as California FTB 3805E's own independent Class 2 form-face conflict between ca-3805e-face-2025 line 3 ('complete Part III for the year of sale and 2 years after the year of the sale') and line 29a / IRC § 453(e)(2)(A) (incorporated by Cal. R&TC § 17551(a)) for marketable securities; engine follows the statute and line 29a.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3805e-F7** (high confidence). 26 CFR 1.163-9T cites wrong 453 subsection.
+
+- Text, `cfr-26-2025::sec::s1.163-9t::b-2-i`: "(B) Paid under section 453(e)(4)(B) (interest on deferred tax resulting from certain installment sales) and section 1291(c)"
+- Text, `ca-3805e-inst-2025::sec::how-to-report-the-interest::b01`: "Corporations may deduct the interest in the year it is paid or accrued. Individuals and other taxpayers may not deduct this interest."
+- Engine: The engine allows no individual deduction for installment deferred-tax interest (matching the instructions and IRC § 163(h)(1)), and does not compute the deferred-tax interest itself (3805e-F2). The regulation erroneously cites section 453(e)(4)(B) (which has no subparagraph (B) and governs FMV on non-sale related-party second dispositions) instead of IRC §§ 453(l)(3) and 453A(c).
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/state/ca/3805e/sale.ts:123`
+- Note from the check: Verified in cfr-26-2025::sec::s1.163-9t::b-2-i: 26 CFR § 1.163-9T(b)(2)(i)(B) erroneously cites nonexistent 'section 453(e)(4)(B)' (IRC § 453(e)(4) governs FMV on non-sale related-party second dispositions and has no subparagraph (B)) instead of IRC §§ 453(l)(3) and 453A(c) for installment deferred-tax interest; engine allows no individual deduction (no dollars).
+
+## FTB 3805P
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3805p-F1** (high confidence). California exception codes 24 and 25 are rejected, and Form 8915-F qualified disaster distributions are taxed at 2.5%.
+
+- Text, `ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b01`: "Enter on line 2 the amount not subject to additional tax. In the box on line 2, enter the applicable exception number (01 – 25) from the following list."
+- Text, `ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b05`: "24: Qualified disaster distributions of up to $22,000 from qualified retirement accounts. 25: Distributions due to an FTB notice to withhold on a qualified retirement plan."
+- Text, `ca-rtc-2025::sec::s17085::c`: "the amount of the additional tax imposed under this part shall be computed in accordance with Sections 72(m), (q), (t), and (v) of the Internal Revenue Code, as applicable for federal income tax purposes for the same taxable year"
+- Text, `ca-3805p-inst-2025::sec::general-information::b02`: "The CAA, 2023, was enacted on December 29, 2022, and it includes the SECURE 2.0 Act of 2022. In general, California R&TC conforms to the changes to the retirement provisions under the SECURE 2.0 Act."
+- Engine: The shared exception parser in earlyDistributionException.ts caps valid exception numbers at 23 (LAST_EXCEPTION = 23), rejecting California exception codes 24 and 25 as invalid and leaving lines 2-4 pending despite comments in bindings.ts:75 and exceptions.ts:9 claiming California adds 24 and 25. In addition, resolveInfo.ts:90 includes the full 1099-R amount on line 1 without subtracting Form 8915-F qualified disaster exclusions, while exceptions.ts:94 calls federal earlyDistributionPerson (which strips Form 8915-F exclusions before checking exceptions), leaving line 2 blank and taxing Form 8915-F qualified disaster distributions at 2.5%.
+- Effect: A taxpayer with a $10,000 Form 8915-F qualified disaster distribution (code 1) owes $0 California additional tax under CA R&TC 17085(c)(1), IRC 72(t)(11), and FTB Exception 24, but the engine computes $250 on line 4 (or leaves lines 2-4 pending if Exception 24 or 25 is stated).
+- Who meets this: common for California taxpayers claiming qualified disaster recovery distributions or FTB levy/withholding exceptions
+- Code: `engine/src/facts/kinds/earlyDistributionException.ts:17`
+
+**3805p-F2** (high confidence). Stated exceptions on early Roth IRA distributions (code J) are silently ignored on line 2.
+
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b02`: "Roth IRA – An IRA that meets the requirements of IRC Section 408A. Generally, for purposes of this form, the same rules that apply to traditional IRAs apply to Roth IRAs."
+- Text, `cfr-26-2025::sec::s1.408a-6::qa5-a`: "The 10-percent additional tax under section 72(t) will apply (unless the distribution is excepted under section 72(t)) to any distribution from a Roth IRA includible in gross income."
+- Text, `ca-3805p-face-2025::sec::face-part-i::b01`: "2 Early distributions included on line 1 that are not subject to additional tax. See instructions. Enter the appropriate exception number from instructions:"
+- Engine: When a code J Roth IRA distribution has earnings on line 1 (Form 8606 line 23 > 0 and line 24 = 0), federal earlyDistributionPerson sets person.gap = ROTH_IRA_GAP and excludes code J from isEarlyDistribution (federal/5329/partI.ts:64-66). Then exceptions.ts:98-100 calls claimsException (exceptions.ts:77), which only scans isEarlyDistribution (codes 1 and S, not J). claimsException returns false, californiaExclusion returns status 'none', and any taxpayer-stated exception on the code J distribution is silently ignored.
+- Effect: A taxpayer under age 59.5 with $6,000 of taxable Roth IRA earnings (code J, $0 conversion basis) who qualifies for Exception 08 (higher education expenses) and states { number: '08', amount: 6000 } owes $0, but the engine leaves line 2 blank and computes $150 (2.5%) on line 4.
+- Who meets this: common among taxpayers with nonqualified Roth IRA earnings claiming an IRC 72(t) exception
+- Code: `engine/src/state/ca/3805p/exceptions.ts:77`
+
+**3805p-F4** (high confidence). Corrective distributions with box 7 codes 8 or P paired with code 1 (18, 1P) are silently taxed at 2.5%.
+
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b04`: "2025 IRA contributions withdrawn during the year or 2024 excess contributions withdrawn in 2025 before the filing date (including extensions) of your 2024 income tax return."
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b05`: "Distributions of excess contributions from a qualified cash or deferred arrangement."
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b05`: "Distributions of excess deferrals."
+- Text, `usc-26-2025::sec::s72::t-2-A`: "(ix) attributable to withdrawal of net income attributable to a contribution which is distributed pursuant to section 408(d)(4)."
+- Text, `usc-26-2025::sec::s402::g-2-C`: "No tax shall be imposed under section 72(t) on any distribution described in the preceding sentence."
+- Text, `irs-1099r-inst-2025::sec::box-7-distribution-code-s::b01`: "For example, when using Code P for a traditional IRA distribution under section 408(d)(4), you must also enter Code 1, if it applies."
+- Engine: resolveInfo.ts:60 selects any Form 1099-R whose box 7 includes '1' (including corrective distribution combinations '18' and '1P') and adds rowTaxable (box 2a) to line 1 without filtering out codes 8 or P. Although federal/5329/partI.ts:70 flags CORRECTIVE_GAP, exceptions.ts:98-100 ignores person.gap whenever claimsException is false (no manual exception fact entered and taxpayer under 59.5), silently taxing the corrective distribution on line 4.
+- Effect: A taxpayer under age 59.5 receiving a $2,000 corrective distribution of excess 401(k) deferrals (Form 1099-R box 7 code 18, box 2a = $2,000) owes $0 California additional tax, but the engine puts $2,000 on line 1 and computes $50 (2.5%) on line 4.
+- Who meets this: common for employees and IRA holders under age 59.5 who receive timely corrective distributions of excess contributions or deferrals
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:60`
+
+**3805p-F5** (high confidence). Indirect traditional-to-Roth IRA conversion (code 1 with convertedToRoth) is taxed at 2.5%.
+
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b05`: "Distributions from a traditional IRA that are converted to a Roth IRA."
+- Text, `usc-26-2025::sec::s408a::d-3-A`: "(ii) section 72(t) shall not apply, and"
+- Text, `cfr-26-2025::sec::s1.408a-4::qa7`: "(b) The 10-percent additional tax under section 72(t) generally does not apply to the taxable conversion amount."
+- Engine: In resolveInfo.ts:104-108, for traditional IRA early distributions where Form 8606 Part I does not apply ($0 nondeductible basis), the engine subtracts only traditionalIra.rolledOver via traditionalTaxable and ignores traditionalIra.convertedToRoth (unlike federal 1040/resolveInfo.ts:135). An indirect 60-day Roth conversion reported with Form 1099-R box 7 code 1 therefore remains on line 1 and is taxed at 2.5%.
+- Effect: A taxpayer under age 59.5 who takes a $10,000 traditional IRA distribution (code 1, $0 nondeductible basis) and converts all $10,000 to a Roth IRA within 60 days (convertedToRoth = 10000) owes $0 additional tax, but the engine puts $10,000 on line 1 and computes $250 (2.5%) on line 4.
+- Who meets this: rare (direct conversions use code 2; indirect 60-day conversions under age 59.5 use code 1)
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:104`
+- Note from the check: Distinct California bug in 3805p/resolveInfo.ts:104 (own traditionalTaxable call omitting convertedToRoth, independent of federal/5329/partI.ts); cross-ref 5329-F3.
+
+**3805p-F6** (high confidence). IRA prohibited transaction deemed distributions (box 7 code 5) are omitted from filing trigger and line 1.
+
+- Text, `ca-3805p-inst-2025::sec::b-who-must-file::b01`: "Received an early taxable distribution from a qualified retirement plan and a distribution code other than 2, 3, or 4 is shown in box 7 of federal Form 1099-R, Distributions From Pensions, Annuities, Retirement or Profit-Sharing Plans, IRAs, Insurance Contracts, etc."
+- Text, `ca-3805p-inst-2025::sec::line-1-early-distributions-included-in-income::b03`: "If you were under age 59½ on the first day of the taxable year, enter on line 1 the entire value of the account that represents taxable income."
+- Text, `irs-1099r-inst-2025::sec::boxes-14-19-state-and-local-information::b04`: "5—Prohibited transaction. Use Code 5 if there was a prohibited transaction involving the IRA account. Code 5 means the account is no longer an IRA. None"
+- Engine: resolveInfo.ts:35 defines EARLY_NO_EXCEPTION_CODES = ['1', 'S', 'J'] (contradicting filingInfo.ts:8-9's comment 'whose box 7 code claims no exception (not 2, 3 or 4)'). Because Form 1099-R code 5 cannot be combined with code 1, prohibited transaction deemed distributions to taxpayers under age 59.5 are never selected by earlyRows(), so FTB 3805P does not file and line 1 omits them.
+- Effect: A 45-year-old taxpayer with a $20,000 IRA prohibited transaction deemed distribution reported on Form 1099-R box 7 code 5 owes $500 (2.5%), but FTB 3805P does not file and Form 540 line 63 is $500 too low.
+- Who meets this: rare (IRA prohibited transaction reported on Form 1099-R with box 7 code 5 for owner under age 59.5)
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:35`
+- Note from the check: Distinct California bug in 3805p/resolveInfo.ts:35 (own EARLY_NO_EXCEPTION_CODES array omitting box 7 code 5, independent of federal/5329/partI.ts); cross-ref 5329-F5.
+
+**3805p-F7** (high confidence). Designated Roth in-plan rollover 5-year recapture (code 1B, box 10) is omitted from line 1.
+
+- Text, `ca-3805p-face-2025::sec::face-part-i::b01`: "1 Early distributions included in income. For Roth IRA distributions, see instructions"
+- Text, `ca-rtc-2025::sec::s17085::c`: "computed in accordance with Sections 72(m), (q), (t), and (v) of the Internal Revenue Code, as applicable for federal income tax purposes for the same taxable year"
+- Text, `usc-26-2025::sec::s408a::d-3-F`: "(II) such distribution is made within the 5-taxable year period beginning with the taxable year in which such contribution was made, then section 72(t) shall be applied as if such portion were includible in gross income."
+- Engine: Although Form 1099-R box 10 (amount allocable to an in-plan Roth rollover within 5 years) is ingested in retirementDistribution.ts:31 and flagged as DESIGNATED_ROTH_GAP in federal/5329/partI.ts:71, 3805p/resolveInfo.ts:90-94 computes employer-plan line 1 using only rowTaxable(row.distribution) (box 2a), and exceptions.ts:98-100 discards person.gap whenever no exception is claimed.
+- Effect: A taxpayer under age 59.5 with a Form 1099-R box 7 code 1B designated Roth distribution showing box 2a = $1,000 and box 10 = $10,000 (and no exception) has line 1 = $1,000 instead of $11,000, understating line 4 tax by $250 ($25 instead of $275).
+- Who meets this: rare (early distribution from a designated Roth 401(k)/403(b) within 5 years of an in-plan Roth rollover)
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:90`
+
+**3805p-F8** (high confidence). Full Archer MSA rollover to an HSA (Form 8853 line 6b > 0, line 8 = 0) fails to trigger FTB 3805P.
+
+- Text, `ca-3805p-inst-2025::sec::b-who-must-file::b01`: "Received taxable distributions from an Archer MSA."
+- Text, `ca-rtc-2025::sec::s17215.1::text`: "Section 220(f)(5) of the Internal Revenue Code, relating to rollover contributions, shall not apply."
+- Text, `ca-rtc-2025::sec::s17215::b`: "(b) Section 220(f)(4) of the Internal Revenue Code, relating to additional tax on distributions not used for qualified medical expenses, is modified by substituting "12.5 percent" in lieu of "20 percent.""
+- Engine: Although partIII.ts:47-48 guards nonzero federal Form 8853 line 6b as unsupported(ROLLOVER) because California taxes Archer MSA-to-HSA rollovers, resolveInfo.ts:184-189 triggers FTB 3805P only when form8853Reaches sees Form 8853 line 8 or line 13b above zero, waiting, or unsupported. When an entire Archer MSA distribution is rolled over to an HSA (1099-SA box 1 = $5,000, rolledOverOrExcessWithdrawn = $5,000), federal Form 8853 line 6b = $5,000 and line 8 = $0 (sectionA.ts:229-230), so FTB 3805P never files and partIII.ts:47's guard is never reached.
+- Effect: A taxpayer who rolls over a $5,000 Archer MSA distribution in full to an HSA owes $625 (12.5% of $5,000) California additional tax, but FTB 3805P does not file and Form 540 line 63 omits $625 (instead of computing $625 or returning unsupported).
+- Who meets this: rare (taxpayer with an Archer MSA rolling the entire distribution over to an HSA)
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:184`
+- Note from the check: Also causes Form 540NR's full-year-resident probe (formsNeededOnly540) to miss full Archer MSA rollovers; note CA R&TC § 17215.1 disallows all IRC § 220(f)(5) rollovers (both MSA-to-HSA and MSA-to-MSA).
+
+**3805p-F9** (high confidence). Form 540 lines 63 and 64 silently drop unsupported or waiting FTB 3805P lines as $0 when another line 63 tax is present.
+
+- Text, `ca-3805p-inst-2025::sec::b-who-must-file::b03`: "Joint Returns. Each spouse/RDP must complete a separate form FTB 3805P for taxes attributable to his or her distribution from a qualified retirement plan as described above. If both spouses/RDPs owe a tax on early distributions, enter the combined tax from both forms on Form 540"
+- Text, `ca-3805p-face-2025::sec::face-part-i::b01`: "Enter the amount here and include this amount in the total on Form 540, line 63 or Form 540NR, line 73."
+- Text, `ca-3805p-face-2025::sec::face-part-iii::b01`: "Enter the amount here and include this amount in the total on Form 540, line 63 or Form 540NR, line 73."
+- Engine: In defineForm.ts:145-146, reading an unsupported or blocked cross-form field returns undefined. In state/ca/540/otherTaxes.ts:86-96, Form 540 line 63 passes FTB 3805P lines 4, 8, 10b, and 11 plus credit recapture lines to sumOrBlank(...), which treats undefined as 0 whenever any other argument is a number. Form 540 line 64 (otherTaxes.ts:109-111) only waits when line 63 as a whole is undefined. Thus when one spouse has early distributions (line 4 = $250) and the other spouse has a taxable Archer MSA (line 10b = unsupported(TWO_PEOPLE)), or when Part I is unsupported/blank while Part III (including when both spouses have early distributions so earlyDistributionOwner is undefined and partIII.ts:34 skips the TWO_PEOPLE check) or a credit recapture produces a number, Form 540 lines 63 and 64 silently drop the unsupported/blank FTB 3805P tax as $0.
+- Effect: On a joint return where one spouse has a $10,000 early 401(k) distribution ($250 tax on line 4) and the other spouse has a $1,000 taxable Archer MSA distribution ($125 tax; line 10b unsupported), Form 540 line 63 prints $250 and line 64 understates total tax by $125 instead of propagating the unsupported gap.
+- Who meets this: rare (joint returns with distributions across both spouses or FTB 3805P gap alongside another Part or Form 540 line 63 tax)
+- Code: `engine/src/state/ca/540/otherTaxes.ts:86`
+
+**3805p-F10** (high confidence). Standalone FTB 3805P never triggers for California residents not required to file Form 540.
+
+- Text, `ca-3805p-inst-2025::sec::c-when-and-where-to-file::b01`: "If you are not required to file Form 540 or Form 540NR, but have to file form FTB 3805P as described in General Information B, Who Must File, you must still complete and file this form with the Franchise Tax Board (FTB) by the due date for filing Form 540 or Form 540NR."
+- Text, `ca-3805p-face-2025::sec::face-part-i::b01`: "If you are not required to file a California income tax return, sign this form below and refer to the instructions"
+- Engine: Both fallback rules in resolveInfo.ts:170,177,185 require decisions.scope.must_file_ca_540 === true. Even when decisions.scope.ca_residency is 'full_year', a California resident whose gross income is below the Form 540 filing threshold (must_file_ca_540 = false) does not have FTB 3805P triggered and no guard fires.
+- Effect: A Single full-year California resident whose only income is a $10,000 early traditional IRA distribution (below the Form 540 filing threshold, so must_file_ca_540 is false) owes $250 (2.5%) on a standalone FTB 3805P, but the engine does not trigger FTB 3805P ($0 computed).
+- Who meets this: common among low-income California residents with early retirement withdrawals
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:170`
+
+**3805p-F11** (high confidence). Part III emits a stale unsupported message claiming Form 8853 is not modeled whenever Form 8853 does not file.
+
+- Text, `ca-3805p-face-2025::sec::face-part-iii::b01`: "Complete this part if you reported a taxable distribution from an MSA on federal Form 8853."
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b07`: "Federal Form 8853, Archer MSAs and Long-Term Care Insurance Contracts, is used to report general information about new MSAs, to figure your MSA deduction, and to figure your taxable distribution for MSAs."
+- Engine: When federal Form 8853 does not file (the normal case for every FTB 3805P filer with only Part I early retirement distributions), partIII.ts:44 and 70 return unsupported(PART_III_WITHOUT_8853) on lines 9, 10a, 10b, and 11 with the stale message 'No fact records an Archer MSA or Medicare Advantage MSA distribution, and federal Form 8853 is not modeled' (partIII.ts:18-19), even though 1099-SA MSA distributions and federal Form 8853 ARE modeled (federal/8853/resolveInfo.ts:20-28).
+- Effect: no dollars; all four Part III lines are erroneously marked unsupported with a stale gap message on every return that files FTB 3805P without Form 8853.
+- Who meets this: common (hits virtually every FTB 3805P filer with an early retirement distribution and no MSA)
+- Code: `engine/src/state/ca/3805p/partIII.ts:18`
+
+**3805p-F12** (high confidence). Mixed early and non-early IRA rows leave line 1 blank even with $0 indirect rollover or a direct rollover.
+
+- Text, `ca-3805p-face-2025::sec::face-part-i::b01`: "1 Early distributions included in income. For Roth IRA distributions, see instructions"
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b03`: "Any taxable amount not rolled over within 60 days should be included in income and may be subject to an additional 2½% tax."
+- Engine: resolveInfo.ts:103 returns undefined whenever allIraRowsOfOwner.length !== iraRows.length, leaving FTB 3805P lines 1-4 blank (with no unsupported reason or missing input) even when rolledOver is $0 or the only non-early IRA distribution is a code G direct rollover (contradicting resolveInfo.ts:76's comment that it blanks out only because a rollover cannot be split, and unlike federal/5329/partI.ts:99 which checks indirect > 0 && notDirect.length !== 1).
+- Effect: A taxpayer with a $10,000 early traditional IRA distribution (code 1) and a $5,000 inherited IRA distribution (code 4) or direct rollover (code G), with $0 indirect rollover, owes $250 (2.5%) on line 4; the engine leaves FTB 3805P lines 1-4 blank (and Form 540 line 64 blank, or $250 too low if another Form 540 line 63 tax is present).
+- Who meets this: common for taxpayers with an early IRA withdrawal and a separate non-early IRA distribution or direct rollover in the same year
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:103`
+
+**3805p-F20** (high confidence). Early Roth IRA distributions with conversion or rollover basis leave lines 1–4 silently blank without an unsupported guard or missing input.
+
+- Text, `ca-3805p-inst-2025::sec::line-1-early-distributions-included-in-income::b07`: "Any portion of your 2025 federal Form 8606, line 19, allocable to an amount on any of the lines below is subject to the penalty and must be included on line 1 of form FTB 3805P: • Your 2020-2025 FTB Pub. 1005, page 11, line 19."
+- Text, `usc-26-2025::sec::s408a::d-3-F`: "(II) such distribution is made within the 5-taxable year period beginning with the taxable year in which such contribution was made, then section 72(t) shall be applied as if such portion were includible in gross income."
+- Engine: When Form 8606 line 23 > 0 and line 24 (conversionAndRolloverBasis) > 0, rothEarlyAmount (resolveInfo.ts:132) returns undefined rather than unsupported(...) and records no missing input. If the taxpayer claims no exception and is under 59½, lines 1–4 are all silently blank (undefined); if any other Form 540 line 63 tax is numeric, Form 540 line 64 treats FTB 3805P line 4 as $0.
+- Effect: A taxpayer under age 59½ withdrawing $15,000 from a Roth IRA (code J, $0 regular contribution basis, $10,000 taxable 2022 conversion basis) gets silent blank FTB 3805P lines 1–4 with no unsupported status or missing-input prompt; if Form 540 line 63 also carries another tax (e.g. Archer MSA tax or credit recapture), Form 540 line 64 completes $375 too low (2.5% of $15,000).
+- Who meets this: common among Roth IRA early-withdrawal filers who have prior conversions (conversionAndRolloverBasis is an accepted RothIraFactValue field)
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:132`
+
+**3805p-F25** (high confidence). SIMPLE IRA 6% rate falls back to 2.5% for Roth SIMPLE IRAs (code JS) and overtaxes non-SIMPLE plans when a code S distribution is rolled over.
+
+- Text, `ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b06`: "However, if any amount on line 3 was a distribution from a SIMPLE IRA received within 2 years from the date you first participated in the plan, you must multiply that amount by 6% (.06) instead of 2½% (.025)."
+- Text, `ca-rtc-2025::sec::s17085::c`: "where Section 72(t)(6) of the Internal Revenue Code, relating to special rules for simple retirement accounts, as applicable for federal income tax purposes for the same taxable year, applies, the rate in paragraph (1) shall be 6 percent in lieu of the 21/2 percent rate specified therein."
+- Text, `irs-1099r-inst-2025::sec::a-b-d-k-l-m-or-y::b07`: "S—Early distribution from a SIMPLE IRA in the first 2 years, no known exception. Use Code S only if the distribution is from a SIMPLE IRA in the first 2 years, the employee/taxpayer has not reached age 591/2, and none of the exceptions under section 72(t) are known to apply when the distribution is made. The 2-year period begins on the day contributions are first deposited in the individual's SIMPLE IRA. Do not use Code S if Code 3 or 4 applies. J"
+- Engine: resolveInfo.ts:164-166 computes simpleIraAmount by calling rowTaxable on every code S row. For a Roth SIMPLE IRA (box 7 code JS), rowTaxable returns undefined (rowTaxable.ts:10), making simpleIraEarlyDistributions undefined (resolveInfo.ts:203), which bindings.ts:104 silently defaults to 0 via `?? 0`, taxing the Roth SIMPLE IRA at 2.5%. Separately, simpleIraAmount never subtracts indirect traditional IRA rollovers (traditionalIra.rolledOver), so a rolled-over code S distribution leaves its gross box 2a in simpleIraEarlyDistributions and causes a non-SIMPLE plan distribution on line 3 to be taxed at 6%.
+- Effect: A $10,000 taxable Roth SIMPLE IRA early distribution in its first 2 years (box 7 code JS) is taxed at $250 (2.5%) instead of $600 (6%), $350 too low. Conversely, a taxpayer with a $10,000 early 401(k) (code 1) and a $10,000 code S SIMPLE IRA fully rolled over indirectly (rolledOver = $10,000) has line 1 = $10,000 (all 401(k)), yet line 4 charges $600 (6%) instead of $250 (2.5%), $350 too high.
+- Who meets this: rare (reaches any Form 540 filer with a Roth SIMPLE IRA code JS distribution, or a rolled-over code S SIMPLE IRA alongside another early plan distribution)
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:164`
+
+### Class 2: two texts disagree and the engine follows one
+
+**3805p-F16** (high confidence). Definitions text broadly exempting IRC Section 457 plans disagrees with IRC 457(a)(2) and 72(t)(9) rollover taxability.
+
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b05`: "Amounts distributed from unfunded deferred compensation plans of tax-exempt or state and local government employers. (IRC Section 457 plans.)"
+- Text, `usc-26-2025::sec::s457::a`: "(2) Special rule for rollover amounts.—To the extent provided in section 72(t)(9), section 72(t) shall apply to any amount includible in gross income under this subsection."
+- Text, `usc-26-2025::sec::s72::t-9`: "shall be treated as a distribution from a qualified retirement plan described in 4974(c)(1) to the extent that such distribution is attributable to an amount transferred to an eligible deferred compensation plan from a qualified retirement plan (as defined in section 4974(c))."
+- Engine: resolveInfo.ts:35 excludes non-rollover governmental 457(b) distributions (reported with Form 1099-R code 2) while including rollover-attributable 457(b) distributions (reported with code 1), and exceptions.ts:39 disallows federal exception 13 in California. The engine thus follows IRC 457(a)(2), IRC 72(t)(9), and CA R&TC 17085(c)(1) rather than d-definitions::b05's unqualified exemption.
+- Effect: An early $10,000 governmental 457(b) distribution attributable to a prior 401(k) rollover (code 1) incurs $250 (2.5%) in the engine (following IRC 72(t)(9) and CA R&TC 17085(c)(1)), versus $0 under d-definitions::b05's unqualified bullet.
+- Who meets this: rare (early distributions from governmental 457(b) plans attributable to prior qualified-plan rollovers)
+- Code: `engine/src/state/ca/3805p/exceptions.ts:39`
+
+**3805p-F30** (high confidence). FTB 3805P instructions mark exception codes 13, 17, and 18 "Not applicable" despite R&TC § 17085(c) conforming to IRC § 72(t), and the engine follows the instructions.
+
+- Text, `ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b03`: "13: Not applicable."
+- Text, `ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b04`: "17: Not applicable. 18: Not applicable."
+- Text, `ca-rtc-2025::sec::s17085::c`: "the amount of the additional tax imposed under this part shall be computed in accordance with Sections 72(m), (q), (t), and (v) of the Internal Revenue Code, as applicable for federal income tax purposes for the same taxable year, using a rate of 21/2 percent, in lieu of the rate provided in those sections."
+- Text, `usc-26-2025::sec::s72::t-2-A`: "(viii) payments under a phased retirement annuity under section 8366a(a)(5) or 8412a(a)(5) of title 5, United States Code, or a composite retirement annuity under section 8366a(a)(1) or 8412a(a)(1) of such title, or"
+- Text, `usc-26-2025::sec::s414::w-1`: "(B) no tax shall be imposed under section 72(t) with respect to the distribution, and"
+- Engine: exceptions.ts:39,62-65 follows the FTB 3805P instructions by listing ["13", "17", "18"] in EXCEPTIONS_CALIFORNIA_DOES_NOT_ALLOW and stripping those exceptions so such distributions remain on line 3 and pay 2.5% California tax.
+- Effect: A taxpayer under age 59½ with a $10,000 federal phased retirement annuity distribution (federal code 17, exempt under IRC § 72(t)(2)(A)(viii)), a $10,000 permissible EACA withdrawal under § 414(w) (federal code 18), or a $10,000 non-rollover governmental § 457(b) distribution (federal code 13, outside IRC § 72(t)(9)) reported with code 1 owes $0 California additional tax under R&TC § 17085(c)(1), vs $250 (2.5%) under the FTB instructions and the engine.
+- Who meets this: rare (reaches Form 540 filers claiming federal exception code 13, 17, or 18)
+- Code: `engine/src/state/ca/3805p/exceptions.ts:39`
+
+**3805p-F36** (high confidence). Form 540NR line 11 instruction omits the IRC § 138(c)(2)(A)(ii) minimum-balance cushion; engine follows the statute ($0) unguarded when Form 8853 line 13b is $0.
+
+- Text, `ca-3805p-inst-2025::sec::part-iii-additional-tax-on-distributions-from-archer-and-medicare-advantage-medical-savings-accounts-msas::b03`: "Form 540NR Filers: Enter 50% of the portion of the amount that you included on line 12 of federal Form 8853 (that does not qualify for any of the exceptions to the 50% tax) that was reported on Schedule CA (540NR), Part II, Section B, line 8e, column E."
+- Text, `ca-3805p-inst-2025::sec::part-iii-additional-tax-on-distributions-from-archer-and-medicare-advantage-medical-savings-accounts-msas::b03`: "Medicare Advantage MSA Distributions. California law is the same as federal law regarding distributions from a Medicare Advantage MSAs. Any distribution that is subject to the 50% tax under IRC Section 138(c)(2) is also subject to a 50% tax for California purposes. Refer to the instructions for federal Form 8853, Section B, for more information."
+- Text, `ca-rtc-2025::sec::s17131::text`: "Part III of Subchapter B of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to items that are specifically excluded from gross income, shall apply, except as otherwise provided."
+- Text, `usc-26-2025::sec::s138::c-2-A`: "(A) In general.—The tax imposed by this chapter for any taxable year in which there is a payment or distribution from a Medicare Advantage MSA which is not used exclusively to pay the qualified medical expenses of the account holder shall be increased by 50 percent of the excess (if any) of— (i) the amount of such payment or distribution, over (ii) the excess (if any) of— (I) the fair market value of the assets in such MSA as of the close of the calendar year preceding the calendar year in which the taxable year begins, over (II) an amount equal to 60 percent of the deductible under the Medicare Advantage MSA plan covering the account holder as of January 1 of the calendar year in which the taxable year begins."
+- Engine: Form FTB 3805P does not auto-file with Form 540NR; instead, Form 540NR lines 73 and 74 guard FTB 3805P via formsNeededOnly540, which runs resolve3805pInfo as a full-year resident and checks form8853Reaches on Form 8853 lines 8 and 13b. When federal Form 8853 line 13b is greater than zero (or waiting or unsupported), Form 540NR lines 73 and 74 return unsupported (guarded). When a Form 540NR filer has non-excepted taxable Medicare Advantage MSA distributions on Form 8853 line 12 (with ca_540nr.california_amount.b8e stated for Schedule CA (540NR) line 8e column E) that are fully covered by the IRC § 138(c)(2)(A)(ii) minimum-balance cushion so federal Form 8853 line 13b is $0, form8853Reaches returns false, the Form 540NR guard does not fire, and the engine computes $0 additional tax—following IRC § 138(c)(2)(A) (and the conformity rule in ::b03) rather than the literal Form 540NR line 11 instruction.
+- Effect: A Form 540NR filer with a $2,000 non-excepted taxable Medicare Advantage MSA distribution on Form 8853 line 12 (all $2,000 reported on Schedule CA (540NR) line 8e column E), prior-year-end MSA value of $10,000, and January 1 annual deductible of $5,000 (60% = $3,000; $7,000 minimum-balance cushion): under IRC § 138(c)(2)(A) and the engine, Form 8853 line 13b is $0 and California additional tax on Form 540NR is $0; under the literal Form 540NR line 11 instruction (which omits the minimum-balance cushion), California additional tax would be 50% × $2,000 = $1,000 ($1,000 difference).
+- Who meets this: rare: requires a California Form 540NR filer with a non-qualified, non-excepted Medicare Advantage MSA distribution who also maintained the prior-year-end minimum balance cushion under IRC § 138(c)(2)(A)(ii)
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:184`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3805p-F13** (high confidence). Instructions' general nonconformity boilerplate for SECURE, CARES, and CAA 2021 disagrees with CA R&TC 17024.5 and 17085(c)(1).
+
+- Text, `ca-3805p-inst-2025::sec::general-information::b03`: "SECURE Act – The SECURE Act was enacted on December 20, 2019. In general, California R&TC does not conform to the changes."
+- Text, `ca-rtc-2025::sec::s17024.5::a-1-cont-p2`: "(Q) For taxable years beginning on or after January 1, 2025 | January 1, 2025"
+- Text, `ca-rtc-2025::sec::s17085::c`: "the amount of the additional tax imposed under this part shall be computed in accordance with Sections 72(m), (q), (t), and (v) of the Internal Revenue Code, as applicable for federal income tax purposes for the same taxable year"
+- Engine: exceptions.ts:39 disallows only exceptions 13, 17, and 18, allowing SECURE Act exception 19 (qualified birth or adoption distributions under IRC 72(t)(2)(H)). The engine follows CA R&TC 17024.5(a)(1)(Q), CA R&TC 17085(c)(1), and the instructions' Line 2 exception list rather than general-information::b03.
+- Effect: A $5,000 qualified birth or adoption distribution (SECURE Act, IRC 72(t)(2)(H)) incurs $0 California additional tax in the engine (following the statutes and Line 2 exception 19), versus $125 (2.5%) if California did not conform under general-information::b03.
+- Who meets this: common for taxpayers claiming post-2019 SECURE Act early distribution exceptions
+- Code: `engine/src/state/ca/3805p/exceptions.ts:39`
+- Note from the check: Reclassified from Class 2 to Class 3: stale pre-SB 711 general nonconformity boilerplate in ca-3805p-inst-2025 general-information::b03 contradicting general-information::b01, Line 2 Exception 19, and CA R&TC §§ 17024.5(a)(1)(Q) and 17085(c)(1); parallel to schedule-ca-F10.
+
+**3805p-F15** (high confidence). Definitions text stating nonconformity to qualified recovery assistance distributions disagrees with CA R&TC 17085(c)(1), IRC 72(t)(11), and Line 2 Exception 24.
+
+- Text, `ca-3805p-inst-2025::sec::d-definitions::b03`: "Federal law allows an exception of additional tax on qualified recovery assistance distributions. California does not conform to federal law regarding qualified recovery assistance distributions."
+- Text, `ca-rtc-2025::sec::s17085::c`: "the amount of the additional tax imposed under this part shall be computed in accordance with Sections 72(m), (q), (t), and (v) of the Internal Revenue Code, as applicable for federal income tax purposes for the same taxable year, using a rate of 21/2 percent"
+- Text, `usc-26-2025::sec::s72::t-11-E`: "the term "qualified disaster" means any disaster with respect to which a major disaster has been declared by the President under section 401 of the Robert T. Stafford Disaster Relief and Emergency Assistance Act after December 27, 2020."
+- Text, `ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b05`: "24: Qualified disaster distributions of up to $22,000 from qualified retirement accounts."
+- Engine: Because resolveInfo.ts:90 does not subtract Form 8915-F exclusions on line 1 (and earlyDistributionException.ts:17 rejects exception 24), the engine taxes Form 8915-F qualified disaster distributions at 2.5%, producing the dollar outcome of d-definitions::b03 rather than CA R&TC 17085(c)(1), IRC 72(t)(11), and Line 2 Exception 24.
+- Effect: A $10,000 qualified disaster recovery distribution under IRC 72(t)(11) incurs $250 (2.5%) in the engine (matching d-definitions::b03), versus $0 under CA R&TC 17085(c)(1) and Line 2 Exception 24.
+- Who meets this: common for California taxpayers affected by federally declared disasters taking retirement distributions
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:90`
+- Note from the check: Reclassified from Class 2 to Class 3: stale/self-contradictory nonconformity sentence for 'qualified recovery assistance distributions' in d-definitions::b03 contradicting Line 2 Exception 24 and CA R&TC § 17085(c)(1); the engine's 2.5% tax bug on Form 8915-F distributions is already recorded in 3805p-F1.
+
+**3805p-F31** (high confidence). Misplaced closing parenthesis in Code 01 instructions makes the "25 years of service" clause ambiguous between all employees and public safety/firefighters only.
+
+- Text, `ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b02`: "when the separation from service occurs in or after the year you reach age 55 (age 50 for qualified public safety employees and private sector firefighters) or 25 years of service under the plan, whichever is earlier."
+- Text, `usc-26-2025::sec::s72::t-10-A`: "paragraph (2)(A)(v) shall be applied by substituting "age 50 or 25 years of service under the plan, whichever is earlier" for "age 55"."
+- Engine: federal/5329/partI.ts:147-158 accepts any taxpayer-stated exception "01" on non-IRA plans without checking age, years of service, or public-safety/firefighter status, deferring resolution of the ambiguity to the taxpayer's stated fact.
+- Effect: A non-public-safety employee separating at age 48 with 25 years of service who withdraws $10,000 owes $0 under the literal wording of the instructions vs $250 (2.5%) under IRC § 72(t)(10)(A).
+- Who meets this: rare
+- Code: `engine/src/federal/5329/partI.ts:147`
+- Note from the check: Distinct California FTB 3805P instruction text (ca-3805p-inst-2025 line-2::b02) repeating the misplaced-parenthesis drafting error from IRS Form 5329 instructions; cross-ref 5329-F10.
+
+**3805p-F33** (high confidence). FTB 3805P Roth IRA allocation instructions conflict with IRC § 408A(d)(3)(F) and (d)(4) on the 5-year recapture window and FIFO ordering and contradict themselves on starting years.
+
+- Text, `ca-3805p-inst-2025::sec::line-1-early-distributions-included-in-income::b06`: "• Your 2020-2025 FTB Pub. 1005, page 11, lines 19 and 18c. • Your 2017-2019 FTB Pub. 1005, page 10, lines 19 and 18c. • Your 2007-2016 FTB Pub. 1005, page 9, lines 19 and 18c. • Your 1999-2006 FTB Pub. 1005, page 8, lines 19 and 18c."
+- Text, `ca-3805p-inst-2025::sec::line-1-early-distributions-included-in-income::b07`: "Any portion of your 2025 federal Form 8606, line 19, allocable to an amount on any of the lines below is subject to the penalty and must be included on line 1 of form FTB 3805P: • Your 2020-2025 FTB Pub. 1005, page 11, line 19."
+- Text, `usc-26-2025::sec::s408a::d-3-F`: "(II) such distribution is made within the 5-taxable year period beginning with the taxable year in which such contribution was made, then section 72(t) shall be applied as if such portion were includible in gross income."
+- Text, `usc-26-2025::sec::s408a::d-4`: "(II) Qualified rollover contributions to which paragraph (3) applies on a first-in, first-out basis."
+- Engine: resolveInfo.ts:123-133 does not implement the FTB Pub. 1005 worksheet allocation and returns undefined whenever Form 8606 line 23 > 0 and line 24 > 0, so the engine follows neither the instructions' LIFO/post-1999 recapture rule nor the statute's FIFO/5-year recapture rule.
+- Effect: A taxpayer under age 59½ who converted $10,000 (all taxable) in 2018 and withdraws $10,000 in 2025 owes $0 under IRC § 408A(d)(3)(F) (outside the 5-year window) vs $250 (2.5%) under FTB instructions b07; b05/b06/b07 also inconsistently list 2001, 1999, and 2000 as the starting year for page 8 of FTB Pub. 1005.
+- Who meets this: common among early Roth IRA distribution filers with prior conversions
+- Code: `engine/src/state/ca/3805p/resolveInfo.ts:123`
+
+**3805p-F34** (high confidence). Part II Line 5 instructions for Form 540NR filers cite Schedule CA (540NR) Part II, Section A, line 4b instead of Section B, line 8z.
+
+- Text, `ca-3805p-inst-2025::sec::part-ii-additional-tax-on-certain-distributions-from-education-accounts-and-able-accounts::b01`: "Form 540NR Filers: Enter the taxable amount of Coverdell ESA and QTP distributions included on Schedule CA (540NR), Part II, Section A, line 4b, column E."
+- Text, `ca-3805p-inst-2025::sec::line-1-early-distributions-included-in-income::b01`: "For Form 540NR filers, the amount entered on line 1 is the taxable amount of early distributions reported on Schedule CA (540NR), Part II, Section A, line 4b or line 5b."
+- Text, `ca-540nr-sched-ca-inst-2025::sec::line-8-other-income::b19`: "Coverdell ESA distributions – If you received a distribution from a Coverdell ESA, enter the difference between the federal taxable amount and the California taxable amount on line 8z, column B or column C."
+- Engine: bindings.ts:112-115 marks all Part II lines unconditionally unsupported, and Form 540NR guards FTB 3805P on lines 73–74 (540nr/otherTaxes.ts:63), so the engine does not compute this line today.
+- Effect: no dollars in the engine today (Part II and Form 540NR FTB 3805P are unsupported); on paper, following the erroneous cross-reference would copy IRA distributions (Section A line 4b) rather than Coverdell ESA/QTP distributions (Section B line 8z).
+- Who meets this: only with an input the engine lacks (Part II education/ABLE distributions on Form 540NR)
+- Code: `engine/src/state/ca/3805p/bindings.ts:112`
+
+**3805p-F35** (medium confidence). FTB 3805P Line 2 instructions reference additional IRC § 72(q)(2) annuity exceptions without assigning an exception number.
+
+- Text, `ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b06`: "For additional exceptions applicable to annuity contracts, see IRC Section 72(q)(2) and federal Pub. 575."
+- Text, `usc-26-2025::sec::s72::q-2-I`: "(I) under an immediate annuity contract (within the meaning of section 72(u)(4)), or"
+- Engine: earlyDistributionException.ts:17-21 accepts only exception codes 01–23, matching the absence of any assigned code for IRC § 72(q)(2)(G), (I), or (J) annuity exceptions in the FTB 3805P instructions.
+- Effect: For a $10,000 early nonqualified annuity distribution (box 7 code 1D) qualifying under IRC § 72(q)(2)(G), (I), or (J), neither the instructions nor the engine provides a valid exception number to claim the $250 (2.5%) exemption unless the payer coded Form 1099-R with box 7 code 2D.
+- Who meets this: rare
+- Code: `engine/src/facts/kinds/earlyDistributionException.ts:17`
+
+## FTB 3840
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3840-F1** (high confidence). Pre-2014 exchanges not excluded.
+
+- Text, `ca-3840-inst-2025::sec::general-information::b02`: "For taxable years beginning on or after January 1, 2014, California requires taxpayers who exchange property located in California for like-kind property located outside of California, under IRC Section 1031, to file an annual information return, form FTB 3840, California Like-Kind Exchanges"
+- Text, `ca-rtc-2025::sec::s18032::d`: "(d) This section shall apply to exchanges of property that occur in taxable years beginning on or after January 1, 2014."
+- Text, `ca-rtc-2025::sec::s24953::d`: "(d) This section shall apply to exchanges of property that occur in taxable years beginning on or after January 1, 2014."
+- Engine: files() rejects transfers after 2025 (yearOf(federal.givenUp.dateTransferred) > TAX_YEAR) but has no lower-bound check for years before 2014, so any present exchange transferred in 2013 or earlier with California property given up for non-California property files Form FTB 3840.
+- Effect: No dollars. For a 2013 California-to-Nevada like-kind exchange fact, the engine improperly files an Annual (or Final) Form FTB 3840 with exchange taxable year 2013, even though R&TC Section 18032(d) applies only to exchanges in taxable years beginning on or after January 1, 2014.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3840/exchanges.ts:70`
+
+**3840-F2** (high confidence). Question C drops Real for Related.
+
+- Text, `ca-3840-face-2025::sec::face-header::b01`: "C This exchange involves: □ Real property □ Personal property (See instructions)"
+- Text, `ca-3840-face-2025::sec::face-header::b01`: "□ Related party. If the "related party" box is checked, enter: Name of the related party: Related party's SSN/ITIN or FEIN:"
+- Text, `ca-3840-inst-2025::sec::general-question-a-through-question-c::b03`: "Question C – Check each box as applicable to indicate the type of property that was involved in the exchange. If the exchange involved both real and personal property, check both boxes."
+- Text, `ca-3840-inst-2025::sec::general-question-a-through-question-c::b03`: "If the exchange involved a related party, also check the "related party" box."
+- Engine: 0.header.c_exchange_involves is a single mutually exclusive radio select (matching the FTB PDF's radio widget), returning "related_party" whenever federal.relatedParty is present and "real_property" otherwise, so Real property and Related party are never checked together.
+- Effect: No dollars. For any real property exchange with a related party, Question C checks only Related party and leaves the required Real property checkbox unchecked.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3840/bindings.ts:139`
+- Note from the check: Driven by the official FTB 3840 fillable PDF encoding Question C as a single AcroForm radio widget (catalog.json:386-415), which conflicts with the form face and instructions requiring both Real property and Related party to be checked.
+
+**3840-F4** (high confidence). Omitted §1250 FMV defaults $0.
+
+- Text, `usc-26-2025::sec::s1250::d-4-A`: "the amount of gain taken into account by the transferor under subsection (a) shall not exceed the greater of the following: (i) the amount of gain recognized on the disposition (determined without regard to this section), increased as provided in subparagraph (B), or (ii) the amount determined under subparagraph (C)."
+- Text, `irs-8824-inst-2025::sec::line-21::b01`: "Section 1250 property. Enter the smaller of: 1. The gain you would have had to report as ordinary income because of additional depreciation if you had sold the property (see the Form 4797 instructions for line 26); or 2. The larger of: a. The gain shown on line 20, if any; or b. The excess, if any, of the gain in (1) above over the FMV of the section 1250 property received."
+- Engine: Unlike federal Form 8824 (federal/8824/exchange.ts:158-160, which requests the fact in missingInputs via waitsForSection1250Value when section1250OrdinaryIfSold > 0 and received.section1250Value is omitted), FTB 3840's missingOf() does not check for omitted received.section1250Value, and side1Of() calls line21Of() which defaults receivedSection1250Value to 0 (federal/8824/exchange.ts:124).
+- Effect: If a taxpayer exchanged depreciated California section 1250 property with $35,000 of section 1250 ordinary income (if sold), $0 boot (line 15 = $0), and $100,000 realized gain for an out-of-state building worth $250,000 (all section 1250 property) and omitted received.section1250Value, an Annual, Final, or standalone FTB 3840 reports $35,000 on Side 1 line 16 instead of $0, making Side 1 line 18 $35,000 too high, Side 1 line 19 and Schedule A lines 8 and 10D $35,000 too low ($65,000 instead of $100,000), and Side 1 line 20 $35,000 too high.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3840/exchanges.ts:76`
+
+### Class 2: two texts disagree and the engine follows one
+
+**3840-F5** (high confidence). Sch A L3 gross vs net.
+
+- Text, `ca-3840-inst-2025::sec::part-i-properties-given-up::b01`: "For each property given up, enter the consideration or total sales price the taxpayer received for the property. This includes all money and notes received, plus any mortgages or other debts assumed by the buyer or paid from the proceeds of the sale, plus the fair market value of any other property or any services received."
+- Text, `ca-3840-inst-2025::sec::part-i-properties-given-up::b02`: "Enter the adjusted basis for each property given up as determined using California tax law."
+- Text, `cfr-26-2025::sec::s1.1031(b)-1::c`: "consideration given in the form of an assumption of liabilities (or a receipt of property subject to a liability) shall be offset against consideration received in the form of an assumption of liabilities (or a transfer subject to a liability)."
+- Text, `irs-8824-inst-2025::sec::line-18::b01`: "The net amount paid to the other party—the excess, if any, of the total of (a) any liabilities you assumed, (b) cash you paid to the other party, and (c) the FMV of the other (non-like-kind) property you gave up over any liabilities assumed by the other party."
+- Engine: Follows Form 8824's netting on Schedule A line 3 (receivedValue + cashReceived + otherReceivedValue + liabilitiesRelieved - liabilitiesAssumed - cashPaid - otherGivenUpValue), so Schedule A line 7 ('Realized gain or (loss)') equals Side 1 line 14 when federal and California bases agree.
+- Effect: In an exchange receiving a $250,000 property (assuming its $150,000 mortgage) plus $40,000 cash for a $220,000 California property (basis $100,000, $80,000 mortgage assumed by the buyer), the engine enters $220,000 on Schedule A line 3 and $120,000 realized gain on line 7; following FTB 3840's literal line 3 and line 6 instructions without deducting liabilities assumed produces $370,000 on line 3 and $270,000 on line 7 ($150,000 higher on information lines 3, 5, and 7; Schedule A line 8 deferred gain does not change).
+- Who meets this: common
+- Code: `engine/src/state/ca/3840/lines.ts:77`
+
+**3840-F7** (high confidence). Personal-property AGI cutoff conflict.
+
+- Text, `ca-3840-face-2025::sec::face-part-i::b01`: "Part I Information on Like-Kind Exchange. For individuals, exceptions apply based on AGI limitations. See instructions and R&TC Section 18031.5, for more information."
+- Text, `ca-3840-inst-2025::sec::what-s-new::b01`: "Like-kind exchanges of personal property were permitted until January 10, 2019. For like-kind exchanges of personal property initiated after January 10, 2019, and completed before January 1, 2025, California allowed like-kind exchanges of personal property for:"
+- Text, `ca-rtc-2025::sec::s18031.5::b`: "(2) This subdivision shall not apply for taxable years beginning on or after January 1, 2025."
+- Engine: Prepares calendar-year 2025 individual returns for real-property exchanges only (fiscal-year lines stay blank at bindings.ts:106-107 and Question C never selects personal_property at bindings.ts:139-141).
+- Effect: For a fiscal-year individual (taxable year July 1, 2024–June 30, 2025) with $100,000 California AGI who completes a personal-property exchange on February 1, 2025 with $10,000 realized gain, R&TC Section 18031.5(b)(2) allows $10,000 deferral ($0 recognized gain) because the tax year began before January 1, 2025, whereas What's New denies deferral ($10,000 recognized gain) because completion occurred on or after January 1, 2025.
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/3840/bindings.ts:139`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3840-F8** (high confidence). Question C personal-property entity conflict.
+
+- Text, `ca-3840-inst-2025::sec::general-question-a-through-question-c::b03`: "The personal property box can only be checked if the taxpayer is an individual and the exchange occurred prior to January 1, 2025."
+- Text, `ca-3840-inst-2025::sec::what-s-new::b01`: "Like-kind exchanges of personal property were permitted until January 10, 2019."
+- Text, `ca-rtc-2025::sec::s24941.5::b`: "(b)(1) This section shall apply to exchanges completed after January 10, 2019. (2) This section shall not apply to an exchange where the property to be disposed of by the taxpayer in the exchange is disposed of by that taxpayer on or before January 10, 2019"
+- Text, `ca-rtc-2025::sec::s24953::a`: "the taxpayer shall file an information return with the Franchise Tax Board for the taxable year of the exchange and for each subsequent taxable year in which the gain or loss from that exchange has not been recognized"
+- Engine: Prepares individual returns for real-property exchanges only (bindings.ts:130, 139-141) and never checks personal_property on Question C.
+- Effect: No dollars. A non-individual taxpayer (such as a C corporation with $20,000 deferred gain from a 2018 California-to-out-of-state equipment exchange) must still file a 2025 Annual or Final FTB 3840 under R&TC Section 24953(a), yet Question C's instructions forbid non-individuals from checking the Personal property box (and use a January 1, 2025 calendar cutoff instead of R&TC Section 18031.5(b)(2)'s taxable-year cutoff).
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/3840/bindings.ts:139`
+- Note from the check: Reclassified from Class 2 to Class 3: R&TC § 24953(a) delegates form format to FTB and no dollar computation conflicts; this is a drafting error in the 2025 Question C instructions contradicting What's New and ongoing Annual/Final reporting for pre-January 10, 2019 non-individual personal-property exchanges.
+
+**3840-F9** (high confidence). Sch A L8 ignores §121.
+
+- Text, `ca-3840-inst-2025::sec::part-i-properties-given-up::b02`: "If all the property given up in the exchange was property located in California, enter the amount from Side 1, Part II, line 19, Deferred gain, adjusted for differences between federal and California law. Attach a statement that shows the adjusted deferred gain calculation."
+- Text, `irs-8824-inst-2025::sec::property-used-as-home::b01`: "Fill out Form 8824 according to its instructions, with the following exceptions. 1. Subtract line 18 from line 17. Enter that result on line 19. In the entry space on line 19, enter "Section 121 exclusion" and the amount of the exclusion. 2. On line 20, enter the smaller of: a. Line 15 minus the exclusion, or b. Line 19. Don't enter less than zero. 3. Subtract line 15 from the sum of lines 18 and 23. Add the amount of your exclusion to the result. Enter that sum on line 25."
+- Text, `ca-rtc-2025::sec::s18032::a`: "If gain or loss from the exchange of property in this state of a taxpayer is not recognized under this part because of Section 1031 of the Internal Revenue Code"
+- Engine: Because Form 8824 instructions do not subtract the IRC Section 121 exclusion from Form 8824 line 24 (FTB 3840 Side 1 line 19), and FTB 3840 Schedule A line 8 instructions are silent on Section 121, line8Of() copies Side 1 line 19 directly to Schedule A line 8 and line 10 column D without subtracting federal.section121Exclusion.
+- Effect: If a taxpayer exchanges a California former main home converted to rental property (qualifying under IRC Section 121 and R&TC Section 17152) with $285,000 realized gain, a $250,000 section 121 exclusion, and $0 boot, only $35,000 is deferred under Section 1031 (the $250,000 is permanently excluded and added to replacement basis on Side 1 line 20), yet the engine reports $285,000 ($250,000 too high) as California-sourced deferred gain on Schedule A lines 8 and 10 column D.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3840/exchange.ts:122`
+- Note from the check: Distinct from 8824-F4 (line 20) and 8824-F5 (line 25 basis): silence in Form 8824 line 24 and FTB 3840 Schedule A line 8 instructions causes FTB 3840 Schedule A lines 8 and 10D to report permanently excluded § 121 gain as California-sourced § 1031 deferred gain.
+
+**3840-F10** (high confidence). Question B same-year recognition silent.
+
+- Text, `ca-3840-inst-2025::sec::general-question-a-through-question-c::b01`: "Initial FTB 3840 – Check this box if the like-kind exchange occurred in the current taxable year. Complete both sides of form FTB 3840."
+- Text, `ca-3840-inst-2025::sec::general-question-a-through-question-c::b02`: "Final FTB 3840 – Check this box if this is the final form FTB 3840 that will be filed because the California sourced deferred gain or loss from the property received in the exchange has been recognized. Enter the taxable year that the like-kind exchange occurred. Complete both sides of form FTB 3840 with the same information from the previously filed form(s) FTB 3840."
+- Engine: When an exchange occurs in 2025 and the California-sourced deferred gain is also recognized in 2025 (via recognizedIn2025 or a triggered related-party disposition), filingTypeOf() checks Final instead of Initial and prints 2025 as the exchange taxable year.
+- Effect: No dollars. Instructions do not address whether Initial, Final, or both should be checked when an exchange and recognition occur in the same year; the engine checks Final and enters 2025.
+- Who meets this: rare
+- Code: `engine/src/state/ca/3840/exchange.ts:66`
+
+**3840-F11** (high confidence). L8 broken mixed-property reference.
+
+- Text, `ca-3840-face-2025::sec::face-part-i-2::b02`: "If the exchange included both real and personal property, see instructions."
+- Text, `ca-3840-inst-2025::sec::part-i-properties-given-up::b02`: "If all the property given up in the exchange was property located in California, enter the amount from Side 1, Part II, line 19, Deferred gain, adjusted for differences between federal and California law. Attach a statement that shows the adjusted deferred gain calculation."
+- Text, `ca-3840-inst-2025::sec::h-multiple-asset-exchanges::b01`: "If the exchange occurred in a taxable year before January 1, 2025, taxpayers must continue to file form FTB 3840 if a multiple asset exchange contained both real and personal property located in California exchanged for like-kind property located outside of California."
+- Engine: line8Of() computes Schedule A line 8 for a single like-kind real property only; the engine has no personal-property or multi-asset exchange inputs.
+- Effect: No dollars in the engine (input not supported). Form face line 8 directs preparers of mixed real-and-personal property exchanges to the instructions, but the 2025 instructions omit any line 8 calculation rule for mixed exchanges.
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/3840/exchange.ts:112`
+
+**3840-F12** (high confidence). L10 multi-property allocation unclear.
+
+- Text, `ca-3840-face-2025::sec::face-part-iii::b01`: "If more than one property was received, see instructions."
+- Text, `ca-3840-inst-2025::sec::part-iii-allocation-of-california-sourced-deferred-gain::b01`: "If more than one property was received, allocate the entire California sourced deferred gain amount from Schedule A, Part I, line 8 to each property received in the exchange, regardless of its location."
+- Text, `cfr-26-2025::sec::s1.1031(j)-1::c`: "The resulting aggregate basis of each exchange group is allocated proportionately to each property received in the exchange group in accordance with its fair market value."
+- Engine: Each exchange fact holds only one replacement property, so bindings.ts:213 copies all of line 8 to line 10 column D and leaves columns E and F blank; multi-property replacement exchanges cannot be entered.
+- Effect: No dollars in the engine (input not supported). Neither the instructions nor R&TC Sections 18032 and 24953 specify whether line 10 allocates California-sourced deferred gain across multiple replacement properties pro rata by FMV (paralleling Treas. Reg. 1.1031(j)-1(c)) or by built-in gain, and the literal wording 'allocate the entire ... amount ... to each property' is unclear.
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/3840/bindings.ts:213`
+
+## FTB 3885A
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3885a-F1** (high confidence). Line 3 and line 9 row bindings omit figures.gap, printing unguarded rows when summary lines are unsupported.
+
+- Text, `ca-3885a-inst-2025::sec::line-3::b01`: "Complete column (a) through column (f) for each tangible asset or group of assets placed in service during the tax year. Use the California basis for assets on which you elected to take the IRC Section 179 deduction."
+- Text, `ca-3885a-inst-2025::sec::for-passenger-automobiles-that-are-not-trucks-or-vans::b01`: "1st Tax Year | Amount: $3,860 2nd Tax Year | Amount: $6,100 3rd Tax Year | Amount: $3,650 Each Succeeding Year | Amount: $2,175"
+- Text, `ca-3885a-inst-2025::sec::line-9::b01`: "Complete column (a) through column (f) for intangible assets placed in service during the tax year. Use the California basis and the California recovery period."
+- Engine: In bindings.ts, total() checks `figures.gap ? unsupported(figures.gap) : read(figures)` for summary lines 4-8b and 10-14b, but rowBindings() (lines 45-64) never checks `figures.gap` — it only checks `rows.length > TABLE_ROWS`. Because resolve3885AInfo files FTB 3885A whenever `gap !== undefined` and there is at least one asset, line 3 and line 9 cells still print unguarded amounts for listed luxury automobiles (uncapped by California IRC section 280F limits), assets placed in service before 2025, invalid MACRS methods or conventions, unvalidated California section 179 elections exceeding $25,000 (or even cost), and amortized costs begun before 2025.
+- Effect: For a $50,000 listed passenger automobile (5-year 200 DB HY, listedProperty: true) placed in service in 2025, FTB 3885A line 3 column (f) prints $10,000 instead of California's $3,860 first-year cap (overstated by $6,140) or unsupported(); lines 4-8b and Schedule CA return unsupported(), so no wrong dollars carry to Form 540.
+- Who meets this: common (any business or rental with 1-4 assets or amortized costs that hits a depreciation gap such as a vehicle, section 179 election, or cross-activity mid-quarter test)
+- Code: `engine/src/state/ca/3885a/bindings.ts:57`
+- Note from the check: California FTB 3885A counterpart to 4562-F31: rowBindings() omits figures.gap while resolve3885AInfo files FTB 3885A for gap activities with assets, printing unguarded line 3/line 9 amounts (e.g., uncapped luxury autos, pre-2025 assets, unmodeled CA section 179).
+
+**3885a-F2** (high confidence). Line 3 California basis silently incorporates federal credit and section 179D basis reductions that California does not apply.
+
+- Text, `ca-rtc-2025::sec::s17257.2::text`: "Section 179D of the Internal Revenue Code, relating to energy efficient commercial buildings deduction, shall not apply."
+- Text, `ca-rtc-2025::sec::s17024.5::b`: "(b) Unless otherwise specifically provided, when applying any provision of the Internal Revenue Code for purposes of this part, a reference to any of the following is not applicable for purposes of this part:"
+- Text, `ca-rtc-2025::sec::s17024.5::b-9`: "(9) Federal tax credits and carryovers of federal tax credits."
+- Text, `usc-26-2025::sec::s1016::a-28`: "(28) in the case of a facility with respect to which a credit was allowed under section 45F, to the extent provided in section 45F(f)(1),"
+- Text, `usc-26-2025::sec::s1016::a-29`: "(29) in the case of railroad track with respect to which a credit was allowed under section 45G, to the extent provided in section 45G(e)(3),"
+- Text, `usc-26-2025::sec::s1016::a-31`: "(31) to the extent provided in section 179D(e),"
+- Text, `usc-26-2025::sec::s1016::a-32`: "(32) to the extent provided in section 45L(e), in the case of amounts with respect to which a credit has been allowed under section 45L,"
+- Engine: activitiesOnReturn.ts (lines 243, 252, 293, 367-378, 538-541, 562-570) reduces asset.cost in place by federal credit amounts from Forms 8882 (IRC 45F), 8900 (IRC 45G), and 8908 (IRC 45L) and federal deductions from Form 7205 (IRC 179D) before depreciationActivities passes the assets to FTB 3885A. In state/ca/3885a/lines.ts:68, California basis defaults to businessBasis(asset) (the already-reduced cost) when asset.californiaBasis is not manually set, with no guard on FTB 3885A (and no guard on Schedule CA either for Forms 8882, 8900, or 8908).
+- Effect: For a business placing a $100,000 15-year qualified childcare facility (150 DB HY, 5% first-year rate) in service in 2025 with a $25,000 federal Form 8882 credit and no manual californiaBasis override, FTB 3885A line 3 col (c) uses $75,000 instead of $100,000, making California depreciation on line 3 col (f) and line 6 $3,750 instead of $5,000 ($1,250 too low) and overstating California taxable income on Schedule CA line 3 by $1,250. For a 27.5-year rental home with a $5,000 Form 8908 credit (no bonus depreciation), FTB 3885A sees zero difference and fails to file at all.
+- Who meets this: rare (California taxpayers claiming federal Form 8882, 8900, 8908, or 7205 on a 2025 depreciable asset)
+- Code: `engine/src/state/ca/3885a/lines.ts:68`
+- Note from the check: Verified in activitiesOnReturn.ts and 3885a/lines.ts:68: federal Forms 8882, 8900, 8908, and 7205 reduce asset.cost in place before FTB 3885A reads businessBasis(asset), with no FTB 3885A guard (and no Schedule CA guard for Forms 8882, 8900, or 8908).
+
+**3885a-F3** (high confidence). Mid-quarter convention 40% test uses federal bases instead of California bases.
+
+- Text, `ca-rtc-2025::sec::s17201::a`: "(a) Part VI of Subchapter B of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to itemized deductions for individuals and corporations, shall apply, except as otherwise provided."
+- Text, `usc-26-2025::sec::s168::d-3`: "(A) In general.—Except as provided in regulations, if during any taxable year— (i) the aggregate bases of property to which this section applies placed in service during the last 3 months of the taxable year, exceed (ii) 40 percent of the aggregate bases of property to which this section applies placed in service during such taxable year, the applicable convention for all property to which this section applies placed in service during such taxable year shall be the mid-quarter convention."
+- Text, `cfr-26-2025::sec::s1.168(d)-1::b-4`: "For purposes of the 40-percent test, the term "aggregate basis of property" means the sum of the depreciable bases of all items of depreciable property that are taken into account in applying the 40-percent test."
+- Engine: state/ca/3885a/lines.ts:90 delegates convention validation solely to federal form4562Figures(depreciation).gap, where federal/4562/lines.ts:97-105 tests Q4 bases against 40% of total bases using federal bases (`cost - section179`) only. DepreciableAsset has only one convention field and FTB 3885A never tests or guards whether California bases (`californiaBasis`) produce a different mid-quarter result.
+- Effect: A business places two 5-year 200 DB assets in service in 2025: Asset 1 in January ($10,000 federal cost, $2,000 californiaBasis) and Asset 2 in November ($5,000 federal and California cost). Federally Q4 is $5,000/$15,000 = 33.3% (HY), but for California Q4 is $5,000/$7,000 = 71.4% (MQ: 35% on $2,000 = $700 plus 5% on $5,000 = $250, total $950). The engine applies HY (20%) to California, producing $400 + $1,000 = $1,400 on lines 4 and 6 — overstating California depreciation by $450 and understating California taxable income by $450.
+- Who meets this: rare (activities with multiple 2025 personal property assets where an asset has a differing californiaBasis that flips the 40% Q4 threshold)
+- Code: `engine/src/federal/4562/lines.ts:97`
+
+**3885a-F4** (high confidence). Line 1 classifies materially-participated short-term rentals (7 days or less) as passive.
+
+- Text, `ca-rtc-2025::sec::s17551::a`: "(a) Subchapter E of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to accounting periods and methods of accounting, shall apply, except as otherwise provided."
+- Text, `usc-26-2025::sec::s469::c-1`: "(1) In general.—The term "passive activity" means any activity— (A) which involves the conduct of any trade or business, and (B) in which the taxpayer does not materially participate."
+- Text, `cfr-26-2025::sec::s1.469-1t::e-3-ii-A`: "(A) The average period of customer use for such property is seven days or less;"
+- Text, `ca-3885a-inst-2025::sec::line-1::b01`: "Check the box to identify the activity as passive or nonpassive. A passive activity is any activity involving the conduct of any trade or business in which you did not materially participate."
+- Engine: In state/ca/3885a/resolveInfo.ts:19-28, rentalPassive() returns `selfRental !== "recharacterized"` for every non-royalty rental property without checking `averageCustomerUseDays <= 7` (isRentalActivity) or `materiallyParticipated`, even though RentalFactValue provides both inputs and state/ca/3801/californiaRentals.ts:84-92 applies the 7-day exception for California.
+- Effect: no dollars (Schedule CA line 5 delegates rental passivity to FTB 3801's californiaPassive, which does apply the 7-day rule), but FTB 3885A line 1 checks the wrong box ('passive' instead of 'nonpassive') for a short-term rental with average customer use of 7 days or less in which the taxpayer materially participated.
+- Who meets this: common (California short-term rental hosts who materially participate and claim bonus depreciation federally)
+- Code: `engine/src/state/ca/3885a/resolveInfo.ts:19`
+
+**3885a-F5** (high confidence). Line 1 misclassifies self-rentals when net income exceeds a positive prior-year unallowed loss or when California and federal net income have opposite signs.
+
+- Text, `ca-rtc-2025::sec::s17551::a`: "(a) Subchapter E of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to accounting periods and methods of accounting, shall apply, except as otherwise provided."
+- Text, `cfr-26-2025::sec::s1.469-2::f-6`: "(f)(6) Property rented to a nonpassive activity. An amount of the taxpayer's gross rental activity income for the taxable year from an item of property equal to the net rental activity income for the year from that item of property is treated as not from a passive activity if the property— (i) Is rented for use in a trade or business activity (within the meaning of paragraph (e)(2) of this section) in which the taxpayer materially participates (within the meaning of § 1.469-5T) for the taxable year; and (ii) Is not described in § 1.469-2T(f)(5)."
+- Text, `ca-3885a-inst-2025::sec::line-1::b01`: "Check the box to identify the activity as passive or nonpassive. A passive activity is any activity involving the conduct of any trade or business in which you did not materially participate."
+- Engine: In state/ca/3885a/resolveInfo.ts:25-27, rentalPassive() calls `selfRentalState(property, netIncomeOrLoss(property))` and returns `selfRental !== "recharacterized"`. First, when a self-rental has net income exceeding a positive prior-year unallowed loss, selfRentalState() returns `"waits"`, which evaluates `"waits" !== "recharacterized"` as `true` and marks line 1 as passive instead of nonpassive (or unsupported/blank). Second, it passes federal net income (Schedule E line 21) and federal priorYearUnallowedLoss rather than California net income (including the FTB 3885A adjustment) and California carryover, so a self-rental with a federal net loss (e.g., from 100% federal bonus depreciation) but positive California net income is marked passive instead of nonpassive (and vice versa).
+- Effect: no dollars (Schedule CA line 5 relies on FTB 3801's californiaRentals.ts, which uses California net income and guards the self-rental carryover case), but FTB 3885A line 1 checks the wrong passive/nonpassive box.
+- Who meets this: rare (self-rental properties with a California depreciation difference and either a prior-year unallowed loss or opposite-sign federal and California net income)
+- Code: `engine/src/state/ca/3885a/resolveInfo.ts:25`
+
+**3885a-F6** (high confidence). Line 9 always uses the federal amortization period for California with no California period input or guard for nonconforming periods such as IRC sections 174 and 174A.
+
+- Text, `ca-3885a-inst-2025::sec::line-9::b01`: "Complete column (a) through column (f) for intangible assets placed in service during the tax year. Use the California basis and the California recovery period."
+- Text, `ca-3885a-inst-2025::sec::b-federal-state-differences::b03`: "• Federal modifications to amortization of research and experimental expenditures (IRC Sections 174 and 174A)"
+- Text, `ca-rtc-2025::sec::s17201.1::a`: "(a) Section 174 of the Internal Revenue Code as it read on January 1, 2015, relating to amortization of research and experimental expenditures, shall apply."
+- Text, `usc-26-2025::sec::s174::a`: "(a) In general.—In the case of a taxpayer's foreign research or experimental expenditures for any taxable year— (1) except as provided in paragraph (2), no deduction shall be allowed for such expenditures, and (2) the taxpayer shall—"
+- Engine: AmortizedCost accepts codeSection (string) and periodMonths (number) with an optional californiaAmount, but no California recovery period field and no guard on codeSection (such as '174' or '174A'). bindings.ts:85 always prints federal `${row.cost.periodMonths} months` in column (e), and lines.ts:82,130 compute California amortization by dividing by federal periodMonths.
+- Effect: For a Schedule C business placing $180,000 of foreign R&E expenditures (codeSection: '174', periodMonths: 180, beginsOn: '2025-07-01') in service in 2025 and electing 60-month California amortization under pre-2015 IRC 174 (R&TC 17201.1(a)), 6-month California amortization is $18,000 versus $6,000 federal (a $12,000 line 14a subtraction on Schedule CA line 3 col B). The engine silently uses 180 months for California too, yielding $6,000 on both lines 12 and 13 ($0 difference, FTB 3885A does not file) and overstating California taxable income by $12,000 (or $174,000 if immediately expensed for California).
+- Who meets this: rare (California sole proprietors or rentals with 2025 IRC 174/174A R&E or other intangibles whose California amortization period differs from federal)
+- Code: `engine/src/state/ca/3885a/bindings.ts:85`
+
+**3885a-F7** (high confidence). Line 2 is left blank instead of unsupported when a 2024 section 179 carryover is present.
+
+- Text, `ca-3885a-face-2025::sec::face-part-ii::b01`: "2 Enter the amount from line 12 of the Tangible Property Expense Worksheet in the instructions"
+- Text, `ca-3885a-inst-2025::sec::tangible-property-expense-worksheet::b01`: "10. Carryover of disallowed deduction from 2024 11. Enter the smaller of business income (not less than zero) or line 5"
+- Text, `ca-3885a-inst-2025::sec::tangible-property-expense-worksheet::b01`: "12. IRC Section 179 expense deduction for California. Add line 9 and line 10, but do not enter more than line 11. Also, enter the result on form FTB 3885A, line 2"
+- Engine: bindings.ts:104-109 returns `unsupported(CA_SECTION_179_GAP)` on line 2 only if an asset has `(asset.californiaSection179Elected ?? 0) > 0`; otherwise it returns `undefined` (blank), without checking `depreciation.section179Carryover > 0` (the only section 179 carryover field in ActivityDepreciation). When an activity has a 2024 section 179 carryover and a 2025 asset (so FTB 3885A files), lines 4-8b return `unsupported(SECTION_179_GAP)`, but line 2 prints blank.
+- Effect: For a business with a $10,000 2024 section 179 carryover (section179Carryover: 10000), no 2025 California section 179 election, and a 2025 asset, FTB 3885A line 2 prints blank instead of unsupported() (omitting up to $10,000 on line 2); lines 4-8b and Schedule CA line 3 already return unsupported(SECTION_179_GAP), so no wrong dollars carry to Form 540.
+- Who meets this: rare (businesses with a 2024 section 179 carryover and a 2025 depreciable asset but no 2025 California section 179 election)
+- Code: `engine/src/state/ca/3885a/bindings.ts:104`
 
 ## Form 4562
 
@@ -3354,6 +4631,124 @@ The instructions of these forms hold worked examples with their results. The mat
 - Effect: Under the instructions' uncodified safe harbor (from unfinalized proposed regulations absent from 26 CFR), a $2,000 panelboard installed in 2024 with a 2025 heat pump water heater yields a $600 credit in 2025 vs $0 in 2025 under IRC section 25C(f)(1) and section 25D(e)(8)(A); the instructions also contain a broken cross-reference to 'paragraph (b)(2) of this section'. Engine effect: no dollars today because lines 25a Yes and 25b–25e are guarded as unsupported.
 - Who meets this: rare
 - Code: `engine/src/federal/5695/bindings.ts:279`
+
+## FTB 5805
+
+### Class 1: the texts agree and the engine does something else or less
+
+**5805-F1** (high confidence). FTB 5805 files without checking must_file_ca_540, emitting broken Form 5805 on 540NR and 540 2EZ returns.
+
+- Text, `ca-5805-face-2025::sec::face-header::b01`: "Attach this form to the back of your Form 540, Form 540NR, or Form 541. Also, check the box for underpayment of estimated tax located on Form 540, line 113; Form 540NR, line 123; or Form 541, line 45, whichever applies."
+- Text, `ca-5805-inst-2025::sec::b-who-must-file::b01`: "Generally, you do not have to complete this form. If you owe a penalty, the Franchise Tax Board (FTB) figures the penalty for you and sends you a bill after you have filed your tax return."
+- Text, `ca-5805-inst-2025::sec::f-nonresidents-and-new-residents::b01`: "The penalty for the underpayment of estimated tax applies to nonresidents and new residents. See the conditions listed in the box labeled "Important" on Side 1 of form FTB 5805."
+- Engine: resolve5805Info sets mustFile['form-5805'] to true whenever prior_year.ca_tax is any finite number and form-5805f does not file, without checking decisions.scope.must_file_ca_540 === true. Although engine/src/state/ca/540nr/californiaForms.ts:3-5 states that each listed resolver files its form only with Form 540 so it does not file on Form 540NR, and engine/src/state/ca/540-2ez/qualification.ts:36-39 states FTB 5805 is not attached to Form 540 2EZ, form-5805 still files on Form 540NR, Form 540 2EZ, and non-California returns whenever prior_year.ca_tax is present, reading nonexistent Form 540 lines so lines 1, 2, and 6 block while lines 3, 4, 7, 9, 10, 11, and 13 evaluate to 0.
+- Effect: No dollars on Form 540NR (Form 540NR line 123 returns an unsupported gap via gapFor) or Form 540 2EZ (no penalty line), but an invalid Form 5805 with blocked lines 1/2/6 and $0 on line 13 is erroneously filed and attached.
+- Who meets this: common
+- Code: `engine/src/state/ca/5805/resolveInfo.ts:17`
+
+**5805-F2** (high confidence). Prior-year small-tax (< $500/$250) and zero prior-year tax exceptions are ignored, even at $1,000,000+ AGI.
+
+- Text, `ca-5805-face-2025::sec::face-header::b01`: "tax liability (not including tax on lump-sum distributions and accumulation distribution of trusts) less credits (including the withholding credit) but not including estimated tax payments for either 2024 or 2025 was less than $500 (or less than $250 if married/RDP filing a separate return)."
+- Text, `ca-5805-face-2025::sec::face-header::b01`: "Your 2024 return was for a full 12 months (or would have been if you were required to file) and you did not have any tax liability on that return."
+- Text, `ca-5805-face-2025::sec::face-header::b02`: "Taxpayers with California AGI equal to or greater than $1,000,000 (or $500,000 if married/RDP filing a separate return) must use the tax shown on their 2025 tax return if they do not meet one of the two conditions above."
+- Text, `ca-rtc-2025::sec::s19136::c`: "An addition to tax shall not be imposed under this section if the tax imposed under Section 17041 or 17048 and the tax imposed under Section 17062 for the preceding taxable year, minus the sum of any credits against the tax provided by Part 10 (commencing with Section 17001) or this part"
+- Text, `ca-rtc-2025::sec::s19136::c`: "is less than five hundred dollars ($500), except in the case of a separate return filed by a married person the amount shall be less than two hundred fifty dollars ($250)."
+- Engine: resolve5805Info files form-5805 whenever prior_year.ca_tax is any finite number (including 0), never reads prior_year.ca_withholding (PRIOR_YEAR_KEYS.caWithholding), and never checks whether 2024 tax less withholding is under $500 ($250 MFS) or $0 on a 12-month return. Moreover, when 2025 CA AGI >= $1,000,000, Part II line 6 (bindings.ts:41) replaces line 5 with line 2 even when prior_year.ca_tax is 0 or under $500.
+- Effect: A single filer with $400 2024 tax (< $500, $0 2024 withholding), $10,000 2025 tax, and $0 2025 withholding owes $0 penalty, but the engine charges $20 on Part II line 13 and Form 540 line 113 ($20 too high). A single filer with $0 2024 tax on a 12-month return, $1,200,000 2025 CA AGI, $100,000 2025 tax, and $0 withholding owes $0 penalty, but line 6 overrides line 5 with line 2 ($90,000) and charges $4,526 ($4,526 too high). A filer with $2,000 2024 tax and $1,800 prior_year.ca_withholding (net $200 < $500) is charged $101 instead of $0.
+- Who meets this: common
+- Code: `engine/src/state/ca/5805/resolveInfo.ts:22`
+
+**5805-F3** (high confidence). Part II, line 1 includes Form 540 line 34 lump-sum/trust tax and treats waiting/unsupported lines 61 and 62 as $0.
+
+- Text, `ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b01`: "Line 1 – Enter your 2025 tax liability from the following (excluding tax on lump-sum distributions and accumulation distribution of trusts): • Form 540, add line 48, line 61, line 62, and any Internal Revenue Code (IRC) Section 453A interest from line 63."
+- Text, `ca-rtc-2025::sec::s19136::d`: "the term "tax" means the tax imposed under Section 17041 or 17048 and the tax imposed under Section 17062 less any credits against the tax provided by Part 10 (commencing with Section 17001) or this part, other than the credit provided by subdivision (a) of Section 19002."
+- Text, `ca-rtc-2025::sec::s17504::b-1`: "There is hereby imposed a tax on lump-sum distributions computed in accordance with the provisions of Section 402(d) of the Internal Revenue Code"
+- Engine: 1.part2.line_1 sums form-540.line.48_tax_after_credits, form-540.line.61_alternative_minimum_tax, and form-540.line.62_behavioral_health_services_tax. Form 540 line 48 includes form-540.line.34_tax_amount (Schedule G-1 lump-sum distribution tax and Form FTB 5870A trust accumulation distribution tax, both modeled in Form 540), and 1.part2.line_1 never subtracts line 34 (unlike form-5805f). In addition, unlike Form 540 line 64 (540/otherTaxes.ts:113-118), 1.part2.line_1 does not wait when Schedule P AMT (line 61) is waiting or FTB 5870A Part III BHST (line 62) is waiting/unsupported, silently treating undefined as $0 via sum().
+- Effect: A Form 540 filer with $10,000 regular tax (line 33), $5,000 Schedule G-1 lump-sum tax on line 34 ($15,000 on line 48), $0 credits/withholding, and $20,000 prior-year tax gets Part II line 1 = $15,000 instead of $10,000, line 2/6 = $13,500 instead of $9,000, and a Part II line 13 / Form 540 line 113 penalty of $679 instead of $453 ($226 too high). If Schedule P files with $4,000 of waiting AMT, line 1 understates tax by $4,000 and the penalty by $181.
+- Who meets this: rare
+- Code: `engine/src/state/ca/5805/bindings.ts:18`
+
+**5805-F4** (high confidence). Part II, line 4 does not stop when current-year tax minus withholding is under $500 ($250 MFS/RDP).
+
+- Text, `ca-5805-face-2025::sec::face-part-ii::b01`: "4 Subtract line 3 from line 1. If less than $500 (or less than $250 if married/RDP filing a separate return), stop here. You do not owe the penalty. Do not file form FTB 5805"
+- Text, `ca-rtc-2025::sec::s19136::c`: "the tax computed under Section 17041 or 17048 upon the estimated income for the taxable year, minus the sum of any credits against the tax provided by Part 10 (commencing with Section 17001) or this part, is less than five hundred dollars ($500)"
+- Engine: 1.part2.line_4 computes sum(line_1, -line_3) with no $500/$250 threshold check; lines 5 through 13 continue to compute and carry a nonzero penalty onto Form 540 line 113 even when line 4 is less than $500 ($250 MFS/RDP).
+- Effect: A single filer with $1,000 2024 tax, $1,000 2025 tax (line 1), and $600 2025 CA withholding (line 3) has line 4 = $400 (< $500) and owes $0 penalty. The engine computes line 6 = $900, line 10 = $300, and charges $15 on Part II line 13 and Form 540 line 113 ($15 too high).
+- Who meets this: common
+- Code: `engine/src/state/ca/5805/bindings.ts:56`
+
+**5805-F6** (high confidence). Part II, line 5 falls back to 2024 federal AGI and asks for federal AGI instead of California AGI for the $150,000/$75,000 test.
+
+- Text, `ca-5805-face-2025::sec::face-part-ii::b01`: "(110% (1.10) of that amount if the California AGI shown on that return is more than $150,000, or if married/RDP filing a separate return for 2025, more than $75,000)."
+- Text, `ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b02`: "If the California AGI shown on your 2024 California tax return is more than $150,000, or more than $75,000 if married/RDP filing a separate tax return, then enter 110% (1.10) of the tax liability from your 2024 tax return on line 5."
+- Engine: resolve5805Info reads prior_year.ca_agi if present, silently falls back to prior_year.federal_agi otherwise (const agi = caAgi ?? fedAgi), and asks for PRIOR_YEAR_KEYS.federalAgi (not prior_year.ca_agi) in missingInputs['form-5805']. Because prior_year.ca_agi is not even in PRIOR_YEAR_KEYS or requested when missing, returns whose 2024 California AGI differed from 2024 federal AGI use federal AGI for the 110% threshold test.
+- Effect: A single filer with $160,000 2024 federal AGI (including $20,000 Social Security excluded by California, so 2024 CA AGI was $140,000), $10,000 2024 CA tax, $20,000 2025 CA tax, and $0 withholding: line 5 should be $10,000 (100%) and penalty $503, but the engine uses federal AGI ($160,000 > $150,000), sets line 5 = $11,000 (110%), and charges $553 ($50 too high). Conversely, with $145,000 federal AGI and $155,000 CA AGI, the penalty is $50 too low.
+- Who meets this: common
+- Code: `engine/src/state/ca/5805/resolveInfo.ts:26`
+
+**5805-F7** (high confidence). Part II, line 5 and must-file logic ignore prior_year.ca_no_twelve_month_return and filers with no 2024 California return.
+
+- Text, `ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b02`: "If you did not file a tax return for 2024, or if your 2024 taxable year was less than 12 months, do not complete line 5. Instead, enter the amount from line 2 on line 6."
+- Text, `usc-26-2025::sec::s6654::d-1-B`: "Clause (ii) shall not apply if the preceding taxable year was not a taxable year of 12 months or if the individual did not file a return for such preceding taxable year."
+- Engine: resolve5805Info never checks PRIOR_YEAR_KEYS.caNoTwelveMonthReturn (prior_year.ca_no_twelve_month_return) and requires prior_year.ca_tax to be recorded in order to file form-5805. If a filer had a short (< 12-month) 2024 return with prior_year.ca_tax recorded, line 5 is still populated and used on line 6 instead of line 2. If a filer did not file a 2024 CA return (so prior_year.ca_tax is absent), form-5805 does not file at all and Form 540 line 113 charges $0 instead of figuring the penalty from line 2.
+- Effect: A single filer with $10,000 2025 CA tax and $0 withholding who did not file a 2024 CA return (or filed a 6-month 2024 return with $1,000 tax) must skip line 5, use line 6 = line 2 = $9,000, and owe $453. With no prior_year.ca_tax, the engine skips Form 5805 and computes $0 ($453 too low); with a 6-month 2024 return showing $1,000 tax, the engine uses line 5 = $1,000 and computes $50 ($403 too low).
+- Who meets this: common
+- Code: `engine/src/state/ca/5805/resolveInfo.ts:15`
+
+**5805-F8** (high confidence). Part II, line 6 omits the $500,000 California AGI threshold for married/RDP filing separately.
+
+- Text, `ca-5805-face-2025::sec::face-part-ii::b01`: "6 Required annual payment. Enter the smaller of line 2 or line 5. (If your California AGI is equal to or greater than $1,000,000/$500,000 for married/RDP filing a separate return, use line 2)."
+- Text, `ca-rtc-2025::sec::s19136.3::a`: "clause (ii) shall not apply if the adjusted gross income shown on the return of the individual for the taxable year is equal to or greater than $1 million ($500,000 in the case of a married individual filing a separate return)."
+- Engine: 1.part2.line_6 checks only (typeof caAgi === 'number' && caAgi >= 1000000) for all filing statuses and never applies the $500,000 threshold for married_filing_separately.
+- Effect: A married filing separately taxpayer with $600,000 2025 California AGI, $50,000 2025 tax (line 2 = $45,000), $10,000 2024 tax with $100,000 2024 CA AGI (line 5 = $11,000), and $0 withholding must use line 6 = line 2 = $45,000 and owes $2,263. The engine chooses Math.min($45,000, $11,000) = $11,000 and computes a $553 penalty ($1,710 too low).
+- Who meets this: rare
+- Code: `engine/src/state/ca/5805/bindings.ts:41`
+
+**5805-F9** (high confidence). Part II, line 9 silently treats unsupported line 8 (estimated tax payments) as $0 and runs Short Method unconditionally.
+
+- Text, `ca-5805-face-2025::sec::face-part-ii::b02`: "8 Enter the total amount, if any, of estimated tax payments you made."
+- Text, `ca-5805-face-2025::sec::face-part-ii::b02`: "9 Add line 7 and line 8"
+- Text, `ca-5805-inst-2025::sec::short-method::b01`: "You may use the short method only if you are a calendar year taxpayer and either one of the following apply: • You made no estimated tax payments or your only payments were California income tax withheld. • You paid estimated tax on the required due dates."
+- Text, `ca-5805-inst-2025::sec::short-method::b01`: "You may not use the short method if either of the following apply: • You made any estimated tax payment late. • You answered "Yes" to Part I, Question 3."
+- Text, `ca-5805-inst-2025::sec::h-due-dates-for-estimated-tax-installments::b01`: "The penalty is figured separately for each due date. Therefore, you may owe a penalty for an earlier installment due date, even if you pay enough tax later to make up the underpayment."
+- Engine: The engine accepts California estimated tax payments (ca_payments.estimated_tax and ca_payments.prior_year_overpayment_applied) on Form 540 line 72, but Form 5805 marks 1.part2.line_8 unsupported (bindings.ts:326, with a stale note about line 72 mixing extension payments even though CA_PAYMENT_KEYS separates them) while 1.part2.line_9 calls sum(line_7, line_8) without propagating that gap—silently treating all estimated tax payments as $0. The engine also runs the Short Method unconditionally without checking whether estimated payments were paid timely on required due dates or late (requiring Worksheet II), carrying the overstated penalty to Form 540 line 113.
+- Effect: A single filer with $10,000 2025 tax, $10,000 2024 tax, $0 withholding, and $9,000 timely 2025 California estimated tax payments (ca_payments.estimated_tax = 9000) has line 6 = $9,000, line 9 = $9,000, underpayment = $0, and owes $0 penalty. The engine computes line 9 = $0, line 10 = $9,000, and charges $453 on Part II line 13 and Form 540 line 113 ($453 too high).
+- Who meets this: common
+- Code: `engine/src/state/ca/5805/bindings.ts:62`
+- Note from the check: Also encompasses unimplemented/unguarded Worksheet II (Regular Method) for ca_payments.prior_year_overpayment_applied and ca_payments.estimated_tax (duplicate 5805-F11).
+
+**5805-F10** (high confidence). Part III populates 42 fields unconditionally (including negative line 12 values) when Part I, line 2 is not Yes.
+
+- Text, `ca-5805-face-2025::sec::face-part-iii::b01`: "Use this schedule ONLY if you earned taxable income at an UNEVEN RATE during 2025 (see Example A). If you earned your income at approximately the same rate each month (see Example B), then you should not complete this schedule."
+- Text, `ca-5805-face-2025::sec::face-part-iii::b04`: "12 Subtract line 11 from line 10. Form 540NR filers, complete Worksheet I on page 3 of the instructions"
+- Engine: Despite comments in filingInfo.ts:1 ('Only Part II (short method) is modeled') and bindings.ts:303 ('Part III stays blank unless line 2 (annualized method) is Yes'), bindings.ts:79-259 binds 42 Part III fields unconditionally without checking Part I line 2 or whether upstream Part III lines are unsupported. On every non-RDP FTB 5805 return, 2.part3.line_9_col_b..d print 0 (while col_a is unsupported), 2.part3.line_11_col_a..d populate Form 540 line 32 exemption credits, 2.part3.line_12_col_a..d subtract line 11 from unsupported line 10 (treated as 0) with no floor to print negative exemption credits, and 3.part3.line_14b_col_d/14c_col_d populate AMT + BHST.
+- Effect: no dollars on Form 540 line 113 (which reads Part II line 13), but Sides 3–4 of Form 5805 print erroneous amounts (e.g., -$153 in all four columns of Part III line 12 for a single filer with $153 exemption credit, plus nonzero values on lines 11 and 14b/14c) when Part III must be blank.
+- Who meets this: common
+- Code: `engine/src/state/ca/5805/bindings.ts:79`
+- Note from the check: Covers all 42 unconditionally bound Part III fields (bindings.ts:79-259) swallowing unsupported upstream Part III lines as $0, including lines 14a-23 (5805-F12) and line 14b col (d) (5805-F13).
+
+### Class 2: two texts disagree and the engine follows one
+
+**5805-F5** (high confidence). Form 5805 includes AMT in the current-year $500/$250 small-tax exception, whereas CA R&TC § 19136(c)(2) omits AMT (§ 17062).
+
+- Text, `ca-5805-face-2025::sec::face-part-ii::b01`: "4 Subtract line 3 from line 1. If less than $500 (or less than $250 if married/RDP filing a separate return), stop here. You do not owe the penalty. Do not file form FTB 5805"
+- Text, `ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b01`: "Line 1 – Enter your 2025 tax liability from the following (excluding tax on lump-sum distributions and accumulation distribution of trusts): • Form 540, add line 48, line 61, line 62, and any Internal Revenue Code (IRC) Section 453A interest from line 63."
+- Text, `ca-rtc-2025::sec::s19136::c`: "the tax computed under Section 17041 or 17048 upon the estimated income for the taxable year, minus the sum of any credits against the tax provided by Part 10 (commencing with Section 17001) or this part, is less than five hundred dollars ($500)"
+- Engine: 1.part2.line_1 includes Form 540 line 61 (AMT) and 1.part2.line_4 subtracts line 3 from line 1, following the Form 5805 face and instructions rather than the literal text of CA R&TC § 19136(c)(2), which includes § 17062 (AMT) only in the prior-year branch and omits § 17062 from the current-year $500/$250 branch. (The engine also currently omits the $500/$250 stop altogether; see 5805-S1F4.)
+- Effect: A single filer with $1,000 2024 tax, $0 2025 regular tax (Form 540 line 48), $600 2025 California AMT (Form 540 line 61), and $0 withholding has $0 (< $500, $0 penalty) under CA R&TC § 19136(c)(2), but $600 (>= $500) on Form 5805 Part II line 4 (and in the engine), resulting in line 2/6/10 = $540 and a $27 penalty ($27 higher than under the statute text).
+- Who meets this: rare
+- Code: `engine/src/state/ca/5805/bindings.ts:18`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**5805-F14** (high confidence). Worksheet II, line 12 prints '7/1/25' above cols (a)–(b), conflicting by 1 day (288 vs. 289) with the Maximum Days table.
+
+- Text, `ca-5805-inst-2025::sec::part-ii-figure-the-penalty-complete-line-10-through-line-13-of-each-column-before-going-to-the-next-column::b01`: "12. Number of days from the date shown above line 12 to the date the amount on line 8 was paid or 4/15/26, whichever is earlier 13. Underpayment on line 8 (see instructions) × (Number of days on line 12 ÷ 365) × .07 | (a) 7/1/25: $ | (b) 7/1/25: $ | (c) 9/15/25: $ | (d) 1/15/26: $"
+- Text, `ca-5805-inst-2025::sec::part-ii-figure-the-penalty::b02`: "1 | Period 1: 76 | Period 2: 289 2 | Period 1: 15 | Period 2: 289 3 | Period 2: 212 4 | Period 2: 90"
+- Engine: Worksheet II is not implemented. The engine's Short Method factor 0.05028767 (bindings.ts:45-48) embeds the 289-day Period 2 count ((0.30×(76×0.08 + 289×0.07) + 0.40×(15×0.08 + 289×0.07) + 0.30×(90×0.07)) / 365 = 0.0502876712), matching the Maximum Days table and full 365-day year (76 + 289 = 365) rather than the 288 days obtained by counting exclusively from the printed '7/1/25' header to 4/15/26.
+- Effect: On a $10,000 required annual payment with $0 paid ($3,000 Q1 + $4,000 Q2 = $7,000 subject to Period 2), 289 vs. 288 days changes the Period 2 penalty by $7,000 × (1 / 365) × 0.07 = $1.34 ($1).
+- Who meets this: common — affects any Q1 or Q2 underpayment remaining unpaid past June 30, 2025 on Worksheet II.
+- Code: `engine/src/state/ca/5805/bindings.ts:45`
 
 ## Form 6198
 
@@ -8342,6 +9737,225 @@ The instructions of these forms hold worked examples with their results. The mat
 - Who meets this: rare
 - Code: `engine/src/federal/schedule-d/bindings.ts:367`
 
+## Schedule D-1 (California)
+
+### Class 1: the texts agree and the engine does something else or less
+
+**schedule-d-1-F1** (high confidence). Form 8824 like-kind exchange gains and losses silently omitted from lines 7-21b with stale unsupported text.
+
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-i::b02`: "5 IRC Section 1231 gain or (loss) from like-kind exchanges from federal Form 8824 (completed using California amounts)"
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-i::b02`: "7 Combine line 2 through line 6. Enter gain or (loss) here and on the appropriate line as follows:."
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-ii::b01`: "16 Ordinary gain or (loss) from like-kind exchanges from federal Form 8824 (completed using California amounts)"
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-ii::b01`: "17 Combine line 10 through line 16"
+- Text, `ca-540-sched-d1-inst-2025::sec::b-special-rules::b01`: "enter the gain or loss, if any, from federal Form 8824 (using California amounts) on line 5 or line 16, whichever applies."
+- Engine: bindings.ts:228-231 marks lines 5 and 16 unsupported with a stale message stating 'Federal Form 8824 (like-kind exchanges) has no rules', and resolveInfo.ts:85-86 repeats that stale assumption. Federal Form 8824 now computes lines 5 and 16 with no form4797SummaryGap (federal/4797/resolveInfo.ts:316,351,359). Because schedule-d-1/resolveInfo.ts:97 checks only federal.form4797SummaryGap and lines 181-190 never pass likeKindExchanges to scheduleD1Lines, Schedule D-1 triggers no summary gap and silently omits Form 8824 lines 5 and 16 from California lines 7-21b and californiaSection1231Gain, while line 19 copies federal Form 4797 line 18b (which includes them). Also, differingKeys (resolveInfo.ts:44-62) ignores ca_like_kind_exchange californiaAdjustedBasis, so a standalone like-kind exchange with a California basis difference does not trigger Schedule D-1.
+- Effect: A taxpayer with a section 1245 equipment sale ($10,000 federal / $8,000 California ordinary gain) and a Form 8824 like-kind exchange with $5,000 ordinary recapture gain (line 16, same federally and for CA): federal Form 4797 line 18b and Schedule D-1 line 19 are $15,000, while Schedule D-1 lines 17, 18b, and 20 silently compute $8,000 instead of $13,000 (or unsupported). Line 21a reports a $7,000 subtraction on Schedule CA line 4 col. B instead of $2,000, understating California taxable income by $5,000. Similarly, a $5,000 Form 8824 line 5 section 1231 gain is silently omitted from Schedule D-1 line 7 and Schedule D (540) line 1, understating California capital gain by $5,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-d-1/resolveInfo.ts:97`
+- Note from the check: Verified in bindings.ts:228-231 (stale unsupported text claiming Form 8824 has no rules), resolveInfo.ts:44-62,85-86,97,181-190, and federal/4797/resolveInfo.ts:316,351,359: Form 8824 computes lines 5 and 16 cleanly without setting form4797SummaryGap, so Schedule D-1 omits them from lines 7-21b while line 19 copies federal Form 4797 line 18b (including them), producing a wrong Schedule CA line 4 adjustment; differingKeys also ignores ca_like_kind_exchange.givenUp.californiaAdjustedBasis.
+
+**schedule-d-1-F2** (high confidence). Pre-1977 or inherited section 1250 additional-depreciation gap is suppressed when no California field is stated.
+
+- Text, `ca-540-sched-d1-face-2025::sec::face-header::b01`: "Complete and attach this schedule to your tax return only if your California gains or losses are different from your federal gains or losses."
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-iii::b01`: "a Additional depreciation after 12/31/76. See instructions"
+- Text, `ca-rtc-2025::sec::s18171.5::c`: "(c) The date "December 31, 1976" is substituted for "December 31, 1975.""
+- Engine: californiaSaleGap (california.ts:69-82) detects that a section_1250 property acquired before 1977 (or INHERITED) with federal additional depreciation cannot reuse federal amounts because California's cutoff is 12/31/1976 instead of 12/31/1975, and returns a whole-form gap. However, figure() (resolveInfo.ts:177) returns files: keys.length > 0, where differingKeys (lines 44-62) includes only facts that explicitly state a differing California field. When no California field is stated on the return, files is false, resolveScheduleD1Info returns mustFile = false and drops scheduleD1Gap, californiaSection1231Gain.differs is false, and schedule-ca/otherGains.ts:38 silently prints blank ($0 adjustment) instead of reporting the gap.
+- Effect: A taxpayer sells a residential rental building acquired in 1974 with $50,000 gain and $10,000 federal additionalDepreciationAfter1975 (including $3,000 from 1976) and omits California fields: under R&TC 18171.5(c) and IRC 1250(a)(2)(B)(iii), the $3,000 of 1976 additional depreciation falls in 1971-1976 (0% recapture for residential rental), so California ordinary recapture is $7,000 rather than $10,000 ($3,000 Schedule CA line 4 col. B subtraction and $3,000 more capital gain). Instead, Schedule D-1 does not file, no gap is reported on Schedule D-1 or Schedule CA line 4, and $3,000 is misclassified as ordinary income instead of capital gain.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-d-1/resolveInfo.ts:177`
+- Note from the check: Verified in california.ts:60-82, resolveInfo.ts:44-62,175-177,214,243-244, and schedule-ca/otherGains.ts:38: when a pre-1977 or INHERITED section_1250 property has federal additional depreciation and omits California fields, californiaSaleGap returns a gap, but keys.length === 0 sets files = false, dropping scheduleD1Gap and leaving Schedule CA line 4 blank ($0 adjustment).
+
+**schedule-d-1-F4** (high confidence). Passive-activity gains on Schedule D-1 are omitted from FTB 3801, and passive losses drop their FTB 3801 guard when no California field differs.
+
+- Text, `ca-540-sched-d1-inst-2025::sec::b-special-rules::b07`: "get form FTB 3801, Passive Activity Loss Limitations, or form FTB 3802, Corporate Passive Activity Loss and Credit Limitations, to see how much of the loss is allowed before entering it on Schedule D-1."
+- Text, `ca-540-sched-d1-inst-2025::sec::b-special-rules::b07`: "Gains from assets used in a passive activity should be reported on Schedule D-1 but should also be reported on form FTB 3801 or form FTB 3802 to offset losses, if any, from other passive activities."
+- Text, `usc-26-2025::sec::s469::a`: "neither— (A) the passive activity loss, nor (B) the passive activity credit, for the taxable year shall be allowed."
+- Engine: Two unguarded paths in resolveInfo.ts: (1) summaryGapOf (resolveInfo.ts:100-105) checks only losses (each.part !== 'part_iii' && each.row.gainOrLoss < 0) while FTB 3801 files; gains from assets used in a passive activity (e.g., partial disposition of a rental asset or sale of rental equipment naming a rentalId) are neither carried to FTB 3801 nor guarded (confirmed in schedule-d-1/QUESTIONS.md:164-167). (2) For passive losses, summaryGapOf produces a gap when FTB 3801 files, but figure() (resolveInfo.ts:195) sets files: keys.length > 0 && differs; if a California-passive asset (e.g., a real estate professional's rental asset, passive for California because CA does not conform to IRC 469(c)(7) while Form 8582 does not file) is sold at a loss with identical federal and California basis/depreciation (keys.length === 0), Schedule D-1 does not file, summaryGap is discarded, and schedule-ca/otherGains.ts:38 silently returns blank ($0 adjustment).
+- Effect: (1) A taxpayer with a $10,000 suspended passive loss on Rental A (FTB 3801) who sells equipment used in Rental B for a $10,000 gain on Schedule D-1: FTB 3801 omits the $10,000 passive gain, leaving the $10,000 Rental A loss disallowed and overstating California taxable income by $10,000. (2) A California real estate professional (Form 8582 does not file; FTB 3801 files) who sells a rental asset at a $5,000 loss with identical federal and California basis: Schedule D-1 does not file and Schedule CA line 4 silently allows the $5,000 passive loss, understating California taxable income by up to $5,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-d-1/resolveInfo.ts:100`
+- Note from the check: Verified in resolveInfo.ts:100-105,193-199,214,243-244, QUESTIONS.md:164-167, and schedule-ca/otherGains.ts:38 (California counterpart to federal 8582-F6, plus distinct California-specific passive-loss gap suppression when FTB 3801 files while Form 8582 does not, e.g., real estate professionals under R&TC § 17561 with identical federal/CA basis).
+
+**schedule-d-1-F16** (medium confidence). Line 36 column (a) silently defaults to federal Section 179 expense above California's $25,000 statutory cap when California amount is omitted.
+
+- Text, `ca-540-sched-d1-inst-2025::sec::part-iv::b01`: "Line 36, Column (a) – Enter the IRC Section 179 expense claimed on your California tax return under R&TC Section 17201 that was deducted when the property was placed in service."
+- Text, `ca-rtc-2025::sec::s17255::a`: "(a) Section 179(b)(1) of the Internal Revenue Code, relating to dollar limitation, shall not apply and in lieu thereof, the aggregate cost which may be taken into account under Section 179(a) of the Internal Revenue Code for any taxable year shall not exceed twenty-five thousand dollars ($25,000)."
+- Engine: In facts/kinds/section179Recapture.ts:76-85 and state/ca/schedule-d-1/resolveInfo.ts:51-54, when californiaPriorDeductions is omitted on a section_179 recapture fact, the engine unconditionally defaults California line 36 column (a) to federal priorDeductions and treats California recapture as equal to federal recapture with no guard, even when federal priorDeductions exceeds California's $25,000 single-year limit under R&TC § 17255(a).
+- Effect: For a Schedule C taxpayer who expensed $50,000 federally on a 5-year machine in 2023 ($25,000 California maximum) with $35,600 federal recomputed depreciation ($14,400 federal recapture) and $17,800 California recomputed depreciation ($7,200 California recapture), omitting California fields causes the engine to default line 36 column (a) to $50,000 with no gap, skip Schedule D-1, and omit the $7,200 Schedule CA line 3 column B subtraction, overstating California income by $7,200.
+- Who meets this: common
+- Code: `engine/src/facts/kinds/section179Recapture.ts:81`
+- Note from the check: Verified in facts/kinds/section179Recapture.ts:76-85,107-120 and state/ca/schedule-d-1/resolveInfo.ts:51-54: when californiaPriorDeductions is omitted on a section_179 recapture fact with federal priorDeductions > $25,000, the engine silently defaults California line 36 col. (a) to the federal amount above California's $25,000 statutory cap (R&TC § 17255(a)) with no guard, skipping Schedule D-1 and omitting the Schedule CA line 3 col. B subtraction.
+
+### Class 2: two texts disagree and the engine follows one
+
+**schedule-d-1-F10** (high confidence). Schedule D-1 line 29c/29e omits IRC Section 1250(a)(2)(B) residential-rental skip and applicable percentage; engine follows statute for residential rental property.
+
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-iii::b01`: "c Subtract line 29a from line 27. If line 27 is not more than line 29a, skip line 29d and line 29e."
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-iii::b01`: "e Enter the smaller of line 29c or line 29d"
+- Text, `ca-rtc-2025::sec::s18151::text`: "Subchapter P of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to capital gains and losses, shall apply, except as otherwise provided."
+- Text, `usc-26-2025::sec::s1250::a-2-A`: "then the applicable percentage of the lower of— (i) that portion of the additional depreciation attributable to periods after December 31, 1969, and before January 1, 1976, in respect of the property, or (ii) the excess of the amount determined under paragraph (1)(A)(ii)"
+- Text, `usc-26-2025::sec::s1250::a-2-B-iii`: "(iii) in the case of residential rental property (as defined in section 167(j)(2)(B)) other than that covered by clauses (i) and (ii), 100 percent minus 1 percentage point for each full month the property was held after the date the property was held 100 full months;"
+- Engine: In federal/4797/properties.ts:130-135, when sale.residentialRental is true, the engine skips lines 29d and 29e ($0 recapture on line 29e), following IRC § 1250(a)(2)(B)(iii) and federal Form 4797 line 26c rather than the literal CA Schedule D-1 face. For properties without residentialRental set (including subsidized housing under clauses (i), (ii), or (iv) if residentialRental is omitted), the engine computes Math.min(line26c, line26d) at 100%, following the form face.
+- Effect: For residential rental property acquired in 1972 and sold in 2025 (held 200+ full months) with $10,000 on line 29d and $50,000 on line 29c, the engine and IRC § 1250(a)(2)(B)(iii) yield $0 recapture on line 29e, whereas the literal Schedule D-1 face yields $10,000 ordinary income recapture (shifting $10,000 from Section 1231 gain to ordinary income). Conversely, for subsidized housing under IRC § 1250(a)(2)(B)(i)–(ii) entered with lowIncomeHousing: true without residentialRental: true, the engine yields $10,000 recapture whereas the statute yields $0.
+- Who meets this: rare
+- Code: `engine/src/federal/4797/properties.ts:130`
+- Note from the check: Verified in federal/4797/properties.ts:130-135: Schedule D-1 face lines 29c/29e omit both the residential-rental skip and the IRC § 1250(a)(2)(B) applicable percentage; engine follows IRC § 1250(a)(2)(B)(iii) (via R&TC § 18151) and federal Form 4797 line 26c for residentialRental: true and applies 100% otherwise.
+
+**schedule-d-1-F12** (high confidence). Line 30b instructions state 100% recapture for farmland held 10+ years, contradicting IRC Section 1252(a)(3) and 26 CFR § 1.1252-1(a)(3); engine follows statute.
+
+- Text, `ca-540-sched-d1-inst-2025::sec::irc-section-1252-property::b01`: "Line 30b – Enter 100% of line 30a on line 30b if your property was held for 10 years or longer. If your property was held for less than 10 years, use the same percentage required by federal law."
+- Text, `ca-540-sched-d1-inst-2025::sec::irc-section-1252-property::b01`: "You may have ordinary income on the disposition of certain farm land held more than one year but less than 10 years."
+- Text, `ca-rtc-2025::sec::s18151::text`: "Subchapter P of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to capital gains and losses, shall apply, except as otherwise provided."
+- Text, `usc-26-2025::sec::s1252::a-3`: "Within the eighth year after it was acquired | 40 percent. Within the ninth year after it was acquired | 20 percent. 10 years or more years after it was acquired | 0 percent."
+- Text, `cfr-26-2025::sec::s1.1252-1::a-3`: "Within the 10th year after it was acquired and thereafter. | 0 percent."
+- Engine: By explicit author decision in state/ca/schedule-d-1/lines.ts:10-21 and federal/4797/properties.ts:91-95, 139-145, 244-250, the engine follows IRC § 1252(a)(3), 26 CFR § 1.1252-1(a)(3), the earlier sentence in irc-section-1252-property::b01, and Form 4797 line 27 instructions: it skips line 30 (0% recapture) when farmland is disposed of during the 10th or later year (9+ full years from the day after acquisition), placing it directly in Part I line 2 when there are no section 126 payments.
+- Effect: On farmland held 12 years with $10,000 of IRC Section 175 expenses and $25,000 gain, the engine and IRC § 1252(a)(3) yield $0 ordinary income recapture ($25,000 Section 1231 gain), whereas the literal Line 30b instruction yields 100% × $10,000 = $10,000 ordinary income recapture.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-d-1/lines.ts:10`
+- Note from the check: Verified in schedule-d-1/lines.ts:10-21 (explicit author DECISION) and federal/4797/properties.ts:91-95,139-145,244-250: engine follows IRC § 1252(a)(3), 26 CFR § 1.1252-1(a)(3), and Form 4797 (0% / skip in 10th or later year) rather than Schedule D-1 Line 30b instructions (100% if held 10+ years); distinct from 4797-F8.
+
+**schedule-d-1-F13** (high confidence). Line 31a face label lists only post-1976 IDC, omitting IRC Sections 616/617 mining costs, Section 611 depletion, and pre-1987 12/31/75 cutoff required by IRC Section 1254.
+
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-iii::b02`: "31 If IRC Section 1254 property: a Intangible drilling and development costs deducted after 12/31/76"
+- Text, `ca-rtc-2025::sec::s18151::text`: "Subchapter P of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to capital gains and losses, shall apply, except as otherwise provided."
+- Text, `usc-26-2025::sec::s1254::a-1`: "(i) expenditures which have been deducted by the taxpayer or any person under section 263, 616, or 617 with respect to such property and which, but for such deduction, would have been included in the adjusted basis of such property, and (ii) the deductions for depletion under section 611"
+- Text, `cfr-26-2025::sec::s1.1254-1::b-1-i`: "(B) The deductions for depletion under section 611 that reduced the adjusted basis of the property."
+- Text, `cfr-26-2025::sec::s1.1254-1::b-1-ii`: "(A) The aggregate amount of costs paid or incurred after December 31, 1975, with respect to such property, that have been deducted as intangible drilling and development costs under section 263(c)"
+- Engine: In california.ts:49 and federal/4797/properties.ts:148-152, line 31a takes californiaSection1254Costs ?? section1254Costs. When californiaSection1254Costs is omitted, it defaults to federal section1254Costs (documented in businessPropertySale.ts:93-94 as IDC, mining costs, and depletion, following IRC § 1254(a)(1)(A)); when californiaSection1254Costs is supplied, its schema comment (businessPropertySale.ts:148-152) describes only California IDC, mirroring the narrow Schedule D-1 face label.
+- Effect: On disposition of post-1986 mineral property with $20,000 gain, $0 IDC, and $15,000 of cost depletion that reduced adjusted basis, IRC § 1254(a)(1)(A)(ii) (and defaulting to federal section1254Costs) requires $15,000 ordinary income recapture, whereas the literal Schedule D-1 face line 31a yields $0 recapture.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-d-1/california.ts:49`
+- Note from the check: Verified in california.ts:49, federal/4797/properties.ts:148-152, and businessPropertySale.ts:93-94,148-152: Schedule D-1 face line 31a (with no line 31 instructions) names only post-1976 IDC, disagreeing with IRC § 1254(a)(1)(A) and 26 CFR § 1.1254-1(b)(1) incorporated by R&TC § 18151; engine defaults to federal section1254Costs when California amount is omitted; distinct from 4797-F14.
+
+**schedule-d-1-F14** (high confidence). Schedule D-1 line 32b face omits reducing gain by other Part III recapture lines as required by IRC Section 1255(a)(1); engine follows statute.
+
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-iii::b02`: "b Enter the smaller of line 27 or line 32a"
+- Text, `ca-rtc-2025::sec::s18151::text`: "Subchapter P of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to capital gains and losses, shall apply, except as otherwise provided."
+- Text, `usc-26-2025::sec::s1255::a-1`: "Such gain shall be recognized notwithstanding any other provision of this subtitle, except that this section shall not apply to the extent such gain is recognized as ordinary income under any other provision of this part."
+- Text, `irs-4797-inst-2025::sec::line-29b::b01`: "If any part of the gain shown on line 24 is treated as ordinary income under sections 1231 through 1254 (for example, section 1252), enter the smaller of (a) line 24 reduced by the part of the gain treated as ordinary income under the other provision, or (b) line 29a."
+- Engine: In federal/4797/properties.ts:159-168 and 194-206, the engine follows IRC § 1255(a)(1) and federal Form 4797 line 29b instructions, capping line 32b at Math.min(atLeast(0, line24 - ordinarySoFar), line29a) where ordinarySoFar is the sum of lines 28b, 29g, 30c, and 31b.
+- Effect: On farmland held 4 years with $10,000 total gain (line 27), $8,000 Section 1252 recapture (line 30c), and $6,000 applicable Section 126 excluded payments (line 32a), the engine and IRC § 1255(a)(1) yield line 32b = $2,000 (line 34 = $10,000 ordinary gain, line 35 = $0), whereas literal Schedule D-1 face line 32b yields $6,000 (line 34 = $14,000 ordinary gain, exceeding total gain by $4,000, and line 35 = -$4,000).
+- Who meets this: rare
+- Code: `engine/src/federal/4797/properties.ts:167`
+- Note from the check: Verified in federal/4797/properties.ts:159-168,194-206: Schedule D-1 face line 32b omits reducing line 27 by other Part III recapture lines; engine follows IRC § 1255(a)(1) (via R&TC § 18151) and federal Form 4797 line 29b instructions.
+
+**schedule-d-1-F15** (high confidence). Part IV column (a) instructions restrict Section 179 recapture to two taxable years, contradicting IRC Section 179(d)(10) and 26 CFR § 1.179-1(e)(1); engine follows statute.
+
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-iv::b01`: "Part IV Recapture Amounts Under IRC Sections 179 and 280F(b)(2) When Business Use Drops to 50% or Less"
+- Text, `ca-540-sched-d1-inst-2025::sec::part-iv::b01`: "• The property was not used predominantly in your trade or business at any time. • That property ceased to be qualified property before the close of the second taxable year after it was placed in service."
+- Text, `usc-26-2025::sec::s179::d-10`: "The Secretary shall, by regulations, provide for recapturing the benefit under any deduction allowable under subsection (a) with respect to any property which is not used predominantly in a trade or business at any time."
+- Text, `cfr-26-2025::sec::s1.179-1::e-1`: "If a taxpayer's section 179 property is not used predominantly in a trade or business of the taxpayer at any time before the end of the property's recovery period, the taxpayer must recapture in the taxable year in which the section 179 property is not used predominantly in a trade or business"
+- Engine: By explicit author decision in facts/kinds/section179Recapture.ts:53-65, the engine follows the Part IV heading, IRC § 179(d)(10), 26 CFR § 1.179-1(e)(1), and federal Form 4797 instructions (recapture whenever business use drops to 50% or less at any time before the end of the recovery period), rather than the obsolete two-year bullet in part-iv::b01.
+- Effect: If a taxpayer expensed $10,000 on 5-year MACRS property in Year 1 and converted it to personal use in Year 4 (after the close of Year 3, the second taxable year after placement), with $8,272 of allowable Years 1–4 MACRS depreciation, the engine and IRC § 179(d)(10) recapture $1,728 on line 38 column (a), whereas the obsolete instruction bullet yields $0 recapture.
+- Who meets this: common
+- Code: `engine/src/facts/kinds/section179Recapture.ts:53`
+- Note from the check: Verified in facts/kinds/section179Recapture.ts:53-65 (explicit author DECISION): engine follows the Part IV heading, IRC § 179(d)(10), and 26 CFR § 1.179-1(e)(1) (recapture throughout the recovery period) rather than the obsolete two-year bullet in Schedule D-1 Part IV col. (a) instructions.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**schedule-d-1-F7** (high confidence). Unclear California instruction for self-created patents and inventions (R&TC Section 18151.9) and no California asset-kind override in engine.
+
+- Text, `ca-540-sched-d1-inst-2025::sec::general-information::b03`: "The federal Tax Cuts and Jobs Act (TCJA) amended IRC Section 1221 excluding a patent, invention, model or design (whether or not patented), and a secret formula or process held by the taxpayer who created the property (and certain other taxpayers) from the definition of a capital asset."
+- Text, `ca-540-sched-d1-inst-2025::sec::general-information::b03`: "California does not conform to the amendments under the TCJA. Report your capital assets on Schedule D-1, Sales of Business Property."
+- Text, `ca-rtc-2025::sec::s18151.9::text`: "The amendments made to Sections 1221(a)(3) and 1231(b)(1)(C) of the Internal Revenue Code by Section 13314 of Public Law 115-97, relating to certain self-created property not treated as a capital asset, shall not apply."
+- Engine: BusinessPropertySaleFactValue (facts/kinds/businessPropertySale.ts:50,156-162) carries only one kind shared by federal Form 4797 and California Schedule D-1, and californiaSale (california.ts:43-51) has no California-specific kind override. The instructions omit R&TC 18151.9's rejection of the IRC 1231(b)(1)(C) amendment and unclearly state 'Report your capital assets on Schedule D-1, Sales of Business Property' (conflicting with Part II instructions directing capital assets to Schedule D). In the engine, a self-created patent or invention entered as kind: 'ordinary' (matching post-TCJA federal Form 4797) remains ordinary for California with no reclassification to capital gain or Section 1231 property.
+- Effect: A creator selling a self-created patent held more than 1 year at a $20,000 gain (ordinary federally under post-TCJA IRC 1221(a)(3), capital or Section 1231 for California under R&TC 18151.9): entering kind: 'ordinary' keeps the $20,000 gain ordinary for California and never routes it to Schedule D (540), preventing offset against California capital losses (up to $20,000 higher California taxable income if capital losses exist).
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-d-1/california.ts:43`
+- Note from the check: Verified in general-information::b03, R&TC § 18151.9, businessPropertySale.ts:50,156-162, and california.ts:43-51: FTB instructions omit IRC § 1231(b)(1)(C) and unclearly direct reporting capital assets on Schedule D-1, and the engine carries no California-specific asset kind override.
+
+**schedule-d-1-F9** (high confidence). Line 29d instructions erroneously compare straight-line depreciation against additional depreciation instead of actual depreciation.
+
+- Text, `ca-540-sched-d1-inst-2025::sec::irc-section-1250-property::b01`: "Line 29d – Enter the additional depreciation after December 31, 1970 and before January 1, 1977. If the straight-line depreciation is more than the additional depreciation after December 31, 1970 and before January 1, 1977, reduce line 29a by the excess amount, but not below zero."
+- Text, `cfr-26-2025::sec::s1.1250-2::b-6-p2`: "If the additional depreciation attributable to any such portion of the taxpayer's holding period is a deficit (that is, if the depreciation adjustments for that portion are less than the amount such adjustments would have been for that portion"
+- Engine: The engine accepts only pre-computed non-negative numbers for californiaAdditionalDepreciationAfter1976 and californiaAdditionalDepreciation1971To1976 (businessPropertySale.ts:211-212) and takes no separate 1971–1976 straight-line or actual depreciation inputs, so it does not perform the deficit reduction itself and relies on the taxpayer's entered amounts.
+- Effect: If 1971–1976 actual depreciation was $12,000, straight-line depreciation was $10,000 (additional depreciation $2,000), and post-1976 additional depreciation (line 29a) was $5,000, 26 CFR § 1.1250-2(b)(6) makes no reduction (line 29a stays $5,000), whereas the literal Line 29d instruction compares $10,000 straight-line to $2,000 additional depreciation and reduces line 29a by $8,000 to $0.
+- Who meets this: rare
+- Code: `engine/src/facts/kinds/businessPropertySale.ts:211`
+- Note from the check: Verified FTB drafting error in Line 29d instructions (comparing straight-line depreciation against additional depreciation rather than actual depreciation per 26 CFR § 1.1250-2(b)(6)); engine accepts pre-computed non-negative amounts at businessPropertySale.ts:211-212.
+
+**schedule-d-1-F11** (high confidence). Line 29f instructions inaccurately cite a California modification to IRC Section 291(a)(3) and R&TC Section 24449(b) points to repealed R&TC Section 24423.
+
+- Text, `ca-540-sched-d1-inst-2025::sec::irc-section-1250-property::b01`: "Line 29f – Refer to the instructions for federal Form 4797, line 26f. California law generally follows IRC Section 291 except IRC Sections 291(a)(3) and 291(b)(1) have been modified. Enter the ordinary income amount computed according to the federal instructions using California figures."
+- Text, `ca-rtc-2025::sec::s24449::b`: "(b) The reference in Section 291(b)(1) of the Internal Revenue Code to "Section 263(c)" shall be modified to mean the deduction under Section 24423 of this part."
+- Engine: In state/ca/schedule-d-1/bindings.ts:102, line 29f always returns undefined (blank) and contributes 0 to line 29g because the engine prepares individual Form 540 returns only, and IRC § 291 applies only to corporations.
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks (corporations only; engine handles Form 540 individuals only)
+- Code: `engine/src/state/ca/schedule-d-1/bindings.ts:102`
+- Note from the check: Verified official-text defects: Line 29f instructions inaccurately state IRC § 291(a)(3) is modified by California law, and R&TC § 24449(b) points to repealed R&TC § 24423; line 29f is corporate-only (blank at bindings.ts:102 on Form 540 individual returns) with no dollar impact.
+
+**schedule-d-1-F17** (high confidence). Line 37 instructions use the ambiguous phrase 'to the current year' for both Column (a) and Column (b), which require opposite year cutoffs.
+
+- Text, `ca-540-sched-d1-inst-2025::sec::part-iv::b02`: "Line 37, Column (a) – Enter the depreciation allowable on the IRC Section 179 amount from the time it was placed in service (on or after January 1, 1987) to the current year."
+- Text, `ca-540-sched-d1-inst-2025::sec::part-iv::b02`: "Column (b) – Enter the recovery deductions that would have been allowed if the property had not been predominantly used in a qualified business. Figure the deductions from the year it was placed in service to the current year."
+- Text, `cfr-26-2025::sec::s1.179-1::e-1`: "the excess of the amount expensed under this section over the total amount that would have been allowable for prior taxable years and the taxable year of recapture as a deduction under section 168 (had section 179 not been elected)"
+- Text, `usc-26-2025::sec::s280f::b-2`: "the amount of the depreciation deductions allowable with respect to the property for taxable years before the 1st taxable year in which the property was not predominantly used in a qualified business use, over (ii) the amount which would have been so allowable"
+- Text, `cfr-26-2025::sec::s1.280f-3t::d-2`: "(ii) The amount of the recovery deductions which would have been allowable for those years if the property had not been predominantly used in a qualified business use for the year it was acquired and there had been no section 179 election with respect to the property."
+- Engine: By explicit author decision in facts/kinds/section179Recapture.ts:28-32 and 67-75, the engine follows 26 CFR § 1.179-1(e)(1), IRC § 280F(b)(2)(B)(ii), 26 CFR § 1.280F-3T(d)(2)(ii), and Form 4797 line 34 instructions: Column (a) includes depreciation from placement through the current recapture year (2025), whereas Column (b) includes depreciation for prior years only (up to, but not including, 2025).
+- Effect: On a $10,000 5-year listed property placed in service in 2023 whose business use drops to 40% in 2025, reading Column (b) 'to the current year' inclusively adds $2,000 of 2025 ADS depreciation to line 37 column (b) and understates recapture by $2,000; on a $10,000 5-year non-listed Section 179 asset, reading Column (a) exclusively omits $1,920 of 2025 MACRS depreciation and overstates recapture by $1,920.
+- Who meets this: common
+- Code: `engine/src/facts/kinds/section179Recapture.ts:67`
+- Note from the check: Verified in facts/kinds/section179Recapture.ts:28-32,67-75 (explicit author DECISION): Schedule D-1 Line 37 instructions use the identical ambiguous phrase 'to the current year' for both col. (a) (inclusive of 2025 per 26 CFR § 1.179-1(e)(1)) and col. (b) (exclusive of 2025 per IRC § 280F(b)(2)(B)(ii)); engine follows the statutory cutoffs.
+
+## Schedule D-540NR (California)
+
+### Class 1: the texts agree and the engine does something else or less
+
+**schedule-d-540nr-F2** (high confidence). Schedule D (540NR) does not file when a California-only Schedule D-1 section 1231 gain arises from a federal Form 4797 section 1231 loss.
+
+- Text, `ca-540nr-sched-d-inst-2025::sec::purpose::b01`: "Full-year nonresidents or part-year residents report gains and losses as if they were full-year residents for the entire year using California amounts. Therefore, all gains and losses must be reported."
+- Text, `ca-540-sched-d1-face-2025::sec::face-part-i::b03`: "If line 7 is a gain and you did not have any prior year IRC Section 1231 losses, or they were recaptured in an earlier year, enter the gain as follows: Forms 540 and 540NR filers, enter the gain on Schedule D (540 or 540NR), line 1, and skip lines 8, 9, and 12 below;"
+- Engine: scheduleD540NRMustFile triggers Schedule D (540NR) only when Form 540NR files and federal Schedule D files, Form 1099-DIV box 2a exceeds 0, or a 2024 California capital loss carryover exceeds 0. Unlike schedule-d-ca/mustFile.ts:131, it never checks whether Schedule D-1 (evaluated as a full-year resident) has a California section 1231 gain or files. When a business property sale yields a federal section 1231 loss on Form 4797 (so federal Schedule D does not file and Form 1040 line 7a is blank) but a California section 1231 gain on Schedule D-1 due to lower California adjusted basis, Schedule D (540NR) does not file, bypassing section1231AsResident's gap guard (resolveInfo.ts:30), and schedule-ca-540nr/bindings.ts:70-73 leaves Schedule CA (540NR) line 7a columns B, C, D, and E silently blank.
+- Effect: A Form 540NR filer with no other capital transactions who sells section 1231 property for $35,000 with $40,000 federal adjusted basis (-$5,000 federal ordinary loss on Form 4797) and $30,000 California adjusted basis (+$5,000 California section 1231 gain): Schedule D (540NR) fails to file and Schedule CA (540NR) line 7a column C/D silently omits $5,000 of California capital gain (understating line 7a California capital gain by $5,000 without flagging a gap on line 7a, though Schedule CA line 4 is separately guarded for Schedule D-1).
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-d-540nr/mustFile.ts:27`
+- Note from the check: Verified at schedule-d-540nr/mustFile.ts:27-48 vs filingInfoResolvers.ts:327-337, schedule-d-540nr/resolveInfo.ts:22-37, and schedule-ca-540nr/bindings.ts:70-73: unlike schedule-d-ca/mustFile.ts:131, scheduleD540NRMustFile omits any Schedule D-1 section 1231 check, so a federal Form 4797 section 1231 loss that is a California section 1231 gain fails to file Schedule D (540NR), bypasses section1231AsResident's gap guard, and leaves Schedule CA (540NR) line 7a columns B-E silently blank.
+
+**schedule-d-540nr-F3** (high confidence). Unconverted foreign-currency trades and Form 1099-DIV capital gain distributions are unguarded on lines 1 and 3 and can silently drop to $0.
+
+- Text, `ca-540nr-sched-d-inst-2025::sec::line-1::b01`: "List each capital asset transaction."
+- Text, `ca-540nr-sched-d-face-2025::sec::face-page-1::b01`: "If (c) is more than (b), If (b) is more than (c), 1 subtract (b) from (c) subtract (c) from (b)"
+- Text, `ca-540nr-sched-d-face-2025::sec::face-page-1::b01`: "3 Capital gain distributions (federal Form 1099-DIV, box 2a)"
+- Engine: When incomeInDollars cannot convert a foreign-currency trade (unsupported currency, missing H.10 rate, or missing settlement date), it strips proceeds and costBasis and partitionTrades attaches rateGap or waitsForRate to the boxed trade. salesWithBases ignores boxed.rateGap and boxed.waitsForRate, and line1Row sets waits: basis === undefined without checking salesPrice === undefined. When a stated dollar california_basis or reported_basis fact exists while proceeds were stripped, line1Row sets gap: undefined, waits: false, loss: undefined, and gain: undefined, silently treating the trade as $0 gain/$0 loss on lines 1, 4, 5, 7-9, 11, and 12a-12b; even without a dollar basis fact, a permanent rateGap yields blank instead of unsupported. Likewise, capitalFiguresWith (schedule-d-ca/resolveInfo.ts:76) and scheduleD540NRMustFile (mustFile.ts:30) call sumInvestmentBox(inputs, "box2a", isDividendFactKey) without checking exchangeRateGap or waitsForExchangeRate, silently omitting unconverted foreign-currency Form 1099-DIV box 2a distributions as $0.
+- Effect: A Form 540NR filer with a foreign-currency stock sale (proceeds worth $15,000 in an unsupported currency or missing settlement date) and a stated $10,000 California or reported basis: line 1 prints $10,000 in column (c), blank in columns (b), (d), and (e), and lines 4, 8, and 11 silently omit $5,000 of California capital gain ($0 instead of unsupported/waiting). An unconverted foreign-currency Form 1099-DIV with $1,200 of box 2a capital gain distributions is likewise omitted ($0 instead of $1,200 or unsupported) on line 3.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-d-ca/mustFile.ts:47`
+- Note from the check: Overlaps schedule-d-ca-F5 on shared schedule-d-ca/mustFile.ts:47, lines.ts:115, and resolveInfo.ts:76 (dropping foreign-currency rateGap/waitsForRate on trades and 1099-DIV box 2a), and adds a distinct Form-540NR-specific bug at schedule-d-540nr/mustFile.ts:30 where sumInvestmentBox(inputs, "box2a", isDividendFactKey) > 0 fails to trigger Schedule D (540NR) (and Schedule CA (540NR) line 7a) when a filer's capital gain distribution is an unconverted foreign-currency Form 1099-DIV.
+
+**schedule-d-540nr-F4** (high confidence). Form 8997 (QOF) gaps are not checked in sources.ts, allowing an unsupported federal QOF deferral or inclusion to silently produce a wrong California adjustment.
+
+- Text, `ca-540nr-sched-d-inst-2025::sec::line-1::b04`: "• Qualified Opportunity Zone Funds – California does not conform to the deferral and exclusion of capital gains reinvested or invested in qualified opportunity zone funds under IRC Sections 1400Z-1 and 1400Z-2. Enter the entire gain amount in column (e)."
+- Text, `ca-540nr-sched-d-inst-2025::sec::line-1::b04`: "If, for California purposes, gains from investment in qualified opportunity zone property had been included in income during previous taxable years, do not include the gain in the current year income."
+- Engine: federalSourcesNotCarried guards Form 6781, Form 8824, Form 8621, Form 8814, Form 4684, Form 6252, and Schedule K-1 on lines 4-12b, but never checks Form 8997 (qofScheduleDGaps / form8997Gap). When a QOF investment fact has a gap (qofInvestmentGap) or Form 8997 files by decision with NO_FACTS, federal Schedule D lines 3 and 10 return unsupported, but federal Schedule D lines 7, 15, and 16 use sum() (which ignores Unsupported), so Form 1040 line 7a and Schedule D (540NR) line 10 hold a numeric total omitting the QOF deferral/inclusion while Schedule D (540NR) lines 12a and 12b compute a silent adjustment instead of returning unsupported.
+- Effect: A Form 540NR filer with a $40,000 long-term stock gain and a gapped QOF investment fact deferring that $40,000 gain under IRC § 1400Z-2: federal Schedule D line 10 is unsupported, federal Schedule D line 16 and Form 1040 line 7a drop the unsupported line to $40,000, and Schedule D (540NR) computes line 10 = $40,000, line 11 = $40,000, and blank ($0) on line 12b instead of unsupported (or missing a $40,000 subtraction on a gapped prior-year inclusion event).
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-d-540nr/sources.ts:26`
+- Note from the check: Verified at schedule-d-540nr/sources.ts:26-73 vs federal/8997/resolveInfo.ts:95-117,165-175 and federal/schedule-d/bindings.ts:108-109,441-464: sources.ts never checks Form 8997 gaps (qofScheduleDGaps / form8997Gap). When a QOF fact has a gap, federal Schedule D lines 3/10 return unsupported, federal Schedule D lines 7/15/16 drop the unsupported value to $0 via sum(), and Schedule D (540NR) lines 12a/12b compute a silent adjustment instead of unsupported (and likewise when Form 8997 files by decision with NO_FACTS).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**schedule-d-540nr-F5** (high confidence). Instructions for Schedule D (540NR) Worksheet columns C and D are unclear on whether day proration applies only to line 3 carryover or to all lines 1-3.
+
+- Text, `ca-540nr-sched-d-inst-2025::sec::part-year-residents::b01`: "Columns C and D should be completed taking into account the dates of the transactions. For column C, multiply the amount in column A by the number of days you were a resident divided by 365 days. For column D, multiply the amount in column B by the number of days you were a nonresident divided by 365 days. However, if it's a leap year, use 366 days instead of 365 days."
+- Text, `ca-540nr-sched-d-inst-2025::sec::part-year-residents::b02`: "C Enter amounts earned or received during the portion of the year you were a California resident. | D Enter amounts earned or received from California sources during the portion of the year you were a nonresident."
+- Text, `ca-rtc-2025::sec::s17041::i-1`: "(A) For any part of the taxable year during which the taxpayer was a resident of this state (as defined by Section 17014), all items of gross income and all deductions, regardless of source."
+- Engine: The engine does not compute the Schedule D (540NR) Worksheet for Nonresidents and Part-Year Residents; instead, Schedule CA (540NR) asks the taxpayer to state the completed line 7a column E amount (ca_540nr.california_amount.7a) as a required missing input (schedule-ca-540nr/resolveInfo.ts:63-67). California FTB regulations under R&TC § 17301 are not in the corpus.
+- Effect: A part-year resident (183 resident days, 182 nonresident days in 2025) who sells non-California stock for a $10,000 gain while a nonresident and has no carryover: assigning lines 1-2 by transaction date (prorating only line 3 carryover) gives $0 on Schedule CA (540NR) line 7a column E, whereas prorating all of column A by 183/365 gives $5,014 — a $5,014 difference in California-source capital gain.
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-d-540nr/lines.ts:48`
+- Note from the check: Verified in ca-540nr-sched-d-inst-2025::sec::part-year-residents::b01-b02 vs R&TC § 17041(i)(1) and § 17301: the instructions state that columns C and D should be completed taking transaction dates into account, then immediately direct multiplying column A by resident days/365 and column B by nonresident days/365 without restricting the proration to line 3 (prior-year carryover), and FTB regulations under R&TC § 17301 are absent from the corpus.
+
+**schedule-d-540nr-F7** (high confidence). Instructions include a mislabeled 'for Full-Year Residents' carryover worksheet referencing Form 540NR lines 17-18 and apply worldwide lines 17-18 to nonresident column B carryovers.
+
+- Text, `ca-540nr-sched-d-inst-2025::sec::california-capital-loss-carryover-worksheet-for-full-year-residents::b01`: "1. Enter loss from Schedule D (540NR), line 11, as a positive number. 2. Enter amount from Form 540NR, line 17 3. Enter amount from Form 540NR, line 18."
+- Text, `ca-540nr-sched-d-inst-2025::sec::capital-loss-carryover-worksheet::b01`: "In completing this worksheet, if you were a resident at the end of the year, use the column A amounts shown above; if you were a nonresident, use the column B amounts."
+- Text, `ca-540nr-sched-d-inst-2025::sec::purpose::b01`: "For nonresidents, the computation of California taxable income, capital loss carryovers, and capital loss limitations are determined based upon California source income and loss items only."
+- Engine: The engine does not compute either 2026 Capital Loss Carryover Worksheet; any carryover used in a subsequent year must be entered as a taxpayer-stated fact.
+- Effect: no dollars on the 2025 return (the worksheets compute carryover to tax year 2026; for a 2025 nonresident with $100,000 worldwide taxable income on Form 540NR lines 17-18 and a -$10,000 California-source capital loss with $0 other California-source income, using worldwide lines 17-18 yields a $7,000 carryover to 2026 versus $10,000 if California-source taxable income were used).
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-d-ca/lines.ts:154`
+- Note from the check: Verified in ca-540nr-sched-d-inst-2025::sec::california-capital-loss-carryover-worksheet-for-full-year-residents::b01 and ::capital-loss-carryover-worksheet::b01 vs ::purpose::b01 and R&TC § 17041(i)(3): the 540NR instructions include a worksheet mislabeled 'for Full-Year Residents' referencing Form 540NR lines 17-18, and the nonresident/part-year Capital Loss Carryover Worksheet applies worldwide Form 540NR lines 17-18 to nonresident column B carryovers instead of California-source taxable income (affecting 2026 carryover amounts, no 2025 return dollars).
+
 ## Schedule D-CA (California)
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -8815,6 +10429,363 @@ The instructions of these forms hold worked examples with their results. The mat
 - Code: `engine/src/state/ca/schedule-p/bindings.ts:448`
 - Note from the check: Verified subdivision citation mismatch: Schedule P line 13d instructions cite R&TC § 17260(c) where ca-rtc-2025 (amended by Stats. 2026, Ch. 236 (SB 1435) effective for TY >= 2025) places oil and gas well IDC disallowance in § 17260(b). Zero dollar impact; line 13d is guarded as unsupported.
 
+## Schedule P-540NR (California)
+
+### Class 1: the texts agree and the engine does something else or less
+
+**schedule-p-540nr-F1** (high confidence). Nonresident military servicemember pay is not subtracted from federal AGI or guarded in Part I.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::part-i-alternative-minimum-taxable-income::b01`: "If you are a military servicemember domiciled outside of California, subtract your military pay from your federal AGI."
+- Text, `ca-540nr-sched-p-inst-2025::sec::military-personnel::b01`: "Servicemembers domiciled outside of California, and their spouses/RDPs, may exclude the servicemember's military compensation from gross income when computing the tax rate on nonmilitary income."
+- Text, `ca-rtc-2025::sec::s17140.5::d`: "(C) "Alternative minimum taxable income" for purposes of computing tax imposed under subparagraph (B) of paragraph (3) of subdivision (b) of Section 17062."
+- Engine: Although the engine accepts California residency facts with domicileState and militaryStationState (engine/src/facts/kinds/caResidency.ts:46-48), Part I line 2 multiplies raw Form 540NR line 13 federal AGI by 2.5% without subtracting non-California-domiciled military pay or returning unsupported, and Part I line 15 reads Form 540NR line 19 where Schedule CA (540NR) line 1a column B is static-unsupported and treated as $0 in totals.
+- Effect: For a single military servicemember domiciled in Texas (stationed in California) with $80,000 military pay and $40,000 nonmilitary income ($120,000 federal AGI) who itemizes with $15,000 medical expenses (Schedule A line 4 = $6,000), Part I line 2 enters 2.5% × $120,000 = $3,000 instead of 2.5% × $40,000 = $1,000—overstating Part I line 2 and Part II line 34a by $2,000—and Part I line 15 fails to exclude the $80,000 military pay, inflating Total AMTI (line 21), the California AMT rate (line 42), and California TMT (line 43).
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:165`
+- Note from the check: Distinct Schedule P (540NR) Part I lines 2 and 15 violation under R&TC § 17140.5(d)(1)(C); related to schedule-ca-540nr-F42 (Schedule CA Part III line 29).
+
+**schedule-p-540nr-F4** (high confidence). Part I, line 7 and FTB 3526 gap unconditionally skip non-itemizers without checking or guarding federal Schedule E investment interest.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-7-investment-interest-expense-adjustment::b02`: "If you did not itemize deductions and had investment interest expense, do not enter an adjustment. However, if you reported investment interest expense on federal Schedule E, follow the instructions above for completing form FTB 3526."
+- Engine: ftb3526Gap (engine/src/state/ca/schedule-p-540nr/partII.ts:97-98) returns undefined whenever itemizes(form, info) === false (bypassing gapFor(info, "form-3526")), and 0.line.7_investment_interest_adjustment (engine/src/state/ca/schedule-p/bindings.ts:201-202) returns undefined whenever itemizesForCalifornia !== true, without checking or guarding investment interest reported on federal Schedule E (the engine accepts royalty properties with interest expenses in engine/src/facts/kinds/rental.ts:33-34, 55).
+- Effect: A non-itemizing nonresident who files Schedule P (540NR) (e.g., due to an ISO exercise) and reports Schedule E royalty investment interest with a $4,000 difference between regular and AMT FTB 3526 line 8 gets blank ($0) on Part I line 7 instead of a $4,000 adjustment or an unsupported gap, misstating Total AMTI by $4,000 and Total TMT by $280 (7% × $4,000) before California proration.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-p-540nr/partII.ts:98`
+- Note from the check: Verified in schedule-p-540nr/partII.ts:97-98 (ftb3526Gap) and schedule-p/bindings.ts:201-202: non-itemizers are unconditionally skipped without checking or guarding federal Schedule E investment interest.
+
+**schedule-p-540nr-F5** (high confidence). Unsupported same-year ISO sale on Part I, line 10 and Part II, line 29d is silently treated as $0 by lines 14, 29, 45, and Form 540NR lines 71 and 74.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-10-incentive-stock-options-and-california-qualified-stock-options::b01`: "• The fair market value (FMV) of the stock acquired through the exercise of the option (determined without regard to any lapse restriction) when your rights in the stock first become transferable, or when these rights are no longer subject to a substantial risk of forfeiture, over"
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-10-incentive-stock-options-and-california-qualified-stock-options::b01`: "Increase your AMT basis of any stock acquired through the exercise of an ISO by the amount of the AMT adjustment. If you acquired stock by exercising an ISO and you disposed of that stock in the same year, the tax treatment under regular tax and AMT is the same (no adjustment is required)."
+- Engine: When Form 3921 is on file and isoSharesHeldAtYearEnd === false, 0.line.10_iso_cqso (schedule-p/bindings.ts:214-215) and 1.line.29d_iso_cqso (schedule-p-540nr/partII.ts:118) return unsupported(ISO_SOLD_IN_YEAR_UNSUPPORTED). However, 0.line.14_total_adjustments_preferences (schedule-p/bindings.ts:241-255) and 1.line.29_adjustments_preferences_total (partII.ts:130-131) call sumOrBlank, which silently discards unsupported values as $0 (and isoPartWaits at partII.ts:126-127 is false when line 10 is unsupported). Consequently, Part I lines 14, 19, 21, Part II lines 22–24, 29–30, 40–43, 45, Part III line 25, and Form 540NR lines 71 and 74 compute numeric tax totals treating the unsupported ISO adjustment as $0.
+- Effect: A single part-year resident with $150,000 CA-source wages (standard deduction $5,706) who exercises ISOs on Form 3921 with a $200,000 total spread and sells half the shares in 2025 (isoSharesHeldAtYearEnd = false, leaving $100,000 of held-share ISO AMT spread) gets unsupported on line 10, yet line 14 computes $5,706 (treating line 10 as $0), AMTI = $150,000 instead of $250,000, TMT = $4,008 instead of $11,008, and Form 540NR line 71 silently prints $0 AMT instead of ~$1,000+ or unsupported, understating Form 540NR line 74 total tax.
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:241`
+- Note from the check: Shares Part I line 14 bug with schedule-p-F5 and adds a distinct Schedule P (540NR) Part II bug in partII.ts:118-137 where unsupported line 29d (ISO_SOLD_IN_YEAR_UNSUPPORTED) is dropped as $0 by line 29 (sumOrBlank) and isoPartWaits, cascading to Form 540NR lines 71 and 74.
+
+**schedule-p-540nr-F6** (high confidence). Part I, line 19 returns blank whenever an itemizer has zero Part I adjustments, blanking out Schedule P (540NR) and Form 540NR line 74 total tax.
+
+- Text, `ca-540nr-sched-p-face-2025::sec::face-part-i::b03`: "19 Combine line 14 through line 18"
+- Engine: 1.line.19_combine_lines_14_through_18 returns undefined whenever form["0.line.14_total_adjustments_preferences"] === undefined && itemizesForCalifornia(form, info) === true, assuming an undefined line 14 means line 14 is waiting on FTB 3526. Because line 14 uses sumOrBlank (bindings.ts:241), any California itemizer whose Part I lines 1–13 are all blank/zero (e.g., charitable contributions and/or acquisition mortgage interest only) gets line 14 = undefined, which blanks out lines 19–24, 36–43, 45, Part III lines 2, 3, 11, 22, 25, Form 540NR line 71, and Form 540NR line 74 (540nr/otherTaxes.ts:84-86 returns gapFor(info, "form-3526") = undefined).
+- Effect: A single nonresident renter with $100,000 CA-source AGI who itemizes solely with $20,000 of cash charitable contributions (no property taxes, medical, misc, FTB 3526, or ISO; taxable income $80,000, regular CA tax ~$4,000, AMT $0) gets blank on Schedule P (540NR) lines 19–24, 36–43, 45, Part III line 25, Form 540NR line 71, and Form 540NR line 74 (Total Tax becomes blank instead of ~$4,000, breaking refund/amount due).
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:307`
+- Note from the check: Verified in schedule-p/bindings.ts:304-307 and 540nr/otherTaxes.ts:28,84-86: any California itemizer with blank Part I lines 1-13 (e.g., charitable gifts and/or acquisition mortgage interest only) gets undefined on line 14 and line 19, dropping line 18 (when over the AGI threshold) and blanking Schedule P lines 19-45 and Form 540NR lines 71 and 74 (Total Tax).
+
+**schedule-p-540nr-F16** (high confidence). Part I, lines 16 and 21 silently drop upstream NOL unsupported gaps, bypassing the AMT NOL guard on Form 540NR.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::step-1-amt-nol-for-prior-taxable-year::b01`: "For the taxable year the loss was incurred, complete another form FTB 3805V; FTB 3805Z, Enterprise Zone Deduction and Credit Summary; FTB 3807, Local Agency Military Based Recovery Area Deduction and Credit Summary; or FTB 3809, Targeted Tax Area Deduction and Credit Summary, using your AMT income"
+- Text, `ca-540nr-sched-p-inst-2025::sec::step-3-amt-nol-deduction-for-the-current-taxable-year::b01`: "Enter on line 20 the lesser of the NOL carryover from Step 2 or 90% of the amount on line 19."
+- Text, `usc-26-2025::sec::s56::a-4`: "(4) Alternative tax net operating loss deduction.—The alternative tax net operating loss deduction shall be allowed in lieu of the net operating loss deduction allowed under section 172."
+- Engine: On Form 540NR, Schedule CA (540NR) lines 9b1 and 9b2 column B return unsupported when FTB 3805V is needed (schedule-ca-540nr/bindings.ts:47-48), and line 9b3 column B returns unsupported when FTB 3805Z, 3807, or 3809 files (3805z/figures.ts:47, 3807/figures.ts:52, 3809/figures.ts:53). Because makeFormAccessor (defineForm.ts:145-146) maps unsupported results to undefined and schedule-p-540nr/bindings.ts:102 does not attach gapFor(info, 'form-3805v') to lines 16 or 21, Part I line 16 (sumOrBlank over lines 9b1-9b3 col B) evaluates to undefined on every Form 540NR return. Part I line 21's guard (sum(form['0.line.16_nol_deductions']) > 0) therefore never triggers on Form 540NR, and lines 21-45 and Form 540NR line 71 silently compute AMTI and AMT with line 20 treated as $0.
+- Effect: A single nonresident with $110,000 CA-source wages, $150,000 CA-source ISO spread, standard deduction $5,706, and a $100,000 FTB 3805V NOL carryover (also $100,000 for AMT): Schedule P (540NR) drops the FTB 3805V gap, sets line 16 blank, skips the AMT_NOL_NOT_FIGURED guard, and computes AMTI = $260,000, Total TMT = $11,708, CA TMT = $11,700, and unguarded line 45 AMT = $5,562 (against $6,138 regular tax without NOL); with the $100,000 AMT NOL (capped at 90% of $260,000), AMTI is $160,000 and Total TMT is $4,708 ($7,000 lower Total TMT).
+- Who meets this: common among Form 540NR Schedule P filers who have California NOL carryovers (FTB 3805V, 3805Z, 3807, or 3809)
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:271`
+- Note from the check: Form 540NR-specific cross-form handoff bug: Schedule CA (540NR) lines 9b1-9b3 col B return unsupported for all CA NOL forms (FTB 3805V/3805Z/3807/3809), line 16 drops them to undefined via sumOrBlank without gapFor, and line 21's AMT_NOL_NOT_FIGURED guard never triggers on Form 540NR.
+
+**schedule-p-540nr-F17** (high confidence). Part II, line 32 does not guard when Part II, line 26 adds back a California NOL, treating unsupported line 31 as $0.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-31-california-amt-net-operating-loss-nol-deduction::b01`: "Follow the instructions for Part I, line 20. Enter the AMT NOL from California sources on Part II, line 31, but not more than 90% of the amount on Part II, line 30."
+- Text, `ca-rtc-2025::sec::s17062::b-3-C`: "(iii) For purposes of computing "alternative minimum taxable income of a nonresident or part-year resident," any carryover items, deferred income, suspended losses, or suspended deductions shall only be allowable to the extent that the carryover item, suspended loss, or suspended deduction was"
+- Engine: Part II line 26 (partII.ts:48-55) adds back the absolute value of Schedule CA (540NR) lines 9b1-9b3 column E (which the taxpayer can state via ca_540nr.california_amount.b9b1/b9b2/b9b3). Part II line 31 (1.line.31_california_amt_nol_deduction) is in spec.unsupported, so line 32 reads it as 0 via numberOrBlank(...) ?? 0 and never guards when 1.line.26_nol_adjustment > 0 (the comment at partII.ts:140 inaccurately equates this to Part I line 20, overlooking that Part I line 21 blocks with AMT_NOL_NOT_FIGURED whenever Part I line 16 > 0). Because Part I line 16 is always blank on Form 540NR, Part II line 32 runs and silently leaves the entire California regular NOL add-back in California AMT AGI.
+- Effect: A single nonresident with $200,000 total and CA-source income (before NOL), $5,706 standard deduction, $150,000 CA-source ISO spread, and a stated -$50,000 California NOL on Schedule CA (540NR) line 9b2 column E (with matching $50,000 CA AMT NOL): line 25 = $150,000, line 26 = +$50,000, line 30 = $350,000, and line 42 rate = 0.0516 (Total TMT $18,046 / Total AMTI $350,000). Treating line 31 as $0 yields line 32/40 = $350,000, line 43 CA TMT = $18,060, and line 45 AMT = $7,175 (over $10,885 regular CA tax), whereas allowing the $50,000 CA AMT NOL yields line 32/40 = $300,000, line 43 = $15,480, and line 45 AMT = $4,595 — overstating CA TMT and AMT by $2,580.
+- Who meets this: rare (Form 540NR Schedule P filers with stated California NOL deductions in Schedule CA column E)
+- Code: `engine/src/state/ca/schedule-p-540nr/partII.ts:141`
+- Note from the check: Verified in schedule-p-540nr/partII.ts:48-55,140-149 and caCaliforniaAmounts.ts:65-67: Part II line 32 omits an AMT NOL guard when Part II line 26 adds back a stated California NOL from Schedule CA col E, silently treating unsupported line 31 as $0.
+
+**schedule-p-540nr-F19** (medium confidence). Part I, line 19 and Part II, line 28 silently treat unsupported AMTI trade-or-business exclusion (lines 17 and 27) as $0 for Schedule C/F filers.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-17-amti-exclusion::b01`: "Qualified taxpayers must exclude income from any trade or business when figuring AMTI. If you are a qualified taxpayer, see General Information G, Alternative Minimum Taxable Income (AMTI) Exclusion, and enter your taxable trade or business income on line 17. If zero or less, enter -0-."
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-27-amti-exclusion::b01`: "If you are a qualified taxpayer (see General Information G), enter your trade or business income attributable to both of the following: (1) California sources for any part of the year you were a nonresident, and (2) your income from all sources for any part of the year you were a resident. These"
+- Text, `ca-rtc-2025::sec::s17062::b-4`: "(4) The provisions of Section 55(b)(2) of the Internal Revenue Code, relating to alternative minimum taxable income, shall be modified to provide that alternative minimum taxable income shall not include the income, adjustments, and items of tax preference attributable to any trade or business of a"
+- Text, `ca-rtc-2025::sec::s17062::b-4-A`: "(ii) Has aggregate gross receipts, less returns and allowances, of less than one million dollars ($1,000,000) during the taxable year from all trades or businesses of which the taxpayer is the owner or has an ownership interest, in the amount of that taxpayer's proportionate interest in each trade"
+- Engine: Although 0.line.17_amti_exclusion and 1.line.27_amti_exclusion are listed in spec.unsupported (citing 'no gross receipts fact', even though Schedule C business facts in engine/src/facts/kinds/business.ts:136 include grossReceipts), downstream 1.line.19_combine_lines_14_through_18 (schedule-p/bindings.ts:308) and 1.line.28_combine_lines_25_through_27 (partII.ts:64) read them via numberOrBlank(...) and silently treat them as $0 without guarding when Schedule C or Schedule F business income is present on Schedule CA (540NR), producing unguarded overstated AMTI and AMT on Form 540NR line 71.
+- Effect: A single nonresident sole proprietor with $300,000 Schedule C gross receipts (< $1,000,000), $110,000 CA-source Schedule C net taxable business income (100% CA-source, standard deduction $5,706, Form 540NR line 19 = $104,294, regular CA tax line 37 = $6,143), and $150,000 CA-source ISO spread: excluding the $110,000 business income on lines 17 and 27 yields AMTI = $150,000, Total TMT = $4,008, CA TMT = $4,005, and line 45 AMT = $0; treating lines 17 and 27 as $0 yields AMTI = $260,000, Total TMT = $11,708, CA TMT = $11,700, and line 45 AMT = $5,557 ($5,557 overstated).
+- Who meets this: common (any Form 540NR Schedule C or Schedule F business owner with aggregate gross receipts under $1,000,000 who itemizes or exercises ISOs)
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:308`
+- Note from the check: Verified in schedule-p/bindings.ts:308,466-467, schedule-p-540nr/partII.ts:64, and business.ts:136: lines 19 and 28 silently treat unsupported AMTI trade-or-business exclusion (lines 17 and 27) as $0 for Schedule C/F filers (with stale 'no gross receipts fact' comment).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**schedule-p-540nr-F7** (high confidence). 2015 text of former IRC § 56(b)(1)(B) underlying the 2.5% medical expense addback is missing from library.
+
+- Text, `ca-540nr-sched-p-face-2025::sec::face-part-i::b01`: "2 Medical and dental expenses. Enter the smaller of federal Schedule A (Form 1040), line 4, or 2½% (.025) of federal Form 1040 or 1040-SR, line 11b. See instructions."
+- Text, `ca-rtc-2025::sec::s17062.1::text`: "For the purposes of this chapter, Part VI of Subchapter A of Chapter 1 of Subtitle A of the Internal Revenue Code, relating to alternative minimum tax, as it read on January 1, 2015, shall apply, except as otherwise provided."
+- Engine: Uses MEDICAL_AMT_FLOOR_RATE = 0.025 (2.5% of Form 540NR line 13) capped at Schedule CA (540NR) Part III line 4 column A, matching the 2025 form face and instructions. The underlying January 1, 2015 text of former IRC § 56(b)(1)(B) (10% AMT floor versus 7.5% regular-tax floor) was repealed federally after 2019 and is not held in the 2025 IRC library.
+- Effect: no dollars
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:90`
+
+**schedule-p-540nr-F10** (high confidence). Part I, line 13e instructions cite nonexistent 2025 IRC § 460(e)(5) and stale $10-million ceiling.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-13e-long-term-contracts::b01`: "However, this rule does not apply to: 1) any home construction contract, as defined in IRC Section 460(e)(5), you entered into after June 20, 1988, and before 1991, if you meet the 2-year estimated completion requirement of IRC Section 460(e)(1)(B)(i) and the $10-million ceiling on average annual"
+- Text, `usc-26-2025::sec::s460::e-4`: "(A) Home construction contract.—The term "home construction contract" means any construction contract if 80 percent or more of the estimated total contract costs (as of the close of the taxable year in which the contract was entered into) are reasonably expected to be attributable to activities"
+- Text, `usc-26-2025::sec::s56::a-3`: "The first sentence of this paragraph shall not apply to any residential construction contract (as defined in section 460(e)(4))."
+- Engine: Marks Part I line 13e (0.line.13e_long_term_contracts) and Part II line 29k (1.line.29k_long_term_contracts) as unsupported because the engine has no long-term contract facts.
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:450`
+
+**schedule-p-540nr-F11** (high confidence). Form is silent on four-decimal rounding for lines 38 and 42, line 38 zero floor, and line 38 when line 37 is zero or negative.
+
+- Text, `ca-540nr-sched-p-face-2025::sec::face-part-ii::b03`: "38 AMT Itemized Deduction Percentage. Divide line 32 by line 37. Do not enter more than 1.0000 38 ___ . ___ ___ ___ ___"
+- Text, `ca-540nr-sched-p-face-2025::sec::face-part-ii::b03`: "42 California AMT Rate. Divide line 41 by amount from Part I, line 21 42 ___ . ___ ___ ___ ___"
+- Engine: Rounds both line 38 and line 42 half-up to four decimal places (lines.ts:8-21, 48-50, 61-63; 540nr/lines.ts:36-53, matching FTB Pub. 1100 Example 43 and Form 540NR line 36), floors line 38 at 0.0000 when line 32 is negative, and when line 37 <= 0 enters 1.0000 if line 32 > 0 else 0.0000.
+- Effect: For Total TMT $24,171 / Total AMTI $420,000 = 0.05755 and California AMTI $342,858, rounding line 42 half-up to 0.0576 gives California TMT $19,749 versus $19,714 if truncated to 0.0575 ($35 difference). With California AMT AGI −$50,000, Total AMT AGI $200,000, and $20,000 AMT itemized deductions, flooring line 38 at 0.0000 gives line 39 = $0 and line 40 = −$50,000 instead of unfloored −0.2500 (line 39 = −$5,000, line 40 = −$45,000).
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-p-540nr/lines.ts:48`
+- Note from the check: Distinct Schedule P (540NR) Part II lines 38 and 42 silence on four-decimal rounding, line 38 zero floor, and line 37 <= 0 handling (lines.ts:8-21,48-63); related to schedule-ca-540nr-F16.
+
+**schedule-p-540nr-F12** (high confidence). Form is silent on flooring California TMT on Part II, line 43 at zero when California AMTI (line 40) is negative.
+
+- Text, `ca-540nr-sched-p-face-2025::sec::face-part-ii::b03`: "43 California TMT. Multiply line 40 by line 42"
+- Text, `ca-540nr-sched-p-face-2025::sec::face-part-iii::b01`: "2 Enter the tentative minimum tax from Side 2, Part II, line 43"
+- Text, `ca-540nr-sched-p-face-2025::sec::face-part-iii::b01`: "3 Subtract line 2 from line 1. If zero or less enter 0 and see instructions.- This is your excess tax which may be offset by credits"
+- Engine: californiaTmt (engine/src/state/ca/schedule-p-540nr/lines.ts:71-74) floors Part II line 43 at 0 via atLeast(0, prorated(line40, rate)) when California AMTI (line 40) is negative and line 23 > 0, even though the form face specifies no zero floor on line 43.
+- Effect: For a single filer with positive Total AMTI (line 23 > 0, line 42 rate 0.0526), a California AMT loss of −$60,000 on line 40, and $0 tax, the engine enters $0 on line 43 and Part III lines 2 and 3; an unfloored literal multiplication would enter −$3,156 on line 43 and Part III line 2, creating $3,156 of phantom excess tax on Part III line 3.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-p-540nr/lines.ts:73`
+
+**schedule-p-540nr-F13** (high confidence). Federal VAEIA/SCRA statute (50 U.S.C. § 4001) is outside library and R&TC § 17140.5 has not been updated.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::federal-veterans-auto-and-education-improvement-act-vaeia-of-2022::b01`: "• For any taxable year of the marriage, a servicemember and the spouse of such servicemember may elect to use for purposes of taxation, regardless of the date on which the marriage of the servicemember and the spouse occurred, any of the following:"
+- Engine: The engine does not determine or test residency or VAEIA spouse elections; it relies on taxpayer-stated residency and domicile facts (engine/src/facts/kinds/caResidency.ts:1-6, engine/src/state/ca/schedule-ca-540nr/partI.ts:1-8). The underlying federal SCRA provision (50 U.S.C. § 4001) is outside Title 26 and not in the library, and R&TC § 17140.5 in the library has not been updated to reflect the 2023 VAEIA election.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/facts/kinds/caResidency.ts:3`
+
+**schedule-p-540nr-F14** (high confidence). Repealed statutory authorities for Part I, line 13c (former IRC § 56(a)(6) and former R&TC § 18152.5) are not held in library.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-13c-installment-sales::b01`: "If, for regular tax purposes, you used the installment method to report a non-dealer disposition of property that occurred after August 16, 1986, but before January 1, 1990, and if the obligation that arose from the disposition was an installment obligation to which the proportionate"
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-13c-installment-sales::b01`: "If you received installment sale payments in the current year for sales of QSBS made before January 1, 2013, and you excluded the gain as allowed under R&TC Section 18152.5, multiply the excluded amount by 50% and enter it on this line as a positive amount."
+- Engine: Marks Part I line 13c (0.line.13c_installment_sales) and Part II line 29i (1.line.29i_installment_sales) as unsupported because the engine has no installment sale facts. Both repealed statutory passages (former IRC § 56(a)(6) and former R&TC § 18152.5) are absent from the 2025 statutory library.
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:446`
+
+**schedule-p-540nr-F20** (high confidence). Part I, line 21 MFS worksheet mislabels the $479,188 zero-exemption threshold as 'Maximum exemption amount'.
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::line-21-alternative-minimum-taxable-income::b01`: "Married/RDP taxpayers filing separate tax returns complete the following worksheet if line 21 is more than $479,188. 1. Enter the amount from Schedule P (540NR), Part I, line 21. 2. Maximum exemption amount $479,188. 3. Subtract line 2 from line 1. 4. Multiply line 3 by 25% (.25)."
+- Text, `usc-26-2025::sec::s55::d-2`: "In the case of a taxpayer described in paragraph (1)(C), alternative minimum taxable income shall be increased by the lesser of (i) 25 percent of the excess of alternative minimum taxable income (determined without regard to this sentence) over the minimum amount of such income (as so determined)"
+- Engine: Follows the worksheet arithmetic and statute: sets MFS_LINE_21_THRESHOLD = 479188, MFS_LINE_21_RATE = 0.25, and MFS_LINE_21_CAP = 61830 (the actual MFS exemption amount), adding min(roundDollars((amti - 479188) * 0.25), 61830) when MFS AMTI exceeds $479,188.
+- Effect: no dollars
+- Who meets this: rare (MFS filers with AMTI over $479,188; label error in FTB instructions only)
+- Code: `engine/src/state/ca/schedule-p/bindings.ts:60`
+
+**schedule-p-540nr-F22** (high confidence). Part III instructions contain a wrong cross-reference ('Column (a) through Column (b) Instructions' instead of Column (d)).
+
+- Text, `ca-540nr-sched-p-inst-2025::sec::how-to-compute-the-limitation::b03`: "• Complete column (a) through column (d) for each line on which you are taking a credit. See "Column (a) through Column (b) Instructions.""
+- Text, `ca-540nr-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01`: "(a) Enter the amount of credit available to offset tax. (b) Figure the amount of credit you are able to use this year by entering the smaller of the amount in column (a) or the amount in column (c) from the previous line."
+- Engine: Every Part III credit row on Schedule P (540NR) is guarded as unsupported on Form 540NR, and the underlying delegated Schedule P (540) credit-row bindings implement columns (a) through (d) per Column (a) through Column (d) Instructions.
+- Effect: no dollars
+- Who meets this: common (editorial cross-reference typo in FTB instructions; no dollar impact)
+- Code: `engine/src/state/ca/schedule-p-540nr/partIII.ts:35`
+
+## Schedule RDP (California)
+
+### Class 1: the texts agree and the engine does something else or less
+
+**schedule-rdp-F2** (high confidence). Separate California RDP returns do not split community income on lines without a Column C box.
+
+- Text, `ftb-pub-737-2025::sec::division-of-income::b01`: "If the state of domicile is a community property state, when filing separate returns, each RDP reports half of the community property plus all separate income on his or her return."
+- Text, `ftb-pub-737-2025::sec::page-6-ftb-pub-737-2025::b02`: "Income from separate property is income of the RDP who owns the property. When filing separate returns, the domicile of the RDP who earns the income determines the division of income between the RDPs."
+- Text, `ca-rtc-2025::sec::s18521::d`: "A separate return filed by a domestic partner of a registered domestic partnership shall be subject to the same conditions and limitations applicable to the separate return of a spouse."
+- Text, `cfr-26-2025::sec::s1.66-1::a`: "Married individuals domiciled in a community property state who do not elect to file a joint individual Federal income tax return under section 6013 generally must report half of the total community income earned by the spouses during the taxable year except at times when one of the following"
+- Engine: On a Married/RDP Filing Separately return (mode === "separate"), Schedule RDP copies Form 1040 lines 1a-7a and Schedule 1 lines 1-26 straight into Column A (sources.ts:51-53), leaves Column B blank (worksheet.ts:38-41), has no Column C adjustment box on 48 detail lines including W-2 wages (1a), taxable interest (2b), and ordinary dividends (3b) (rows.ts:58-175), and has no unsupported guard for separate returns. Because federal Form 1040 in the engine sums the filer's own W-2/1099 documents in full without reading Form 8958 (federal/1040/income.ts:32-39), Schedule RDP silently outputs 100% of the filer's unsplit community income on Column D, line 27 Column D, and Form 540 line 13 (which 540/rdpFiling.ts:29 keeps active on RDP filings).
+- Effect: For California-domiciled RDPs filing separately where Partner One earns $100,000 community W-2 wages and Partner Two earns $40,000 community W-2 wages, Partner One should report $70,000 (half of $140,000), but Schedule RDP line 1a Column D, line 10 Column D, line 27 Column D, and Form 540 line 13 report $100,000 — overstating federal AGI for California by $30,000 (and understating Partner Two's return by $30,000).
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-rdp/worksheet.ts:80`
+- Note from the check: Distinct Schedule RDP bug on separate and former RDP returns (cross-ref federal 1040-F20): Schedule RDP never reads modeled Form 8958 facts or emits an unsupported(...) guard for community-property splits, silently passing 100% of unsplit Column A income into Column D and Form 540 line 13 (also leaves a stale 'no fact holds' comment in QUESTIONS.md:72).
+
+**schedule-rdp-F3** (high confidence). Column A transfer silently drops upstream unsupported Form 1040, Schedule 1, and Schedule D lines as $0.
+
+- Text, `ftb-pub-737-2025::sec::column-a::b01`: "Taxpayer One, transfer the amounts from your federal Form 1040, line 1a through line 7a and from your federal Schedule 1 (Form 1040), Additional Income and Adjustments to Income, line 1 through line 26, to column A of the worksheet."
+- Engine: worksheetInput (engine/src/state/ca/schedule-rdp/sources.ts:51-53) reads every upstream Form 1040 and Schedule 1 line through numberOrBlank(form[row.source]). Because makeFormAccessor (defineForm.ts:145-146) returns undefined when an upstream binding returns unsupported(...), own[row.line] silently becomes undefined ($0). ownColumnGap (lines.ts:192-198) only checks sum(own.b10) === input.ownTotalIncome && sum(own.c27) === input.ownAgi; because form-1040.line.9 (federal/1040/income.ts:278) and schedule-1.1.line.26 (federal/schedule-1/bindings.ts:221) also ignore unsupported lines via sum(...), both sides drop unsupported lines (such as Form 1040 lines 1f, 1h, 4b, 5a, 5b, 6b or Schedule 1 Part II lines 12, 21) as $0 and ownColumnGap passes with no gap. Likewise, sources.ts:61 computes ownNetCapital as numberOrBlank(form["schedule-d.1.line.16_combined_gain_loss"]) ?? sum(own["7a"]), which always yields a number (0 when Schedule D line 16 is unsupported or waiting and Form 1040 line 7a is blank), making the guard in lines.ts:184 (if (input.ownNetCapital === undefined) return true) unreachable dead code.
+- Effect: Taxpayer One has $50,000 W-2 wages and a $10,000 taxable pension distribution triggering pensionDistributionsGap (unsupported on Form 1040 line 5b); Partner Two has $60,000 W-2 wages on a joint California RDP return. Because both Form 1040 line 9 and Schedule RDP sources.ts:52 drop unsupported line 5b as $0, ownColumnGap passes ($50,000 === $50,000), Schedule RDP line 5b Column A prints blank, and line 27 Column D (carried to Form 540 line 13) reports $110,000 instead of $120,000 or an unsupported gap ($10,000 too low). Similarly, an unsupported or waiting Schedule D line 16 paired with Partner Two's $5,000 capital gain prints $5,000 on line 7a Column D as if Taxpayer One's capital gain/loss were $0.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/sources.ts:51`
+
+**schedule-rdp-F7** (high confidence). Joint line 6b Social Security recalculation omits Form 8815, Form 8839, and partner Form 4563 exclusion add-backs and guards.
+
+- Text, `usc-26-2025::sec::s86::b`: "(2) Modified adjusted gross income.—For purposes of this subsection, the term "modified adjusted gross income" means adjusted gross income— (A) determined without regard to this section and sections 85(c), 135, 137, 221, 911, 931, and 933, and (B) increased by the amount of interest received or accrued by the taxpayer during the taxable year which is exempt from tax."
+- Text, `irs-1040-inst-2025::sec::use-the-social-security-benefits::b01`: "• You file Form 2555, 4563, or 8815, or you exclude employer-provided adoption benefits or income from sour- ces within Puerto Rico. Instead, use the worksheet in Pub. 915."
+- Text, `ftb-pub-737-2025::sec::line-3b::b03`: "To figure the total taxable amount of your social security benefits, calculate the taxable benefit amount using the Social Security Benefits Worksheet found in the federal Form 1040 instructions."
+- Engine: hasExclusion in sources.ts:32-35 checks only files2555(info), files4563(info), partner.b8d, and partner.c24j. Unlike federal/1040/income.ts:187-188,211-213, Schedule RDP does not add back or guard Form 8815 (IRC § 135 savings bond interest exclusion), Form 8839 (IRC § 137 employer-provided adoption benefits exclusion), or the partner's Form 4563 (IRC § 931 American Samoa exclusion, despite comments at sources.ts:17-22 claiming it covers an American Samoa exclusion on the couple's return), and calls socialSecurityTaxable directly with columnD('2b') (lines.ts:237-248).
+- Effect: Joint RDPs with $20,000 combined gross Social Security benefits, $22,000 other income, and $6,000 excluded Series EE/I savings bond interest on Taxpayer One's Form 8815 (or $6,000 excluded adoption benefits on Taxpayer One's Form 8839 when Partner Two receives the Social Security) have $38,000 combined income and $3,000 taxable benefits under IRC § 86(b)(2)(A), but the engine computes $32,000 combined income and $0 taxable benefits—understating line 6b Column D and line 27 Column D by $3,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/sources.ts:32`
+
+**schedule-rdp-F9** (high confidence). Section B lines 3 and 6 do not compute, prompt for, or guard IRC § 179 MFS or joint limits even when Form 4562 § 179 expensing is present.
+
+- Text, `usc-26-2025::sec::s179::b-1`: "(1) Dollar limitation.—The aggregate cost which may be taken into account under subsection (a) for any taxable year shall not exceed $2,500,000."
+- Text, `usc-26-2025::sec::s179::b-4`: "(4) Married individuals filing separately.—In the case of a husband and wife filing separate returns for the taxable year— (A) such individuals shall be treated as 1 taxpayer for purposes of paragraphs (1) and (2), and (B) unless such individuals elect otherwise, 50 percent of the cost"
+- Text, `ca-rtc-2025::sec::s18521::d`: "A separate return filed by a domestic partner of a registered domestic partnership shall be subject to the same conditions and limitations applicable to the separate return of a spouse."
+- Text, `ftb-pub-737-2025::sec::line-3::b01`: "If you are an RDP filing separately, your deduction is limited to 50% of the total allowable. Enter 50% of the total deduction as a positive number on line 3, column C."
+- Text, `ftb-pub-737-2025::sec::line-6::b01`: "If you are an RDP filing separately, your deduction is limited to 50% of the total allowable. Enter 50% of the total deduction as a positive number on line 6, column C."
+- Engine: Although federal/4562/bindings.ts:19-51 models IRC § 179 expensing up to $2,500,000 on an RDP's single federal return (and guards MFS only when federal filing status is MFS), Schedule RDP marks lines b3 and b6 as optional stated adjustments (rows.ts:102,108) and omits both from requiredAdjustments (resolveInfo.ts:122-141), leaving Column C silently at $0 with no prompt or unsupported(...) guard.
+- Effect: A separate-filing RDP who places $1,500,000 of IRC § 179 property in service on Schedule C or Schedule F (partner $0) deducts $1,500,000 on their single federal return; under IRC § 179(b)(4)'s 50% MFS dollar limit ($1,250,000), federal AGI for California must increase by $250,000 (or $750,000 under Pub. 737's literal text), but the engine defaults Column C to $0, understating line 27 Column D by $250,000.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/resolveInfo.ts:122`
+
+**schedule-rdp-F11** (high confidence). Section B line 3 does not enforce, prompt for, or guard the $5,000 MFS IRC § 194(b) reforestation expensing limit.
+
+- Text, `ftb-pub-737-2025::sec::line-3::b02`: "The aggregate amount of reforestation expenditures, with respect to each qualified timber property, shall not exceed $10,000 ($5,000 if you file as married/RDP filing separately)."
+- Text, `usc-26-2025::sec::s194::b-1`: "The aggregate amount of reforestation expenditures which may be taken into account under subparagraph (A) with respect to each qualified timber property for any taxable year shall not exceed— (i) except as provided in clause (ii) or (iii), $10,000, (ii) in the case of a separate return"
+- Text, `ca-rtc-2025::sec::s18521::d`: "A separate return filed by a domestic partner of a registered domestic partnership shall be subject to the same conditions and limitations applicable to the separate return of a spouse."
+- Engine: Although federal/t-timber/lines.ts:15-16 models Form T reforestation limits ($10,000 single vs. $5,000 MFS) and Schedule C business expenses, Schedule RDP leaves line b3 as an optional stated adjustment (rows.ts:102) omitted from requiredAdjustments (resolveInfo.ts:122-141) with no check on Form T timber facts and no unsupported(...) guard.
+- Effect: A separate-filing RDP who deducted $10,000 of qualified reforestation expenses on Schedule C on their single federal return must add back $5,000 under IRC § 194(b)(1)(B)(ii); because Schedule RDP defaults line 3 Column C to $0 without prompting or guarding, line 27 Column D is $5,000 too low.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/resolveInfo.ts:122`
+- Note from the check: Covers trade-or-business reforestation (heldFor: 'trade_or_business') on Section B line 3 (b3); see schedule-rdp-F22 for investment timber reforestation on Section C line 24d (c24d).
+
+**schedule-rdp-F15** (high confidence). Section B line 8c does not compute, prompt for, or guard IRC § 108(h)(2) qualified mortgage forgiveness caps ($750,000 joint / $375,000 separate) even when Form 982 is filed.
+
+- Text, `ftb-pub-737-2025::sec::mortgage-forgiveness-debt-relief-act::b01`: "Federal allows taxpayers to exclude from income up to $750,000 ($375,000 for married filing separately) of mortgage forgiveness debt. For RDPs filing jointly, if you and your RDP excluded more than $750,000 on your federal tax returns, your federal AGI for California purposes is increased"
+- Text, `ftb-pub-737-2025::sec::mortgage-forgiveness-debt-relief-act::b01`: "For RDPs filing separately, if you excluded more than $375,000 on your federal tax return, your federal AGI for California purposes is increased by the amount which exceeds $375,000."
+- Text, `usc-26-2025::sec::s108::h-2`: "the term "qualified principal residence indebtedness" means acquisition indebtedness (within the meaning of section 163(h)(3)(B), applied by substituting "$750,000 ($375,000" for "$1,000,000 ($500,000" in clause (ii) thereof"
+- Text, `ca-rtc-2025::sec::s18521::d`: "A separate return filed by a domestic partner of a registered domestic partnership shall be subject to the same conditions and limitations applicable to the separate return of a spouse."
+- Engine: Although facts/kinds/canceledDebt.ts and federal/982/lines.ts:14-15 model Form 982 qualified principal residence indebtedness and apply the $750,000 single cap on an RDP's federal return, Schedule RDP marks line b8c as an optional stated adjustment (rows.ts:117) and omits it from requiredAdjustments (resolveInfo.ts:122-141), silently leaving Column C at $0 with no prompt or unsupported(...) guard.
+- Effect: A separate-filing RDP who excluded $500,000 of qualified principal residence mortgage forgiveness on federal Form 982 must add back $125,000 (excess over $375,000) on line 8c Column C (and joint RDPs who excluded $500,000 and $400,000 must add back $150,000); because Schedule RDP defaults Column C to $0 without prompting or guarding, line 8c Column D and line 27 Column D are $125,000 (or $150,000) too low.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/resolveInfo.ts:122`
+
+**schedule-rdp-F17** (high confidence). Line 24c carries a partner's Olympic/Paralympic medal exclusion into Column D without checking the $1,000,000 joint AGI limit or guarding.
+
+- Text, `ftb-pub-737-2025::sec::line-8m::b01`: "To see if these amounts are nontaxable, first figure your adjusted gross income, including the amount of your medals and prize money. If your AGI is not more than $1,000,000 ($500,000 if married filing separately), these amounts are nontaxable"
+- Text, `usc-26-2025::sec::s74::d`: "(A) In general.—Paragraph (1) shall not apply to any taxpayer for any taxable year if the adjusted gross income (determined without regard to this subsection) of such taxpayer for such taxable year exceeds $1,000,000 (half of such amount in the case of a married individual filing a separate return)."
+- Text, `ca-rtc-2025::sec::s17024.5::h-2`: "adjusted gross income, for the purposes of computing limitations based upon adjusted gross income, shall mean the adjusted gross income on a federal tax return computed as if the registered domestic partner or former registered domestic partner was treated as a spouse"
+- Engine: ca_rdp.partner_federal_return accepts both b8m and c24c (facts/kinds/caRdp.ts:77,102), and rows.ts:127,164 copies both into Column B and directly into Column D (worksheet.ts:80-90) with columnC: 'none' and no check or unsupported(...) guard when combined AGI including the medals and prize money exceeds $1,000,000.
+- Effect: If Taxpayer One has $700,000 AGI and Partner Two has $400,000 other income plus $50,000 Olympic prize money (b8m: 50000, c24c: 50000, excluded on Partner Two's single return since single AGI was $450,000 <= $1,000,000), joint AGI including the prize is $1,150,000 > $1,000,000, disallowing the $50,000 exclusion under IRC § 74(d)(2)(A); the engine copies c24c = $50,000 into Column D unguarded, making line 27 Column D $50,000 too low.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/rows.ts:127`
+
+**schedule-rdp-F18** (high confidence). Line 12 unguarded for MFS performing artist disallowance.
+
+- Text, `ftb-pub-737-2025::sec::line-12::b01`: "RDPs may only claim expenses as a performing artist if they file jointly, unless they lived apart from their RDP for the entire year."
+- Text, `usc-26-2025::sec::s62::b-3`: "Except in the case of a husband and wife who lived apart at all times during the taxable year, if the taxpayer is married at the close of the taxable year, subsection (a)(2)(B) shall apply only if the taxpayer and his spouse file a joint return for the taxable year."
+- Text, `ca-rtc-2025::sec::s17021.7::b-1`: "Except as otherwise provided, the domestic partner or former domestic partner of a taxpayer shall be treated as the spouse or former spouse of that taxpayer"
+- Engine: Form 2106 evaluates performingArtistTests using federal filingStatusOf(inputs) (Single or HOH for an RDP), so federal Schedule 1 line 12 includes the performing-artist deduction. Schedule RDP copies schedule-1.1.line.12 into Column A and Column D (rows.ts:144, worksheet.ts:80-89), does not disallow performing-artist expenses when californiaFilingStatus is married_filing_separately (even though Form 2106 facts carry qualification and livedApartFromSpouseAllYear), and omits c12 from requiredAdjustments (resolveInfo.ts:122-141).
+- Effect: An RDP filing Single federally and Married/RDP Filing Separately for California who lived with their RDP during 2025 and deducted $4,000 of qualified performing artist expenses on Form 2106 (Schedule 1 line 12) gets $4,000 on Schedule RDP line 12 Column D instead of $0 unless they volunteer optional ca_rdp.adjustment.c12, overstating line 26 by $4,000 and understating line 27 (and Form 540 line 13) AGI by $4,000.
+- Who meets this: rare (qualified performing artist who is an RDP filing Married/RDP Filing Separately, fully reachable with supported Form 2106 inputs)
+- Code: `engine/src/state/ca/schedule-rdp/resolveInfo.ts:122`
+
+**schedule-rdp-F19** (high confidence). Line 17 omits c17 from required RDP adjustments.
+
+- Text, `ftb-pub-737-2025::sec::line-17::b01`: "Do not include health insurance costs for any month you were eligible to participate in any subsidized health plan maintained by your employer or your domestic partner's employer."
+- Text, `ftb-pub-737-2025::sec::line-17::b01`: "Enter the amount of health insurance cost included for any month you were eligible to participate in any subsidized health plan maintained by your RDP's employer on line 17, column C, as a negative amount."
+- Text, `ftb-pub-737-2025::sec::line-17::b01`: "Enter the amount of health insurance coverage for your RDP and their dependents on line 17, column C, as a positive amount."
+- Text, `usc-26-2025::sec::s162::l-2-B`: "Paragraph (1) shall not apply to any taxpayer for any calendar month for which the taxpayer is eligible to participate in any subsidized health plan maintained by any employer of the taxpayer or of the spouse of, or any dependent, or individual described in subparagraph (D)"
+- Engine: Schedule RDP copies Schedule 1 line 17 (from se_health_plan.* / Form 7206) into Column A and partner.lines.c17 into Column B, and marks c17 as stated (rows.ts:150), but omits c17 from requiredAdjustments (resolveInfo.ts:122-141). Column D therefore computes A + B without prompting for ca_rdp.adjustment.c17 or guarding for months eligible for the RDP's employer-maintained subsidized health plan, and accepts any voluntary positive adjustment without checking the IRC § 162(l)(2)(A) earned-income limit.
+- Effect: A self-employed RDP who deducted $6,000 of self-employed health insurance on federal Schedule 1 line 17 (via se_health_plan.*) while eligible all year for their RDP's employer-maintained subsidized health plan gets $6,000 on Schedule RDP line 17 Column D instead of $0 unless they volunteer optional ca_rdp.adjustment.c17, overstating line 26 by $6,000 and understating line 27 (and Form 540 line 13) AGI by $6,000.
+- Who meets this: common (self-employed RDP with a W-2-employed partner, fully reachable with supported se_health_plan.* and partner return inputs)
+- Code: `engine/src/state/ca/schedule-rdp/resolveInfo.ts:122`
+
+**schedule-rdp-F21** (high confidence). Line 21 skips joint-return dependent checks.
+
+- Text, `ftb-pub-737-2025::sec::line-21::b01`: "Use the Student Loan Interest Deduction Worksheet in the federal Schedule 1 (Form 1040) instructions to determine your student loan interest deduction."
+- Text, `irs-1040-inst-2025::sec::line-21::b01`: "You, or your spouse if filing jointly, aren't claimed as a dependent on someone else's (such as your parent's) 2025 tax return."
+- Text, `usc-26-2025::sec::s221::c`: "No deduction shall be allowed by this section to an individual for the taxable year if a deduction under section 151 with respect to such individual is allowed to another taxpayer for the taxable year beginning in the calendar year in which such individual's taxable year begins."
+- Engine: In federal/schedule-1/studentLoanInterest.ts:71-75, resolveStudentLoanInterest returns { info: {}, missing: [] } immediately whenever Taxpayer One has no Form 1098-E, without reading or asking for student_loan.claimed_as_dependent. On a joint Schedule RDP return where only Taxpayer Two paid qualified student loan interest (partner.studentLoanInterestPaid > 0), sources.ts:39 sees studentLoanClaimedAsDependent === undefined and lines.ts:262 computes up to $2,500 without checking or prompting whether Taxpayer One is claimed as a dependent; additionally, the partner return fact has no field or guard for whether Taxpayer Two is claimed as a dependent (nor for Taxpayer Two's Form 1098-E box 2 or Form 4563).
+- Effect: Joint RDPs with $120,000 combined MAGI where Taxpayer One has no Form 1098-E and can be claimed as a dependent (or where Taxpayer Two can be claimed as a dependent) and Taxpayer Two paid $2,500 of student loan interest get a $2,500 deduction on Schedule RDP line 21 Column D instead of $0, understating line 27 (and Form 540 line 13) AGI by $2,500.
+- Who meets this: rare (joint RDPs where one partner is claimed as a dependent and the other paid student loan interest, reachable with supported partner studentLoanInterestPaid input)
+- Code: `engine/src/state/ca/schedule-rdp/sources.ts:37`
+
+**schedule-rdp-F22** (high confidence). Line 24d unguarded for $5,000 MFS reforestation cap.
+
+- Text, `ftb-pub-737-2025::sec::line-24d::b01`: "The reforestation expenditures shall be allowed as a deduction. The aggregate amount of reforestation expenditures, with respect to each qualified timber property, shall not exceed $10,000 ($5,000 if you file as married/RDP filing separately)."
+- Text, `usc-26-2025::sec::s194::b-1`: "The aggregate amount of reforestation expenditures which may be taken into account under subparagraph (A) with respect to each qualified timber property for any taxable year shall not exceed— (i) except as provided in clause (ii) or (iii), $10,000,"
+- Text, `ca-rtc-2025::sec::s17021.7::b-1`: "the domestic partner or former domestic partner of a taxpayer shall be treated as the spouse or former spouse of that taxpayer"
+- Engine: Form T Part IV (federal/t-timber/resolveInfo.ts:58, lines.ts:15-16) determines the $5,000 vs. $10,000 IRC § 194(b) cap using federal filingStatusOf(inputs) (Single/HOH for RDPs), placing up to $10,000 per property on schedule-1.1.line.24d. Schedule RDP copies line 24d into Column A and Column D (rows.ts:166, worksheet.ts:80-89), omits c24d from requiredAdjustments (resolveInfo.ts:122-141), and neither caps Column D at $5,000 for Married/RDP Filing Separately nor guards joint co-owned properties exceeding $10,000 combined.
+- Effect: An RDP with $10,000 of reforestation expenditures on one investment timber property (Form T Part IV or stated adjustments.reforestation) who files Single federally and Married/RDP Filing Separately for California gets a $10,000 deduction on Schedule RDP line 24d Column D instead of $5,000 unless they volunteer optional ca_rdp.adjustment.c24d, overstating lines 25 and 26 by $5,000 and understating line 27 (and Form 540 line 13) AGI by $5,000.
+- Who meets this: rare (timber-owning RDP filing Married/RDP Filing Separately, fully reachable with supported timber.stand.* Form T or reforestation adjustment inputs)
+- Code: `engine/src/state/ca/schedule-rdp/resolveInfo.ts:122`
+- Note from the check: Covers investment timber reforestation (heldFor: 'investment') fed directly from Form T Part IV to Schedule 1 line 24d (c24d); see schedule-rdp-F11 for trade-or-business reforestation on Section B line 3 (b3).
+
+### Class 2: two texts disagree and the engine follows one
+
+**schedule-rdp-F5** (high confidence). Pub. 737 instructions allow Column C adjustments across lines 1a–7a, 1–8z, and 11–24z while the worksheet form face shades out 48 of 68 detail lines.
+
+- Text, `ftb-pub-737-2025::sec::column-c::b01`: "Use column C to make California RDP adjustments in Part I, Section A, line 1a through line 7a; Section B, line 1 through line 8z; and Section C, line 11 through line 24z"
+- Text, `ftb-pub-737-2025::sec::section-b::b01`: "a Federal net operating loss ( ) ( ) ( )"
+- Engine: Follows the official PDF worksheet form face (catalog.json / rows.ts:58-175), which shades out Column C on 48 of the 68 detail lines (lines 1a–1d, 1f–1g, 2b, 3b; Section B lines 1, 2a, 7, 8a, 8b, 8d–8s, 8u; Section C lines 11, 13–16, 18, 19a, 23, 24a–24c, 24e–24k) and provides Column C boxes only on the remaining 20 detail lines.
+- Effect: When a separate-filing RDP needs a -$30,000 community property adjustment on line 1a wages (or joint RDPs with AGI over $1,000,000 need a -$50,000 adjustment on line 24c for disallowed Olympic medal exclusions), following the form face gives $0 adjustment (leaving line 27 Column D off by $30,000 or $50,000), whereas following the instructions allows entering the Column C adjustment.
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-rdp/rows.ts:58`
+
+**schedule-rdp-F10** (high confidence). Pub. 737 lines 3 and 6 add back 50% of the actual § 179 deduction on a separate return, disagreeing with IRC § 179(b)(4) and 26 CFR § 1.179-2(b)(6)(i).
+
+- Text, `ftb-pub-737-2025::sec::line-3::b01`: "If you are an RDP filing separately, your deduction is limited to 50% of the total allowable. Enter 50% of the total deduction as a positive number on line 3, column C."
+- Text, `ftb-pub-737-2025::sec::line-6::b01`: "If you are an RDP filing separately, your deduction is limited to 50% of the total allowable. Enter 50% of the total deduction as a positive number on line 6, column C."
+- Text, `usc-26-2025::sec::s179::b-4`: "(4) Married individuals filing separately.—In the case of a husband and wife filing separate returns for the taxable year— (A) such individuals shall be treated as 1 taxpayer for purposes of paragraphs (1) and (2), and (B) unless such individuals elect otherwise, 50 percent of the cost"
+- Text, `cfr-26-2025::sec::s1.179-2::b-6-i`: "the dollar limitation of this paragraph (b) for such taxable year is the amount that would be determined under paragraph (b)(5)(i) of this section if the individual filed a joint income tax return under section 6013(a) multiplied by either the percentage elected by the individual"
+- Engine: Delegates lines b3 and b6 Column C to optional unprompted taxpayer-stated adjustments defaulting to $0 (rows.ts:102,108), so by default it matches IRC § 179(b)(4) when the deduction is at or below $1,250,000 and enforces neither text above $1,250,000.
+- Effect: A separate-filing RDP who placed $100,000 of IRC § 179 property in service on Schedule C or Schedule F (partner $0) and deducted $100,000 federally has $0 addback under IRC § 179(b)(4) and 26 CFR § 1.179-2(b)(6)(i) ($100,000 <= $1,250,000 MFS dollar cap), whereas Pub. 737's literal instruction adds back $50,000 on Column C (increasing line 27 Column D by $50,000).
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/rows.ts:102`
+
+**schedule-rdp-F13** (high confidence). Pub. 737 line 5 rental real estate passive loss rules for separate RDPs disagree with IRC § 469(i)(5)'s $12,500 living-apart cap and $0 living-together disallowance.
+
+- Text, `ftb-pub-737-2025::sec::line-5::b01`: "Get federal Form 8582, Passive Activity Loss Limitations, if your modified AGI is over $100,000. If you or your RDP actively participated in a passive rental real estate activity, you can deduct up to $25,000 of loss from the activity from your nonpassive income."
+- Text, `ftb-pub-737-2025::sec::line-5::b01`: "The maximum amount of the special allowance is reduced if your modified AGI is more than $100,000 ($50,000 if you are an RDP filing separately)."
+- Text, `usc-26-2025::sec::s469::i-5`: "(A) In general.—Except as provided in subparagraph (B), in the case of any married individual filing a separate return, this subsection shall be applied by substituting— (i) "$12,500" for "$25,000" each place it appears, (ii) "$50,000" for "$100,000" in paragraph (3)(A)"
+- Text, `usc-26-2025::sec::s469::i-5`: "(B) Taxpayers not living apart.—This subsection shall not apply to a taxpayer who— (i) is a married individual filing a separate return for any taxable year, and (ii) does not live apart from his spouse at all times during such taxable year."
+- Engine: Does not compute Form 8582 for RDPs; requires taxpayer-stated ca_rdp.adjustment.b5 as a missing input whenever this filing must file Schedule E or the partner's Section B line 5 is nonzero (resolveInfo.ts:129-135, rows.ts:106).
+- Effect: A separate-filing RDP living with their partner who has $40,000 MAGI and a $20,000 active rental real estate loss is allowed $0 under IRC § 469(i)(5)(B) (+$20,000 addback on line 5 Column C), whereas Pub. 737 states to get Form 8582 only if MAGI exceeds $100,000 and allows up to $25,000 phased out above $50,000 MAGI ($0 addback)—a $20,000 difference in line 27 Column D.
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-rdp/resolveInfo.ts:135`
+- Note from the check: Distinct Pub. 737 line 5 (federal Form 8582 recalculation) text conflict with IRC § 469(i)(5)(A)-(B); related to 3801-F7 (C2) on Form FTB 3801 face line 8.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**schedule-rdp-F8** (high confidence). Pub. 737 line 6 instructions reverse the Column C subtraction direction and refer to 'line 6' instead of 'line 6b'.
+
+- Text, `ftb-pub-737-2025::sec::line-3b::b04`: "Subtract that amount from the total of the amounts on line 6, combine column A and column B on your California RDP Adjustment Worksheet. Enter the result on line 6, column C."
+- Engine: Applies the adjustment to line 6b (taxable benefits, rows.ts:79) rather than line 6a, and computes Column C as Column D minus (Column A + Column B) (DECISION schedule-rdp-2, worksheet.ts:117-122) so that (Column A + Column B) + Column C always equals Column D.
+- Effect: If Column A + Column B taxable Social Security is $10,000 and recalculated joint taxable Social Security is $15,000, subtracting literally gives -$5,000 in Column C, which under (A + B) + C = D would produce $5,000 in Column D ($10,000 too low); the engine computes +$5,000 in Column C so Column D is $15,000.
+- Who meets this: common
+- Code: `engine/src/state/ca/schedule-rdp/worksheet.ts:117`
+
+**schedule-rdp-F12** (high confidence). Pub. 737 line 3 reforestation adjustment assumes joint RDPs were capped at $5,000 federally and omits MFS addback instructions.
+
+- Text, `ftb-pub-737-2025::sec::line-3::b02`: "If you claimed a reforestation expense deduction in the amount of $5,000 on your federal tax return and you are an RDP filing jointly, enter the difference between your total reforestation expense (up to $10,000 for each qualified timber property) and the amount you deducted"
+- Text, `usc-26-2025::sec::s194::b-1`: "shall not exceed— (i) except as provided in clause (ii) or (iii), $10,000, (ii) in the case of a separate return by a married individual (as defined in section 7703), $5,000, and"
+- Engine: Delegates line 3 Column C to an optional taxpayer-stated signed adjustment (rows.ts:102, worksheet.ts:55-56,80-89) without computing or checking IRC § 194(b) reforestation limits.
+- Effect: Single federal filers already receive the $10,000 per-property limit under IRC § 194(b)(1)(B)(i), so Pub. 737's negative adjustment for a joint RDP capped at $5,000 federally rests on an erroneous premise, while Pub. 737 omits instructions for the $5,000 positive addback when a separate-filing RDP deducted $10,000 federally (or when joint RDPs exceed $10,000 combined on the same qualified timber property).
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/rows.ts:102`
+- Note from the check: Pub. 737 repeats the exact same erroneous $5,000-federal-cap reforestation instruction verbatim on line 24d (ftb-pub-737-2025::sec::line-24d::b01), and rows.ts:165 echoes it in a comment.
+
+**schedule-rdp-F14** (high confidence). Pub. 737 line 5 Column C subtraction wording is ambiguous for negative losses and omits negative adjustments when joint Form 8582 allows a larger loss.
+
+- Text, `ftb-pub-737-2025::sec::line-5::b01`: "If you have a loss, subtract the total allowable loss shown on your recalculated federal Form 8582 from the total of the amounts on line 5, column A and column B. Enter the result on line 5, column C, as a positive number."
+- Text, `usc-26-2025::sec::s469::i-6`: "(D) Participation by spouse.—In determining whether a taxpayer actively participates, the participation of the spouse of the taxpayer shall be taken into account."
+- Engine: Accepts any signed adjustment (positive or negative) in ca_rdp.adjustment.b5 (rows.ts:106) and computes Column D as Column A + Column B + Column C (worksheet.ts:80-89).
+- Effect: If joint RDPs had -$20,000 of disallowed passive rental loss on separate federal returns that becomes allowable on a joint Form 8582 (e.g., via partner passive income or spousal active participation under IRC § 469(i)(6)(D)), a -$20,000 negative Column C adjustment is required; entering +$20,000 as Pub. 737 instructs would overstate line 27 Column D by $40,000, whereas the engine allows entering -$20,000 cleanly.
+- Who meets this: rare
+- Code: `engine/src/state/ca/schedule-rdp/worksheet.ts:80`
+
+**schedule-rdp-F16** (high confidence). Pub. 737 pools employer student-loan educational assistance to a $10,500 joint cap under line 8c, disagreeing with IRC § 127(a)(2)'s $5,250 per-individual limit.
+
+- Text, `ftb-pub-737-2025::sec::mortgage-forgiveness-debt-relief-act::b01`: "An employee currently may exclude $5,250 from income for benefits from an employer-sponsored educational assistance program. For RDPs filing jointly, if you and your RDP excluded more than $10,500 on your federal tax returns, your federal AGI income for California purposes is increased by the amount"
+- Text, `usc-26-2025::sec::s127::a`: "(2) $5,250 maximum exclusion.—If, but for this paragraph, this section would exclude from gross income more than $5,250 of educational assistance furnished to an individual during a calendar year, this section shall apply only to the first $5,250 of such assistance so furnished."
+- Text, `usc-26-2025::sec::s127::c-1`: "(B) the payment by an employer, whether paid to the employee or to a lender, of principal or interest on any qualified education loan (as defined in section 221(d)(1)) incurred by the employee for education of the employee"
+- Engine: Takes no input for employer-sponsored IRC § 127 educational assistance and computes neither cap; line 8c accepts only an optional unprompted taxpayer-stated Column C adjustment (rows.ts:117).
+- Effect: If Taxpayer One excluded $7,000 of employer educational assistance and Partner Two excluded $0, IRC § 127(a)(2) allows only $5,250 per individual ($1,750 income inclusion), whereas Pub. 737's pooled $10,500 joint test adds back $0—a $1,750 difference in line 27 Column D (and Pub. 737 also misplaces this IRC § 127 fringe-benefit rule under line 8c Cancellation of debt).
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/state/ca/schedule-rdp/rows.ts:117`
+- Note from the check: Reclassified from Class 2 to Class 3: the engine has no IRC § 127 input, and on validly filed single federal returns each partner is already capped at $5,250 under IRC § 127(a)(2) so combined exclusions cannot exceed $10,500 ($0 RDP adjustment under either text). The issue is a Pub. 737 drafting and placement error misstating the per-individual cap as a pooled $10,500 joint cap and misplacing § 127 fringe benefits under Line 8c (Cancellation of debt).
+
+**schedule-rdp-F20** (high confidence). Pub. 737 line 20 sign-convention error.
+
+- Text, `ftb-pub-737-2025::sec::line-20::b01`: "Enter the adjustment amount on line 20, column C, as a positive amount."
+- Text, `ftb-pub-737-2025::sec::section-c-3::b01`: "Line 20 IRA Deduction A Taxpayer One B Taxpayer Two C Adjustments D Adjusted Federal Amounts ($5,000) $0 $5,000 $0"
+- Text, `ftb-pub-737-2025::sec::line-26::b01`: "Add line 11 through line 23 and line 25 in column D. Enter the result on line 26, column D."
+- Text, `ftb-pub-737-2025::sec::line-27-total::b01`: "Subtract line 26, column D from line 10, column D. Enter the amount here and on Form 540 or 540NR, line 13."
+- Engine: Per DECISION schedule-rdp-1 (lines.ts:163-172), the engine follows the form's arithmetic (lines 26 and 27) and line 17's sign convention: Column A copies federal Schedule 1 line 20 as a positive deduction ($5,000) and Column C takes a negative adjustment (-$5,000) when the couple's allowable deduction is smaller, producing $0 in Column D.
+- Effect: No dollars on Column D, line 27, or Form 540 line 13 when ca_rdp.adjustment.c20 is entered with the engine's signed-change convention ($5,000 + (-$5,000) = $0, matching ($5,000) + $5,000 = $0); however, a preparer following Pub. 737 line 20's literal instruction to enter +$5,000 in Column C alongside the engine's positive $5,000 Column A would get $10,000 in Column D instead of $0 ($10,000 understatement of AGI).
+- Who meets this: common among joint RDPs whose combined MAGI phases out a traditional IRA deduction
+- Code: `engine/src/state/ca/schedule-rdp/lines.ts:163`
+
 ## Schedule S (California)
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -9044,6 +11015,8 @@ The instructions of these forms hold worked examples with their results. The mat
 - **2210-F8**, Form 2210: Outdated regulations 26 CFR §§ 1.6654-1(a)(4) and 1.6654-2(b)(1) omit NIIT and Additional Medicare Tax vs IRC § 6654(f)(3), (m) and Form 2210. Rejected: Duplicate of already-recorded 1040-F67 (same outdated pre-1986 26 CFR § 1.6654 tax-base regulation excluding AMT and omitting Chapter 2A NIIT and Additional Medicare Tax vs IRC § 6654(f)/(m) at the same code location 2210/returnAmounts.ts:16).
 - **2210-F9**, Form 2210: Outdated regulation 26 CFR § 1.6654-2(a)(1)(i) omits 110% higher-income prior-year safe harbor vs IRC § 6654(d)(1)(C) and Form 2210. Rejected: Exact duplicate of already-recorded 1040-F68 (outdated 26 CFR § 1.6654-2(a)(1)(i) omitting the 110% high-income prior-year safe harbor required by IRC § 6654(d)(1)(C) on 2210/partI.ts).
 - **2210-F24**, Form 2210: Schedule AI line 16 and IRC § 6654(f) include AMT and Chapter 2A NIIT while outdated 26 CFR § 1.6654-2(b)(1) excludes them. Rejected: Duplicate of already-recorded 1040-F67 (and within-form duplicate of 2210-F8 across merged chunks): same outdated pre-1986 26 CFR § 1.6654 definition of tax excluding AMT and omitting Chapter 2A NIIT vs current IRC § 6654(f); engine follows current statute in both Part I and Schedule AI.
+- **3461-F8**, FTB 3461: Line 14b instructions cap prior-year carryover deduction at business income alone, disagreeing with CA R&TC § 17560.5(b)(4) and Form FTB 3461 line 16 arithmetic. Rejected: Exact duplicate of already-kept schedule-ca-F31 (Class 2): same codeRef (engine/src/state/ca/3461/lines.ts:171, carryoverUsed), same conflict between ca-3461-inst-2025::sec::line-14b::b01 and CA R&TC § 17560.5(b)(4) / FTB 3461 line 16 arithmetic, and same Schedule CA line 8z column B dollar effect.
+- **3461-F11**, FTB 3461: Instructions are silent on trade-or-business classification of partnership guaranteed payments and trust/estate K-1 box 6 income. Rejected: Exact duplicate of already-kept 461-F8 (Class 3): same shared helper (engine/src/federal/461/classify.ts:79-87), same underlying IRC § 461(l)(4) and instruction silence (incorporated verbatim by CA R&TC § 17560.5(b)(1)) on partnership guaranteed payments and trust/estate K-1 box 6, adding no distinct California statutory divergence or code path.
 - **3514-F4**, FTB 3514: A head of household with a qualifying child skips the separated-spouse questions. Rejected: Same result under both readings: a married person can be head of household only when section 7703(b) treats them as unmarried, which already needs a separate home for the last 6 months.
 - **3514-F7**, FTB 3514: A nonresident alien on a joint return: the instructions allow the credit, the statute asks for an election. Rejected: Same result under both readings: a joint return with a nonresident alien spouse exists only with the section 6013(g) or (h) election.
 - **3800-F2**, Form 3800: Part II, line 7 silently treats an unsupported Form 4255 recapture on Schedule 2, line 1z as $0. Rejected: Duplicate of 3800-F14, which covers the same silent $0 coercion of unsupported Form 4255 / Schedule 2 line 1z sub-lines in tax.ts:46-56 along with Form 8962, Form 8936 repayment, and unsupported Form 1040 line 16.
@@ -9056,6 +11029,30 @@ The instructions of these forms hold worked examples with their results. The mat
 - **3800-F35**, Form 3800: Part V column (k) does not reduce research credit carryforward by Form 6765 payroll tax credit election. Rejected: Duplicate of 3800-F12 (same failure in breakdown.ts:107 to subtract Form 6765 line 36 payroll tax credit election from Part V column (k) carryforward).
 - **3800-F36**, Form 3800: Part IV column (g) instructions erroneously equate line 7 to Part II lines 33, 34, and 35. Rejected: Duplicate of 3800-F7 (same erroneous Part IV column (g) instruction equating line 7 to Part II lines 33-35 in part-iv-2::b04).
 - **3800-F37**, Form 3800: Part IV column (i) instruction formula carries forward expiring 20th-year (2005) credits to 2026 contrary to IRC section 39(a)(2). Rejected: Duplicate of 3800-F8 (same conflict between Part IV column (i) subtraction formula in form.ts:247-256 and the 20-year statutory carryforward expiration for 2005 credits under IRC § 39(a)(1)-(2)).
+- **3801-F1**, FTB 3801: Real estate professional's Form 4835 farm rental loss fails to trigger FTB 3801. Rejected: Exact duplicate of already-kept schedule-ca-F23 (Class 1): same codeRef (engine/src/state/ca/3801/formScope.ts:112-115 reading federal/4835/result.ts:60-64), same CA R&TC § 17561(a) nonconformity violation for a real estate professional's materially participated Form 4835 farm rental loss, same bypass of FTB 3801's FARM_GAP trigger, and same unadjusted Schedule CA line 5 dollar effect.
+- **3801-F8**, FTB 3801: Form 8582 line 6 instructions exclude the deductible half of self-employment tax from MAGI, which IRC § 469(i)(3)(E) does not list. Rejected: Exact duplicate of already-kept 8582-F4 (Class 2): same shared helper (engine/src/federal/8582/magi.ts:61-73), same conflict between irs-8582-inst-2025::sec::line-6::b01 and usc-26-2025::sec::s469::i-3-E on excluding the IRC § 164(f) self-employment tax deduction from MAGI. Unlike 8582-cr-F14 (where Form 8582-CR's own instructions independently state the exclusion for a distinct $200k-$250k credit phaseout), FTB 3801 instructions simply direct copying federal Form 8582 line 6 and CA R&TC § 17024.5(h)(2) / § 17551(a) incorporate federal MAGI verbatim, adding no distinct California statutory divergence or code path.
+- **3801-cr-F1**, FTB 3801-CR: Line 10 MAGI floors nonpassive subtotal at zero before adding net passive income. Rejected: Exact duplicate of already-recorded 8582-cr-F11: FTB 3801-CR line 10 (state/ca/3801-cr/returnInputs.ts:106) delegates directly to federal Form 8582-CR's magiOf() (federal/8582-cr/returnInputs.ts:144-152) and modifiedAgi() (federal/8582/magi.ts:178) with no distinct California rule or code bug.
+- **3801-cr-F9**, FTB 3801-CR: Form 8582-CR line 10 instructions include net passive income in line 10 MAGI while IRS Pub. 925 excludes it. Rejected: Exact duplicate of already-recorded 8582-cr-F15: the conflict between federal Form 8582-CR instructions / IRC § 469(i)(3)(E)(iv) and IRS Pub. 925 on including net passive income in federal MAGI is identical, and FTB 3801-CR line 10 (state/ca/3801-cr/returnInputs.ts:106) delegates directly to federal/8582-cr/returnInputs.ts:130-152 (Decision A45).
+- **3803-F9**, FTB 3803: Line 9 $14 vs $13.50. Rejected: Whole-dollar rounding authorized by California statute, not a substantive conflict: R&TC § 17041(g)(2) yields 1% × $1,350 = $13.50, and R&TC § 18623(a)(2) expressly authorizes FTB to round fractional amounts of $0.50 or more up to the next whole dollar ($14) on returns and forms. Every dollar box on Form FTB 3803 (including line 9) is a preprinted whole-dollar ('|00') field, and the engine computes whole-dollar returns only (roundDollars(1350 * 0.01) === 14, identical to rounding line 8 = $1,250 from $12.50 to $13 per form).
+- **3804-cr-F2**, FTB 3804-CR: Schedule P path for Part II line 4 silently treats unsupported or blocked earlier credits as $0. Rejected: Exact duplicate of schedule-p-F6, which already records that Schedule P Part III balance lookups (balanceBeforeLine20 at schedule-p/partIII.ts:126-132 and lastTaxBalance at schedule-p/bindings.ts:132-138, 392-410) skip unsupported Section A2/B2 credit rows via numberOrBlank and pass inflated credit-used figures to FTB 3804-CR Part II line 4 (3804-cr/creditUsed.ts:144) and understated carryover to line 5. On 3804-cr itself, creditUsed.ts:144 does not coerce an unsupported Schedule P line 21 to $0 (it would return undefined/blank); the bug lives solely in Schedule P Part III.
+- **3805e-F4**, FTB 3805E: Line 29a omits 453(e)(2)(B) risk-of-loss suspension. Rejected: Exact duplicate of already-kept 6252-F6 (Class 2): same shared helper (engine/src/federal/6252/relatedParty.ts:37-40, 66-68), same IRC § 453(e)(2)(B) risk-of-loss tolling rule incorporated verbatim by Cal. R&TC § 17551(a), and same verbatim line 29a omission on Form 6252 and FTB 3805E, adding no distinct California code path or statutory divergence.
+- **3805e-F8**, FTB 3805E: 26 CFR Parts 15A and 16A missing from library. Rejected: Exact duplicate of already-kept federal library-limit findings 6252-F13 and schedule-d-ca-F8 (26 CFR Part 15A / Temp. Reg. § 15A.453-1) and 4797-F15 (26 CFR Part 16A / Temp. Reg. § 16A.1255-1); FTB 3805E delegates directly to federal Form 6252 and engine/src/federal/6252/lines.ts, adding no California-specific library limit.
+- **3805p-F3**, FTB 3805P: SIMPLE IRA 6% tax base omits indirect IRA rollovers, overtaxing non-IRA early distributions at 6%. Rejected: Subsumed by 3805p-F25, which covers the same SIMPLE IRA indirect-rollover bug at resolveInfo.ts:164 alongside the Roth SIMPLE IRA (code JS) 2.5% fallback bug.
+- **3805p-F14**, FTB 3805P: General Information public safety employee exception omits 25-years-of-service rule and private-sector firefighters. Rejected: No actual text conflict: general-information::b04 is a historical note confirming California conforms to the 2006 PPA public-safety exception; the same instructions affirm SECURE 2.0 conformity in general-information::b02 and expressly include the 25-years-of-service rule and private-sector firefighters in Line 2 Exception 01.
+- **3805p-F17**, FTB 3805P: Exact boundary day for attaining age 59.5 is not settled in the library; engine uses a July 1, 1965 cutoff for automatic Exception 12. Rejected: Exact duplicate of already-recorded finding 5329-F11 (same shared age59AndAHalfIn2025 helper in birthDate.ts:97 and same IRC § 72(t)(2)(A)(i) statutory silence).
+- **3805p-F18**, FTB 3805P: Line 1 omits designated Roth in-plan rollover recapture (box 10) and taxes corrective distributions (codes 18/1P) when no exception is claimed. Rejected: Duplicate of 3805p-F4 (corrective codes 18/1P) and 3805p-F7 (designated Roth code 1B box 10 recapture) merged from slice 1.
+- **3805p-F19**, FTB 3805P: Line 1 omits IRA prohibited transaction distributions reported with Form 1099-R box 7 code 5. Rejected: Exact duplicate of 3805p-F6 merged from slice 1.
+- **3805p-F21**, FTB 3805P: Stated exceptions on early Roth IRA (box 7 code J) distributions are silently ignored. Rejected: Exact duplicate of 3805p-F2 merged from slice 1.
+- **3805p-F22**, FTB 3805P: California exception codes 24 (qualified disaster distributions) and 25 (FTB notice to withhold) are rejected as invalid, and Form 8915-F disaster distributions are not excluded from line 1. Rejected: Exact duplicate of 3805p-F1 merged from slice 1.
+- **3805p-F23**, FTB 3805P: Exception 05 (deductible medical expenses) is accepted on nonqualified annuity and modified endowment contract distributions (box 7 code D). Rejected: Duplicate of already-recorded finding 5329-F6 (same shared plan-type validation in federal/5329/partI.ts:152 omitting box 7 code D nonqualified annuity/MEC check; fixing 5329/partI.ts fixes FTB 3805P as well).
+- **3805p-F24**, FTB 3805P: Stated exceptions 09 ($10,000), 22 ($10,300), and 23 ($1,000 / one per year) are not capped at their statutory limits. Rejected: Duplicate of already-recorded finding 5329-F7 (same shared excludedAmount/line2 logic in federal/5329/lines.ts:32 omitting statutory caps on exceptions 09, 22, and 23).
+- **3805p-F26**, FTB 3805P: Standalone Form FTB 3805P filing is omitted when the taxpayer is not required to file Form 540. Rejected: Exact duplicate of 3805p-F10 merged from slice 1.
+- **3805p-F27**, FTB 3805P: Form 540 line 63 sums FTB 3805P lines with sumOrBlank, silently dropping an unsupported or waiting FTB 3805P tax line as $0 whenever another line 63 tax is present. Rejected: Exact duplicate of 3805p-F9 merged from slice 1.
+- **3805p-F28**, FTB 3805P: Part III lines 9–11 return unsupported with a stale message claiming federal Form 8853 is not modeled whenever Form 8853 is not filed. Rejected: Exact duplicate of 3805p-F11 merged from slice 1.
+- **3805p-F29**, FTB 3805P: Full Archer MSA-to-HSA rollover (Form 8853 line 6b > 0, line 8 = 0) fails to trigger Form FTB 3805P, bypassing the rollover guard. Rejected: Exact duplicate of 3805p-F8 merged from slice 1.
+- **3805p-F32**, FTB 3805P: Uncodified Pub. L. 99-514 March 1, 1986 transition rule for exception code 14 is absent from the statute library. Rejected: Duplicate of already-recorded finding 5329-F13 (same missing uncodified Pub. L. 99-514 March 1, 1986 federal transition rule and shared federal/5329/partI.ts:147; CA R&TC § 17085(a) is present in the library).
+- **3840-F3**, FTB 3840: Receipt deadline ignores due date. Rejected: Exact duplicate of 8824-F1: FTB 3840 delegates Side 1 Part I/II qualification directly to federal/8824/exchange.ts deadlineGap() under the same IRC § 1031(a)(3)(B)(ii) receipt-deadline rule, adding no distinct bug or statutory violation on FTB 3840.
+- **3840-F6**, FTB 3840: L16 §1245 cap conflict. Rejected: Exact duplicate of 8824-F12: FTB 3840 Side 1 line 16 simply copies federal Form 8824 line 21 from federal/8824/lines.ts section1245Recapture(), reproducing the identical Form 8824 line 21 vs. IRC § 1245(a)(1) conflict already recorded in 8824-F12.
 - **4562-F13**, Form 4562: Part III lines 19a-19j do not check asset validation gaps and report listed property and non-2025 assets. Rejected: Within-form duplicate/subset of 4562-F31 (same codeRef engine/src/federal/4562/rows.ts:33). 4562-F31 covers both assetGap (listed property, non-2025 assets, invalid method/convention) and conventionGap (mid-quarter 40% test and personalPropertyInOtherActivities) not propagated to lines 19a-19j.
 - **4562-F19**, Form 4562: Form 3468 section 50(c) investment credit basis adjustments do not reduce Form 4562 depreciable basis. Rejected: Within-form duplicate/subset of 4562-F29 (same omitted basis reduction in activitiesOnReturn.ts and 4562/assets.ts:94). 4562-F29 covers both Form 3468 (§ 50(c) and § 48D(d)(5)) and Form 8911 (§ 30C) across both line 14 and lines 19a-19j.
 - **4562-F30**, Form 4562: Form 7205 (§ 179D) and Form 8908 (§ 45L) basis reductions apply before business-use percentage. Rejected: Exact within-form duplicate of 4562-F20 (same codeRef engine/src/facts/kinds/activitiesOnReturn.ts:374, Form 7205 and Form 8908 basis reductions applied to gross cost before businessUsePercent).
@@ -9081,6 +11078,9 @@ The instructions of these forms hold worked examples with their results. The mat
 - **5695-F35**, Form 5695: Line 31 silently treats unsupported or blocked upstream Schedule 3 credits as $0. Rejected: Exact duplicate of 5695-F19 across merged slices (line 31 silently treats unsupported or blocked upstream Schedule 3 credits as $0).
 - **5695-F37**, Form 5695: Instructions and engine require a 4-character QMID for 2025 instead of IRC section 25C(h)(1)(B)'s unique per-item PIN. Rejected: Exact duplicate of 5695-F6 across merged slices (4-character QMID in 2025 instructions vs. item-unique PIN in IRC § 25C(h)(1)(B)).
 - **5695-F41**, Form 5695: Written manufacturer-certification reliance safe harbor for qualified energy property has no statutory or 26 CFR basis in library. Rejected: Duplicate of 5695-F31 across merged slices (same library-limit finding that written manufacturer-certification reliance has no statutory or 26 CFR basis in the library, here for Part II Section B).
+- **5805-F11**, FTB 5805: Worksheet II (Regular Method) is unimplemented and unguarded for Form 540 filers with estimated payments or a 2024 overpayment credit. Rejected: Cross-chunk duplicate of 5805-F9: both target bindings.ts:61-78 and the exact same defect (1.part2.line_8 unsupported gap not propagated to line_9..13, silently treating ca_payments.estimated_tax and ca_payments.prior_year_overpayment_applied as $0 while running the Short Method unconditionally instead of implementing or guarding Worksheet II).
+- **5805-F12**, FTB 5805: Part III lines 14a–23 run unconditionally and silently treat unsupported upstream Part III fields as $0. Rejected: Cross-chunk duplicate of 5805-F10: 5805-F10 already covers all 42 unconditionally bound Part III fields in bindings.ts:79-259 swallowing unsupported upstream Part III lines as $0 when Part I line 2 is not Yes; 5805-F12 merely repeats the lines 14a-23 subset (bindings.ts:119-258) from chunk 1 with no new root cause or dollar impact.
+- **5805-F13**, FTB 5805: Part III, line 14b col (d) omits Form 540NR lines 71–72 and silently treats an unsupported Form 540 line 62 as $0. Rejected: Duplicate of 5805-F1 (FTB 5805 filing on Form 540NR without checking must_file_ca_540, while Form 540NR line 123 itself guards FTB 5805), 5805-F3 (silently treating unsupported Form 540 line 62 as $0 via sum()), and 5805-F10 (unconditional population of Part III including 3.part3.line_14b_col_d when Part III is unmodeled and not elected), with no independent dollar impact.
 - **6198-F4**, Form 6198: Line 5 proration formula disagrees with Reg. 1.469-2T(d)(6)(iii) and its own example; engine follows the regulation. Rejected: Duplicate across merged slices of 6198-F21, which covers the same Form 6198 multi-loss proration conflict against 26 CFR § 1.469-2T(d)(6)(iii) on allocateLoss (engine/src/federal/6198/lines.ts:193) and cites both the Line 5 and Part IV instruction blocks.
 - **6198-F11**, Form 6198: Passive Schedule C business with Form 6198 loss is neither routed to Form 8582 nor marked unsupported. Rejected: Duplicate of already-recorded finding schedule-c-F2 (engine/src/federal/schedule-c/lines.ts:232). Form 6198 itself runs before Form 8582 under 26 CFR § 1.469-2T(d)(6)(i) and correctly prints the at-risk-allowed loss on line 21; the downstream bug (silently blanking Schedule C line 31 without routing to Form 8582 or returning unsupported when materiallyParticipated === false) is identical to schedule-c-F2.
 - **6198-F13**, Form 6198: Line 11 Worksheet instructions for lines 3a and 3b contain a wrong cross-reference ('line 16, item (2), earlier'). Rejected: Trivial directional word typo ('earlier' instead of 'later' on p. 5 vs. p. 7) where the cross-referenced target ('line 16, item (2)') is the exact right section for the basis rules; causes no ambiguity and no dollar impact.
@@ -9185,6 +11185,13 @@ The instructions of these forms hold worked examples with their results. The mat
 - **schedule-d-F20**, Schedule D: Stale comment at schedule-d/bindings.ts:126-127 claims neither the line 18 nor line 19 worksheet is modeled. Rejected: Exact duplicate of schedule-d-F5 (same stale comment at schedule-d/bindings.ts:126-127 and WORKSHEETS.line19.worksheet label at bindings.ts:137).
 - **schedule-d-F28**, Schedule D: Form 1040 line 16 silently falls back to QDCG when Schedule D line 18/19 is unsupported. Rejected: Duplicate of schedule-d-F4 (same 1040/qdcgInputs.ts:94-99, 1040/taxOnIncome.ts:52-53, and schedule-d/bindings.ts:162-181,423-430 fallback to QDCG when lines 18/19 are unsupported); Form 6252 worksheetLine12 detail is recorded in schedule-d-F4's note.
 - **schedule-d-F30**, Schedule D: Stale comment claims neither Schedule D line 18 nor line 19 worksheet is modeled. Rejected: Exact duplicate of schedule-d-F5 (same stale comment at schedule-d/bindings.ts:126-127 and WORKSHEETS.line19.worksheet label at bindings.ts:137).
+- **schedule-d-1-F3**, Schedule D-1 (California): Section 1250 straight-line check drops 1971-1976 additional depreciation when post-1976 field is undefined. Rejected: Exact duplicate of already-kept finding 4797-F6 (and internal duplicate of schedule-d-1-F8): Schedule D-1 delegates directly to shared section1250Lines at engine/src/federal/4797/properties.ts:126, which returns { line26g: 0 } whenever additionalDepreciationAfter1975 is undefined without checking additionalDepreciation1970To1975; fixing 4797-F6 resolves Schedule D-1 line 29d/29g as well.
+- **schedule-d-1-F5**, Schedule D-1 (California): Line 1a omits Form 1099-B gross proceeds. Rejected: Informational/printing only with no dollar impact (line 1a does not feed any gain, loss, or tax computation), and out of scope / unreachable today because BusinessPropertySaleFactValue has no Form 1099-B linkage and section 475(f) traders or barter exchanges are not modeled on Form 4797 or Schedule D-1 (consistent with 4797-R43).
+- **schedule-d-1-F6**, Schedule D-1 (California): Line 29c residential rental skip follows IRC Section 1250(a)(2)(B)(iii) and federal Form 4797 against California Schedule D-1 face. Rejected: Exact duplicate of schedule-d-1-F10 across merged chunks (same Class 2 disagreement between Schedule D-1 face lines 29c/29e and IRC § 1250(a)(2)(B)(iii) / R&TC § 18151 at engine/src/federal/4797/properties.ts:130; schedule-d-1-F10 covers both lines 29c and 29e and subsidized housing more completely).
+- **schedule-d-1-F8**, Schedule D-1 (California): Line 29d additional depreciation (1971–1976) is dropped when post-1976 additional depreciation is omitted. Rejected: Exact duplicate of already-kept finding 4797-F6 and internal duplicate of schedule-d-1-F3 (same shared section1250Lines early return at engine/src/federal/4797/properties.ts:126).
+- **schedule-d-540nr-F1**, Schedule D-540NR (California): Line 10 enters $0 instead of Form 1040 line 7a when Form 8814 reports a child's capital gain distributions without federal Schedule D or parent 1099-DIV box 2a. Rejected: Exact duplicate of schedule-d-ca-F2 in shared engine/src/state/ca/schedule-d-ca/bindings.ts:108 (federalCapitalGain returning $0 for standalone Form 8814 child capital gains and numberOrBlank converting unsupported Form 1040 line 7a to blank). Adds no new dollar impact on Schedule D (540NR), because schedule-d-540nr/sources.ts:40-44 already guards Form 8814 as unsupported on lines 4-12b and Schedule CA (540NR) line 7a columns B and C.
+- **schedule-d-540nr-F6**, Schedule D-540NR (California): Form face and instructions for lines 8 and 11 are silent on the zero net gain/loss case (line 4 equals line 7). Rejected: No genuine legal ambiguity or second tenable dollar reading: combining equal gains and losses (line 4 minus line 7 = 0) is elementary arithmetic unambiguously fixed at $0 by R&TC § 18151 / IRC § 1211(b) and the form face ('Combine line 4 and line 7'), unlike division-by-zero silences, and schedule-d-ca/lines.ts:149-167 already computes $0 on lines 8 and 11 and produces the right adjustment on lines 12a and 12b.
+- **schedule-d-540nr-F8**, Schedule D-540NR (California): Stated Schedule CA (540NR) line 7a column E accepts losses beyond the $3,000 ($1,500 MFS) statutory capital loss deduction limit. Rejected: Exact duplicate of schedule-ca-540nr-F38 (and its merged duplicate schedule-ca-540nr-F56) in engine/src/state/ca/schedule-ca-540nr/columns.ts:140: schedule-ca-540nr-F38 already records that statedLine accepts unchecked ca_540nr.california_amount.7a values in Column E without enforcing the -$3,000 (-$1,500 MFS) statutory capital loss limit.
 - **schedule-d-ca-F6**, Schedule D-CA (California): California Capital Loss Carryover Worksheet to 2026 is not computed or output. Rejected: The 8-line California Capital Loss Carryover Worksheet computes a next-year (2026) carryover solely for taxpayer recordkeeping, corresponds to no field on 2025 Schedule D (540) or Form 540, and has zero dollar impact on the 2025 return (consistent with federal Schedule D, where 2025-to-2026 capital loss carryover worksheets are out of scope for 2025 return bindings).
 - **schedule-e-F8**, Schedule E: An explicit decision setting must_file_8582 to false lets Schedule E line 22 allow an unlimited active rental loss without checking the $25,000/$12,500 loss cap, $100,000/$50,000 MAGI cap, or MFS living-apart test. Rejected: Exact duplicate of already-recorded finding 8582-F3 (C4), which covers the same loophole at schedule-e/totals.ts:46-64 where setting decisions.scope.must_file_8582 to false allows the entire active rental real estate loss on Schedule E line 22 without checking the $25,000/$12,500 loss cap, $100,000/$50,000 MAGI limit, or MFS living-apart conditions.
 - **schedule-e-F13**, Schedule E: Lines 12 and 13 omit Form 8990 section 163(j) limit. Rejected: Exact duplicate of schedule-e-F2 (from merged chunks R08 and R93), covering the same omission of the Form 8990 section 163(j) business interest limitation on Schedule E lines 12 and 13.
@@ -9193,3 +11200,14 @@ The instructions of these forms hold worked examples with their results. The mat
 - **schedule-p-F14**, Schedule P (California): Part III omits aggregate $5,000,000 business credit cap and FTB 3870 column (d) subtraction across unguarded credit sources. Rejected: Duplicate of schedule-p-F3 across merged matcher chunks: both flag the same missing aggregate $5,000,000 business credit cap across Part III and the same four unguarded credit feeders (FTB 3507, 3541, 3805Z, and 3801-CR); FTB 3870 column (d) subtraction applies only to credits disallowed by that $5,000,000 cap.
 - **schedule-p-F15**, Schedule P (California): Stale comments in partIII.ts and bindings.ts claim modeled Part III lines and Part I lines 7/10 are unmodeled. Rejected: Exact duplicate (strict subset) of schedule-p-F7 across merged matcher chunks: all three stale comments cited (partIII.ts:2-5, partIII.ts:261, bindings.ts:465) are already covered in schedule-p-F7.
 - **schedule-p-F17**, Schedule P (California): Child and Dependent Care Credit (line 5) applied before Section A2/B2 business credits per Schedule P layout, conflicting with R&TC § 17039.4(j). Rejected: Exact duplicate of schedule-p-F8 across merged matcher chunks: both flag the same conflict between Schedule P's Section A1 line 5 ordering for Child and Dependent Care Credit and R&TC § 17039.4(j)/(c)(4).
+- **schedule-p-540nr-F2**, Schedule P-540NR (California): Resolver tests federal itemize_vs_standard instead of California itemizing, omitting Schedule P (540NR) for California-only itemizers. Rejected: Exact duplicate of schedule-p-F2 (and 540-F13): schedule-p-540nr/resolveInfo.ts:26 delegates directly to schedule-p/resolveInfo.ts:51 (decisions.itemize_vs_standard === 'itemized') with no distinct Schedule P (540NR) code path or violation.
+- **schedule-p-540nr-F3**, Schedule P-540NR (California): Resolver omits Section A1 child and dependent care expenses credit (FTB 3506) from filing triggers and credit count. Rejected: Exact duplicate of schedule-p-F1 (delegated to schedule-p/resolveInfo.ts:83 and creditCount.ts) and guarded with no dollar impact on Form 540NR because Form 540NR lines 50, 62, and 63 independently return gapFor(info, 'form-3506').
+- **schedule-p-540nr-F8**, Schedule P-540NR (California): Part I, line 8 instructions cite IRC § 704(c) instead of § 704(d) and include extraneous line 13j redirect. Rejected: Exact duplicate of schedule-p-F12: identical FTB Schedule P Part I line 8 instruction error (IRC § 704(c) vs § 704(d) and extraneous line 13j redirect) on delegated unsupported schedule-p/bindings.ts:434.
+- **schedule-p-540nr-F9**, Schedule P-540NR (California): Part I, line 13d instructions cite R&TC § 17260(c) instead of amended subdivision (b). Rejected: Exact duplicate of schedule-p-F20: identical FTB Schedule P Part I line 13d instruction error (R&TC § 17260(c) vs § 17260(b)) on delegated unsupported schedule-p/bindings.ts:448.
+- **schedule-p-540nr-F15**, Schedule P-540NR (California): Part II, line 22 omits the earned-income-plus-$9,750 exemption cap (and Jan 1 birthday test) for certain children under age 24. Rejected: Exact duplicate of schedule-p-F13: schedule-p-540nr delegates Part II line 22 directly to schedule-p/bindings.ts:343 with no separate Schedule P (540NR) line 22 implementation.
+- **schedule-p-540nr-F18**, Schedule P-540NR (California): Part I, line 19 returns blank for any California itemizer whose Part I, lines 1-13 are all blank, dropping line 18 and blanking Form 540NR lines 71 and 74. Rejected: Exact within-form duplicate of schedule-p-540nr-F6 (merged across chunks): both report the same schedule-p/bindings.ts:304-307 check blanking Part I line 19, dropping line 18, and blanking Form 540NR lines 71 and 74 for California itemizers whose Part I lines 1-13 are all blank.
+- **schedule-p-540nr-F21**, Schedule P-540NR (California): Part II, line 22 child-exemption exception instruction ('Do not complete this worksheet') is ambiguous as to regular phaseout. Rejected: Exact duplicate of schedule-p-F19: identical FTB Schedule P Part II line 22 child-exemption worksheet ambiguity ('Do not complete this worksheet') on delegated schedule-p/bindings.ts:343.
+- **schedule-rdp-F1**, Schedule RDP (California): Form 540 line 8 denies blind exemption credit for a blind RDP with no income on a separate return (Pub. 737 vs. R&TC § 17054(f)). Rejected: Duplicate of prior-kept 540-F4 (C1), which already records the same omission of the CA R&TC § 17054(f) MFS blind-spouse/RDP credit at engine/src/state/ca/540/exemptions.ts:53. Moreover, this is a Form 540 line 8 issue rather than a Schedule RDP field, and Pub. 737's sentence refers to Form 540 line 7's personal exemption credit.
+- **schedule-rdp-F4**, Schedule RDP (California): Separate and former RDP returns do not model or guard community property adjustments in Column C. Rejected: Exact duplicate within this form of schedule-rdp-F2 (same unguarded omission of community property adjustments on separate and former RDP returns, with the same line 1a $100,000/$40,000 example).
+- **schedule-rdp-F6**, Schedule RDP (California): Codified 26 U.S.C. § 129(a)(2)(A) prints $7,500/$3,750 without its statutory effective-date note, conflicting with Pub. 737's $5,000/$2,500 dependent care caps. Rejected: Duplicate of prior-kept 2441-F5 (C3), which already records the same unannotated effective-date library limit on 26 U.S.C. § 129(a)(2)(A) ($7,500/$3,750 printed without effective-date note vs. 2025 $5,000/$2,500). Schedule RDP does not hardcode either cap and requires taxpayer-stated ca_rdp.adjustment.1e (resolveInfo.ts:133).
+- **schedule-rdp-F23**, Schedule RDP (California): Pub. 737 line 24d erroneous $5,000 federal-cap instruction. Rejected: Exact duplicate across merged chunks of schedule-rdp-F12 (same verbatim FTB Pub. 737 erroneous $5,000-federal-cap reforestation instruction repeated on line 24d; cross-referenced in schedule-rdp-F12's note).

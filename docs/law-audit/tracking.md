@@ -2,7 +2,7 @@
 
 This file is written by the audit's script. Do not edit it by hand. The findings are in [findings.md](findings.md).
 
-Forms with rules: 257. Done: 52. In work: 0. Not started: 205. Out of scope (no rules yet): 0.
+Forms with rules: 257. Done: 68. In work: 0. Not started: 189. Out of scope (no rules yet): 0.
 
 ## Forms
 
@@ -205,16 +205,16 @@ Findings are counted by class: 1 wrong or incomplete rule / 2 texts disagree / 3
 | schedule-r | Federal | not started |  |  |  |
 | schedule-se | Federal | done | 2026-11-27 | 3 / 2 / 1 / 1 |  |
 | t-timber | Federal | not started |  |  |  |
-| 3461 | California | not started |  |  |  |
+| 3461 | California | done | 2026-12-02 | 7 / 0 / 2 / 0 |  |
 | 3503 | California | not started |  |  |  |
 | 3504 | California | not started |  |  |  |
 | 3506 | California | not started |  |  |  |
 | 3507 | California | not started |  |  |  |
-| 3510 | California | not started |  |  |  |
+| 3510 | California | done | 2026-12-02 | 4 / 1 / 5 / 0 |  |
 | 3514 | California | done | 2026-11-27 | 4 / 1 / 3 / 0 |  |
 | 3521 | California | not started |  |  |  |
 | 3523 | California | not started |  |  |  |
-| 3526 | California | not started |  |  |  |
+| 3526 | California | done | 2026-12-02 | 9 / 2 / 4 / 0 |  |
 | 3531 | California | not started |  |  |  |
 | 3532 | California | not started |  |  |  |
 | 3540 | California | not started |  |  |  |
@@ -226,12 +226,12 @@ Findings are counted by class: 1 wrong or incomplete rule / 2 texts disagree / 3
 | 3592 | California | not started |  |  |  |
 | 3596 | California | not started |  |  |  |
 | 3800-ca | California | not started |  |  |  |
-| 3801 | California | not started |  |  |  |
-| 3801-cr | California | not started |  |  |  |
-| 3803 | California | not started |  |  |  |
-| 3804-cr | California | not started |  |  |  |
-| 3805e | California | not started |  |  |  |
-| 3805p | California | not started |  |  |  |
+| 3801 | California | done | 2026-12-02 | 5 / 1 / 1 / 0 |  |
+| 3801-cr | California | done | 2026-12-02 | 4 / 3 / 0 / 1 |  |
+| 3803 | California | done | 2026-12-02 | 5 / 3 / 3 / 0 |  |
+| 3804-cr | California | done | 2026-12-02 | 2 / 1 / 4 / 0 |  |
+| 3805e | California | done | 2026-12-02 | 4 / 1 / 1 / 0 |  |
+| 3805p | California | done | 2026-12-02 | 13 / 3 / 6 / 0 |  |
 | 3805v | California | not started |  |  |  |
 | 3805z | California | not started |  |  |  |
 | 3807 | California | not started |  |  |  |
@@ -242,29 +242,29 @@ Findings are counted by class: 1 wrong or incomplete rule / 2 texts disagree / 3
 | 3821 | California | not started |  |  |  |
 | 3831 | California | not started |  |  |  |
 | 3835 | California | not started |  |  |  |
-| 3840 | California | not started |  |  |  |
+| 3840 | California | done | 2026-12-02 | 3 / 2 / 5 / 0 |  |
 | 3853 | California | not started |  |  |  |
 | 3870 | California | not started |  |  |  |
 | 3872 | California | not started |  |  |  |
-| 3885a | California | not started |  |  |  |
+| 3885a | California | done | 2026-12-02 | 7 / 0 / 0 / 0 |  |
 | 3913 | California | not started |  |  |  |
 | 4197 | California | not started |  |  |  |
 | 540 | California | done | 2026-12-01 | 17 / 6 / 2 / 0 |  |
 | 540-2ez | California | not started |  |  |  |
 | 540nr | California | done | 2026-12-01 | 16 / 3 / 3 / 0 |  |
-| 5805 | California | not started |  |  |  |
+| 5805 | California | done | 2026-12-02 | 9 / 1 / 1 / 0 |  |
 | 5805f | California | not started |  |  |  |
 | 5870a | California | not started |  |  |  |
 | schedule-ca | California | done | 2026-12-01 | 28 / 8 / 14 / 0 |  |
 | schedule-ca-540nr | California | done | 2026-12-02 | 17 / 3 / 5 / 1 |  |
-| schedule-d-1 | California | not started |  |  |  |
-| schedule-d-540nr | California | not started |  |  |  |
+| schedule-d-1 | California | done | 2026-12-02 | 4 / 5 / 4 / 0 |  |
+| schedule-d-540nr | California | done | 2026-12-02 | 3 / 0 / 2 / 0 |  |
 | schedule-d-ca | California | done | 2026-12-01 | 6 / 0 / 1 / 0 |  |
 | schedule-g-1 | California | not started |  |  |  |
 | schedule-p | California | done | 2026-12-01 | 8 / 5 / 3 / 0 |  |
-| schedule-p-540nr | California | not started |  |  |  |
+| schedule-p-540nr | California | done | 2026-12-02 | 7 / 0 / 8 / 0 |  |
 | schedule-r-ca | California | not started |  |  |  |
-| schedule-rdp | California | not started |  |  |  |
+| schedule-rdp | California | done | 2026-12-02 | 11 / 3 / 5 / 0 |  |
 | schedule-s | California | done | 2026-11-27 | 3 / 0 / 4 / 2 |  |
 | schedule-x | California | not started |  |  |  |
 
@@ -274,36 +274,40 @@ A section is in this list when a form's record quotes it. A section that is not 
 
 | Section | Forms whose record quotes it |
 | --- | --- |
-| CA 17014 | 540nr, schedule-ca-540nr, schedule-s |
+| CA 17004 | 3804-cr, 3840 |
+| CA 17008.5 | 3804-cr |
+| CA 17014 | 540nr, 3801, 3801-cr, schedule-ca-540nr, schedule-p-540nr, schedule-s |
 | CA 17015 | 540nr, schedule-ca-540nr |
 | CA 17015.5 | schedule-ca-540nr |
 | CA 17016 | schedule-ca-540nr |
 | CA 17018 | 540nr, schedule-ca |
 | CA 17020.12 | schedule-ca, schedule-ca-540nr |
-| CA 17021.5 | 540nr |
-| CA 17021.7 | 540, 540nr, schedule-ca, schedule-ca-540nr, schedule-d-ca, schedule-p |
-| CA 17024.5 | 540, 540nr, schedule-ca, schedule-ca-540nr, schedule-d-ca, schedule-p |
-| CA 17029.5 | schedule-d-ca |
-| CA 17039 | 540, 540nr, schedule-p, schedule-s |
-| CA 17039.1 | schedule-p |
-| CA 17039.4 | 540nr, schedule-p |
-| CA 17039.5 | 540nr, schedule-p |
-| CA 17041 | 540, 540nr, schedule-ca, schedule-ca-540nr, schedule-d-ca, schedule-p |
-| CA 17042 | 540, 540nr |
-| CA 17043 | 540, 540nr |
+| CA 17021 | schedule-rdp |
+| CA 17021.5 | 540nr, 3803, schedule-rdp |
+| CA 17021.7 | 540, 540nr, 3461, 3510, 3801, 3801-cr, 3803, 3804-cr, 3805e, 3805p, 5805, schedule-ca, schedule-ca-540nr, schedule-d-540nr, schedule-d-ca, schedule-p, schedule-p-540nr, schedule-rdp |
+| CA 17024.5 | 540, 540nr, 3510, 3526, 3801, 3801-cr, 3803, 3805e, 3805p, 3840, 3885a, 5805, schedule-ca, schedule-ca-540nr, schedule-d-1, schedule-d-540nr, schedule-d-ca, schedule-p, schedule-p-540nr, schedule-rdp |
+| CA 17029.5 | 3885a, schedule-d-ca |
+| CA 17039 | 540, 540nr, 3510, 3801-cr, 3804-cr, 5805, schedule-p, schedule-p-540nr, schedule-s |
+| CA 17039.1 | schedule-p, schedule-p-540nr |
+| CA 17039.4 | 540nr, 3804-cr, schedule-p, schedule-p-540nr |
+| CA 17039.5 | 540nr, schedule-p, schedule-p-540nr |
+| CA 17041 | 540, 540nr, 3510, 3526, 3801, 3801-cr, 3803, 3805e, 3805p, 3840, 5805, schedule-ca, schedule-ca-540nr, schedule-d-540nr, schedule-d-ca, schedule-p, schedule-p-540nr, schedule-rdp |
+| CA 17042 | 540, 540nr, schedule-rdp |
+| CA 17043 | 540, 540nr, 5805 |
 | CA 17045 | 540, 540nr |
-| CA 17046 | 540nr |
+| CA 17046 | 540nr, schedule-rdp |
 | CA 17048 | 540, 540nr |
 | CA 17049 | 540, 540nr, schedule-ca, schedule-ca-540nr |
 | CA 17052 | 540, 540nr, 3514 |
 | CA 17052.1 | 540, 540nr, 3514 |
 | CA 17052.2 | 540, 540nr, 3514 |
 | CA 17052.6 | 540, 540nr |
-| CA 17052.10 | 540nr, schedule-p, schedule-s |
-| CA 17052.12 | 540nr |
+| CA 17052.10 | 540nr, 3804-cr, schedule-p, schedule-p-540nr, schedule-s |
+| CA 17052.12 | 540nr, 3801-cr |
 | CA 17052.25 | 540, 540nr, schedule-ca, schedule-ca-540nr |
-| CA 17053.5 | 540, 540nr |
-| CA 17053.6 | 540nr, schedule-p |
+| CA 17053.5 | 540, 540nr, schedule-p-540nr |
+| CA 17053.6 | 540nr, schedule-p, schedule-p-540nr |
+| CA 17053.7 | 3801, 3801-cr |
 | CA 17053.12 | 540nr |
 | CA 17053.30 | 540nr |
 | CA 17053.42 | 540nr |
@@ -314,41 +318,42 @@ A section is in this list when a form's record quotes it. A section that is not 
 | CA 17053.85 | 540nr |
 | CA 17053.87 | 540nr, schedule-ca, schedule-ca-540nr |
 | CA 17053.88.5 | 540nr |
-| CA 17053.91 | 540, 540nr, schedule-d-ca, schedule-p |
+| CA 17053.91 | 540, 540nr, schedule-d-540nr, schedule-d-ca, schedule-p, schedule-p-540nr |
 | CA 17053.95 | 540nr |
 | CA 17053.98 | 540nr |
-| CA 17053.98.1 | 540, 540nr, schedule-p |
-| CA 17054 | 540, 540nr |
-| CA 17054.1 | 540, 540nr |
+| CA 17053.98.1 | 540, 540nr, schedule-p, schedule-p-540nr |
+| CA 17054 | 540, 540nr, 5805, schedule-rdp |
+| CA 17054.1 | 540, 540nr, 5805 |
 | CA 17054.5 | 540, 540nr |
 | CA 17054.7 | 540, 540nr |
-| CA 17055 | 540nr, 3514 |
+| CA 17055 | 540nr, 3510, 3514, 3804-cr, 5805, schedule-p-540nr |
 | CA 17056 | 540, 540nr |
-| CA 17058 | 540nr |
+| CA 17058 | 540nr, 3801-cr |
 | CA 17059.2 | 540, 540nr |
 | CA 17061 | 540nr |
-| CA 17062 | 540, 540nr, schedule-p |
-| CA 17062.1 | schedule-p |
-| CA 17063 | 540nr, schedule-p |
-| CA 17071 | schedule-ca |
-| CA 17072 | 540, 540nr, schedule-ca, schedule-ca-540nr |
+| CA 17062 | 540, 540nr, 3510, 3526, 3804-cr, 5805, schedule-p, schedule-p-540nr |
+| CA 17062.1 | schedule-p, schedule-p-540nr |
+| CA 17063 | 540nr, 3510, schedule-p, schedule-p-540nr |
+| CA 17071 | 3803, schedule-ca, schedule-rdp |
+| CA 17072 | 540, 540nr, 3526, 3803, 5805, schedule-ca, schedule-ca-540nr, schedule-rdp |
 | CA 17073 | 540, 540nr, schedule-ca, schedule-ca-540nr, schedule-d-ca, schedule-p |
-| CA 17073.5 | 540, 540nr, schedule-ca, schedule-ca-540nr |
-| CA 17076 | schedule-ca, schedule-ca-540nr, schedule-p |
-| CA 17077 | 540, schedule-ca, schedule-ca-540nr, schedule-p |
+| CA 17073.5 | 540, 540nr, 3803, 5805, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 17076 | 3526, schedule-ca, schedule-ca-540nr, schedule-p, schedule-rdp |
+| CA 17077 | 540, 5805, schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr |
 | CA 17081 | schedule-ca, schedule-ca-540nr |
 | CA 17083 | schedule-ca, schedule-ca-540nr |
-| CA 17085 | 540, 540nr, schedule-ca, schedule-ca-540nr |
+| CA 17085 | 540, 540nr, 3805p, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 17085.7 | 3805p |
 | CA 17086 | schedule-p |
-| CA 17087 | schedule-ca, schedule-ca-540nr |
-| CA 17087.5 | schedule-ca, schedule-d-ca |
+| CA 17087 | schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 17087.5 | 3803, schedule-ca, schedule-d-ca |
 | CA 17087.6 | schedule-ca |
-| CA 17088 | schedule-ca, schedule-d-ca |
+| CA 17088 | 3526, 3803, schedule-ca, schedule-d-540nr, schedule-d-ca |
 | CA 17088.3 | 540, 540nr |
-| CA 17091 | 540nr, schedule-ca, schedule-ca-540nr |
-| CA 17131 | schedule-ca, schedule-ca-540nr |
+| CA 17091 | 540nr, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 17131 | 3805e, 3805p, schedule-ca, schedule-ca-540nr, schedule-rdp |
 | CA 17131.2 | schedule-ca, schedule-ca-540nr |
-| CA 17131.4 | schedule-ca, schedule-ca-540nr |
+| CA 17131.4 | 3805p, schedule-ca, schedule-ca-540nr |
 | CA 17131.5 | schedule-ca |
 | CA 17131.7 | 540nr, schedule-ca, schedule-ca-540nr |
 | CA 17131.8 | schedule-ca, schedule-ca-540nr |
@@ -359,7 +364,7 @@ A section is in this list when a form's record quotes it. A section that is not 
 | CA 17132.4 | schedule-ca, schedule-ca-540nr |
 | CA 17132.9 | 540nr, schedule-ca, schedule-ca-540nr |
 | CA 17132.10 | 540nr, schedule-ca, schedule-ca-540nr |
-| CA 17133 | schedule-ca, schedule-ca-540nr |
+| CA 17133 | 3803, schedule-ca, schedule-ca-540nr |
 | CA 17135.5 | schedule-ca, schedule-ca-540nr |
 | CA 17138 | schedule-ca, schedule-ca-540nr |
 | CA 17138.2 | schedule-ca, schedule-ca-540nr |
@@ -370,83 +375,92 @@ A section is in this list when a form's record quotes it. A section that is not 
 | CA 17138.8 | schedule-ca, schedule-ca-540nr |
 | CA 17139.2 | schedule-ca, schedule-ca-540nr |
 | CA 17139.3 | schedule-ca, schedule-ca-540nr |
-| CA 17140 | schedule-ca, schedule-ca-540nr |
-| CA 17140.3 | schedule-ca, schedule-ca-540nr |
-| CA 17140.4 | 540nr |
-| CA 17140.5 | 540nr, schedule-ca, schedule-ca-540nr |
+| CA 17140 | 3805p, schedule-ca, schedule-ca-540nr |
+| CA 17140.3 | 3805p, schedule-ca, schedule-ca-540nr |
+| CA 17140.4 | 540nr, 3805p |
+| CA 17140.5 | 540nr, 3526, 3801, 3801-cr, 5805, schedule-ca, schedule-ca-540nr, schedule-p-540nr |
 | CA 17141.5 | 3514, schedule-ca, schedule-ca-540nr |
 | CA 17142.5 | schedule-ca |
-| CA 17143 | schedule-ca, schedule-ca-540nr |
-| CA 17144.5 | schedule-ca, schedule-ca-540nr |
-| CA 17145 | schedule-ca, schedule-ca-540nr |
+| CA 17143 | 3803, schedule-ca, schedule-ca-540nr |
+| CA 17144.5 | schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 17145 | 3803, schedule-ca, schedule-ca-540nr |
 | CA 17147.7 | schedule-ca, schedule-ca-540nr |
 | CA 17149 | schedule-ca, schedule-ca-540nr |
 | CA 17149.2 | schedule-ca, schedule-ca-540nr |
-| CA 17151 | schedule-ca, schedule-ca-540nr |
+| CA 17151 | schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 17152 | 3805e, schedule-rdp |
 | CA 17153.5 | schedule-ca, schedule-ca-540nr |
 | CA 17157.5 | 540nr, schedule-ca, schedule-ca-540nr |
 | CA 17158 | schedule-ca, schedule-ca-540nr |
 | CA 17158.3 | schedule-ca, schedule-ca-540nr |
 | CA 17158.5 | schedule-ca, schedule-ca-540nr |
-| CA 17201 | 540nr, schedule-ca, schedule-ca-540nr, schedule-p |
-| CA 17201.1 | 540nr, schedule-ca, schedule-ca-540nr, schedule-p |
-| CA 17201.3 | 540nr, schedule-ca, schedule-ca-540nr |
+| CA 17201 | 540nr, 3526, 3801, 3805e, 3805p, 3885a, schedule-ca, schedule-ca-540nr, schedule-d-1, schedule-p, schedule-p-540nr, schedule-rdp |
+| CA 17201.1 | 540nr, 3885a, schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr |
+| CA 17201.3 | 540nr, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 17201.5 | 3885a |
 | CA 17204 | schedule-ca, schedule-ca-540nr |
 | CA 17204.2 | schedule-ca, schedule-ca-540nr |
 | CA 17207 | schedule-ca, schedule-ca-540nr |
-| CA 17207.14 | schedule-ca, schedule-ca-540nr, schedule-p |
+| CA 17207.14 | 3510, schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr |
 | CA 17208.1 | schedule-ca, schedule-ca-540nr |
 | CA 17209 | schedule-ca, schedule-ca-540nr |
-| CA 17215 | schedule-ca, schedule-ca-540nr |
-| CA 17215.4 | schedule-ca, schedule-ca-540nr |
+| CA 17215 | 3805p, schedule-ca, schedule-ca-540nr |
+| CA 17215.1 | 3805p |
+| CA 17215.4 | 3805p, schedule-ca, schedule-ca-540nr, schedule-rdp |
 | CA 17220 | 540nr, schedule-ca, schedule-ca-540nr, schedule-p |
 | CA 17222 | schedule-ca |
 | CA 17224 | schedule-ca, schedule-ca-540nr |
-| CA 17225 | schedule-ca, schedule-ca-540nr, schedule-p |
+| CA 17225 | 3526, schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr, schedule-rdp |
 | CA 17228 | schedule-ca, schedule-ca-540nr |
-| CA 17250 | schedule-ca, schedule-ca-540nr, schedule-d-ca, schedule-p |
+| CA 17241 | schedule-p-540nr |
+| CA 17250 | 3805e, 3885a, schedule-ca, schedule-ca-540nr, schedule-d-540nr, schedule-d-ca, schedule-p, schedule-p-540nr |
 | CA 17250.1 | schedule-ca, schedule-ca-540nr |
-| CA 17255 | schedule-d-ca |
-| CA 17260 | schedule-p |
+| CA 17255 | 3801, 3801-cr, 3805e, 3885a, schedule-d-1, schedule-d-540nr, schedule-d-ca, schedule-rdp |
+| CA 17260 | 3510, 3885a, schedule-d-1, schedule-p, schedule-p-540nr |
 | CA 17270 | schedule-ca, schedule-ca-540nr |
 | CA 17275.4 | schedule-ca, schedule-ca-540nr |
-| CA 17276 | schedule-ca, schedule-ca-540nr, schedule-p |
+| CA 17276 | 3510, schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr |
 | CA 17276.1 | schedule-ca |
 | CA 17276.22 | schedule-ca |
-| CA 17276.24 | 540nr, schedule-ca, schedule-ca-540nr, schedule-p |
+| CA 17276.24 | 540nr, 3510, schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr |
 | CA 17278.5 | schedule-ca, schedule-ca-540nr |
-| CA 17280 | schedule-ca, schedule-ca-540nr |
-| CA 17301 | schedule-ca-540nr |
-| CA 17301.3 | schedule-ca-540nr |
-| CA 17301.4 | schedule-ca-540nr |
+| CA 17280 | 3526, schedule-ca, schedule-ca-540nr |
+| CA 17301 | 3801, schedule-ca-540nr, schedule-d-540nr |
+| CA 17301.3 | 5805, schedule-ca-540nr |
+| CA 17301.4 | 5805, schedule-ca-540nr |
 | CA 17301.5 | 540nr |
 | CA 17302 | 540nr, schedule-ca-540nr |
-| CA 17304 | schedule-ca-540nr |
+| CA 17304 | 3510, 5805, schedule-ca-540nr |
 | CA 17307 | schedule-ca-540nr |
-| CA 17501 | 540, 540nr, schedule-ca, schedule-ca-540nr |
-| CA 17502 | schedule-ca, schedule-ca-540nr, schedule-p |
-| CA 17504 | 540, 540nr |
-| CA 17507 | schedule-ca, schedule-ca-540nr |
+| CA 17321 | schedule-rdp |
+| CA 17501 | 540, 540nr, 3805p, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 17501.8 | 3805p |
+| CA 17502 | schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr |
+| CA 17504 | 540, 540nr, 3805p, 5805 |
+| CA 17507 | 3805p, schedule-ca, schedule-ca-540nr |
+| CA 17508 | 3805p |
 | CA 17508.2 | 540, 540nr |
-| CA 17551 | 540, schedule-d-ca |
-| CA 17560 | 540, 540nr |
-| CA 17560.5 | schedule-ca, schedule-ca-540nr |
-| CA 17561 | schedule-ca, schedule-ca-540nr, schedule-d-ca |
-| CA 17564 | 540nr, schedule-p |
-| CA 17681 | schedule-p |
-| CA 17731 | 540, 540nr, schedule-d-ca, schedule-p |
-| CA 17745 | 540, 540nr |
+| CA 17551 | 540, 3461, 3526, 3801, 3801-cr, 3805e, 3885a, schedule-d-1, schedule-d-540nr, schedule-d-ca |
+| CA 17560 | 540, 540nr, 3805e, 5805 |
+| CA 17560.5 | 3461, 3801, schedule-ca, schedule-ca-540nr |
+| CA 17561 | 3526, 3801, 3801-cr, 3885a, schedule-ca, schedule-ca-540nr, schedule-d-1, schedule-d-ca |
+| CA 17564 | 540nr, schedule-p, schedule-p-540nr |
+| CA 17651 | 3461 |
+| CA 17681 | 3510, 3885a, schedule-d-1, schedule-p, schedule-p-540nr |
+| CA 17731 | 540, 540nr, 3526, 3803, schedule-d-540nr, schedule-d-ca, schedule-p |
+| CA 17733 | 3510 |
+| CA 17745 | 540, 540nr, 5805 |
 | CA 17779 | 540, 540nr |
-| CA 17851 | schedule-ca, schedule-ca-540nr, schedule-d-ca, schedule-p |
+| CA 17851 | 3461, 3526, 3803, schedule-ca, schedule-ca-540nr, schedule-d-540nr, schedule-d-ca, schedule-p |
 | CA 17941 | schedule-ca, schedule-ca-540nr |
 | CA 17942 | schedule-ca, schedule-ca-540nr |
-| CA 17951 | 540nr, schedule-ca-540nr |
-| CA 17952 | schedule-ca-540nr |
-| CA 17952.5 | 540nr, schedule-ca-540nr |
+| CA 17951 | 540nr, 3801, 3801-cr, 3805e, schedule-ca-540nr, schedule-d-540nr, schedule-p-540nr, schedule-rdp |
+| CA 17952 | schedule-ca-540nr, schedule-d-540nr |
+| CA 17952.5 | 540nr, 3805p, schedule-ca-540nr |
 | CA 17953 | schedule-ca-540nr |
 | CA 17954 | schedule-ca-540nr |
-| CA 18001 | 540nr, schedule-p, schedule-s |
-| CA 18002 | 540nr, schedule-s |
+| CA 18001 | 540nr, schedule-p, schedule-p-540nr, schedule-s |
+| CA 18002 | 540nr, schedule-p-540nr, schedule-s |
 | CA 18003 | schedule-s |
 | CA 18004 | schedule-s |
 | CA 18005 | schedule-s |
@@ -455,37 +469,45 @@ A section is in this list when a form's record quotes it. A section that is not 
 | CA 18008 | schedule-s |
 | CA 18009 | schedule-s |
 | CA 18011 | schedule-s |
-| CA 18031 | schedule-ca-540nr, schedule-d-ca |
-| CA 18036 | schedule-d-ca |
-| CA 18038.4 | schedule-ca, schedule-ca-540nr, schedule-d-ca |
+| CA 18031 | 3805e, 3840, schedule-ca-540nr, schedule-d-1, schedule-d-540nr, schedule-d-ca, schedule-rdp |
+| CA 18031.5 | 3840, schedule-d-1 |
+| CA 18032 | 3840, schedule-d-1 |
+| CA 18036 | 3840, schedule-d-540nr, schedule-d-ca |
+| CA 18038.4 | schedule-ca, schedule-ca-540nr, schedule-d-540nr, schedule-d-ca |
 | CA 18041.5 | schedule-d-ca |
-| CA 18151 | schedule-ca, schedule-ca-540nr, schedule-d-ca |
-| CA 18151.9 | schedule-d-ca |
-| CA 18152 | schedule-ca, schedule-ca-540nr, schedule-d-ca |
-| CA 18155 | schedule-d-ca |
+| CA 18151 | 3461, 3526, 3801, 3803, 3805e, schedule-ca, schedule-ca-540nr, schedule-d-1, schedule-d-540nr, schedule-d-ca |
+| CA 18151.9 | schedule-d-1, schedule-d-540nr, schedule-d-ca |
+| CA 18152 | 3510, schedule-ca, schedule-ca-540nr, schedule-d-540nr, schedule-d-ca |
+| CA 18155 | schedule-d-540nr, schedule-d-ca |
+| CA 18171 | schedule-d-1 |
+| CA 18171.5 | schedule-d-1 |
 | CA 18178 | schedule-ca, schedule-ca-540nr |
 | CA 18407 | 540nr |
-| CA 18501 | 540nr |
+| CA 18410 | 3840, 5805 |
+| CA 18501 | 540nr, 3803, schedule-rdp |
 | CA 18505 | 540nr |
 | CA 18510 | 540, 540nr |
-| CA 18521 | 540, 540nr, schedule-ca-540nr, schedule-p |
-| CA 18533 | 540nr |
+| CA 18521 | 540, 540nr, 3461, 3805p, schedule-ca-540nr, schedule-p, schedule-rdp |
+| CA 18533 | 540nr, schedule-rdp |
 | CA 18535 | 540nr |
 | CA 18537 | 540nr |
 | CA 18543 | 540, 540nr |
 | CA 18544 | 540 |
-| CA 18566 | 540, 540nr |
-| CA 18567 | 540, 540nr |
+| CA 18566 | 540, 540nr, 3803, 3805p, 3840 |
+| CA 18567 | 540, 540nr, 3803, 3840 |
 | CA 18572 | 540nr |
-| CA 18621 | 540, 540nr |
+| CA 18601 | 3840 |
+| CA 18604 | 3840 |
+| CA 18621 | 540, 540nr, 3805p, 3840 |
 | CA 18622 | 540nr |
-| CA 18623 | 540nr |
+| CA 18623 | 540nr, 3803 |
 | CA 18624 | 540, 540nr |
 | CA 18625 | 540, 540nr |
 | CA 18628 | 540nr |
-| CA 18633.5 | 540, 540nr, schedule-ca, schedule-ca-540nr |
-| CA 18662 | 540, 540nr |
-| CA 18664 | 540nr |
+| CA 18633 | 3840 |
+| CA 18633.5 | 540, 540nr, 3840, schedule-ca, schedule-ca-540nr |
+| CA 18662 | 540, 540nr, 3805e |
+| CA 18664 | 540nr, 3803 |
 | CA 18700 | 540nr |
 | CA 18720 | 540nr |
 | CA 18741 | 540nr |
@@ -493,26 +515,29 @@ A section is in this list when a form's record quotes it. A section that is not 
 | CA 18871 | 540 |
 | CA 18900.1 | 540, 540nr |
 | CA 19001 | 540, 540nr |
-| CA 19002 | 540, 540nr |
+| CA 19002 | 540, 540nr, 3803, 5805 |
 | CA 19005 | 540, 540nr |
-| CA 19006 | 540, 540nr |
-| CA 19007 | 540, 540nr |
+| CA 19006 | 540, 540nr, schedule-rdp |
+| CA 19007 | 540, 540nr, 5805 |
 | CA 19008 | 540, 540nr |
-| CA 19011.5 | 540, 540nr |
+| CA 19011.5 | 540, 540nr, 3805p |
+| CA 19023 | 5805 |
 | CA 19057 | 540nr |
 | CA 19059 | 540nr |
 | CA 19066 | 540nr |
-| CA 19101 | 540, 540nr |
+| CA 19087 | 3840 |
+| CA 19101 | 540, 540nr, 5805 |
 | CA 19104 | 540 |
 | CA 19112 | 540nr |
 | CA 19131 | 540, 540nr |
 | CA 19132 | 540, 540nr |
 | CA 19132.5 | 540, 540nr |
 | CA 19134 | 540, 540nr |
-| CA 19136 | 540, 540nr, schedule-p |
-| CA 19136.1 | 540nr |
-| CA 19136.3 | 540, 540nr |
-| CA 19164 | 540, 540nr |
+| CA 19136 | 540, 540nr, 5805, schedule-p, schedule-p-540nr |
+| CA 19136.1 | 540nr, 5805 |
+| CA 19136.3 | 540, 540nr, 5805 |
+| CA 19142 | 5805 |
+| CA 19164 | 540, 540nr, schedule-rdp |
 | CA 19167 | 540 |
 | CA 19254 | 540nr |
 | CA 19301 | 540, 540nr |
@@ -522,9 +547,10 @@ A section is in this list when a form's record quotes it. A section that is not 
 | CA 19311 | 540nr |
 | CA 19311.5 | schedule-s |
 | CA 19362 | 540nr |
-| CA 19364 | 540nr |
+| CA 19364 | 540nr, 5805 |
 | CA 19368 | 540nr |
-| CA 19521 | 540, 540nr |
+| CA 19504 | 3804-cr |
+| CA 19521 | 540, 540nr, 5805 |
 | CA 19530 | 540nr |
 | CA 19542 | 540nr |
 | CA 19548.4 | 540 |
@@ -533,21 +559,54 @@ A section is in this list when a form's record quotes it. A section that is not 
 | CA 19572.5 | 540 |
 | CA 19585 | 540 |
 | CA 19602.5 | 540nr |
-| CA 19701.5 | 540, 540nr |
+| CA 19701.5 | 540, 540nr, 3840 |
 | CA 19772 | 540nr |
-| CA 19900 | 540nr, schedule-p |
-| CA 19902 | 540nr |
-| CA 23712 | schedule-ca, schedule-ca-540nr |
-| CA 23800 | schedule-d-ca |
-| CA 23801 | schedule-d-ca |
+| CA 19900 | 540nr, 3804-cr, schedule-p, schedule-p-540nr |
+| CA 19902 | 540nr, 3804-cr |
+| CA 19904 | 3804-cr |
+| CA 23036 | 3801-cr |
+| CA 23037 | 3840 |
+| CA 23038 | 3804-cr, 3840 |
+| CA 23040 | 3840 |
+| CA 23051.5 | 3801, 3801-cr, 3805e, 3840, schedule-d-1 |
+| CA 23151 | 3805e |
+| CA 23186 | 3805e |
+| CA 23453 | 3510 |
+| CA 23621 | 3801-cr |
+| CA 23663 | 3804-cr |
+| CA 23712 | 3805p, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| CA 23771 | 3840 |
+| CA 23772 | 3840 |
+| CA 23800 | 3461, 3526, schedule-d-540nr, schedule-d-ca |
+| CA 23801 | schedule-d-540nr, schedule-d-ca |
+| CA 23802 | 3801, 3801-cr, 3805e |
+| CA 23809 | schedule-d-1 |
+| CA 24344 | 3805e |
+| CA 24349.1 | schedule-d-1 |
+| CA 24355.5 | schedule-d-1 |
+| CA 24356 | 3805e, schedule-d-1 |
+| CA 24449 | 3805e, schedule-d-1 |
+| CA 24667 | 3805e |
+| CA 24692 | 3801, 3801-cr, schedule-d-1 |
+| CA 24831 | schedule-d-1 |
+| CA 24901 | 3805e, 3840 |
+| CA 24911 | 3840 |
+| CA 24916 | 3805e, 3840 |
+| CA 24941 | 3840, schedule-d-1 |
+| CA 24941.5 | 3840, schedule-d-1 |
+| CA 24953 | 3840, schedule-d-1 |
+| CA 24990 | 3805e, schedule-d-1 |
+| CA 24990.9 | schedule-d-1 |
+| CA 25101 | 3840 |
 | CA 25120 | schedule-p |
-| CA 25128.7 | schedule-ca-540nr |
+| CA 25125 | 3840 |
+| CA 25128.7 | 3840, schedule-ca-540nr |
 | CA 25136 | schedule-ca-540nr |
 | CA 61000 | 540, 540nr |
 | CA 61010 | 540, 540nr |
 | CA 61015 | 540 |
-| IRC 1 | 461, 540, 540nr, 1040, 2210, 6251, 6252, 6781, 8621, 8801, 8814, 8863, 8938, 8949, 8995-a, schedule-ca, schedule-ca-540nr, schedule-d, schedule-p |
-| IRC 2 | 540, 540nr, 1040 |
+| IRC 1 | 461, 540, 540nr, 1040, 2210, 3510, 3526, 3803, 5805, 6251, 6252, 6781, 8621, 8801, 8814, 8863, 8938, 8949, 8995-a, schedule-ca, schedule-ca-540nr, schedule-d, schedule-p, schedule-p-540nr |
+| IRC 2 | 540, 540nr, 1040, schedule-rdp |
 | IRC 3 | 1040, 2210, schedule-d |
 | IRC 11 | 8621 |
 | IRC 21 | 540, 540nr, 1040, 2441, schedule-3 |
@@ -555,7 +614,7 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 23 | 1040, 2210, 5695, schedule-3 |
 | IRC 24 | 1040, schedule-1-a, schedule-8812 |
 | IRC 25 | 5695, schedule-3 |
-| IRC 25a | 1040, 8863, schedule-3 |
+| IRC 25a | 1040, 3805p, 8863, schedule-3 |
 | IRC 25b | schedule-3 |
 | IRC 25c | 5695, schedule-3 |
 | IRC 25d | 5695, schedule-3 |
@@ -566,7 +625,7 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 30c | 4562, 4797, schedule-2, schedule-3 |
 | IRC 30d | 1040, 3800, 4797, 5695, 6252, schedule-2, schedule-3 |
 | IRC 31 | 1040, 2210, schedule-3, schedule-h |
-| IRC 32 | 1040, 2210, 2441, 3514, schedule-8812, schedule-c, schedule-h |
+| IRC 32 | 1040, 2210, 2441, 3514, schedule-8812, schedule-c, schedule-h, schedule-rdp |
 | IRC 33 | 1040 |
 | IRC 34 | schedule-3, schedule-e |
 | IRC 36b | 1040, schedule-2, schedule-3 |
@@ -595,174 +654,175 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 49 | 6198, schedule-e |
 | IRC 50 | 540, 540nr, 3800, 4562, 4797, 6252, 7203, 8582-cr, schedule-2 |
 | IRC 52 | 3800 |
-| IRC 53 | 8801, schedule-3 |
-| IRC 55 | 540nr, 2210, 3800, 6251, 8801, schedule-2, schedule-e, schedule-p |
-| IRC 56 | 540, 4562, 6251, 8801, schedule-p |
-| IRC 57 | 6251, 8801, 8814, schedule-b, schedule-c, schedule-d, schedule-p |
-| IRC 58 | 6251, schedule-p |
-| IRC 59 | 540, 540nr, 3800, 4562, 6251, 8801, schedule-e, schedule-p |
+| IRC 53 | 3510, 8801, schedule-3 |
+| IRC 55 | 540nr, 2210, 3510, 3800, 6251, 8801, schedule-2, schedule-e, schedule-p, schedule-p-540nr |
+| IRC 56 | 540, 3510, 3526, 4562, 6251, 8801, schedule-p, schedule-p-540nr |
+| IRC 57 | 3510, 6251, 8801, 8814, schedule-b, schedule-c, schedule-d, schedule-p, schedule-p-540nr |
+| IRC 58 | 6251, schedule-p, schedule-p-540nr |
+| IRC 59 | 540, 540nr, 3510, 3800, 4562, 6251, 8801, schedule-e, schedule-p, schedule-p-540nr |
 | IRC 59a | 3800 |
-| IRC 61 | 1040, 8814, schedule-1, schedule-1-a, schedule-b, schedule-c, schedule-e, schedule-h |
-| IRC 62 | 1040, 2210, 8814, 8960, schedule-1, schedule-1-a, schedule-c, schedule-ca, schedule-ca-540nr, schedule-e |
-| IRC 63 | 540, 540nr, 1040, 2210, 8814, schedule-1, schedule-1-a, schedule-ca, schedule-ca-540nr |
-| IRC 66 | 1040 |
-| IRC 67 | 4797, 8960, schedule-1, schedule-a, schedule-ca, schedule-ca-540nr |
+| IRC 61 | 1040, 3803, 8814, schedule-1, schedule-1-a, schedule-b, schedule-c, schedule-e, schedule-h, schedule-rdp |
+| IRC 62 | 1040, 2210, 3526, 3803, 8814, 8960, schedule-1, schedule-1-a, schedule-c, schedule-ca, schedule-ca-540nr, schedule-e, schedule-rdp |
+| IRC 63 | 540, 540nr, 1040, 2210, 3803, 8814, schedule-1, schedule-1-a, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 66 | 1040, schedule-rdp |
+| IRC 67 | 3526, 4797, 8960, schedule-1, schedule-a, schedule-ca, schedule-ca-540nr, schedule-p-540nr, schedule-rdp |
 | IRC 68 | schedule-a |
-| IRC 72 | 540, 540nr, 1040, 5329, 8606, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr |
-| IRC 74 | schedule-1, schedule-c, schedule-ca, schedule-ca-540nr |
-| IRC 83 | 8938, schedule-1, schedule-p |
+| IRC 72 | 540, 540nr, 1040, 3805p, 5329, 8606, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 74 | schedule-1, schedule-c, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 83 | 8938, schedule-1, schedule-p, schedule-p-540nr |
 | IRC 85 | 8582-cr, schedule-1, schedule-ca, schedule-ca-540nr |
-| IRC 86 | 1040, schedule-ca, schedule-ca-540nr |
+| IRC 86 | 1040, schedule-ca, schedule-ca-540nr, schedule-rdp |
 | IRC 87 | schedule-c |
-| IRC 101 | 1040, schedule-1 |
+| IRC 101 | 1040, 3805p, schedule-1 |
 | IRC 102 | 1040, schedule-1 |
 | IRC 103 | 1040, 8814, schedule-b, schedule-ca, schedule-ca-540nr |
 | IRC 104 | 1040 |
-| IRC 105 | 1040, schedule-ca, schedule-ca-540nr |
-| IRC 106 | 8889, schedule-ca, schedule-ca-540nr |
-| IRC 108 | 7203, schedule-1, schedule-ca, schedule-ca-540nr, schedule-d |
+| IRC 105 | 1040, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 106 | 8889, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 108 | 7203, schedule-1, schedule-ca, schedule-ca-540nr, schedule-d, schedule-rdp |
 | IRC 111 | schedule-1, schedule-c, schedule-ca, schedule-ca-540nr, schedule-e |
 | IRC 112 | 1040, schedule-ca, schedule-ca-540nr |
-| IRC 117 | schedule-1 |
-| IRC 121 | 1040, 4797, 6252, 8824, 8949, schedule-d |
-| IRC 127 | schedule-ca, schedule-ca-540nr |
-| IRC 129 | 1040, 2441, schedule-c |
-| IRC 131 | 1040, schedule-1, schedule-c, schedule-ca-540nr |
+| IRC 117 | schedule-1, schedule-rdp |
+| IRC 121 | 1040, 3805e, 4797, 6252, 8824, 8949, schedule-d, schedule-rdp |
+| IRC 127 | schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 129 | 1040, 2441, schedule-c, schedule-rdp |
+| IRC 131 | 1040, schedule-1, schedule-c, schedule-ca-540nr, schedule-rdp |
 | IRC 132 | 4562, schedule-ca, schedule-ca-540nr, schedule-h |
 | IRC 135 | schedule-1, schedule-b, schedule-ca, schedule-ca-540nr |
 | IRC 136 | 5695 |
 | IRC 137 | 1040 |
-| IRC 138 | schedule-1, schedule-2 |
+| IRC 138 | 3805p, schedule-1, schedule-2 |
 | IRC 139 | schedule-1 |
 | IRC 143 | schedule-2 |
 | IRC 151 | 540, 540nr, 1040, 2210, schedule-1, schedule-1-a, schedule-d |
-| IRC 152 | 540, 540nr, 1040, 3514, 8814, 8889, schedule-1, schedule-3, schedule-8812, schedule-p |
-| IRC 162 | 8995-a, schedule-1, schedule-1-a, schedule-c, schedule-ca, schedule-ca-540nr, schedule-d, schedule-e |
-| IRC 163 | 1040, 2210, 4952, 6198, 8814, 8960, schedule-1-a, schedule-a, schedule-c, schedule-ca, schedule-ca-540nr, schedule-d, schedule-e, schedule-p |
-| IRC 164 | 540nr, 1040, 2210, 8582-cr, 8960, schedule-1, schedule-1-a, schedule-a, schedule-c, schedule-ca, schedule-ca-540nr, schedule-p, schedule-se |
+| IRC 152 | 540, 540nr, 1040, 3510, 3514, 3803, 8814, 8889, schedule-1, schedule-3, schedule-8812, schedule-p, schedule-p-540nr, schedule-rdp |
+| IRC 162 | 8995-a, schedule-1, schedule-1-a, schedule-c, schedule-ca, schedule-ca-540nr, schedule-d, schedule-e, schedule-rdp |
+| IRC 163 | 1040, 2210, 3526, 3805e, 4952, 6198, 8814, 8960, schedule-1-a, schedule-a, schedule-c, schedule-ca, schedule-ca-540nr, schedule-d, schedule-e, schedule-p, schedule-p-540nr, schedule-rdp |
+| IRC 164 | 540nr, 1040, 2210, 8582-cr, 8960, schedule-1, schedule-1-a, schedule-a, schedule-c, schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr, schedule-rdp, schedule-se |
 | IRC 165 | 4797, 8949, schedule-1, schedule-a, schedule-ca, schedule-ca-540nr, schedule-d, schedule-e |
 | IRC 166 | 6198, 8949, schedule-c |
-| IRC 167 | 2210, 4562, schedule-2, schedule-c, schedule-e |
-| IRC 168 | 4562, 4797, 8995-a, schedule-c, schedule-e, schedule-p |
-| IRC 169 | 4562, schedule-c, schedule-p |
+| IRC 167 | 2210, 3885a, 4562, schedule-2, schedule-c, schedule-e |
+| IRC 168 | 3885a, 4562, 4797, 8995-a, schedule-c, schedule-e, schedule-p, schedule-p-540nr |
+| IRC 169 | 4562, schedule-c, schedule-p, schedule-p-540nr |
 | IRC 170 | 8283, schedule-1, schedule-2, schedule-3, schedule-a, schedule-ca, schedule-ca-540nr |
-| IRC 171 | 1040, 4562, 8814, 8949, schedule-b |
+| IRC 171 | 1040, 3526, 4562, 8814, 8949, schedule-b |
 | IRC 172 | 461, 8801, 8995-a, schedule-1, schedule-ca, schedule-ca-540nr |
 | IRC 173 | schedule-p |
-| IRC 174 | 4562, 8582-cr, schedule-c |
-| IRC 174a | 1040, 4562, 8582-cr, schedule-c |
+| IRC 174 | 3885a, 4562, 8582-cr, schedule-c |
+| IRC 174a | 1040, 3885a, 4562, 8582-cr, schedule-c |
 | IRC 178 | 4562 |
-| IRC 179 | 4562, 4797, 6252, schedule-c, schedule-e |
+| IRC 179 | 3801, 3801-cr, 3805e, 3885a, 4562, 4797, 6252, schedule-c, schedule-d-1, schedule-e, schedule-rdp |
 | IRC 179d | 4562, 4797, schedule-c, schedule-e |
-| IRC 181 | 4562, schedule-c |
+| IRC 181 | 3885a, 4562, schedule-c |
 | IRC 183 | schedule-1, schedule-c |
 | IRC 190 | schedule-c, schedule-e |
-| IRC 194 | 4562, schedule-1, schedule-c, schedule-ca, schedule-ca-540nr |
-| IRC 195 | 4562, schedule-c |
+| IRC 194 | 4562, schedule-1, schedule-c, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 195 | 3885a, 4562, schedule-c |
 | IRC 196 | 3800 |
-| IRC 197 | 4562, 4797, schedule-c |
+| IRC 197 | 3885a, 4562, 4797, schedule-c, schedule-d-1 |
 | IRC 199a | 1040, 2210, 8995, 8995-a, schedule-1-a, schedule-c, schedule-e |
 | IRC 212 | schedule-ca, schedule-ca-540nr, schedule-e |
-| IRC 213 | 5329, schedule-1, schedule-a, schedule-ca, schedule-ca-540nr, schedule-p |
-| IRC 217 | 540nr, schedule-1, schedule-ca, schedule-ca-540nr |
-| IRC 219 | 1040, 5329, 8582-cr, 8606, 8889, schedule-1, schedule-3, schedule-ca-540nr, schedule-p |
-| IRC 220 | 5329, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr |
-| IRC 221 | 1040, schedule-1, schedule-ca, schedule-ca-540nr |
-| IRC 223 | 1040, 5329, 8889, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr |
+| IRC 213 | 3805p, 5329, schedule-1, schedule-a, schedule-ca, schedule-ca-540nr, schedule-p, schedule-p-540nr, schedule-rdp |
+| IRC 217 | 540nr, schedule-1, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 219 | 1040, 3805p, 5329, 8582-cr, 8606, 8889, schedule-1, schedule-3, schedule-ca-540nr, schedule-p, schedule-p-540nr, schedule-rdp |
+| IRC 220 | 3805p, 5329, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 221 | 1040, schedule-1, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 223 | 1040, 5329, 8889, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr, schedule-rdp |
 | IRC 224 | 1040, 2210, 8995-a, schedule-1-a, schedule-c |
 | IRC 225 | 1040, 2210, schedule-1-a, schedule-c, schedule-h |
 | IRC 246 | 1040 |
 | IRC 248 | 4562 |
 | IRC 250 | 1040, 8582-cr |
 | IRC 262 | schedule-c, schedule-e |
-| IRC 263 | 6781, schedule-c, schedule-e, schedule-p |
-| IRC 263a | 4562, 4797, schedule-c |
+| IRC 263 | 3885a, 6781, schedule-c, schedule-e, schedule-p |
+| IRC 263a | 3526, 4562, 4797, schedule-c |
 | IRC 264 | 4952, schedule-c |
 | IRC 265 | 4952, schedule-1, schedule-ca, schedule-ca-540nr |
-| IRC 267 | 6252, 8824, 8938, 8949, schedule-d |
+| IRC 267 | 3805e, 3840, 6252, 8824, 8938, 8949, schedule-d, schedule-rdp |
 | IRC 274 | 4562, schedule-c, schedule-ca, schedule-ca-540nr, schedule-e |
 | IRC 275 | 8960, schedule-c |
 | IRC 280a | 4562, 8582, 8582-cr, schedule-c, schedule-e |
 | IRC 280c | schedule-c |
 | IRC 280e | schedule-ca, schedule-ca-540nr |
-| IRC 280f | 4562, 4797, 6252, schedule-c, schedule-e |
-| IRC 291 | 4562, 4797, 6252 |
+| IRC 280f | 3885a, 4562, 4797, 6252, schedule-c, schedule-d-1, schedule-e |
+| IRC 291 | 3805e, 4562, 4797, 6252, schedule-d-1 |
 | IRC 301 | 1040, 8621, 8949, schedule-b |
 | IRC 316 | 1040, 8621, 8814, schedule-b |
+| IRC 318 | 3805e, schedule-rdp |
 | IRC 354 | schedule-d |
 | IRC 357 | 6198, 7203, 8824 |
 | IRC 358 | 6198, 7203 |
 | IRC 383 | 3800 |
 | IRC 384 | 3800 |
-| IRC 401 | 1040, 5329, schedule-1, schedule-2 |
-| IRC 402 | 1040, 5329, schedule-1, schedule-3 |
+| IRC 401 | 1040, 3805p, 5329, schedule-1, schedule-2, schedule-rdp |
+| IRC 402 | 1040, 3805p, 5329, schedule-1, schedule-3 |
 | IRC 402a | 1040, 5329 |
 | IRC 403 | 1040, schedule-ca |
-| IRC 404 | schedule-1, schedule-c |
-| IRC 408 | 1040, 5329, 6781, 8606, 8889, schedule-1, schedule-2, schedule-ca, schedule-d |
-| IRC 408a | 1040, 5329, 8606, schedule-1 |
+| IRC 404 | 3805p, schedule-1, schedule-c, schedule-rdp |
+| IRC 408 | 1040, 3805p, 5329, 6781, 8606, 8889, schedule-1, schedule-2, schedule-ca, schedule-d, schedule-rdp |
+| IRC 408a | 1040, 3805p, 5329, 8606, schedule-1, schedule-rdp |
 | IRC 409a | 540, 540nr, schedule-1, schedule-2 |
-| IRC 414 | 1040, 3800, 5329, schedule-1 |
-| IRC 415 | 5329 |
+| IRC 414 | 1040, 3800, 3805p, 5329, schedule-1 |
+| IRC 415 | 3805p, 5329 |
 | IRC 416 | 8582-cr, schedule-e |
-| IRC 421 | 8824, schedule-p |
+| IRC 421 | 8824, schedule-p, schedule-p-540nr |
 | IRC 422 | 6251, schedule-p |
 | IRC 441 | 1040 |
 | IRC 446 | 2210, schedule-c |
-| IRC 448 | 540nr, 3800, schedule-c, schedule-p |
+| IRC 448 | 540nr, 3800, schedule-c, schedule-p, schedule-p-540nr |
 | IRC 451 | 1040, 4797 |
-| IRC 453 | 4797, 6252, 8824, 8949, schedule-2, schedule-c, schedule-d, schedule-d-ca |
-| IRC 453a | 540, 540nr, 6252, schedule-2 |
+| IRC 453 | 3805e, 4797, 6252, 8824, 8949, schedule-2, schedule-c, schedule-d, schedule-d-1, schedule-d-540nr, schedule-d-ca |
+| IRC 453a | 540, 540nr, 3805e, 6252, schedule-2 |
 | IRC 453b | 6252 |
 | IRC 454 | schedule-b |
-| IRC 457 | 1040, 5329, schedule-1 |
+| IRC 457 | 1040, 3805p, 5329, schedule-1, schedule-rdp |
 | IRC 457a | schedule-2 |
-| IRC 460 | 540nr, 2210, schedule-2, schedule-c, schedule-p |
-| IRC 461 | 461, 7203, 8995-a, schedule-1, schedule-c, schedule-ca, schedule-ca-540nr, schedule-e |
+| IRC 460 | 540nr, 2210, schedule-2, schedule-c, schedule-p, schedule-p-540nr |
+| IRC 461 | 461, 3461, 3801, 7203, 8995-a, schedule-1, schedule-c, schedule-ca, schedule-ca-540nr, schedule-e, schedule-rdp |
 | IRC 464 | 6198 |
-| IRC 465 | 461, 4797, 6198, 8582-cr, schedule-c, schedule-d, schedule-d-ca, schedule-e |
-| IRC 469 | 461, 3800, 4797, 6198, 8582, 8582-cr, 8960, schedule-3, schedule-c, schedule-ca, schedule-ca-540nr, schedule-d, schedule-d-ca, schedule-e |
+| IRC 465 | 461, 3461, 3526, 4797, 6198, 8582-cr, schedule-c, schedule-d, schedule-d-540nr, schedule-d-ca, schedule-e |
+| IRC 469 | 461, 3461, 3526, 3800, 3801, 3801-cr, 3885a, 4797, 6198, 8582, 8582-cr, 8960, schedule-3, schedule-c, schedule-ca, schedule-ca-540nr, schedule-d, schedule-d-1, schedule-d-540nr, schedule-d-ca, schedule-e, schedule-p-540nr, schedule-rdp |
 | IRC 470 | 8824 |
 | IRC 471 | schedule-c |
 | IRC 475 | 4797, 8938, schedule-d |
 | IRC 481 | schedule-c |
-| IRC 483 | 6252 |
-| IRC 501 | schedule-1, schedule-ca |
-| IRC 511 | 461, 3800 |
+| IRC 483 | 3805e, 6252 |
+| IRC 501 | schedule-1, schedule-ca, schedule-rdp |
+| IRC 511 | 461, 3461, 3800 |
 | IRC 512 | 3800 |
-| IRC 529 | 5329, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr |
-| IRC 529a | 540nr, 5329, schedule-1, schedule-2 |
-| IRC 530 | 5329, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr |
+| IRC 529 | 3805p, 5329, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 529a | 540nr, 3805p, 5329, schedule-1, schedule-2, schedule-rdp |
+| IRC 530 | 3805p, 5329, schedule-1, schedule-2, schedule-ca, schedule-ca-540nr, schedule-rdp |
 | IRC 530a | 1040 |
 | IRC 542 | 6198 |
 | IRC 582 | 4797 |
-| IRC 611 | schedule-c, schedule-e, schedule-p |
-| IRC 613 | 6198, schedule-e |
-| IRC 613a | 7203 |
+| IRC 611 | schedule-c, schedule-e, schedule-p, schedule-p-540nr |
+| IRC 613 | 3885a, 6198, schedule-e |
+| IRC 613a | 3801, 7203 |
 | IRC 614 | 6198, schedule-e |
 | IRC 631 | 4797, schedule-e |
 | IRC 641 | 6198, schedule-1-a, schedule-c |
-| IRC 642 | 2210, schedule-1, schedule-d |
+| IRC 642 | 2210, schedule-1, schedule-d, schedule-rdp |
 | IRC 643 | 540, 540nr, schedule-b, schedule-e |
 | IRC 645 | 8582-cr |
-| IRC 652 | 8814, schedule-e |
-| IRC 662 | 8814, schedule-d-ca, schedule-e |
+| IRC 652 | 3526, 3803, 8814, schedule-e |
+| IRC 662 | 3526, 3803, 8814, schedule-d-ca, schedule-e |
 | IRC 664 | schedule-d |
 | IRC 667 | 540, 540nr, schedule-2 |
 | IRC 671 | 8995-a |
 | IRC 679 | schedule-e |
 | IRC 691 | schedule-ca, schedule-ca-540nr |
 | IRC 692 | 1040 |
-| IRC 702 | 2210, 4562, 4797, 6781, 8814, schedule-d, schedule-d-ca, schedule-e, schedule-p |
+| IRC 702 | 2210, 3461, 3526, 3803, 4562, 4797, 6781, 8814, schedule-d, schedule-d-540nr, schedule-d-ca, schedule-e, schedule-p, schedule-p-540nr |
 | IRC 703 | 8621 |
-| IRC 704 | 461, schedule-e, schedule-p |
+| IRC 704 | 461, schedule-e, schedule-p, schedule-p-540nr |
 | IRC 705 | 6198 |
-| IRC 707 | 8824 |
+| IRC 707 | 3804-cr, 3840, 8824 |
 | IRC 709 | 4562 |
 | IRC 751 | schedule-d |
 | IRC 761 | schedule-c, schedule-e, schedule-se |
 | IRC 851 | 8621 |
-| IRC 852 | 1040, 8814, 8949, schedule-3, schedule-b, schedule-ca, schedule-d, schedule-d-ca |
+| IRC 852 | 1040, 3526, 3803, 8814, 8949, schedule-3, schedule-b, schedule-ca, schedule-d, schedule-d-540nr, schedule-d-ca |
 | IRC 853a | schedule-3 |
 | IRC 854 | 1040 |
 | IRC 857 | schedule-3, schedule-d |
@@ -784,12 +844,12 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 907 | 1116 |
 | IRC 908 | 1116 |
 | IRC 909 | 1116 |
-| IRC 911 | 1040, 1116, 2210, 8801, 8938, schedule-1, schedule-1-a, schedule-2, schedule-ca, schedule-ca-540nr, schedule-d, schedule-p |
+| IRC 911 | 1040, 1116, 2210, 8801, 8938, schedule-1, schedule-1-a, schedule-2, schedule-ca, schedule-ca-540nr, schedule-d, schedule-p, schedule-p-540nr, schedule-rdp |
 | IRC 931 | schedule-1-a, schedule-3 |
 | IRC 932 | 2210, schedule-3 |
 | IRC 933 | schedule-1-a, schedule-3, schedule-h |
-| IRC 951 | 7203, 8621, schedule-1, schedule-ca, schedule-ca-540nr |
-| IRC 951a | 7203, schedule-1, schedule-ca, schedule-ca-540nr |
+| IRC 951 | 7203, 8621, schedule-1, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| IRC 951a | 7203, schedule-1, schedule-ca, schedule-ca-540nr, schedule-rdp |
 | IRC 954 | schedule-3 |
 | IRC 959 | 7203 |
 | IRC 960 | 1116, schedule-3 |
@@ -799,48 +859,49 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 986 | 1116 |
 | IRC 988 | 6781 |
 | IRC 989 | 1116 |
-| IRC 1001 | 1040, 4797, 6252, 7203, 8824, 8949, schedule-1, schedule-d, schedule-d-ca |
-| IRC 1011 | 6198, 6252, 8283, 8949, schedule-d-ca |
-| IRC 1012 | 4562, 6252, 7203, 8949, schedule-d, schedule-d-ca |
-| IRC 1014 | 7203, 8949, schedule-d, schedule-d-ca |
+| IRC 1001 | 1040, 3805e, 3840, 4797, 6252, 7203, 8824, 8949, schedule-1, schedule-d, schedule-d-1, schedule-d-540nr, schedule-d-ca |
+| IRC 1011 | 3805e, 3840, 6198, 6252, 8283, 8949, schedule-d-ca |
+| IRC 1012 | 3805e, 4562, 6252, 7203, 8949, schedule-d, schedule-d-540nr, schedule-d-ca |
+| IRC 1014 | 7203, 8949, schedule-d, schedule-d-540nr, schedule-d-ca |
 | IRC 1015 | 7203, 8949 |
-| IRC 1016 | 4797, 6252, 8582-cr, 8949, schedule-d-ca |
-| IRC 1031 | 4562, 4797, 8824, schedule-d |
+| IRC 1016 | 3805e, 4797, 6252, 8582-cr, 8949, schedule-d-1, schedule-d-540nr, schedule-d-ca, schedule-p-540nr |
+| IRC 1031 | 3840, 4562, 4797, 8824, schedule-d, schedule-d-1 |
 | IRC 1033 | 4797, 8949 |
-| IRC 1041 | schedule-d |
+| IRC 1041 | schedule-d, schedule-rdp |
 | IRC 1042 | schedule-d |
 | IRC 1043 | 8824 |
-| IRC 1045 | 8949, schedule-ca, schedule-ca-540nr, schedule-d, schedule-d-ca |
+| IRC 1045 | 8949, schedule-ca, schedule-ca-540nr, schedule-d, schedule-d-540nr, schedule-d-ca |
 | IRC 1059 | schedule-d |
 | IRC 1060 | 4797 |
 | IRC 1061 | 8949, schedule-d |
 | IRC 1062 | 1040, 2210, 8824, 8949, schedule-3 |
 | IRC 1091 | 8949, schedule-d |
 | IRC 1092 | 6781 |
-| IRC 1202 | 8814, 8949, 8995-a, schedule-ca, schedule-ca-540nr, schedule-d, schedule-d-ca |
-| IRC 1211 | 4797, 6198, 6781, schedule-d, schedule-d-ca |
-| IRC 1212 | 6781, schedule-d, schedule-d-ca |
-| IRC 1221 | 1040, 4797, 6781, 8283, 8949, schedule-d, schedule-d-ca |
-| IRC 1222 | 461, 6252, 6781, 8283, 8949, 8995-a, schedule-d, schedule-d-ca |
+| IRC 1202 | 8814, 8949, 8995-a, schedule-ca, schedule-ca-540nr, schedule-d, schedule-d-540nr, schedule-d-ca |
+| IRC 1211 | 3461, 3801, 4797, 6198, 6781, schedule-d, schedule-d-540nr, schedule-d-ca, schedule-rdp |
+| IRC 1212 | 6781, schedule-d, schedule-d-540nr, schedule-d-ca |
+| IRC 1221 | 1040, 4797, 6781, 8283, 8949, schedule-d, schedule-d-1, schedule-d-540nr, schedule-d-ca |
+| IRC 1222 | 461, 3526, 3805e, 6252, 6781, 8283, 8949, 8995-a, schedule-d, schedule-d-ca |
 | IRC 1223 | 4797, 8949, schedule-d |
-| IRC 1231 | 4797, 6252, 8949, schedule-1, schedule-d |
+| IRC 1231 | 3805e, 4797, 6252, 8949, schedule-1, schedule-d, schedule-d-1, schedule-d-540nr |
 | IRC 1233 | 8949, schedule-d |
 | IRC 1234 | schedule-d |
 | IRC 1235 | schedule-e |
+| IRC 1239 | 3805e |
 | IRC 1242 | 4797 |
-| IRC 1244 | 4797, 8949, schedule-d |
-| IRC 1245 | 4562, 4797, 6198, 6252, 8824, schedule-d |
+| IRC 1244 | 4797, 8949, schedule-d, schedule-d-1 |
+| IRC 1245 | 3805e, 3840, 4562, 4797, 6198, 6252, 8824, schedule-d, schedule-d-1 |
 | IRC 1248 | 8621 |
-| IRC 1250 | 4562, 4797, 8824, schedule-d |
-| IRC 1252 | 4797, 6252, 8824 |
-| IRC 1254 | 4797, 6252, 8824 |
-| IRC 1255 | 4797, 6252, 8824 |
+| IRC 1250 | 3805e, 3840, 4562, 4797, 8824, schedule-d, schedule-d-1 |
+| IRC 1252 | 3805e, 4797, 6252, 8824, schedule-d-1 |
+| IRC 1254 | 3805e, 4797, 6252, 8824, schedule-d-1 |
+| IRC 1255 | 3805e, 4797, 6252, 8824, schedule-d-1 |
 | IRC 1256 | 6781, schedule-d |
 | IRC 1257 | schedule-d |
 | IRC 1258 | 6781 |
 | IRC 1260 | schedule-d |
 | IRC 1271 | 7203, schedule-d |
-| IRC 1272 | 1040, 6252, 8814, 8949, schedule-b |
+| IRC 1272 | 1040, 3805e, 6252, 8814, 8949, schedule-b |
 | IRC 1275 | 6252, 7203, 8949 |
 | IRC 1276 | 8949, schedule-b, schedule-d |
 | IRC 1278 | 8949, schedule-b |
@@ -854,19 +915,19 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 1298 | 8621 |
 | IRC 1301 | 1040, 2210 |
 | IRC 1341 | 540, 540nr, 1040, 2210, schedule-1, schedule-3, schedule-ca, schedule-ca-540nr |
-| IRC 1366 | 461, 2210, 4562, 4797, 6198, 6781, 7203, 8814, schedule-d, schedule-d-ca, schedule-e, schedule-p |
-| IRC 1367 | 6198, 7203, schedule-d-ca |
+| IRC 1366 | 461, 2210, 3461, 3526, 3803, 4562, 4797, 6198, 6781, 7203, 8814, schedule-d, schedule-d-540nr, schedule-d-ca, schedule-e, schedule-p, schedule-p-540nr |
+| IRC 1367 | 6198, 7203, schedule-d-540nr, schedule-d-ca |
 | IRC 1368 | 7203, schedule-e |
 | IRC 1372 | schedule-1 |
 | IRC 1373 | 7203 |
 | IRC 1377 | 7203 |
 | IRC 1381 | 3800 |
-| IRC 1385 | schedule-c, schedule-p |
+| IRC 1385 | schedule-c, schedule-p, schedule-p-540nr |
 | IRC 1396 | 3800 |
 | IRC 1397a | 4562 |
 | IRC 1397c | schedule-d |
 | IRC 1398 | 1040, 8582-cr |
-| IRC 1400z-2 | 1040, 4797, 6252, 6781, 8824, 8949, schedule-d, schedule-d-ca |
+| IRC 1400z-2 | 1040, 4797, 6252, 6781, 8824, 8949, schedule-d, schedule-d-540nr, schedule-d-ca |
 | IRC 1401 | 2210, 8959, schedule-1-a, schedule-2, schedule-se |
 | IRC 1402 | 1040, 2210, 4797, 6781, 8959, schedule-1, schedule-1-a, schedule-2, schedule-c, schedule-d, schedule-e, schedule-se |
 | IRC 1411 | 8814, 8960, schedule-2, schedule-d |
@@ -894,19 +955,20 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 3401 | 8995-a, schedule-h |
 | IRC 3402 | 1040, schedule-2, schedule-h |
 | IRC 3405 | 1040 |
-| IRC 3406 | 1040, 8814 |
+| IRC 3406 | 1040, 3803, 8814 |
 | IRC 3504 | schedule-h |
 | IRC 3510 | 1040, 2210, schedule-2, schedule-h |
 | IRC 4481 | schedule-c |
-| IRC 4973 | 1040, 5329, 8889, schedule-2 |
-| IRC 4974 | 1040, 5329, schedule-2 |
+| IRC 4973 | 1040, 3805p, 5329, 8889, schedule-2, schedule-rdp |
+| IRC 4974 | 1040, 3805p, 5329, schedule-2 |
+| IRC 4975 | 3805p |
 | IRC 4985 | schedule-2 |
 | IRC 4999 | schedule-2 |
 | IRC 5000a | 540, 540nr |
 | IRC 6001 | 3800, 4562, 6198, 8621, 8949, schedule-c, schedule-e, schedule-h |
 | IRC 6011 | 8621, schedule-c, schedule-e, schedule-h |
 | IRC 6012 | 1040, 8814, schedule-b |
-| IRC 6013 | 540nr, 1040, 2210, 8938, schedule-3 |
+| IRC 6013 | 540nr, 1040, 2210, 3461, 8938, schedule-3, schedule-rdp |
 | IRC 6014 | 1040 |
 | IRC 6015 | 1040 |
 | IRC 6017 | 1040, 2210, schedule-c, schedule-se |
@@ -966,16 +1028,17 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 6434 | 1040 |
 | IRC 6501 | 8938, schedule-b |
 | IRC 6511 | 1116 |
-| IRC 6513 | 1040, 2210 |
+| IRC 6513 | 1040, 2210, 3803 |
 | IRC 6601 | 1040, 2210, 8621, schedule-2 |
-| IRC 6621 | 2210, 8621 |
+| IRC 6621 | 2210, 5805, 8621 |
 | IRC 6622 | 2210 |
 | IRC 6651 | 1040 |
 | IRC 6652 | schedule-2, schedule-c |
-| IRC 6654 | 540, 540nr, 1040, 2210, 8814, schedule-e, schedule-h |
+| IRC 6654 | 540, 540nr, 1040, 2210, 5805, 8814, schedule-e, schedule-h |
 | IRC 6657 | 540, 540nr, 1040 |
 | IRC 6662 | 540, 540nr, 8938, 8949 |
 | IRC 6663 | 540, 540nr, 8938 |
+| IRC 6664 | schedule-rdp |
 | IRC 6693 | 8606 |
 | IRC 6695 | 1040, schedule-h |
 | IRC 6695a | 8283 |
@@ -988,18 +1051,18 @@ A section is in this list when a form's record quotes it. A section that is not 
 | IRC 6903 | 1040 |
 | IRC 7203 | 8938 |
 | IRC 7502 | 1040, 2210, schedule-h |
-| IRC 7503 | 1040, 2210, schedule-b, schedule-e, schedule-h |
+| IRC 7503 | 1040, 2210, 3840, 5805, schedule-b, schedule-e, schedule-h |
 | IRC 7508 | 1040 |
 | IRC 7508a | 540nr, 2210 |
 | IRC 7518 | 540, 540nr, schedule-c |
 | IRC 7520 | 8938 |
 | IRC 7701 | 1040, 8938, schedule-h |
-| IRC 7702a | schedule-2 |
-| IRC 7703 | 540nr, 1040, 8814, schedule-1-a |
+| IRC 7702a | 3805p, schedule-2 |
+| IRC 7703 | 540nr, 1040, 3803, 8814, schedule-1-a, schedule-rdp |
 | Reg. 1.1-1 | 1040 |
 | Reg. 1.1(h)-1 | schedule-d |
-| Reg. 1.1(i)-1t | 540nr, 1040, 8814 |
-| Reg. 1.2-2 | 540nr, 1040 |
+| Reg. 1.1(i)-1t | 540nr, 1040, 3510, 3803, 8814 |
+| Reg. 1.2-2 | 540nr, 1040, schedule-rdp |
 | Reg. 1.21-1 | 540nr, 2441, schedule-3 |
 | Reg. 1.21-2 | 2441 |
 | Reg. 1.21-3 | 2441 |
@@ -1029,20 +1092,22 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.48-9 | 5695 |
 | Reg. 1.48d-6 | 3800, schedule-2 |
 | Reg. 1.53-3 | 3800 |
-| Reg. 1.55-1 | 6251, 8801, schedule-p |
-| Reg. 1.59-1 | 4562, 6251, schedule-p |
-| Reg. 1.61-1 | 1040, schedule-c |
-| Reg. 1.61-2 | 1040, 7203, 8949, schedule-1-a, schedule-c, schedule-e, schedule-h |
+| Reg. 1.55-1 | 6251, 8801, schedule-p, schedule-p-540nr |
+| Reg. 1.59-1 | 4562, 6251, schedule-p, schedule-p-540nr |
+| Reg. 1.61-1 | 1040, schedule-c, schedule-rdp |
+| Reg. 1.61-2 | 1040, 7203, 8949, schedule-1-a, schedule-c, schedule-e, schedule-h, schedule-rdp |
 | Reg. 1.61-3 | 1040, schedule-c |
-| Reg. 1.61-7 | 8814, schedule-b |
+| Reg. 1.61-7 | 3803, 8814, schedule-b |
 | Reg. 1.61-8 | schedule-e |
-| Reg. 1.61-9 | schedule-b |
+| Reg. 1.61-9 | 3803, schedule-b |
 | Reg. 1.61-12 | schedule-1 |
-| Reg. 1.61-14 | schedule-1 |
+| Reg. 1.61-14 | schedule-1, schedule-rdp |
 | Reg. 1.61-21 | 4562 |
-| Reg. 1.66-1 | 1040 |
+| Reg. 1.62-1t | schedule-rdp |
+| Reg. 1.66-1 | 1040, schedule-rdp |
 | Reg. 1.66-4 | 1040 |
-| Reg. 1.67-1t | schedule-ca, schedule-ca-540nr |
+| Reg. 1.67-1t | 3526, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| Reg. 1.71-1 | schedule-rdp |
 | Reg. 1.71-1t | schedule-1 |
 | Reg. 1.72-4 | 1040 |
 | Reg. 1.72-11 | 1040 |
@@ -1054,20 +1119,22 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.83-4 | 7203, 8949 |
 | Reg. 1.85-1 | schedule-1, schedule-ca |
 | Reg. 1.103-1 | schedule-b, schedule-ca, schedule-ca-540nr |
+| Reg. 1.105-2 | schedule-rdp |
+| Reg. 1.106-1 | schedule-rdp |
 | Reg. 1.111-1 | schedule-1, schedule-ca, schedule-ca-540nr |
-| Reg. 1.117-1 | schedule-1 |
+| Reg. 1.117-1 | schedule-1, schedule-rdp |
 | Reg. 1.121-1 | 4797, 5695, 6252, 8824, schedule-d |
-| Reg. 1.121-2 | schedule-d |
+| Reg. 1.121-2 | schedule-d, schedule-rdp |
 | Reg. 1.121-3 | schedule-d |
 | Reg. 1.121-5 | schedule-d |
 | Reg. 1.132-5 | 4562 |
 | Reg. 1.132-9 | schedule-ca, schedule-h |
-| Reg. 1.151-1 | 540, 540nr, 1040, schedule-1-a, schedule-3, schedule-p |
+| Reg. 1.151-1 | 540, 540nr, 1040, 3510, 3803, schedule-1-a, schedule-3, schedule-p, schedule-p-540nr, schedule-rdp |
 | Reg. 1.151-3 | 1040, 8814, schedule-3 |
 | Reg. 1.152-1 | 540, 540nr, 1040 |
 | Reg. 1.152-2 | 1040 |
 | Reg. 1.152-3 | 1040 |
-| Reg. 1.152-4 | 1040, 8814 |
+| Reg. 1.152-4 | 1040, 3803, 8814 |
 | Reg. 1.161-1 | schedule-1-a |
 | Reg. 1.162-1 | schedule-c |
 | Reg. 1.162-2 | schedule-c, schedule-ca-540nr |
@@ -1078,10 +1145,10 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.162-21 | schedule-c |
 | Reg. 1.162-25t | schedule-c |
 | Reg. 1.163-1 | schedule-a, schedule-e |
-| Reg. 1.163-8t | 4952, schedule-a, schedule-c, schedule-e |
-| Reg. 1.163-9t | schedule-d |
+| Reg. 1.163-8t | 3526, 4952, schedule-a, schedule-c, schedule-e |
+| Reg. 1.163-9t | 3805e, schedule-d |
 | Reg. 1.163-10t | schedule-a |
-| Reg. 1.163(d)-1 | 4952, schedule-d |
+| Reg. 1.163(d)-1 | 3526, 4952, schedule-d |
 | Reg. 1.163(j)-1 | schedule-e |
 | Reg. 1.163(j)-2 | schedule-c, schedule-e |
 | Reg. 1.163(j)-3 | 461, 6198 |
@@ -1109,9 +1176,9 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.168(i)-1 | 4562 |
 | Reg. 1.168(i)-4 | 4562 |
 | Reg. 1.168(i)-6 | 4562 |
-| Reg. 1.168(i)-8 | 4562, 4797, 8949 |
-| Reg. 1.168(k)-2 | 4562 |
-| Reg. 1.169-1 | schedule-c |
+| Reg. 1.168(i)-8 | 4562, 4797, 8949, schedule-d-1 |
+| Reg. 1.168(k)-2 | 3885a, 4562 |
+| Reg. 1.169-1 | schedule-c, schedule-p-540nr |
 | Reg. 1.169-4 | 4562 |
 | Reg. 1.170a-1 | 8283, schedule-a |
 | Reg. 1.170a-4 | 8283 |
@@ -1124,24 +1191,25 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.170a-18 | 8283 |
 | Reg. 1.171-2 | 1040, 4562, schedule-b |
 | Reg. 1.171-4 | schedule-b |
+| Reg. 1.171-5 | 3526 |
 | Reg. 1.172-1 | schedule-1, schedule-ca |
 | Reg. 1.174-1 | schedule-c |
 | Reg. 1.174-4 | 4562 |
-| Reg. 1.179-1 | 4562, 4797 |
-| Reg. 1.179-2 | 4562, schedule-e |
-| Reg. 1.179-3 | 4562, 4797 |
-| Reg. 1.179-4 | 4562 |
+| Reg. 1.179-1 | 3805e, 3885a, 4562, 4797, schedule-d-1 |
+| Reg. 1.179-2 | 3885a, 4562, schedule-e, schedule-rdp |
+| Reg. 1.179-3 | 3885a, 4562, 4797 |
+| Reg. 1.179-4 | 3885a, 4562 |
 | Reg. 1.179-5 | 4562 |
 | Reg. 1.179d-3 | schedule-c |
-| Reg. 1.181-1 | schedule-c |
+| Reg. 1.181-1 | 3885a, schedule-c |
 | Reg. 1.183-1 | schedule-1 |
 | Reg. 1.183-2 | schedule-c |
 | Reg. 1.190-1 | schedule-c, schedule-e |
 | Reg. 1.194-1 | schedule-c |
-| Reg. 1.194-2 | schedule-c |
+| Reg. 1.194-2 | schedule-c, schedule-rdp |
 | Reg. 1.194-4 | 4562 |
-| Reg. 1.195-1 | 4562, schedule-c |
-| Reg. 1.197-2 | 4562, schedule-c |
+| Reg. 1.195-1 | 3885a, 4562, schedule-c |
+| Reg. 1.197-2 | 3885a, 4562, schedule-c, schedule-d-1 |
 | Reg. 1.199a-1 | 1040, 2210, 8995, 8995-a |
 | Reg. 1.199a-2 | 8995-a |
 | Reg. 1.199a-3 | 8995, 8995-a |
@@ -1151,12 +1219,13 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.199a-7 | 8995-a |
 | Reg. 1.199a-8 | 8995-a |
 | Reg. 1.212-1 | schedule-c, schedule-ca, schedule-ca-540nr, schedule-e |
-| Reg. 1.213-1 | schedule-a, schedule-ca, schedule-ca-540nr |
-| Reg. 1.219-1 | schedule-1 |
+| Reg. 1.213-1 | schedule-a, schedule-ca, schedule-ca-540nr, schedule-rdp |
+| Reg. 1.217-2 | schedule-rdp |
+| Reg. 1.219-1 | schedule-1, schedule-rdp |
 | Reg. 1.219-2 | schedule-1 |
-| Reg. 1.221-1 | schedule-1, schedule-ca, schedule-ca-540nr |
+| Reg. 1.221-1 | schedule-1, schedule-ca, schedule-ca-540nr, schedule-rdp |
 | Reg. 1.262-1 | 4562, schedule-c |
-| Reg. 1.263(a)-1 | 4797, 6252, 8824, 8949, schedule-c, schedule-d-ca, schedule-e |
+| Reg. 1.263(a)-1 | 3805e, 3840, 4797, 6252, 8824, 8949, schedule-c, schedule-d-540nr, schedule-d-ca, schedule-e |
 | Reg. 1.263(a)-2 | schedule-c, schedule-d-ca |
 | Reg. 1.263(a)-3 | schedule-c, schedule-e |
 | Reg. 1.263(a)-4 | schedule-c |
@@ -1164,6 +1233,7 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.263a-8 | 4562, schedule-c |
 | Reg. 1.265-1 | schedule-ca, schedule-ca-540nr |
 | Reg. 1.267(a)-1 | schedule-d |
+| Reg. 1.267(c)-1 | schedule-rdp |
 | Reg. 1.274-5 | 4562, schedule-c, schedule-e |
 | Reg. 1.274-5t | 4562, schedule-c, schedule-e |
 | Reg. 1.274-6t | 4562 |
@@ -1171,31 +1241,33 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.274-12 | schedule-c |
 | Reg. 1.274-13 | schedule-ca |
 | Reg. 1.274-14 | schedule-ca |
-| Reg. 1.280f-2t | 4562 |
-| Reg. 1.280f-3t | 4562, 4797 |
+| Reg. 1.280f-2t | 3885a, 4562 |
+| Reg. 1.280f-3t | 4562, 4797, schedule-d-1 |
 | Reg. 1.280f-5t | 4562 |
-| Reg. 1.280f-6 | 4562, schedule-c |
+| Reg. 1.280f-6 | 3885a, 4562, schedule-c |
 | Reg. 1.280f-7 | schedule-c |
+| Reg. 1.318-2 | schedule-rdp |
 | Reg. 1.354-1 | schedule-d |
 | Reg. 1.383-1 | 3800 |
 | Reg. 1.401(a)(9)-1 | 5329 |
 | Reg. 1.401(a)(9)-2 | 5329, schedule-2 |
 | Reg. 1.401(a)(9)-3 | 5329 |
 | Reg. 1.401(a)(9)-5 | 5329 |
-| Reg. 1.401(k)-2 | 5329 |
-| Reg. 1.401(m)-2 | 5329 |
+| Reg. 1.401(k)-2 | 3805p, 5329 |
+| Reg. 1.401(m)-2 | 3805p, 5329 |
 | Reg. 1.402(c)-2 | 5329 |
-| Reg. 1.402(g)-1 | 1040, 5329 |
+| Reg. 1.402(g)-1 | 1040, 3805p, 5329 |
 | Reg. 1.402a-1 | 5329 |
 | Reg. 1.403(b)-6 | 5329 |
 | Reg. 1.408-1 | 5329 |
-| Reg. 1.408-4 | 1040, 8606, schedule-ca |
+| Reg. 1.408-3 | 3805p |
+| Reg. 1.408-4 | 1040, 3805p, 8606, schedule-ca, schedule-rdp |
 | Reg. 1.408-8 | 1040, 5329 |
-| Reg. 1.408-11 | 5329 |
-| Reg. 1.408a-3 | 5329, 8606 |
-| Reg. 1.408a-4 | 5329, 8606 |
+| Reg. 1.408-11 | 3805p, 5329 |
+| Reg. 1.408a-3 | 5329, 8606, schedule-rdp |
+| Reg. 1.408a-4 | 3805p, 5329, 8606 |
 | Reg. 1.408a-5 | 8606 |
-| Reg. 1.408a-6 | 1040, 5329, 8606 |
+| Reg. 1.408a-6 | 1040, 3805p, 5329, 8606, schedule-rdp |
 | Reg. 1.414(v)-1 | 1040 |
 | Reg. 1.414(w)-1 | 5329 |
 | Reg. 1.446-1 | 2210, schedule-c |
@@ -1206,6 +1278,9 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.453-3 | 6252 |
 | Reg. 1.453-9 | 6252 |
 | Reg. 1.453-12 | 6252, schedule-d |
+| Reg. 1.457-11 | schedule-rdp |
+| Reg. 1.460-4 | schedule-p-540nr |
+| Reg. 1.460-5 | schedule-p-540nr |
 | Reg. 1.460-6 | schedule-2 |
 | Reg. 1.461-1 | schedule-c |
 | Reg. 1.461-4 | schedule-c |
@@ -1213,35 +1288,36 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.465-8 | 6198, schedule-c |
 | Reg. 1.465-20 | 6198, schedule-c |
 | Reg. 1.465-27 | 6198, schedule-c, schedule-e |
-| Reg. 1.469-1 | 8582, 8582-cr, schedule-c |
-| Reg. 1.469-1t | 8582, 8582-cr, schedule-c, schedule-e |
-| Reg. 1.469-2 | 6198, 8582-cr |
-| Reg. 1.469-2t | 461, 4797, 6198, 7203, 8582, 8582-cr, schedule-c, schedule-d-ca, schedule-e |
-| Reg. 1.469-3 | 8582-cr |
-| Reg. 1.469-3t | 3800, 8582-cr |
-| Reg. 1.469-4 | 8582, 8582-cr |
+| Reg. 1.469-1 | 3801, 3801-cr, 8582, 8582-cr, schedule-c |
+| Reg. 1.469-1t | 3801, 3801-cr, 3885a, 8582, 8582-cr, schedule-c, schedule-e |
+| Reg. 1.469-2 | 3526, 6198, 8582-cr |
+| Reg. 1.469-2t | 461, 3461, 3526, 3801, 4797, 6198, 7203, 8582, 8582-cr, schedule-c, schedule-d-540nr, schedule-d-ca, schedule-e |
+| Reg. 1.469-3 | 3801-cr, 8582-cr |
+| Reg. 1.469-3t | 3800, 3801-cr, 8582-cr |
+| Reg. 1.469-4 | 3801, 3801-cr, 8582, 8582-cr |
 | Reg. 1.469-5 | 8582-cr, schedule-c |
 | Reg. 1.469-5t | 8582, 8582-cr, schedule-c, schedule-e |
-| Reg. 1.469-9 | 8582, 8582-cr, schedule-c, schedule-ca, schedule-ca-540nr, schedule-e |
-| Reg. 1.469-10 | 8582-cr |
+| Reg. 1.469-9 | 3885a, 8582, 8582-cr, schedule-c, schedule-ca, schedule-ca-540nr, schedule-e |
+| Reg. 1.469-10 | 3801, 8582-cr |
 | Reg. 1.469-11 | 8582, 8582-cr, 8960 |
 | Reg. 1.471-1 | schedule-c |
 | Reg. 1.471-2 | schedule-c |
 | Reg. 1.481-1 | schedule-c |
 | Reg. 1.529a-1 | 5329 |
 | Reg. 1.529a-2 | 5329 |
-| Reg. 1.529a-3 | 5329 |
+| Reg. 1.529a-3 | 3805p, 5329, schedule-rdp |
 | Reg. 1.611-1 | schedule-e |
 | Reg. 1.611-3 | schedule-c |
+| Reg. 1.612-4 | 3885a |
 | Reg. 1.642(b)-1 | 2210 |
-| Reg. 1.642(h)-2 | schedule-1 |
+| Reg. 1.642(h)-2 | schedule-1, schedule-rdp |
 | Reg. 1.645-1 | 8582-cr |
 | Reg. 1.691(c)-1 | schedule-ca, schedule-ca-540nr |
-| Reg. 1.702-1 | 4562 |
+| Reg. 1.702-1 | 3526, 4562 |
 | Reg. 1.704-1 | schedule-e |
 | Reg. 1.751-1 | schedule-d |
 | Reg. 1.761-1 | schedule-c |
-| Reg. 1.852-4 | schedule-d, schedule-d-ca |
+| Reg. 1.852-4 | schedule-d, schedule-d-540nr, schedule-d-ca |
 | Reg. 1.852-9 | schedule-3 |
 | Reg. 1.857-6 | schedule-d |
 | Reg. 1.860c-1 | schedule-e |
@@ -1271,13 +1347,13 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.905-3 | 1116 |
 | Reg. 1.911-1 | schedule-1-a |
 | Reg. 1.911-2 | schedule-ca |
-| Reg. 1.911-4 | schedule-1 |
+| Reg. 1.911-4 | schedule-1, schedule-rdp |
 | Reg. 1.911-6 | 1116, 8801 |
 | Reg. 1.931-1 | 8938, schedule-1-a, schedule-3 |
 | Reg. 1.932-1 | 2210, schedule-3 |
 | Reg. 1.933-1 | schedule-1-a |
-| Reg. 1.951-1 | schedule-ca |
-| Reg. 1.951a-1 | schedule-ca |
+| Reg. 1.951-1 | schedule-ca, schedule-rdp |
+| Reg. 1.951a-1 | schedule-ca, schedule-rdp |
 | Reg. 1.960-6 | schedule-3 |
 | Reg. 1.962-1 | 1040, schedule-1, schedule-3 |
 | Reg. 1.964-1 | 8621 |
@@ -1285,26 +1361,26 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.986(a)-1 | 1116 |
 | Reg. 1.988-1 | 1116, 6781 |
 | Reg. 1.988-3 | 6781 |
-| Reg. 1.1001-1 | 8949, schedule-d, schedule-d-ca |
-| Reg. 1.1001-2 | 4797, 6252 |
+| Reg. 1.1001-1 | 3840, 8949, schedule-d, schedule-d-540nr, schedule-d-ca |
+| Reg. 1.1001-2 | 3805e, 3840, 4797, 6252 |
 | Reg. 1.1001-7 | 1040, 8949 |
 | Reg. 1.1011-1 | 6198 |
 | Reg. 1.1011-2 | 8949 |
 | Reg. 1.1012-1 | 8949, schedule-d, schedule-d-ca |
-| Reg. 1.1014-1 | 8949, schedule-d-ca |
+| Reg. 1.1014-1 | 8949, schedule-d-540nr, schedule-d-ca |
 | Reg. 1.1014-10 | 8949, schedule-d |
 | Reg. 1.1015-1 | 7203, 8949 |
-| Reg. 1.1016-2 | schedule-d-ca |
-| Reg. 1.1016-3 | 6252, schedule-d-ca |
-| Reg. 1.1031(a)-1 | 8824, schedule-d |
+| Reg. 1.1016-2 | schedule-d-540nr, schedule-d-ca |
+| Reg. 1.1016-3 | 6252, schedule-d-540nr, schedule-d-ca |
+| Reg. 1.1031(a)-1 | 3840, 8824, schedule-d |
 | Reg. 1.1031(a)-3 | 8824 |
-| Reg. 1.1031(b)-1 | 8824 |
-| Reg. 1.1031(c)-1 | 8824 |
-| Reg. 1.1031(d)-1 | 8824 |
-| Reg. 1.1031(d)-2 | 8824 |
-| Reg. 1.1031(j)-1 | 8824 |
-| Reg. 1.1031(k)-1 | 8824 |
-| Reg. 1.1041-1t | schedule-d |
+| Reg. 1.1031(b)-1 | 3840, 8824 |
+| Reg. 1.1031(c)-1 | 3840, 8824 |
+| Reg. 1.1031(d)-1 | 3840, 8824 |
+| Reg. 1.1031(d)-2 | 3840, 8824 |
+| Reg. 1.1031(j)-1 | 3840, 8824 |
+| Reg. 1.1031(k)-1 | 3840, 8824 |
+| Reg. 1.1041-1t | schedule-d, schedule-rdp |
 | Reg. 1.1042-1t | schedule-d |
 | Reg. 1.1045-1 | schedule-d |
 | Reg. 1.1060-1 | 4797 |
@@ -1318,32 +1394,33 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.1092(b)-5t | 6781 |
 | Reg. 1.1092(b)-6 | 6781 |
 | Reg. 1.1092(d)-1 | 6781 |
-| Reg. 1.1211-1 | schedule-d, schedule-d-ca |
+| Reg. 1.1211-1 | schedule-d, schedule-d-540nr, schedule-d-ca, schedule-rdp |
 | Reg. 1.1212-1 | schedule-d, schedule-d-ca |
-| Reg. 1.1221-1 | schedule-d |
+| Reg. 1.1221-1 | schedule-d, schedule-d-540nr |
 | Reg. 1.1221-3 | schedule-d |
 | Reg. 1.1222-1 | 8949, schedule-d |
 | Reg. 1.1223-1 | schedule-d |
-| Reg. 1.1231-1 | 4797 |
+| Reg. 1.1231-1 | 4797, schedule-d-1 |
 | Reg. 1.1231-2 | 4797 |
 | Reg. 1.1233-1 | 8949, schedule-d |
 | Reg. 1.1234-1 | schedule-d |
 | Reg. 1.1234-3 | schedule-d |
 | Reg. 1.1242-1 | 4797 |
+| Reg. 1.1244(a)-1 | schedule-d-1 |
 | Reg. 1.1244(b)-1 | 4797, schedule-d |
 | Reg. 1.1244(e)-1 | 4797 |
 | Reg. 1.1245-1 | 4797, 8824 |
-| Reg. 1.1245-2 | 4797 |
+| Reg. 1.1245-2 | 4797, schedule-d-1 |
 | Reg. 1.1245-3 | 4797, schedule-d |
 | Reg. 1.1245-4 | 8824 |
 | Reg. 1.1245-5 | 8824 |
-| Reg. 1.1245-6 | 6252 |
-| Reg. 1.1250-1 | 4797, 6252 |
-| Reg. 1.1250-2 | 4797 |
+| Reg. 1.1245-6 | 3805e, 6252 |
+| Reg. 1.1250-1 | 3805e, 4797, 6252 |
+| Reg. 1.1250-2 | 4797, schedule-d-1 |
 | Reg. 1.1250-3 | 8824 |
-| Reg. 1.1252-1 | 4797, 6252, 8824 |
+| Reg. 1.1252-1 | 3805e, 4797, 6252, 8824, schedule-d-1 |
 | Reg. 1.1252-2 | 8824 |
-| Reg. 1.1254-1 | 4797, 6252, 8824 |
+| Reg. 1.1254-1 | 3805e, 4797, 6252, 8824, schedule-d-1 |
 | Reg. 1.1254-2 | 8824 |
 | Reg. 1.1256(e)-1 | 6781 |
 | Reg. 1.1272-1 | 8949 |
@@ -1370,6 +1447,7 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.1367-1 | 7203 |
 | Reg. 1.1367-2 | 7203 |
 | Reg. 1.1368-1 | 7203, schedule-e |
+| Reg. 1.1385-1 | schedule-p-540nr |
 | Reg. 1.1398-1 | 8582-cr |
 | Reg. 1.1400z2(a)-1 | 4797, 6781, 8824, 8949, schedule-d |
 | Reg. 1.1400z2(b)-1 | 6252, 8949, schedule-d |
@@ -1406,9 +1484,9 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.6011-8 | 1040 |
 | Reg. 1.6012-1 | 1040, 8938 |
 | Reg. 1.6012-3 | 1040 |
-| Reg. 1.6013-1 | 540nr, 1040 |
-| Reg. 1.6013-4 | 461, 1040 |
-| Reg. 1.6013-6 | 540nr, 1040 |
+| Reg. 1.6013-1 | 540nr, 1040, schedule-rdp |
+| Reg. 1.6013-4 | 461, 1040, 3461, schedule-rdp |
+| Reg. 1.6013-6 | 540nr, 1040, schedule-rdp |
 | Reg. 1.6013-7 | 1040 |
 | Reg. 1.6015-1 | 1040 |
 | Reg. 1.6015-5 | 1040 |
@@ -1425,12 +1503,12 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.6038d-7 | 8621, 8938 |
 | Reg. 1.6038d-8 | 8938, schedule-b |
 | Reg. 1.6041-1 | schedule-c, schedule-e |
-| Reg. 1.6042-2 | 1040, schedule-b |
+| Reg. 1.6042-2 | 1040, 3803, schedule-b |
 | Reg. 1.6042-4 | schedule-b |
 | Reg. 1.6045-1 | 1040, 8283, 8949, schedule-d, schedule-d-ca |
 | Reg. 1.6046-1 | schedule-b |
 | Reg. 1.6046a-1 | schedule-e |
-| Reg. 1.6049-4 | schedule-b |
+| Reg. 1.6049-4 | 3803, schedule-b |
 | Reg. 1.6049-5 | 8938 |
 | Reg. 1.6049-6 | schedule-b |
 | Reg. 1.6049-9 | schedule-b |
@@ -1457,9 +1535,11 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 1.6418-3 | 3800 |
 | Reg. 1.6418-4 | 3800 |
 | Reg. 1.6418-5 | 3800, schedule-2 |
-| Reg. 1.6654-1 | 1040, 2210 |
-| Reg. 1.6654-2 | 540, 540nr, 1040, 2210 |
+| Reg. 1.6654-1 | 1040, 2210, 5805 |
+| Reg. 1.6654-2 | 540, 540nr, 1040, 2210, 5805 |
+| Reg. 1.6664-4 | schedule-rdp |
 | Reg. 1.6695-1 | 1040, schedule-h |
+| Reg. 1.7703-1 | schedule-rdp |
 | Reg. 1.7704-1 | 8582-cr |
 | Reg. 301.6011-2 | schedule-c |
 | Reg. 301.6056-1 | 1040 |
@@ -1477,7 +1557,7 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 301.6311-1 | 1040, schedule-h |
 | Reg. 301.6311-2 | 1040, schedule-3 |
 | Reg. 301.6402-2 | 1040, 3800, schedule-3 |
-| Reg. 301.6402-3 | 540, 540nr, 1040, 2210 |
+| Reg. 301.6402-3 | 540, 540nr, 1040, 2210, 5805 |
 | Reg. 301.6402-5 | 1040 |
 | Reg. 301.6402-6 | 1040 |
 | Reg. 301.6413-1 | schedule-h |
@@ -1497,6 +1577,7 @@ A section is in this list when a form's record quotes it. A section that is not 
 | Reg. 301.7701-3 | schedule-c, schedule-e |
 | Reg. 301.7701-4 | 8938 |
 | Reg. 301.7701-15 | schedule-h |
+| Reg. 301.7701-18 | schedule-rdp |
 | Reg. 301.7701(b)-7 | 8938 |
 | Reg. 301.9100-2 | 1040, 4562, 4797, 5329, 6252, schedule-d |
 | Reg. 301.9100-7t | 4562 |
