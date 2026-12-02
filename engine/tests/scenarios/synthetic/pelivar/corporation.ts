@@ -5,12 +5,14 @@
  */
 
 import type {
+  CfcTestedItemValue,
   ForeignCorporationBalanceSheet,
   ForeignCorporationDistributionsFactValue,
   ForeignCorporationIncomeStatement,
   ForeignCorporationOtherInformation,
   ForeignCorporationSchedulePFactValue,
   ForeignCorporationShareholderIncome,
+  ForeignCorporationTestedIncomeValue,
 } from "../../../../src/facts/index.js";
 
 const both = (functionalCurrency: number, usDollars: number) => ({ functionalCurrency, usDollars });
@@ -151,4 +153,46 @@ export const ZEEWIND_SCHEDULE_P: ForeignCorporationSchedulePFactValue = {
       ],
     },
   ],
+};
+
+/*
+ * Separate Schedule I-1, in euros, from the same books (README.md). With no
+ * subpart F income, nothing is excluded: line 1 is Schedule C line 10
+ * (662,000) and line 5 is lines 11 to 21a (354,000 + 63,000). The bank
+ * interest of line 5 is below the de minimis amount of section 954(b)(3), so
+ * it is not subpart F income and stays in tested income as passive category
+ * income: the separate category code is PAS. No high-tax election.
+ */
+export const ZEEWIND_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
+  includesPassiveCategoryIncome: true,
+  grossIncome: 662000,
+  allocableDeductions: 417000,
+  testedForeignIncomeTaxes: 63000,
+  /*
+   * Schedule F lines 8a less 8b in dollars (260,000 at the start, 258,360 at
+   * the end), a straight line through the four quarter closes, at 0.886. The
+   * land is not depreciable property.
+   */
+  specifiedTangibleProperty: [
+    { adjustedBasis: 229997 },
+    { adjustedBasis: 229633 },
+    { adjustedBasis: 229270 },
+    { adjustedBasis: 228907 },
+  ],
+  // Schedule C line 5; none is qualified interest income.
+  interestIncome: 4000,
+};
+
+/*
+ * Schedule A (Form 8992): her pro rata shares (Regulations section
+ * 1.951A-1(d)). She holds 60% of the one class of stock all year, so each
+ * share is 60% of the Schedule I-1 dollars, kept to the cent: line 6
+ * $276,524, line 8 $258,975 and line 10c $4,515. The dividends paid to Harbor
+ * Gauge do not reduce her share: she owned her stock for the whole year
+ * (section 951(a)(2)(B)).
+ */
+export const ZEEWIND_SCHEDULE_A_SHARES: CfcTestedItemValue = {
+  proRataShare: 165914.4,
+  proRataShareOfQbai: 155385,
+  proRataShareOfTestedInterestIncome: 2709,
 };
