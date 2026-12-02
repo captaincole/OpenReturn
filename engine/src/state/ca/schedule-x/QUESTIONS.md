@@ -108,36 +108,35 @@ Each is decided and has a row in `DECISIONS.md` and a `DECISION` comment.
   (0 included); lines 7 and 9 print only when their condition holds.
 - Changes dollars: no.
 
-### 10. Form 540 line 98 and the direct deposit lines — not now
+### 10. Form 540 line 98 and the direct deposit lines — done on Form 540
 
 - Source: "Enter zero on amended Form 540NR, line 102 and get the
   instructions for Schedule X for the actual amount you want applied"
   (`ca-540nr-booklet-2025::sec::amount-you-want-applied-to-your-2026-estimated-tax::b01`);
   "The amount from Schedule X, line 11 ... will be entered on line 116 and
   line 117" (`ca-540-inst-2025::sec::line-116-and-line-117-direct-deposit-of-refund::b02`).
-- Form 540 line 98 and Form 540NR line 102 are unsupported on those forms
-  (no fact), so they never reduce the refund that line 4 reads. Form 540
-  lines 116 and 117, and the "AMENDED return" box at the top of Forms 540,
-  540NR and 540 2EZ, stay unsupported on those forms. This branch changes no
-  Form 540 file.
-- Not now: these lines need a return state "amended" that Form 540 reads
-  (see "Pattern change"). Changes dollars: no.
+- Done on Form 540: when Schedule X files, the "AMENDED return" box is
+  checked (`540/headerAnswers.ts`), line 98 is blank, so it never reduces the
+  refund that line 4 reads (`540/refundOrAmountDue.ts`), and lines 116 and
+  117 split Schedule X line 11 (`540/directDeposit.ts`).
+- Not now: Form 540NR line 102 is unsupported (no fact), and the AMENDED box
+  of Forms 540NR and 540 2EZ stays unsupported. Changes dollars: no.
 
 ### 11. Voluntary contributions — done
 
 - Source: "You cannot amend voluntary contributions. Enter the amount from
   your original return" (`ca-540nr-booklet-2025::sec::voluntary-contributions::b01`).
 - Done: the corrected return's refund is net of its contributions (Form 540
-  line 110 is unsupported today, so 0). Line 2 is the original refund, also
+  line 110, the stated contributions). Line 2 is the original refund, also
   net of them (`DECISIONS.md`, schedule-x-2).
-- Changes dollars: no today.
+- Changes dollars: no.
 
 ## Pattern change
 
 - **A return that is "the amended one".** Before: the engine computes one
-  return, and only a decision files Schedule X. After: one decision marks the
-  return as amended, and Forms 540, 540NR and 540 2EZ read it (the AMENDED
-  box, 0 on line 98 or 102, Schedule X line 11 on lines 116 and 117).
+  return, and only a decision files Schedule X; Form 540 reads that decision
+  (item 10). After: one decision marks the return as amended, and Forms 540NR
+  and 540 2EZ read it too (the AMENDED box, 0 on line 102).
 - **A gap-aware cross-form read.** Before: a gap on Form 540 reads as blank
   on Schedule X. After: the read passes the gap on, so Part I shows a gap
   where the corrected return has one.

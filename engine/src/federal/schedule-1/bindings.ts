@@ -1,7 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm } from "../../defineForm.js";
-import { isUnsupported } from "../../lineAmount.js";
+import { isUnsupported, sumWhenAllKnown } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
@@ -10,6 +10,8 @@ import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
 import { form5471Line8n } from "../5471/receivers.js";
 import { selfEmployedHealthDeduction } from "../7206/results.js";
 import { files8853, form8853Total } from "../8853/results.js";
+import { line13OverCopies } from "../8889/priorExcess.js";
+import { sumOverCopies } from "../8889/results.js";
 import { form8992Line8o, form8992Line9Hold } from "../8992/receivers.js";
 import { answerBindings } from "./answerBindings.js";
 import { canceledDebtHold, line8c } from "./canceledDebt.js";
@@ -148,10 +150,11 @@ export function register(): void {
         files8853(info)
           ? form8853Total(info, ["0.line.5_archer_msa_deduction"])
           : unsupported(NO_FORM_8853_LINE_23),
-      "0.line.8f": (form) =>
-        sum(
-          form["form-8889.0.line.16_taxable_hsa_distributions"],
-          form["form-8889.0.line.20_total_income"],
+      // MANUAL EDIT: Form 8889 lines 16 and 20 of each spouse's form (federal/8889/results.ts).
+      "0.line.8f": (_, info) =>
+        sumWhenAllKnown(
+          sumOverCopies(info, "0.line.16_taxable_hsa_distributions"),
+          sumOverCopies(info, "0.line.20_total_income"),
         ),
       /*
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-3::b01. Line 3 is blank with no
@@ -198,7 +201,12 @@ export function register(): void {
       "1.line.11": (_, info) => roundDollars(info.educatorExpenses),
       // MANUAL EDIT: line 12, Form 2106 line 10's reservist, performing-artist and fee-basis parts (employeeBusinessExpenses.ts).
       "1.line.12": line12,
-      "1.line.13": (form) => sum(form["form-8889.0.line.13_hsa_deduction"]),
+      /*
+       * MANUAL EDIT: "Combine the amounts on line 13 of both Forms 8889 and enter this
+       * amount on Schedule 1 (Form 1040), line 13" (irs-8889-inst-2025::sec::how-to-complete-part-i::b01),
+       * with the prior-year excess Form 5329 line 43 absorbs (8889/priorExcess.ts).
+       */
+      "1.line.13": (form, info) => line13OverCopies(form, info),
       // MANUAL EDIT: line 14 and its storage-fees box (movingExpenses.ts).
       "1.line.14": line14,
       "1.line.14_storage_fees_only": storageFeesOnlyBox,

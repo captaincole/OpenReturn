@@ -17,6 +17,11 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { withDeclinedBuildingGap } from "../7205/declined.js";
+import {
+  ITEMIZE_KEY,
+  waitsOnDeductionChoice,
+  withDeductionChoiceHold,
+} from "../8829/deductionChoice.js";
 import { homeOfficeActualOpen } from "../8829/lines.js";
 import { businessNeedsForm6198, figureBusinessForm6198 } from "./atRisk.js";
 import { costOfGoodsSoldOpen } from "./costOfGoodsSold.js";
@@ -46,7 +51,10 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
   const joint = status === undefined || status === "married_filing_jointly";
   const onReturn = businessesOnReturn(inputs.facts, joint);
   // MANUAL EDIT: a Form 7205 deduction the decision keeps off the return is a gap (7205/declined.ts).
-  const businesses = withDeclinedBuildingGap(onReturn.businesses, inputs, joint);
+  const businesses = withDeductionChoiceHold(
+    withDeclinedBuildingGap(onReturn.businesses, inputs, joint),
+    inputs,
+  );
   const { malformedKeys } = onReturn;
   const unlinkedKeys = [
     ...unlinkedPaymentTransactionsKeys(inputs.facts),
@@ -95,6 +103,8 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 value.interestLimitHold?.kind === "waits" && value.interestLimitHold.answer,
             )
             .map(() => [BUSINESS_INTEREST_LIMIT_KEY, undefined]),
+          // MANUAL EDIT: an owned home office's line 30 waits on the deduction choice (8829/deductionChoice.ts).
+          ...(waitsOnDeductionChoice(businesses) ? [[ITEMIZE_KEY, undefined]] : []),
         ]),
       ),
     },

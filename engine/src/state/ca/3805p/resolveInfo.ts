@@ -1,8 +1,11 @@
 import {
+  CA_EDUCATION_ABLE_DISTRIBUTION_KEYS,
   parseRetirementDistributionFact,
   readRothIraFact,
   readTraditionalIraFact,
+  RETURN_PREPARER_KEY,
   type RetirementDistributionFactValue,
+  type ReturnPreparerFactValue,
 } from "../../../facts/index.js";
 import type { TaxFactRow } from "../../../facts/rows.js";
 import { traditionalTaxable } from "../../../federal/1040/resolveInfo.js";
@@ -20,10 +23,12 @@ import {
   factsInCategory,
   missingInputs,
   resolveMustFile,
+  type MustFileFallback,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import { californiaExclusion } from "./exceptions.js";
 import type { EarlyDistributionOwner, Form3805pFilingInfo } from "./filingInfo.js";
+import { educationAbleOwners } from "./partII.js";
 
 /*
  * ca-3805p-inst-2025::sec::b-who-must-file::b01 and ::b02: file when an early
@@ -138,6 +143,47 @@ function rothEarlyAmount(
   return figures.line24 === 0 ? figures.line25c : undefined;
 }
 
+/* Who files (ca-3805p-inst-2025::sec::b-who-must-file::b01): one fallback for each part. */
+function mustFileFallbacks(
+  inputs: ResolverInputs,
+  rows: EarlyRow[],
+  amount: number | undefined,
+  educationOwners: EarlyDistributionOwner[],
+): MustFileFallback[] {
+  /* The form goes with a California return: none on a federal-only return (as FTB 3532). */
+  const files540 = inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true;
+  return [
+    {
+      rule: `fallback: Form 540 files (${files540}), ${rows.length} early distribution(s) with no exception code, $${amount ?? "?"} included in income`,
+      /* A full rollover leaves nothing in income: no form (::b02). Unknown amounts keep the form, and wait. */
+      value: files540 && rows.length > 0 && (amount === undefined || amount > 0),
+      triggeredByFactKeys: rows.map((row) => row.key),
+      triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
+    },
+    {
+      /* Part III: a taxable Archer MSA distribution or a Medicare Advantage MSA tax on Form 8853 (ca-3805p-inst-2025::sec::part-iii-additional-tax-on-distributions-from-archer-and-medicare-advantage-medical-savings-accounts-msas::b01). */
+      rule: "fallback: Form 8853 line 8 or line 13b, with Form 540",
+      value:
+        files540 &&
+        form8853Reaches(resolve8853Info(inputs), [
+          "0.line.8_taxable_archer_msa_distributions",
+          "0.line.13b_additional_50_tax",
+        ]),
+    },
+    {
+      /*
+       * Part II: "Received and owe tax on distributions from Coverdell ... QTPs,
+       * or ABLE accounts in excess of amounts spent" (::b01). The form files so
+       * that its Part II gap shows (partII.ts).
+       */
+      rule: `fallback: Form 540 files (${files540}), an amount from a Coverdell ESA, QTP or ABLE account stated in California income (${educationOwners.join(", ") || "none"})`,
+      value: files540 && educationOwners.length > 0,
+      triggeredByFactKeys: educationOwners.map((each) => CA_EDUCATION_ABLE_DISTRIBUTION_KEYS[each]),
+      triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
+    },
+  ];
+}
+
 /*
  * MANUAL EDIT: the form is per person (ca-3805p-inst-2025::sec::b-who-must-file::b03,
  * "Each spouse/RDP must complete a separate form FTB 3805P"). When both spouses
@@ -172,29 +218,10 @@ export function resolve3805pInfo(inputs: ResolverInputs): Form3805pFilingInfo {
     .map((row) => rowTaxable(row.distribution));
   const { exclusion, invalidExceptionKeys } = californiaExclusion(inputs, owner);
   const simpleIraExcluded = exclusion.status === "excluded" ? exclusion.simpleIraExcluded : 0;
-  /* The form goes with a California return: none on a federal-only return (as FTB 3532). */
-  const files540 = inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true;
+  const educationOwners = educationAbleOwners(inputs);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_3805p",
-    fallbacks: [
-      {
-        rule: `fallback: Form 540 files (${files540}), ${rows.length} early distribution(s) with no exception code, $${amount ?? "?"} included in income`,
-        /* A full rollover leaves nothing in income: no form (::b02). Unknown amounts keep the form, and wait. */
-        value: files540 && rows.length > 0 && (amount === undefined || amount > 0),
-        triggeredByFactKeys: rows.map((row) => row.key),
-        triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
-      },
-      {
-        /* Part III: a taxable Archer MSA distribution or a Medicare Advantage MSA tax on Form 8853 (ca-3805p-inst-2025::sec::part-iii-additional-tax-on-distributions-from-archer-and-medicare-advantage-medical-savings-accounts-msas::b01). */
-        rule: "fallback: Form 8853 line 8 or line 13b, with Form 540",
-        value:
-          inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true &&
-          form8853Reaches(resolve8853Info(inputs), [
-            "0.line.8_taxable_archer_msa_distributions",
-            "0.line.13b_additional_50_tax",
-          ]),
-      },
-    ],
+    fallbacks: mustFileFallbacks(inputs, rows, amount, educationOwners),
   });
   return {
     mustFile: { "form-3805p": resolution },
@@ -211,5 +238,15 @@ export function resolve3805pInfo(inputs: ResolverInputs): Form3805pFilingInfo {
         : atLeast(0, Math.min(amount, sum(...simpleIraAmount)) - simpleIraExcluded),
     earlyDistributionExclusion: exclusion,
     earlyDistributionOwner: owner,
+    educationAbleOwners: educationOwners,
+    paidPreparer: paidPreparer(inputs),
   };
+}
+
+/* The stated paid preparer; undefined on a self-prepared return. */
+function paidPreparer(inputs: ResolverInputs): ReturnPreparerFactValue | undefined {
+  const value = inputs.factByKey.get(RETURN_PREPARER_KEY);
+  return typeof value === "object" && value !== null
+    ? (value as ReturnPreparerFactValue)
+    : undefined;
 }

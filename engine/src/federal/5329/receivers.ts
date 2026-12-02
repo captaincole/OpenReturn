@@ -3,7 +3,7 @@
  * lines that take it: the IRA Deduction Worksheet line 11 (Schedule 1 line
  * 20) and Form 8889 line 13. Each reads the first Form 5329, the taxpayer's:
  * both lines are the taxpayer's (Schedule 1 line 20 is a gap on a joint
- * return; the engine's Form 8889 is the taxpayer's).
+ * return; Part VII is figured for the taxpayer's Form 8889 only).
  */
 
 import { atLeast, numberOrBlank, sum } from "../../money.js";
