@@ -12,6 +12,7 @@ import { qdcgInputsFromReturn } from "../1040/qdcgInputs.js";
 import { files2555 } from "../2555/results.js";
 import { withForm8814 } from "../8814/totals.js";
 import { amtSubtraction } from "../8864/receivers.js";
+import { excessInclusionFloor } from "../schedule-e/excessInclusion.js";
 import type { Form6251FilingInfo } from "./filingInfo.js";
 import { line10Of, line11Of, line8Of, line9Of } from "./foreignTaxCredit.js";
 import type { Form6251 } from "./types.js";
@@ -305,7 +306,9 @@ export function register(): void {
        * MANUAL EDIT: combine lines 1b through 3 (each negative line holds its own sign), then
        * the MFS add-on (irs-6251-inst-2025::sec::line-4-alternative-minimum-taxable-income::b01).
        * Blank while line 2c waits: sum() would count it as 0.
-       * KNOWN GAP: Schedule E is not modeled, so the REMIC floor (Schedule E line 38(c)) never applies.
+       * MANUAL EDIT: the REMIC floor, after the MFS add-on: "the amount you enter on
+       * line 4 may not be less than the amount on Schedule E, line 38, column (c)"
+       * (irs-6251-inst-2025::sec::special-rule-for-holders-of-a-residual-interest-in-a::b01).
        */
       "0.line.4_alternative_minimum_taxable_income": (form, info) => {
         const line1b = numberOrBlank(form["0.line.1b_taxable_income_start"]);
@@ -334,9 +337,11 @@ export function register(): void {
           form["0.line.2t_intangible_drilling_costs"],
           form["0.line.3_other_adjustments"],
         );
-        return info.filingStatus === undefined
-          ? combined
-          : withMfsAddOn(combined, info.filingStatus);
+        const amti =
+          info.filingStatus === undefined ? combined : withMfsAddOn(combined, info.filingStatus);
+        const floor = excessInclusionFloor(info);
+        if (floor === "waits") return undefined;
+        return floor === undefined ? amti : atLeast(floor, amti);
       },
       // MANUAL EDIT: a zero exemption leaves line 5 blank; line 6 then takes line 4.
       "0.line.5_exemption": (form, info) => {
