@@ -24,8 +24,8 @@ import {
 import { sum } from "../../money.js";
 import { filingStatusOf, num, text, w2Owner, type ResolverInputs } from "../../resolverInputs.js";
 import { netProfit } from "../schedule-c/lines.js";
-import type { CarLoanInput, Schedule1AAnswers } from "./filingInfo.js";
-import { qualifiedOvertime, type BusinessTipRow, type EmployeeTipRow } from "./lines.js";
+import type { BusinessTipInput, CarLoanInput, Schedule1AAnswers } from "./filingInfo.js";
+import { qualifiedOvertime, type EmployeeTipRow } from "./lines.js";
 
 type Owner = "taxpayer" | "spouse";
 
@@ -127,7 +127,7 @@ function employeeTips(scope: Scope): Gathered<EmployeeTipRow> {
   return unanswered.length > 0 ? { missing: [...answered.missing, ...unanswered] } : answered;
 }
 
-function businessTips(scope: Scope): Gathered<BusinessTipRow> {
+function businessTips(scope: Scope): Gathered<BusinessTipInput> {
   if (scope.separate) return { rows: [], missing: [] };
   const { businesses } = businessesOnReturn(scope.inputs.facts, scope.joint);
   const values = businesses.map((business) => business.value);
@@ -141,6 +141,7 @@ function businessTips(scope: Scope): Gathered<BusinessTipRow> {
         profit === undefined
           ? undefined
           : {
+              businessKey: makeBusinessFactKey(fact.slug),
               netProfit: profit,
               otherDeductions: fact.value.otherAllocableDeductions,
               tips: fact.value.tipsOnForms1099,

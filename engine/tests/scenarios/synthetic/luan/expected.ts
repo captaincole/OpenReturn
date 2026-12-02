@@ -205,15 +205,15 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "form-8995": {
     engineFields: {
       // Line 1i — (c) Qualified business income or (loss)
-      "form-8995.0.line.1i_c": 33774,
+      "form-8995.0.line.1i_c": 31424,
       // Line 2 — Total qualified business income or (loss). Combine lines 1i through 1v, column (c
-      "form-8995.0.line.2": 33774,
+      "form-8995.0.line.2": 31424,
       // Line 4 — Total qualified business income. Combine lines 2 and 3. If zero or less, enter -0
-      "form-8995.0.line.4": 33774,
+      "form-8995.0.line.4": 31424,
       // Line 5 — Qualified business income component. Multiply line 4 by 20% (0.20)
-      "form-8995.0.line.5": 6755,
+      "form-8995.0.line.5": 6285,
       // Line 10 — Qualified business income deduction before the income limitation. Add lines 5 an
-      "form-8995.0.line.10": 6755,
+      "form-8995.0.line.10": 6285,
       // Line 11 — Taxable income before qualified business income deduction
       "form-8995.0.line.11": 245355,
       // Line 13 — Subtract line 12 from line 11. If zero or less, enter -0-
@@ -221,7 +221,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 14 — Income limitation. Multiply line 13 by 20% (0.20)
       "form-8995.0.line.14": 49071,
       // Line 15 — Qualified business income deduction. Enter the smaller of line 10 or line 14
-      "form-8995.0.line.15": 6755,
+      "form-8995.0.line.15": 6285,
     },
   },
   "form-8959": {
@@ -293,23 +293,23 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 33100,
       // Line 13a — Qualified business income deduction from Form 8995 or Form 8995-A
-      "form-1040.line.13a": 6755,
+      "form-1040.line.13a": 6285,
       // Line 13b — Additional deductions from Schedule 1-A, line 38
       "form-1040.line.13b": 35150,
       // Line 14 — Add lines 12e, 13a, and 13b
-      "form-1040.line.14": 75005,
+      "form-1040.line.14": 74535,
       // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 238600,
+      "form-1040.line.15": 239070,
       // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 42958,
+      "form-1040.line.16": 43071,
       // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 42958,
+      "form-1040.line.18": 43071,
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 42958,
+      "form-1040.line.22": 43071,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
       "form-1040.line.23": 5906,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 48864,
+      "form-1040.line.24": 48977,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 46700,
       // Line 25d — Add lines 25a through 25c
@@ -317,7 +317,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 46700,
       // Line 37 — Amount you owe
-      "form-1040.line.37": 2164,
+      "form-1040.line.37": 2277,
     },
   },
 };

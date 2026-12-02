@@ -1,6 +1,11 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { BusinessTipRow, EmployeeTipRow } from "./lines.js";
 
+/* One business's worksheet row, with the Schedule C business fact it belongs to (its QBI reads it, results.ts). */
+export interface BusinessTipInput extends BusinessTipRow {
+  businessKey: string;
+}
+
 /* One applicable passenger vehicle loan for line 22, cents kept. */
 export interface CarLoanInput {
   vin: string;
@@ -17,7 +22,7 @@ export interface Schedule1AAnswers {
   /* Line 2a: undefined with none. */
   puertoRicoExcludedIncome?: number;
   employeeTips?: EmployeeTipRow[];
-  businessTips?: BusinessTipRow[];
+  businessTips?: BusinessTipInput[];
   /* Line 14a: one qualified overtime amount per employer. */
   w2Overtime?: number[];
   /* Line 14b: one per payor. */

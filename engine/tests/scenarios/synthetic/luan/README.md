@@ -50,10 +50,11 @@ Forms that file: Form 1040, Schedules 1, 1-A, 2, C and SE, Forms 4137, 8959 and 
 | 1-A line 35, 36b, 37 | 6,000 − 9,816, not below 0; Mireille only | 0 |
 | 1-A line 38 | 23,700 + 11,450 + 0 + 0 | 35,150 |
 | 1040 line 12e | 31,500 + 1,600 (Mireille 65 or older) | 33,100 |
-| 1040 line 13a | Form 8995: 20% of 36,342 − 2,568 = 33,774 | 6,755 |
+| 8995 line 1(c) | 36,342 − 2,568 − the deducted tips: 23,700 × 2,640 ÷ 26,621 = 2,350.32 | 31,424 |
+| 1040 line 13a | Form 8995: 20% of 31,423.68 | 6,285 |
 | 1040 line 13b | Schedule 1-A line 38 | 35,150 |
-| 1040 line 14, 15 | 33,100 + 6,755 + 35,150; 313,605 − 75,005 | 75,005; 238,600 |
-| 1040 line 16 | 35,302 at $206,700 + 24% of 31,900 | 42,958 |
-| 1040 line 24, 37 | 42,958 + 5,906; less 46,700 withheld | 48,864; 2,164 |
+| 1040 line 14, 15 | 33,100 + 6,285 + 35,150; 313,605 − 74,535 | 74,535; 239,070 |
+| 1040 line 16 | 35,302 at $206,700 + 24% of 32,370 | 43,071 |
+| 1040 line 24, 37 | 43,071 + 5,906; less 46,700 withheld | 48,977; 2,277 |
 
-Form 8995 line 11 is taxable income before the QBI deduction: 313,605 − 33,100 − 35,150 = 245,355. Schedule 1-A lowers it.
+Form 8995 line 11 is taxable income before the QBI deduction: 313,605 − 33,100 − 35,150 = 245,355. Schedule 1-A lowers it. The business's QBI leaves out the share of its tips that line 13 deducts (decision schedule-1-a-3).
