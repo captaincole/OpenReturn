@@ -81,10 +81,10 @@ const LINE = {
 };
 
 describe("No minimum tax answers: nothing changes", () => {
-  it("Form 8801 and Form 6251 do not file; Schedule 3 line 6b keeps its old reason", () => {
+  it("Form 8801 and Form 6251 do not file; Schedule 3 line 6b is blank, not a gap", () => {
     const run = evaluate([]);
     expect([run.files("form-8801"), run.files("form-6251")]).toEqual([false, false]);
-    expect(run.isGap("schedule-3", "0.line.6b")).toBe(true);
+    expect(run.isGap("schedule-3", "0.line.6b")).toBe(false);
     expect(run.value("schedule-3", "0.line.7")).toBeUndefined();
     expect(run.value("form-1040", "line.20")).toBe(250);
     expect(run.value("form-1040", "line.22")).toBe(201_143);
@@ -120,7 +120,7 @@ describe("Form 8801 who files", () => {
       decision("decisions.scope.must_file_8801", false),
     ]);
     expect(run.files("form-8801")).toBe(false);
-    expect(run.isGap("schedule-3", "0.line.6b")).toBe(true);
+    expect(run.isGap("schedule-3", "0.line.6b")).toBe(false);
   });
 
   it("an explicit decision true with line 21 not above 0 stops at line 21", () => {
