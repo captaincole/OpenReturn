@@ -1,8 +1,9 @@
 /*
  * Schedule P (540) Part III, the credit rows. Each row holds one credit. Line 4
  * (FTB 3507, prisonLaborRow.ts), line 5 (FTB 3506), line 10 (FTB 3510), line
- * 20 (Schedule S) and line 21 (FTB 3804-CR) have facts; every other row is
- * `unsupported` with its reason.
+ * 20 (Schedule S) and line 21 (FTB 3804-CR) are here; lines 6 to 9
+ * (sectionA2.ts), 12 to 15 (sectionB1.ts), 16 to 19 (sectionB2.ts) and 23 and
+ * 24 (sectionC.ts) have files of their own.
  * Lines 1–3, 11, 22 and 25 (the tax balances) are bound in bindings.ts.
  * Rules: ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01 (a row is
  * completed only for a credit taken) and ::sec::column-a-through-column-d-instructions::b01.
@@ -17,7 +18,6 @@ import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmoun
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import type { ScheduleP } from "./types.js";
 
-type Unsupported = Partial<Record<keyof ScheduleP, string>>;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, SchedulePFilingInfo, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
@@ -205,73 +205,3 @@ export const pteCreditRowBindings: Bindings = {
   "3.part3.21_pte_elective_tax_tax_balance_col_c": pteColumn((row) => row.balance),
   "3.part3.21_pte_elective_tax_credit_carryover_col_d": pteColumn((row) => row.carryover),
 };
-
-function row(reason: string, ...keys: Array<keyof ScheduleP>): Array<[keyof ScheduleP, string]> {
-  return keys.map((key) => [key, reason]);
-}
-
-const NO_CREDIT_FACTS = "no credit facts";
-
-/* Section A2 (lines 6–9) and B2 (lines 16–19): credits with carryover, named by code (Credit Table). */
-function codedCreditRow(page: 2 | 3, line: 6 | 7 | 8 | 9 | 16 | 17 | 18 | 19, section: string) {
-  const reason = `${section} line ${line}, a credit with carryover provisions chosen from the Credit Table — ${NO_CREDIT_FACTS}.`;
-  const key = (suffix: string) => `${page}.part3.${line}_${suffix}` as keyof ScheduleP;
-  return row(
-    reason,
-    key("credit_code"),
-    key("credit_name"),
-    key("credit_amount_col_a"),
-    key("credit_used_col_b"),
-    key("tax_balance_col_c"),
-    key("credit_carryover_col_d"),
-  );
-}
-
-export const partIIICreditRows: Unsupported = Object.fromEntries([
-  /*
-   * Line 4 holds FTB 3507's credit (prisonLaborRow.ts). Lines 6 to 8 hold
-   * FTB 3541's original and new credits, then FTB 3807's, FTB 3831's, FTB 3554's, FTB
-   * 3814's, FTB 3821's, FTB 3820's, FTB 3808's, FTB 3548's and FTB 3547's (sectionA2.ts).
-   */
-  ...codedCreditRow(2, 9, "Section A2"),
-  ...row(
-    `Section B1 line 12, joint custody head of household credit — ${NO_CREDIT_FACTS}.`,
-    "2.part3.12_joint_custody_hoh_credit_amount_col_a",
-    "2.part3.12_joint_custody_hoh_credit_used_col_b",
-    "2.part3.12_joint_custody_hoh_tax_balance_col_c",
-  ),
-  ...row(
-    `Section B1 line 13, dependent parent credit — ${NO_CREDIT_FACTS}.`,
-    "2.part3.13_dependent_parent_credit_amount_col_a",
-    "2.part3.13_dependent_parent_credit_used_col_b",
-    "2.part3.13_dependent_parent_tax_balance_col_c",
-  ),
-  ...row(
-    `Section B1 line 14, senior head of household credit — ${NO_CREDIT_FACTS}.`,
-    "2.part3.14_senior_hoh_credit_amount_col_a",
-    "2.part3.14_senior_hoh_credit_used_col_b",
-    "2.part3.14_senior_hoh_tax_balance_col_c",
-  ),
-  ...row(
-    `Section B1 line 15, nonrefundable renter's credit — ${NO_CREDIT_FACTS}.`,
-    "2.part3.15_renters_credit_amount_col_a",
-    "2.part3.15_renters_credit_used_col_b",
-    "2.part3.15_renters_tax_balance_col_c",
-  ),
-  // Lines 16 to 18 hold FTB 3801-CR's passive credits (sectionB2.ts).
-  ...codedCreditRow(3, 19, "Section B2"),
-  ...row(
-    `Section C line 23, solar energy credit carryover — ${NO_CREDIT_FACTS}.`,
-    "3.part3.23_solar_energy_carryover_credit_amount_col_a",
-    "3.part3.23_solar_energy_carryover_credit_used_col_b",
-    "3.part3.23_solar_energy_carryover_tax_balance_col_c",
-    "3.part3.23_solar_energy_carryover_credit_carryover_col_d",
-  ),
-  ...row(
-    `Section C line 24, commercial solar energy credit carryover — ${NO_CREDIT_FACTS}.`,
-    "3.part3.24_commercial_solar_carryover_credit_amount_col_a",
-    "3.part3.24_commercial_solar_carryover_credit_used_col_b",
-    "3.part3.24_commercial_solar_carryover_tax_balance_col_c",
-    "3.part3.24_commercial_solar_carryover_credit_carryover_col_d",
-  ),
-]);

@@ -1,5 +1,5 @@
 /*
- * Schedule P (540) Part III, Section B2 lines 16 to 18: FTB 3541's program
+ * Schedule P (540) Part III, Section B2 lines 16 to 19: FTB 3541's program
  * 3.0, soundstage filming and program 4.0 credits (codes 239, 245, 248), FTB
  * 3805Z's enterprise zone credit carryovers (code 176), FTB 3809's TTA credit
  * carryovers (code 210), FTB 3531's California Competes Tax Credit (code
@@ -32,12 +32,7 @@ import { PROGRAM_4_0_CODE } from "../3541/lines.js";
 import { program40ElectedRefundable } from "../3541/partIV.js";
 import { collegeAccessSectionB2Credit } from "../3592/creditUsed.js";
 import type { Form3592FilingInfo } from "../3592/filingInfo.js";
-import {
-  passiveCreditsAllowed,
-  SECTION_B2_LINES,
-  TOO_MANY_B2_CREDITS,
-  type PassiveCreditTaken,
-} from "../3801-cr/creditUsed.js";
+import { passiveCreditsAllowed, type PassiveCreditTaken } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
 import { enterpriseZoneSectionB2Credits } from "../3805z/creditUsed.js";
@@ -60,7 +55,18 @@ type Info = SchedulePFilingInfo &
   Form3540FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
+/*
+ * The four coded lines of Section B2 (the form). Line 19 takes the fourth
+ * credit. FTB 3801-CR (SECTION_B2_LINES) and the other credit forms that
+ * place their own credit still read lines 16 to 18 only: QUESTIONS.md.
+ */
+const SECTION_B2_LINES = [16, 17, 18, 19] as const;
 type SectionB2Line = (typeof SECTION_B2_LINES)[number];
+
+/* Five or more Section B2 credits: four coded lines, and no continuation statement the engine writes. */
+const TOO_MANY_B2_CREDITS = unsupported(
+  "The return has more Section B2 credits than lines 16 to 19 hold (FTB 3541's, FTB 3805Z's, FTB 3809's, FTB 3531's, FTB 3592's, FTB 3835's, FTB 3503's, FTB 3540's and FTB 3801-CR's); the engine writes no statement for the rest.",
+);
 
 /* The reason a line keeps when it has no passive credit: the one it had before. */
 export const noCreditReason = (line: number) =>
@@ -86,7 +92,7 @@ function balanceBeforeB2(form: Form): number | undefined {
 type SectionB2Credit = Pick<PassiveCreditTaken, "name" | "allowed"> & { code: string };
 
 /*
- * The credits of lines 16 to 18 in order: FTB 3541's motion picture credits
+ * The credits of lines 16 to 19 in order: FTB 3541's motion picture credits
  * first, then FTB 3805Z's enterprise zone credit, then FTB 3809's TTA credit,
  * then FTB 3592's College Access Tax Credit, then FTB 3835's State Historic
  * Rehabilitation Tax Credit, then FTB 3503's natural heritage
@@ -156,8 +162,11 @@ function sectionB2Credits(form: Form, info: Info): SectionB2Credit[] | Unsupport
   ];
 }
 
+/* The filing info the Section B2 rows read (Section C reads them too). */
+export type SectionB2Info = Info;
+
 /* Each credit's row in order: column (b) of a row is the smaller of (a) and the previous (c). */
-function sectionB2Rows(
+export function sectionB2Rows(
   form: Form,
   info: Info,
 ): Array<{ credit: SectionB2Credit; row: CreditRow }> | Unsupported | undefined {
