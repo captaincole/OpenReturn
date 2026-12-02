@@ -254,13 +254,20 @@ describe("rows and copies", () => {
     const plan = form8283Plan(
       facts(...[100, 200, 300, 400, 500].map((amount) => gift({ fairMarketValue: amount }))),
     );
-    expect(plan.copies.map((copy) => copy.length)).toEqual([4, 1]);
-    expect(plan.copies[1][0].factKey).toBe(makeNoncashGiftFactKey("gift-5"));
+    expect(plan.copies.map((copy) => copy.sectionA.length)).toEqual([4, 1]);
+    expect(plan.copies[1].sectionA[0].factKey).toBe(makeNoncashGiftFactKey("gift-5"));
   });
 
-  it("a Section B gift takes no row; with no Section A gift there is one empty form", () => {
+  it("a Section B gift takes no Section A row; the one form holds it in Section B", () => {
     const plan = form8283Plan(facts(gift({ fairMarketValue: 7000 })));
-    expect(plan.copies).toEqual([[]]);
+    expect(plan.copies.map((copy) => copy.sectionA)).toEqual([[]]);
+    expect(plan.copies[0].sectionB?.rows.map((row) => row.factKey)).toEqual([
+      makeNoncashGiftFactKey("gift-1"),
+    ]);
+  });
+
+  it("with no gift listed there is one empty form", () => {
+    expect(form8283Plan([]).copies).toEqual([{ sectionA: [] }]);
   });
 
   it("the rows keep the order the gifts were recorded, around a Section B gift", () => {

@@ -15,12 +15,19 @@ type Lines = FormAccessor<object>;
 export const SELF_EMPLOYED_EARNED_INCOME =
   "With self-employment, line 18a needs the Earned Income Worksheet, which is not modeled, or EIC Worksheet B line 4b, which this line does not read.";
 
-// A business, or Schedule SE: the chart sends the filer to a worksheet that is not drafted.
+/*
+ * A business, or Schedule SE: the chart sends the filer to a worksheet that is not drafted.
+ * MANUAL EDIT: church employee income alone leaves Schedule SE line 3 blank, but
+ * the Earned Income Worksheet still takes off "the amount from Schedule 1 (Form
+ * 1040), line 15" (irs-1040s8-inst-2025::sec::earned-income-worksheet::b04), so
+ * line 5a is the same gap.
+ */
 export function selfEmployedForLine18a(form: Lines, info: EicLineSlot): boolean {
   return (
     info.earnedIncomeCredit?.selfEmployed === true ||
     numberOrBlank(form["schedule-c.0.line.31"]) !== undefined ||
-    numberOrBlank(form["schedule-se.0.line.3"]) !== undefined
+    numberOrBlank(form["schedule-se.0.line.3"]) !== undefined ||
+    numberOrBlank(form["schedule-se.0.line.5a"]) !== undefined
   );
 }
 
