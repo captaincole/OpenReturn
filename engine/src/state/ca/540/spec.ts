@@ -1,7 +1,7 @@
 /* The registry entry of this form, declared in its own folder: index.ts of the jurisdiction lists it. */
 
-import { resolve540Info } from "../../../filingInfoResolvers.js";
 import { makeFormSpec } from "../../../formSpec.js";
+import { resolve540ReturnInfo } from "./answers.js";
 import { register } from "./bindings.js";
 
 export const form540Spec = makeFormSpec({
@@ -10,5 +10,5 @@ export const form540Spec = makeFormSpec({
   displayName: "Form 540",
   relativeDir: "state/ca/540",
   register,
-  resolveInfo: resolve540Info,
+  resolveInfo: resolve540ReturnInfo,
 });

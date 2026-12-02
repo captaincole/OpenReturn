@@ -7,6 +7,7 @@ import { SSN, ssn } from "../../../values.js";
 import { bornAndDiedIn } from "../3568/lines.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Line } from "./form540Binding.js";
+import { personalExemptionCount } from "./lines.js";
 import type { Form540 } from "./types.js";
 
 /*
@@ -28,17 +29,39 @@ const CA_EXEMPTION_CREDIT_2025 = 153;
 const exemptionCreditAmount = (count: unknown) =>
   typeof count === "number" ? count * CA_EXEMPTION_CREDIT_2025 : undefined;
 
-// MANUAL EDIT: the count widget gets the count; the amount widget gets count × $153 (CA_EXEMPTION_CREDIT_2025).
+/*
+ * DECISION (2026-12-01, by the author, 540-1): line 6 per person. Lines 8
+ * and 9: "Do not claim this credit if someone else can claim you as a
+ * dependent on their tax return" (ca-540-inst-2025::sec::line-8-blind-exemptions::b01,
+ * ::line-9-senior-exemptions::b01); the engine's Form 540 2EZ reads that
+ * sentence as no credit for either spouse once line 6 is checked
+ * (540-2ez/QUESTIONS.md, item 13). Line 7: "Married/RDP filing jointly and
+ * only one spouse/RDP can be claimed as a dependent, enter 1"
+ * (::line-7-personal-exemptions::b01). The engine follows line 7's per-spouse
+ * count for lines 8 and 9 too: the form's own rule counts each spouse on their
+ * own. The spouse's answer counts on a joint return only; no answer stated
+ * counts as no.
+ */
+const claimable = (info: Form540FilingInfo) => ({
+  taxpayer: info.form540Answers?.claimableTaxpayer === true,
+  spouse:
+    info.californiaFilingStatus === "married_filing_jointly" &&
+    info.form540Answers?.claimableSpouse === true,
+});
+
+/*
+ * MANUAL EDIT: the count widget gets the count; the amount widget gets count × $153 (CA_EXEMPTION_CREDIT_2025).
+ * With line 6 checked, the count of ca-540-inst-2025::sec::line-7-personal-exemptions::b01 (lines.ts).
+ */
 export const line7PersonalExemptionCount: Form540Line<"line.7_personal_exemption_count"> = (
   _,
   info,
-) =>
-  info.californiaFilingStatus === "married_filing_jointly" ||
-  info.californiaFilingStatus === "qualifying_surviving_spouse"
-    ? 2
-    : info.californiaFilingStatus
-      ? 1
-      : undefined;
+) => {
+  const status = info.californiaFilingStatus;
+  if (status === undefined) return undefined;
+  const { taxpayer, spouse } = claimable(info);
+  return personalExemptionCount(status, taxpayer, spouse);
+};
 
 export const line7PersonalExemptionAmount: Form540Line<"line.7_personal_exemption_amount"> = (
   form,
@@ -48,12 +71,15 @@ export const line7PersonalExemptionAmount: Form540Line<"line.7_personal_exemptio
  * MANUAL EDIT: "If you (or your spouse/RDP) are visually impaired, enter 1; if
  * both are visually impaired, enter 2" (the form). Only a joint return counts
  * the spouse. Blank when no one is (ca-540-inst-2025::sec::line-8-blind-exemptions::b01).
- * Line 6 (claimed as a dependent) is not modeled, as for line 7.
+ * A person someone can claim as a dependent (line 6) is not counted.
  */
 export const line8BlindExemptionCount: Form540Line<"line.8_blind_exemption_count"> = (_, info) => {
+  const { taxpayer, spouse } = claimable(info);
   const count =
-    (info.taxpayerBlind ? 1 : 0) +
-    (info.californiaFilingStatus === "married_filing_jointly" && info.spouseBlind ? 1 : 0);
+    (info.taxpayerBlind && !taxpayer ? 1 : 0) +
+    (info.californiaFilingStatus === "married_filing_jointly" && info.spouseBlind && !spouse
+      ? 1
+      : 0);
   return count > 0 ? count : undefined;
 };
 
@@ -65,7 +91,8 @@ export const line8BlindExemptionAmount: Form540Line<"line.8_blind_exemption_amou
  * each spouse/RDP 65 years of age or older should claim an additional credit"
  * (ca-540-inst-2025::sec::line-9-senior-exemptions::b01). Only a joint return
  * counts the spouse. It waits for each date of birth it reads. A qualifying
- * surviving spouse is unmarried in 2025, so only the taxpayer counts.
+ * surviving spouse is unmarried in 2025, so only the taxpayer counts. A person
+ * someone can claim as a dependent (line 6) is not counted.
  */
 export const line9SeniorExemptionCount: Form540Line<"line.9_senior_exemption_count"> = (
   _,
@@ -74,9 +101,10 @@ export const line9SeniorExemptionCount: Form540Line<"line.9_senior_exemption_cou
   const joint = info.californiaFilingStatus === "married_filing_jointly";
   if (info.taxpayerBornBeforeJan2_1961 === undefined) return undefined;
   if (joint && info.spouseBornBeforeJan2_1961 === undefined) return undefined;
+  const { taxpayer, spouse } = claimable(info);
   const count =
-    (info.taxpayerBornBeforeJan2_1961 === true ? 1 : 0) +
-    (joint && info.spouseBornBeforeJan2_1961 === true ? 1 : 0);
+    (info.taxpayerBornBeforeJan2_1961 === true && !taxpayer ? 1 : 0) +
+    (joint && info.spouseBornBeforeJan2_1961 === true && !spouse ? 1 : 0);
   return count > 0 ? count : undefined;
 };
 

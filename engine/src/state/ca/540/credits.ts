@@ -81,6 +81,7 @@ import { OTHER_STATE_CREDIT_CODE, OTHER_STATE_CREDIT_NAME } from "../schedule-s/
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
+import { rentersCreditGap, rentersCreditWaits } from "./rentersCredit.js";
 
 const files3506 = (info: Form540FilingInfo) => info.mustFile?.["form-3506"]?.value === true;
 const ftb3506Credit = (form: Form540Form) =>
@@ -418,6 +419,9 @@ export const line45SchedulePCredits: Form540Line<"line.45_schedule_p_credits"> =
  * while another credit waits, and has the gap of one that has a gap.
  */
 export const line47TotalCredits: Form540Line<"line.47_total_credits"> = (form, info) => {
+  if (rentersCreditWaits(form, info)) return undefined;
+  const rentersGap = rentersCreditGap(form, info);
+  if (rentersGap !== undefined) return rentersGap;
   const credits = CREDIT_LINES.map((id) => form[id]);
   const others = otherCredits(form, info);
   if (others === undefined || isGap(others)) return others;
@@ -433,7 +437,10 @@ export const line48TaxAfterCredits: Form540Line<"line.48_tax_after_credits"> = (
   const tax = form["line.35_total_tax_after_credits"];
   if (typeof tax !== "number") return undefined;
   const credits = form["line.47_total_credits"];
-  if (files3506(info) && credits === undefined) return undefined;
+  if ((files3506(info) || rentersCreditWaits(form, info)) && credits === undefined)
+    return undefined;
+  const rentersGap = rentersCreditGap(form, info);
+  if (rentersGap !== undefined) return rentersGap;
   const others = otherCredits(form, info);
   if (others === undefined || isGap(others)) return others;
   return atLeast(0, sum(tax, credits === undefined ? 0 : -credits));
