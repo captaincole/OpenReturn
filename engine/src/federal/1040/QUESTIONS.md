@@ -31,6 +31,12 @@ Block ids are in `irs-1040-inst-2025::sec::` unless named. This file covers the 
 - **Line 4c box 3's entry space.** The catalog types `line.4c_box3_amount` (and `line.5c_box3_amount`) as amounts, but the space holds a word ("HFD"). Now: a gap when an HFD is on the return. After: retype both fields as text in the catalog.
 - **The lump-sum election.** Pub. 915 Worksheets 2 to 4 need each earlier year's income and benefits. A new set of stated answers would let the engine figure line 6b.
 
+## Second opinions
+
+- **Blind fill (2026-12-02).** A preparer filled 14 cases of lines 1z, 4b, 5b, 12e, 35a and 36 from the instructions only. All 14 match the engine, with no dollar difference. The preparer's doubts (a QCD above the distribution, the $3,000 PSO cap applied to each spouse, the dual-status standard deduction of 0, line 37 when the penalty exceeds line 34) match items 7, 8 and 12 and the engine's line 37.
+- **PolicyEngine-US 2.162.1 (commit 50af7fba69).** The Standard Deduction Worksheet for Dependents agrees: $1,350, $450, the larger of the two as `max(earned + 450, 1,350)`, capped at the filing-status amount; extra amounts $2,000 single or head of household, $1,600 married (2025). Its earned income uses the same text (`line-16::b04`) and is not floored at 0, as here. It does not model the QCD, the PSO exclusion, the dual-status box or the split of lines 35a and 36, so it cannot check them.
+- **IRS Direct File.** The repository names no checkout of it; not compared.
+
 ## Confidence
 
 | Field group | Confidence |
