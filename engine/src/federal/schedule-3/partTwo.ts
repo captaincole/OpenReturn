@@ -110,12 +110,16 @@ export function line13z(form: Accessor, info: BaseFilingInfo): Line | "waits" {
 
 /* Line 14: "Add lines 13a through 13z" (lines.ts); "waits" while a line waits. */
 export function line14(form: Accessor, info: BaseFilingInfo): Line | "waits" {
-  const c = line13c(form, info);
-  const z = line13z(form, info);
-  if (c === "waits" || z === "waits" || own(info).schedule3ClaimOfRightWaits === true) {
+  const electivePayment = line13c(form, info);
+  const otherPayments = line13z(form, info);
+  if (
+    electivePayment === "waits" ||
+    otherPayments === "waits" ||
+    own(info).schedule3ClaimOfRightWaits === true
+  ) {
     return "waits";
   }
-  return line14Total([line13a(info), line13b(info), c, line13d(info), z]);
+  return line14Total([line13a(info), line13b(info), electivePayment, line13d(info), otherPayments]);
 }
 
 /*
