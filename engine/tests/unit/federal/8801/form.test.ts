@@ -280,13 +280,14 @@ describe("The credit on the 2025 return", () => {
 
 /* Line 22 subtracts Schedule 3 lines 1 through 6z (irs-8801-inst-2025::sec::line-22::b01). */
 describe("Line 22 never counts a credit it cannot figure as 0", () => {
-  it("a Form 5695 on the return: line 5a (Part I) is not modeled, so line 22 on is a gap", () => {
+  it("a Form 5695 on the return: line 22 still treats line 5a as uncomputed, so line 22 on is a gap", () => {
     const run = evaluate(answers(), [
       ...base.decisions,
       decision("decisions.scope.must_file_5695", true),
     ]);
     expect(run.files("form-5695")).toBe(true);
-    expect(run.isGap("schedule-3", "0.line.5a")).toBe(true);
+    // MANUAL EDIT: Form 5695 Part I has rules now; with no Part I property line 5a is blank.
+    expect(run.isGap("schedule-3", "0.line.5a")).toBe(false);
     for (const line of [LINE.line22, LINE.line25, LINE.line26]) {
       expect(run.isGap("form-8801", line)).toBe(true);
     }

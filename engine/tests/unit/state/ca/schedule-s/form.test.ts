@@ -118,10 +118,12 @@ describe("with no Schedule S facts, Form 540 is unchanged", () => {
     );
   });
 
-  it("Schedule P (540) line 20 stays unsupported", () => {
+  it("Schedule P (540) line 20 is blank with no Schedule S", () => {
     const run = evaluate(morgase, []);
     expect(run.files("schedule-p")).toBe(true);
-    expect(run.gap("schedule-p", "3.part3.20_other_state_tax_credit_used_col_b")).toBe(true);
+    // No credit taken: blank (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+    expect(run.gap("schedule-p", "3.part3.20_other_state_tax_credit_used_col_b")).toBe(false);
+    expect(run.value("schedule-p", "3.part3.20_other_state_tax_credit_used_col_b")).toBeUndefined();
     expect(run.value("form-540", "line.48_tax_after_credits")).toBe(
       run.value("form-540", "line.35_total_tax_after_credits"),
     );

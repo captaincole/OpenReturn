@@ -225,16 +225,17 @@ describe("Form 4797 waits and gaps", () => {
     expect(run.value("schedule-d", SCHEDULE_D_LINE_19)).toBe(38460);
   });
 
-  it("Form 6251 Part III is a gap while Schedule D line 19 has an amount", () => {
+  /*
+   * Form 6251 face, Part III (irs-6251-face-2025::sec::face-part-iii::b01–b02):
+   * line 13 is Schedule D Tax Worksheet line 13 (line 10 $84,260 less line 12
+   * $38,460), line 14 is Schedule D line 19, and line 15 is the smaller of
+   * lines 13 + 14 and worksheet line 10.
+   */
+  it("Form 6251 Part III takes the Schedule D Tax Worksheet while Schedule D line 19 has an amount", () => {
     const run = evaluate(base.facts, [decision("decisions.scope.must_file_6251", true)]);
-    expect(run.field("form-6251", "1.line.13_qualified_dividends_gain_amount")).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
-    expect(run.field("form-6251", "1.line.15_adjusted_net_capital_gain")).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
+    expect(run.value("form-6251", "1.line.13_qualified_dividends_gain_amount")).toBe(45800);
+    expect(run.value("form-6251", "1.line.14_schedule_d_line_19")).toBe(38460);
+    expect(run.value("form-6251", "1.line.15_adjusted_net_capital_gain")).toBe(84260);
   });
 
   it("two sales on one Form 1099-S with no price of their own are a gap, not box 2 each", () => {

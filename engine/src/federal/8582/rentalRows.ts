@@ -5,7 +5,11 @@
  * (activities.ts); line21Amount is that line's rule, so the two agree.
  */
 
-import { SPOUSE_KEYS } from "../../facts/index.js";
+import {
+  makeRentalFactKey,
+  readBusinessPropertySaleFacts,
+  SPOUSE_KEYS,
+} from "../../facts/index.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import { booleanFact } from "../rentals/passive.js";
 import { rentalColumnsOf } from "../schedule-e/columns.js";
@@ -22,8 +26,19 @@ export interface PassiveRentals {
   waitingKeys: string[];
 }
 
-export function passiveRentalsOf(inputs: ResolverInputs): PassiveRentals {
+/*
+ * Undefined when a property on the return sold property on Form 4797: its row
+ * takes the Form 4797 amounts (activities.ts), which Form 4797's resolver
+ * figures after this one, so the K-1 stage cannot know the rows.
+ */
+export function passiveRentalsOf(inputs: ResolverInputs): PassiveRentals | undefined {
   const columns = rentalColumnsOf(inputs);
+  const sold = new Set(
+    readBusinessPropertySaleFacts(inputs.facts).sales.flatMap((sale) =>
+      sale.value.rentalId === undefined ? [] : [makeRentalFactKey(sale.value.rentalId)],
+    ),
+  );
+  if ((columns.properties ?? []).some((property) => sold.has(property.factKey))) return undefined;
   const filingStatus = filingStatusOf(inputs);
   const livedApart = booleanFact(inputs.factByKey.get(SPOUSE_KEYS.livedApartAllYear));
   const parts = activitiesByPart(

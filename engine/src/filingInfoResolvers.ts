@@ -2,8 +2,6 @@ import { bornBeforeJan2_1961 } from "./birthDate.js";
 import {
   BLINDNESS_KEYS,
   CAPITAL_LOSS_CARRYOVER_KEYS,
-  CA_MISC_DEDUCTION_KEYS,
-  CA_PAYMENT_KEYS,
   NET_INVESTMENT_INCOME_KEYS,
   SPOUSE_KEYS,
   getSection1256Facts,
@@ -58,30 +56,21 @@ import { resolveScheduleEInfo } from "./federal/schedule-e/resolveInfo.js";
 import { resolveScheduleHInfo } from "./federal/schedule-h/resolveInfo.js";
 import { resolveScheduleSEInfo } from "./federal/schedule-se/resolveInfo.js";
 import type { BaseFilingInfo } from "./filingInfo.js";
-import { sumOrBlank, type Money } from "./money.js";
+import type { Money } from "./money.js";
 import {
   californiaFilingStatusOf,
-  factsInCategory,
   filingStatusOf,
-  hasW2,
   missingInputs,
   num,
   reportableSalesFallbacks,
   resolveMustFile,
-  sumCaSdi,
   sumInvestmentBox,
-  sumW2Box,
   text,
   type ResolverInputs,
 } from "./resolverInputs.js";
-import { files540TwoEZ } from "./state/ca/540-2ez/mustFile.js";
-import type { Form540FilingInfo } from "./state/ca/540/filingInfo.js";
-import { californiaWithholdingOtherForms } from "./state/ca/540/withholding.js";
-import { form540MustFile } from "./state/ca/540nr/mustFile.js";
-import { resolveActivityAdjustments } from "./state/ca/schedule-ca/activities.js";
-import type { ScheduleCaFilingInfo } from "./state/ca/schedule-ca/filingInfo.js";
 import { phone, ssn } from "./values.js";
 
+export { resolve540Info, resolveScheduleCaInfo } from "./californiaFilingInfoResolvers.js";
 export { resolveSchedule1Info } from "./federal/schedule-1/resolveInfo.js";
 export { resolveScheduleBInfo } from "./federal/schedule-b/resolveInfo.js";
 export { makeResolverInputs, type ResolverInputs } from "./resolverInputs.js";
@@ -122,130 +111,6 @@ export function resolveBaseInfo(inputs: ResolverInputs): BaseFilingInfo {
     homeAddressZip: text(inputs, "identity.address.zip"),
     homeAddressCounty: text(inputs, "identity.address.county"),
     fullYearMEC: inputs.factByKey.get("health_coverage.full_year_mec") as boolean | undefined,
-  };
-}
-
-/*
- * Form 540 line 5: a qualifying surviving spouse/RDP enters the year the spouse
- * died. Form 540 reads the California filing status (facts/kinds/caRdp.ts).
- */
-function spouseYearOfDeathInput(inputs: ResolverInputs): Record<string, unknown> {
-  if (californiaFilingStatusOf(inputs) !== "qualifying_surviving_spouse") return {};
-  return { [SPOUSE_KEYS.yearOfDeath]: text(inputs, SPOUSE_KEYS.yearOfDeath) };
-}
-
-/* Form 540 line 9: on a joint return the spouse's age adds a senior exemption. */
-function spouseDobInput(inputs: ResolverInputs): Record<string, unknown> {
-  if (californiaFilingStatusOf(inputs) !== "married_filing_jointly") return {};
-  return { [SPOUSE_KEYS.dob]: text(inputs, SPOUSE_KEYS.dob) };
-}
-
-/* The spouse answers Form 540 reads: lines 5 and 9. */
-const spouseInputs = (inputs: ResolverInputs) => ({
-  ...spouseYearOfDeathInput(inputs),
-  ...spouseDobInput(inputs),
-});
-
-export function resolve540Info(inputs: ResolverInputs): Form540FilingInfo {
-  const { decisionByKey, factByKey } = inputs;
-  // A return that files Form 540NR does not file Form 540 (state/ca/540nr/mustFile.ts).
-  const resolution = form540MustFile(inputs);
-  const useTaxOwed = num(inputs, "use_tax.owed_amount");
-  const useTaxZeroReason = decisionByKey.get("decisions.scope.use_tax_zero_reason");
-  return {
-    mustFile: { "form-540": resolution },
-    missingInputs: {
-      "form-540": missingInputs({
-        "identity.address.county": text(inputs, "identity.address.county"),
-        // Line 9: 65 or older by December 31 adds the senior exemption.
-        "identity.dob": text(inputs, "identity.dob"),
-        "health_coverage.full_year_mec": factByKey.get("health_coverage.full_year_mec"),
-        "use_tax.owed_amount": useTaxOwed,
-        /* Line 91 takes an amount, or the "no use tax owed" reason when there is none. */
-        ...(useTaxOwed !== undefined && useTaxOwed > 0
-          ? {}
-          : { "decisions.scope.use_tax_zero_reason": useTaxZeroReason }),
-        "decisions.scope.mailing_same_as_principal_residence": decisionByKey.get(
-          "decisions.scope.mailing_same_as_principal_residence",
-        ),
-        "decisions.refund.refund_full_overpayment_ca": decisionByKey.get(
-          "decisions.refund.refund_full_overpayment_ca",
-        ),
-        ...spouseInputs(inputs),
-      }),
-    },
-    spouseYearOfDeath: text(inputs, SPOUSE_KEYS.yearOfDeath),
-    caResidencyStatus: decisionByKey.get("decisions.scope.ca_residency") as string | undefined,
-    // No W-2 at all: lines 12 and 71 stay blank, not "0".
-    w2StateWages: hasW2(inputs)
-      ? (sumW2Box(inputs, "box16") as Form540FilingInfo["w2StateWages"])
-      : undefined,
-    w2StateWithholding: hasW2(inputs)
-      ? (sumW2Box(inputs, "box17") as Form540FilingInfo["w2StateWithholding"])
-      : undefined,
-    caWithholdingOtherForms: californiaWithholdingOtherForms(inputs),
-    w2CaSdiTotal: sumCaSdi(factsInCategory(inputs, "wages")) as Form540FilingInfo["w2CaSdiTotal"],
-    useTaxOwed: useTaxOwed as Form540FilingInfo["useTaxOwed"],
-    noUseTaxOwed: useTaxZeroReason === "no_use_tax_owed" ? true : undefined,
-    useTaxZeroReason: typeof useTaxZeroReason === "string" ? useTaxZeroReason : undefined,
-    mailingSameAsResidence: decisionByKey.get(
-      "decisions.scope.mailing_same_as_principal_residence",
-    ) as boolean | undefined,
-    refundFullOverpaymentCA: decisionByKey.get("decisions.refund.refund_full_overpayment_ca") as
-      boolean | undefined,
-    ...caPayments(inputs),
-  };
-}
-
-/* Line 72: the California payments the taxpayer states, blank when none is recorded. */
-function caPayments(
-  inputs: ResolverInputs,
-): Pick<Form540FilingInfo, "caEstimatedAndOtherPayments"> {
-  return {
-    caEstimatedAndOtherPayments: sumOrBlank(
-      num(inputs, CA_PAYMENT_KEYS.estimatedTax),
-      num(inputs, CA_PAYMENT_KEYS.priorYearOverpaymentApplied),
-      num(inputs, CA_PAYMENT_KEYS.extensionPayment),
-    ) as Money | undefined,
-  };
-}
-
-/*
- * Default: file with Form 540. Set the explicit decision false to opt out.
- * Form 540 2EZ takes no Schedule CA: its income needs no California adjustment
- * (ca-540-2ez-booklet-2025::sec::check-the-table-below-to-make-sure-you-qualify-to-use-form-540-2ez::b02).
- */
-export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingInfo {
-  const files540 =
-    inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true && !files540TwoEZ(inputs);
-  const resolution = resolveMustFile(inputs.decisionByKey, {
-    explicitKey: "decisions.scope.must_file_schedule_ca",
-    fallbacks: [
-      {
-        rule: "fallback: must_file_ca_540 = true",
-        value: files540,
-        triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
-      },
-    ],
-  });
-  const caInvestmentFees = num(inputs, CA_MISC_DEDUCTION_KEYS.investmentFees);
-  // Part II waits with the increased standard deduction, so line 21 asks nothing then.
-  const { mustFile, increasedStandardDeduction: raised } = resolveScheduleAInfo(inputs);
-  const itemizes = mustFile?.["schedule-a"]?.value === true && raised === false;
-  const { activityMissingInputs, ...activities } = resolveActivityAdjustments(inputs);
-  return {
-    mustFile: { "schedule-ca": resolution },
-    /* A California itemizer states the fees once (Part II line 21); 0 is an answer. */
-    missingInputs: {
-      "schedule-ca": [
-        ...(files540 && itemizes
-          ? missingInputs({ [CA_MISC_DEDUCTION_KEYS.investmentFees]: caInvestmentFees })
-          : []),
-        ...activityMissingInputs,
-      ],
-    },
-    caInvestmentFees,
-    ...activities,
   };
 }
 

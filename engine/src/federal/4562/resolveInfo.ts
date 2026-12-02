@@ -9,7 +9,7 @@ import {
 import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import type { Form4562Activity, Form4562FilingInfo } from "./filingInfo.js";
-import { assetsAwaitingAnswers, mustFile4562 } from "./lines.js";
+import { awaitsAnswers, mustFile4562 } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_4562";
 
@@ -60,9 +60,10 @@ export function depreciationActivities(inputs: ResolverInputs): Form4562Activity
  * business or activity that claims depreciation of property placed in service in
  * 2025, a section 179 deduction, listed property or amortization that begins in
  * 2025 (lines.ts mustFile4562). Older depreciation or amortization alone needs no
- * form; the activity's line takes it directly. An asset placed in service after
- * January 19, 2025 waits for whether it was acquired after that date (line 14):
- * its business or rental fact is asked again.
+ * form; the activity's line takes it directly. An answer the form needs and the
+ * activity does not state (whether an asset was acquired after January 19,
+ * 2025, an ADS period, the listed property answers, the section 179 business
+ * income) asks for its business or rental fact again.
  */
 export function resolve4562Info(inputs: ResolverInputs): Form4562FilingInfo {
   const activities = depreciationActivities(inputs).filter((activity) =>
@@ -78,9 +79,9 @@ export function resolve4562Info(inputs: ResolverInputs): Form4562FilingInfo {
       },
     ],
   });
-  const waiting = activities.filter(
-    (activity) => assetsAwaitingAnswers(activity.depreciation).length > 0,
-  );
+  // MANUAL EDIT: every answer the form needs (lines.ts awaitsAnswers), asked again on the activity's fact.
+  const separate = filingStatusOf(inputs) === "married_filing_separately";
+  const waiting = activities.filter((activity) => awaitsAnswers(activity.depreciation, separate));
   return {
     mustFile: { "form-4562": resolution },
     missingInputs: {
