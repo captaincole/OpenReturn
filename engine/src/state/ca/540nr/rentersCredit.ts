@@ -8,7 +8,8 @@
  * (facts/kinds/caRentersCredit.ts) with the months of question 11; the engine
  * answers question 2 (line 17), question 4 (line 6) and question 8 (the
  * filing status). The arithmetic is in lines.ts. No record stated, no credit
- * and nothing asked, as on Form 540 line 46 (540/QUESTIONS.md, item 4).
+ * and nothing asked, as on Form 540 line 46 (decision schedule-p-2,
+ * schedule-p/sectionB1.ts).
  */
 
 import { numberOrBlank } from "../../../money.js";
