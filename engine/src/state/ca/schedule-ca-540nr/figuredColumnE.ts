@@ -8,7 +8,7 @@
 
 import type { CaResidencyFactValue, CaStatedAmountLine } from "../../../facts/index.js";
 import { roundDollars, sum } from "../../../money.js";
-import type { Unsupported } from "../../../types.js";
+import { unsupported, type Unsupported } from "../../../types.js";
 import type { ScheduleCa540NRFilingInfo } from "./filingInfo.js";
 import {
   californiaCompensation,
@@ -147,11 +147,24 @@ function byRatio(
  * (ca-540nr-sched-ca-inst-2025::sec::line-15-deductible-part-of-self-employment-tax::b02).
  * With no column B or C amount on lines 3 and 6, column A is column D, and the
  * ratio is column E over column D, as for lines 16 and 17. With a California
- * difference there, column E does not give the column A part: the line is stated.
+ * difference there, column E does not give the column A part: the line takes
+ * the stated amount. The resolver cannot see the column B and C amounts, so it
+ * does not ask for it: without a stated amount the line is a named gap
+ * (QUESTIONS.md, proposal 4).
  */
 function selfEmploymentTax(context: ColumnEContext): ColumnE | undefined {
-  if (SELF_EMPLOYMENT_LINES.some((line) => context.hasAdjustment(line))) return undefined;
-  return byRatio(context, "c15", selfEmploymentRatio);
+  if (!SELF_EMPLOYMENT_LINES.some((line) => context.hasAdjustment(line))) {
+    return byRatio(context, "c15", selfEmploymentRatio);
+  }
+  if (context.info.californiaAmounts?.c15 !== undefined || !context.columnD("c15")) {
+    return undefined;
+  }
+  return {
+    kind: "gap",
+    gap: unsupported(
+      "Section C line 15 column E takes the California part of the column A self-employment income (ca-540nr-sched-ca-inst-2025::sec::line-15-deductible-part-of-self-employment-tax::b02), and Section B line 3 or line 6 has a column B or C amount, so column E does not give it: state it as fact ca_540nr.california_amount.c15.",
+    ),
+  };
 }
 
 /*

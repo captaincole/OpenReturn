@@ -205,12 +205,27 @@ describe("Section C lines 15, 16 and 17: the self-employment ratio", () => {
     expect(figuredColumnE("c17", gapped)).toEqual({ kind: "gap", gap });
   });
 
-  it("line 15 stays stated with a California difference on line 3 or line 6 (column A is not column D)", () => {
-    expect(figuredColumnE("c15", contextOf({ ...MALENARIN, adjusted: ["b3"] }))).toBeUndefined();
-    expect(figuredColumnE("c15", contextOf({ ...MALENARIN, adjusted: ["b6"] }))).toBeUndefined();
+  it("line 15 takes the stated amount with a California difference on line 3 or line 6 (column A is not column D)", () => {
+    const stated = { info: { californiaAmounts: { c15: 1_130 } } };
+    expect(
+      figuredColumnE("c15", contextOf({ ...MALENARIN, ...stated, adjusted: ["b3"] })),
+    ).toBeUndefined();
+    expect(
+      figuredColumnE("c15", contextOf({ ...MALENARIN, ...stated, adjusted: ["b6"] })),
+    ).toBeUndefined();
     expect(figuredColumnE("c16", contextOf({ ...MALENARIN, adjusted: ["b3"] }))).toEqual(
       amount(2_000),
     );
+  });
+
+  it("line 15 with a California difference on line 3 and no stated amount is a named gap, not a silent ratio", () => {
+    // Review finding: $40,000 of Schedule C profit, $2,826 of line 15, and a column C amount on line 3.
+    const result = figuredColumnE("c15", contextOf({ ...MALENARIN, adjusted: ["b3"] }));
+    expect(result?.kind).toBe("gap");
+    expect(result?.kind === "gap" && result.gap.reason).toContain("ca_540nr.california_amount.c15");
+    // Blank with no column D amount on line 15.
+    const noLine15 = { ...MALENARIN, columnD: { ...MALENARIN.columnD, c15: undefined } };
+    expect(figuredColumnE("c15", contextOf({ ...noLine15, adjusted: ["b3"] }))).toBeUndefined();
   });
 
   it("blank when column D is blank", () => {
