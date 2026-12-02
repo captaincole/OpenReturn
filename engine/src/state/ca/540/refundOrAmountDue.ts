@@ -3,11 +3,62 @@
  * due, contributions, the amount you owe, penalties and the refund.
  */
 
-import { atLeast, numberOrBlank, sum } from "../../../money.js";
+import { atLeast, numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { isrPenalty } from "../3853/isrPenalty.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
+import { amountYouOwe, estimatedUseTax, excessOf } from "./lines.js";
 
-export const line91UseTax: Form540Line<"line.91_use_tax"> = (_, info) => info.useTaxOwed;
+/*
+ * Line 91: the stated use tax. With the Estimated Use Tax Lookup Table chosen
+ * for the individual non-business items under $1,000, the worksheet's line 5
+ * adds "the use tax amount due from the Estimated Use Tax Lookup Table" to
+ * the use tax figured on the other purchases
+ * (ca-540-inst-2025::sec::use-tax-worksheet-see-instructions-below::b01): the
+ * stated amount (0 when none) plus the table's amount for line 17
+ * (::estimated-use-tax-lookup-table::b01, lines.ts).
+ */
+export const line91UseTax: Form540Line<"line.91_use_tax"> = (form, info) => {
+  if (info.form540Answers?.useTaxLookupTable !== true) return info.useTaxOwed;
+  const caAgi = numberOrBlank(form["line.17_ca_agi"]);
+  if (caAgi === undefined) return undefined;
+  return sum(roundDollars(info.useTaxOwed), estimatedUseTax(caAgi));
+};
+
+/*
+ * Line 94, as the form prints it: "Use Tax balance. If line 91 is more than
+ * line 78, subtract line 78 from line 91" (ca-540-face-2025::sec::face-page-3::b02);
+ * blank otherwise, and while line 78 waits.
+ */
+export const line94UseTaxBalance: Form540Line<"line.94_use_tax_balance"> = (form) => {
+  const useTax = numberOrBlank(form["line.91_use_tax"]);
+  const payments = numberOrBlank(form["line.78_total_payments"]);
+  if (useTax === undefined || payments === undefined) return undefined;
+  return excessOf(useTax, payments);
+};
+
+/*
+ * Line 98: "Apply all or part of the amount on line 97 to your estimated tax
+ * for 2026" (ca-540-inst-2025::sec::line-98-amount-you-want-applied-to-your-2026-estimated-tax::b01).
+ * Blank when the whole overpayment is refunded
+ * (decisions.refund.refund_full_overpayment_ca); else the stated amount, never
+ * more than line 97. On an amended return (Schedule X files) blank: the amount
+ * goes on Schedule X line 10 ("Enter zero on amended Form 540NR, line 102 and
+ * get the instructions for Schedule X",
+ * ca-540nr-booklet-2025::sec::amount-you-want-applied-to-your-2026-estimated-tax::b01;
+ * QUESTIONS.md).
+ */
+export const line98AppliedTo2026EstimatedTax: Form540Line<
+  "line.98_applied_to_2026_estimated_tax"
+> = (form, info) => {
+  if (info.mustFile?.["schedule-x"]?.value === true) return undefined;
+  if (info.refundFullOverpaymentCA !== false) return undefined;
+  const overpaid = numberOrBlank(form["line.97_overpaid_tax"]);
+  const stated = roundDollars(info.form540Answers?.appliedTo2026EstimatedTax);
+  if (overpaid === undefined || stated === undefined || overpaid <= 0 || stated <= 0) {
+    return undefined;
+  }
+  return stated < overpaid ? stated : overpaid;
+};
 
 // MANUAL EDIT: bound by hand; the generator emitted a TODO here.
 export const line91NoUseTaxOwed: Form540Line<"line.91_no_use_tax_owed"> = (_, info) =>
@@ -85,16 +136,45 @@ export const line100TaxDue: Form540Line<"line.100_tax_due"> = (form) => {
   return taxDue > 0 ? taxDue : undefined;
 };
 
-// 540 inst.: with no amount on line 99, amount owed = lines 94 + 96 + 100 + 110.
-export const line111AmountYouOwe: Form540Line<"line.111_amount_you_owe"> = (form) => {
-  const owed = sum(
-    form["line.94_use_tax_balance"],
-    form["line.96_isr_penalty_balance"],
-    form["line.100_tax_due"],
-    form["line.110_total_contributions"],
-  );
-  return owed > 0 ? owed : undefined;
+/*
+ * Line 111 (ca-540-inst-2025::sec::line-111-amount-you-owe::b01): with no
+ * amount on line 99, lines 94 + 96 + 100 + 110; with one, the part of line
+ * 110 above line 99 (lines.ts).
+ */
+export const line111AmountYouOwe: Form540Line<"line.111_amount_you_owe"> = (form) =>
+  amountYouOwe({
+    line94: numberOrBlank(form["line.94_use_tax_balance"]),
+    line96: numberOrBlank(form["line.96_isr_penalty_balance"]),
+    line99: numberOrBlank(form["line.99_overpaid_tax_available"]),
+    line100: numberOrBlank(form["line.100_tax_due"]),
+    line110: numberOrBlank(form["line.110_total_contributions"]),
+  });
+
+/*
+ * Line 112: "Do not reduce the amount on line 97 or increase the amount on
+ * line 100 by any penalty or interest amounts. Enter on line 112 the amount of
+ * interest and penalties" (ca-540-inst-2025::sec::interest-and-penalties::b01).
+ * The engine knows no filing or payment date, so it figures none: the stated
+ * amount the taxpayer pays with the return; blank with none, and "Interest
+ * will be charged" by the FTB (::line-112-interest-and-penalties::b01).
+ */
+export const line112InterestAndPenalties: Form540Line<"line.112_interest_and_late_penalties"> = (
+  _,
+  info,
+) => {
+  const stated = roundDollars(info.form540Answers?.interestAndPenalties);
+  return stated !== undefined && stated > 0 ? stated : undefined;
 };
+
+/*
+ * Line 113's FTB 5805 box: "If you complete one of these forms, attach it to
+ * the back of your Form 540. Enter the amount of the penalty on line 113 and
+ * check the correct box on line 113"
+ * (ca-540-inst-2025::sec::line-113-underpayment-of-estimated-tax::b03).
+ * Checked whenever FTB 5805 files.
+ */
+export const line113Ftb5805Attached: Form540Line<"line.112_ftb_5805_attached"> = (_, info) =>
+  info.mustFile?.["form-5805"]?.value === true ? true : undefined;
 
 /*
  * FTB 5805F's penalty: line 16 with a waiver request (its box checked), else

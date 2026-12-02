@@ -8,7 +8,11 @@ import {
 import type { TaxFactRow } from "../../../facts/rows.js";
 import { traditionalTaxable } from "../../../federal/1040/resolveInfo.js";
 import { rowTaxable } from "../../../federal/1040/rowTaxable.js";
-import { NONQUALIFIED_ROTH_CODES, partIIIFigures } from "../../../federal/8606/partIII.js";
+import {
+  line16Of,
+  NONQUALIFIED_ROTH_CODES,
+  partIIIFigures,
+} from "../../../federal/8606/partIII.js";
 import { form8606Filers } from "../../../federal/8606/resolveInfo.js";
 import { resolve8853Info } from "../../../federal/8853/resolveInfo.js";
 import { form8853Reaches } from "../../../federal/8853/results.js";
@@ -130,7 +134,9 @@ function rothEarlyAmount(
 ): number | undefined {
   const answers = readRothIraFact(inputs.factByKey, owner);
   if (!answers) return undefined;
-  const figures = partIIIFigures(rothRows, answers);
+  // Line 24 adds this year's Form 8606 line 16 (irs-8606-inst-2025::sec::line-24::b01).
+  const converted = line16Of(readTraditionalIraFact(inputs.factByKey, owner));
+  const figures = partIIIFigures(rothRows, answers, undefined, converted);
   if (figures.line23 === 0) return 0;
   return figures.line24 === 0 ? figures.line25c : undefined;
 }

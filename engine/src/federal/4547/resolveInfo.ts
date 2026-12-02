@@ -21,6 +21,7 @@ import {
   type Form4547Child,
   type Form4547Copy,
 } from "./lines.js";
+import { preparerMissingKeys, preparerOf } from "./preparer.js";
 
 const SPOUSE_NOT_ON_RETURN =
   "The Trump account election names the spouse as the elector, but the spouse is not on this return (not a joint return).";
@@ -91,14 +92,17 @@ export function resolve4547Info(inputs: ResolverInputs): Form4547FilingInfo {
   const files = mustFile.value === true;
   const printed = copies.filter((copy) => copy.gap === undefined);
   const childKeys = printed.flatMap((copy) => copy.children.flatMap(childMissingKeys));
+  const preparer = preparerOf(inputs);
+  const openKeys = [...childKeys, ...preparerMissingKeys(preparer)];
   const required = Object.assign(
     {},
     ...printed.map((copy) => partIInputs(inputs, copy)),
-    Object.fromEntries(childKeys.map((key) => [key, undefined])),
+    Object.fromEntries(openKeys.map((key) => [key, undefined])),
   ) as Record<string, unknown>;
   return {
     mustFile: { "form-4547": mustFile },
     missingInputs: { "form-4547": files ? missingInputs(required) : [] },
     form4547Copies: files ? copies : undefined,
+    form4547Preparer: files ? preparer : undefined,
   };
 }

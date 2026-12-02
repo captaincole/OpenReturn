@@ -111,13 +111,34 @@ describe("Form 5329 Part I on a return", () => {
 
 describe("Form 5329 copies", () => {
   const spec = FEDERAL_FORMS.find((form) => form.formId === "form-5329")!;
-  const people = [
-    { owner: "taxpayer" as const, rows: [], pending: false, needsForm: true, factKeys: [] },
-    { owner: "spouse" as const, rows: [], pending: false, needsForm: false, factKeys: [] },
+  const blank = { kind: "blank" } as const;
+  const accounts = {
+    partII: blank,
+    partIII: blank,
+    partIV: blank,
+    partV: blank,
+    partVI: blank,
+    partVII: blank,
+    partVIII: blank,
+    partIX: blank,
+  };
+  const filers = [
+    {
+      owner: "taxpayer" as const,
+      partI: {
+        owner: "taxpayer" as const,
+        rows: [],
+        pending: false,
+        needsForm: true,
+        factKeys: [],
+      },
+      accounts,
+    },
+    { owner: "spouse" as const, accounts },
   ];
 
   it("renders one copy per person, and selects each person's copy", () => {
-    const info = { form5329Filers: people };
+    const info = { form5329Filers: filers };
     expect(spec.copies?.count(info)).toBe(2);
     expect(spec.copies?.select(info, 1)?.form5329CopyIndex).toBe(1);
   });

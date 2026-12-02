@@ -4,9 +4,12 @@ import { describe, expect, it } from "vitest";
 import type { EnergyImprovementItem } from "../../../../src/facts/index.js";
 import type { Form5695FilingInfo } from "../../../../src/federal/5695/filingInfo.js";
 import {
+  allocatedLimit,
   costOf,
   credit,
   itemsOf,
+  needsQmid,
+  paidByAllOccupants,
   sectionAApplies,
   sectionAQualifies,
   sectionBQualifies,
@@ -116,5 +119,40 @@ describe("total", () => {
     expect(total(undefined, undefined)).toBeUndefined();
     expect(total(undefined, 0)).toBe(0);
     expect(total(250, undefined, 600)).toBe(850);
+  });
+});
+
+describe("joint occupancy (section-b-residential-energy-property::b04)", () => {
+  const shared = (cost: number, totalPaidByAllOccupants: number): EnergyImprovementItem => ({
+    kind: "central_air_conditioner",
+    cost,
+    totalPaidByAllOccupants,
+  });
+
+  it("the limit times the share paid when all occupants' credit is over the limit", () => {
+    // All occupants: 30% of 9,000 is 2,700, over $600: 600 x 4,000 / 9,000 = 267.
+    expect(allocatedLimit(credit(4_000, 600), [shared(4_000, 9_000)], 600)).toBe(267);
+  });
+
+  it("30% of the taxpayer's cost when all occupants' credit is under the limit", () => {
+    expect(allocatedLimit(credit(1_000, 600), [shared(1_000, 1_500)], 600)).toBe(300);
+  });
+
+  it("never more than the limit, and unchanged with no other occupant", () => {
+    expect(allocatedLimit(credit(5_000, 600), [ac(5_000)], 600)).toBe(600);
+    expect(paidByAllOccupants([ac(1_000), shared(2_000, 5_000)])).toBe(6_000);
+  });
+});
+
+describe("QMID (part-ii::b01)", () => {
+  it.each([
+    ["insulation", false],
+    ["home_energy_audit", false],
+    ["exterior_door", true],
+    ["window_skylight", true],
+    ["heat_pump", true],
+    ["enabling_property", true],
+  ] as const)("%s needs a QMID: %s", (kind, needed) => {
+    expect(needsQmid(kind)).toBe(needed);
   });
 });

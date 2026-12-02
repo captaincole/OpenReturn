@@ -10,6 +10,11 @@ export interface Form172Figures {
   /* Part II: the stated amounts of the 2023 and 2024 returns; undefined while not stated. */
   carryback2023?: NolCarrybackYearValue;
   carryback2024?: NolCarrybackYearValue;
+  /*
+   * The wages rule out an NOL (wagesRuleOutNol), so the resolver asks none of
+   * Part II's answers; an NOL on line 24 with a farming loss is then a gap.
+   */
+  nolRuledOut: boolean;
   /* A Schedule K-1 is on the return: its farming items cannot be told apart (the farming loss). */
   passThroughOnReturn: boolean;
   /*
