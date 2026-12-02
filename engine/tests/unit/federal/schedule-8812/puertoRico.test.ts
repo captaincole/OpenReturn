@@ -79,6 +79,11 @@ describe("Schedule 8812 line 2a and the Puerto Rico route", () => {
       24600, 24600,
     ]);
     expect(s8812(run, LINE_3)).toBe(42600);
+    // No Form 2555: line 2b is blank, not a gap.
+    expect(run.field("schedule-8812", "0.line.2b_form_2555_lines_45_50")).not.toMatchObject(
+      UNSUPPORTED,
+    );
+    expect(s8812(run, "0.line.2b_form_2555_lines_45_50")).toBeUndefined();
     // Line 16b is $3,400, under $5,100: "No. If you are a bona fide resident of Puerto Rico, go to line 21."
     expect(s8812(run, "1.line.20_line16b_at_least_5100_no")).toBe(true);
     // W-2 boxes 4 and 6 ($1,116 + $261) and Form 499R-2/W-2PR boxes 21 and 23 ($1,488 + $348).
@@ -96,7 +101,7 @@ describe("Schedule 8812 line 2a and the Puerto Rico route", () => {
     expect(s8812(run, LINE_27)).toBe(2325);
   });
 
-  it("a resident whose line 20 reaches line 17 still fills Part II-B; line 27 is line 17", () => {
+  it("a resident with no Form 499R-2/W-2PR taxes still fills Part II-B; line 27 is line 20", () => {
     const run = evaluate(withResidence({ socialSecurityTaxWithheld: 0, medicareTaxWithheld: 0 }));
     expect(s8812(run, LINE_21)).toBe(1377);
     // Line 26 is the larger of line 20 ($2,325) and line 25 ($1,377).
