@@ -14,6 +14,8 @@ export interface Form4797FilingInfo extends BaseFilingInfo {
    * Form 8824 amount the engine cannot carry.
    */
   form4797SummaryGap?: string;
+  /* Why lines 3 and 14 (Form 4684 Section B) are a gap; the summary gap holds lines 7–18b too. */
+  form4797CasualtyGap?: string;
   /* Why lines 5 and 16 (Form 8824) are a gap. */
   form4797ExchangeGap?: string;
   /* Why a Form 6252 amount for line 4, 10 or 15 is not known (a sale's gap); the summary is a gap too. */

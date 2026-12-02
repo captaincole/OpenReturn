@@ -8,17 +8,12 @@
  * 2439 has no fact in the engine (QUESTIONS.md, "Proposals for a discussion").
  */
 
-import type { FormAccessor } from "../../defineForm.js";
 import { sumOfSentParts, type LineAmount, type PartAmount } from "../../lineAmount.js";
-import { numberOrBlank } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { form4797Files, scheduleDGainFromForm4797 } from "../4797/receivers.js";
 import { destinationTotal, type Destination } from "../6252/totals.js";
 import { scheduleDReceipt } from "../8824/receivers.js";
 import type { ScheduleDFilingInfo } from "./filingInfo.js";
-import type { ScheduleD } from "./types.js";
-
-type Form = FormAccessor<ScheduleD>;
 
 /*
  * Each part below answers "what does this form add to the line?": "none"
@@ -42,21 +37,20 @@ function form6781Part(
 }
 
 /*
- * Form 4684 sends Schedule D an amount only with a net gain: "If line 13 is
- * more than line 14, you have a net gain ... include the net short-term gain or
- * (loss) on Schedule D (Form 1040), line 4 ... the net long-term gain or (loss)
- * on Schedule D (Form 1040), line 11" (irs-4684-inst-2025::sec::line-15::b01).
- * The split by holding period is not modeled, so a net gain holds both lines.
+ * MANUAL EDIT: Form 4684 sends Schedule D an amount only with a net gain: "If
+ * line 13 is more than line 14 ... Combine your short-term gains with your
+ * short-term losses and include the net short-term gain or (loss) on Schedule
+ * D (Form 1040), line 4 ... the net long-term gain or (loss) on Schedule D
+ * (Form 1040), line 11" (irs-4684-inst-2025::sec::line-15::b01;
+ * 4684/capitalGains.ts). A gap holds the line; while a holding period or a
+ * collectible answer is missing the line waits.
  */
-const FORM_4684_GAP =
-  "Form 4684 has a net gain (line 13 more than line 14): its short-term and long-term parts go on Schedule D lines 4 and 11 by each property's holding period, which the engine does not split (schedule-d/QUESTIONS.md).";
-
-function form4684Part(form: Form, info: ScheduleDFilingInfo): PartAmount {
-  if (info.mustFile?.["form-4684"]?.value !== true) return "none";
-  const gains = form["form-4684.0.line.13_total_gains"];
-  if (typeof gains !== "number") return "none";
-  const losses = numberOrBlank(form["form-4684.0.line.14_total_losses"]) ?? 0;
-  return gains > losses ? unsupported(FORM_4684_GAP) : "none";
+function form4684Part(info: ScheduleDFilingInfo, period: "shortTerm" | "longTerm"): PartAmount {
+  const gains = info.form4684CapitalGains;
+  if (gains === undefined || info.mustFile?.["form-4684"]?.value !== true) return "none";
+  if (gains.gap !== undefined) return unsupported(gains.gap);
+  if (gains.waits) return undefined;
+  return gains[period] ?? "none";
 }
 
 /*
@@ -119,10 +113,10 @@ function form4797Part(info: ScheduleDFilingInfo): PartAmount {
  * Line 4: "Short-term gain from Form 6252 and short-term gain or (loss) from
  * Forms 4684, 6781, and 8824" (irs-1040sd-face-2025::sec::face-part-i).
  */
-export function line4(form: Form, info: ScheduleDFilingInfo): LineAmount {
+export function line4(info: ScheduleDFilingInfo): LineAmount {
   const installmentSale = form6252Part(info.form6252Totals?.scheduleDLine4);
   const likeKindExchange = form8824Part(info, "shortTermCapital");
-  const casualty = form4684Part(form, info);
+  const casualty = form4684Part(info, "shortTerm");
   const section1256 = form6781Part(info, "scheduleDLine4");
   return sumOfSentParts(installmentSale, likeKindExchange, casualty, section1256);
 }
@@ -135,13 +129,13 @@ export function line4(form: Form, info: ScheduleDFilingInfo): LineAmount {
  * 4797 line 2 (Form 8997, resolveInfo.ts), and a Form 8621 general-rules loss
  * is not modeled: either holds the whole line.
  */
-export function line11(form: Form, info: ScheduleDFilingInfo): LineAmount {
+export function line11(info: ScheduleDFilingInfo): LineAmount {
   const lossGap = info.form8621Totals?.generalRulesLossGap ?? info.qofSection1231Gap;
   if (lossGap) return unsupported(lossGap);
   const fundGain = form8621Part(info);
   const installmentSale = form6252Part(info.form6252Totals?.scheduleDLine11);
   const likeKindExchange = form8824Part(info, "longTermCapital");
-  const casualty = form4684Part(form, info);
+  const casualty = form4684Part(info, "longTerm");
   const section1231 = form4797Part(info);
   const section1256 = form6781Part(info, "scheduleDLine11");
   return sumOfSentParts(

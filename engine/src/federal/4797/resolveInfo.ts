@@ -27,6 +27,7 @@ import {
   section1231ByActivity,
   type LinkedExchange,
 } from "./activities.js";
+import { casualtyFeeds, withCasualtyGap } from "./casualty.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
 import { form4797Lines, type Form4797Lines, type InstallmentAmounts } from "./lines.js";
 import { placeProperty, saleGap, type PlacedProperty } from "./properties.js";
@@ -188,6 +189,7 @@ function mustFile4797(inputs: ResolverInputs, joint: boolean, exchangeKeys: stri
   const recaptures = readSection179RecaptureFacts(inputs.facts);
   const k1Keys = section1231K1s(inputs, joint).map(({ entity }) => entity.key);
   const installment = installmentFeeds(inputs);
+  const casualty = casualtyFeeds(inputs);
   const keys = [
     ...sales.sales.map((sale) => sale.key),
     ...sales.malformedKeys,
@@ -214,12 +216,28 @@ function mustFile4797(inputs: ResolverInputs, joint: boolean, exchangeKeys: stri
         value: sellerKeys.length > 0,
         triggeredByFactKeys: sellerKeys,
       },
+      // MANUAL EDIT: Form 4684 line 39 goes on line 3, with no other place (4797/casualty.ts).
+      {
+        rule: "fallback: a Form 4684 line 39 casualty or theft gain (line 3)",
+        value: casualty.requiresForm4797,
+        triggeredByFactKeys: casualty.requiresForm4797 ? casualty.keys : [],
+      },
     ],
   });
-  const factCount = keys.length + exchangeKeys.length;
+  const casualtyCount = casualty.amounts === undefined ? 0 : casualty.keys.length;
+  const factCount = keys.length + exchangeKeys.length + casualtyCount;
   // The seller's Form 8594 has no amount of its own here: it is the gap of the lines that take the sale.
   const noFacts = seller?.gap ?? NO_FACTS;
-  return { resolution, sales, recaptures, installment, factCount, noFacts, sellerGap: seller?.gap };
+  return {
+    resolution,
+    sales,
+    recaptures,
+    installment,
+    casualty,
+    factCount,
+    noFacts,
+    sellerGap: seller?.gap,
+  };
 }
 
 const NO_FACTS =
@@ -322,7 +340,7 @@ function section1250Properties(placed: PlacedProperty[]) {
 export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   const receipt = form4797Receipt(resolve8824Info(inputs).form8824Totals);
-  const { resolution, sales, recaptures, installment, factCount, noFacts, sellerGap } =
+  const { resolution, sales, recaptures, installment, casualty, factCount, noFacts, sellerGap } =
     mustFile4797(inputs, joint, receipt.keys);
   const filed: Form4797FilingInfo = { mustFile: { "form-4797": resolution } };
   if (resolution.value !== true) return filed;
@@ -357,6 +375,7 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
     recaptures: recaptures.recaptures.map((each) => each.value),
     installment: installment.amounts,
     likeKindExchanges: { line5: receipt.line5, line16: receipt.line16 },
+    casualty: casualty.amounts,
   });
   const businessIds = new Set(
     businessesOnReturn(inputs.facts, joint).businesses.map((each) => each.key.split(".")[1] ?? ""),
@@ -366,17 +385,22 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
     sellerGap ??
     summaryGap(inputs, joint, receipt.gap) ??
     installment.gap ??
+    casualty.gap ??
     passiveLossGap(inputs, placed) ??
     qofSection1231GapOf(inputs);
   // A Form 6252 sale that waits is asked on Form 6252; line 8 is asked only for its own wait.
-  const asksLine8 = lines.waitsForLine8 && !installment.amounts.waits;
+  const asksLine8 = lines.waitsForLine8 && !installment.amounts.waits && !casualty.amounts?.waits;
   return {
     ...filed,
     form4797: lines,
     form4797SummaryGap: summary,
     form4797ExchangeGap: receipt.gap,
     form4797InstallmentGaps: installment.gaps,
-    form4797Activities: activitiesOf(placed, activities, lines, summary, exchanges),
+    form4797Activities: withCasualtyGap(
+      activitiesOf(placed, activities, lines, summary, exchanges),
+      lines.line3 === undefined && lines.line14 === undefined ? undefined : casualty.amounts,
+    ),
+    form4797CasualtyGap: casualty.gap,
     form4797PartIVGap: partIVGaps(recaptures.recaptures, businessIds),
     form4797Section1250: section1250Properties(placed),
     missingInputs: {

@@ -11,6 +11,7 @@ import {
 import { resolve4137Info } from "./federal/4137/resolveInfo.js";
 import { resolve4255Info } from "./federal/4255/resolveInfo.js";
 import { form8959OrForm4563ReachesSchedule2 } from "./federal/4563/receivers.js";
+import { form4684ScheduleDFallback } from "./federal/4684/receivers.js";
 import { resolve4797Info } from "./federal/4797/resolveInfo.js";
 import { form4970ReachesSchedule2, resolve4970Info } from "./federal/4970/resolveInfo.js";
 import { scheduleTwoNeededForEarlyDistributions } from "./federal/5329/resolveInfo.js";
@@ -167,16 +168,15 @@ export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInf
       form4797Fallback(inputs),
       form6252Fallback(inputs),
       form8824Fallback(inputs),
+      form4684ScheduleDFallback(inputs),
     ],
   });
-  const distributions = sumInvestmentBox(inputs, "box2a", isDividendFactKey);
   const routed = routedOnReturn(inputs);
-  const positive = (value: number | undefined): Money | undefined =>
-    value !== undefined && value > 0 ? (value as Money) : undefined;
+  const positive = (value?: number) => ((value ?? 0) > 0 ? (value as Money) : undefined);
   return {
     mustFile: { "schedule-d": resolution },
     missingInputs: { "schedule-d": scheduleDMissingInputs(inputs, resolution.value === true) },
-    capitalGainDistributions: positive(distributions),
+    capitalGainDistributions: positive(sumInvestmentBox(inputs, "box2a", isDividendFactKey)),
     shortTermLossCarryover: positive(num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm)),
     longTermLossCarryover: positive(num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm)),
     passThroughShortTermGain: receivedAt(routed, "schedule_d_line_5"),

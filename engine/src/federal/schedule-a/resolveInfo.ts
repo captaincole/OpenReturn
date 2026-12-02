@@ -136,7 +136,9 @@ function disasterLoss(inputs: ResolverInputs) {
   const amount = netQualifiedDisasterLoss(events);
   const possible =
     amount === undefined ? events.some((event) => event.qualifiedDisasterLoss) : amount > 0;
-  const gap = additionalSheetsGap(events);
+  // MANUAL EDIT: a Section B gap holds line 16 too, which takes lines 32 and 38b (4684/receivers.ts).
+  const sectionBGap = filed ? form4684.form4684SectionB?.gap : undefined;
+  const gap = additionalSheetsGap(events) ?? sectionBGap;
   return { amount, possible, gap, factKeys: facts.map((fact) => fact.factKey) };
 }
 
