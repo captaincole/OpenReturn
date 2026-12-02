@@ -114,7 +114,10 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
   const worksheetB = answers.selfEmployed || info.mustFile?.["schedule-se"]?.value !== false;
   const earned = (step5: number | undefined) =>
     worksheetB ? worksheetBEarnedIncome(form, info, step5) : step5;
-  const lowestStep5 = numberOrBlank(form["form-1040.line.1z"]);
+  const line1z = numberOrBlank(form["form-1040.line.1z"]);
+  // MANUAL EDIT: less Schedule SE line 5a, as in step5EarnedIncome, so Worksheet B line 1b does not add it twice.
+  const lowestStep5 =
+    line1z === undefined ? undefined : line1z - sum(form["schedule-se.0.line.5a"]);
   // Step 2: "If line 7a is a loss, enter -0-."
   const investmentIncome = sum(
     form["form-1040.line.2a"],
