@@ -306,9 +306,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 63. Subtract line 62 from line 42. If less than zero, enter 0.
       "form-540nr.2.line.63_tax_after_credits": 538,
       // Other Taxes. Line 71. Alternative Minimum Tax. Attach Schedule P (540 N R).
-      "form-540nr.2.line.71_alternative_minimum_tax": 3280,
+      "form-540nr.2.line.71_alternative_minimum_tax": 4801,
       // Line 74. Add line 63, line 71, line 72, and line 73. This is your total tax.
-      "form-540nr.2.line.74_total_tax": 3818,
+      "form-540nr.2.line.74_total_tax": 5339,
       // Payments. Line 81. California income tax withheld. See instructions.
       "form-540nr.2.line.81_ca_income_tax_withheld": 420,
       // Line 88. Add line 81 through line 87. These are your total payments. See instructions.
@@ -316,11 +316,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Overpaid Tax or Tax Due. Line 92. Payments after Individual Shared Responsibility Penalty.
       "form-540nr.2.line.92_payments_after_isr_penalty": 420,
       // Line 104. Tax due. If line 92 is less than line 74, subtract line 92 from line 74.
-      "form-540nr.3.line.104_tax_due": 3398,
+      "form-540nr.3.line.104_tax_due": 4919,
       // Amount You Owe. Line 121. AMOUNT YOU OWE. Add line 93, line 104, and line 120. See instruc
-      "form-540nr.4.line.121_amount_you_owe": 3398,
+      "form-540nr.4.line.121_amount_you_owe": 4919,
       // Line 124. Total amount due. See instructions. Enclose, but do not staple, any payment.
-      "form-540nr.4.line.124_total_amount_due": 3398,
+      "form-540nr.4.line.124_total_amount_due": 4919,
     },
   },
   "schedule-p-540nr": {
@@ -367,24 +367,22 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-p-540nr.0.line.14_total_adjustments_preferences": 137756,
       // Line 15. Enter taxable income from Form 540N R, line 19. See instructions.
       "schedule-p-540nr.0.line.15_taxable_income": 44975,
-      // Line 17. A M T I exclusion. See instructions.
-      "schedule-p-540nr.0.line.17_amti_exclusion": 27881,
+      // Line 17 is blank: receipts of $1,346,000, not a qualified taxpayer.
       // Line 19. Combine line 14 through line 18.
-      "schedule-p-540nr.0.line.19_combine_lines_14_through_18": 154850,
+      "schedule-p-540nr.0.line.19_combine_lines_14_through_18": 182731,
       // Line 21. Alternative Minimum Taxable Income. Subtract line 20 from line 19 (if married/R D
-      "schedule-p-540nr.0.line.21_alternative_minimum_taxable_income": 154850,
+      "schedule-p-540nr.0.line.21_alternative_minimum_taxable_income": 182731,
       // Part II, Line 22. Exemption Amount. (If this schedule is for certain children under age 24
       "schedule-p-540nr.1.line.22_exemption_amount": 92749,
       // Line 23. Subtract line 22 from Part I, line 21. If zero or less, enter 0. See instructions
-      "schedule-p-540nr.1.line.23_amti_less_exemption": 62101,
+      "schedule-p-540nr.1.line.23_amti_less_exemption": 89982,
       // Line 24. Total Tentative Minimum Tax (T M T). Multiply line 23 by 7% (.07).
-      "schedule-p-540nr.1.line.24_total_tentative_minimum_tax": 4347,
+      "schedule-p-540nr.1.line.24_total_tentative_minimum_tax": 6299,
       // Line 25. California adjusted gross income (A G I) from Schedule C A (540N R), Part IV, lin
       "schedule-p-540nr.1.line.25_california_agi": 38314,
-      // Line 27. Alternative Minimum Tax Income (A M T I) exclusion. See instructions.
-      "schedule-p-540nr.1.line.27_amti_exclusion": 16264,
+      // Line 27 is blank: no Part I line 17 (not a qualified taxpayer).
       // Line 28. Combine line 25 through line 27.
-      "schedule-p-540nr.1.line.28_combine_lines_25_through_27": 22050,
+      "schedule-p-540nr.1.line.28_combine_lines_25_through_27": 38314,
       // Line 29j. Intangible drilling costs.
       "schedule-p-540nr.1.line.29j_intangible_drilling_costs": 600,
       // Line 29b — Post-1986 depreciation
@@ -422,24 +420,24 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 29. Add amounts on line a through line r, and enter total here.
       "schedule-p-540nr.1.line.29_adjustments_preferences_total": 127950,
       // Line 30. Combine line 28 and line 29.
-      "schedule-p-540nr.1.line.30_combine_lines_28_and_29": 150000,
+      "schedule-p-540nr.1.line.30_combine_lines_28_and_29": 166264,
       // Line 32. California A M T A G I. Subtract line 31 from line 30. If you did not itemize ded
-      "schedule-p-540nr.1.line.32_california_amt_agi": 150000,
+      "schedule-p-540nr.1.line.32_california_amt_agi": 166264,
       // Line 40. California A M T I. Subtract line 39 from line 32.
-      "schedule-p-540nr.1.line.40_california_amti": 150000,
+      "schedule-p-540nr.1.line.40_california_amti": 166264,
       // Line 41. Total T M T. Enter the amount from line 24.
-      "schedule-p-540nr.1.line.41_total_tmt": 4347,
+      "schedule-p-540nr.1.line.41_total_tmt": 6299,
       // Line 43. California T M T. Multiply line 40 by line 42.
-      "schedule-p-540nr.1.line.43_california_tmt": 4215,
+      "schedule-p-540nr.1.line.43_california_tmt": 5736,
       // Line 44. Regular Tax. Enter the amount from Form 540N R, line 37.
       "schedule-p-540nr.1.line.44_regular_tax": 935,
       // Line 45. Alternative Minimum Tax. Subtract line 44 from line 43. If zero or less, enter 0
-      "schedule-p-540nr.1.line.45_alternative_minimum_tax": 3280,
+      "schedule-p-540nr.1.line.45_alternative_minimum_tax": 4801,
       // Part III, Line 1. Enter the amount from Form 540NR, line 42.
       "schedule-p-540nr.2.part3.1_tax_from_form_540nr_line_42": 819,
       // Line 2. Enter the tentative minimum tax from Side 2, Part II, line 43.
-      "schedule-p-540nr.2.part3.2_tentative_minimum_tax": 4215,
-      // Line 3. 819 − 4,215, not below 0 (hand-added zero)
+      "schedule-p-540nr.2.part3.2_tentative_minimum_tax": 5736,
+      // Line 3. 819 − 5,736, not below 0 (hand-added zero)
       "schedule-p-540nr.2.part3.3_excess_tax_offset_by_credits_col_c": 0,
       // Section B, Line 11. If Part III, line 3 is zero, enter the amount from line 1. If line 3 i
       "schedule-p-540nr.2.part3.11_tax_balance_col_c": 819,
@@ -458,13 +456,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 15. Nonrefundable renter's credit, (c) Tax balance that may be offset by credits.
       "schedule-p-540nr.2.part3.15_renters_tax_balance_col_c": 538,
       // Section C, Line 22. Enter your alternative minimum tax from Side 2, Part II, line 45, (c)
-      "schedule-p-540nr.2.part3.22_alternative_minimum_tax_col_c": 3280,
+      "schedule-p-540nr.2.part3.22_alternative_minimum_tax_col_c": 4801,
       // Line 25. Adjusted A M T. Enter the balance from line 24, column (c) here and on Form 540NR
-      "schedule-p-540nr.2.part3.25_adjusted_amt_col_c": 3280,
+      "schedule-p-540nr.2.part3.25_adjusted_amt_col_c": 4801,
     },
     renderedText: {
-      // Line 42. California AMT rate: line 41 / Part I line 21 = 4,347 / 154,850 = .028072
-      "schedule-p-540nr.1.line.42_california_amt_rate": "0.0281",
+      // Line 42. California AMT rate: line 41 / Part I line 21 = 6,299 / 182,731 = .034471
+      "schedule-p-540nr.1.line.42_california_amt_rate": "0.0345",
       // Line 12. Credit percentage: Form 540NR line 38, 34,000 / 44,975 = .75597
       "schedule-p-540nr.2.part3.12_joint_custody_hoh_credit_percentage": "0.7560",
     },

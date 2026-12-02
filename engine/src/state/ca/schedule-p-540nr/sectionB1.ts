@@ -170,9 +170,14 @@ function proratedCredit(form: Form, info: Info, line: 12 | 13 | 14): LineCredit 
  * (540-2ez/rentersCredit.ts); question 11 takes the months
  * (::nonrefundable-renter-s-credit-qualification-record::b01). A nonresident
  * was not a resident for six months: no credit. With no record and AGI within
- * the limit the line keeps Schedule P (540)'s reason.
+ * the limit the line keeps Schedule P (540)'s reason. It reads only Form 540NR
+ * lines, so Form 540NR line 61 asks it for that gap (540nr/credits.ts): a
+ * read of a gap field gives no value.
  */
-function rentersCredit540NR(form: Form, info: Info): LineCredit {
+export function rentersCredit540NR(
+  form: { readonly [fieldId: string]: unknown },
+  info: Info,
+): LineCredit {
   if (info.caResidency === CA_RESIDENCY.nonresident) return null;
   const status = statusOf(info);
   const agi = numberOrBlank(form[NR("1.line.17_agi_all_sources")]);

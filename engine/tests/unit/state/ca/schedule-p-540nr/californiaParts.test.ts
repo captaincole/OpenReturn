@@ -35,7 +35,7 @@ describe("line 27 and line 31 arithmetic", () => {
     expect(californiaAmtNolDeduction(20000, 0)).toBe(0);
     expect(californiaAmtNolDeduction(20000, -10000)).toBe(0);
   });
-  it("lines 28 to 32 with both: the mayam lines plus an NOL", () => {
+  it("lines 28 to 32 with both: a qualified taxpayer's lines plus an NOL", () => {
     const lines = californiaPartII({
       californiaAgi: 38314,
       californiaBusinessIncome: 16264,
@@ -128,9 +128,23 @@ describe("on the whole return (mayam)", () => {
   const DEPLETION_PART = CA_AMT_CALIFORNIA_ADJUSTMENT_KEYS.depletion;
   const BUSINESS_PART = CA_AMT_CALIFORNIA_KEYS.amtiExclusionBusinessIncome;
 
-  it("every line 29 item and line 27 hold the stated parts; line 29 adds them with the ISO spread", () => {
+  /*
+   * Mayam is not a qualified taxpayer (receipts of $1,346,000 with her
+   * partnerships). These answers make her one: receipts of her practice only
+   * and its California taxable income. A qualified taxpayer's stated Part I
+   * adjustments leave out her business items
+   * (ca-540nr-sched-p-inst-2025::sec::g-alternative-minimum-taxable-income-amti-exclusion::b04);
+   * the tests below check only the arithmetic of lines 17, 27 and 28.
+   */
+  const QUALIFIED = {
+    [CA_AMT_KEYS.amtiExclusion]: { aggregateGrossReceipts: 46_000, businessTaxableIncome: 27881 },
+    [BUSINESS_PART]: 16264,
+  };
+
+  it("every line 29 item holds the stated part; line 29 adds them with the ISO spread", () => {
     const run = evaluateReturn();
-    expect(run.value(SP("1.line.27_amti_exclusion"))).toBe(16264);
+    expect(run.value(SP("1.line.27_amti_exclusion"))).toBeUndefined();
+    expect(run.value(SP("1.line.28_combine_lines_25_through_27"))).toBe(38314);
     expect(run.value(SP("1.line.29h_depletion"))).toBe(400);
     expect(run.value(SP("1.line.29r_related_adjustments"))).toBe(-400);
     expect(run.value(SP("1.line.29_adjustments_preferences_total"))).toBe(127950);
@@ -163,8 +177,16 @@ describe("on the whole return (mayam)", () => {
     expect(run.value(SP("1.line.29h_depletion"))).toBeUndefined();
   });
 
+  it("a qualified taxpayer: line 17 and line 27 take the business income, line 28 subtracts it", () => {
+    const run = evaluateReturn(QUALIFIED);
+    expect(run.value(SP("0.line.17_amti_exclusion"))).toBe(27881);
+    expect(run.value(SP("1.line.27_amti_exclusion"))).toBe(16264);
+    expect(run.value(SP("1.line.28_combine_lines_25_through_27"))).toBe(38314 - 16264);
+    expect(run.pending.pendingFacts).not.toContain(BUSINESS_PART);
+  });
+
   it("a qualified taxpayer with no California business income stated: asked, and line 28 waits", () => {
-    const run = evaluateReturn({ [BUSINESS_PART]: undefined });
+    const run = evaluateReturn({ ...QUALIFIED, [BUSINESS_PART]: undefined });
     expect(run.pending.pendingFacts).toContain(BUSINESS_PART);
     expect(run.value(SP("1.line.27_amti_exclusion"))).toBeUndefined();
     expect(run.value(SP("1.line.28_combine_lines_25_through_27"))).toBeUndefined();
@@ -203,7 +225,7 @@ describe("on the whole return (mayam)", () => {
     ).toBeUndefined());
 
   it("a California business loss enters 0 on line 27", () => {
-    const run = evaluateReturn({ [BUSINESS_PART]: -2000 });
+    const run = evaluateReturn({ ...QUALIFIED, [BUSINESS_PART]: -2000 });
     expect(run.value(SP("1.line.27_amti_exclusion"))).toBe(0);
     expect(run.value(SP("1.line.28_combine_lines_25_through_27"))).toBe(38314);
   });

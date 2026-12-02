@@ -6,8 +6,11 @@
  * reason (the Form 540NR worksheets are not figured yet).
  */
 
+import { isUnsupported } from "../../../lineAmount.js";
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
+import type { ScheduleP540NRFilingInfo } from "../schedule-p-540nr/filingInfo.js";
+import { rentersCredit540NR } from "../schedule-p-540nr/sectionB1.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { gapFor, type Form540NRForm, type Form540NRLine } from "./form540NRBinding.js";
 
@@ -47,7 +50,8 @@ const LINE_11 = "schedule-p-540nr.2.part3.11_tax_balance_col_c";
 /*
  * Line 55 with Schedule P (540NR): "Add the amounts from column (b) of line
  * 12, line 13, and line 14. Enter the total on Form 540NR, line 55"
- * (::how-to-claim-your-credits::b01). Blank with no credit taken.
+ * (::how-to-claim-your-credits::b01). Blank with no credit taken; a column
+ * (b) the engine cannot figure is the line's gap, not a credit of 0.
  */
 export const line55CreditAmount: Form540NRLine<"1.line.55_credit_amount"> = (form, info) => {
   if (!filesScheduleP540NR(info)) return unsupported(HOH_CREDITS);
@@ -56,12 +60,27 @@ export const line55CreditAmount: Form540NRLine<"1.line.55_credit_amount"> = (for
 };
 
 /*
+ * Section B1 line 15's gap: a part-year resident within the income limit with
+ * no renter's record (schedule-p-540nr/sectionB1.ts). A read of the gap field
+ * gives no value, so the gap is asked of the same rule.
+ */
+function rentersCreditGap(form: Form540NRForm, info: Form540NRFilingInfo) {
+  if (!filesScheduleP540NR(info)) return undefined;
+  const credit = rentersCredit540NR(form, info as ScheduleP540NRFilingInfo);
+  return isUnsupported(credit) ? credit : undefined;
+}
+
+/*
  * Line 61 with Schedule P (540NR): "Enter the total amount of nonrefundable
  * renter's credit from column (b), Section B1 on Form 540NR, line 61"
- * (::how-to-claim-your-credits::b01). Blank with no credit taken.
+ * (::how-to-claim-your-credits::b01). Blank with no credit taken; line 15's
+ * gap (a part-year resident within the income limit with no record) stays
+ * the line's gap, as on Form 540 line 46.
  */
 export const line61RentersCredit: Form540NRLine<"2.line.61_renters_credit"> = (form, info) => {
   if (!filesScheduleP540NR(info)) return unsupported(RENTERS_CREDIT);
+  const gap = rentersCreditGap(form, info);
+  if (gap !== undefined) return gap;
   if (numberOrBlank(form[LINE_11]) === undefined) return undefined;
   return numberOrBlank(form[RENTERS_USED]);
 };
@@ -137,12 +156,15 @@ const CREDIT_LINES = [
 ] as const;
 
 // Line 62: "Add line 50 and line 55 through line 61. These are your total credits" (the form).
+// Line 61's gap is the total's gap: the credit is not known, not 0.
 export const line62TotalCredits: Form540NRLine<"2.line.62_total_credits"> = (form, info) =>
-  gapFor(info, ...CREDIT_FORMS) ?? sumOrBlank(...CREDIT_LINES.map((line) => form[line]));
+  gapFor(info, ...CREDIT_FORMS) ??
+  rentersCreditGap(form, info) ??
+  sumOrBlank(...CREDIT_LINES.map((line) => form[line]));
 
 // Line 63: "Subtract line 62 from line 42. If less than zero, enter 0" (::line-63::b01).
 export const line63TaxAfterCredits: Form540NRLine<"2.line.63_tax_after_credits"> = (form, info) => {
-  const gap = gapFor(info, ...CREDIT_FORMS);
+  const gap = gapFor(info, ...CREDIT_FORMS) ?? rentersCreditGap(form, info);
   if (gap) return gap;
   const tax = form["1.line.42_tax_before_special_credits"];
   if (typeof tax !== "number") return undefined;

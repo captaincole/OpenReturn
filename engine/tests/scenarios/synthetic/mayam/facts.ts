@@ -124,12 +124,17 @@ const interiors: BusinessFactValue = {
 };
 
 /*
- * Part I line 17: she owns one small business, with receipts under
- * $1,000,000: a qualified taxpayer. Its taxable income is the $30,000 profit
- * less the $2,119 deduction for half of the self-employment tax.
+ * Part I line 17: not a qualified taxpayer. The $1,000,000 test counts the
+ * receipts of every trade or business she owns or has an interest in
+ * (ca-540nr-sched-p-inst-2025::sec::g-alternative-minimum-taxable-income-amti-exclusion::b01,
+ * ::b02): her practice's $46,000 and her $1,300,000 proportional share of the
+ * receipts of her three partnerships. So line 17 is blank and her business
+ * adjustments stay in Part I and line 29 (::b04). The business's taxable
+ * income is the $30,000 profit less the $2,119 deduction for half of the
+ * self-employment tax.
  */
 const amtiExclusion: CaAmtiExclusionFactValue = {
-  aggregateGrossReceipts: 46_000,
+  aggregateGrossReceipts: 1_346_000,
   businessTaxableIncome: 27_881,
 };
 
@@ -229,7 +234,7 @@ const minimumTax: TaxFactRow[] = [
     CA_AMT_ADJUSTMENT_CATEGORY,
     CA_AMT_KEYS.amtiExclusion,
     amtiExclusion,
-    `${VERBAL}: one business, receipts of $46,000.`,
+    `${VERBAL}: her practice's receipts of $46,000 and her share of her partnerships' receipts, $1,300,000.`,
   ),
   ...ADJUSTMENTS.map(([name, all, , source]) =>
     fact(CA_AMT_ADJUSTMENT_CATEGORY, CA_AMT_ADJUSTMENT_KEYS[name], all, `${VERBAL}: ${source}.`),
@@ -248,13 +253,6 @@ const minimumTax: TaxFactRow[] = [
     CA_AMT_CALIFORNIA_KEYS.isoExerciseSpread,
     120000,
     `${VERBAL}: she exercised in March, while she lived in Sacramento: all of the spread.`,
-  ),
-  /* Line 27: the business's taxable income January to July, $17,500 less its $1,236 share of the deduction. */
-  fact(
-    CA_AMT_CALIFORNIA_CATEGORY,
-    CA_AMT_CALIFORNIA_KEYS.amtiExclusionBusinessIncome,
-    16264,
-    `${VERBAL}: the business's taxable income while she lived in Sacramento.`,
   ),
 ];
 

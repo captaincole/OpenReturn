@@ -74,6 +74,15 @@ describe("line 15, the renter's credit by months (mayam)", () => {
     const run = evaluateReturn({ [CA_RENTERS_CREDIT_KEY]: undefined, [MONTHS]: undefined });
     expect(run.reason(SP("2.part3.15_renters_credit_amount_col_a"))).toContain("Renter's Credit");
   });
+  it("that gap reaches Form 540NR line 61 and the lines that add it, not a credit of 0", () => {
+    const run = evaluateReturn({ [CA_RENTERS_CREDIT_KEY]: undefined, [MONTHS]: undefined });
+    const reason = run.reason(SP("2.part3.15_renters_credit_used_col_b"));
+    expect(reason).toContain("Renter's Credit");
+    expect(run.reason(NR("2.line.61_renters_credit"))).toBe(reason);
+    expect(run.reason(NR("2.line.62_total_credits"))).toBe(reason);
+    expect(run.reason(NR("2.line.63_tax_after_credits"))).toBe(reason);
+    expect(run.value(NR("1.line.55_credit_amount"))).toBe(246);
+  });
 });
 
 describe("lines 13 and 14", () => {
@@ -126,7 +135,7 @@ describe("Form 540NR lines 51 to 55 and 61 take Section B1 (ca-540nr-booklet-202
     expect(run.value(NR("2.line.61_renters_credit"))).toBe(35);
     expect(run.value(NR("2.line.62_total_credits"))).toBe(281);
     expect(run.value(NR("2.line.63_tax_after_credits"))).toBe(819 - 281);
-    expect(run.value(NR("2.line.74_total_tax"))).toBe(538 + 3280);
+    expect(run.value(NR("2.line.74_total_tax"))).toBe(538 + 4801);
   });
 
   it("no household credit and no renter's record: lines 55 and 61 blank (pevin, unchanged)", () => {

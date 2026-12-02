@@ -1,11 +1,12 @@
 /*
  * A made-up taxpayer (README.md): a single part-year resident who moved from
  * Sacramento to Reno, Nevada on August 1, 2025, after she exercised incentive
- * stock options in March. A small design practice makes her a qualified
- * taxpayer; she states her minimum tax adjustments and their California
- * parts, a joint custody head of household credit and the renter's credit.
- * Schedule P (540NR): Part II lines 27 and 29b to 29r, and Section B1 lines
- * 12 and 15; Form 540NR lines 55 and 61.
+ * stock options in March. Her design practice and her partnerships have
+ * receipts over $1,000,000, so she is not a qualified taxpayer; she states
+ * her minimum tax adjustments and their California parts, a joint custody
+ * head of household credit and the renter's credit. Schedule P (540NR):
+ * Part II lines 28 to 45 and 29b to 29r, and Section B1 lines 12 and 15;
+ * Form 540NR lines 55 and 61.
  * UNVERIFIED: no answer key; the expected values are engine output checked
  * by hand, so a failure means "the engine changed".
  */
@@ -34,7 +35,7 @@ const FORM_IDS = [
 export const mayamScenario: Scenario = {
   name: "mayam",
   description:
-    "Single part-year resident with an ISO exercise, a small business and stated minimum tax adjustments: Schedule P (540NR) lines 27, 29b to 29r, Section B1 lines 12 and 15, and Form 540NR lines 55 and 61.",
+    "Single part-year resident with an ISO exercise, a small business, partnership interests and stated minimum tax adjustments: Schedule P (540NR) lines 28 to 45 and 29b to 29r, Section B1 lines 12 and 15, and Form 540NR lines 55 and 61.",
   taxYear: MAYAM_TAX_YEAR,
   userId: MAYAM_USER_ID,
   verification: "unverified",
