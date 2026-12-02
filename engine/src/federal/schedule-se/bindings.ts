@@ -5,7 +5,14 @@ import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../mon
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import type { ScheduleSEFilingInfo } from "./filingInfo.js";
-import { MIN_NET_EARNINGS, netEarnings } from "./lines.js";
+import { MIN_NET_EARNINGS, churchNetEarnings, netEarnings } from "./lines.js";
+import {
+  optionalMethodGap,
+  optionalMethodWaits,
+  optionalNetEarnings,
+  type OptionalMethods,
+} from "./optionalMethods.js";
+import { line3Of, line4cOf, line5aOf } from "./partI.js";
 import type { ScheduleSE } from "./types.js";
 
 /* Line 7 (printed): the 2025 social security wage base. */
@@ -17,18 +24,24 @@ const MEDICARE_RATE = 0.029;
 /* Line 13: one-half of SE tax is deductible. */
 const DEDUCTIBLE_SHARE = 0.5;
 
-const FORM_4361 = "No fact says whether the taxpayer is a minister who filed Form 4361.";
-const CHURCH =
-  "No fact gives church employee income (W-2 wages from a church that elected out of social security tax).";
-const PART_II =
-  "Part II (the optional methods) is not modeled: no fact or decision elects the farm or nonfarm optional method.";
+const NO_METHOD: OptionalMethods = { farm: { kind: "not_used" }, nonfarm: { kind: "not_used" } };
 
 type Form = FormAccessor<ScheduleSE>;
 
-// Line 4c under $400: stop. Its exception (church employee income) is not modeled.
+const methodsOf = (info: ScheduleSEFilingInfo) => info.scheduleSEOptionalMethods ?? NO_METHOD;
+const farmOnLine1a = (info: ScheduleSEFilingInfo) => methodsOf(info).farm.kind !== "applied";
+const nonfarmOnLine2 = (info: ScheduleSEFilingInfo) => methodsOf(info).nonfarm.kind !== "applied";
+
+/*
+ * Line 4c of $400 or more, or line 4c entered as -0- with church employee
+ * income: "If less than $400, stop; you don't owe self-employment tax.
+ * Exception: If less than $400 and you had church employee income, enter -0-
+ * and continue" (irs-1040sse-face-2025::sec::face-part-i::b02).
+ */
 function owesTax(form: Form): boolean {
   const line4c = form["0.line.4c"];
-  return typeof line4c === "number" && line4c >= MIN_NET_EARNINGS;
+  if (typeof line4c !== "number") return false;
+  return line4c >= MIN_NET_EARNINGS || form["0.line.5a"] !== undefined;
 }
 
 // Line 8a of $176,100 or more: skip lines 8b through 10.
@@ -36,24 +49,44 @@ function skipsTo11(form: Form): boolean {
   return (form["0.line.8a"] ?? 0) >= SOCIAL_SECURITY_WAGE_BASE;
 }
 
+/* A part of lines 3 or 4b still waits for an answer. */
+function partIWaits(info: ScheduleSEFilingInfo): boolean {
+  if (optionalMethodWaits(methodsOf(info))) return true;
+  if (farmOnLine1a(info) && info.farmNetProfitWaits === true) return true;
+  return nonfarmOnLine2(info) && info.line2NetProfitWaits === true;
+}
+
 /*
  * Line 3: lines 1a and 2 combined, less line 1b. It waits while a farm's line 34
- * or a business's line 31 does; blank with neither.
+ * or a business's line 31 does; blank with neither; 0 when an optional method
+ * skips every part (partI.ts).
  */
 function line3(form: Form, info: ScheduleSEFilingInfo) {
-  if (info.farmNetProfitGap) return unsupported(info.farmNetProfitGap);
-  const line1a = form["0.line.1a"];
-  const line2 = form["0.line.2"];
-  if (info.farmNetProfitWaits === true || info.scheduleCNetProfitWaits === true) return undefined;
-  if (line1a === undefined && line2 === undefined) return undefined;
-  // Line 1b is entered in parentheses: it reduces line 3.
-  return sum(line1a, line2) - sum(form["0.line.1b"]);
+  if (farmOnLine1a(info) && info.farmNetProfitGap) return unsupported(info.farmNetProfitGap);
+  if (partIWaits(info)) return undefined;
+  const lines = { line1a: form["0.line.1a"], line1b: form["0.line.1b"], line2: form["0.line.2"] };
+  return line3Of(lines, methodsOf(info));
 }
 
 function line4a(form: Form): number | undefined {
   const line3Value = form["0.line.3"];
   if (line3Value === undefined) return undefined;
   return netEarnings(line3Value);
+}
+
+/* Line 4b: "If you elect one or both of the optional methods, enter the total of lines 15 and 17 here". */
+function line4b(info: ScheduleSEFilingInfo) {
+  const gap = optionalMethodGap(methodsOf(info));
+  return gap ? unsupported(gap) : optionalNetEarnings(methodsOf(info));
+}
+
+/* Line 4c: lines 4a and 4b, or -0- with church employee income (partI.ts). */
+function line4c(form: Form, info: ScheduleSEFilingInfo) {
+  const gap = optionalMethodGap(methodsOf(info));
+  if (gap) return unsupported(gap);
+  if (farmOnLine1a(info) && info.farmNetProfitGap) return undefined;
+  if (partIWaits(info)) return undefined;
+  return line4cOf(form["0.line.4a"], form["0.line.4b"], form["0.line.5a"] !== undefined);
 }
 
 function line10(form: Form): number | undefined {
@@ -65,6 +98,32 @@ function line10(form: Form): number | undefined {
   return roundDollars(Math.min(line6, line9) * SOCIAL_SECURITY_RATE);
 }
 
+/*
+ * Line A: "If you are a minister, member of a religious order, or Christian
+ * Science practitioner and you filed Form 4361, but you had $400 or more of
+ * other net earnings from self-employment, check here and continue with Part I"
+ * (irs-1040sse-face-2025::sec::face-part-i::b01). The other net earnings are
+ * line 4c: the exempt ministerial earnings stay off line 2. Unchecked, blank.
+ */
+function lineA(form: Form, info: ScheduleSEFilingInfo): true | undefined {
+  if (info.form4361Approved !== true) return undefined;
+  return (form["0.line.4c"] ?? 0) >= MIN_NET_EARNINGS ? true : undefined;
+}
+
+/* Part II, line 15: the farm optional method's net earnings; blank when it is not used. */
+function line15(info: ScheduleSEFilingInfo) {
+  const farm = methodsOf(info).farm;
+  if (farm.kind === "gap") return unsupported(farm.reason);
+  return farm.kind === "applied" ? farm.line15 : undefined;
+}
+
+/* Part II, lines 16 and 17: the nonfarm optional method; blank when it is not used. */
+function nonfarmLine(info: ScheduleSEFilingInfo, line: "line16" | "line17") {
+  const nonfarm = methodsOf(info).nonfarm;
+  if (nonfarm.kind === "gap") return unsupported(nonfarm.reason);
+  return nonfarm.kind === "applied" ? nonfarm[line] : undefined;
+}
+
 export function register(): void {
   defineForm<ScheduleSE, ScheduleSEFilingInfo>("schedule-se", {
     bindings: {
@@ -74,23 +133,37 @@ export function register(): void {
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
           : undefined,
       "0.header.ssn": (_, info) => info.taxpayerSSN,
+      "0.line.a_form_4361_exempt": (form, info) => lineA(form, info),
       /*
        * MANUAL EDIT: line 1a = the taxpayer's Schedule F line 34 (irs-1040sf-inst-2025::sec::line-34::b02).
-       * A farm partnership's K-1 box 14, code A, has no route here.
+       * A farm partnership's K-1 box 14, code A, has no route here. "Skip lines 1a
+       * and 1b if you use the farm optional method in Part II"
+       * (irs-1040sse-face-2025::sec::face-part-i::b01): blank then.
        */
-      "0.line.1a": (_, info) =>
-        info.farmNetProfitGap
+      "0.line.1a": (_, info) => {
+        if (!farmOnLine1a(info)) return undefined;
+        return info.farmNetProfitGap
           ? unsupported(info.farmNetProfitGap)
-          : roundDollars(info.farmNetProfit),
+          : roundDollars(info.farmNetProfit);
+      },
       // MANUAL EDIT: line 1b = taxable CRP payments received while on social security (irs-1040sse-inst-2025::sec::line-1b::b01).
-      "0.line.1b": (_, info) => roundDollars(info.crpPayments),
-      // Only Schedule C feeds line 2: no fact gives partnership (K-1) earnings.
-      "0.line.2": (_, info) => roundDollars(info.scheduleCNetProfit),
+      "0.line.1b": (_, info) => (farmOnLine1a(info) ? roundDollars(info.crpPayments) : undefined),
+      /*
+       * Only Schedule C feeds line 2: no fact gives partnership (K-1) earnings. A
+       * business Form 4361 exempts stays off. "Skip line 2 if you use the nonfarm
+       * optional method in Part II" (irs-1040sse-face-2025::sec::face-part-i::b01).
+       */
+      "0.line.2": (_, info) =>
+        nonfarmOnLine2(info) ? roundDollars(info.line2NetProfit) : undefined,
       "0.line.3": (form, info) => line3(form, info),
       "0.line.4a": (form) => line4a(form),
-      "0.line.4c": (form) => {
-        const value = form["0.line.4a"];
-        return value === undefined ? undefined : sum(value, form["0.line.4b"]);
+      "0.line.4b": (_, info) => line4b(info),
+      "0.line.4c": (form, info) => line4c(form, info),
+      // Line 5a: "Enter your church employee income from Form W-2" (the stated amount).
+      "0.line.5a": (_, info) => line5aOf(info.churchEmployeeIncome),
+      "0.line.5b": (form) => {
+        const line5a = form["0.line.5a"];
+        return line5a === undefined ? undefined : churchNetEarnings(line5a);
       },
       "0.line.6": (form) => (owesTax(form) ? sum(form["0.line.4c"], form["0.line.5b"]) : undefined),
       // No fact gives railroad retirement (tier 1) compensation.
@@ -141,19 +214,13 @@ export function register(): void {
         const line12 = form["0.line.12"];
         return line12 === undefined ? undefined : roundDollars(line12 * DEDUCTIBLE_SHARE);
       },
+      "1.line.15": (_, info) => line15(info),
+      "1.line.16": (_, info) => nonfarmLine(info, "line16"),
+      "1.line.17": (_, info) => nonfarmLine(info, "line17"),
     },
     formatters: {
       // The SSN renders with dashes; this form has no comb widget.
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
-    },
-    unsupported: {
-      "0.line.a_form_4361_exempt": FORM_4361,
-      "0.line.4b": PART_II,
-      "0.line.5a": CHURCH,
-      "0.line.5b": CHURCH,
-      "1.line.15": PART_II,
-      "1.line.16": PART_II,
-      "1.line.17": PART_II,
     },
   });
 }
