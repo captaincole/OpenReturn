@@ -11,7 +11,7 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
-import { unsupported, type Unsupported as Gap } from "../../../types.js";
+import type { Unsupported as Gap } from "../../../types.js";
 import { PTE_CREDIT_AVAILABLE, files3804Cr, pteCreditGap } from "../3804-cr/creditUsed.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
@@ -105,12 +105,11 @@ export const priorYearAmtCreditRow: Bindings = {
  * Column (b) is the smaller of column (a) and the previous line's column (c):
  * the last Section B line with a balance, else line 11. Column (c) is that
  * balance less column (b) (ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01).
- * The credit has no carryover: there is no column (d). With no Schedule S the
- * row stays unsupported; with a credit of 0 it is blank (no credit taken).
+ * The credit has no carryover: there is no column (d). With no Schedule S, or
+ * a credit of 0, the row is blank: "Complete column (a) through column (d) for
+ * each line on which you are taking a credit"
+ * (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
  */
-const NO_SCHEDULE_S = unsupported(
-  "Section B3 line 20, other state tax credit (Schedule S) — no credit facts.",
-);
 const SECTION_B_BALANCES: Array<keyof ScheduleP> = [
   "3.part3.19_tax_balance_col_c",
   "3.part3.18_tax_balance_col_c",
@@ -144,11 +143,11 @@ function otherStateCreditUsed(form: Form, info: SchedulePFilingInfo): number | u
 
 export const otherStateCreditRow: Bindings = {
   "3.part3.20_other_state_tax_credit_amount_col_a": (form, info) =>
-    filesScheduleS(info) ? otherStateCredit(form, info) : NO_SCHEDULE_S,
+    filesScheduleS(info) ? otherStateCredit(form, info) : undefined,
   "3.part3.20_other_state_tax_credit_used_col_b": (form, info) =>
-    filesScheduleS(info) ? otherStateCreditUsed(form, info) : NO_SCHEDULE_S,
+    filesScheduleS(info) ? otherStateCreditUsed(form, info) : undefined,
   "3.part3.20_other_state_tax_tax_balance_col_c": (form, info) => {
-    if (!filesScheduleS(info)) return NO_SCHEDULE_S;
+    if (!filesScheduleS(info)) return undefined;
     const used = otherStateCreditUsed(form, info);
     const balance = balanceBeforeLine20(form);
     return used === undefined || balance === undefined ? undefined : balance - used;
@@ -162,11 +161,8 @@ export const otherStateCreditRow: Bindings = {
  * credit" (::pass-through-entity-pte-elective-tax-credit::b01), so the balance
  * before it is line 20 column (c) when that credit is taken, else the last
  * Section B balance. Columns (b) to (d) follow the column rules (3804-cr/lines.ts).
- * With no FTB 3804-CR the row stays unsupported; with line 3 at 0 it is blank.
+ * With no FTB 3804-CR, or line 3 at 0, it is blank (::to-complete-part-iii::b01).
  */
-const NO_3804_CR = unsupported(
-  "Section B4 line 21, pass-through entity elective tax credit (FTB 3804-CR) — no credit facts.",
-);
 
 function balanceBeforeLine21(form: Form, info: SchedulePFilingInfo): number | undefined {
   if (filesScheduleS(info)) {
@@ -192,7 +188,7 @@ function pteCreditRow(form: Form, info: SchedulePFilingInfo) {
 const pteColumn =
   (pick: (row: CreditRow) => number, limited = true) =>
   (form: Form, info: SchedulePFilingInfo): number | Gap | undefined => {
-    if (!files3804Cr(info)) return NO_3804_CR;
+    if (!files3804Cr(info)) return undefined;
     const gap = limited ? pteCreditGap(info) : undefined;
     if (gap !== undefined) return gap;
     const credit = pteCreditRow(form, info);

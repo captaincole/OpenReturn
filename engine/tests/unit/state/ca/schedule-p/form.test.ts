@@ -1,9 +1,10 @@
 /*
  * Schedule P (540) on whole returns, with the kairen scenario as the base:
  * who files with a stated adjustment, line 4 (the instructions' two examples),
- * line 20 waiting for the AMT NOL carryover, line 22 for a child, the
- * Section B1 credits, a fourth Section A2 credit on line 9, Section C with no
- * AMT, and "no facts, nothing changes" on another return.
+ * line 20 waiting for the AMT NOL carryover, line 17 for a qualified taxpayer,
+ * line 22 for a child, the Section B1 credits, a fourth Section A2 credit on
+ * line 9, Part III lines with no credit, Section C with no AMT, and "no facts,
+ * nothing changes" on another return.
  */
 
 import { describe, expect, it } from "vitest";
@@ -146,7 +147,66 @@ describe("line 20, the AMT NOL deduction", () => {
 
   it("is 90% of line 19 when the carryover is larger", () => {
     const run = evaluate(base, withFacts(base, { [CA_AMT_KEYS.nolCarryover]: 900000 }));
-    expect(run.line("1.line.20_amt_nol_deduction")).toBe(186480); // 207,200 × 90%
+    expect(run.line("1.line.20_amt_nol_deduction")).toBe(194844); // 216,493 × 90%
+  });
+});
+
+describe("line 17, the AMTI exclusion of a qualified taxpayer", () => {
+  /*
+   * "A qualified taxpayer must exclude income, positive and negative
+   * adjustments, and preference items attributable to any trade or business"
+   * (ca-540-sched-p-inst-2025::sec::g-alternative-minimum-taxable-income-amti-exclusion::b01, ::b04).
+   * kairen with her Schedule C as her only trade or business: receipts of
+   * $14,000, no business adjustment in Part I, and her business income on line 17.
+   */
+  const BUSINESS_ADJUSTMENTS = ADJUSTMENT_KEYS.filter(
+    (key) =>
+      key !== CA_AMT_ADJUSTMENT_KEYS.propertyTaxRefund &&
+      key !== CA_AMT_ADJUSTMENT_KEYS.estateOrTrustBeneficiary,
+  );
+  const qualified = withFacts(base, {
+    ...Object.fromEntries(BUSINESS_ADJUSTMENTS.map((key) => [key, null])),
+    [CA_AMT_KEYS.amtiExclusion]: { aggregateGrossReceipts: 14000, businessTaxableIncome: 9293 },
+  });
+
+  it("enters the business income on line 17 and lowers the AMT on Form 540 line 61", () => {
+    const run = evaluate(base, qualified);
+    expect(run.line("0.line.13_other_adjustments_total")).toBeUndefined();
+    expect(run.line("0.line.14_total_adjustments_preferences")).toBe(145406); // 5,706 − 300 + 140,000
+    expect(run.line("0.line.17_amti_exclusion")).toBe(9293);
+    expect(run.line("1.line.19_combine_lines_14_through_18")).toBe(186700); // + 47,587 + 3,000 − 9,293
+    expect(run.line("1.line.21_alternative_minimum_taxable_income")).toBe(184700);
+    expect(run.line("1.line.24_tentative_minimum_tax")).toBe(6437); // 91,951 × 7%
+    expect(run.line("1.line.26_alternative_minimum_tax")).toBe(5046); // 6,437 − 1,391
+    expect(run.line("3.part3.25_adjusted_amt_col_c")).toBe(919); // 5,046 − 2,400 − 1,727
+    expect(run.value("form-540", "line.61_alternative_minimum_tax")).toBe(919);
+  });
+
+  it("is blank at $1,000,000 of receipts: the taxpayer is not qualified", () => {
+    const facts = withFacts(base, {
+      ...Object.fromEntries(BUSINESS_ADJUSTMENTS.map((key) => [key, null])),
+      [CA_AMT_KEYS.amtiExclusion]: { aggregateGrossReceipts: 1000000, businessTaxableIncome: 9293 },
+    });
+    expect(evaluate(base, facts).line("0.line.17_amti_exclusion")).toBeUndefined();
+  });
+});
+
+describe("Part III lines with no credit", () => {
+  it("are blank, not gaps (::to-complete-part-iii::b01)", () => {
+    const run = evaluate(base, base.facts);
+    for (const id of [
+      "1.part3.4_prison_inmate_labor_credit_col_a",
+      "2.part3.6_credit_code",
+      "2.part3.9_credit_amount_col_a",
+      "3.part3.18_credit_code",
+      "3.part3.19_credit_used_col_b",
+      "3.part3.20_other_state_tax_credit_used_col_b",
+      "3.part3.21_pte_elective_tax_credit_used_col_b",
+    ]) {
+      const result = run.field("schedule-p", id) as { unsupported?: boolean } | undefined;
+      expect(result?.unsupported).not.toBe(true);
+      expect(run.line(id)).toBeUndefined();
+    }
   });
 });
 

@@ -13,8 +13,7 @@
  * housing (172), research (183) and orphan drug (185) credits offset tax in
  * Section B2 (ca-540-sched-p-inst-2025::sec::credit-table::b02, ::b03, ::b06).
  * Columns (a) to (d) follow the column rules (3804-cr/lines.ts,
- * scheduleCreditRow). A line with no passive credit keeps its reason: the
- * other Section B2 credits have no facts.
+ * scheduleCreditRow). A line with no credit is blank.
  */
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
@@ -67,10 +66,6 @@ type SectionB2Line = (typeof SECTION_B2_LINES)[number];
 const TOO_MANY_B2_CREDITS = unsupported(
   "The return has more Section B2 credits than lines 16 to 19 hold (FTB 3541's, FTB 3805Z's, FTB 3809's, FTB 3531's, FTB 3592's, FTB 3835's, FTB 3503's, FTB 3540's and FTB 3801-CR's); the engine writes no statement for the rest.",
 );
-
-/* The reason a line keeps when it has no passive credit: the one it had before. */
-export const noCreditReason = (line: number) =>
-  `Section B2 line ${line}, a credit with carryover provisions chosen from the Credit Table — no credit facts.`;
 
 /* Section B1 lines 12 to 15, bottom up, then line 11: the balance before line 16. */
 const BALANCES_BEFORE_B2: Array<keyof ScheduleP> = [
@@ -181,14 +176,15 @@ export function sectionB2Rows(
   });
 }
 
-/* One field of line `line`: the credit's value, else the line's reason. */
+/* One field of line `line`: the credit's value, else blank. */
 const column =
   (line: SectionB2Line, pick: (credit: SectionB2Credit, row: CreditRow) => unknown) =>
   (form: Form, info: Info) => {
     const index = SECTION_B2_LINES.indexOf(line);
     const allowed = sectionB2Credits(form, info);
     if (allowed === undefined || isGap(allowed)) return allowed;
-    if (allowed.length <= index) return unsupported(noCreditReason(line));
+    // Blank with no credit: ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01 (sectionA2.ts).
+    if (allowed.length <= index) return undefined;
     const rows = sectionB2Rows(form, info);
     if (rows === undefined || isGap(rows)) return rows;
     return pick(rows[index].credit, rows[index].row);

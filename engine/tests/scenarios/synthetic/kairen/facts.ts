@@ -6,8 +6,9 @@
  * address is invented. The AMT adjustments, the AMT NOL carryover, the
  * household credit answers and the renter's record are stated answers: no
  * official document holds them for the engine. The trust's and the
- * partnership's regular income is left out on purpose: the engine has no
- * California Schedule K-1, so the scenario tests Schedule P (540) alone.
+ * partnership's regular income, and the property tax refund's, are left out
+ * on purpose: the engine has no California Schedule K-1, so the scenario
+ * tests Schedule P (540) alone.
  */
 
 import {
@@ -109,14 +110,24 @@ const nolCarryovers: CaNolCarryoverRow[] = [
 
 /*
  * Schedule P (540) Part I: the AMT adjustments from her records. Line 12 is
- * the Schedule K-1 (541) line 12a of a family trust; line 11 and lines 13a to
- * 13l come from a partnership's AMT statement; line 8 and line 9 from a rental
- * duplex she sold in 2024; line 6 a 2023 property tax refund.
+ * the Schedule K-1 (541) line 12a of a family trust; lines 8, 9, 11 and 13a to
+ * 13k come from a partnership's AMT statement; line 13l is her own business's;
+ * line 6 is a 2025 refund of real property tax she itemized in 2023. She is
+ * not a qualified taxpayer (line 17 below), so the business adjustments stay
+ * in Part I.
  */
 const ADJUSTMENTS: Array<[keyof typeof CA_AMT_ADJUSTMENT_KEYS, number, string]> = [
-  ["propertyTaxRefund", 300, "the 2023 property tax refund on the duplex"],
-  ["postDepreciation", 4200, "the duplex's regular less ADS depreciation"],
-  ["adjustedGainOrLoss", -1500, "the duplex sale refigured with its AMT basis"],
+  [
+    "propertyTaxRefund",
+    300,
+    "a 2025 refund of 2023 real property tax on her former house, deducted on her 2023 Schedule CA (540)",
+  ],
+  ["postDepreciation", 4200, "the partnership's AMT statement: regular less ADS depreciation"],
+  [
+    "adjustedGainOrLoss",
+    -1500,
+    "the partnership's AMT statement: an equipment sale refigured with its AMT basis",
+  ],
   ["passiveActivities", 6800, "the partnership's AMT passive income less the regular amount"],
   ["estateOrTrustBeneficiary", 140000, "Schedule K-1 (541) line 12a from the Ashwick Family Trust"],
   ["circulationExpenditures", 900, "the partnership's AMT statement"],
@@ -134,12 +145,15 @@ const ADJUSTMENTS: Array<[keyof typeof CA_AMT_ADJUSTMENT_KEYS, number, string]> 
 ];
 
 /*
- * Line 17: the bookkeeping business is her only trade or business. Its
- * taxable income is the Schedule C profit ($10,000) less the deductible half
- * of her self-employment tax ($707), her own figure.
+ * Line 17: her aggregate gross receipts count her Schedule C ($14,000) and
+ * her 8% profit share of the partnership's $15,000,000 ($1,200,000)
+ * (ca-540-sched-p-inst-2025::sec::g-alternative-minimum-taxable-income-amti-exclusion::b02).
+ * At $1,214,000 she is not a qualified taxpayer, so line 17 is blank and the
+ * business adjustments above stay in Part I. The business income she states
+ * is her Schedule C figure; it does not reach the form.
  */
 const exclusion: CaAmtiExclusionFactValue = {
-  aggregateGrossReceipts: 14000,
+  aggregateGrossReceipts: 1214000,
   businessTaxableIncome: 9293,
 };
 
@@ -199,7 +213,7 @@ export const kairenFacts: TaxFactRow[] = [
     CA_AMT_ADJUSTMENT_CATEGORY,
     CA_AMT_KEYS.amtiExclusion,
     exclusion,
-    `${VERBAL}: Schedule C gross receipts; the business's taxable income.`,
+    `${VERBAL}: Schedule C gross receipts plus her 8% share of the partnership's; her business's taxable income.`,
   ),
   fact(
     "state_local_tax",

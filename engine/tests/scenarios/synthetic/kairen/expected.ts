@@ -273,28 +273,26 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-p.0.line.15_taxable_income": 47587,
       // Line 16 . Net operating loss (N O L) deductions from Schedule CA (540), Part 1, Section B,
       "schedule-p.0.line.16_nol_deductions": 3000,
-      // Line 17 . A M T I exclusion. See instructions.
-      "schedule-p.0.line.17_amti_exclusion": 9293,
       // Line 19 . Combine line 14 through line 18 .
-      "schedule-p.1.line.19_combine_lines_14_through_18": 207200,
+      "schedule-p.1.line.19_combine_lines_14_through_18": 216493,
       // Line 20 . Alternative minimum tax N O L deduction. See instructions.
       "schedule-p.1.line.20_amt_nol_deduction": 2000,
       // Line 21 . Alternative Minimum Taxable Income. Subtract line 20 from line 19 (if married/Re
-      "schedule-p.1.line.21_alternative_minimum_taxable_income": 205200,
+      "schedule-p.1.line.21_alternative_minimum_taxable_income": 214493,
       // Part 2 . Line 22 . Exemption Amount. (If this schedule is for a certain child under age 24
       "schedule-p.1.line.22_exemption_amount": 92749,
       // Line 23 . Subtract line 22 from line 21 . If zero or less, enter 0 . See instructions.
-      "schedule-p.1.line.23_amti_less_exemption": 112451,
+      "schedule-p.1.line.23_amti_less_exemption": 121744,
       // Line 24 . Tentative Minimum Tax. Multiply line 23 by 7.0% (.07)
-      "schedule-p.1.line.24_tentative_minimum_tax": 7872,
+      "schedule-p.1.line.24_tentative_minimum_tax": 8522,
       // Line 25 . Regular tax before credits from Form 540, line 31 .
       "schedule-p.1.line.25_regular_tax_before_credits": 1391,
       // Line 26 . Alternative Minimum Tax. Subtract line 25 from line 24 . If zero or less, enter
-      "schedule-p.1.line.26_alternative_minimum_tax": 6481,
+      "schedule-p.1.line.26_alternative_minimum_tax": 7131,
       // Part 3 . Line 1 . Enter the amount from Form 540, line 35 .
       "schedule-p.1.part3.1_tax_from_form_540_line_35": 1085,
       // Line 2 . Enter the tentative minimum tax from Part 2, line 24 .
-      "schedule-p.1.part3.2_tentative_minimum_tax": 7872,
+      "schedule-p.1.part3.2_tentative_minimum_tax": 8522,
       // Section B. Line 11 . If Part 3, line 3 is zero, enter the amount from line 1 . If line 3 i
       "schedule-p.2.part3.11_tax_balance_col_c": 1085,
       // Line 14 . Code: 163 . Credit for senior head of household. Column A. Credit amount.
@@ -320,22 +318,22 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 17 . Column D. Credit carryover.
       "schedule-p.3.part3.17_credit_carryover_col_d": 2400,
       // Section C. Line 22 . Enter your alternative minimum tax from Side 2, Part 2, line 26 . Col
-      "schedule-p.3.part3.22_alternative_minimum_tax_col_c": 6481,
+      "schedule-p.3.part3.22_alternative_minimum_tax_col_c": 7131,
       // Line 23 . Code: 180 . Solar energy credit carryover from Section B2, column (d). Column A.
       "schedule-p.3.part3.23_solar_energy_carryover_credit_amount_col_a": 2400,
       // Line 23 . Column B. Credit used this year.
       "schedule-p.3.part3.23_solar_energy_carryover_credit_used_col_b": 2400,
       // Line 23 . Column C. Tax balance that may be offset by credits.
-      "schedule-p.3.part3.23_solar_energy_carryover_tax_balance_col_c": 4081,
+      "schedule-p.3.part3.23_solar_energy_carryover_tax_balance_col_c": 4731,
       // Line 24 . Code: 181 . Commercial solar energy credit carryover from Section B2, column (d)
       "schedule-p.3.part3.24_commercial_solar_carryover_credit_amount_col_a": 1727,
       // Line 24 . Column B. Credit used this year.
       "schedule-p.3.part3.24_commercial_solar_carryover_credit_used_col_b": 1727,
       // Line 24 . Column C. Tax balance that may be offset by credits.
-      "schedule-p.3.part3.24_commercial_solar_carryover_tax_balance_col_c": 2354,
+      "schedule-p.3.part3.24_commercial_solar_carryover_tax_balance_col_c": 3004,
       // Line 25 . Adjusted A M T. Enter the balance from line 24, column (c) here and on Form 540,
-      "schedule-p.3.part3.25_adjusted_amt_col_c": 2354,
-      // Part III line 3: line 35 ($1,085) is under TMT ($7,872) (verified zero, added by hand).
+      "schedule-p.3.part3.25_adjusted_amt_col_c": 3004,
+      // Part III line 3: line 35 ($1,085) is under TMT ($8,522) (verified zero, added by hand).
       "schedule-p.1.part3.3_excess_tax_offset_by_credits_col_c": 0,
       // Line 16 column (c) and line 17 columns (b) and (c): the tax is used up (verified zeros, added by hand).
       "schedule-p.3.part3.16_tax_balance_col_c": 0,
@@ -354,6 +352,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     renderedBlank: [
       // Line 4: she does not itemize (line 1 sends her to line 6).
       "schedule-p.0.line.4_home_mortgage_interest",
+      // Line 17: receipts of $1,214,000 with her partnership share; not a qualified taxpayer.
+      "schedule-p.0.line.17_amti_exclusion",
+      // Lines 18 and 19: no third or fourth Section B2 credit.
+      "schedule-p.3.part3.18_credit_amount_col_a",
+      "schedule-p.3.part3.19_credit_amount_col_a",
       // Lines 12 and 13: no joint custody or dependent parent credit.
       "schedule-p.2.part3.12_joint_custody_hoh_credit_amount_col_a",
       "schedule-p.2.part3.13_dependent_parent_credit_amount_col_a",
@@ -417,9 +420,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 47. Add line 40 through line 46. These are your total credits.
       "form-540.line.47_total_credits": 1085,
       // Other Taxes. Line 61. Alternative Minimum Tax. Attach Schedule P (540).
-      "form-540.line.61_alternative_minimum_tax": 2354,
+      "form-540.line.61_alternative_minimum_tax": 3004,
       // Line 64. Add line 48, line 61, line 62, and line 63. This is your total tax.
-      "form-540.line.64_total_tax": 2354,
+      "form-540.line.64_total_tax": 3004,
       // Payments. Line 71. California income tax withheld. See instructions.
       "form-540.line.71_ca_income_tax_withheld": 1350,
       // Line 78. Add line 71 through line 77. These are your total payments. See instructions.
@@ -429,11 +432,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 95. Payments after Individual Shared Responsibility penalty. If line 93 is more than
       "form-540.line.95_payments_after_isr_penalty": 1350,
       // Line 100. Tax due. If line 95 is less than line 64, subtract line 95 from line 64.
-      "form-540.line.100_tax_due": 1004,
+      "form-540.line.100_tax_due": 1654,
       // Amount You Owe. Line 111. Amount You Owe. If you do not have an amount on line 99, add lin
-      "form-540.line.111_amount_you_owe": 1004,
+      "form-540.line.111_amount_you_owe": 1654,
       // Line 114. Total amount due. See instructions. Enclose, but do not staple, any payment.
-      "form-540.line.114_total_amount_due": 1004,
+      "form-540.line.114_total_amount_due": 1654,
       // Line 48: the credits use all of line 35 (verified zero, added by hand).
       "form-540.line.48_tax_after_credits": 0,
     },

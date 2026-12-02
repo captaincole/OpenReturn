@@ -19,7 +19,7 @@
  * line 5, else line 4, else line 3, the tax over TMT. A line 3 of 0 leaves
  * column (b) at 0 and the whole credit in column (d) (::section-a-instructions::b01).
  * Columns follow ::column-a-through-column-d-instructions::b01 (3804-cr/lines.ts,
- * scheduleCreditRow). A line with no credit keeps its reason.
+ * scheduleCreditRow). A line with no credit is blank.
  */
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
@@ -86,10 +86,6 @@ interface A2Credit {
   name: string;
   available: number;
 }
-
-/* The reason a line keeps when it has no credit: the one it had before. */
-const noCreditReason = (line: number) =>
-  `Section A2 line ${line}, a credit with carryover provisions chosen from the Credit Table — no credit facts.`;
 
 /*
  * Five or more Section A2 credits: the form prints four coded lines and the
@@ -229,7 +225,12 @@ const column =
     const credits = sectionA2Credits(form, info);
     if (credits === undefined || isGap(credits)) return credits;
     if (credits.length > SECTION_A2_LINES.length) return unsupported(MORE_CREDITS_THAN_LINES);
-    if (credits.length <= index) return unsupported(noCreditReason(line));
+    /*
+     * A line with no credit is blank by rule: "Complete column (a) through
+     * column (d) for each line on which you are taking a credit"
+     * (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+     */
+    if (credits.length <= index) return undefined;
     const rows = sectionA2Rows(form, credits);
     if (rows === undefined) return rows;
     return pick(rows[index].credit, rows[index].row);

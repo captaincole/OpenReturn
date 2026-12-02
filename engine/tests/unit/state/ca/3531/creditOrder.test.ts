@@ -10,7 +10,7 @@ import { CA_COLLEGE_ACCESS_KEYS } from "../../../../../src/facts/index.js";
 import { nargScenario as narg } from "../../../../scenarios/synthetic/narg/index.js";
 import { toveineScenario as toveine } from "../../../../scenarios/synthetic/toveine/index.js";
 import type { Scenario } from "../../../../types.js";
-import { competesRows, evaluate, reasonOf } from "./helpers.js";
+import { competesRows, evaluate } from "./helpers.js";
 
 const K1 = {
   entityName: "Delta Breeze Robotics LP",
@@ -77,6 +77,9 @@ describe("TTA, California Competes, College Access", () => {
     expect(sectionB2(run, 16, "credit_code")).toBe("210");
     expect(sectionB2(run, 17, "credit_code")).toBe("233");
     expect(sectionB2(run, 18, "credit_code")).toBe("235");
-    expect(reasonOf(run.field("schedule-p.3.part3.19_credit_code"))).toContain("line 19");
+    // Line 19 has no fourth credit: blank (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+    const line19 = run.field("schedule-p.3.part3.19_credit_code") as { unsupported?: boolean };
+    expect(line19?.unsupported).not.toBe(true);
+    expect(sectionB2(run, 19, "credit_code")).toBeUndefined();
   });
 });
