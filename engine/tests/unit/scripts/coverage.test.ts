@@ -302,3 +302,29 @@ describe("updateReadme", () => {
     );
   });
 });
+
+describe("a form whose law ended before the tax year", () => {
+  const list: FormList = {
+    ...FEDERAL_LIST,
+    forms: [
+      ...FEDERAL_LIST.forms,
+      {
+        name: "Form 8917",
+        title: "Tuition",
+        kind: "ended",
+        note: "The deduction ended after 2020.",
+      },
+    ],
+  };
+
+  it("is not counted as a form to compute", () => {
+    const withEnded = summarizeFormList(list, FORMS);
+    expect(withEnded.all).toEqual(FORM_LISTS[0].all);
+    expect(withEnded.states.at(-1)).toBe("ended");
+  });
+
+  it("is named with its note under the list", () => {
+    const page = renderFormListPage([summarizeFormList(list, FORMS)], DOCUMENTS, "2026-01-02");
+    expect(page).toContain("- **Form 8917:** The deduction ended after 2020.");
+  });
+});
