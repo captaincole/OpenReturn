@@ -8,8 +8,8 @@ import { line9From8962, partTwoTotal } from "../schedule-3/partTwo.js";
 import { schedule8812Line18aGap } from "../schedule-8812/earnedIncomeGap.js";
 import { eicOutcome } from "../schedule-eic/outcome.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
+import { declinesAdditionalChildTaxCredit, line35aWithLine36 } from "./refund.js";
 import type { Form1040 } from "./types.js";
-import { WITHOUT_8839 } from "./withoutForm8839.js";
 
 type Form = FormAccessor<Form1040>;
 
@@ -47,6 +47,8 @@ export function refundableCreditsFinal(
   if (eic.kind === "waiting") return undefined;
   if (eic.kind === "credit" && typeof form["line.27a"] !== "number") return undefined;
   if (typeof form["line.28"] === "number") return true;
+  // MANUAL EDIT: a filer who declines the ACTC leaves line 28 blank for good (refund.ts).
+  if (declinesAdditionalChildTaxCredit(info)) return true;
   const line18aGap = schedule8812Line18aGap(form, info);
   if (line18aGap !== undefined) return unsupported(line18aGap);
   return partIIMayOpen(form, info) ? undefined : true;
@@ -92,9 +94,11 @@ export function line27cNoEicClaim(form: Form, info: Form1040FilingInfo) {
   return outcome.kind === "none" && outcome.checkLine27c ? true : undefined;
 }
 
-// MANUAL EDIT: line 28 = Schedule 8812 line 27; blank when Schedule 8812 is not filed.
-export const line28 = (form: Form) =>
-  numberOrBlank(form["schedule-8812.1.line.27_additional_child_tax_credit"]);
+// MANUAL EDIT: line 28 = Schedule 8812 line 27; blank when Schedule 8812 is not filed, or when the filer declines the ACTC.
+export const line28 = (form: Form, info: Form1040FilingInfo) =>
+  declinesAdditionalChildTaxCredit(info)
+    ? undefined
+    : numberOrBlank(form["schedule-8812.1.line.27_additional_child_tax_credit"]);
 
 /*
  * MANUAL EDIT: line 29 = Form 8863 line 8, the refundable American opportunity
@@ -104,10 +108,9 @@ export const line28 = (form: Form) =>
 export const line29 = (form: Form, info: Form1040FilingInfo) =>
   numberOrBlank(form[LINE_8_ID]) ?? refundableCreditGap(form, info);
 
-// MANUAL EDIT: line 30 = Form 8839 line 13, the refundable adoption credit.
+// MANUAL EDIT: line 30 = Form 8839 line 13, the refundable adoption credit; blank when Form 8839 does not file.
 export function line30(form: Form, info: Form1040FilingInfo) {
-  const received = line30From8839(form, info);
-  return received === undefined ? unsupported(WITHOUT_8839.line30) : received.value;
+  return line30From8839(form, info)?.value;
 }
 
 const NET_PTC_WITHOUT_SCHEDULE_3 =
@@ -165,6 +168,8 @@ export function line34(form: Form) {
  * (irs-1040-inst-2025::sec::figuring-the-penalty::b01). Waits for Form 2210.
  */
 export function line35a(form: Form, info: Form1040FilingInfo) {
+  // MANUAL EDIT: with part applied to 2026, line 35a is what line 36 leaves (refund.ts).
+  if (info.refundFullOverpaymentFederal === false) return line35aWithLine36(form, info);
   if (!info.refundFullOverpaymentFederal) return undefined;
   const overpaid = form["line.34"];
   const penalty = penaltyOnReturn(form, info);
