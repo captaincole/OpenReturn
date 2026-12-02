@@ -104,14 +104,26 @@ export const contribution =
 export const line34: Form540TwoEZLine<"3.line.34_total_contributions"> = (_, info) =>
   sumOrBlank(...CA_CONTRIBUTION_CODES.map((code) => roundDollars(info.ca2EZ?.contributions[code])));
 
-/* The refund on line 36, when there is one: direct deposit is for a refund only. */
-const refundOf = (form: Form540TwoEZForm) => {
-  const refund = numberOrBlank(form["3.line.36_refund_or_no_amount_due"]);
+/*
+ * The refund to deposit, when there is one: direct deposit is for a refund
+ * only. Line 36 on an original return; on an amended return (Schedule X
+ * files, the AMENDED box) "only complete the amended Form 540 2EZ through line
+ * 36. Next, complete Schedule X. The amount from Schedule X, line 11 is your
+ * additional refund amount. This amount will be carried over to your amended
+ * Form 540 2EZ and will be entered on line 37 and line 38"
+ * (important-information::b02), as Form 540 lines 116 and 117 do
+ * (state/ca/540/directDeposit.ts).
+ */
+const refundOf = (form: Form540TwoEZForm, info: Form540TwoEZFilingInfo) => {
+  const amended = info.mustFile?.["schedule-x"]?.value === true;
+  const refund = numberOrBlank(
+    form[amended ? "schedule-x.0.part1.11_refund" : "3.line.36_refund_or_no_amount_due"],
+  );
   return refund !== undefined && refund > 0 ? refund : undefined;
 };
 
 const depositOf = (form: Form540TwoEZForm, info: Form540TwoEZFilingInfo) => {
-  const refund = refundOf(form);
+  const refund = refundOf(form, info);
   const first = info.ca2EZ?.depositAccount1;
   if (refund === undefined || first === undefined) return undefined;
   const second = info.ca2EZ?.depositAccount2;
