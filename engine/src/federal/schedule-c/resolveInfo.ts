@@ -3,11 +3,14 @@ import {
   businessesOnReturn,
   type BusinessFactValue,
   type HomeOfficeSimplified,
+  isW2FactKey,
   unlinkedMiscIncomeKeys,
   unlinkedNonemployeeCompensationKeys,
   unlinkedPaymentTransactionsKeys,
+  type W2FactValue,
 } from "../../facts/index.js";
 import {
+  factsInCategory,
   filingStatusOf,
   missingInputs,
   resolveMustFile,
@@ -16,6 +19,7 @@ import {
 import { withDeclinedBuildingGap } from "../7205/declined.js";
 import { homeOfficeActualOpen } from "../8829/lines.js";
 import { businessNeedsForm6198, figureBusinessForm6198 } from "./atRisk.js";
+import { costOfGoodsSoldOpen } from "./costOfGoodsSold.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
 import { profitBeforeLossRules, tentativeProfit } from "./lines.js";
 
@@ -32,7 +36,8 @@ const MUST_FILE_KEY = "decisions.scope.must_file_schedule_c";
  * until it is linked to a business, even after a "no Schedule C" decision. A
  * 1099-NEC that names no business is open the same way: box 1 belongs on line 1
  * (irs-1040sc-inst-2025::sec::line-1::b01) only when it is business income.
- * Statutory employees and qualified joint ventures have no facts yet. A spouse's
+ * Statutory employees (a W-2 with box 13 checked) get no Schedule C of their
+ * own (bindings.ts, line 1's box) and qualified joint ventures have no facts yet. A spouse's
  * business is on this return only when filing jointly; an unknown status counts
  * it until it is known.
  */
@@ -66,11 +71,13 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
         Object.fromEntries([
           ...malformedKeys.map((key) => [key, undefined]),
           ...unlinkedKeys.map((key) => [key, undefined]),
-          // MANUAL EDIT: line 5 waits for "sells goods", line 31 for line G and a loss for line 32, line 30 for the home office.
+          // MANUAL EDIT: line 5 waits for "sells goods" and Part III, line 31 for line G and a loss for line 32, line 30 for the home office.
           ...businesses
             .filter(
               (business) =>
                 business.value.sellsGoods === undefined ||
+                costOfGoodsSoldOpen(business.value) ||
+                headerAnswerOpen(business.value) ||
                 business.value.materiallyParticipated === undefined ||
                 homeOfficeOpen(business.value.homeOffice) ||
                 (business.value.homeOfficeActual !== undefined &&
@@ -93,7 +100,21 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
     },
     businesses: businesses.map((business) => business.value),
     businessKeys: businesses.map((business) => business.key),
+    statutoryEmployeeW2: factsInCategory(inputs, "wages")
+      .filter((row) => isW2FactKey(row.key))
+      .some((row) => (row.value as W2FactValue).box13?.statutoryEmployee === true),
   };
+}
+
+/*
+ * Line F (3) "Other (specify)" needs the method's name; line J follows a line I
+ * "Yes" (irs-1040sc-face-2025::sec::face-header::b01), as Schedule F line J does.
+ */
+function headerAnswerOpen(business: BusinessFactValue): boolean {
+  return (
+    (business.accountingMethod === "other" && business.otherAccountingMethod === undefined) ||
+    (business.paymentsRequire1099 === true && business.filedRequired1099 === undefined)
+  );
 }
 
 /*
