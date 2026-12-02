@@ -22,4 +22,10 @@ export interface Form3805pFilingInfo extends BaseFilingInfo {
    * none, or when both spouses have one (two forms are needed).
    */
   earlyDistributionOwner?: EarlyDistributionOwner;
+  /**
+   * Part II: each person who stated an amount in California income from a
+   * Coverdell ESA, a QTP or an ABLE account (CA_EDUCATION_ABLE_DISTRIBUTION_KEYS).
+   * Empty when no one did.
+   */
+  educationAbleOwners?: EarlyDistributionOwner[];
 }

@@ -5,6 +5,7 @@ import { atLeast, roundDollars } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3805pFilingInfo } from "./filingInfo.js";
+import { partIIBindings } from "./partII.js";
 import { msaOwner, partIIIBindings } from "./partIII.js";
 import type { Form3805p } from "./types.js";
 
@@ -25,9 +26,14 @@ const CA_SIMPLE_IRA_EARLY_TAX_RATE = 0.06;
  * sets the owner when one person took every early distribution.
  */
 function ownerField<T>(info: Form3805pFilingInfo, taxpayer: T, spouse: T): T | undefined {
-  // MANUAL EDIT: with no early distribution, the person with the MSA (Part III).
+  // MANUAL EDIT: with no early distribution, the person with the MSA (Part III),
+  // then the one person with an education or ABLE amount (Part II).
   const msa = msaOwner(info);
-  const owner = info.earlyDistributionOwner ?? (typeof msa === "string" ? msa : undefined);
+  const education = info.educationAbleOwners ?? [];
+  const owner =
+    info.earlyDistributionOwner ??
+    (typeof msa === "string" ? msa : undefined) ??
+    (education.length === 1 ? education[0] : undefined);
   if (owner === undefined) return undefined;
   return owner === "spouse" ? spouse : taxpayer;
 }
@@ -37,14 +43,11 @@ const exclusionGap = (info: Form3805pFilingInfo) => {
   const exclusion = info.earlyDistributionExclusion;
   return exclusion?.status === "gap" ? unsupported(exclusion.reason) : undefined;
 };
-const PART_II =
-  "No fact records a Coverdell ESA, QTP or ABLE account distribution (ca-3805p-inst-2025::sec::part-ii-additional-tax-on-certain-distributions-from-education-accounts-and-able-accounts::b01, from Schedule CA line 8z or 8q).";
-const FILED_ALONE =
-  "Signed only when FTB 3805P is filed separately from Form 540 (ca-3805p-inst-2025::sec::c-when-and-where-to-file::b01); the engine attaches it to Form 540, and no preparer facts exist.";
-
 export function register(): void {
   defineForm<Form3805p, Form3805pFilingInfo>("form-3805p", {
     bindings: withRdpPartnerGaps({
+      // MANUAL EDIT: Part II and the signature area (partII.ts).
+      ...partIIBindings,
       ...partIIIBindings,
       "0.header.first_name": (_, info) =>
         ownerField(info, info.taxpayerFirstName, info.spouseFirstName),
@@ -107,16 +110,5 @@ export function register(): void {
         );
       },
     }),
-
-    unsupported: {
-      "0.part2.line_5_education_able_distributions_in_income": PART_II,
-      "0.part2.line_6_distributions_not_subject_to_tax": PART_II,
-      "0.part2.line_7_amount_subject_to_additional_tax": PART_II,
-      "0.part2.line_8_education_able_tax_due": PART_II,
-      "0.signing.date_signed": FILED_ALONE,
-      "0.signing.preparer_ptin": FILED_ALONE,
-      "0.signing.preparer_firm_name_and_address": FILED_ALONE,
-      "0.signing.preparer_firm_ein": FILED_ALONE,
-    },
   });
 }

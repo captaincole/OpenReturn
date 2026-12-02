@@ -34,6 +34,7 @@ export * from "./kinds/caDisabledAccess.js";
 export * from "./kinds/caDisasterRelief.js";
 export * from "./kinds/caEarlierYearReturn.js";
 export * from "./kinds/caEarnedIncomeCredit.js";
+export * from "./kinds/caEducationAbleDistribution.js";
 export * from "./kinds/caEitcDueDiligence.js";
 export * from "./kinds/caEmployeeClassification.js";
 export * from "./kinds/caEnterpriseZone.js";
