@@ -36,6 +36,7 @@ import { line24dFallback } from "../t-timber/receivers.js";
 import { earlyWithdrawalPenalty, educatorExpenseDeduction } from "./adjustments.js";
 import { schedule1Answers } from "./answers.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
+import { remainingLinesInfo } from "./statedLines.js";
 import { resolveStudentLoanInterest } from "./studentLoanInterest.js";
 
 export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInfo {
@@ -107,6 +108,7 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
   // irs-8814-inst-2025::sec::line-12::b01: every Form 8814 line 12 goes on line 8z.
   const form8814Line12 = figuredForm8814(form8814Totals(inputs))?.line12 ?? 0;
   const canceledDebt = canceledDebtLine8c(inputs);
+  const remaining = remainingLinesInfo(inputs);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_schedule_1",
     fallbacks: [
@@ -164,16 +166,20 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
       nolCarryoverFallback(inputs),
       // Form T Part IV's deduction for property held for investment goes on line 24d.
       line24dFallback(inputs),
+      // Lines 1, 8j to 8v, 24b, 24g, 24k and the Form 1099-K entry space (statedLines.ts).
+      ...remaining.fallbacks,
     ],
   });
   return {
     ...answers,
+    ...remaining.info,
     mustFile: { "schedule-1": resolution },
     missingInputs: {
       "schedule-1": [
         ...(answers.missingInputs?.["schedule-1"] ?? []),
         ...studentLoan.missing,
         ...canceledDebt.missing,
+        ...remaining.missing,
       ],
     },
     businessIncome,

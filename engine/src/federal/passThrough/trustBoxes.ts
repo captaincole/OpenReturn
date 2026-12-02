@@ -66,7 +66,7 @@ const DEDUCTIONS: BoxTable = [
   coded(
     "11",
     "A",
-    "termination_deduction",
+    "section_67e_termination_deduction",
     "Excess deductions on termination—section 67(e) expenses",
     "section_67e",
   ),

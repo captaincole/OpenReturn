@@ -55,6 +55,8 @@ import { treatedAsPaidReason } from "./section163j.js";
  *   by its code (federal/6251/resolveInfo.ts): code A on line 2j, codes B to F
  *   in Part III, codes G to I on the line the trust's statement names, code J
  *   for the 2026 Form 8801;
+ * - schedule_1_line_24k: a trust's excess deductions on termination that are
+ *   section 67(e) expenses (box 11 code A), an adjustment to income;
  * - no_line: an item the instructions say needs no entry on the return.
  */
 export type Route =
@@ -79,6 +81,7 @@ export type Route =
   | "form_3800"
   | "form_8990"
   | "form_6251"
+  | "schedule_1_line_24k"
   | "no_line";
 
 /* The comment over each entry is the corpus block that sends the item there. */
@@ -206,6 +209,8 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     net_investment_income: "form_8960_line_7",
     // irs-1041k1-inst-2025::sec::box-12-alternative-minimum-tax-items::b01: "used to prepare your Form 6251"
     amt_item: "form_6251",
+    // irs-1041k1-inst-2025::sec::box-11-code-a-excess-deductions-on::b01: "Report this amount on Schedule 1 (Form 1040), Part II, line 24k"
+    section_67e_termination_deduction: "schedule_1_line_24k",
   },
 };
 

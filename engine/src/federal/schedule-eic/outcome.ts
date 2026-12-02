@@ -17,6 +17,8 @@ type Lines = FormAccessor<object>;
 
 export const COMBAT_PAY_ELECTION_GAP =
   "Nontaxable combat pay (W-2 box 12 code Q) counts in EIC earned income only by election, and no fact records the election.";
+export const MEDICAID_WAIVER_CHOICE_GAP =
+  "Nontaxable Medicaid waiver payments (Schedule 1 line 8s) leave earned income unless the filer chooses to include them, and no fact records the choice.";
 export const STATUTORY_EMPLOYEE_GAP =
   "Worksheet B Part 3 for a statutory employee (W-2 box 13) is not modeled.";
 
@@ -43,17 +45,22 @@ export type EicOutcomeInfo = Pick<
     "farmNetProfit" | "farmNetProfitGap" | "farmNetProfitWaits" | "scheduleCNetProfitWaits"
   >;
 
+/* Schedule 1 line 8s: the nontaxable Medicaid waiver payments in Form 1040 line 1a. */
+const medicaidWaiver = (form: Lines): number => sum(form["schedule-1.0.line.8s"]);
+
 /*
- * Step 5 line 5 (irs-1040-inst-2025::sec::step-5::b01): line 1z, less Medicaid
- * waiver payments (Schedule 1 line 8s has no fact kind), plus nontaxable combat
- * pay if elected. No fact holds the election, so a W-2 with code Q is a gap;
- * line 1z, the amount without the election, is the least it can be.
+ * Step 5 line 5 (irs-1040-inst-2025::sec::step-5::b01): line 1z, less "the
+ * Medicaid waiver payment amounts excluded from income on Schedule 1, line 8s,
+ * unless you choose to include these amounts in earned income", plus
+ * nontaxable combat pay if elected. No fact holds either choice, so a line 8s
+ * amount or a W-2 with code Q is a gap; line 1z less line 8s, the amount
+ * without either choice, is the least it can be.
  * MANUAL EDIT: church employees take off the wages "also reported on Schedule SE,
  * Part I, line 5a" (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b01);
  * Worksheet B line 1b adds them back. Clergy wages on Schedule SE line 2 are not modeled.
  */
 function step5EarnedIncome(form: Lines, info: EicOutcomeInfo): number | undefined {
-  if (info.w2NontaxableCombatPay !== undefined) return undefined;
+  if (info.w2NontaxableCombatPay !== undefined || medicaidWaiver(form) > 0) return undefined;
   const line1z = numberOrBlank(form["form-1040.line.1z"]);
   return line1z === undefined ? undefined : line1z - sum(form["schedule-se.0.line.5a"]);
 }
@@ -93,9 +100,14 @@ function worksheetBEarnedIncome(
   return line1c - line1d + line4a;
 }
 
-/* Why earned income cannot be figured: the combat pay election, or Worksheet B Part 3. */
-function earnedIncomeGap(info: EicOutcomeInfo, worksheetB: boolean): string | undefined {
+/* Why earned income cannot be figured: the combat pay election, the Medicaid waiver choice, or Worksheet B Part 3. */
+function earnedIncomeGap(
+  form: Lines,
+  info: EicOutcomeInfo,
+  worksheetB: boolean,
+): string | undefined {
   if (info.w2NontaxableCombatPay !== undefined) return COMBAT_PAY_ELECTION_GAP;
+  if (medicaidWaiver(form) > 0) return MEDICAID_WAIVER_CHOICE_GAP;
   if (worksheetB && info.earnedIncomeCredit?.statutoryEmployee === true) {
     return STATUTORY_EMPLOYEE_GAP;
   }
@@ -115,9 +127,11 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
   const earned = (step5: number | undefined) =>
     worksheetB ? worksheetBEarnedIncome(form, info, step5) : step5;
   const line1z = numberOrBlank(form["form-1040.line.1z"]);
-  // MANUAL EDIT: less Schedule SE line 5a, as in step5EarnedIncome, so Worksheet B line 1b does not add it twice.
+  // MANUAL EDIT: less Schedule SE line 5a, as in step5EarnedIncome, so Worksheet B line 1b does not add it twice; less line 8s (Step 5 line 2).
   const lowestStep5 =
-    line1z === undefined ? undefined : line1z - sum(form["schedule-se.0.line.5a"]);
+    line1z === undefined
+      ? undefined
+      : line1z - sum(form["schedule-se.0.line.5a"]) - medicaidWaiver(form);
   // Step 2: "If line 7a is a loss, enter -0-."
   const investmentIncome = sum(
     form["form-1040.line.2a"],
@@ -133,7 +147,7 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
       worksheet1: worksheet1(form, info, investmentIncome),
       earnedIncome: earned(step5EarnedIncome(form, info)),
       earnedIncomeAtLeast: earned(lowestStep5),
-      earnedIncomeGap: earnedIncomeGap(info, worksheetB),
+      earnedIncomeGap: earnedIncomeGap(form, info, worksheetB),
       worksheetB,
       taxpayerSsn: info.taxpayerSSN,
       spouseSsn: info.spouseSSN,

@@ -6,6 +6,7 @@
 import {
   HSA_COVERAGE_KEYS,
   makeTaxFavoredAccountsFactKey,
+  OTHER_INCOME_KEYS,
   readRothIraFact,
   readTaxFavoredAccountsFact,
   type IraOwner,
@@ -14,7 +15,7 @@ import {
 } from "../../facts/index.js";
 import { isUnsupported } from "../../lineAmount.js";
 import { atLeast } from "../../money.js";
-import type { ResolverInputs } from "../../resolverInputs.js";
+import { num, type ResolverInputs } from "../../resolverInputs.js";
 import type { Unsupported } from "../../types.js";
 import { resolve8853Info } from "../8853/resolveInfo.js";
 import { files8853 } from "../8853/results.js";
@@ -182,9 +183,15 @@ export function accountsOf(
 ): Form5329Accounts {
   const answers = readTaxFavoredAccountsFact(inputs.factByKey, owner);
   const notOnLine19 = readRothIraFact(inputs.factByKey, owner)?.notOnLine19 ?? 0;
+  /*
+   * MANUAL EDIT: a taxable ABLE distribution stated for Schedule 1 line 8q files Part II too, on the taxpayer's form:
+   * "You received taxable distributions from Coverdell ESAs, QTPs, or ABLE accounts" (irs-5329-inst-2025::sec::who-must-file::b02).
+   */
+  const ableOnLine8q =
+    owner === "taxpayer" && (num(inputs, OTHER_INCOME_KEYS.ableTaxableDistributions) ?? 0) > 0;
   return {
     partII:
-      answers?.taxableEducationOrAbleDistribution === true
+      answers?.taxableEducationOrAbleDistribution === true || ableOnLine8q
         ? { kind: "gap", reason: EDUCATION_DISTRIBUTION_GAP }
         : { kind: "blank" },
     partIII: partIII(inputs, owner, answers, rows),

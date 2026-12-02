@@ -31,12 +31,21 @@ const PUB_915_WITH_FORM_2555 =
  * line 8; irs-2106-inst-2025::sec::general-instructions::b01).
  */
 export function line1a(_: unknown, info: Form1040FilingInfo) {
+  /*
+   * MANUAL EDIT: wages earned as an inmate and a nonqualified plan's pension in
+   * W-2 box 1 go on Schedule 1 lines 8u and 8t instead: "Do not report these
+   * wages on line 1a" (irs-1040-inst-2025::sec::line-1a::b01, b02).
+   */
+  const wages =
+    info.w2WagesTotal === undefined
+      ? undefined
+      : info.w2WagesTotal - (info.w2WagesOnScheduleOne ?? 0);
   const excess = info.form2106Totals?.excessReimbursement;
   if (!excess) {
     if (info.form2106TotalsGap) return unsupported(info.form2106TotalsGap);
-    return roundDollars(info.w2WagesTotal);
+    return roundDollars(wages);
   }
-  return roundDollars(sum(info.w2WagesTotal, excess));
+  return roundDollars(sum(wages, excess));
 }
 
 /*

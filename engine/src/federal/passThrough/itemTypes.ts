@@ -75,6 +75,10 @@ export const ITEM_TYPES = {
   directly_apportioned_deduction: deduction("directly apportioned deduction"),
   estate_tax_deduction: deduction("estate tax deduction"),
   termination_deduction: deduction("excess deduction on termination"),
+  /* A trust's box 11 code A: an adjustment to income on Schedule 1 line 24k, not an itemized deduction. */
+  section_67e_termination_deduction: deduction(
+    "excess deduction on termination (section 67(e) expenses)",
+  ),
   capital_loss_carryover: deduction("capital loss carryover"),
   net_operating_loss_carryover: deduction("net operating loss carryover"),
   self_employment_earnings: kind("net earnings (loss) from self-employment", "information"),
