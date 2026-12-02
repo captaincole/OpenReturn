@@ -92,19 +92,16 @@ describe("Form 6781 who files", () => {
 });
 
 describe("Schedule D lines 4 and 11 with no Form 6781", () => {
-  it("stay unsupported with the reasons they had before", () => {
+  it("are blank: no other form sends them an amount", () => {
     const run = evaluate([]);
     expect(run.files("form-6781")).toBe(false);
     expect(run.files("schedule-d")).toBe(false);
     const withSale = evaluate([], [decision("decisions.scope.must_file_schedule_d", true)]);
     const line4 = withSale.field("schedule-d", LINE_4);
     const line11 = withSale.field("schedule-d", LINE_11);
-    expect(line4).toMatchObject({ ok: false, unsupported: true });
-    expect(line11).toMatchObject({ ok: false, unsupported: true });
-    expect(line4 && !line4.ok && line4.reason).toMatch(
-      /^Requires data from Forms 6252, 4684, 6781/,
-    );
-    expect(line11 && !line11.ok && line11.reason).toMatch(/^Requires gain figures from Form 4797/);
+    const blank = { ok: false, reason: expect.stringContaining("binding returned undefined") };
+    expect(line4).toMatchObject(blank);
+    expect(line11).toMatchObject(blank);
   });
 });
 
@@ -217,6 +214,20 @@ describe("Form 6781 Part II on a whole return", () => {
     ]);
     expect(run.field("form-6781", "0.line.10_row1_col_a")).toMatchObject({ unsupported: true });
     expect(run.value("form-6781", "0.line.11a_short_term_straddle_losses")).toBe(600);
+  });
+
+  /*
+   * irs-6781-form-2025::sec::line-13b::b02: "include the collectibles gain or
+   * (loss) from Part II on line 3 of the 28% Rate Gain Worksheet".
+   */
+  it("a long-term collectible's gain goes on line 13b and line 3 of the 28% Rate Gain Worksheet", () => {
+    const run = evaluate([
+      noElections,
+      straddle("gold", { grossSalesPrice: 14000, character: "long_term", collectible: true }),
+    ]);
+    expect(run.value("form-6781", "0.line.13b_long_term_straddle_gains")).toBe(4000);
+    expect(run.value("schedule-d", LINE_11)).toBe(4000);
+    expect(run.value("schedule-d", "1.line.18_rate_gain_worksheet_amount")).toBe(4000);
   });
 
   it("a gap on Form 6781 makes Schedule D line 4 a gap, not a blank", () => {

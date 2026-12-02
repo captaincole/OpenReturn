@@ -69,6 +69,8 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
 }
 
 const UNSUPPORTED = { ok: false, unsupported: true };
+/* A Schedule D column (g) with no sale in its boxes and no QOF row of its term is blank. */
+const BLANK = { ok: false, reason: expect.stringContaining("binding returned undefined") };
 const YES = "0.header.qof_disposal_yes";
 const NO = "0.header.qof_disposal_no";
 
@@ -189,7 +191,9 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
     const run = evaluate([...otherFacts, qof("new", { dateAcquired: "2025-04-01" })]);
     expect(run.value("schedule-d", "0.line.10_gain_loss")).toBe(-10000);
     expect(run.value("schedule-d", "0.line.15_net_long_term_gain_loss")).toBe(40000);
-    expect(run.field("schedule-d", "0.line.3_adjustments")).toMatchObject(UNSUPPORTED);
+    // No short-term QOF row and no adjusted sale in box C or I: line 3 is blank.
+    expect(run.field("schedule-d", "0.line.3_adjustments")).not.toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-d", "0.line.3_adjustments")).toBeUndefined();
     expect(run.field("schedule-d", "0.line.3_gain_loss")?.ok).toBe(false);
   });
 
@@ -199,7 +203,7 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
       qof("late", { dateAcquired: "2025-02-15", gainYear: 2024 }),
     ]);
     expect(run.value("form-8997", "0.part1.row1_long_term_deferred_gain")).toBe(10000);
-    expect(run.field("schedule-d", "0.line.10_adjustments")).toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-d", "0.line.10_adjustments")).toBeUndefined();
     expect(run.value("schedule-d", "0.line.15_net_long_term_gain_loss")).toBe(50000);
   });
 
@@ -213,7 +217,7 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
       ...otherFacts,
       qof("rental", { dateAcquired: "2025-04-01", specialGainCode: "B" }),
     ]);
-    expect(run.field("schedule-d", "0.line.10_adjustments")).toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-d", "0.line.10_adjustments")).toBeUndefined();
     const line11 = run.field("schedule-d", "0.line.11_long_term_gain_other_forms");
     expect(line11).toMatchObject(UNSUPPORTED);
     expect((line11 as { reason: string }).reason).toContain("Form 4797 line 2");
@@ -222,7 +226,7 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
 
   it("a holding with no deferral or inclusion this year leaves both lines as they were", () => {
     const run = evaluate([...otherFacts, qof("old")]);
-    expect(run.field("schedule-d", "0.line.10_adjustments")).toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-d", "0.line.10_adjustments")).toBeUndefined();
     expect(run.field("schedule-d", "0.line.10_gain_loss")?.ok).toBe(false);
     expect(run.field("schedule-d", "0.line.10_gain_loss")).not.toMatchObject(UNSUPPORTED);
     expect(run.value("schedule-d", NO)).toBe(true);
@@ -264,16 +268,15 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
 });
 
 describe("no Form 8997 facts, nothing changes", () => {
-  it("the QOF question stays a gap and lines 3 and 10 are not held", () => {
+  it("the QOF question waits for the must-file decision and lines 3 and 10 are not held", () => {
     const run = evaluate(otherFacts);
-    expect(run.field("schedule-d", YES)).toMatchObject(UNSUPPORTED);
-    expect(run.field("schedule-d", NO)).toMatchObject(UNSUPPORTED);
+    expect(run.field("schedule-d", YES)).toMatchObject(BLANK);
+    expect(run.field("schedule-d", NO)).toMatchObject(BLANK);
+    expect(run.missing("schedule-d")).toContain(MUST_FILE);
     expect(run.value("schedule-d", "0.line.8b_gain_loss")).toBe(50000);
     expect(run.field("schedule-d", "0.line.10_gain_loss")).not.toMatchObject(UNSUPPORTED);
-    const total = run.field("form-8949", "1.part2.totals_adjustment_amount");
-    expect((total as { reason: string }).reason).toBe(
-      "Adjustment amounts (column g) are not modeled yet.",
-    );
+    // No sale has an adjustment: the column (g) total is 0 (printed blank).
+    expect(run.value("form-8949", "1.part2.totals_adjustment_amount")).toBe(0);
   });
 
   it("the decision that the form does not file answers No", () => {

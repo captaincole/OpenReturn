@@ -158,7 +158,7 @@ describe("Form 6781 Part II, routing", () => {
     ]);
   });
 
-  it("the gaps: a carried section 1256 loss, a 60/40 gain, a long-term collectible", () => {
+  it("the gaps: a carried section 1256 loss, a 60/40 gain; a long-term collectible's net amount", () => {
     const result = partII([
       lossPosition("a", 100, 0, { character: "section_1256", priorYearDisallowedLoss: 50 }),
       position("b", { grossSalesPrice: 900, costOrBasis: 100, character: "sixty_forty" }),
@@ -172,7 +172,8 @@ describe("Form 6781 Part II, routing", () => {
     ]);
     expect(result.carriedSection1256Loss).toBe(true);
     expect(result.sixtyFortyGain).toBe(true);
-    expect([result.collectibleLoss, result.collectibleGain]).toEqual([true, true]);
+    // irs-6781-form-2025::sec::line-13b::b02: the gain of $800 less the recognized loss of $100.
+    expect(result.collectibles).toBe(700);
   });
 });
 

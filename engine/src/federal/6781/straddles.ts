@@ -104,9 +104,12 @@ export interface PartIIResult {
   sixtyFortyGain: boolean;
   /* A position closed at a gain that also states a 2024 loss: one row cannot show both. */
   carriedLossOnGain: boolean;
-  /* A collectible held long term with a recognized amount: the 28% Rate Gain Worksheet. */
-  collectibleLoss: boolean;
-  collectibleGain: boolean;
+  /*
+   * The long-term collectibles gain or (loss) of Part II: its gains less its
+   * recognized losses, the deductible part (line 3 of the 28% Rate Gain
+   * Worksheet; irs-6781-form-2025::sec::line-13b::b02). Undefined with no such row.
+   */
+  collectibles?: number;
 }
 
 const recognizedOf = (rows: LossRow[], character: StraddleCharacter) =>
@@ -182,8 +185,10 @@ export function partII(facts: ReadonlyArray<KeyedFact<StraddlePositionFactValue>
     ),
     sixtyFortyGain: gainRows.some((row) => row.character === "sixty_forty"),
     carriedLossOnGain: facts.some(hasCarriedLossOnGain),
-    collectibleLoss: lossRows.some((row) => isLongTermCollectible(row) && row.recognizedLoss > 0),
-    collectibleGain: gainRows.some((row) => isLongTermCollectible(row) && row.gain > 0),
+    collectibles: sumOrBlank(
+      ...gainRows.filter(isLongTermCollectible).map((row) => row.gain),
+      ...lossRows.filter(isLongTermCollectible).map((row) => -row.recognizedLoss),
+    ),
   };
 }
 

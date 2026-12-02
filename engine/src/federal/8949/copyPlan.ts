@@ -6,6 +6,7 @@
 
 import type { Form8949Box, TradeFactValue } from "../../facts/index.js";
 import { sum } from "../../money.js";
+import type { RowAdjustment } from "./lines.js";
 
 export const ROWS_PER_PAGE = 11;
 
@@ -34,6 +35,8 @@ export interface BoxedTrade {
   waitsForRate?: boolean;
   /* Why a sale in a foreign currency cannot be converted: its amounts, and its box's totals, are unsupported. */
   rateGap?: string;
+  /* Columns (f) and (g) (lines.ts rowAdjustment); absent: both blank. */
+  adjustment?: RowAdjustment;
 }
 
 export interface Form8949Page {
@@ -50,11 +53,23 @@ export interface Form8949Copy {
 export interface BoxTotals {
   proceeds: number;
   cost: number;
+  /* Column (g), the sum of every row's amount; 0 when no row has one. */
+  adjustment: number;
+  /* A row of the box prints an amount in column (g), -0- included. */
+  adjusted?: boolean;
   waits?: boolean;
-  /* A sale in the box cannot be converted (BoxedTrade.rateGap). */
+  /* A sale in the box cannot be converted (BoxedTrade.rateGap), or its column (g) is a gap. */
   gap?: string;
 }
 
+/*
+ * DECISION (2026-11-29, by the author, 8949-2): each sale is its own row.
+ * Exception 2 lets a taxpayer "report them on an attached statement" with one
+ * total row per broker and code M (irs-8949-inst-2025::sec::part-ii::b06); the
+ * general rule is "Enter the details of each transaction on a separate row"
+ * (line-1::b02). The engine writes no attached statement, so it follows the
+ * general rule and prints as many copies as the rows need.
+ */
 export function planForm8949Copies(trades: readonly BoxedTrade[]): Form8949Copy[] {
   const partI = pagesFor(trades, PART_I_BOXES);
   const partII = pagesFor(trades, PART_II_BOXES);
@@ -67,11 +82,14 @@ export function totalsByBox(
 ): Partial<Record<Form8949Box, BoxTotals>> {
   const out: Partial<Record<Form8949Box, BoxTotals>> = {};
   for (const trade of trades) {
-    const totals = (out[trade.box] ??= { proceeds: 0, cost: 0 });
+    const totals = (out[trade.box] ??= { proceeds: 0, cost: 0, adjustment: 0 });
     totals.proceeds = sum(totals.proceeds, trade.trade.proceeds);
     totals.cost = sum(totals.cost, trade.basis);
+    totals.adjustment = sum(totals.adjustment, trade.adjustment?.amount);
+    if (trade.adjustment?.amount !== undefined) totals.adjusted = true;
     if (trade.waitsForRate === true) totals.waits = true;
     if (trade.rateGap !== undefined) totals.gap ??= trade.rateGap;
+    if (trade.adjustment?.amountGap !== undefined) totals.gap ??= trade.adjustment.amountGap;
   }
   return out;
 }

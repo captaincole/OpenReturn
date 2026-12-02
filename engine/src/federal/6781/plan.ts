@@ -14,7 +14,12 @@ import {
   type StraddlePositionFactValue,
   type YearEndPositionFactValue,
 } from "../../facts/index.js";
-import { isUnsupported, sumWhenAllKnown, type LineAmount } from "../../lineAmount.js";
+import {
+  isUnsupported,
+  sumWhenAllKnown,
+  type LineAmount,
+  type PartAmount,
+} from "../../lineAmount.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { FilingStatus } from "../../values.js";
@@ -65,9 +70,16 @@ export interface Form6781Plan extends PartILines, PartIILines {
   line4: LineAmount;
   partII: PartIIResult;
   yearEndRows: YearEndRow[];
-  /* What Schedule D lines 4 and 11 take: line 8 − 11a + 13a, and line 9 − 11b + 13b. */
-  scheduleDLine4: LineAmount;
-  scheduleDLine11: LineAmount;
+  /* What Schedule D lines 4 and 11 take: line 8 − 11a + 13a, and line 9 − 11b + 13b; "none" when the form sends the line nothing. */
+  scheduleDLine4: PartAmount;
+  scheduleDLine11: PartAmount;
+  /*
+   * "If you checked 'Yes' on line 17 of Schedule D (Form 1040), include the
+   * collectibles gain or (loss) from Part II on line 3 of the 28% Rate Gain
+   * Worksheet" (irs-6781-form-2025::sec::line-13b::b02); Schedule D figures
+   * that worksheet (schedule-d/partIII.ts). Undefined with none, or while a row waits.
+   */
+  partIICollectibles?: number;
   /* The answers the form waits for. */
   missing: string[];
 }
@@ -77,9 +89,6 @@ const ELECTION_GAP = unsupported(
 );
 const CARRIED_1256_GAP = unsupported(
   "A section 1256 part of a straddle also carries a 2024 loss, which its line 1 amount does not include; record the carried loss as its own Part II row with the 60/40 character (irs-pub-550-2025::sec::coordination-of-loss-deferral-rules-and::b06).",
-);
-const COLLECTIBLE_GAP = unsupported(
-  "A long-term collectibles gain or loss from Part II goes on line 3 of the 28% Rate Gain Worksheet (irs-6781-form-2025::sec::line-13b::b01, b02), which the engine does not figure.",
 );
 const CARRIED_ON_GAIN_GAP = unsupported(
   'A straddle position closed at a gain also states a loss carried from 2024; line 12 has no column for it, and line 10 column (f) takes "any loss not allowed in the prior year" (irs-6781-form-2025::sec::line-10-column-a::b01), so record the carried loss as its own Part II row.',
@@ -147,13 +156,11 @@ function partIILines(straddles: PartIIResult): PartIILines {
   const waits = straddles.incompleteKeys.length > 0;
   const rowGap = straddles.carriedLossOnGain ? CARRIED_ON_GAIN_GAP : undefined;
   const gainGap = rowGap ?? (straddles.sixtyFortyGain ? SIXTY_FORTY_GAIN_GAP : undefined);
-  const longGainGap = gainGap ?? (straddles.collectibleGain ? COLLECTIBLE_GAP : undefined);
-  const longLossGap = rowGap ?? (straddles.collectibleLoss ? COLLECTIBLE_GAP : undefined);
   return {
     line11a: partIILine(straddles.line11a, rowGap, waits),
-    line11b: partIILine(straddles.line11b, longLossGap, waits),
+    line11b: partIILine(straddles.line11b, rowGap, waits),
     line13a: partIILine(straddles.line13a, gainGap, waits),
-    line13b: partIILine(straddles.line13b, longGainGap, waits),
+    line13b: partIILine(straddles.line13b, gainGap, waits),
   };
 }
 
@@ -172,11 +179,16 @@ interface Parts {
 }
 
 /* Schedule D line 4 or 11: Part I's line 8 or 9, less the Part II loss, plus the Part II gain. */
-function scheduleDLine(parts: Parts, partI: LineAmount, loss: LineAmount, gain: LineAmount) {
-  if (!parts.hasPartI && !parts.hasPositions) return undefined;
+function scheduleDLine(
+  parts: Parts,
+  partI: LineAmount,
+  loss: LineAmount,
+  gain: LineAmount,
+): PartAmount {
+  if (!parts.hasPartI && !parts.hasPositions) return "none";
   // Part II alone with no row of this term sends the line nothing: blank, not 0.
   const nothing = !parts.hasPartI && !parts.waits && loss === undefined && gain === undefined;
-  if (nothing) return undefined;
+  if (nothing) return "none";
   return sumWhenAllKnown(
     parts.hasPartI ? partI : 0,
     scheduleDPart(parts.hasPositions, loss, parts.waits, -1),
@@ -232,6 +244,7 @@ export function form6781Plan(inputs: Form6781Inputs): Form6781Plan {
     yearEndRows: partIII(inputs.yearEnd, hasRecognizedLoss),
     scheduleDLine4: scheduleDLine(parts, partIOf.line8, partIIOf.line11a, partIIOf.line13a),
     scheduleDLine11: scheduleDLine(parts, partIOf.line9, partIIOf.line11b, partIIOf.line13b),
+    partIICollectibles: parts.waits ? undefined : straddles.collectibles,
     missing: [
       ...(asksElections ? [STRADDLE_ELECTIONS_KEY] : []),
       ...(asksBoxD ? [SECTION_1256_CARRYBACK_KEY] : []),

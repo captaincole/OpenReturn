@@ -20,8 +20,6 @@ import { resolve8611Info } from "./federal/8611/resolveInfo.js";
 import { form8611ReachesSchedule2 } from "./federal/8611/results.js";
 import { form8621Feeds } from "./federal/8621/totals.js";
 import { form8697ReachesSchedule2, resolve8697Info } from "./federal/8697/resolveInfo.js";
-import { sendsToScheduleD } from "./federal/8824/receivers.js";
-import { resolve8824Info } from "./federal/8824/resolveInfo.js";
 import { resolve8828Info } from "./federal/8828/resolveInfo.js";
 import { resolve8853Info } from "./federal/8853/resolveInfo.js";
 import { SCHEDULE_2_LINES, form8853Reaches } from "./federal/8853/results.js";
@@ -49,6 +47,11 @@ import type { Route } from "./federal/passThrough/routing.js";
 import type { Schedule2FilingInfo } from "./federal/schedule-2/filingInfo.js";
 import { resolveScheduleAInfo } from "./federal/schedule-a/resolveInfo.js";
 import type { ScheduleDFilingInfo } from "./federal/schedule-d/filingInfo.js";
+import {
+  form8824Fallback,
+  scheduleDMissingInputs,
+  scheduleDSalesInfo,
+} from "./federal/schedule-d/salesInfo.js";
 import { resolveScheduleEInfo } from "./federal/schedule-e/resolveInfo.js";
 import { resolveScheduleHInfo } from "./federal/schedule-h/resolveInfo.js";
 import { resolveScheduleSEInfo } from "./federal/schedule-se/resolveInfo.js";
@@ -173,6 +176,7 @@ export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInf
     value !== undefined && value > 0 ? (value as Money) : undefined;
   return {
     mustFile: { "schedule-d": resolution },
+    missingInputs: { "schedule-d": scheduleDMissingInputs(inputs, resolution.value === true) },
     capitalGainDistributions: positive(distributions),
     shortTermLossCarryover: positive(num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm)),
     longTermLossCarryover: positive(num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm)),
@@ -182,6 +186,7 @@ export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInf
     passThroughUnrecaptured1250Gain: receivedAt(routed, "schedule_d_line_19"),
     dividendUnrecaptured1250Gain: positive(sumInvestmentBox(inputs, "box2b", isDividendFactKey)),
     dividendCollectiblesGain: positive(sumInvestmentBox(inputs, "box2d", isDividendFactKey)),
+    ...scheduleDSalesInfo(inputs),
   };
 }
 
@@ -213,20 +218,6 @@ function form6252Fallback(inputs: ResolverInputs) {
     rule: "fallback: a Form 6252 installment sale of a capital asset (line 4 or 11)",
     value: keys.length > 0,
     triggeredByFactKeys: keys,
-  };
-}
-
-/*
- * A Form 8824 gain or (loss) goes on line 4 or 11 (the Schedule D lines;
- * irs-8824-inst-2025::sec::line-22::b01, line-36::b01).
- */
-function form8824Fallback(inputs: ResolverInputs) {
-  const totals = resolve8824Info(inputs).form8824Totals;
-  const sends = sendsToScheduleD(totals);
-  return {
-    rule: "fallback: a Form 8824 gain or (loss) (lines 4 and 11)",
-    value: sends,
-    triggeredByFactKeys: sends ? (totals?.fileKeys ?? []) : [],
   };
 }
 
