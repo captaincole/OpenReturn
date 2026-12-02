@@ -44,6 +44,12 @@ Each item is a place where the form and its instructions do not settle a rule. I
 - Default: the stated `firstTimeHomebuyerExpenses` is used; the person states 0 when the condition is not met.
 - Changes dollars: yes, if stated wrongly.
 
+## 8. A conversion of the whole IRA with more basis than the amount converted
+
+- Text: the form completes Part I for a conversion only when "You converted part, but not all, of your traditional IRAs to Roth IRAs" (`irs-8606-face-2025::sec::face-part-i::b01`). Without line 11, line 17 is "the amount from line 2 ... plus any contributions included on line 1 that you made before the conversion" (`irs-8606-inst-2025::sec::line-17::b01`). "If your entry on line 18 is zero or less, don't include the result on ... line 4b" (`irs-8606-inst-2025::sec::line-18::b01`).
+- Default: Part I is blank; line 17 is the whole basis and line 18 can be below 0. Example: basis $8,000, the whole $5,000 IRA converted: line 16 $5,000, line 17 $8,000, line 18 −$3,000, Form 1040 line 4b $0. The blind fill completed Part I instead (lines 2–14, line 17 $5,000, line 18 $0, line 14 $3,000 carried); the tax is the same.
+- Changes dollars: no tax. The $3,000 of basis left over is on no line.
+
 ## Confidence by field group
 
 | Field group | Confidence |
@@ -67,3 +73,9 @@ Each item is a place where the form and its instructions do not settle a rule. I
 - **The spouse's IRA Deduction Worksheet.** Schedule 1 figures the worksheet for the taxpayer only, so a spouse's line 1 needs the stated nondeductible contributions (`SPOUSE_WORKSHEET_GAP`). The fix is in Schedule 1.
 - **Inherited IRAs and divorce transfers.** A separate Form 8606 for each decedent's IRA (`irs-8606-inst-2025::sec::specific-instructions::b01`) and a change of basis incident to divorce have no facts. They need a new fact kind and a copy for each inherited IRA.
 - **Form 5329 and code T.** With a Roth IRA distribution of code T (age 59½ or older), Form 5329 Part I is a gap whenever Form 8606 line 23 or line 20 is above 0 (`federal/5329/partI.ts`, `ROTH_IRA_GAP`), although no early distribution tax applies. That is Form 5329's rule, not changed here.
+
+## Second opinions
+
+- **Blind fill (14 cases, 2026-11-29).** 20 lines differ only as blank against 0 (lines 15b and 25b with no disaster distribution, QUESTIONS.md 1; line 20 with no homebuyer expenses; the Part I lines of case 9). One case differs in dollars: the whole conversion of item 8. The engine follows the form face; the 1040 line 4b amount is the same. The blind preparer's doubt on an earlier worksheet's line 6 (line 2 or line 14) is decision 8606-1; both fills put it on line 14.
+- **PolicyEngine-US 2.155.7 (commit edf32cac4b).** It does not model Form 8606: taxable pension and IRA income is an input, and its IRA code is the traditional IRA deduction only. Nothing to compare.
+- **IRS Direct File (IRS-Public/direct-file).** A code search finds no Form 8606 and no nondeductible IRA logic. Nothing to compare.

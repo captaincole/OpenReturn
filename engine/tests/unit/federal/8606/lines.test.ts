@@ -183,6 +183,13 @@ describe("Form 8606 Part II", () => {
     const waiting = holder(ira, 0);
     expect(partIIFigures(waiting, partIFigures(waiting, 7000))?.line17).toBeUndefined();
   });
+  it("a whole conversion with more basis: Part I is skipped and line 18 is below zero (QUESTIONS.md 8)", () => {
+    // Basis $8,000, the whole $5,000 IRA converted: face Part I needs "part, but not all".
+    const person = holder({ basisPriorYears: 8000, yearEndValue: 0, convertedToRoth: 5000 }, 0, {
+      partI: false,
+    });
+    expect(partIIFigures(person, undefined)).toEqual({ line16: 5000, line17: 8000, line18: -3000 });
+  });
   it("is undefined without a conversion", () => {
     expect(partIIFigures(holder({ basisPriorYears: 100 }, 1000), undefined)).toBeUndefined();
   });
