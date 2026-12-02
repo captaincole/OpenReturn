@@ -14,9 +14,11 @@ export type FormState =
   | "not_in_engine"
   /* Not a form to compute: a document the taxpayer receives, or another return or a request. */
   | "document"
-  | "other";
+  | "other"
+  /* Not a form of this tax year: its law ended, and the publisher's list still has the row. */
+  | "ended";
 
-const NOT_FORMS: FormState[] = ["document", "other"];
+const NOT_FORMS: FormState[] = ["document", "other", "ended"];
 
 export interface FormListCounts {
   total: number;
@@ -35,6 +37,7 @@ export interface FormListSummary {
 function stateOf(form: ListedForm, jurisdiction: string, engineForms: FormInput[]): FormState {
   if (form.kind === "document") return "document";
   if (form.kind === "other") return "other";
+  if (form.kind === "ended") return "ended";
   const inEngine = engineForms.find(
     (engineForm) => engineForm.relativeDir === `${jurisdiction}/${form.short}`,
   );
@@ -98,6 +101,7 @@ const STATE_TEXT: Record<FormState, string> = {
   not_in_engine: "Not in the engine",
   document: "Not a form: a document",
   other: "Not a form: another return or a request",
+  ended: "Not a form of this year: its law ended",
 };
 
 const PAGE_INTRO = `This page lists each form that an individual income tax return can hold, and what the engine has for it. The lists are the publishers' own: the IRS and the FTB each publish the forms that they accept with an e-filed individual return. A list also has rows that are not forms to compute: the documents that a taxpayer receives and attaches (Form W-2, Form 1099-R), other returns and extension requests. The counts leave those rows out.
@@ -105,9 +109,20 @@ const PAGE_INTRO = `This page lists each form that an individual income tax retu
 - **Rules:** the engine has the form and computes one or more of its fields. [Engine coverage](coverage.md) has the share for each form.
 - **No rules yet:** the engine has the form's field list and can fill the form, and computes no field.
 - **Not in the engine:** the engine does not have the form.
+- **Not a form of this year:** the law behind the form ended before this tax year, and the publisher's list still has the row. The note under the list says when. A return for this year cannot hold the form.
 - **Not a form:** our own mark, kept by hand. The last section lists the documents that Cade reads; most of them are not on a publisher's list, because a return attaches only a few documents.
 - **Tier 1:** a form that our target user needs. This is our own estimate, kept by hand in \`engine/scripts/formLists\`. The target user has high wages, stock compensation, K-1s, rental property, and income from other states or countries.
 - **Copies:** the most copies of the form on one return, as the publisher writes it.`;
+
+/* One paragraph that names each form whose law ended, with its note. */
+function endedNotes(list: FormList): string[] {
+  const ended = list.forms.filter((form) => form.kind === "ended");
+  if (ended.length === 0) return [];
+  const lines = ended.map(
+    (form) => `- **${form.name}:** ${form.note ?? "The law behind the form ended."}`,
+  );
+  return [`Forms on the list that are not forms of ${list.taxYear}:\n\n${lines.join("\n")}`];
+}
 
 function listSection(summary: FormListSummary): string {
   const { list, all, tier1 } = summary;
@@ -125,6 +140,7 @@ function listSection(summary: FormListSummary): string {
         form.maxPerReturn ?? "",
       ]),
     ),
+    ...endedNotes(list),
   ].join("\n\n");
 }
 
