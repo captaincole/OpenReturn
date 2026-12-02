@@ -182,6 +182,25 @@ describe("column (g) that cannot print", () => {
     const boxD = oneSale({ adjustmentCode: "B" }, "partII.boxD");
     expect(boxD.field("form-8949", "1.part2.row1_adjustment_amount")).toMatchObject(UNSUPPORTED);
   });
+
+  /*
+   * A bond sold with accrued market discount: the worksheet's $500 is negative in column (g)
+   * and "Also, report it as interest income" (irs-8949-inst-2025::sec::part-ii::b44). The
+   * engine does not carry it to interest, so the capital gain line is a gap, not $500 less.
+   */
+  it("code D with an amount holds the row and Schedule D line 8b; with -0- it prints", () => {
+    const bond = { proceeds: 10000, costBasis: 9000, adjustmentCode: "D" };
+    const gap = oneSale({ ...bond, adjustmentAmount: -500 }, "partII.boxD");
+    expect(gap.value("form-8949", "1.part2.row1_adjustment_code")).toBe("D");
+    expect(gap.field("form-8949", "1.part2.row1_adjustment_amount")).toMatchObject(UNSUPPORTED);
+    expect(gap.field("schedule-d", "0.line.8b_gain_loss")).toMatchObject(UNSUPPORTED);
+    expect(gap.field("form-8949", "1.part2.row1_gain_loss")).toMatchObject(UNSUPPORTED);
+    expect(gap.field("form-8949", "1.part2.totals_gain_loss")).toMatchObject(UNSUPPORTED);
+    expect(gap.field("schedule-d", "0.line.8b_adjustments")).toMatchObject(UNSUPPORTED);
+    const included = oneSale({ ...bond, adjustmentAmount: 0 }, "partII.boxD");
+    expect(included.value("form-8949", "1.part2.row1_adjustment_amount")).toBe(0);
+    expect(included.value("schedule-d", "0.line.8b_gain_loss")).toBe(1000);
+  });
 });
 
 describe("column (a) of a digital asset (irs-8949-inst-2025::sec::part-ii::b15)", () => {

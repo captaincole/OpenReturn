@@ -94,7 +94,27 @@ describe("column (g), the instructions' examples (sec::part-ii::b29, b30)", () =
   });
 
   it("more than one code: $5,000 and ($1,000) net to $4,000", () => {
-    expect(rowAdjustment("BO", 5000 - 1000, "partI.boxA")).toEqual({ code: "BO", amount: 4000 });
+    expect(rowAdjustment("BQ", 5000 - 1000, "partI.boxA")).toEqual({ code: "BQ", amount: 4000 });
+  });
+});
+
+describe("codes D and O: the amount is also interest income (sec::part-ii::b44, b12)", () => {
+  it("a bond sold with $500 of accrued market discount (code D) is a gap in column (g)", () => {
+    // (d) $10,000, (e) $9,000, worksheet line 5 = smaller of $1,000 and $500.
+    const adjustment = rowAdjustment("D", -500, "partII.boxD");
+    expect(adjustment.code).toBe("D");
+    expect(adjustment.amount).toBe(-500);
+    expect(adjustment.amountGap).toContain("interest income");
+  });
+
+  it("a contingent payment debt instrument (code O), and O with another code, is a gap", () => {
+    expect(rowAdjustment("O", -300, "partI.boxA").amountGap).toContain("Code O");
+    expect(rowAdjustment("BO", 4000, "partI.boxA").amountGap).toContain("Code O");
+    expect(rowAdjustment("DW", 200, "partII.boxD").amountGap).toContain("Code D");
+  });
+
+  it("code D with -0- (market discount included in income each year) prints -0-", () => {
+    expect(rowAdjustment("D", 0, "partII.boxD")).toEqual({ code: "D", amount: 0 });
   });
 });
 

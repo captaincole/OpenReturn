@@ -79,6 +79,27 @@ export function columnFCode(stated: string): ColumnFCode {
   return { code: [...new Set(letters)].sort().join("") };
 }
 
+/*
+ * Codes whose column (g) amount also goes to another line of the return.
+ * Code D: "This is the amount of your gain that is ordinary income. Enter it
+ * as a negative amount (in parentheses) in Form 8949, column (g). Also,
+ * report it as interest income on your tax return" (sec::part-ii::b44; b32
+ * for a partial payment of principal). Code O: a contingent payment debt
+ * instrument's gain "is ordinary income (interest income)", and its loss "is
+ * an ordinary loss to the extent of your prior original issue discount (OID)
+ * inclusions" (b12, b38). The engine does not carry that amount to interest
+ * income or to an ordinary loss, so a nonzero amount with either code is a
+ * gap: a capital gain taken out of column (h) with nothing added elsewhere
+ * would drop income from the return (QUESTIONS.md, Pattern change 2).
+ */
+const ORDINARY_INCOME_CODES: ReadonlySet<string> = new Set(["D", "O"]);
+
+export function ordinaryIncomeGap(code: string, amount: number): string | undefined {
+  const letters = [...code].filter((letter) => ORDINARY_INCOME_CODES.has(letter));
+  if (letters.length === 0 || amount === 0) return undefined;
+  return `Code ${letters.join(" and ")} moves its column (g) amount to interest income or an ordinary loss, which the engine does not carry from Form 8949.`;
+}
+
 /* Whether every code on the row lets column (g) hold -0-. */
 export function zeroAmountAllowed(code: string, box: Form8949Box): boolean {
   return [...code].every(
@@ -111,7 +132,14 @@ export function rowAdjustment(
   }
   const parsed = columnFCode(statedCode);
   if ("gap" in parsed) return { codeGap: parsed.gap, amountGap: parsed.gap };
-  if (statedAmount !== undefined) return { code: parsed.code, amount: statedAmount };
+  if (statedAmount !== undefined) {
+    const amountGap = ordinaryIncomeGap(parsed.code, statedAmount);
+    return {
+      code: parsed.code,
+      amount: statedAmount,
+      ...(amountGap !== undefined && { amountGap }),
+    };
+  }
   if (zeroAmountAllowed(parsed.code, box)) return { code: parsed.code, amount: 0 };
   return {
     code: parsed.code,
@@ -149,7 +177,7 @@ const NO_STATEMENT_DIGITAL_BOXES: ReadonlySet<Form8949Box> = new Set<Form8949Box
  * proceeds net of the expense, and columns (f) and (g) stay blank; its gain
  * does not change. A box C or F sale may have a Form 1099-S, so its code E
  * stands as stated (QUESTIONS.md). With more than one code the stated amount
- * is the net of all of them and is not split (QUESTIONS.md item 4).
+ * is the net of all of them and is not split (QUESTIONS.md, Should we do this now, item 4).
  */
 export function netProceedsOfUnreportedSale(
   trade: TradeFactValue,
