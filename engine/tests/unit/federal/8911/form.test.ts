@@ -115,10 +115,10 @@ describe("Form 8911 who files", () => {
     expect(run.files("form-3800")).toBe(false);
   });
 
-  it("no refueling facts: no Form 8911, and Schedule 3 line 6j keeps its old reason", () => {
+  it("no refueling facts: no Form 8911, and Schedule 3 line 6j is blank, not a gap", () => {
     const run = evaluate(wrenScenario.facts, wrenScenario.decisions, wrenScenario.taxYear);
     expect(run.files("form-8911")).toBe(false);
-    expect(isGap(run.field("schedule-3", "0.line.6j"))).toBe(true);
+    expect(isGap(run.field("schedule-3", "0.line.6j"))).toBe(false);
     expect(run.value("schedule-3", "0.line.4")).toBe(1603);
   });
 
@@ -143,7 +143,7 @@ describe("Form 8911 who files", () => {
     const decisions = [...base.decisions, decision("decisions.scope.must_file_8911", false)];
     const run = evaluate(base.facts, decisions);
     expect(run.files("form-8911")).toBe(false);
-    expect(isGap(run.field("schedule-3", "0.line.6j"))).toBe(true);
+    expect(isGap(run.field("schedule-3", "0.line.6j"))).toBe(false);
   });
 });
 
