@@ -81,8 +81,12 @@ describe("Form 4562 totals", () => {
     ]);
     expect(figures.line22).toBe(5500);
   });
-  it("line 22 is a gap with a section 179 election (line 11 is not modeled)", () => {
-    expect(form4562Figures({ assets: [asset({ section179Elected: 1000 })] }).gap).toBeDefined();
+  it("line 22 waits for line 11's business income with a section 179 election", () => {
+    const elected = [asset({ section179Elected: 1000 })];
+    expect(form4562Figures({ assets: elected }).waits).toBe(true);
+    expect(form4562Figures({ assets: elected }).line22).toBeUndefined();
+    // 1,000 expensed; 40% of the 9,000 left is 3,600; 20% of 5,400 is 1,080.
+    expect(form4562Figures({ assets: elected, section179BusinessIncome: 50000 }).line22).toBe(5680);
   });
   it("line 44 adds line 42 with its cents and line 43, then rounds", () => {
     const costs = [

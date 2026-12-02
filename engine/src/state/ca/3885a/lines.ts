@@ -33,9 +33,13 @@ export interface CaliforniaAssetRow {
   asset: DepreciableAsset;
   /* Column (c): the California basis, less a California section 179 expense. */
   basis: number;
-  /* Column (f). */
-  depreciation: number;
+  /* Column (f); undefined while the federal ADS period waits. */
+  depreciation: number | undefined;
 }
+
+/* Federal listed property (Form 4562 Part V) has its own limits; California's are not modeled. */
+export const CA_LISTED_PROPERTY_GAP =
+  "Listed property (federal Form 4562 Part V) is not modeled for California: FTB 3885A takes no federal Part V amount.";
 
 export interface CaliforniaAmortizationRow {
   cost: AmortizedCost;
@@ -90,6 +94,8 @@ function gapOf(depreciation: ActivityDepreciation): string | undefined {
   const federal = form4562Figures(depreciation).gap;
   if (federal) return federal;
   const assets = depreciation.assets ?? [];
+  // MANUAL EDIT: federal Part V listed property is a California gap (federal/4562/listed.ts).
+  if (assets.some((asset) => asset.listedProperty)) return CA_LISTED_PROPERTY_GAP;
   return assets.some((asset) => (asset.californiaSection179Elected ?? 0) > 0)
     ? CA_SECTION_179_GAP
     : undefined;
@@ -108,7 +114,10 @@ function difference(california: number | undefined, federal: number | undefined)
 /* Parts II–IV for one activity. Part II (line 2) is blank: a California section 179 expense is a gap. */
 export function form3885AFigures(depreciation: ActivityDepreciation): Form3885AFigures {
   const gap = gapOf(depreciation);
-  const line3 = (depreciation.assets ?? []).map(californiaAssetRow);
+  // Listed property is a gap above; line 3 lists the other 2025 assets.
+  const line3 = (depreciation.assets ?? [])
+    .filter((asset) => !asset.listedProperty)
+    .map(californiaAssetRow);
   const line4 = sumOrBlank(...line3.map((row) => row.depreciation));
   const line5 = roundDollars(
     depreciation.californiaPriorYearDepreciation ?? depreciation.priorYearMacrs,
