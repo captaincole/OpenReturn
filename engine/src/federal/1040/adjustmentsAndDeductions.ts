@@ -98,8 +98,10 @@ export function line12e(form: Form, info: Form1040FilingInfo) {
     const increased = form["schedule-a.0.line.16_other_itemized_deductions_amount"];
     return shareGap(false) ?? numberOrBlank(increased);
   }
-  // MANUAL EDIT: with Form 4563 or Puerto Rico income excluded, the share of gross income subject to U.S. tax (Pub. 570, chapter 4).
-  // MANUAL EDIT: lines 12a and 12c pick the dependents' worksheet or zero (deductions.ts).
+  /*
+   * MANUAL EDIT: with Form 4563 or Puerto Rico income excluded, the share of gross income subject to U.S. tax (Pub. 570, chapter 4).
+   * MANUAL EDIT: lines 12a and 12c pick the dependents' worksheet or zero (deductions.ts).
+   */
   const share = standardDeductionShare(form, info, standardDeductionOnReturn(form, info));
   return puertoRicoStandardDeduction(form, info, share);
 }

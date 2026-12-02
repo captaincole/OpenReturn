@@ -9,7 +9,7 @@ import { atLeast } from "../../money.js";
 import type { FilingStatus } from "../../values.js";
 import type { PerPerson } from "./filingInfo.js";
 
-const smaller = (a: number, b: number) => (a < b ? a : b);
+const smaller = (first: number, second: number) => (first < second ? first : second);
 
 /* "Generally, your total QCDs for the year can’t be more than $108,000 ... If you file a joint return, the same rules apply to your spouse" (attach-form-s-1099-r-to::b03). */
 export const QCD_LIMIT_PER_PERSON = 108_000;
