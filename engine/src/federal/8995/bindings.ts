@@ -27,7 +27,8 @@ const QBI_CARRYFORWARD =
 
 /*
  * Line 1 rows i–v, one business each in fact order. More than five businesses
- * need an attached statement (line-2::b01), not modeled: a sixth gets no row.
+ * need an attached statement (line-2::b01), not modeled: a sixth gets no row
+ * and row v's name is the gap (MORE_THAN_FIVE below).
  * At or below the threshold an SSTB counts like any other business
  * (determining-your-qualified-trades-or::b05), so every business gets a row.
  */
@@ -36,6 +37,22 @@ type Row = (typeof ROWS)[number];
 
 const businessIn = (info: Form8995FilingInfo, row: Row): QbiBusiness | undefined =>
   info.qbiBusinesses?.[ROWS.indexOf(row)];
+
+/*
+ * Past five businesses: "attach a statement with the name and taxpayer
+ * identification number of the trade(s) or business(es) and include the income
+ * and loss from those trade(s) or business(es) in the total for line 2"
+ * (irs-8995-inst-2025::sec::line-2::b01). Line 2 includes them; the engine
+ * writes no statement, so row v's name names the gap. A second copy of the form
+ * is not the statement: it would count lines 2 to 17 twice.
+ */
+const MORE_THAN_FIVE =
+  "More than five businesses: the engine writes no attached statement for the sixth and later (line-2::b01).";
+
+function row5Name(info: Form8995FilingInfo) {
+  if ((info.qbiBusinesses?.length ?? 0) > ROWS.length) return unsupported(MORE_THAN_FIVE);
+  return businessIn(info, "v")?.name;
+}
 
 // Line 1(c): QBI counts the deductible part of SE tax (determining-your-qualified-business::b01).
 function qbi(form: Read, info: Form8995FilingInfo, row: Row) {
@@ -121,7 +138,7 @@ export function register(): void {
       "0.line.1iv_a": (_, info) => businessIn(info, "iv")?.name,
       "0.line.1iv_b": (_, info) => tin(info, "iv"),
       "0.line.1iv_c": (form, info) => qbi(form, info, "iv"),
-      "0.line.1v_a": (_, info) => businessIn(info, "v")?.name,
+      "0.line.1v_a": (_, info) => row5Name(info),
       "0.line.1v_b": (_, info) => tin(info, "v"),
       "0.line.1v_c": (form, info) => qbi(form, info, "v"),
       "0.line.2": (form, info) => line2(form, info),
