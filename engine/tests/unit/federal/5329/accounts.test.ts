@@ -203,8 +203,10 @@ describe("Form 5329 Part III from the facts", () => {
   });
 
   it("self-employment compensation under the limit: $6,000 of profit, $5,000 contributed", () => {
-    // Line 3 6,000; line 4a 5,541; line 13 at most 424 (687 + 161, halved):
-    // compensation 6,000 − 424 = 5,576 (decision 5329-4), no excess.
+    /*
+     * Line 3 6,000; line 4a 5,541; line 13 at most 424 (687 + 161, halved):
+     * compensation 6,000 − 424 = 5,576 (decision 5329-4), no excess.
+     */
     const within = resolve([shop(6000), dob("05/05/1981"), traditional({ contributions: 5000 })]);
     expect(within.files).toBe(false);
     // $6,000 contributed: $424 over the 5,576 of compensation.
