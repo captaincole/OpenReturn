@@ -48,11 +48,14 @@ export type EicOutcomeInfo = Pick<
  * waiver payments (Schedule 1 line 8s has no fact kind), plus nontaxable combat
  * pay if elected. No fact holds the election, so a W-2 with code Q is a gap;
  * line 1z, the amount without the election, is the least it can be.
- * Clergy and church employee wages (Schedule SE line 5a) are not modeled.
+ * MANUAL EDIT: church employees take off the wages "also reported on Schedule SE,
+ * Part I, line 5a" (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b01);
+ * Worksheet B line 1b adds them back. Clergy wages on Schedule SE line 2 are not modeled.
  */
 function step5EarnedIncome(form: Lines, info: EicOutcomeInfo): number | undefined {
   if (info.w2NontaxableCombatPay !== undefined) return undefined;
-  return numberOrBlank(form["form-1040.line.1z"]);
+  const line1z = numberOrBlank(form["form-1040.line.1z"]);
+  return line1z === undefined ? undefined : line1z - sum(form["schedule-se.0.line.5a"]);
 }
 
 /*
@@ -80,7 +83,10 @@ function worksheetBEarnedIncome(
       roundDollars(info.scheduleCNetProfit ?? 0) + roundDollars(info.farmNetProfit ?? 0) + line4a
     );
   }
-  const line1a = numberOrBlank(form["schedule-se.0.line.3"]);
+  // MANUAL EDIT: with only church employee income, Schedule SE skips line 3 and enters -0- on line 4c: line 1a is 0.
+  const seLine4c = numberOrBlank(form["schedule-se.0.line.4c"]);
+  const line1a =
+    numberOrBlank(form["schedule-se.0.line.3"]) ?? (seLine4c === undefined ? undefined : 0);
   const line1d = numberOrBlank(form["schedule-se.0.line.13"]);
   if (line1a === undefined || line1d === undefined) return undefined;
   const line1c = sum(line1a, form["schedule-se.0.line.4b"], form["schedule-se.0.line.5a"]);

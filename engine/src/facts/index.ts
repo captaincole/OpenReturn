@@ -242,6 +242,7 @@ export * from "./kinds/section338Allocation.js";
 export * from "./kinds/section721cContribution.js";
 export * from "./kinds/section965.js";
 export * from "./kinds/selfEmployedHealthPlan.js";
+export * from "./kinds/selfEmploymentTax.js";
 export * from "./kinds/smallEmployerHealthCredit.js";
 export * from "./kinds/smallEmployerPlan.js";
 export * from "./kinds/socialSecurity.js";
