@@ -72,17 +72,11 @@ describe("line 15, the renter's credit by months (mayam)", () => {
     expect(run.pending.pendingFacts).not.toContain(CA_RENTERS_CREDIT_KEY);
     expect(run.value(SP("2.part3.15_renters_credit_amount_col_a"))).toBeUndefined();
   });
-  it("no record within the income limit keeps Schedule P (540)'s reason", () => {
+  it("no record stated: no credit and nothing asked, at any income (decision schedule-p-2)", () => {
     const run = evaluateReturn({ [CA_RENTERS_CREDIT_KEY]: undefined });
-    expect(run.reason(SP("2.part3.15_renters_credit_amount_col_a"))).toContain("Renter's Credit");
-  });
-  it("that gap reaches Form 540NR line 61 and the lines that add it, not a credit of 0", () => {
-    const run = evaluateReturn({ [CA_RENTERS_CREDIT_KEY]: undefined });
-    const reason = run.reason(SP("2.part3.15_renters_credit_used_col_b"));
-    expect(reason).toContain("Renter's Credit");
-    expect(run.reason(NR("2.line.61_renters_credit"))).toBe(reason);
-    expect(run.reason(NR("2.line.62_total_credits"))).toBe(reason);
-    expect(run.reason(NR("2.line.63_tax_after_credits"))).toBe(reason);
+    expect(run.pending.pendingFacts).not.toContain(CA_RENTERS_CREDIT_KEY);
+    expect(run.value(SP("2.part3.15_renters_credit_amount_col_a"))).toBeUndefined();
+    expect(run.value(NR("2.line.61_renters_credit"))).toBeUndefined();
     expect(run.value(NR("1.line.55_credit_amount"))).toBe(246);
   });
 });
