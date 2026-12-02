@@ -7,7 +7,7 @@
 
 import { defineForm } from "../../defineForm.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { Phone, SSN } from "../../values.js";
+import { EIN, Phone, SSN } from "../../values.js";
 import type { Form4547FilingInfo } from "./filingInfo.js";
 import {
   childAddressLines,
@@ -17,6 +17,7 @@ import {
   type Form4547Child,
   type Form4547Copy,
 } from "./lines.js";
+import type { Form4547Preparer } from "./preparer.js";
 import type { Form4547 } from "./types.js";
 
 type Value = string | boolean | Unsupported | undefined;
@@ -141,12 +142,27 @@ function childColumn(index: number, column: "a" | "b"): Record<string, Binding> 
 
 /*
  * "If Form 4547 is filed by a paid preparer, the paid preparer may complete
- * this section" (irs-4547-inst-2025::sec::paid-preparer-section::b01).
+ * this section" (irs-4547-inst-2025::sec::paid-preparer-section::b01). The
+ * stated answers fill it on every copy (preparer.ts); with none, the filer
+ * prepares the form and the section is blank by that rule.
  */
-const NO_PREPARER =
-  "No paid-preparer facts exist; the preparer's name, PTIN and firm are not taxpayer facts (as on Form 1040).";
+const fromPreparer = (pick: (preparer: Form4547Preparer) => Value): Binding =>
+  fromCopy((_, info) =>
+    info.form4547Preparer === undefined ? undefined : pick(info.form4547Preparer),
+  );
+
+const preparerBindings: Record<string, Binding> = {
+  "0.signing.preparer_self_employed": fromPreparer((preparer) => preparer.selfEmployed),
+  "0.signing.preparer_name": fromPreparer((preparer) => preparer.name),
+  "0.signing.preparer_ptin": fromPreparer((preparer) => preparer.ptin),
+  "0.signing.firm_name": fromPreparer((preparer) => preparer.firmName),
+  "0.signing.firm_ein": fromPreparer((preparer) => preparer.firmEin),
+  "0.signing.firm_address": fromPreparer((preparer) => preparer.firmAddress),
+  "0.signing.firm_phone": fromPreparer((preparer) => preparer.firmPhone),
+};
 
 const formatSsn = (value: unknown) => SSN.format(value as Parameters<typeof SSN.format>[0]);
+const formatPhone = (value: unknown) => Phone.format(value as Parameters<typeof Phone.format>[0]);
 
 export function register(): void {
   defineForm<Form4547, Form4547FilingInfo>("form-4547", {
@@ -154,24 +170,18 @@ export function register(): void {
       ...partIBindings,
       ...childColumn(0, "a"),
       ...childColumn(1, "b"),
+      ...preparerBindings,
     },
 
-    unsupported: {
-      "0.signing.preparer_self_employed": NO_PREPARER,
-      "0.signing.preparer_name": NO_PREPARER,
-      "0.signing.preparer_ptin": NO_PREPARER,
-      "0.signing.firm_name": NO_PREPARER,
-      "0.signing.firm_ein": NO_PREPARER,
-      "0.signing.firm_address": NO_PREPARER,
-      "0.signing.firm_phone": NO_PREPARER,
-    },
-
-    // The SSN widgets (text, maxLength 11) keep the dashes; the phone prints as 555-123-4567.
+    // The SSN widgets (text, maxLength 11) keep the dashes; a phone prints as 555-123-4567,
+    // the firm's EIN (maxLength 10) as 12-3456789.
     formatters: {
       "0.header.parent_ssn": formatSsn,
       "0.line.2_child_ssn_col_a": formatSsn,
       "0.line.2_child_ssn_col_b": formatSsn,
-      "0.header.parent_phone": (value) => Phone.format(value as Parameters<typeof Phone.format>[0]),
+      "0.header.parent_phone": formatPhone,
+      "0.signing.firm_phone": formatPhone,
+      "0.signing.firm_ein": (value) => EIN.format(value as Parameters<typeof EIN.format>[0]),
     },
   });
 }
