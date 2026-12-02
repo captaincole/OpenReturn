@@ -2,6 +2,30 @@
 
 Each item names the text, the block id, the default the engine applies and whether it changes dollars.
 
+## Sorted (second pass, 2026-12-01)
+
+The numbered items below keep their numbers. Each one sits under one of three headings here.
+
+### Two texts conflict
+
+- **8960-1** (DECISIONS.md, `modifications.ts`): a code D Form 1099-R goes on line 3, not line 7. Decided by the author, with the DECISION comment and the row.
+- **Item 14**: the Line 13 worksheet against section 1411(d). The instructions decide, so the engine follows the worksheet; no row, as the rule for a statute that disagrees says. For docs/law-findings.md.
+
+### Should we do this now
+
+- **Items 1 and 2**: not now. Each changes a locked value of an existing scenario (`galad` line 12, `leane` lines 13 and 15), so a person decides (Proposals, item D).
+- **Items 3, 4 and 5**: not now. Each needs a fact the engine does not hold (an election by CFC, a CFC held in a business, a distribution of previously taxed earnings), and no scenario has one.
+- **Item 6**: not now. The taxable part of an annuity under Pub. 939 is a computation of its own; the case stays a gap on line 3.
+- **Items 7, 9 and 10**: not now. The worksheets need figures no document prints; the taxpayer states each number.
+- **Items 8, 11, 12, 13 and 15**: done. Item 11 now also checks the Form 1040 box for treating a nonresident spouse as a resident (below, item 16).
+- **Item 16, the name in the Form 1040 box.** "Enter the name of the nonresident spouse or dual-status spouse(s)" (`irs-1040-inst-2025::sec::married-filing-jointly::b03`). No fact says which spouse was the nonresident, so the engine enters the spouse's name. Done for the common case; no dollars. The statement the election needs is not written (Proposals, item B).
+
+### Pattern change
+
+- **Item A** (Proposals): today a joint return's items have no owner on Form 8960. After, each income fact names its spouse, so the U.S. spouse's NII and MAGI can be figured alone.
+- **Item B** (Proposals): today the engine writes no attached statement. After, a statement for the line 5c disposition and for each election would print with the return.
+- **Item C** (Proposals): today no fact holds last year's worksheet. After, a prior-year fact gives line 5b's worksheet line 2(h).
+
 ## Doubts
 
 1. **Line 10, the early withdrawal penalty.** "Early withdrawal penalty (Schedule 1 (Form 1040), line 18) is reported on Form 8960, line 10" (`irs-8960-inst-2025::sec::line-7-other-modifications-to-investment-income::b04`). Line 10 holds only the taxpayer's stated modifications. Adding the penalty changes a locked value: in `galad`, line 10 would be 85 and line 12 would be 39,085, not 39,170. The tax stays $915 (line 15 is smaller). Changes dollars on line 12. Waits for a person.
@@ -14,7 +38,7 @@ Each item names the text, the block id, the default the engine applies and wheth
 8. **Line 7, a negative code H.** The trust "has indicated some (or all) of the adjustment also requires a MAGI adjustment" (`::b04`). One stated number holds the MAGI change for all trusts (`investment_income.niit_trust_magi_adjustment`); Form 8960 asks for it only while a code H amount is below 0. No change to existing returns.
 9. **Line 5c is stated.** The worksheet line 3(d) needs the entity's deemed-sale figures under Proposed Regulations section 1.1411-7 (`::disposition-of-partnership-interest-or::b01`). No fact marks a sale of a partnership interest, so the line is optional: recorded only when stated. The required statement (`::b02`) is not written.
 10. **Line 9c is stated.** "Miscellaneous investment expenses are generally no longer deductible" (`::line-9c-miscellaneous-investment-expenses::b01`). The taxpayer states the allowed part; optional.
-11. **The 6013(g) and (h) facts.** The couple's election (`filing_status.nonresident_spouse_joint_election`) has no other effect on the return today. Form 8960 asks whether it applies for the NIIT only when it is stated. No change to existing returns.
+11. **The 6013(g) and (h) facts.** The couple's election (`filing_status.nonresident_spouse_joint_election`) also checks the Form 1040 box for treating a nonresident spouse as a resident, with the spouse's name (`federal/1040/header.ts`); it has no other effect on the return. Form 8960 asks whether it applies for the NIIT only when it is stated. No change to existing returns.
 12. **Who must file with the election not applied.** The MAGI upper bound of both spouses is tested against $125,000 (statedAnswers.ts). It can file a Form 8960 that owes $0; it does not miss one.
 13. **A code D annuity is an investment income signal** for Who Must File, next to interest and dividends. No change to existing returns (none has code D).
 14. **Line 13 worksheet line 2(c) below 0.** The worksheet says "Combine lines 2(a) and 2(b)" (`::line-13-magi-worksheet::b01`); the statute adds "the excess of" the section 911(a)(1) exclusion over the disallowed deductions (`usc-26-2025::sec::s1411::d`). The engine follows the worksheet with no floor. They differ only when the Form 2555 line 44 part allocable to the exclusion is larger than line 42, which needs line 44 above line 43. For docs/law-findings.md. No change to existing returns.

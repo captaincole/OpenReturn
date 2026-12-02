@@ -177,6 +177,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 35a — Amount of line 34 you want refunded to you
       "form-1040.line.35a": 587,
     },
+    // The section 6013(g) election treats Henrik as a U.S. resident (irs-1040-inst-2025::sec::married-filing-jointly::b03).
+    renderedText: { "form-1040.header.nonresident_alien_spouse_name": "Henrik Mardell" },
+    renderedChecked: ["form-1040.header.nonresident_alien_spouse_checkbox"],
   },
 };
 

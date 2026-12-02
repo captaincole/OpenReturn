@@ -15,6 +15,7 @@ import type { Form8814FilingInfo } from "../8814/filingInfo.js";
 import type { Form8863FilingInfo } from "../8863/filingInfo.js";
 import type { Form8915FFilingInfo } from "../8915-f/filingInfo.js";
 import type { Form8919FilingInfo } from "../8919/filingInfo.js";
+import type { Form8960FilingInfo } from "../8960/filingInfo.js";
 import type { Form8978FilingInfo } from "../8978/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 import type { Schedule8812FilingInfo } from "../schedule-8812/filingInfo.js";
@@ -42,7 +43,8 @@ import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
  * Line 26 reads the estimated tax payments; lines 35a, 37 and 38 read Form 2210.
  * Line 31 reads Schedule 3's Part II slots and Form 4136's (schedule-3/partTwo.ts).
  * The main-home box reads Form 2555's qualifying days. The "Deceased" box reads
- * the dates of death (Form 1310's slot).
+ * the dates of death (Form 1310's slot). The nonresident alien spouse box reads
+ * the couple's section 6013(g) or (h) election (Form 8960's stated answer).
  */
 export interface Form1040FilingInfo
   extends
@@ -67,6 +69,7 @@ export interface Form1040FilingInfo
     Pick<Form2555FilingInfo, "form2555Filers">,
     Pick<ScheduleJFilingInfo, "scheduleJ">,
     Pick<Form1310FilingInfo, "datesOfDeath">,
+    Pick<Form8960FilingInfo, "nonresidentSpouseElection">,
     Form1116FilingInfo {
   /** Social Security with a traditional IRA contribution and a plan: Pub. 590-A figures line 6b (schedule-1/pub590a.ts). */
   pub590aWorksheets?: boolean;

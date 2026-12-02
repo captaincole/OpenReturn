@@ -23,6 +23,6 @@ export const OPTIONAL: Array<[RegExp, string]> = [
   ],
   [
     /^filing_status\.nonresident_spouse_joint_election$/,
-    "Form 8960 section 6013(g) or (h) box: stated only by a couple with a nonresident alien spouse who elect to file jointly; absent means no such election",
+    "Form 8960 section 6013(g) or (h) box and the Form 1040 nonresident alien spouse box: stated only by a couple with a nonresident alien spouse who elect to file jointly; absent means no such election",
   ],
 ];

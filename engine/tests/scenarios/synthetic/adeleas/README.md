@@ -28,6 +28,7 @@ No input documents have PDFs.
 | 1040 lines 2b, 3b, 5b, 7a | 12,000 + 2,000; 18,000; box 2a; box 2a of the 1099-DIV | 14,000; 18,000; 9,000; 6,000 |
 | 1040 line 11 | 262,000 + 14,000 + 18,000 + 9,000 + 6,000 | 309,000 |
 | 8960 header | both names; 6013(g) box (election-to-file-jointly-with-nonresident::b01) | checked |
+| 1040 header | the box for treating a nonresident spouse as a resident, and the spouse's name (irs-1040-inst-2025::sec::married-filing-jointly::b03) | checked; Henrik Mardell |
 | 8960 lines 1, 2 | 1040 lines 2b, 3b | 14,000; 18,000 |
 | 8960 line 3 | 1099-R code D, box 2a (line-7-other-modifications-to-investment-income-later::b02) | 9,000 |
 | 8960 lines 5a, 5d | 1040 line 7a | 6,000 |

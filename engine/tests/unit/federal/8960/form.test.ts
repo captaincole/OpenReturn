@@ -77,6 +77,41 @@ describe("Form 8960 on the adeleas return", () => {
     expect(run.line("0.header.election_6013h")).toBeUndefined();
   });
 
+  it("checks the Form 1040 box for treating the nonresident spouse as a resident", () => {
+    const form1040 = (facts: TaxFactRow[]) => {
+      const result = evaluateScenario({
+        filing: { id: "form-1040-test", taxYear: base.taxYear },
+        facts,
+        decisions: base.decisions,
+        authEmail: null,
+      });
+      const fields = result.forms.get("form-1040")?.fields ?? [];
+      return (id: string) => {
+        const found = fields.find((each) => each.fieldId === `form-1040.header.${id}`)?.result;
+        return found?.ok ? found.value : undefined;
+      };
+    };
+    const withElection = form1040(base.facts);
+    expect(withElection("nonresident_alien_spouse_checkbox")).toBe(true);
+    expect(withElection("nonresident_alien_spouse_name")).toBe("Henrik Mardell");
+    const sectionH = form1040(factsWith({ [KEYS.nonresidentSpouseElection]: "section_6013h" }));
+    expect(sectionH("nonresident_alien_spouse_checkbox")).toBe(true);
+    const without = form1040(
+      factsWith({
+        [KEYS.nonresidentSpouseElection]: undefined,
+        [KEYS.jointElectionAppliedForNiit]: undefined,
+      }),
+    );
+    expect(without("nonresident_alien_spouse_checkbox")).toBeUndefined();
+    expect(without("nonresident_alien_spouse_name")).toBeUndefined();
+  });
+
+  it("checks the 6013(h) box for a section 6013(h) election", () => {
+    const run = evaluate(factsWith({ [KEYS.nonresidentSpouseElection]: "section_6013h" }));
+    expect(run.line("0.header.election_6013h")).toBe(true);
+    expect(run.line("0.header.election_6013g")).toBeUndefined();
+  });
+
   it("leaves the estates and trusts lines blank by rule, not as gaps", () => {
     const run = evaluate(base.facts);
     for (const id of ESTATE_LINES) {
