@@ -479,8 +479,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-5805.3.part3.line_23_col_b": 57689,
       // Line 23 . Column (d). 1/1/25 to 12/31/25 .
       "form-5805.3.part3.line_23_col_d": 81605,
-      // Verified zeros (README hand check): exemption credits phased out, no credit
-      // before July, no installment in column (c).
+      /*
+       * Verified zeros (README hand check): exemption credits phased out, no credit
+       * before July, no installment in column (c).
+       */
       "form-5805.2.part3.line_11_col_a": 0,
       "form-5805.2.part3.line_11_col_b": 0,
       "form-5805.2.part3.line_11_col_c": 0,
