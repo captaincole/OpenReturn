@@ -5,6 +5,7 @@ import type {
   BusinessExpenses,
   BusinessFactValue,
   BusinessVehicle,
+  InventoryMethod,
   ScopedDepreciation,
 } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
@@ -16,6 +17,11 @@ import { biodieselIncomeGap } from "../8864/receivers.js";
 import { businessInterestGap } from "../8990/receivers.js";
 import { figureBusinessForm6198 } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
+import {
+  costOfGoodsSold,
+  costOfGoodsSoldLines,
+  type CostOfGoodsSoldLines,
+} from "./costOfGoodsSold.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
 import {
   carAndTruckExpenses,
@@ -32,15 +38,12 @@ import {
 } from "./lines.js";
 import type { ScheduleC } from "./types.js";
 
-const LINE_J =
-  "No fact says whether the required Forms 1099 were or will be filed; line J applies only when line I is Yes.";
-const OTHER_METHOD = "The business fact has no field that names an 'other' accounting method.";
-const STATUTORY_EMPLOYEE =
-  "No fact links a business to W-2 statutory-employee income; every business fact is self-employment income.";
-const COST_OF_GOODS_SOLD =
-  "Part III (cost of goods sold) is not modeled: a business that sells goods, or has not said, leaves lines 5 and 7-31 blank.";
-const PART_III =
-  "Part III (cost of goods sold) is not modeled: no fact gives inventory, purchases or the valuation method.";
+const STATUTORY_EMPLOYEE_GAP =
+  "A Form W-2 on the return has box 13 'Statutory employee' checked: that income needs a Schedule C of its own with this box checked (irs-1040sc-inst-2025::sec::line-1::b01), and the engine files none.";
+const OTHER_INVENTORY_METHOD_GAP =
+  "Line 33c 'Other' needs an attached explanation of the method used to value closing inventory; the engine writes no attached statements.";
+const INVENTORY_CHANGE_GAP =
+  "Line 34 'Yes' needs an attached explanation of the change between opening and closing inventory; the engine writes no attached statements.";
 // MANUAL EDIT: Part V has nine rows; the engine writes no attached statement for more.
 const PART_V_ROWS = 9;
 // MANUAL EDIT: line 30 cases the engine does not handle (lines.ts homeOfficeGap).
@@ -74,10 +77,19 @@ function partI(
   return business ? line(business) : undefined;
 }
 
-// A Part II line: the deductible amount the business fact states. Part III can capitalize these.
-function expense(info: ScheduleCFilingInfo, key: keyof BusinessExpenses) {
+/*
+ * MANUAL EDIT: Part II waits for the "sells goods" answer: a business with
+ * Part III states its Part II amounts net of the costs it puts in Part III
+ * (line 22, "Supplies (not included in Part III)"; line 13, "(not included in Part III)").
+ */
+function partIIKnown(info: ScheduleCFilingInfo): BusinessFactValue | undefined {
   const business = businessOf(info);
-  return business?.sellsGoods === false ? roundDollars(business.expenses?.[key]) : undefined;
+  return business?.sellsGoods === undefined ? undefined : business;
+}
+
+// A Part II line: the deductible amount the business fact states.
+function expense(info: ScheduleCFilingInfo, key: keyof BusinessExpenses) {
+  return roundDollars(partIIKnown(info)?.expenses?.[key]);
 }
 
 // MANUAL EDIT: lines 16a and 16b wait on, or carry the gap of, Form 8990's limit.
@@ -95,13 +107,13 @@ function heldByInterestLimit<T>(
   return limit ?? line();
 }
 
-// MANUAL EDIT: a computed Part II line (lines.ts). Part III can capitalize these, so it waits for "sells goods".
+// MANUAL EDIT: a computed Part II line (lines.ts); it waits for "sells goods" (partIIKnown).
 function partII(
   info: ScheduleCFilingInfo,
   line: (business: BusinessFactValue) => number | undefined,
 ) {
-  const business = businessOf(info);
-  return business?.sellsGoods === false ? line(business) : undefined;
+  const business = partIIKnown(info);
+  return business ? line(business) : undefined;
 }
 
 // MANUAL EDIT: the entry spaces are for the simplified method only, the one the fact models.
@@ -243,9 +255,9 @@ function evidenceWritten(info: ScheduleCFilingInfo, box: "yes" | "no") {
  * wait for the same "sells goods" answer. More than nine expenses leave the rows blank.
  */
 function otherExpenseRow(info: ScheduleCFilingInfo, row: number) {
-  const business = businessOf(info);
+  const business = partIIKnown(info);
   const entries = business ? partVEntries(business) : [];
-  if (business?.sellsGoods !== false || entries.length > PART_V_ROWS) return undefined;
+  if (!business || entries.length > PART_V_ROWS) return undefined;
   return entries[row - 1];
 }
 
@@ -265,6 +277,68 @@ function partVRowBindings(): Bindings {
 function method(info: ScheduleCFilingInfo, which: "cash" | "accrual" | "other") {
   const chosen = businessOf(info)?.accountingMethod;
   return chosen === undefined ? undefined : chosen === which;
+}
+
+// Line F (3): the name of the other method; blank for cash or accrual (the form face, face-header::b01).
+function otherMethodName(info: ScheduleCFilingInfo) {
+  const business = businessOf(info);
+  return business?.accountingMethod === "other" ? business.otherAccountingMethod : undefined;
+}
+
+/*
+ * Line J: "If 'Yes,' did you or will you file required Form(s) 1099?"
+ * (irs-1040sc-face-2025::sec::face-header::b01). Asked only after line I
+ * "Yes"; after line I "No" both boxes stay unchecked, as on line 47b.
+ */
+function filedRequired1099(info: ScheduleCFilingInfo, box: "yes" | "no") {
+  const business = businessOf(info);
+  if (business?.paymentsRequire1099 === undefined) return undefined;
+  if (!business.paymentsRequire1099) return false;
+  return box === "yes" ? yes(business.filedRequired1099) : no(business.filedRequired1099);
+}
+
+/*
+ * Line 1's box: "check the box if this income was reported to you on Form W-2
+ * and the 'Statutory employee' box on that form was checked" (the form face).
+ * A business fact is self-employment income, never a W-2, so its box is
+ * unchecked. Statutory-employee income goes on a separate Schedule C
+ * (irs-1040sc-inst-2025::sec::line-1::b01: "You cannot combine these amounts
+ * on a single Schedule C"), which the engine does not file: a statutory W-2 on
+ * the return makes the box a gap (QUESTIONS.md, "Proposals for a discussion").
+ */
+function statutoryEmployeeBox(info: ScheduleCFilingInfo) {
+  if (!businessOf(info)) return undefined;
+  return info.statutoryEmployeeW2 ? unsupported(STATUTORY_EMPLOYEE_GAP) : false;
+}
+
+/* MANUAL EDIT: Part III, for a business that sells goods; blank for one that sells none (costOfGoodsSold.ts). */
+function partIII(info: ScheduleCFilingInfo, line: keyof CostOfGoodsSoldLines) {
+  const business = businessOf(info);
+  return business ? costOfGoodsSoldLines(business)?.[line] : undefined;
+}
+
+/*
+ * Line 33: one box for each method used to value closing inventory
+ * ("Method(s)", the form face; irs-1040sc-inst-2025::sec::line-33::b01).
+ * "Other (attach explanation)": the engine writes no statement, so a checked
+ * 33c is a gap.
+ */
+function inventoryMethod(info: ScheduleCFilingInfo, which: InventoryMethod) {
+  const business = businessOf(info);
+  const methods = business?.sellsGoods === true ? business.costOfGoodsSold?.inventoryMethods : [];
+  if (methods === undefined || methods.length === 0) return undefined;
+  const checked = methods.includes(which);
+  return which === "other" && checked ? unsupported(OTHER_INVENTORY_METHOD_GAP) : checked;
+}
+
+// Line 34: "If 'Yes,' attach explanation" (the form face): a Yes is a gap, as on line 33c.
+function inventoryChange(info: ScheduleCFilingInfo, box: "yes" | "no") {
+  const business = businessOf(info);
+  const changed =
+    business?.sellsGoods === true ? business.costOfGoodsSold?.inventoryChange : undefined;
+  if (changed === undefined) return undefined;
+  if (box === "no") return !changed;
+  return changed ? unsupported(INVENTORY_CHANGE_GAP) : false;
 }
 
 export function register(): void {
@@ -295,14 +369,19 @@ export function register(): void {
       "0.line.f_cash": (_, info) => method(info, "cash"),
       "0.line.f_accrual": (_, info) => method(info, "accrual"),
       "0.line.f_other": (_, info) => method(info, "other"),
+      "0.line.f_other_specify": (_, info) => otherMethodName(info),
       "0.line.g_yes": (_, info) => yes(businessOf(info)?.materiallyParticipated),
       "0.line.g_no": (_, info) => no(businessOf(info)?.materiallyParticipated),
       "0.line.h_started_or_acquired": (_, info) => businessOf(info)?.startedThisYear,
       "0.line.i_yes": (_, info) => yes(businessOf(info)?.paymentsRequire1099),
       "0.line.i_no": (_, info) => no(businessOf(info)?.paymentsRequire1099),
+      "0.line.j_yes": (_, info) => filedRequired1099(info, "yes"),
+      "0.line.j_no": (_, info) => filedRequired1099(info, "no"),
+      "0.line.1_statutory_employee": (_, info) => statutoryEmployeeBox(info),
       "0.line.1": (_, info) => roundDollars(businessOf(info)?.grossReceipts),
       "0.line.2": (_, info) => roundDollars(businessOf(info)?.returnsAndAllowances),
       "0.line.3": (_, info) => partI(info, netReceipts),
+      "0.line.4": (_, info) => partI(info, costOfGoodsSold),
       "0.line.5": (_, info) => partI(info, grossProfit),
       /*
        * MANUAL EDIT: an accrual-method business's own Form 4136 credit is this year's income (federal/4136/receivers.ts).
@@ -355,6 +434,20 @@ export function register(): void {
       "0.line.31": (_, info) => line31(info),
       "0.line.32a": (_, info) => atRiskBox(info, "all"),
       "0.line.32b": (_, info) => atRiskBox(info, "some"),
+      "1.line.33a_cost": (_, info) => inventoryMethod(info, "cost"),
+      "1.line.33b_lower_of_cost_or_market": (_, info) =>
+        inventoryMethod(info, "lower_of_cost_or_market"),
+      "1.line.33c_other": (_, info) => inventoryMethod(info, "other"),
+      "1.line.34_inventory_change_yes": (_, info) => inventoryChange(info, "yes"),
+      "1.line.34_inventory_change_no": (_, info) => inventoryChange(info, "no"),
+      "1.line.35": (_, info) => partIII(info, "line35"),
+      "1.line.36": (_, info) => partIII(info, "line36"),
+      "1.line.37": (_, info) => partIII(info, "line37"),
+      "1.line.38": (_, info) => partIII(info, "line38"),
+      "1.line.39": (_, info) => partIII(info, "line39"),
+      "1.line.40": (_, info) => partIII(info, "line40"),
+      "1.line.41": (_, info) => partIII(info, "line41"),
+      "1.line.42": (_, info) => partIII(info, "line42"),
       "1.line.43_month": (_, info) => placedInService(info, "month"),
       "1.line.43_day": (_, info) => placedInService(info, "day"),
       "1.line.43_year": (_, info) => placedInService(info, "year"),
@@ -381,26 +474,6 @@ export function register(): void {
     formatters: {
       // The SSN renders with dashes; this form has no comb widget.
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
-    },
-    unsupported: {
-      "1.line.33a_cost": PART_III,
-      "1.line.33b_lower_of_cost_or_market": PART_III,
-      "1.line.33c_other": PART_III,
-      "1.line.34_inventory_change_yes": PART_III,
-      "1.line.34_inventory_change_no": PART_III,
-      "1.line.35": PART_III,
-      "1.line.36": PART_III,
-      "1.line.37": PART_III,
-      "1.line.38": PART_III,
-      "1.line.39": PART_III,
-      "1.line.40": PART_III,
-      "1.line.41": PART_III,
-      "1.line.42": PART_III,
-      "0.line.f_other_specify": OTHER_METHOD,
-      "0.line.1_statutory_employee": STATUTORY_EMPLOYEE,
-      "0.line.4": COST_OF_GOODS_SOLD,
-      "0.line.j_yes": LINE_J,
-      "0.line.j_no": LINE_J,
     },
   });
 }
