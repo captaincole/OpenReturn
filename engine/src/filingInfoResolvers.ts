@@ -2,8 +2,6 @@ import { bornBeforeJan2_1961 } from "./birthDate.js";
 import {
   BLINDNESS_KEYS,
   CAPITAL_LOSS_CARRYOVER_KEYS,
-  CA_MISC_DEDUCTION_KEYS,
-  CA_PAYMENT_KEYS,
   NET_INVESTMENT_INCOME_KEYS,
   SPOUSE_KEYS,
   getSection1256Facts,
@@ -22,12 +20,9 @@ import { resolve8611Info } from "./federal/8611/resolveInfo.js";
 import { form8611ReachesSchedule2 } from "./federal/8611/results.js";
 import { form8621Feeds } from "./federal/8621/totals.js";
 import { form8697ReachesSchedule2, resolve8697Info } from "./federal/8697/resolveInfo.js";
-import { sendsToScheduleD } from "./federal/8824/receivers.js";
-import { resolve8824Info } from "./federal/8824/resolveInfo.js";
 import { resolve8828Info } from "./federal/8828/resolveInfo.js";
-import { resolve8853Info } from "./federal/8853/resolveInfo.js";
-import { SCHEDULE_2_LINES, form8853Reaches } from "./federal/8853/results.js";
 import { form8866ReachesSchedule2, resolve8866Info } from "./federal/8866/resolveInfo.js";
+import { healthAccountsReachSchedule2 } from "./federal/8889/schedule2.js";
 import { resolve8919Info } from "./federal/8919/resolveInfo.js";
 import { cleanVehicleSchedules } from "./federal/8936/resolveInfo.js";
 import { planForm8949Copies, totalsByBox } from "./federal/8949/copyPlan.js";
@@ -51,34 +46,30 @@ import type { Route } from "./federal/passThrough/routing.js";
 import type { Schedule2FilingInfo } from "./federal/schedule-2/filingInfo.js";
 import { resolveScheduleAInfo } from "./federal/schedule-a/resolveInfo.js";
 import type { ScheduleDFilingInfo } from "./federal/schedule-d/filingInfo.js";
+import {
+  form8824Fallback,
+  scheduleDMissingInputs,
+  scheduleDSalesInfo,
+} from "./federal/schedule-d/salesInfo.js";
 import { resolveScheduleEInfo } from "./federal/schedule-e/resolveInfo.js";
 import { resolveScheduleHInfo } from "./federal/schedule-h/resolveInfo.js";
 import { resolveScheduleSEInfo } from "./federal/schedule-se/resolveInfo.js";
 import type { BaseFilingInfo } from "./filingInfo.js";
-import { sumOrBlank, type Money } from "./money.js";
+import type { Money } from "./money.js";
 import {
   californiaFilingStatusOf,
-  factsInCategory,
   filingStatusOf,
-  hasW2,
   missingInputs,
   num,
   reportableSalesFallbacks,
   resolveMustFile,
-  sumCaSdi,
   sumInvestmentBox,
-  sumW2Box,
   text,
   type ResolverInputs,
 } from "./resolverInputs.js";
-import { files540TwoEZ } from "./state/ca/540-2ez/mustFile.js";
-import type { Form540FilingInfo } from "./state/ca/540/filingInfo.js";
-import { californiaWithholdingOtherForms } from "./state/ca/540/withholding.js";
-import { form540MustFile } from "./state/ca/540nr/mustFile.js";
-import { resolveActivityAdjustments } from "./state/ca/schedule-ca/activities.js";
-import type { ScheduleCaFilingInfo } from "./state/ca/schedule-ca/filingInfo.js";
 import { phone, ssn } from "./values.js";
 
+export { resolve540Info, resolveScheduleCaInfo } from "./californiaFilingInfoResolvers.js";
 export { resolveSchedule1Info } from "./federal/schedule-1/resolveInfo.js";
 export { resolveScheduleBInfo } from "./federal/schedule-b/resolveInfo.js";
 export { makeResolverInputs, type ResolverInputs } from "./resolverInputs.js";
@@ -119,130 +110,6 @@ export function resolveBaseInfo(inputs: ResolverInputs): BaseFilingInfo {
     homeAddressZip: text(inputs, "identity.address.zip"),
     homeAddressCounty: text(inputs, "identity.address.county"),
     fullYearMEC: inputs.factByKey.get("health_coverage.full_year_mec") as boolean | undefined,
-  };
-}
-
-/*
- * Form 540 line 5: a qualifying surviving spouse/RDP enters the year the spouse
- * died. Form 540 reads the California filing status (facts/kinds/caRdp.ts).
- */
-function spouseYearOfDeathInput(inputs: ResolverInputs): Record<string, unknown> {
-  if (californiaFilingStatusOf(inputs) !== "qualifying_surviving_spouse") return {};
-  return { [SPOUSE_KEYS.yearOfDeath]: text(inputs, SPOUSE_KEYS.yearOfDeath) };
-}
-
-/* Form 540 line 9: on a joint return the spouse's age adds a senior exemption. */
-function spouseDobInput(inputs: ResolverInputs): Record<string, unknown> {
-  if (californiaFilingStatusOf(inputs) !== "married_filing_jointly") return {};
-  return { [SPOUSE_KEYS.dob]: text(inputs, SPOUSE_KEYS.dob) };
-}
-
-/* The spouse answers Form 540 reads: lines 5 and 9. */
-const spouseInputs = (inputs: ResolverInputs) => ({
-  ...spouseYearOfDeathInput(inputs),
-  ...spouseDobInput(inputs),
-});
-
-export function resolve540Info(inputs: ResolverInputs): Form540FilingInfo {
-  const { decisionByKey, factByKey } = inputs;
-  // A return that files Form 540NR does not file Form 540 (state/ca/540nr/mustFile.ts).
-  const resolution = form540MustFile(inputs);
-  const useTaxOwed = num(inputs, "use_tax.owed_amount");
-  const useTaxZeroReason = decisionByKey.get("decisions.scope.use_tax_zero_reason");
-  return {
-    mustFile: { "form-540": resolution },
-    missingInputs: {
-      "form-540": missingInputs({
-        "identity.address.county": text(inputs, "identity.address.county"),
-        // Line 9: 65 or older by December 31 adds the senior exemption.
-        "identity.dob": text(inputs, "identity.dob"),
-        "health_coverage.full_year_mec": factByKey.get("health_coverage.full_year_mec"),
-        "use_tax.owed_amount": useTaxOwed,
-        /* Line 91 takes an amount, or the "no use tax owed" reason when there is none. */
-        ...(useTaxOwed !== undefined && useTaxOwed > 0
-          ? {}
-          : { "decisions.scope.use_tax_zero_reason": useTaxZeroReason }),
-        "decisions.scope.mailing_same_as_principal_residence": decisionByKey.get(
-          "decisions.scope.mailing_same_as_principal_residence",
-        ),
-        "decisions.refund.refund_full_overpayment_ca": decisionByKey.get(
-          "decisions.refund.refund_full_overpayment_ca",
-        ),
-        ...spouseInputs(inputs),
-      }),
-    },
-    spouseYearOfDeath: text(inputs, SPOUSE_KEYS.yearOfDeath),
-    caResidencyStatus: decisionByKey.get("decisions.scope.ca_residency") as string | undefined,
-    // No W-2 at all: lines 12 and 71 stay blank, not "0".
-    w2StateWages: hasW2(inputs)
-      ? (sumW2Box(inputs, "box16") as Form540FilingInfo["w2StateWages"])
-      : undefined,
-    w2StateWithholding: hasW2(inputs)
-      ? (sumW2Box(inputs, "box17") as Form540FilingInfo["w2StateWithholding"])
-      : undefined,
-    caWithholdingOtherForms: californiaWithholdingOtherForms(inputs),
-    w2CaSdiTotal: sumCaSdi(factsInCategory(inputs, "wages")) as Form540FilingInfo["w2CaSdiTotal"],
-    useTaxOwed: useTaxOwed as Form540FilingInfo["useTaxOwed"],
-    noUseTaxOwed: useTaxZeroReason === "no_use_tax_owed" ? true : undefined,
-    useTaxZeroReason: typeof useTaxZeroReason === "string" ? useTaxZeroReason : undefined,
-    mailingSameAsResidence: decisionByKey.get(
-      "decisions.scope.mailing_same_as_principal_residence",
-    ) as boolean | undefined,
-    refundFullOverpaymentCA: decisionByKey.get("decisions.refund.refund_full_overpayment_ca") as
-      boolean | undefined,
-    ...caPayments(inputs),
-  };
-}
-
-/* Line 72: the California payments the taxpayer states, blank when none is recorded. */
-function caPayments(
-  inputs: ResolverInputs,
-): Pick<Form540FilingInfo, "caEstimatedAndOtherPayments"> {
-  return {
-    caEstimatedAndOtherPayments: sumOrBlank(
-      num(inputs, CA_PAYMENT_KEYS.estimatedTax),
-      num(inputs, CA_PAYMENT_KEYS.priorYearOverpaymentApplied),
-      num(inputs, CA_PAYMENT_KEYS.extensionPayment),
-    ) as Money | undefined,
-  };
-}
-
-/*
- * Default: file with Form 540. Set the explicit decision false to opt out.
- * Form 540 2EZ takes no Schedule CA: its income needs no California adjustment
- * (ca-540-2ez-booklet-2025::sec::check-the-table-below-to-make-sure-you-qualify-to-use-form-540-2ez::b02).
- */
-export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingInfo {
-  const files540 =
-    inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true && !files540TwoEZ(inputs);
-  const resolution = resolveMustFile(inputs.decisionByKey, {
-    explicitKey: "decisions.scope.must_file_schedule_ca",
-    fallbacks: [
-      {
-        rule: "fallback: must_file_ca_540 = true",
-        value: files540,
-        triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
-      },
-    ],
-  });
-  const caInvestmentFees = num(inputs, CA_MISC_DEDUCTION_KEYS.investmentFees);
-  // Part II waits with the increased standard deduction, so line 21 asks nothing then.
-  const { mustFile, increasedStandardDeduction: raised } = resolveScheduleAInfo(inputs);
-  const itemizes = mustFile?.["schedule-a"]?.value === true && raised === false;
-  const { activityMissingInputs, ...activities } = resolveActivityAdjustments(inputs);
-  return {
-    mustFile: { "schedule-ca": resolution },
-    /* A California itemizer states the fees once (Part II line 21); 0 is an answer. */
-    missingInputs: {
-      "schedule-ca": [
-        ...(files540 && itemizes
-          ? missingInputs({ [CA_MISC_DEDUCTION_KEYS.investmentFees]: caInvestmentFees })
-          : []),
-        ...activityMissingInputs,
-      ],
-    },
-    caInvestmentFees,
-    ...activities,
   };
 }
 
@@ -307,6 +174,7 @@ export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInf
     value !== undefined && value > 0 ? (value as Money) : undefined;
   return {
     mustFile: { "schedule-d": resolution },
+    missingInputs: { "schedule-d": scheduleDMissingInputs(inputs, resolution.value === true) },
     capitalGainDistributions: positive(distributions),
     shortTermLossCarryover: positive(num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm)),
     longTermLossCarryover: positive(num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm)),
@@ -316,6 +184,7 @@ export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInf
     passThroughUnrecaptured1250Gain: receivedAt(routed, "schedule_d_line_19"),
     dividendUnrecaptured1250Gain: positive(sumInvestmentBox(inputs, "box2b", isDividendFactKey)),
     dividendCollectiblesGain: positive(sumInvestmentBox(inputs, "box2d", isDividendFactKey)),
+    ...scheduleDSalesInfo(inputs),
   };
 }
 
@@ -347,20 +216,6 @@ function form6252Fallback(inputs: ResolverInputs) {
     rule: "fallback: a Form 6252 installment sale of a capital asset (line 4 or 11)",
     value: keys.length > 0,
     triggeredByFactKeys: keys,
-  };
-}
-
-/*
- * A Form 8824 gain or (loss) goes on line 4 or 11 (the Schedule D lines;
- * irs-8824-inst-2025::sec::line-22::b01, line-36::b01).
- */
-function form8824Fallback(inputs: ResolverInputs) {
-  const totals = resolve8824Info(inputs).form8824Totals;
-  const sends = sendsToScheduleD(totals);
-  return {
-    rule: "fallback: a Form 8824 gain or (loss) (lines 4 and 11)",
-    value: sends,
-    triggeredByFactKeys: sends ? (totals?.fileKeys ?? []) : [],
   };
 }
 
@@ -453,8 +308,8 @@ export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInf
     resolveScheduleHInfo(inputs).mustFile?.["schedule-h"]?.value,
     resolve6251Info(inputs).mustFile?.["form-6251"]?.value,
     resolve8962Info(inputs).mustFile?.["form-8962"]?.value,
-    // Form 8853 lines 9b and 13b (lines 17e and 17f).
-    form8853Reaches(resolve8853Info(inputs), SCHEDULE_2_LINES),
+    // Form 8853 lines 9b and 13b (lines 17e and 17f), Form 8889 lines 17b and 21 (lines 17c and 17d).
+    healthAccountsReachSchedule2(inputs),
     scheduleTwoNeededForEarlyDistributions(inputs),
     // A clean vehicle credit transferred to the dealer may be repaid on line 1b or 1c.
     cleanVehicleSchedules(inputs).repayment,
@@ -482,7 +337,7 @@ export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInf
       ? []
       : [
           {
-            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 8697 or Form 8866 has look-back interest owed (line 17n), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20)",
+            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 8697 or Form 8866 has look-back interest owed (line 17n), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20), or Form 8889 has an additional tax (lines 17c and 17d)",
             value: required,
           },
         ],

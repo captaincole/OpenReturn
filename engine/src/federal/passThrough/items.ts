@@ -29,6 +29,11 @@ import {
   type K1FactValue,
   type K1Form,
 } from "../../facts/kinds/scheduleK1.js";
+import {
+  makeStockBasisFactKey,
+  readStockBasisFacts,
+  type StockBasisAnswers,
+} from "../../facts/kinds/stockBasisAnswers.js";
 import { sum } from "../../money.js";
 import { rowFor, type BoxTable, type StatementBox } from "./boxTable.js";
 import { isPortfolio, labelOf, RENTAL_TYPES, roleOf, type ItemType } from "./itemTypes.js";
@@ -125,6 +130,8 @@ export interface PassThroughEntity {
   reportedDifferently?: number;
   /* A partnership's distributions of property, one Form 7217 each, in date order; absent means none. */
   propertyDistributions?: PropertyDistributionFact[];
+  /* An S corporation shareholder's Form 7203 answers (the fact stock_basis.<key>); absent means none. */
+  stockBasis?: StockBasisAnswers;
 }
 
 type CarriedBasisItem = {
@@ -310,6 +317,7 @@ export function passThroughEntitiesOnReturn(
   const { amounts: atRisk, malformedKeys: malformedAtRisk } = readAtRiskFacts(facts);
   const different = k1sReportedDifferently(facts);
   const { distributions } = readPropertyDistributionFacts(facts);
+  const { answers: stockBasis, malformedKeys: malformedStockBasis } = readStockBasisFacts(facts);
   const all = k1s.map(({ key, value }): PassThroughEntity => {
     const holdingKey = makeK1HoldingFactKey(k1EntityIdOf(key) ?? key);
     const holding = holdings.get(holdingKey);
@@ -327,6 +335,7 @@ export function passThroughEntitiesOnReturn(
       excessBusinessInterestCarryforward: partnershipCarryforwardOf(facts, key),
       reportedDifferently: different.get(key),
       propertyDistributions: distributions.filter((fact) => fact.value.k1Key === key),
+      stockBasis: stockBasis.get(makeStockBasisFactKey(key)),
     };
   });
   const offReturn = (entity: PassThroughEntity) => !joint && entity.holding?.owner === "spouse";
@@ -337,7 +346,12 @@ export function passThroughEntitiesOnReturn(
     missingHoldingKeys: entities
       .filter((entity) => entity.holding === undefined && (entity.form !== "1041" || !joint))
       .map((entity) => entity.holdingKey),
-    malformedKeys: [...malformedKeys, ...malformedHoldings, ...malformedAtRisk],
+    malformedKeys: [
+      ...malformedKeys,
+      ...malformedHoldings,
+      ...malformedAtRisk,
+      ...malformedStockBasis,
+    ],
   };
 }
 

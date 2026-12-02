@@ -10,6 +10,7 @@ import {
   repealedCreditsUsed,
   repealedCreditsUsedTotal,
   repealedSectionB2RowCount,
+  sectionCUsed,
 } from "../../../../../src/state/ca/3540/creditUsed.js";
 import type { Form3540FilingInfo } from "../../../../../src/state/ca/3540/filingInfo.js";
 
@@ -91,18 +92,18 @@ describe("FTB 3540 column (d) with Schedule P (540)", () => {
     expect(reasonOf(repealedCreditsUsed(read, four))).toContain("line 9");
   });
 
-  it("is a gap for the solar energy credits when AMT is owed and a carryover is left", () => {
+  it("takes the Section B2 part of a solar energy credit; Section C's part reduces AMT", () => {
     const solar = infoWith([["180", 9000]], ["form-540", "form-3540", "schedule-p"]);
     const fields = {
       [LINE_35]: 30000,
       "schedule-p.3.part3.16_credit_used_col_b": 4000,
-      "schedule-p.1.line.26_alternative_minimum_tax": 0,
+      "schedule-p.3.part3.23_solar_energy_carryover_credit_used_col_b": 1200,
     };
+    // Form 540 lines 43 to 45 take the Section B2 part only; line 61 takes the AMT Section C leaves.
     expect(repealedCreditsUsedTotal(reader(fields), solar)).toBe(4000);
-    const amt = { ...fields, "schedule-p.1.line.26_alternative_minimum_tax": 1200 };
-    expect(reasonOf(repealedCreditsUsed(reader(amt), solar))).toContain("Section C");
-    const allUsed = { ...amt, "schedule-p.3.part3.16_credit_used_col_b": 9000 };
-    expect(repealedCreditsUsedTotal(reader(allUsed), solar)).toBe(9000);
+    expect(sectionCUsed(reader(fields), solar, "180")).toBe(1200);
+    expect(sectionCUsed(reader(fields), solar, "181")).toBe(0);
+    expect(sectionCUsed(reader(fields), infoWith([["180", 9000]]), "180")).toBe(0);
   });
 });
 

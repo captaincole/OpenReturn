@@ -103,9 +103,9 @@ const line1aColumnB: Bind = (form, info) => {
 
 const line1zColumnB: Bind = (form, info) => {
   if (exemptOf(info) === "waits") return undefined;
-  if (numberOrBlank(form["0.line.1a_subtractions"]) === undefined) {
-    return unsupported(LINE_1Z_SUBTRACTIONS_GAP);
-  }
+  // MANUAL EDIT: a stated amount on lines 1b to 1h (partIStated.ts) also makes the rows add.
+  const anyRow = LINE_1_SUBTRACTIONS.some((id) => numberOrBlank(form[id]) !== undefined);
+  if (!anyRow) return unsupported(LINE_1Z_SUBTRACTIONS_GAP);
   return sumOrBlank(...LINE_1_SUBTRACTIONS.map((id) => form[id]));
 };
 

@@ -186,6 +186,25 @@ describe("FTB 3568 asks for what it needs", () => {
   });
 });
 
+describe("FTB 3568 signature date (ca-3568-inst-2025::sec::company::b01)", () => {
+  it("is blank by rule on every copy, not a gap: the taxpayer dates it when signing", () => {
+    const result = evaluateScenario({
+      filing: { id: "form-3568-test", taxYear: base.taxYear },
+      facts: base.facts,
+      decisions: base.decisions,
+      authEmail: null,
+    });
+    const fields = result.forms.get("form-3568")?.fields ?? [];
+    const dateSigned = fields.find((each) => each.fieldId === "form-3568.0.signing.date_signed");
+    expect(dateSigned?.result.ok).toBe(false);
+    expect(dateSigned?.result).not.toHaveProperty("unsupported", true);
+    // No field of the form is a gap.
+    const gaps = fields.filter((each) => !each.result.ok && "unsupported" in each.result);
+    expect(gaps.map((each) => each.fieldId)).toEqual([]);
+    expect(evaluate(base.facts).copy(1, "0.signing.date_signed")).toBeUndefined();
+  });
+});
+
 describe("FTB 3568 lines, copy by copy", () => {
   it("copy 1 prints Joaquin, with a blank line 4", () => {
     const run = evaluate(base.facts);

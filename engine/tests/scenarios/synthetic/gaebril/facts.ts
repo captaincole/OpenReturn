@@ -59,6 +59,7 @@ const signBusiness: BusinessFactValue = {
   materiallyParticipated: true,
   startedThisYear: false,
   paymentsRequire1099: true,
+  filedRequired1099: true,
   sellsGoods: false,
   grossReceipts: 412000,
   expenses: {

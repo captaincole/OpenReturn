@@ -65,15 +65,10 @@ export const headerMailingSameAsResidence: Form540Line<"header.mailing_same_as_r
   info,
 ) => info.mailingSameAsResidence === true;
 
-// MANUAL EDIT: FTB fills the residence block only when it differs from the mailing address.
-export const headerResidenceApartment: Form540Line<"header.residence_apartment"> = (_, info) =>
-  info.mailingSameAsResidence ? undefined : info.homeAddressApt;
-export const headerResidenceCity: Form540Line<"header.residence_city"> = (_, info) =>
-  info.mailingSameAsResidence ? undefined : info.homeAddressCity;
-export const headerResidenceState: Form540Line<"header.residence_state"> = (_, info) =>
-  info.mailingSameAsResidence ? undefined : info.homeAddressState;
-export const headerResidenceZip: Form540Line<"header.residence_zip"> = (_, info) =>
-  info.mailingSameAsResidence ? undefined : info.homeAddressZip;
+/*
+ * The residence block (street, apartment, city, state, ZIP code) reads the
+ * stated residence when it differs from the mailing address (headerAnswers.ts).
+ */
 
 /*
  * MANUAL EDIT: the 540 catalog's married and QSS options carry "rdp". Form 540

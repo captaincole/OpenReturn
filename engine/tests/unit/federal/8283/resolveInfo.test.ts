@@ -43,6 +43,18 @@ describe("Form 8283 must-file", () => {
     expect(mustFile([giftRow("a", gift(501))])).toBe(true);
   });
 
+  it("a member files for a share of $500 or less of an entity's gift (business-entities::b02)", () => {
+    const passThrough = {
+      entityName: "Ridge Partners LP",
+      identifyingNumber: "00-0000003",
+      familyPassThroughEntity: false,
+      entitySection: "B" as const,
+      totalAppraisedValue: 100000,
+    };
+    expect(mustFile([giftRow("a", gift(400, { propertyType: "art", passThrough }))])).toBe(true);
+    expect(mustFile([giftRow("a", gift(400, { propertyType: "art" }))])).toBe(false);
+  });
+
   it("the form's header counts the total: two unlike gifts of $300 file", () => {
     expect(
       mustFile([giftRow("a", gift(300)), giftRow("b", gift(300, { propertyType: "art" }))]),

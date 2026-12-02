@@ -171,7 +171,9 @@ default the engine applies, and whether the default can change a dollar amount.
     from passive activities and you report a loss on an asset used in a passive
     activity, use Form 8582 ... before entering it on Form 4797"
     (irs-4797-inst-2025::sec::passive-loss-limitations::b01). The sale names its
-    activity (item 10), but Form 8582 reads no Form 4797 amount. Default: a
+    activity (item 10). Form 8582 reads a passive rental's Form 4797 amounts
+    and gives the allowed loss in Part IX (`8582/QUESTIONS.md`, Proposals), but
+    this form is figured before Form 8582 and does not take it. Default: a
     loss on line 2 or 10 while Form 8582 files makes lines 7–18b and what they
     send (Schedule 1 line 4, Schedule D lines 11 and 19) a gap; the rows still
     print the whole loss. Without Form 8582 the loss stays. Changes dollars: no
