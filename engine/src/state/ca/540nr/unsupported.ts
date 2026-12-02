@@ -17,8 +17,6 @@ const DEPOSIT =
 const PREPARER =
   "Paid preparer block: no paid-preparer facts; a self-prepared return leaves it blank, as on Form 540.";
 const DESIGNEE = "Third-party designee block: no designee facts, as on Form 540.";
-const HOH_CREDITS =
-  "Lines 51 to 55 claim the joint custody head of household, dependent parent and senior head of household credits; no fact asks whether the taxpayer qualifies (Form 540 and Schedule P (540) leave them to a person too).";
 
 const contributions = [
   "3.line.contrib_400_ca_seniors_special_fund",
@@ -69,15 +67,6 @@ const designee = [
   "5.signing.third_party_designee_phone",
 ] as const;
 
-const hohCredits = [
-  "1.line.51_joint_custody_hoh_credit",
-  "1.line.52_dependent_parent_credit",
-  "1.line.53_senior_hoh_credit",
-  "1.line.54_credit_percentage_whole_digit",
-  "1.line.54_credit_percentage_decimal_digits",
-  "1.line.55_credit_amount",
-] as const;
-
 const each = (fields: readonly string[], reason: string) =>
   Object.fromEntries(fields.map((field) => [field, reason]));
 
@@ -106,9 +95,6 @@ export const FORM_540NR_UNSUPPORTED: Unsupported = {
     "A reference to the instructions printed on the form; no value to compute, as on Form 540.",
   "0.line.6_claimed_as_dependent":
     "No fact says someone else can claim the taxpayer as a dependent, as on Form 540; lines 7 to 9 assume no one can.",
-  ...each(hohCredits, HOH_CREDITS),
-  "2.line.61_renters_credit":
-    "The nonrefundable renter's credit needs the qualification record (rent paid on a California home for six months, the income limit); no fact holds it, as on Form 540 line 46.",
   "2.line.83_withholding_592b_593":
     "Withholding on Forms 592-B and 593 (a nonresident's California-source income, a California real estate sale): the engine does not read these forms yet, as on Form 540 line 73.",
   "2.line.84_motion_picture_production_credit":

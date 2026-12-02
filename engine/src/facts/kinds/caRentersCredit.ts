@@ -39,3 +39,13 @@ export interface CaRentersCreditFactValue {
 }
 
 export const CA_RENTERS_CREDIT_KEY = "ca_renters_credit.record";
+
+/*
+ * The Form 540NR record, question 11: "the number of full months you were a
+ * resident of and rented property in California in 2025", 0 to 12
+ * (ca-540nr-booklet-2025::sec::nonrefundable-renter-s-credit-qualification-record::b01).
+ * Asked of a part-year resident whose record says rent was paid; question 1
+ * ("at least six full months") reads the same number. A number in the
+ * category of the record.
+ */
+export const CA_RENTERS_CREDIT_MONTHS_KEY = "ca_renters_credit.months_resident_and_renting";

@@ -9,7 +9,9 @@ import { SSN } from "../../../values.js";
 import { formatDependentId } from "../540/exemptions.js";
 import { gapsOnRdpFiling, RDP_ON_FORM_540NR } from "../schedule-rdp/rdpFiling.js";
 import {
+  householdCreditLineBeforeLine55,
   line50ChildDependentCareCredit,
+  line55CreditAmount,
   line58CreditAmount,
   line58CreditCode,
   line58CreditName,
@@ -17,6 +19,7 @@ import {
   line59CreditCode,
   line59CreditName,
   line60SchedulePCredits,
+  line61RentersCredit,
   line62TotalCredits,
   line63TaxAfterCredits,
 } from "./credits.js";
@@ -124,6 +127,12 @@ export function register(): void {
 
         // Special credits, lines 50 to 63 (credits.ts).
         "1.line.50_child_dependent_care_credit": line50ChildDependentCareCredit,
+        "1.line.51_joint_custody_hoh_credit": householdCreditLineBeforeLine55,
+        "1.line.52_dependent_parent_credit": householdCreditLineBeforeLine55,
+        "1.line.53_senior_hoh_credit": householdCreditLineBeforeLine55,
+        "1.line.54_credit_percentage_whole_digit": householdCreditLineBeforeLine55,
+        "1.line.54_credit_percentage_decimal_digits": householdCreditLineBeforeLine55,
+        "1.line.55_credit_amount": line55CreditAmount,
         "2.line.58_credit_name": line58CreditName,
         "2.line.58_credit_code": line58CreditCode,
         "2.line.58_credit_amount": line58CreditAmount,
@@ -131,6 +140,7 @@ export function register(): void {
         "2.line.59_credit_code": line59CreditCode,
         "2.line.59_credit_amount": line59CreditAmount,
         "2.line.60_schedule_p_credits": line60SchedulePCredits,
+        "2.line.61_renters_credit": line61RentersCredit,
         "2.line.62_total_credits": line62TotalCredits,
         "2.line.63_tax_after_credits": line63TaxAfterCredits,
 

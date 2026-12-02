@@ -31,7 +31,9 @@ Form 540NR is the return of a part-year resident or a nonresident (issue #336). 
 | Line 41, 50, 58 to 60, 71, 73, 85 to 87, 91 penalty, 123 | a named gap when the return needs a form figured for Form 540 only; else blank | stated rule |
 | Lines 42, 62, 63, 72, 74, 81, 82, 88, 92, 93 | the form's arithmetic | stated rule |
 | Lines 101 to 125 | Form 540's rules on the Form 540NR lines | stated rule |
-| Lines 51 to 55, 61, 83, 84, 102, contributions, 120, 122, direct deposit, signing except email and phone, header extras, line 6 | unsupported, as on Form 540 | unsupported |
+| Lines 51 to 55 and 61 with Schedule P (540NR) | lines 51 to 54 blank; line 55 and line 61 take Section B1 column (b) (`ca-540nr-booklet-2025::sec::schedule-p-540nr::b01`) | stated rule |
+| Lines 51 to 55 and 61 without Schedule P (540NR) | a named gap: the Form 540NR worksheets are not figured yet | unsupported |
+| Lines 83, 84, 102, contributions, 120, 122, direct deposit, signing except email and phone, header extras, line 6 | unsupported, as on Form 540 | unsupported |
 
 ## Second opinions
 
