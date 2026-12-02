@@ -126,20 +126,14 @@ describe("Form 8853 with no MSA or LTC facts: nothing changes", () => {
     expect(run.files(FORM)).toBe(false);
   });
 
-  it("Schedule 1 lines 8e and 23 and Schedule 2 lines 17e and 17f stay unsupported", () => {
+  it("Schedule 1 lines 8e and 23 stay unsupported; Schedule 2 lines 17e and 17f are blank", () => {
     const fields = [
       ["schedule-1", "0.line.8e", "No Form 8853 (Archer MSA / LTC) scenario yet"],
       ["schedule-1", "1.line.23", "Form 8853 (Archer MSA) not ingested; no scenario."],
-      [
-        "schedule-2",
-        "1.line.17e_additional_tax_archer_msa_distributions",
-        "Form 8853 (Archer MSA) not ingested; no Archer MSA scenario yet",
-      ],
-      [
-        "schedule-2",
-        "1.line.17f_additional_tax_medicare_advantage_msa_distributions",
-        "Form 8853 (Medicare Advantage MSA) not ingested; no scenario yet",
-      ],
+    ];
+    const blankOnSchedule2 = [
+      "1.line.17e_additional_tax_archer_msa_distributions",
+      "1.line.17f_additional_tax_medicare_advantage_msa_distributions",
     ];
     const scheduleRun = evaluate(
       [],
@@ -150,6 +144,10 @@ describe("Form 8853 with no MSA or LTC facts: nothing changes", () => {
       hollisScenario.facts,
     );
     for (const [form, id, text] of fields) expect(scheduleRun.reason(form, id)).toBe(text);
+    for (const id of blankOnSchedule2) {
+      expect(scheduleRun.field("schedule-2", id)).not.toMatchObject({ unsupported: true });
+      expect(scheduleRun.value("schedule-2", id)).toBeUndefined();
+    }
   });
 });
 

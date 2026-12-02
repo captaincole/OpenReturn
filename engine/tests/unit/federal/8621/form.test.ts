@@ -324,11 +324,9 @@ describe("Form 8960 line 5b and Schedule 2 line 17z on a return with a fund", ()
     expect(run.field("form-8960", "0.line.5b")).toMatchObject(UNSUPPORTED);
   });
 
-  it("no section 1294 election ends: line 17z keeps the other taxes' gap and says so", () => {
+  it("no section 1294 election ends: line 17z is blank", () => {
     const run = evaluate([fund("rhine", rhineValley)]);
-    expect(run.field("schedule-2", "1.line.17z_other_taxes_amount")).toMatchObject({
-      ...UNSUPPORTED,
-      reason: expect.stringContaining("Form 8621 line 23 is blank"),
-    });
+    expect(run.field("schedule-2", "1.line.17z_other_taxes_amount")).not.toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-2", "1.line.17z_other_taxes_amount")).toBeUndefined();
   });
 });
