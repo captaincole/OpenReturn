@@ -125,6 +125,8 @@ export interface Schedule1FilingInfo
   ableTaxableDistributions?: number;
   scholarshipsNotOnW2?: number;
   medicaidWaiverInW2Box1?: number;
+  /** Line 8s waits: a W-2 has box 12 code II and the part in box 1 is not stated. */
+  medicaidWaiverWaits?: boolean;
   digitalAssetIncome?: number;
   /** Lines 8t and 8u: both parts, in W-2 box 1 and not on a W-2. */
   nonqualifiedPension?: number;

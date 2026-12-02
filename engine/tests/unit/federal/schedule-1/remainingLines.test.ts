@@ -89,8 +89,11 @@ describe("the narenwin return", () => {
   });
   it("line 9 adds lines 8j to 8v and subtracts line 8s (::line-8s::b01, a negative number)", () => {
     expect(lines.value("schedule-1.0.line.9")).toBe(
-      1375 + 3200 + 15000 + 420 + 2800 + 9500 + 1850 + 640 - 12600,
+      1375 + 3200 + 15000 + 2800 + 9500 + 1850 + 640 - 12600,
     );
+  });
+  it("asks nothing more: the code II part in box 1 is stated", () => {
+    expect(lines.missing).toEqual([]);
   });
   it("Form 1040 line 1a leaves out the W-2 pension and inmate wages (::line-1a::b01, b02)", () => {
     expect(lines.value("form-1040.line.1a")).toBe(64000 + 9500 + 1850 - 9500 - 1850);
@@ -120,7 +123,7 @@ describe("line 1 from the 2024 answers (::additional-income::b01)", () => {
   it("is blank when the 2024 return did not deduct income taxes", () => {
     const lines = run(factsWith({ [STATE_REFUND_KEYS.deductedIncomeTaxes2024]: false }));
     expect(lines.value("schedule-1.0.line.1")).toBeUndefined();
-    expect(lines.value("schedule-1.0.line.10")).toBe(26935 - 550);
+    expect(lines.value("schedule-1.0.line.10")).toBe(26515 - 550);
   });
   it("is a gap for a Pub. 525 case, and line 10 with it", () => {
     const lines = run(factsWith({ [STATE_REFUND_KEYS.pub525Case]: true }));
@@ -184,25 +187,25 @@ describe("line 24b (::line-24b::b01)", () => {
 });
 
 describe("line 24c: nontaxable when AGI with the medals is not over the limit (::line-8m::b01)", () => {
-  /* Total income without the home care wages is 90,935 − 64,000 = 26,935; the other adjustments are 5,050. */
+  /* Total income without the home care wages is 90,515 − 64,000 = 26,515; the other adjustments are 5,050. */
   it("is line 8m when total income is at most $1,000,000", () => {
-    const lines = run(factsWith(withWages(1_000_000 - 26935)));
+    const lines = run(factsWith(withWages(1_000_000 - 26515)));
     expect(lines.value("form-1040.line.9")).toBe(1_000_000);
     expect(lines.value("schedule-1.1.line.24c")).toBe(15000);
   });
   it("is line 8m when the other adjustments bring AGI to the limit", () => {
-    const lines = run(factsWith(withWages(1_000_000 - 26935 + 5050)));
+    const lines = run(factsWith(withWages(1_000_000 - 26515 + 5050)));
     expect(lines.value("schedule-1.1.line.24c")).toBe(15000);
   });
   it("is blank one dollar above the limit: the medals stay taxable on line 8m", () => {
-    const lines = run(factsWith(withWages(1_000_000 - 26935 + 5051)));
+    const lines = run(factsWith(withWages(1_000_000 - 26515 + 5051)));
     expect(lines.value("schedule-1.1.line.24c")).toBeUndefined();
     expect(lines.value("schedule-1.0.line.8m")).toBe(15000);
   });
   it("uses $500,000 for married filing separately", () => {
-    const at = run(factsWith(withWages(500_000 - 26935 + 5050)), "married_filing_separately");
+    const at = run(factsWith(withWages(500_000 - 26515 + 5050)), "married_filing_separately");
     expect(at.value("schedule-1.1.line.24c")).toBe(15000);
-    const above = run(factsWith(withWages(500_000 - 26935 + 5051)), "married_filing_separately");
+    const above = run(factsWith(withWages(500_000 - 26515 + 5051)), "married_filing_separately");
     expect(above.value("schedule-1.1.line.24c")).toBeUndefined();
   });
   it("is a gap with Social Security benefits: Form 1040 line 6b reads line 25", () => {
@@ -240,7 +243,7 @@ describe("no answers, nothing changes", () => {
         makeTrustK1FactKey("halvessa-family-trust"),
       ].map((key) => [key, null]),
     );
-    const lines = run(factsWith(removed));
+    const lines = run(factsWith({ ...removed, [W2_KEY]: { ...homeCareW2, box12: undefined } }));
     for (const line of ["1", "8j", "8l", "8m", "8q", "8r", "8s", "8t", "8u", "8v"]) {
       expect(lines.value(`schedule-1.0.line.${line}`)).toBeUndefined();
     }

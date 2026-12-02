@@ -110,6 +110,8 @@ export function register(): void {
           form8992Line9Hold(info) ??
           line8aHold(form["0.line.8a"], info);
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
+        // Line 8s waits on the part of a W-2 box 12 code II in box 1 (statedLines.ts): line 9 waits with it.
+        if (info.medicaidWaiverWaits) return undefined;
         return (
           sum(
             form["0.line.8b"],
@@ -180,7 +182,7 @@ export function register(): void {
         // MANUAL EDIT: a gap on line 1 or 7 reaches line 10 (sum() would add it as 0); a refund that waits makes it wait.
         const partGap = partIGap(form, info);
         if (partGap !== undefined) return partGap;
-        if (info.stateRefundWaits) return undefined;
+        if (info.stateRefundWaits || info.medicaidWaiverWaits) return undefined;
         // A Form 4797 gap on line 4 (a passive loss before Form 8582) reaches line 10: sum() would add it as 0.
         const line4 = form4797Files(info) ? scheduleOneLine4(info) : undefined;
         if (isUnsupported(line4)) return line4;

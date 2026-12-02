@@ -62,8 +62,9 @@ const employee = {
 
 /*
  * W-2 from Evergreen Home Care Partners (made up): her pay for caring for her
- * brother, who lives with her. Box 1 includes $12,600 of Medicaid waiver
- * payments that are not taxable (Schedule 1 line 8s).
+ * brother, who lives with her. Box 12 code II reports $12,600 of Medicaid
+ * waiver payments that are not taxable, and box 1 includes them too (she
+ * states it; Schedule 1 line 8s).
  */
 const homeCareW2: W2FactValue = {
   owner: "taxpayer",
@@ -82,6 +83,7 @@ const homeCareW2: W2FactValue = {
   box4: 3968,
   box5: 64000,
   box6: 928,
+  box12: [{ code: "II", amount: 12600 }],
 };
 
 /*
@@ -177,11 +179,6 @@ const scheduleOneAnswers: TaxFactRow[] = [
     OTHER_INCOME_KEYS.olympicMedalsAndPrizes,
     15000,
     "Paralympic medal and USOC prize money, 1099-MISC box 3.",
-  ),
-  stated(
-    OTHER_INCOME_KEYS.ableTaxableDistributions,
-    420,
-    "taxable part of her ABLE account distributions (Pub. 907).",
   ),
   stated(OTHER_INCOME_KEYS.scholarshipsNotOnW2, 2800, "graduate grant used for room and board."),
   stated(

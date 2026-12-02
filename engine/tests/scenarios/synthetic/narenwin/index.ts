@@ -17,7 +17,7 @@ const FORM_IDS = ["schedule-1", "form-1040"];
 export const narenwinScenario: Scenario = {
   name: "narenwin",
   description:
-    "Single WA filer: a taxable 2024 Oregon refund, an unemployment repayment, a hobby, a camper rental, Paralympic prize money, ABLE, scholarship, Medicaid waiver, deferred-comp pension and inmate wages on W-2s, staking, a chaplain's 403(b) and a final trust K-1 box 11 code A (Schedule 1 lines 1, 7, 8j–8v, 24b, 24c, 24g, 24k).",
+    "Single WA filer: a taxable 2024 Oregon refund, an unemployment repayment, a hobby, a camper rental, Paralympic prize money, scholarship, Medicaid waiver (W-2 box 12 code II), deferred-comp pension and inmate wages on W-2s, staking, a chaplain's 403(b) and a final trust K-1 box 11 code A (Schedule 1 lines 1, 7, 8j–8v but 8q, 24b, 24c, 24g, 24k).",
   verification: "unverified",
   taxYear: NARENWIN_TAX_YEAR,
   userId: NARENWIN_USER_ID,

@@ -5,7 +5,13 @@
  * 1099-G refunds and the trust K-1s' box 11 code A.
  */
 
-import { ADJUSTMENT_KEYS, isSocialSecurityFactKey, OTHER_INCOME_KEYS } from "../../facts/index.js";
+import {
+  ADJUSTMENT_KEYS,
+  isSocialSecurityFactKey,
+  isW2FactKey,
+  OTHER_INCOME_KEYS,
+  type W2FactValue,
+} from "../../facts/index.js";
 import { sumOrBlank } from "../../money.js";
 import {
   factsInCategory,
@@ -18,6 +24,22 @@ import type { Schedule1FilingInfo } from "./filingInfo.js";
 import { stateRefundLine, type StateRefundLine } from "./stateRefund.js";
 
 const LINE_24K_ROUTE = "schedule_1_line_24k";
+// W-2 box 12 code II: Medicaid waiver payments excluded from income.
+const MEDICAID_WAIVER_CODE = "II";
+
+/*
+ * Line 8s: "Your nontaxable Medicaid waiver payments should be reported to
+ * you on Form(s) W-2 in box 12, Code II. If nontaxable payments were reported
+ * to you in box 1 of Form(s) W-2, report the amount on Form 1040 or 1040-SR,
+ * line 1a" (irs-1040-inst-2025::sec::line-8s::b01). Box 12 does not say whether
+ * box 1 also holds them, so a W-2 with code II asks the stated part in box 1.
+ */
+function medicaidWaiverOnW2(inputs: ResolverInputs): boolean {
+  return factsInCategory(inputs, "wages")
+    .filter((row) => isW2FactKey(row.key))
+    .flatMap((row) => (row.value as W2FactValue).box12 ?? [])
+    .some((entry) => entry.code.trim().toUpperCase() === MEDICAID_WAIVER_CODE);
+}
 
 /* Line 24k: every trust K-1's box 11 code A, cents kept, its gap, or a K-1 that waits. */
 function section67eDeductions(inputs: ResolverInputs) {
@@ -83,6 +105,7 @@ function remainingFallbacks(
   inputs: ResolverInputs,
   stated: StatedSlots,
   refund: StateRefundLine,
+  waiverWaits: boolean,
 ): MustFileFallback[] {
   const statedAmount = [
     stated.form1099KAmountInError,
@@ -111,6 +134,10 @@ function remainingFallbacks(
       value: refundFiles,
     },
     {
+      rule: "fallback: a W-2 with box 12 code II while the Medicaid waiver payments in box 1 are not stated (line 8s)",
+      value: waiverWaits,
+    },
+    {
       rule: "fallback: a trust K-1 box 11 code A amount (line 24k)",
       value: k1Keys.length > 0,
       triggeredByFactKeys: k1Keys,
@@ -126,6 +153,7 @@ export function remainingLinesInfo(inputs: ResolverInputs): {
 } {
   const stated = statedSlots(inputs);
   const refund = stateRefundLine(inputs);
+  const waiverWaits = stated.medicaidWaiverInW2Box1 === undefined && medicaidWaiverOnW2(inputs);
   return {
     info: {
       ...stated,
@@ -133,11 +161,15 @@ export function remainingLinesInfo(inputs: ResolverInputs): {
       stateRefundTaxable: refund.taxable,
       stateRefundGap: refund.gap,
       stateRefundWaits: refund.missing.length > 0 ? true : undefined,
+      medicaidWaiverWaits: waiverWaits ? true : undefined,
       socialSecurityOnReturn: factsInCategory(inputs, "retirement").some((row) =>
         isSocialSecurityFactKey(row.key),
       ),
     },
-    fallbacks: remainingFallbacks(inputs, stated, refund),
-    missing: refund.missing,
+    fallbacks: remainingFallbacks(inputs, stated, refund, waiverWaits),
+    missing: [
+      ...refund.missing,
+      ...(waiverWaits ? [OTHER_INCOME_KEYS.medicaidWaiverInW2Box1] : []),
+    ],
   };
 }
