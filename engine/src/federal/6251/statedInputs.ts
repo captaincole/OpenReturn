@@ -1,14 +1,9 @@
 /*
  * What the resolver reads for lines 2b, 2d, 2f, 2j to 2t and 3: the stated
- * adjustments (AMT_ADJUSTMENT_KEYS), the trust and estate K-1 box 12 items, and
- * whether a state refund may sit on Schedule 1 line 1.
+ * adjustments (AMT_ADJUSTMENT_KEYS) and the trust and estate K-1 box 12 items.
  */
 
-import {
-  AMT_ADJUSTMENT_KEYS,
-  getGovernmentPaymentsFacts,
-  readAmtWellGroup,
-} from "../../facts/index.js";
+import { AMT_ADJUSTMENT_KEYS, readAmtWellGroup } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import { num, type ResolverInputs } from "../../resolverInputs.js";
 import { k1ItemsWithRoute, receivedOnReturn } from "../passThrough/receipts.js";
@@ -64,16 +59,6 @@ export function missingAdjustmentAnswers(adjustments: AmtStatedAdjustments): str
   return adjustments.oilGasWells !== undefined && adjustments.independentProducer === undefined
     ? [AMT_ADJUSTMENT_KEYS.independentProducer]
     : [];
-}
-
-/*
- * Line 2b: "Include any refund from Schedule 1 (Form 1040), line 1, that is
- * attributable to state or local income taxes"
- * (irs-6251-inst-2025::sec::line-2b-refund-of-taxes::b01). The engine does not
- * figure Schedule 1 line 1, so a Form 1099-G box 2 refund makes line 2b a gap.
- */
-export function stateTaxRefundOnFile(inputs: ResolverInputs): boolean {
-  return getGovernmentPaymentsFacts(inputs.facts).some((form) => (form.box2 ?? 0) > 0);
 }
 
 /*

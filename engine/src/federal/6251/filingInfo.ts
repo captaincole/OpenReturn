@@ -68,8 +68,6 @@ export interface Form6251FilingInfo
   isoExerciseSpread?: number;
   /** Forms 3921 are on file and the shares were sold in the year of exercise: line 2i is not handled. */
   isoSharesSoldInYear?: boolean;
-  /** Line 2b: a Form 1099-G box 2 refund is on file, so Schedule 1 line 1 (which the engine does not figure) may hold one. */
-  stateTaxRefundOnFile?: boolean;
   /** Lines 2b, 2d, 2f, 2k to 2t and 3: the stated adjustments. */
   amtAdjustments?: AmtStatedAdjustments;
   /** Line 2j and Part III: the trust and estate K-1 box 12 items; undefined with none. */

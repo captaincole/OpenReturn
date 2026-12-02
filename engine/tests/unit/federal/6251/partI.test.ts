@@ -166,7 +166,7 @@ describe("Form 6251 Part I, answers a line waits on", () => {
 });
 
 describe("Form 6251 Part I gaps reach line 4 and Schedule 2", () => {
-  it("a Form 1099-G box 2 refund makes line 2b a gap, and the AMT after it", () => {
+  it("a Form 1099-G box 2 refund: line 2b follows Schedule 1 line 1, and the AMT still computes", () => {
     const form1099G = {
       ...base.facts[0]!,
       id: "f-1099g",
@@ -175,10 +175,12 @@ describe("Form 6251 Part I gaps reach line 4 and Schedule 2", () => {
       value: { payerName: "Washington Department of Revenue", box2: 300 },
     };
     const { line } = evaluate([...base.facts, form1099G]);
-    expect(line(partI("2b_tax_refund"))).toBe("gap");
-    expect(line(partI("4_alternative_minimum_taxable_income"))).toBe("gap");
-    expect(line(partI("11_amt"))).toBe("gap");
-    expect(line("schedule-2.0.line.2_alternative_minimum_tax")).toBe("gap");
+    /* Schedule 1 line 1 has no rule (it reads as blank), so line 1b holds no refund and line 2b takes none out. */
+    expect(line("schedule-1.0.line.1")).toBe("gap");
+    expect(line(partI("2b_tax_refund"))).toBe(-600);
+    expect(line(partI("4_alternative_minimum_taxable_income"))).toBe(248550);
+    expect(line(partI("11_amt"))).toBe(9486);
+    expect(line("schedule-2.0.line.2_alternative_minimum_tax")).toBe(9486);
   });
 
   it("a trust box 12 code G makes line 3 a gap (its line is on the trust's statement)", () => {

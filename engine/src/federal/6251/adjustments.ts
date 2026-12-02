@@ -23,8 +23,6 @@ export type AmtInfo = Form6251FilingInfo & NolDeductionInfo;
 type Form = FormAccessor<Form6251>;
 export type Value = number | Unsupported | undefined;
 
-const STATE_REFUND_GAP =
-  "A Form 1099-G box 2 refund is on file: line 2b takes the part of Schedule 1 line 1 that refunds state or local income taxes (irs-6251-inst-2025::sec::line-2b-refund-of-taxes::b01), and the engine does not figure Schedule 1 line 1.";
 const TRUST_STATEMENT_GAP =
   "A Schedule K-1 (Form 1041) has box 12 code G, H or I: the amount goes on the line of Form 6251 that the trust's statement names (irs-1041k1-inst-2025::sec::box-12-alternative-minimum-tax-items::b01), and the engine does not read that statement.";
 
@@ -40,10 +38,6 @@ const asNegative = (amount: number | undefined): number | undefined => {
   const rounded = asStated(amount);
   return rounded === undefined ? undefined : -rounded;
 };
-
-/* Line 2b's gap: Schedule 1 line 1 may hold a state income tax refund. */
-const line2bGap = (info: AmtInfo): Unsupported | undefined =>
-  info.stateTaxRefundOnFile === true ? unsupported(STATE_REFUND_GAP) : undefined;
 
 /* Line 2e's gap: Schedule 1 line 8a is a gap (nolDeduction.ts). */
 function line2eGap(info: AmtInfo): Unsupported | undefined {
@@ -77,7 +71,6 @@ function line3Gap(info: AmtInfo): Unsupported | undefined {
  */
 export function partIGap(info: AmtInfo): Unsupported | undefined {
   return (
-    line2bGap(info) ??
     line2eGap(info) ??
     line2gGap(info) ??
     (info.isoSharesSoldInYear ? unsupported(ISO_SOLD_IN_YEAR_UNSUPPORTED) : undefined) ??
@@ -95,12 +88,21 @@ export function partIWaits(info: AmtInfo): boolean {
 }
 
 /*
- * Line 2b (irs-6251-inst-2025::sec::line-2b-refund-of-taxes::b01): the refunds
- * of the listed taxes on Schedule 1 line 8z, as a negative amount. The Schedule 1
- * line 1 part is a gap (line2bGap).
+ * Line 2b (irs-6251-inst-2025::sec::line-2b-refund-of-taxes::b01): "Include any
+ * refund from Schedule 1 (Form 1040), line 1, that is attributable to state or
+ * local income taxes", plus the stated refunds of the other listed taxes on
+ * Schedule 1 line 8z, "as a negative amount". Schedule 1 line 1 holds only such
+ * refunds. Line 2b takes out what line 1b took in: while Schedule 1 line 1 has
+ * no rule it reads as blank, line 1b holds no refund, and its part here is blank too.
  */
-export const line2b = (info: AmtInfo): Value =>
-  line2bGap(info) ?? asNegative(adjustmentsOf(info).taxRefundsOnLine8z);
+export function line2b(form: Form, info: AmtInfo): Value {
+  const scheduleOneLine1 = numberOrBlank(form["schedule-1.0.line.1"]);
+  const refunds = sumOrBlank(
+    scheduleOneLine1 !== undefined && scheduleOneLine1 > 0 ? scheduleOneLine1 : undefined,
+    adjustmentsOf(info).taxRefundsOnLine8z,
+  );
+  return asNegative(refunds);
+}
 
 /* Line 2d (::line-2d-depletion::b01): the regular tax deduction less the AMT one. */
 export const line2d = (info: AmtInfo): Value => asStated(adjustmentsOf(info).depletion);

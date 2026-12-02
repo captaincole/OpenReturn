@@ -19,12 +19,7 @@ import { resolve8834Info } from "../8834/resolveInfo.js";
 import { refuelingPersonalPart } from "../8911/resolveInfo.js";
 import { resolveScheduleAInfo } from "../schedule-a/resolveInfo.js";
 import type { Form6251FilingInfo } from "./filingInfo.js";
-import {
-  missingAdjustmentAnswers,
-  stateTaxRefundOnFile,
-  statedAdjustments,
-  trustAmtItems,
-} from "./statedInputs.js";
+import { missingAdjustmentAnswers, statedAdjustments, trustAmtItems } from "./statedInputs.js";
 
 /*
  * irs-6251-inst-2025::sec::who-must-file::b01: attach Form 6251 when line 7 is more
@@ -120,7 +115,6 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
     privateActivityBondInterest: privateActivityBondInterest(inputs),
     isoExerciseSpread: iso.spread,
     isoSharesSoldInYear: iso.soldInYear,
-    stateTaxRefundOnFile: stateTaxRefundOnFile(inputs),
     amtAdjustments,
     ...(trust ? { trustAmtItems: trust } : {}),
   };

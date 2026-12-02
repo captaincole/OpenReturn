@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { line2b, type AmtInfo } from "../../../../src/federal/6251/adjustments.js";
 import {
   atnoldAllowed,
   idcPreference,
@@ -114,5 +115,29 @@ describe("Form 6251 line 2t IDC preference", () => {
     expect(
       line2tPreference({ oilGas, independentProducer: true, linesOneToThreeWithoutIdc: 111000 }),
     ).toBe(0);
+  });
+});
+
+/*
+ * Line 2b (irs-6251-inst-2025::sec::line-2b-refund-of-taxes::b01): the state or
+ * local income tax refund on Schedule 1 line 1, plus the stated line 8z refunds,
+ * as a negative amount. It takes out only what line 1b took in.
+ */
+describe("Form 6251 line 2b", () => {
+  type Line2bForm = Parameters<typeof line2b>[0];
+  const formWith = (scheduleOneLine1: number | undefined) =>
+    ({ "schedule-1.0.line.1": scheduleOneLine1 }) as unknown as Line2bForm;
+  const infoWith = (taxRefundsOnLine8z?: number) =>
+    ({ amtAdjustments: { taxRefundsOnLine8z } }) as unknown as AmtInfo;
+
+  it.each([
+    // label, Schedule 1 line 1, line 8z refunds, line 2b
+    ["Schedule 1 line 1 blank and no line 8z refund: blank", undefined, undefined, undefined],
+    ["Schedule 1 line 1 blank: the line 8z refund only", undefined, 600, -600],
+    ["a Schedule 1 line 1 refund alone", 300, undefined, -300],
+    ["both added", 300, 600, -900],
+    ["a zero Schedule 1 line 1 adds nothing", 0, undefined, undefined],
+  ] as const)("%s", (_, line1, line8z, expected) => {
+    expect(line2b(formWith(line1), infoWith(line8z))).toBe(expected);
   });
 });

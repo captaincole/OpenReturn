@@ -238,7 +238,7 @@ function partIBindings() {
       );
     },
     // MANUAL EDIT: lines 2b, 2d, 2e, 2f, 2h, 2j to 2t and 3 (adjustments.ts).
-    "0.line.2b_tax_refund": (_: Form, info: AmtInfo) => line2b(info),
+    "0.line.2b_tax_refund": (form: Form, info: AmtInfo) => line2b(form, info),
     // MANUAL EDIT: see line2cOutcome; a waiting line stays blank.
     "0.line.2c_investment_interest_expense": (form: Form, info: AmtInfo) => {
       const outcome = line2cOutcome(form, info);
