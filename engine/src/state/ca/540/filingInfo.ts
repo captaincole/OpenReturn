@@ -3,6 +3,15 @@
  * through FilingInfo.
  */
 
+import type {
+  CaContributionCode,
+  CaRentersCreditFactValue,
+  CaThirdPartyDesigneeFactValue,
+  ForeignAddressFactValue,
+  PrincipalResidenceFactValue,
+  RefundDepositAccountFactValue,
+  ReturnPreparerFactValue,
+} from "../../../facts/index.js";
 import type { Schedule8812FilingInfo } from "../../../federal/schedule-8812/filingInfo.js";
 import type { ScheduleAFilingInfo } from "../../../federal/schedule-a/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
@@ -62,4 +71,54 @@ export interface Form540FilingInfo
   caEstimatedAndOtherPayments?: Money;
   /** Separate from the federal refund decision: the two can differ. */
   refundFullOverpaymentCA?: boolean;
+  /** The stated answers the rest of the form reads (answers.ts); undefined when Form 540 does not file. */
+  form540Answers?: Form540Answers;
+}
+
+/* The yes/no choices on Sides 5 and 6 (facts/kinds/caReturnElections.ts). */
+export interface Form540Elections {
+  voterInformation?: boolean;
+  healthCoverageInformation?: boolean;
+  organDonorTaxpayer?: boolean;
+  organDonorSpouse?: boolean;
+  thirdPartyDesignee?: CaThirdPartyDesigneeFactValue;
+}
+
+/* The header answers (facts/kinds/returnHeader.ts). */
+export interface Form540HeaderAnswers {
+  suffix?: string;
+  spouseSuffix?: string;
+  priorLastName?: string;
+  spousePriorLastName?: string;
+  additionalAddressInformation?: string;
+  privateMailbox?: string;
+  foreignAddress?: ForeignAddressFactValue;
+  principalResidence?: PrincipalResidenceFactValue;
+  qualifyingSurvivingSpouseChildName?: string;
+}
+
+export interface Form540Answers {
+  header: Form540HeaderAnswers;
+  /* Line 6 (facts/kinds/caDependentOfAnother.ts); undefined when not stated. */
+  claimableTaxpayer?: boolean;
+  claimableSpouse?: boolean;
+  /* Line 46: the Nonrefundable Renter's Credit Qualification Record. */
+  rentersRecord?: CaRentersCreditFactValue;
+  /* Line 73: Forms 592-B and 593, cents kept (facts/kinds/caReturnAmounts.ts). */
+  withholding592B?: number;
+  withholding593?: number;
+  /* Line 91: the Estimated Use Tax Lookup Table is used for the small purchases. */
+  useTaxLookupTable?: boolean;
+  /* Line 98. */
+  appliedTo2026EstimatedTax?: number;
+  /* Line 112. */
+  interestAndPenalties?: number;
+  /* Codes 400 to 449 (facts/kinds/caContributions.ts). */
+  contributions: Partial<Record<CaContributionCode, number>>;
+  /* Lines 116 and 117 (facts/kinds/caRefundDeposit.ts). */
+  depositAccount1?: RefundDepositAccountFactValue;
+  depositAccount2?: RefundDepositAccountFactValue;
+  elections: Form540Elections;
+  /* The paid preparer block (facts/kinds/returnPreparer.ts). */
+  preparer?: ReturnPreparerFactValue;
 }

@@ -17,7 +17,7 @@
  * and after FTB 3503's in Section B2), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
- * form files. Line 46 stays unsupported in bindings.ts and reads as blank.
+ * form files. Line 46 is the renter's credit (rentersCredit.ts).
  */
 
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
@@ -77,15 +77,12 @@ import {
   HISTORIC_REHAB_CREDIT_NAME,
   historicRehabCreditOnReturn,
 } from "../3835/creditUsed.js";
-import {
-  claimsHouseholdCredit,
-  householdCreditsOnReturn,
-  rentersCreditOnReturn,
-} from "../schedule-p/sectionB1.js";
+import { claimsHouseholdCredit, householdCreditsOnReturn } from "../schedule-p/sectionB1.js";
 import { OTHER_STATE_CREDIT_CODE, OTHER_STATE_CREDIT_NAME } from "../schedule-s/lines.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
+import { rentersCreditWaits } from "./rentersCredit.js";
 
 const files3506 = (info: Form540FilingInfo) => info.mustFile?.["form-3506"]?.value === true;
 const ftb3506Credit = (form: Form540Form) =>
@@ -114,17 +111,6 @@ export const line40ChildDependentCareCredit: Form540Line<"line.40_child_dependen
   if (info.mustFile?.["schedule-p"]?.value !== true) return credit;
   return numberOrBlank(form["schedule-p.1.part3.5_child_dependent_care_credit_col_b"]);
 };
-
-/*
- * Line 46, the nonrefundable renter's credit: the Nonrefundable Renter's
- * Credit Qualification Record (ca-540-inst-2025::sec::line-46-nonrefundable-renter-s-credit::b01),
- * and with Schedule P (540) completed its Section B1 line 15 column (b)
- * (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01). The record
- * and the limit are Schedule P's (schedule-p/sectionB1.ts). With no record
- * the line keeps its reason, unless California AGI is over the limit: no credit.
- */
-export const line46RentersCredit: Form540Line<"line.46_renters_credit"> = (form, info) =>
-  rentersCreditOnReturn((fieldId) => form[fieldId], info);
 
 type OtherCredit = { name: string; code: string; amount: number };
 
@@ -439,6 +425,7 @@ export const line45SchedulePCredits: Form540Line<"line.45_schedule_p_credits"> =
  * while another credit waits, and has the gap of one that has a gap.
  */
 export const line47TotalCredits: Form540Line<"line.47_total_credits"> = (form, info) => {
+  if (rentersCreditWaits(form, info)) return undefined;
   const credits = CREDIT_LINES.map((id) => form[id]);
   const others = otherCredits(form, info);
   if (others === undefined || isGap(others)) return others;
@@ -454,7 +441,8 @@ export const line48TaxAfterCredits: Form540Line<"line.48_tax_after_credits"> = (
   const tax = form["line.35_total_tax_after_credits"];
   if (typeof tax !== "number") return undefined;
   const credits = form["line.47_total_credits"];
-  if (files3506(info) && credits === undefined) return undefined;
+  if ((files3506(info) || rentersCreditWaits(form, info)) && credits === undefined)
+    return undefined;
   const others = otherCredits(form, info);
   if (others === undefined || isGap(others)) return others;
   return atLeast(0, sum(tax, credits === undefined ? 0 : -credits));
