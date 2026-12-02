@@ -114,7 +114,7 @@ describe("Form 8995-A Part IV on a whole return (desala)", () => {
   });
 
   it("dividends above the carryforward: line 30 takes the rest, line 40 is 0", () => {
-    const dividends = { ...(base.facts.find((f) => f.key === DIVIDENDS)!.value as object) };
+    const dividends = { ...(base.facts.find((fact) => fact.key === DIVIDENDS)!.value as object) };
     const facts = factsWith({ [DIVIDENDS]: { ...dividends, box1a: 9000, box5: 9000 } });
     const { line, value } = evaluate(facts);
     expect(line("1.line.28")).toBe(9000);
@@ -156,16 +156,16 @@ describe("Form 8995-A Part IV on a whole return (desala)", () => {
   });
 
   it("a single filer: the name line holds the filer alone", () => {
-    const decisions = base.decisions.map((d) =>
-      d.decisionKey === "decisions.scope.filing_status"
+    const decisions = base.decisions.map((row) =>
+      row.decisionKey === "decisions.scope.filing_status"
         ? decisionRow({
             userId: base.userId,
             taxYear: base.taxYear,
-            key: d.decisionKey,
+            key: row.decisionKey,
             decision: "single",
             rationale: "test",
           })
-        : d,
+        : row,
     );
     const { line } = evaluate(base.facts, decisions);
     expect(line("0.header.name")).toBe("Desala Tarrowind");
