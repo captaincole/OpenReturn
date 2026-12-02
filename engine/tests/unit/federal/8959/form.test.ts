@@ -180,6 +180,15 @@ describe("Form 8959 railroad W-2 gaps", () => {
     }
   });
 
+  it("a railroad W-2 alone with no RRTA compensation entry leaves who files open, not 'does not file'", () => {
+    const rail = railroadW2([
+      { label: "RR wages", amount: 260000 },
+      { label: "Tier 1 tax", amount: 10918.2 },
+    ]);
+    const run = evaluate([w2Fact("rail", rail)]);
+    expect(run.files("form-8959")).toBeUndefined();
+  });
+
   it("RRTA compensation over $200,000 and no Additional Medicare Tax entry: lines 23 and 24 are gaps", () => {
     const rail = railroadW2([{ label: "RRTA compensation", amount: 260000 }]);
     const run = evaluate([w2Fact("rail", rail), w2Fact("analytics", corinneW2)]);

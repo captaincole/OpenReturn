@@ -92,11 +92,13 @@ function mustFileFallbacks(inputs: ResolverInputs, amounts: MustFileAmounts): Mu
   const threshold = status ? ADDITIONAL_MEDICARE_THRESHOLDS[status] : undefined;
   const overThreshold = total > highest;
   const railroadOver = railroad.overOneW2 || railroadTotal > highest;
+  // A railroad W-2 whose RRTA compensation the engine cannot read never decides "does not file".
+  const railroadKnown = railroad.compensationGap === undefined;
   const decided =
     overOneW2 ||
     overThreshold ||
     railroadOver ||
-    (seIncome !== undefined && total <= lowest && railroadTotal <= lowest);
+    (seIncome !== undefined && railroadKnown && total <= lowest && railroadTotal <= lowest);
   if (!decided) return [];
   const railroadRule =
     railroad.compensation === undefined
