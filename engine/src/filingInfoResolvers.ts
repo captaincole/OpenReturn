@@ -77,6 +77,7 @@ import { californiaWithholdingOtherForms } from "./state/ca/540/withholding.js";
 import { form540MustFile } from "./state/ca/540nr/mustFile.js";
 import { resolveActivityAdjustments } from "./state/ca/schedule-ca/activities.js";
 import type { ScheduleCaFilingInfo } from "./state/ca/schedule-ca/filingInfo.js";
+import { resolveStatedAdjustments } from "./state/ca/schedule-ca/statedAdjustments.js";
 import { phone, ssn } from "./values.js";
 
 export { resolveSchedule1Info } from "./federal/schedule-1/resolveInfo.js";
@@ -243,6 +244,8 @@ export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingI
     },
     caInvestmentFees,
     ...activities,
+    // The columns B and C the taxpayer states (schedule-ca/statedAdjustments.ts).
+    ...resolveStatedAdjustments(inputs),
   };
 }
 

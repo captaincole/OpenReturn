@@ -4,6 +4,7 @@ import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
 import { defineForm, type FormAccessor, type FormSpec } from "../../../defineForm.js";
 import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
+import { alimonyBindings } from "./alimony.js";
 import { answerLines } from "./answerLines.js";
 import { canceledDebtBindings } from "./canceledDebt.js";
 import {
@@ -27,6 +28,8 @@ import { movingExpenseBindings } from "./movingExpenses.js";
 import { naturalHeritageBindings } from "./naturalHeritage.js";
 import { nolDeductionBindings } from "./nolDeduction.js";
 import { otherGainsBindings } from "./otherGains.js";
+import { partIIStatedBindings } from "./partIIStated.js";
+import { partIStatedBindings } from "./partIStated.js";
 import { withRdpColumnA } from "./rdpColumnA.js";
 import { sectionCBindings } from "./sectionC.js";
 import { sectionInclusionBindings } from "./sectionInclusion.js";
@@ -141,6 +144,12 @@ function adjustmentsTotalFederal(form: FormAccessor<ScheduleCa>) {
  */
 const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   ...sectionCBindings,
+  // Part I column A copies and the columns B and C the taxpayer states (partIStated.ts).
+  ...partIStatedBindings,
+  // Lines 2a and 19a column C: alimony California still counts (alimony.ts).
+  ...alimonyBindings,
+  // Part II line 4 column C and the stated Part II amounts (partIIStated.ts).
+  ...partIIStatedBindings,
   // MANUAL EDIT: lines 8d and 24j from federal Form 2555 (foreignExclusion.ts).
   ...foreignExclusionBindings,
   // MANUAL EDIT: lines 8n and 8o from federal Schedule 1, taken out in column B (sectionInclusion.ts).
@@ -583,173 +592,13 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
 // MANUAL EDIT: the FTB 3504 exemption on lines 1a, 1z, 8z, 10 and Part II lines 24 and 29 (tribalExemption.ts).
 export const SCHEDULE_CA_BINDINGS: Bindings = withTribalExemption(BINDINGS_BEFORE_FTB_3504);
 
+/*
+ * Every field has a rule: a case the engine cannot figure is unsupported(reason)
+ * inside its binding. Schedule CA (540NR) reads this list (fromScheduleCa.ts).
+ */
 export const SCHEDULE_CA_UNSUPPORTED: NonNullable<
   FormSpec<ScheduleCa, ScheduleCaFilingInfo>["unsupported"]
-> = {
-  "0.line.1b_federal":
-    "Household-employee wages not reported on W-2 (federal 1040 line 1b) — no scenario modeled yet.",
-  "0.line.1d_federal":
-    "Medicaid waiver payments not reported on W-2 (federal 1040 line 1d) — no scenario modeled yet.",
-  "0.line.1e_federal":
-    "Taxable dependent care benefits from Form 2441 (federal 1040 line 1e) — no scenario modeled yet.",
-  "0.line.1h_federal": "Other earned income (federal 1040 line 1h) — no scenario modeled yet.",
-  "0.line.2a_federal": "Tax-exempt interest (federal 1040 line 2a) — no scenario modeled yet.",
-  "3.line.c25_additions":
-    "Line 25 col C — aggregates 24a-24z col C; all upstream rows are unsupported.",
-  "0.line.1b_subtractions":
-    "CA-specific subtraction adjustments to household employee wages not on W-2; no scenario modeled yet.",
-  "0.line.1b_additions":
-    "CA-specific addition adjustments to household employee wages not on W-2; no scenario modeled yet.",
-  "0.line.1c_subtractions":
-    "CA-specific subtraction adjustments to tip income; no scenario modeled yet.",
-  "0.line.1c_additions":
-    "No CA-specific addition scenario for tip income (line 1c). CA generally follows federal treatment; any addition would require FTB Pub 1001 guidance we haven't ingested. No known fact/decision path.",
-  "0.line.1d_subtractions":
-    "No CA-specific subtraction scenario for Medicaid waiver payments. CA may exclude certain nontaxable Medicaid waiver payments per FTB Pub 1001, but no ingestion path or worked example exists yet.",
-  "0.line.1d_additions":
-    "No CA-specific addition scenario for Medicaid waiver payments (line 1d). No known fact/decision path exists yet.",
-  "0.line.1e_subtractions":
-    "No CA-specific subtraction scenario for taxable dependent care benefits (line 1e). CA generally conforms to federal; any adjustment would require Form 2441 CA-equivalent ingestion not yet built.",
-  "0.line.1e_additions":
-    "No CA-specific addition scenario for taxable dependent care benefits (line 1e). No known fact/decision path exists yet.",
-  "0.line.1f_subtractions":
-    "No CA-specific subtraction scenario for employer-provided adoption benefits (line 1f). CA may have different exclusion rules per FTB Pub 1001 but no ingestion path or worked example exists yet.",
-  "0.line.1f_additions":
-    "No CA-specific addition scenario for employer-provided adoption benefits (line 1f). No known fact/decision path exists yet.",
-  "0.line.1g_subtractions":
-    "No CA-specific subtraction scenario for Form 8919 wages has been modeled; no fact ingestion path exists for this adjustment.",
-  "0.line.1g_additions":
-    "No CA-specific addition scenario for Form 8919 wages has been modeled; no fact ingestion path exists for this adjustment.",
-  "0.line.1h_subtractions":
-    "CA subtractions for 'other earned income' (line 1h) depend on taxpayer-specific scenarios (e.g. ridesharing fringe benefits, CQSO exclusion) that have no ingested fact path yet.",
-  "0.line.1i_additions":
-    "Nontaxable combat pay addition applies only to active-duty military taxpayers in designated combat zones; no military/combat-zone fact ingestion scenario has been built yet.",
-  "0.line.2b_subtractions":
-    "CA-specific subtractions to taxable interest (e.g. interest on US obligations exempt in CA) require fact ingestion we haven't built yet — no scenario modeled.",
-  "0.line.2b_additions":
-    "CA-specific additions to taxable interest (e.g. interest on other-state obligations taxable in CA) require fact ingestion we haven't built yet — no scenario modeled.",
-  "0.line.3b_subtractions":
-    "CA-specific subtractions to ordinary dividends (e.g. dividends from children included on parent's federal return but reported on child's CA return) require scenarios we haven't built yet.",
-  "0.line.3b_additions":
-    "CA-specific additions to ordinary dividends (CFC dividends, RIC capital gain distributions, pre-1987 S-corp earnings, etc.) require scenarios we haven't built yet.",
-  "0.line.4b_subtractions":
-    "CA IRA/pension subtraction adjustments (e.g. Tier 2 railroad retirement, three-year rule annuities) require ingestion of RRB-1099-R and specialized pension facts we don't yet model. No worked scenario exists for this.",
-  "0.line.4b_additions":
-    "CA IRA distribution addition adjustments (e.g. pre-1987 annuity rule elections) require specialized pension/annuity facts not yet modeled. No worked scenario exists.",
-  "0.line.5b_additions":
-    "CA pension/annuity addition adjustments (pre-1987 three-year rule elections where CA uses different tax treatment) require specialized pension facts not yet modeled. No worked scenario exists.",
-  "0.line.b1_federal":
-    "Federal Schedule 1 (Form 1040) line 1 (taxable state/local tax refunds) is not exposed as an individual fieldId in the ingested form-1040 catalog — only the Schedule 1 total (line 10) flows into form-1040 line 8. No individual Schedule 1 line facts are ingested yet.",
-  "0.line.b1_subtractions":
-    "CA subtraction for state income tax refunds (not taxable in CA) requires knowledge of the taxable refund amount from federal Schedule 1 line 1, which is not ingested as a separate fact or field.",
-  "0.line.b2a_additions":
-    "CA addition for alimony received under post-2018 or post-2025 agreements requires alimony fact data and divorce agreement date logic not yet ingested or modeled.",
-  "1.line.b8b_subtractions":
-    "CA subtracts California lottery winnings from gambling income. No CA lottery winnings fact category exists, and the column A source (Schedule 1 line 8b) is not ingested. This subtraction requires a scenario with CA lottery income.",
-  "1.line.b8e_additions":
-    "Column C adds an Archer MSA rolled over to an HSA (ca-540-sched-ca-inst-2025::sec::line-8-other-income::b02); no fact splits Form 8853 line 6b between rollovers to an HSA and other amounts.",
-  "1.line.b8g_federal":
-    "Alaska Permanent Fund dividends — niche income type specific to Alaska residents; no fact ingestion path exists.",
-  "1.line.b8j_federal":
-    "Activity not engaged in for profit (hobby) income from federal Schedule 1 line 8j — no fact ingestion path for hobby income exists yet.",
-  "1.line.b8k_additions":
-    "Stock options CA addition adjustment requires stock option / equity compensation fact ingestion — no scenario built yet.",
-  "1.line.b8l_federal":
-    "Rental of personal property income (not a rental business) has no fact ingestion path yet — no scenario built for this income type.",
-  "1.line.b8m_federal":
-    "Olympic and Paralympic medal/USOC prize money income has no fact ingestion path — no athlete scenario built yet.",
-  "1.line.b8q_federal":
-    "No fact ingestion path for ABLE account distributions; no scenario modeled yet.",
-  "1.line.b8r_federal":
-    "No fact ingestion path for scholarship/fellowship grants not reported on W-2; no scenario modeled yet.",
-  "1.line.b8s_federal":
-    "No fact ingestion path for nontaxable Medicaid waiver payments included on 1040 line 1a/1d; no scenario modeled yet.",
-  "1.line.b8t_federal":
-    "No fact ingestion path for pensions/annuities from nonqualified deferred compensation or nongovernmental 457 plans; no scenario modeled yet.",
-  "1.line.b8u_federal":
-    "No fact ingestion path for wages earned while incarcerated; no scenario modeled yet.",
-  "1.line.b8v_federal":
-    "No fact ingestion path for digital assets received as ordinary income (forks, staking, mining) not reported elsewhere; no scenario modeled yet.",
-  "1.line.b8v_subtractions":
-    "No CA-specific subtraction rules ingested for digital asset ordinary income; no scenario modeled yet.",
-  "1.line.b8v_additions":
-    "No CA-specific addition rules ingested for digital asset ordinary income; no scenario modeled yet.",
-  "2.line.c19a_additions":
-    "CA addition for alimony paid (post-2018/post-2025 divorce agreements differ between federal and CA law) requires an alimony scenario; no such scenario or fact ingestion path exists yet.",
-  "2.line.c19b_recipient_last_name":
-    "Last name of alimony recipient — requires an alimony-paid scenario with recipient identity facts; no such scenario or fact ingestion path exists yet.",
-  "2.line.c20_subtractions":
-    "CA subtraction adjustment to IRA deduction (line 20 col B) — requires knowledge of CA vs. federal IRA deductibility differences and no fact ingestion path exists yet.",
-  "2.line.c20_additions":
-    "CA addition adjustment to IRA deduction (line 20 col C) — requires knowledge of CA vs. federal IRA deductibility differences and no fact ingestion path exists yet.",
-  "3.line.c24b_federal":
-    "Deductible expenses for personal-property rental (Schedule 1 line 24b) — no personal-property-rental expense fact ingestion path exists yet.",
-  "3.line.c24b_subtractions":
-    "CA subtraction for personal-property rental deductible expenses (line 24b col B) — no personal-property-rental expense fact ingestion path exists yet.",
-  "3.line.c24b_additions":
-    "CA-specific addition for deductible expenses related to personal property rental income (line 8l). No fact ingestion path for personal property rental adjustments exists yet.",
-  "3.line.c24c_federal":
-    "Federal amount for nontaxable Olympic/Paralympic medal value deduction (Schedule 1 line 24c). No ingestion for Olympic prize/medal income scenarios.",
-  "3.line.c24c_subtractions":
-    "CA subtraction for nontaxable Olympic/Paralympic medal value. No ingestion for Olympic prize/medal income scenarios.",
-  "3.line.c24d_subtractions":
-    "CA subtraction for reforestation amortization and expenses. No ingestion for reforestation/forestry business scenarios.",
-  "3.line.c24f_subtractions":
-    "CA subtraction for IRC Section 501(c)(18)(D) pension plan contributions. No ingestion for this niche pension contribution type.",
-  "3.line.c24f_additions":
-    "CA addition for IRC Section 501(c)(18)(D) pension plan contributions. No ingestion for this niche pension contribution type.",
-  "3.line.c24g_federal":
-    "Federal amount for contributions by certain chaplains to IRC Section 403(b) plans (Pub. 517). No ingestion for chaplain/clergy 403(b) scenarios.",
-  "3.line.c24g_subtractions":
-    "Chaplain IRC §403(b) plan contribution subtractions require a chaplain-specific fact we have not yet ingested; no scenario built for this.",
-  "3.line.c24g_additions":
-    "Chaplain IRC §403(b) plan contribution additions require a chaplain-specific fact we have not yet ingested; no scenario built for this.",
-  "3.line.c24k_federal":
-    "Excess deductions of IRC §67(e) expenses from Schedule K-1 (Form 1041) require estate/trust K-1 fact ingestion we have not yet built; no such scenario exists.",
-  "3.line.c24z_income_type":
-    "Free-text description for catch-all 'other adjustments' line 24z; no structured fact ingestion covers arbitrary other adjustments.",
-  "3.line.c24z_federal":
-    "Catch-all 'other adjustments' line 24z amount; no structured fact ingestion covers arbitrary other adjustments.",
-  "3.line.c24z_subtractions":
-    "Line 24z 'Other adjustments' Column B subtractions is a free-form catch-all for miscellaneous CA-specific subtraction adjustments not covered by lines 24a–24k. No fact or decision maps to this; needs scenario-specific ingestion.",
-  "3.line.c24z_additions":
-    "Line 24z 'Other adjustments' Column C additions is a free-form catch-all for miscellaneous CA-specific addition adjustments. No fact or decision maps to this; needs scenario-specific ingestion.",
-  "4.page2.medical_line4_additions":
-    "Line 4 col C takes CA-only medical expenses: self-employed health insurance for CA employees (no fact kind) and HSA-paid expenses over the floor (Form 8889 line 15 exists but is not wired to this line yet).",
-  "4.page2.taxes_6_subtractions":
-    "Line 6 col B (foreign income taxes, generation-skipping transfer tax) needs Schedule A line 6 detail, which has no data path.",
-  "4.page2.taxes_6_additions":
-    "Line 6 col C (foreign property taxes) has no fact kind or decision.",
-  "4.page2.interest_8b_additions":
-    "Line 8b col C needs the federal limit on non-1098 mortgage interest (Pub. 936); not modeled.",
-  "4.page2.interest_8c_additions":
-    "Line 8c col C needs the federal limit on non-1098 points (Pub. 936); not modeled.",
-  "4.page2.interest_8e_subtractions":
-    "Line 8e col B has no column B rows on lines 8a–8c, and the instructions name no subtraction for line 8.",
-  "5.page2.charity_11_additions": "The instructions name no column C adjustment for line 11.",
-  "5.page2.charity_12_additions": "The instructions name no column C adjustment for line 12.",
-  "5.page2.charity_13_subtractions":
-    "Line 13 col B (expired CA conservation carryover, pre-2002 appreciated stock) needs a CA carryover history; no fact kind holds it.",
-  "5.page2.charity_13_additions":
-    "Line 13 col C (a CA carryover larger than the federal) needs a CA carryover history; no fact kind holds it.",
-  "5.page2.charity_14_additions":
-    "Line 14 col C totals lines 11–13 col C; every upstream row is unsupported.",
-  "5.page2.casualty_15_subtractions":
-    "Line 15 col B needs a Form 4684 recomputed with CA amounts; no Form 4684 data path exists.",
-  "5.page2.casualty_15_additions":
-    "Line 15 col C needs a Form 4684 recomputed with CA amounts; no Form 4684 data path exists.",
-  "5.page2.other_deductions_16_subtractions":
-    "Line 16 col B (CA lottery losses, federal estate tax, repaid Social Security) needs Schedule A line 16 detail, which has no data path.",
-  "5.page2.other_deductions_16_additions":
-    "Line 16 col C (claim-of-right deduction, Form 2106 recomputed with CA amounts) has no fact kind or decision.",
-  "5.page2.job_expenses_19":
-    "Line 19 needs federal Form 2106 line 10 recomputed with CA amounts; no Form 2106 or unreimbursed-employee-expense fact kind exists.",
-  "5.page2.job_expenses_20": "Line 20 tax preparation fees have no fact kind.",
-  "5.page2.other_adjustments_27_type":
-    "Line 27 other adjustments (adoption cost credit, nontaxable-income expenses, legislator travel, utility-loan interest) have no fact kind or decision.",
-  "5.page2.other_adjustments_27_amount":
-    "Line 27 other adjustments (adoption cost credit, nontaxable-income expenses, legislator travel, utility-loan interest) have no fact kind or decision.",
-};
+> = {};
 
 export function register(): void {
   // MANUAL EDIT: an RDP filing takes column A from Schedule RDP (rdpColumnA.ts).
