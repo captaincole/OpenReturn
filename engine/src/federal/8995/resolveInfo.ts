@@ -1,4 +1,5 @@
-import type { ResolverInputs } from "../../resolverInputs.js";
+import { QBI_REIT_PTP_LOSS_CARRYFORWARD_KEY } from "../../facts/index.js";
+import { num, type ResolverInputs } from "../../resolverInputs.js";
 import {
   k1sWithoutCarriedQbiAnswer,
   rentalsWithUnmodeledQbi,
@@ -16,6 +17,8 @@ import type { Form8995FilingInfo } from "./filingInfo.js";
 export function resolve8995Info(inputs: ResolverInputs): Form8995FilingInfo {
   return {
     mustFile: { "form-8995": qbiMustFile(inputs, "form-8995") },
+    // Optional by design: absent means no carryforward (optionalInputs/federal-8995.ts).
+    form8995PriorYearReitPtpLoss: num(inputs, QBI_REIT_PTP_LOSS_CARRYFORWARD_KEY),
     missingInputs: {
       "form-8995": [
         ...rentalsWithoutQbiAnswer(inputs),

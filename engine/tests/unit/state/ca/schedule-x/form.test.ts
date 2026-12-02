@@ -104,10 +104,23 @@ describe("Schedule X who files", () => {
   });
 });
 
-describe("with no Schedule X, Form 540 is unchanged", () => {
-  it("every Form 540 result is the same with and without the schedule and its fact", () => {
-    const without = evaluate(factsWith({}, [CA_AMENDED_RETURN_KEY]), [NO_X]).form540();
-    expect(evaluate().form540()).toEqual(without);
+/*
+ * "Complete an amended Form 540 and check the box at the top of Form 540
+ * indicating AMENDED return. Attach Schedule X"
+ * (ca-540-inst-2025::sec::before-you-begin::b02): Schedule X checks the box.
+ */
+const AMENDED_BOX = "form-540.header.is_amended_return";
+
+describe("with no Schedule X, Form 540 is unchanged but for the AMENDED box", () => {
+  it("every other Form 540 result is the same with and without the schedule and its fact", () => {
+    const { [AMENDED_BOX]: boxWithout, ...without } = evaluate(
+      factsWith({}, [CA_AMENDED_RETURN_KEY]),
+      [NO_X],
+    ).form540();
+    const { [AMENDED_BOX]: boxWith, ...withX } = evaluate().form540();
+    expect(withX).toEqual(without);
+    expect(boxWith).toMatchObject({ ok: true, value: true });
+    expect(boxWithout).toMatchObject({ ok: false });
   });
 });
 

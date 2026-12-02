@@ -31,7 +31,6 @@ import { repealedCreditScheduleLine } from "./scheduleLine.js";
 type ReadField = (fieldId: string) => unknown;
 
 const LINE_35 = "form-540.line.35_total_tax_after_credits";
-const SCHEDULE_P_AMT = "schedule-p.1.line.26_alternative_minimum_tax";
 
 const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 export const files3540 = (info: BaseFilingInfo) => files(info, "form-3540");
@@ -56,9 +55,6 @@ const SAME_CODE_TWICE = unsupported(
 );
 const NO_SCHEDULE_P = unsupported(
   "A Section A2 or Section C credit cannot reduce tax below tentative minimum tax, which Schedule P (540) figures; the decision says Schedule P (540) does not file, though such a credit attaches it (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01).",
-);
-const SECTION_C_CREDIT = unsupported(
-  "The solar energy credits (codes 180 and 181) can also reduce AMT in Schedule P (540) Section C (ca-540-sched-p-inst-2025::sec::credit-table::b05, ::b08); with AMT owed and a carryover left after Section B2, the engine does not fill Section C.",
 );
 
 const unknownCode = (code: string) =>
@@ -136,7 +132,12 @@ export interface RepealedCreditUsed extends RepealedCreditOffer {
   used: number;
 }
 
-/* With Schedule P (540): column (b) of the credit's line, and the Section C check. */
+/*
+ * With Schedule P (540): column (b) of the credit's line. A solar energy
+ * credit (180, 181) left over after Section B2 reduces AMT in Section C
+ * (sectionCUsed); Form 540 lines 43 to 45 take only this Section B2 part, and
+ * Form 540 line 61 takes the AMT that Section C leaves.
+ */
 function usedOnScheduleP(
   read: ReadField,
   info: BaseFilingInfo,
@@ -145,13 +146,24 @@ function usedOnScheduleP(
 ): number | Unsupported | undefined {
   const place = repealedCreditScheduleLine(read, info, offer.section, index);
   if (place === undefined || isGap(place)) return place;
-  const used = numberOrBlank(
-    read(`schedule-p.${place.page}.part3.${place.line}_credit_used_col_b`),
-  );
-  if (used === undefined || repealedCreditOf(offer.code)?.alsoSectionC !== true) return used;
-  const amt = numberOrBlank(read(SCHEDULE_P_AMT));
-  if (amt === undefined) return undefined;
-  return amt > 0 && offer.available > used ? SECTION_C_CREDIT : used;
+  return numberOrBlank(read(`schedule-p.${place.page}.part3.${place.line}_credit_used_col_b`));
+}
+
+/* Schedule P (540) Section C, column (b): line 23 for code 180, line 24 for code 181. */
+const SECTION_C_USED: Readonly<Record<string, string>> = {
+  "180": "schedule-p.3.part3.23_solar_energy_carryover_credit_used_col_b",
+  "181": "schedule-p.3.part3.24_commercial_solar_carryover_credit_used_col_b",
+};
+
+/*
+ * The part of a solar energy credit used against AMT in Schedule P (540)
+ * Section C: 0 for any other code, with no Schedule P (540), or with the line
+ * blank (no carryover left, or no AMT line reached).
+ */
+export function sectionCUsed(read: ReadField, info: BaseFilingInfo, code: string): number {
+  const field = SECTION_C_USED[code];
+  if (field === undefined || !files(info, "schedule-p")) return 0;
+  return numberOrBlank(read(field)) ?? 0;
 }
 
 /*

@@ -24,12 +24,28 @@ const info = {
 const returnAmounts = { "form-1040.line.22": 70000, "form-1040.line.25d": 50000 };
 
 describe("Form 2210 Part I line 2: household employment taxes (line-2::b01)", () => {
-  it("Schedule H line 9 Yes: FUTA is not figured, so the form is a gap", () => {
+  it("Schedule H Part III: Schedule 2 line 9 (Schedule H line 26) counts on line 2", () => {
     const outcome = form2210Outcome(
-      { ...returnAmounts, "schedule-h.0.line.9_yes": true, "schedule-h.0.line.8": 9180 },
+      {
+        ...returnAmounts,
+        "schedule-h.0.line.9_yes": true,
+        "schedule-h.1.line.27_yes": true,
+        "schedule-h.1.line.26": 9600,
+        "schedule-2.0.line.9_household_employment_taxes": 9600,
+      },
       info,
     );
-    expect(outcome.kind).toBe("gap");
+    expect(outcome.kind).toBe("figured");
+    if (outcome.kind !== "figured") return;
+    expect(outcome.result.partI).toMatchObject({ line2: 9600 });
+  });
+
+  it("Schedule H Part III with line 26 still blank: the form waits", () => {
+    const outcome = form2210Outcome(
+      { ...returnAmounts, "schedule-h.0.line.9_yes": true, "schedule-h.1.line.27_yes": true },
+      info,
+    );
+    expect(outcome.kind).toBe("waiting");
   });
 
   it("Schedule H line 9 No: Schedule 2 line 9 counts on line 2", () => {

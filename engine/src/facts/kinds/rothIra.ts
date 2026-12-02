@@ -13,8 +13,31 @@ export interface RothIraFactValue {
   firstTimeHomebuyerExpenses?: number;
   /* Line 22: basis in regular Roth IRA contributions. */
   contributionBasis?: number;
-  /* Line 24: basis in conversions and in rollovers from qualified plans. */
+  /*
+   * Line 24: basis in conversions and in rollovers from qualified plans, as of
+   * the end of 2024 (the line 24 chart or the total of earlier conversions),
+   * plus 2025 rollovers from a qualified plan. The engine adds this year's
+   * Form 8606 line 16 (irs-8606-inst-2025::sec::line-24::b01).
+   */
   conversionAndRolloverBasis?: number;
+  /*
+   * Line 20: the qualified first-time homebuyer distributions of earlier years;
+   * line 20 is at most $10,000 less them (irs-8606-inst-2025::sec::line-20::b01). Absent: none.
+   */
+  priorFirstTimeHomebuyerDistributions?: number;
+  /*
+   * 2025 Line 25c Worksheet line 3: repayments, within the 3-year repayment
+   * period, of the qualified birth or adoption, emergency personal expense,
+   * domestic abuse and terminal illness distributions on line 19
+   * (irs-8606-inst-2025::sec::2025-line-25c-worksheet-2::b02). The repaid
+   * distributions stay on line 19, so not in `notOnLine19`. Absent: none.
+   */
+  repaymentsOfRepayableDistributions?: number;
+  /*
+   * Line 22: line 5 of the Line 25c Worksheet of the last earlier Form 8606 with
+   * Part III, not yet added to a line 22 (irs-8606-inst-2025::sec::line-22::b01). Absent: none.
+   */
+  earlierWorksheetBasis?: number;
 }
 
 const AMOUNT_FIELDS: Array<keyof RothIraFactValue> = [
@@ -22,6 +45,9 @@ const AMOUNT_FIELDS: Array<keyof RothIraFactValue> = [
   "firstTimeHomebuyerExpenses",
   "contributionBasis",
   "conversionAndRolloverBasis",
+  "priorFirstTimeHomebuyerDistributions",
+  "repaymentsOfRepayableDistributions",
+  "earlierWorksheetBasis",
 ];
 
 export function makeRothIraFactKey(owner: IraOwner): string {

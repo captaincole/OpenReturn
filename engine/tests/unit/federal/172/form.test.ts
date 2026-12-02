@@ -131,6 +131,21 @@ describe("Form 172 on galina's return", () => {
     expect(run.value("form-172", LINE_24)).toBe(-60000);
   });
 
+  it("the fiscal-year and foreign-address spaces are blank by rule, not gaps", () => {
+    const run = evaluate(galina, galina.facts);
+    expect(run.value("form-172", "0.header.calendar_year")).toBe("2025");
+    for (const id of [
+      "0.header.tax_year_beginning",
+      "0.header.tax_year_ending",
+      "0.header.foreign_country",
+      "0.header.foreign_province",
+      "0.header.foreign_postal_code",
+    ]) {
+      expect(run.field("form-172", id)).toMatchObject({ ok: false });
+      expect(run.field("form-172", id)).not.toMatchObject({ unsupported: true });
+    }
+  });
+
   it("the explicit decision keeps the form off the return", () => {
     const decisions = [
       ...galina.decisions,

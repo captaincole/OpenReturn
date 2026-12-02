@@ -1,7 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm } from "../../defineForm.js";
-import { sumWhenAllKnown } from "../../lineAmount.js";
+import { isUnsupported, sumWhenAllKnown } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
@@ -9,6 +9,7 @@ import { form4797Files, scheduleOneLine4 } from "../4797/receivers.js";
 import { form5471Line8n } from "../5471/receivers.js";
 import { selfEmployedHealthDeduction } from "../7206/results.js";
 import { files8853, form8853Total } from "../8853/results.js";
+import { line13OverCopies } from "../8889/priorExcess.js";
 import { sumOverCopies } from "../8889/results.js";
 import { form8992Line8o, form8992Line9Hold } from "../8992/receivers.js";
 import { answerBindings } from "./answerBindings.js";
@@ -163,6 +164,9 @@ export function register(): void {
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
         // MANUAL EDIT: a farm's line 34 gap reaches line 10; a farm whose line 34 waits makes it wait.
         if (info.farmIncomeGap) return unsupported(info.farmIncomeGap);
+        // A Form 4797 gap on line 4 (a passive loss before Form 8582) reaches line 10: sum() would add it as 0.
+        const line4 = form4797Files(info) ? scheduleOneLine4(info) : undefined;
+        if (isUnsupported(line4)) return line4;
         return (info.hasBusiness === true && form["0.line.3"] === undefined) ||
           (info.hasFarm === true && form["0.line.6"] === undefined) ||
           // MANUAL EDIT: Schedule E filed or still open (an unreadable rental fact), line 41 blank: wait too.
@@ -187,9 +191,10 @@ export function register(): void {
       "1.line.12": line12,
       /*
        * MANUAL EDIT: "Combine the amounts on line 13 of both Forms 8889 and enter this
-       * amount on Schedule 1 (Form 1040), line 13" (irs-8889-inst-2025::sec::how-to-complete-part-i::b01).
+       * amount on Schedule 1 (Form 1040), line 13" (irs-8889-inst-2025::sec::how-to-complete-part-i::b01),
+       * with the prior-year excess Form 5329 line 43 absorbs (8889/priorExcess.ts).
        */
-      "1.line.13": (_, info) => sumOverCopies(info, "0.line.13_hsa_deduction"),
+      "1.line.13": (form, info) => line13OverCopies(form, info),
       // MANUAL EDIT: line 14 and its storage-fees box (movingExpenses.ts).
       "1.line.14": line14,
       "1.line.14_storage_fees_only": storageFeesOnlyBox,

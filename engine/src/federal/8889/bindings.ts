@@ -9,6 +9,7 @@
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
 import type { Form8889FilingInfo } from "./filingInfo.js";
+import { line13OfCopy } from "./priorExcess.js";
 import { linesOfCopy } from "./results.js";
 import type { Form8889 } from "./types.js";
 
@@ -51,7 +52,11 @@ const FIELDS: ReadonlyArray<keyof Form8889> = [
 
 export function register(): void {
   defineForm<Form8889, Form8889FilingInfo>("form-8889", {
-    bindings: Object.fromEntries(FIELDS.map((field) => [field, line(field)])) as Bindings,
+    bindings: {
+      ...(Object.fromEntries(FIELDS.map((field) => [field, line(field)])) as Bindings),
+      // MANUAL EDIT: plus the prior-year excess Form 5329 line 43 absorbs (priorExcess.ts).
+      "0.line.13_hsa_deduction": (form, info) => line13OfCopy(form, info),
+    },
     unsupported: {},
   });
 }

@@ -4,8 +4,8 @@
  * the form's lines with each line rounded. The home office (line 30) is the
  * simplified method or Form 8829 (federal/8829/lines.ts); line 13 and the Part V
  * amortization come from Form 4562 (attachments.ts). Cost of goods sold (line 4,
- * Part III) is not modeled: a business that sells goods, or has not said, has
- * no line 5 yet.
+ * Part III) is costOfGoodsSold.ts: a business that has not said whether it
+ * sells goods, or has not given Part III's answers, has no line 5 yet.
  */
 
 // The fact kind itself, not the facts index: the facts layer reads these lines (federal/8990/limit.ts).
@@ -16,9 +16,15 @@ import {
   type HomeOfficeSimplified,
 } from "../../facts/kinds/business.js";
 import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
-import { form8829Figures, homeOfficeActualGap, sharedHomeGap } from "../8829/lines.js";
+import {
+  form8829Figures,
+  homeOfficeActualGap,
+  homeOfficeActualWaits,
+  sharedHomeGap,
+} from "../8829/lines.js";
 import { allowedBusinessLoss } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
+import { costOfGoodsSold } from "./costOfGoodsSold.js";
 
 // irs-1040sc-inst-2025::sec::what-s-new::b01: 70 cents per business mile for 2025.
 export const STANDARD_MILEAGE_RATE = 0.7;
@@ -79,9 +85,16 @@ export function netReceipts(business: BusinessFactValue): number {
   return roundDollars(business.grossReceipts) - roundDollars(business.returnsAndAllowances ?? 0);
 }
 
-/* Line 5: line 3 less line 4. Only a business that sells no goods has no line 4. */
+/*
+ * Line 5: line 3 less line 4. A business that sells no goods has no line 4
+ * (irs-pub-334-2025::sec::figuring-gross-profit::b01: "Your gross profit is the
+ * same as your net receipts"); one that sells goods takes Part III's line 42
+ * (costOfGoodsSold.ts), and line 5 waits with it.
+ */
 export function grossProfit(business: BusinessFactValue): number | undefined {
-  return business.sellsGoods === false ? netReceipts(business) : undefined;
+  if (business.sellsGoods === false) return netReceipts(business);
+  const line4 = costOfGoodsSold(business);
+  return line4 === undefined ? undefined : netReceipts(business) - line4;
 }
 
 /* Line 7: line 5 plus line 6. */
@@ -167,7 +180,7 @@ function form8829Line36(
   const office = business.homeOfficeActual;
   const line29 = tentativeProfit(business);
   if (!office || line29 === undefined) return undefined;
-  if (office.ownsHome !== false || office.allGrossIncomeFromHome !== true) return undefined;
+  if (homeOfficeActualWaits(office) || office.allGrossIncomeFromHome !== true) return undefined;
   if (homeOfficeActualGap(office) || sharedHomeGap(business, onReturn)) return undefined;
   return form8829Figures(office, line29).line36;
 }

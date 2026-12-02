@@ -347,13 +347,15 @@ describe("FTB 3507 no facts, nothing changes", () => {
     expect(run.value("schedule-s", "0.line.2_california_tax_liability")).toBe(23775);
   });
 
-  it("Schedule P line 4 keeps its reason when FTB 3507 does not file", () => {
+  it("Schedule P line 4 is blank when FTB 3507 does not file", () => {
     const run = evaluate(
       withoutPrison(base.facts),
       withDecision("decisions.scope.must_file_schedule_p", true),
     );
-    expect(reasonOf(run.field("schedule-p", "1.part3.4_prison_inmate_labor_credit_col_a"))).toBe(
-      "Section A1 line 4, prison inmate labor credit (FTB 3507) — no credit facts.",
+    // No credit taken: blank (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+    expect(isGap(run.field("schedule-p", "1.part3.4_prison_inmate_labor_credit_col_a"))).toBe(
+      false,
     );
+    expect(run.value("schedule-p", "1.part3.4_prison_inmate_labor_credit_col_a")).toBeUndefined();
   });
 });
