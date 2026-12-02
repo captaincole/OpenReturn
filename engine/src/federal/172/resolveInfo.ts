@@ -8,10 +8,11 @@ import {
   NOL_KEYS,
   type NolCarrybackYearValue,
 } from "../../facts/index.js";
-import { num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { num, resolveMustFile, sumW2Box, type ResolverInputs } from "../../resolverInputs.js";
 import { businessLossesWithoutIncome } from "../461/resolveInfo.js";
 import { totalBusinessLosses } from "../passThrough/excessBusinessLoss.js";
 import type { Form172FilingInfo } from "./filingInfo.js";
+import { wagesRuleOutNol } from "./lines.js";
 
 export const UNREADABLE_CARRYOVERS_GAP =
   "The NOL carryover answer is not a list of rows with a year of loss and a carryover amount.";
@@ -47,15 +48,30 @@ function mustFileOf(inputs: ResolverInputs) {
 }
 
 /*
- * Part II's answers, asked only with a farm loss on the return: the waiver,
+ * Part II carries back only "the farming loss", which is never more than
+ * "The NOL for the tax year" (irs-172-inst-2025::sec::when-to-use-an-nol::b02).
+ * The resolver cannot see line 24, so it asks only while an NOL can exist:
+ * the losses are not all known, a casualty is on the return, or the wages do
+ * not rule an NOL out (wagesRuleOutNol in lines.ts).
+ */
+export function nolRuledOut(inputs: ResolverInputs): boolean {
+  const { k1Losses, other, line8Loss } = businessLossesWithoutIncome(inputs);
+  if (other === undefined || other.unknownKeys.length > 0) return false;
+  if (getCasualtyEventFacts(inputs.facts).length > 0) return false;
+  const losses = totalBusinessLosses(k1Losses, other) + line8Loss;
+  return wagesRuleOutNol(sumW2Box(inputs, "box1"), losses);
+}
+
+/*
+ * Part II's answers, asked only when a farm loss can make an NOL: the waiver,
  * then, without it, each carryback year's return amounts until complete.
  */
 function partIIAnswers(
-  farmLoss: boolean,
+  asks: boolean,
   waives: boolean | undefined,
   years: Array<[string, NolCarrybackYearValue | undefined]>,
 ): string[] {
-  if (!farmLoss) return [];
+  if (!asks) return [];
   if (waives === undefined) return [NOL_KEYS.waiveFarmingCarryback];
   if (waives) return [];
   return years.filter(([, value]) => !carrybackYearComplete(value)).map(([key]) => key);
@@ -91,6 +107,7 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
   if (mustFile.value !== true) return { ...carryovers, mustFile: { "form-172": mustFile } };
   const { other, entityKeys } = businessLossesWithoutIncome(inputs);
   const farmLoss = (other?.farmLosses ?? 0) > 0;
+  const ruledOut = farmLoss && nolRuledOut(inputs);
   const waives = getNolCarrybackWaiver(inputs.facts);
   const carryback2023 = getNolCarrybackYear(inputs.facts, 2023);
   const carryback2024 = getNolCarrybackYear(inputs.facts, 2024);
@@ -101,9 +118,10 @@ export function resolve172Info(inputs: ResolverInputs): Form172FilingInfo {
   return {
     ...carryovers,
     mustFile: { "form-172": mustFile },
-    missingInputs: { "form-172": partIIAnswers(farmLoss, waives, years) },
+    missingInputs: { "form-172": partIIAnswers(farmLoss && !ruledOut, waives, years) },
     form172: {
       farmLoss,
+      nolRuledOut: ruledOut,
       waivesFarmingCarryback: waives,
       carryback2023,
       carryback2024,

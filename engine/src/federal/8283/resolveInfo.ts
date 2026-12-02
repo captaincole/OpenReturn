@@ -2,9 +2,11 @@ import { getNoncashGiftFacts } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form8283FilingInfo } from "./filingInfo.js";
 import { form8283Plan, missingColumns, MUST_FILE_OVER } from "./lines.js";
+import { sectionBMissing } from "./sectionBMissing.js";
 
 /*
- * When the form files. SOURCE CONFLICT on the $500 test:
+ * When the form files.
+ * DECISION (2026-11-29, by the author, 8283-2): the $500 test reads the total of all noncash gifts.
  * - The 2025 form's header (Rev. December 2025): "Attach one or more Forms
  *   8283 to your tax return if you claimed a total deduction of over $500 for
  *   all contributed property." Pub. 526 says the same
@@ -22,9 +24,18 @@ import { form8283Plan, missingColumns, MUST_FILE_OVER } from "./lines.js";
  * Only the gift facts count: a single total (`charitable.noncash`) over $500
  * with no gift facts lists nothing, so it does not file the form.
  * decisions.scope.must_file_8283 overrides.
+ *
+ * A member of a pass-through entity files whatever its own share: "If you are
+ * a member of a pass-through entity ... that made a noncash charitable
+ * contribution in excess of $500, you must attach multiple Forms 8283 to your
+ * return ... Your own separate Form 8283" (irs-8283-inst-2025::sec::business-entities::b02).
+ * A gift fact with `passThrough` holds the section the entity completed on its
+ * own Form 8283, and the entity files that form only for noncash gifts of more
+ * than $500 (::business-entities::b01), so the entity's contribution is over $500.
  */
 export function resolve8283Info(inputs: ResolverInputs): Form8283FilingInfo {
   const gifts = getNoncashGiftFacts(inputs.facts);
+  const memberGifts = gifts.filter((gift) => gift.gift.passThrough !== undefined);
   const plan = form8283Plan(gifts);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8283",
@@ -34,13 +45,22 @@ export function resolve8283Info(inputs: ResolverInputs): Form8283FilingInfo {
         value: plan.mustFileTotal > MUST_FILE_OVER,
         triggeredByFactKeys: gifts.map((gift) => gift.factKey),
       },
+      {
+        rule: "fallback: a pass-through entity gave the taxpayer its Form 8283 for a noncash gift",
+        value: memberGifts.length > 0,
+        triggeredByFactKeys: memberGifts.map((gift) => gift.factKey),
+      },
     ],
   });
   /* A gift whose row lacks a column the form requires: Cade records the gift again with it. */
-  const incomplete = plan.rows.filter((row) => missingColumns(row).length > 0);
+  const incompleteA = plan.rows.filter((row) => missingColumns(row).length > 0);
+  const incompleteB = plan.copies.flatMap((copy) =>
+    copy.sectionB ? sectionBMissing(copy.sectionB) : [],
+  );
+  const missing = [...new Set([...incompleteA.map((row) => row.factKey), ...incompleteB])];
   return {
     mustFile: { "form-8283": resolution },
-    missingInputs: { "form-8283": incomplete.map((row) => row.factKey) },
+    missingInputs: { "form-8283": missing },
     form8283Copies: plan.copies,
   };
 }

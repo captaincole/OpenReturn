@@ -51,6 +51,33 @@ export interface Form4797Activities {
   totalGap?: string;
   /* A sale's activity is not answered, or the line 8 answer is missing: QBI and line 5b wait. */
   waiting: boolean;
+  /*
+   * Each activity's Part I amount (section1231Amount, and a Form 8824 line 5):
+   * its total less this is its Part II amount. Form 8582 keeps the two parts
+   * apart (irs-8582-inst-2025::sec::part-ix-activities-with-losses-reported-on-two::b01).
+   * Undefined when no line of the form is figured.
+   */
+  section1231?: ReadonlyArray<{ key: string; amount: number }>;
+}
+
+/* Each activity's Part I amount, in the order of form4797Activities' amounts. */
+export function section1231ByActivity(
+  properties: LinkedProperty[],
+  exchanges: LinkedExchange[] = [],
+): Array<{ key: string; amount: number }> {
+  const keys = [
+    ...new Set([
+      ...properties.map((each) => each.activity),
+      ...exchanges.map((each) => each.activity),
+    ]),
+  ];
+  return keys.map((key) => ({
+    key,
+    amount: sum(
+      ...properties.filter((each) => each.activity === key).map(section1231Amount),
+      ...exchanges.filter((each) => each.activity === key).map((each) => each.section1231),
+    ),
+  }));
 }
 
 export type LinkedProperty = PlacedProperty & { activity: string };

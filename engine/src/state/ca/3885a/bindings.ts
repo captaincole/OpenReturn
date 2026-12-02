@@ -1,7 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { METHOD_TEXT, RECOVERY_YEARS } from "../../../federal/4562/assets.js";
+import { METHOD_TEXT, recoveryYearsOf } from "../../../federal/4562/assets.js";
 import { unsupported } from "../../../types.js";
 import { ISODate, isoDate, SSN } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
@@ -72,7 +72,11 @@ const line3Rows = rowBindings<CaliforniaAssetRow>("3", (figures) => figures.line
   date_placed_in_service: (row) => ISODate.usSlash(isoDate(row.asset.placedInService)),
   california_basis: (row) => row.basis,
   method: (row) => METHOD_TEXT[row.asset.method],
-  life_or_rate: (row) => lifeText(RECOVERY_YEARS[row.asset.recoveryClass]),
+  // MANUAL EDIT: an ADS asset's period (federal/4562/assets.ts); blank while it waits.
+  life_or_rate: (row) => {
+    const years = recoveryYearsOf(row.asset);
+    return years === undefined ? undefined : lifeText(years);
+  },
   california_depreciation: (row) => row.depreciation,
 });
 

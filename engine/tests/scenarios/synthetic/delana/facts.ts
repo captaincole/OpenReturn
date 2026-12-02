@@ -66,6 +66,7 @@ const rental: BusinessFactValue = {
   materiallyParticipated: true,
   startedThisYear: false,
   paymentsRequire1099: true,
+  filedRequired1099: true,
   sellsGoods: false,
   allInvestmentAtRisk: true,
   grossReceipts: 31500000,

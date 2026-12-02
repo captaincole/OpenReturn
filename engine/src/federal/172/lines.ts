@@ -172,6 +172,23 @@ export function partI(input: PartIInputs): PartILines {
   return { line1, ...limits, ...capital, line23, line24 };
 }
 
+/*
+ * Whether the return's wages rule out an NOL before any line is computed.
+ * Wages are business income: "State income tax on income from your trade or
+ * business (including wages, salary, and unemployment compensation)" is a
+ * business deduction (irs-172-inst-2025::sec::line-6-nonbusiness-deductions::b02).
+ * Nonbusiness deductions count only up to nonbusiness income (lines 6 to 10),
+ * and a capital loss counts only up to line 19's $3,000. So the NOL is at
+ * most the business losses and that $3,000, less the wages; it is 0 when the
+ * wages are at least the business losses, added without any income, and
+ * $3,000. Other business deductions (casualty losses, educator expenses, the
+ * self-employed health insurance) are not in the bound: the resolver keeps
+ * asking with a casualty, and a bound that misses an NOL makes Part II a gap.
+ */
+export function wagesRuleOutNol(wages: number, businessLossesWithoutIncome: number): boolean {
+  return wages >= businessLossesWithoutIncome + CAPITAL_LOSS_LIMIT;
+}
+
 /* The NOL as a positive amount; 0 when there is none. */
 export function nolAmount(lines: PartILines): Amount {
   const line24 = lines.line24;
