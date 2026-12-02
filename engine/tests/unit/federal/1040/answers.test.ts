@@ -9,9 +9,12 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CHILD_UNEARNED_INCOME_KEYS,
+  EIC_KEYS,
   FEDERAL_RETURN_KEYS,
   RETURN_HEADER_KEYS,
   makeRefundDepositFactKey,
+  makeRetirementDistributionFactKey,
   makeSocialSecurityFactKey,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -196,6 +199,26 @@ describe("income", () => {
     expect(run.value("line.4c_qcd")).toBe(true);
   });
 
+  describe("a 1099-R with box 7 code Y (irs-1099r-inst-2025::sec::what-s-new::b01)", () => {
+    const iraKey = makeRetirementDistributionFactKey("red-rock-savings", "ira");
+    const ira = base.facts.find((fact) => fact.key === iraKey)!.value as object;
+    const codedY = { [iraKey]: { ...ira, box7: "7Y" } };
+
+    it("takes the stated QCD off line 4b: $12,000 less $5,000", () => {
+      const run = evaluate(factsWith(codedY));
+      expect(run.value("line.4a")).toBe(12_000);
+      expect(run.value("line.4b")).toBe(7_000);
+      expect(run.value("line.4c_qcd")).toBe(true);
+      expect(run.pending.pendingFacts).not.toContain(keys.qcdSpouse);
+    });
+
+    it("asks the owner's QCD while it is not stated", () => {
+      const run = evaluate(factsWith({ ...codedY, [keys.qcdSpouse]: undefined }));
+      expect(run.pending.pendingFacts).toContain(keys.qcdSpouse);
+      expect(run.pending.pendingFacts).not.toContain(keys.qcdTaxpayer);
+    });
+  });
+
   it("the PSO exclusion stops at the premiums when they are under $3,000", () => {
     const run = evaluate(factsWith({ [keys.psoPremiumsSpouse]: 1_800 }));
     expect(run.value("line.5b")).toBe(28_200);
@@ -250,6 +273,25 @@ describe("deductions", () => {
     expect(run.value("line.12a_you_as_dependent")).toBeUndefined();
     expect(run.value("line.12a_spouse_as_dependent")).toBe(true);
     expect(run.value("line.12e")).toBe(33_100);
+  });
+
+  it("Form 8615's answer for the child who files checks the taxpayer's box", () => {
+    const run = evaluate(
+      factsWith({}, [row("other", CHILD_UNEARNED_INCOME_KEYS.claimableAsDependent, true)]),
+    );
+    expect(run.value("line.12a_you_as_dependent")).toBe(true);
+    expect(run.value("line.12e")).toBe(33_100);
+  });
+
+  it("the EIC's answer is the taxpayer's only when the return is not joint", () => {
+    const yes = row("other", EIC_KEYS.claimableAsDependent, true);
+    const joint = evaluate(factsWith({}, [yes]));
+    expect(joint.value("line.12a_you_as_dependent")).toBeUndefined();
+    const single = evaluate(
+      factsWith({}, [yes]),
+      decisionsWith("decisions.scope.filing_status", "single"),
+    );
+    expect(single.value("line.12a_you_as_dependent")).toBe(true);
   });
 
   it("a dual-status alien: line 12c and a standard deduction of zero (line-12c-2::b01)", () => {

@@ -10,13 +10,18 @@
 
 import {
   CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CHILD_UNEARNED_INCOME_KEYS,
+  EIC_KEYS,
   FEDERAL_RETURN_KEYS,
   RETURN_HEADER_KEYS,
   RETURN_PREPARER_KEY,
   getRefundDepositFacts,
+  hasDistributionCode,
+  isRetirementDistributionFactKey,
   isW2FactKey,
   type ForeignAddressFactValue,
   type OtherNotationFactValue,
+  type RetirementDistributionFactValue,
   type ReturnPreparerFactValue,
   type ThirdPartyDesigneeFactValue,
   type W2FactValue,
@@ -27,6 +32,8 @@ import type { Form1040Answers } from "./filingInfo.js";
 
 /* W-2 box 12 code Q: "Nontaxable combat pay" (irs-1040s8-inst-2025::sec::line-18b::b01). */
 const COMBAT_PAY_CODE = "Q";
+/* Form 1099-R box 7 code Y: a qualified charitable distribution (irs-1099r-inst-2025::sec::what-s-new::b01). */
+const QCD_CODE = "Y";
 
 const boolean = (inputs: ResolverInputs, key: string) => {
   const value = inputs.factByKey.get(key);
@@ -65,9 +72,24 @@ function headerAnswers(inputs: ResolverInputs) {
   };
 }
 
+/*
+ * The people with a 1099-R that shows code Y, a qualified charitable
+ * distribution (irs-1099r-inst-2025::sec::what-s-new::b01). The form does not
+ * say how much of box 1 was the QCD, so each one's stated QCD is asked.
+ */
+function qcdCodedOwners(inputs: ResolverInputs): Array<"taxpayer" | "spouse"> {
+  const owners = factsInCategory(inputs, "retirement")
+    .filter((row) => isRetirementDistributionFactKey(row.key))
+    .map((row) => row.value as RetirementDistributionFactValue)
+    .filter((distribution) => hasDistributionCode(distribution, [QCD_CODE]))
+    .map((distribution) => distribution.owner ?? "taxpayer");
+  return [...new Set(owners)];
+}
+
 function incomeAnswers(inputs: ResolverInputs) {
   const keys = FEDERAL_RETURN_KEYS;
   return {
+    qcdCodedOwners: qcdCodedOwners(inputs),
     householdEmployeeWages: num(inputs, keys.householdEmployeeWages),
     medicaidWaiverPayments: num(inputs, keys.medicaidWaiverPayments),
     combatPayElection: boolean(inputs, keys.combatPayElection),
@@ -81,13 +103,41 @@ function incomeAnswers(inputs: ResolverInputs) {
   };
 }
 
+/* A yes to any of the answers is a yes; no yes and one no is a no. */
+function anyYes(answers: Array<boolean | undefined>): boolean | undefined {
+  if (answers.includes(true)) return true;
+  return answers.includes(false) ? false : undefined;
+}
+
+/*
+ * Line 12a: "If you or your spouse (if you are married and filing a joint
+ * return) can be claimed as a dependent on someone else’s return, check the
+ * appropriate box(es)" (irs-1040-inst-2025::sec::tax-and-credits::b01). Form
+ * 1040 asks no question of its own (QUESTIONS.md, proposals); it reads the
+ * same question where another form asks it: Form 540's for each person
+ * (caDependentOfAnother.ts), Form 8615's for the child who files
+ * (child_unearned_income.claimable_as_dependent), and the EIC's, which is the
+ * taxpayer's when the return is not joint (as Form 8862 line 11a reads it).
+ */
+function claimable(inputs: ResolverInputs) {
+  const joint =
+    inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_jointly";
+  return {
+    claimableTaxpayer: anyYes([
+      boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
+      boolean(inputs, CHILD_UNEARNED_INCOME_KEYS.claimableAsDependent),
+      joint ? undefined : boolean(inputs, EIC_KEYS.claimableAsDependent),
+    ]),
+    claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
+  };
+}
+
 export function form1040Answers(inputs: ResolverInputs): Form1040Answers {
   const keys = FEDERAL_RETURN_KEYS;
   return {
     ...headerAnswers(inputs),
     ...incomeAnswers(inputs),
-    claimableTaxpayer: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
-    claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
+    ...claimable(inputs),
     dualStatusAlien: boolean(inputs, keys.dualStatusAlien),
     formerSpouseSsn: text(inputs, keys.formerSpouseSsn),
     educationCreditRecapture: num(inputs, keys.educationCreditRecapture),
@@ -104,7 +154,8 @@ export function form1040Answers(inputs: ResolverInputs): Form1040Answers {
 /*
  * The answers asked when the return reaches them: line 36's amount when the
  * full overpayment is not refunded (decisions.refund.refund_full_overpayment_federal
- * false), and the line 1i election when a W-2 shows nontaxable combat pay.
+ * false), the line 1i election when a W-2 shows nontaxable combat pay, and a
+ * person's QCD when their 1099-R shows code Y.
  */
 export function askedAnswers(
   found: Form1040Answers,
@@ -117,5 +168,11 @@ export function askedAnswers(
     ...(found.nontaxableCombatPay !== undefined
       ? { [FEDERAL_RETURN_KEYS.combatPayElection]: found.combatPayElection }
       : {}),
+    ...Object.fromEntries(found.qcdCodedOwners.map((owner) => [QCD_KEYS[owner], found.qcd[owner]])),
   };
 }
+
+const QCD_KEYS = {
+  taxpayer: FEDERAL_RETURN_KEYS.qcdTaxpayer,
+  spouse: FEDERAL_RETURN_KEYS.qcdSpouse,
+} as const;

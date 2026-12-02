@@ -151,7 +151,7 @@ export interface Form1040Answers {
   presidentialCampaignTaxpayer?: boolean;
   presidentialCampaignSpouse?: boolean;
   residentSpouseChoice?: string;
-  /** Line 12a: someone can claim the person as a dependent (facts/kinds/caDependentOfAnother.ts). */
+  /** Line 12a: someone can claim the person as a dependent (answers.ts reads Form 540's, Form 8615's and the EIC's answer). */
   claimableTaxpayer?: boolean;
   claimableSpouse?: boolean;
   dualStatusAlien?: boolean;
@@ -161,6 +161,8 @@ export interface Form1040Answers {
   combatPayElection?: boolean;
   nontaxableCombatPay?: number;
   qcd: PerPerson;
+  /** The people with a 1099-R that shows box 7 code Y; their QCD is asked. */
+  qcdCodedOwners: Array<"taxpayer" | "spouse">;
   psoPremiums: PerPerson;
   lumpSumElection?: boolean;
   formerSpouseSsn?: string;
