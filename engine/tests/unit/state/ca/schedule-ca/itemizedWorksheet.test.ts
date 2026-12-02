@@ -44,8 +44,10 @@ describe("the Itemized Deductions Worksheet", () => {
   });
 
   it("keeps the other entries of line 16 in line 3", () => {
-    // Line 16 $10,000: $4,000 gambling, $6,000 impairment-related expenses.
-    // Line 2 4,000; line 3 46,000; line 4 36,800; line 8 6,000; line 10 44,000.
+    /*
+     * Line 16 $10,000: $4,000 gambling, $6,000 impairment-related expenses.
+     * Line 2 4,000; line 3 46,000; line 4 36,800; line 8 6,000; line 10 44,000.
+     */
     const input = { ...base, scheduleALine16: 10000, gamblingLossesOnLine16: 4000 };
     expect(itemizedDeductionsWorksheet(input)).toBe(44000);
   });
