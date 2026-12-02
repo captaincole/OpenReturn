@@ -271,32 +271,39 @@ describe("Schedule SE line 8b (Form 4137 line 10)", () => {
 
 /*
  * Tips on Form W-2 or Form 4137 may be qualified tips for the 2025 deduction
- * (irs-1040-inst-2025::sec::part-ii::b01). Schedule 1-A Part II is not modeled,
- * so Form 1040 line 13b shows the gap instead of a silent blank.
+ * (irs-1040-inst-2025::sec::part-ii::b01). With no answer that says which are,
+ * Schedule 1-A asks whether it files, instead of a silent blank on line 13b
+ * (src/federal/schedule-1-a/answers.ts; its own tests are in ../schedule-1-a).
  */
-describe("Form 1040 line 13b: the qualified tips deduction is a gap", () => {
+describe("Form 1040 line 13b: the qualified tips question", () => {
+  const SCHEDULE_1_A_KEY = "decisions.scope.must_file_schedule_1_a";
+  const asks = (run: ReturnType<typeof evaluate>) => {
+    const mustFile = run.filingInfo?.mustFile?.["schedule-1-a"];
+    return mustFile?.decisionKey === SCHEDULE_1_A_KEY && mustFile.value === undefined;
+  };
   const isUnsupported = (run: ReturnType<typeof evaluate>) => {
     const line13b = run.field("form-1040", "line.13b");
     return line13b !== undefined && !line13b.ok && line13b.unsupported === true;
   };
 
-  it("delphine (a single server with W-2 tips and tip records): unsupported", () => {
-    expect(isUnsupported(evaluate(base.facts.filter(isWages)))).toBe(true);
+  it("delphine (a single server with W-2 tips and tip records): asks, and line 13b is no gap", () => {
+    const run = evaluate(base.facts.filter(isWages));
+    expect([asks(run), isUnsupported(run)]).toEqual([true, false]);
   });
 
-  it("W-2 box 7 tips alone: unsupported", () => {
-    expect(isUnsupported(evaluate([w2("cafe", { box7: 18000 })]))).toBe(true);
+  it("W-2 box 7 tips alone: asks", () => {
+    expect(asks(evaluate([w2("cafe", { box7: 18000 })]))).toBe(true);
   });
 
-  it("no tips: line 13b is not a gap", () => {
-    expect(isUnsupported(evaluate([w2("plain", {})]))).toBe(false);
+  it("no tips: no question", () => {
+    expect(asks(evaluate([w2("plain", {})]))).toBe(false);
   });
 
-  it("married filing separately cannot claim it: no gap", () => {
+  it("married filing separately cannot claim it: no question", () => {
     const run = evaluate(
       [w2("cafe", { box7: 18000 })],
       [decision("decisions.scope.filing_status", "married_filing_separately")],
     );
-    expect(isUnsupported(run)).toBe(false);
+    expect(asks(run)).toBe(false);
   });
 });
