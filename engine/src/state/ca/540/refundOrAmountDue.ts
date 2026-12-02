@@ -128,6 +128,22 @@ export const line113Ftb5805FAttached: Form540Line<"line.112_ftb_5805f_attached">
   info.mustFile?.["form-5805f"]?.value === true ? true : undefined;
 
 /*
+ * Line 113's FTB 5805 box: "Enter the amount of the penalty on line 113 and
+ * check the correct box on line 113. Complete and attach the form if you
+ * claim a waiver, use the annualized income installment method ... even if
+ * you do not owe a penalty" (ca-540-inst-2025::sec::line-113-underpayment-of-estimated-tax::b03).
+ * Checked when FTB 5805 line 13 holds the penalty or a Part I answer is Yes.
+ */
+export const line113Ftb5805Attached: Form540Line<"line.112_ftb_5805_attached"> = (form) => {
+  const yes = [
+    "form-5805.0.part1.line_1_waiver_requested",
+    "form-5805.0.part1.line_2_annualized_income_method",
+    "form-5805.0.part1.line_3_uneven_withholding",
+  ].some((fieldId) => form[fieldId] === "yes");
+  return typeof form["form-5805.1.part2.line_13"] === "number" || yes ? true : undefined;
+};
+
+/*
  * Line 114: "Add line 111, line 112, and line 113"
  * (ca-540-inst-2025::sec::line-114-total-amount-due::b01). Line 111 adds lines
  * 94, 96, 100 and 110, so the penalty balance (line 96) is in the total. With

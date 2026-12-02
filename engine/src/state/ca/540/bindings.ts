@@ -84,6 +84,7 @@ import { withForm540RdpGaps } from "./rdpFiling.js";
 import {
   line100TaxDue,
   line111AmountYouOwe,
+  line113Ftb5805Attached,
   line113Ftb5805FAttached,
   line113UnderpaymentEstimatedTax,
   line114TotalAmountDue,
@@ -248,6 +249,7 @@ export function register(): void {
       "line.99_overpaid_tax_available": line99OverpaidTaxAvailable,
       "line.100_tax_due": line100TaxDue,
       "line.111_amount_you_owe": line111AmountYouOwe,
+      "line.112_ftb_5805_attached": line113Ftb5805Attached,
       "line.112_ftb_5805f_attached": line113Ftb5805FAttached,
       "line.113_underpayment_estimated_tax": line113UnderpaymentEstimatedTax,
       "line.114_total_amount_due": line114TotalAmountDue,
@@ -347,8 +349,6 @@ export function register(): void {
         "Voluntary charitable contribution — no fact ingestion path for taxpayer donation amounts; unsupported until a voluntary-contributions scenario is built.",
       "line.112_interest_and_late_penalties":
         "Interest and penalty calculations require FTB-computed penalty amounts based on filing date, payment history, and underpayment rules — no fact ingestion path or scenario for this yet.",
-      "line.112_ftb_5805_attached":
-        "FTB 5805 attachment flag depends on underpayment of estimated tax — no scenario or decision models whether this form is attached.",
       "line.116_account_type_checking":
         "Bank account type (checking) is taxpayer-provided direct-deposit preference — no fact ingestion path built for banking details.",
       "line.116_routing_number":
