@@ -75,31 +75,36 @@ a change to how the engine works.
    dollars: no once answered.
 
 10. **Schedule 1 line 10 with a Form 4797 gap (found with mierin).** While
-    Form 4797 lines 7 to 18b are a gap (a loss on line 2 or 10 while Form 8582
-    files), Schedule 1 line 4 is a gap. Line 10 added it as 0: in mierin it
-    printed $785 and AGI $142,785. Done: line 10 is now the same gap
-    (`schedule-1/bindings.ts`), so Form 1040 line 9 and AGI wait. No locked
-    value of another scenario changed.
+    Form 4797 lines 7 to 18b were a gap, Schedule 1 line 4 was a gap, and line
+    10 added it as 0. Line 10 is the same gap when line 4 is one
+    (`schedule-1/bindings.ts`). Since Proposal A, mierin's line 4 is −785 and
+    line 10 is 0.
 
 11. **A K-1 next to a rental that sold property.** The K-1 stage builds the
     rentals' rows from the facts before Form 4797 is figured
     (`rentalRows.ts`). With a Form 4797 sale of a rental, it cannot know the
     rows, so a losing passive partnership K-1 is a gap ("the return's other
-    passive activities are not known"). Not now: it needs Proposal A.
+    passive activities are not known"). Not now: Form 4797 now takes its
+    allowed loss (Proposal A, done), but the K-1 stage still needs each
+    rental's Form 4797 amounts from the facts, which Form 4797's resolver
+    figures after it.
+
+12. **Form 4797 takes the allowed loss (Proposal A, done 2026-12-02).**
+    "Enter any allowed losses for Form 4797 ... on the appropriate line ...
+    enter 'PAL' to the left of the entry space"
+    (`how-to-report-allowed-losses::b05`). Form 4797's rows and lines 7 to 18b,
+    and Schedule 1 line 4, read this form's allocation at evaluation through
+    `4797/passiveLimit.ts`, which calls `lossAllocation` and the gaps of
+    `formGaps.ts`: one computation of the limit. Line 6 reads Schedule 1 line
+    4, so a passive rental's Form 4797 amount keeps line 6 a gap
+    (`magiGap.ts`, now also for a Part I amount that a Part II amount offsets)
+    and the allowed loss waits on it; leaving those amounts out of Schedule 1
+    line 4 and Form 1040 line 7a needs Form 4797 and Schedule D figured twice.
+    The gaps that remain are listed in `4797/QUESTIONS.md` item 22.
 
 ## Pattern change: proposals for a discussion
 
-A. **Form 4797 takes the allowed loss.** Before: Form 4797 lines 7 to 18b,
-   and Schedule 1 lines 4 and 10, are a gap while a passive rental's loss is
-   on line 2 or 10. After: "Enter any allowed losses for Form 4797 ... on the
-   appropriate line ... enter 'PAL' to the left of the entry space"
-   (`how-to-report-allowed-losses::b05`), with the amount from Part VIII or IX
-   (`allocation.ts`). Form 4797's lines are figured in its resolver, before
-   Form 8582, so taking it needs Form 4797's rows 2 and 10 and lines 7 to 18b
-   to read Form 8582 at evaluation. Line 6 must then leave the passive Form
-   4797 amounts out of Schedule 1 line 4 and Form 1040 line 7a (`magiGap.ts`),
-   and the K-1 stage needs the Form 4797 amounts of each rental
-   (`rentalRows.ts`). This changes how another form is evaluated.
+A. **Form 4797 takes the allowed loss.** Done 2026-12-02: item 12.
 
 B. **Rows past five on more copies.** Before: every amount of the form is a
    named gap when Part IV or V holds more than five rows, and Parts VI to IX

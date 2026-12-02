@@ -47,7 +47,10 @@ export interface ScheduleCaFilingInfo
     >,
     Pick<ScheduleG1FilingInfo, "scheduleG1CaSubtraction">,
     // Line 4 reads Form 4797 line 18b and Schedule D-1 line 21; line 3 the Part IV difference.
-    Pick<Form4797FilingInfo, "form4797" | "form4797Gap" | "form4797SummaryGap">,
+    Pick<
+      Form4797FilingInfo,
+      "form4797" | "form4797Gap" | "form4797SummaryGap" | "form4797PassiveLimit"
+    >,
     Pick<
       ScheduleD1FilingInfo,
       "scheduleD1" | "scheduleD1Gap" | "scheduleD1SummaryGap" | "scheduleD1Recapture"
