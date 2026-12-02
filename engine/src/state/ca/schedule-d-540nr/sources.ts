@@ -8,7 +8,7 @@
  * Form 540NR return. Never a silent 0.
  */
 
-import { getSection1256Facts } from "../../../facts/index.js";
+import { form6781AmountFactKeys } from "../../../facts/index.js";
 import { resolve4684Info } from "../../../federal/4684/resolveInfo.js";
 import { form6252TotalsOf } from "../../../federal/6252/resolveInfo.js";
 import { form8621Feeds } from "../../../federal/8621/totals.js";
@@ -25,8 +25,8 @@ export const K1_GAP =
 /* Each other form that sends federal Schedule D an amount, and why line 1 has no California amount for it. */
 const OTHER_SOURCES: ReadonlyArray<[sends: (inputs: ResolverInputs) => boolean, gap: string]> = [
   [
-    (inputs) => getSection1256Facts(inputs.facts).length > 0,
-    "Form 6781 sends federal Schedule D a section 1256 gain or loss; the engine has no California amount for it on line 1.",
+    (inputs) => form6781AmountFactKeys(inputs.facts).length > 0,
+    "Form 6781 sends federal Schedule D a section 1256 or straddle gain or loss; the engine has no California amount for it on line 1.",
   ],
   [
     (inputs) => sendsToScheduleD(resolve8824Info(inputs).form8824Totals),

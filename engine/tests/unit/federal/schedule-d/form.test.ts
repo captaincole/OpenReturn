@@ -285,16 +285,32 @@ describe("lines 4 and 11 with Form 4684", () => {
     };
   };
 
-  it("are a gap with a net gain: the split by holding period is not modeled", () => {
-    const run = evaluate([...base.facts, theft(3000)]);
-    expect(run.field("schedule-d", "0.line.4_short_term_gain_other_forms")).toMatchObject({
-      ok: false,
+  /*
+   * irs-4684-inst-2025::sec::line-15::b01: a net gain goes in two parts, the
+   * short-term one on line 4 and the long-term one on line 11.
+   */
+  it("wait for the holding period with a net gain, then take the long-term part on line 11", () => {
+    const waiting = evaluate([...base.facts, theft(3000)]);
+    expect(waiting.value("schedule-d", "0.line.11_long_term_gain_other_forms")).toBeUndefined();
+    expect(waiting.field("schedule-d", "0.line.11_long_term_gain_other_forms")).not.toMatchObject({
       unsupported: true,
     });
-    expect(run.field("schedule-d", "0.line.11_long_term_gain_other_forms")).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
+    const answered = theft(3000);
+    const event = answered.value as CasualtyEventFactValue;
+    const held = {
+      ...answered,
+      value: {
+        ...event,
+        properties: event.properties.map((each) => ({
+          ...each,
+          heldMoreThanOneYear: true,
+          collectible: false,
+        })),
+      },
+    };
+    const run = evaluate([...base.facts, held]);
+    expect(run.value("schedule-d", "0.line.4_short_term_gain_other_forms")).toBeUndefined();
+    expect(run.value("schedule-d", "0.line.11_long_term_gain_other_forms")).toBe(2000);
   });
 
   it("stay blank with a net loss: Form 4684 sends Schedule D nothing", () => {

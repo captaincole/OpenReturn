@@ -28,3 +28,16 @@ export function sumWhenAllKnown(...amounts: LineAmount[]): LineAmount {
 
   return sum(...amounts);
 }
+
+/*
+ * A part of a line that a form may leave empty: "none" when the form sends
+ * the line no amount (Schedule D lines 4 and 11 take a part from each of
+ * several forms, and stay blank when none of them sends one).
+ */
+export type PartAmount = LineAmount | "none";
+
+/* The sum of the parts that send an amount (sumWhenAllKnown); blank when no part does. */
+export function sumOfSentParts(...parts: PartAmount[]): LineAmount {
+  const sent = parts.filter((part): part is LineAmount => part !== "none");
+  return sent.length === 0 ? undefined : sumWhenAllKnown(...sent);
+}

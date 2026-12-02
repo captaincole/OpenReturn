@@ -17,6 +17,8 @@ import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../..
 import { resolve2106Info } from "../2106/resolveInfo.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve3903Info } from "../3903/resolveInfo.js";
+import { sectionBSendsOf } from "../4684/receivers.js";
+import { resolve4684Info } from "../4684/resolveInfo.js";
 import { resolve4797Info } from "../4797/resolveInfo.js";
 import { form5471ScheduleOneFallback } from "../5471/receivers.js";
 import { form8621Totals } from "../8621/totals.js";
@@ -139,6 +141,7 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
       // Line 8o: Form 8992, Part II, line 5 (federal/8992/receivers.ts).
       form8992ScheduleOneFallback(inputs),
       form4797Fallback(inputs),
+      form4684Fallback(inputs),
       canceledDebt.fallback,
       // Schedule F line 34 goes on line 6 (irs-1040sf-inst-2025::sec::line-34::b02).
       {
@@ -208,6 +211,19 @@ function form4797Fallback(inputs: ResolverInputs) {
       ? (info.mustFile?.["form-4797"]?.derivation?.triggeredByFactKeys ?? [])
       : [],
   };
+}
+
+/*
+ * MANUAL EDIT: line 4 with its "4684" box: Form 4684 lines 31 and 38a when Form
+ * 4797 is not otherwise required (irs-4684-inst-2025::sec::line-31::b01,
+ * line-38a::b01), or a Section B gap.
+ */
+function form4684Fallback(inputs: ResolverInputs) {
+  const sends = sectionBSendsOf(resolve4684Info(inputs));
+  const files4797 = resolve4797Info(inputs).mustFile?.["form-4797"]?.value === true;
+  const value =
+    !files4797 && sends !== undefined && (sends.gap !== undefined || (sends.ordinary ?? 0) !== 0);
+  return { rule: "fallback: Form 4684 lines 31 and 38a on line 4 (no Form 4797)", value };
 }
 
 /*

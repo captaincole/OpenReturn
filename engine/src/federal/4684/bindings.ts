@@ -20,16 +20,11 @@ import {
   type PropertyLines,
   type SectionATotals,
 } from "./lines.js";
+import { sectionBBindings } from "./sectionBBindings.js";
+import { sectionCDBindings } from "./sectionCDBindings.js";
 import type { Form4684 } from "./types.js";
 
 type FemaPrefix = "DR" | "EM";
-
-const SECTION_B =
-  "Section B (business and income-producing property) is not modeled: the casualty fact covers personal-use property only.";
-const SECTION_C =
-  "Section C (Ponzi-type investment scheme theft losses, Rev. Proc. 2009-20) is not modeled: no fact kind records them.";
-const SECTION_D =
-  "Section D (the election to deduct a disaster loss in the preceding year) is not modeled: no decision records the election.";
 
 /* The event this copy reports: one Form 4684 through line 12 per casualty or theft. */
 function eventOf(info: Form4684FilingInfo): CasualtyEventFactValue | undefined {
@@ -101,6 +96,8 @@ function propertyAZip(_: unknown, info: Form4684FilingInfo): string | undefined 
   return declared ? mostAffectedZip(event) : event.properties[0]?.zip;
 }
 
+const formatSSN = (value: unknown) => SSN.format(value as Parameters<typeof SSN.format>[0]);
+
 export function register(): void {
   defineForm<Form4684, Form4684FilingInfo>("form-4684", {
     bindings: {
@@ -170,7 +167,7 @@ export function register(): void {
 
       "0.line.13_total_gains": (_, info) => totalsLine(info, () => totals(info)?.line13),
       "0.line.14_total_losses": (_, info) => totalsLine(info, () => totals(info)?.line14),
-      // A net gain also goes to Schedule D lines 4 and 11, which the engine's Schedule D does not read yet.
+      // A net gain also goes to Schedule D lines 4 and 11, split by holding period (capitalGains.ts).
       "0.line.15_net_gain_or_qualified_disaster_loss": (_, info) =>
         totalsLine(info, () => totals(info)?.line15),
       "0.line.16_losses_less_gains": (_, info) => totalsLine(info, () => totals(info)?.line16),
@@ -186,115 +183,16 @@ export function register(): void {
           if (typeof loss !== "number" || typeof floor !== "number") return undefined;
           return atLeast(0, loss - floor);
         }),
+
+      ...sectionBBindings(),
+      ...sectionCDBindings(),
     },
 
     formatters: {
       // The identifying number renders with dashes; this form has no comb widget.
-      "0.header.identifying_number": (value) =>
-        SSN.format(value as Parameters<typeof SSN.format>[0]),
-    },
-
-    unsupported: {
-      "1.header.taxpayer_name": SECTION_B,
-      "1.header.identifying_number": SECTION_B,
-      "1.line.19_property_a_description": SECTION_B,
-      "1.line.19_property_b_description": SECTION_B,
-      "1.line.19_property_c_description": SECTION_B,
-      "1.line.19_property_d_description": SECTION_B,
-      "1.line.20_cost_or_adjusted_basis_col_a": SECTION_B,
-      "1.line.20_cost_or_adjusted_basis_col_b": SECTION_B,
-      "1.line.20_cost_or_adjusted_basis_col_c": SECTION_B,
-      "1.line.20_cost_or_adjusted_basis_col_d": SECTION_B,
-      "1.line.21_insurance_or_other_reimbursement_col_a": SECTION_B,
-      "1.line.21_insurance_or_other_reimbursement_col_b": SECTION_B,
-      "1.line.21_insurance_or_other_reimbursement_col_c": SECTION_B,
-      "1.line.21_insurance_or_other_reimbursement_col_d": SECTION_B,
-      "1.line.22_gain_from_casualty_or_theft_col_a": SECTION_B,
-      "1.line.22_gain_from_casualty_or_theft_col_b": SECTION_B,
-      "1.line.22_gain_from_casualty_or_theft_col_c": SECTION_B,
-      "1.line.22_gain_from_casualty_or_theft_col_d": SECTION_B,
-      "1.line.23_fair_market_value_before_col_a": SECTION_B,
-      "1.line.23_fair_market_value_before_col_b": SECTION_B,
-      "1.line.23_fair_market_value_before_col_c": SECTION_B,
-      "1.line.23_fair_market_value_before_col_d": SECTION_B,
-      "1.line.24_fair_market_value_after_col_a": SECTION_B,
-      "1.line.24_fair_market_value_after_col_b": SECTION_B,
-      "1.line.24_fair_market_value_after_col_c": SECTION_B,
-      "1.line.24_fair_market_value_after_col_d": SECTION_B,
-      "1.line.25_decrease_in_fair_market_value_col_a": SECTION_B,
-      "1.line.25_decrease_in_fair_market_value_col_b": SECTION_B,
-      "1.line.25_decrease_in_fair_market_value_col_c": SECTION_B,
-      "1.line.25_decrease_in_fair_market_value_col_d": SECTION_B,
-      "1.line.26_smaller_of_line_20_or_25_col_a": SECTION_B,
-      "1.line.26_smaller_of_line_20_or_25_col_b": SECTION_B,
-      "1.line.26_smaller_of_line_20_or_25_col_c": SECTION_B,
-      "1.line.26_smaller_of_line_20_or_25_col_d": SECTION_B,
-      "1.line.27_loss_less_reimbursement_col_a": SECTION_B,
-      "1.line.27_loss_less_reimbursement_col_b": SECTION_B,
-      "1.line.27_loss_less_reimbursement_col_c": SECTION_B,
-      "1.line.27_loss_less_reimbursement_col_d": SECTION_B,
-      "1.line.28_casualty_or_theft_loss": SECTION_B,
-      "1.line.29_row1_col_a_casualty_or_theft": SECTION_B,
-      "1.line.29_row1_col_b_i_business_loss": SECTION_B,
-      "1.line.29_row1_col_b_ii_income_producing_loss": SECTION_B,
-      "1.line.29_row1_col_c_gain": SECTION_B,
-      "1.line.29_row2_col_a_casualty_or_theft": SECTION_B,
-      "1.line.29_row2_col_b_i_business_loss": SECTION_B,
-      "1.line.29_row2_col_b_ii_income_producing_loss": SECTION_B,
-      "1.line.29_row2_col_c_gain": SECTION_B,
-      "1.line.30_totals_col_b_i_business_loss": SECTION_B,
-      "1.line.30_totals_col_b_ii_income_producing_loss": SECTION_B,
-      "1.line.30_totals_col_c_gain": SECTION_B,
-      "1.line.31_net_short_term_gain_or_loss": SECTION_B,
-      "1.line.32_short_term_income_producing_loss": SECTION_B,
-      "1.line.33_gains_from_form_4797": SECTION_B,
-      "1.line.34_row1_col_a_casualty_or_theft": SECTION_B,
-      "1.line.34_row1_col_b_i_business_loss": SECTION_B,
-      "1.line.34_row1_col_b_ii_income_producing_loss": SECTION_B,
-      "1.line.34_row1_col_c_gain": SECTION_B,
-      "1.line.34_row2_col_a_casualty_or_theft": SECTION_B,
-      "1.line.34_row2_col_b_i_business_loss": SECTION_B,
-      "1.line.34_row2_col_b_ii_income_producing_loss": SECTION_B,
-      "1.line.34_row2_col_c_gain": SECTION_B,
-      "1.line.35_total_losses_col_b_i_business": SECTION_B,
-      "1.line.35_total_losses_col_b_ii_income_producing": SECTION_B,
-      "1.line.36_total_gains": SECTION_B,
-      "1.line.37_total_losses_line_35": SECTION_B,
-      "1.line.38a_net_long_term_business_gain_or_loss": SECTION_B,
-      "1.line.38b_long_term_income_producing_loss": SECTION_B,
-      "1.line.39_net_long_term_gain": SECTION_B,
-      "2.header.taxpayer_name": SECTION_C,
-      "2.header.identifying_number": SECTION_C,
-      "2.line.40_initial_investment": SECTION_C,
-      "2.line.41_subsequent_investments": SECTION_C,
-      "2.line.42_income_reported_prior_years": SECTION_C,
-      "2.line.43_total_invested_and_reported": SECTION_C,
-      "2.line.44_withdrawals_all_years": SECTION_C,
-      "2.line.45_total_qualified_investment": SECTION_C,
-      "2.line.46_recovery_factor_whole": SECTION_C,
-      "2.line.46_recovery_factor_decimal": SECTION_C,
-      "2.line.47_line46_times_line45": SECTION_C,
-      "2.line.48_actual_recovery": SECTION_C,
-      "2.line.49_potential_insurance_sipc_recovery": SECTION_C,
-      "2.line.50_total_recovery": SECTION_C,
-      "2.line.51_deductible_theft_loss": SECTION_C,
-      "2.part2.fraud_individual_or_entity_name": SECTION_C,
-      "2.part2.fraud_individual_or_entity_tin": SECTION_C,
-      "2.part2.fraud_individual_or_entity_address": SECTION_C,
-      "2.part2.prior_returns_years_and_dates_filed": SECTION_C,
-      "3.header.taxpayer_name": SECTION_D,
-      "3.header.identifying_number": SECTION_D,
-      "3.line.52_disaster_name_description": SECTION_D,
-      "3.line.52_disaster_name_description_cont": SECTION_D,
-      "3.line.53_disaster_loss_dates": SECTION_D,
-      "3.line.53_disaster_loss_dates_cont": SECTION_D,
-      "3.line.54_damaged_property_address": SECTION_D,
-      "3.line.54_damaged_property_address_cont": SECTION_D,
-      "3.line.55_revoked_disaster_and_address": SECTION_D,
-      "3.line.55_revoked_disaster_and_address_cont": SECTION_D,
-      "3.line.56_prior_election_filed_date": SECTION_D,
-      "3.line.57_repayment_arrangements": SECTION_D,
-      "3.line.57_repayment_arrangements_cont": SECTION_D,
+      "0.header.identifying_number": formatSSN,
+      "2.header.identifying_number": formatSSN,
+      "3.header.identifying_number": formatSSN,
     },
   });
 }

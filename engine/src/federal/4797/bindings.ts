@@ -16,8 +16,8 @@ type Fn = BindingFn<Form4797, Form4797FilingInfo, keyof Form4797>;
 type Bindings = Partial<{ [K in keyof Form4797]: BindingFn<Form4797, Form4797FilingInfo, K> }>;
 
 /*
- * MANUAL EDIT: lines 3, 14 and 18a (Form 4684 Section B) are in `unsupported`
- * below. Lines 4 and 15 take Form 6252's amounts, and lines 5 and 16 Form 8824's.
+ * MANUAL EDIT: lines 3, 14 and 18a take Form 4684 Section B's amounts. Lines 4
+ * and 15 take Form 6252's amounts, and lines 5 and 16 Form 8824's.
  */
 type LineFn<T> = (form: unknown, info: Form4797FilingInfo) => T | Unsupported | undefined;
 
@@ -222,21 +222,23 @@ export function register(): void {
         (lines) => lines.line15,
       ),
       "0.line.16_ordinary_like_kind_exchanges": exchangeLineOf((lines) => lines.line16),
+      // MANUAL EDIT: lines 3, 14 and 18a take Form 4684 Section B (lines 39, 31 and 38a, 35 (b)(ii): 4797/casualty.ts).
+      "0.line.3_gain_form_4684": receivedLineOf(
+        (info) => info.form4797CasualtyGap,
+        (lines) => lines.line3,
+      ),
+      "0.line.14_net_gain_loss_form_4684": receivedLineOf(
+        (info) => info.form4797CasualtyGap,
+        (lines) => lines.line14,
+      ),
       "0.line.17_ordinary_gain_loss_total": summaryLineOf((lines) => lines.line17),
+      // MANUAL EDIT: line 18a prints its loss as a positive amount, as line 11 does.
+      "0.line.18a_loss_form_4684_income_producing": summaryLineOf((lines) => lines.line18a),
       "0.line.18b_redetermined_ordinary_gain_loss": summaryLineOf((lines) => lines.line18b),
       // MANUAL EDIT: the Summary of Part III Gains (lines 30–32).
       "1.line.30_total_gains_all_properties": lineOf((lines) => lines.line30),
       "1.line.31_total_recapture_amounts": lineOf((lines) => lines.line31),
       "1.line.32_gain_less_recapture": lineOf((lines) => lines.line32),
-    },
-
-    unsupported: {
-      "0.line.3_gain_form_4684":
-        "Form 4684 Section B (business and income-producing property) is not modeled: the casualty fact covers personal-use property only, so no line 39 gain reaches Form 4797.",
-      "0.line.14_net_gain_loss_form_4684":
-        "Form 4684 Section B (business and income-producing property) is not modeled: no lines 31 and 38a amount reaches Form 4797.",
-      "0.line.18a_loss_form_4684_income_producing":
-        "Line 18a needs a loss on Form 4684 line 35 column (b)(ii) (irs-4797-inst-2025::sec::line-18a::b01); Form 4684 Section B is not modeled.",
     },
 
     formatters: {

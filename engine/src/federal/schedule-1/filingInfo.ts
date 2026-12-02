@@ -4,6 +4,7 @@ import type { Form172FilingInfo } from "../172/filingInfo.js";
 import type { Form2106FilingInfo } from "../2106/filingInfo.js";
 import type { Form3903FilingInfo } from "../3903/filingInfo.js";
 import type { Form461FilingInfo } from "../461/filingInfo.js";
+import type { Form4684FilingInfo } from "../4684/filingInfo.js";
 import type { Form4797FilingInfo } from "../4797/filingInfo.js";
 import type { Form5471FilingInfo } from "../5471/filingInfo.js";
 import type { Form7206FilingInfo } from "../7206/filingInfo.js";
@@ -31,6 +32,7 @@ export interface Schedule1FilingInfo
     Pick<Form8992FilingInfo, "form8992Figures" | "form8992Gap">,
     Pick<Form4797FilingInfo, "form4797" | "form4797Gap" | "form4797SummaryGap">,
     Pick<Form461FilingInfo, "form461">,
+    Pick<Form4684FilingInfo, "form4684SectionB">,
     Pick<Form7206FilingInfo, "form7206Plans" | "form7206Line5" | "form2555Filers">,
     Pick<Form982FilingInfo, "canceledDebtIncome" | "canceledDebtGap" | "canceledDebtWaits"> {
   /** Line 14 with its box: Armed Forces storage fees claimed with no Form 3903, cents kept. */
