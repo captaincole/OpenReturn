@@ -67,13 +67,22 @@ describe("Form 6251 with the increased standard deduction", () => {
     );
   });
 
-  it("adds back 1040 line 12e on line 2a and leaves line 3 unsupported without Schedule A", () => {
+  /*
+   * Line 3 takes "the total of any other adjustments that apply to you"
+   * (irs-6251-inst-2025::sec::line-3-other-adjustments::b01). Without the
+   * increased standard deduction, and with no other adjustment stated, none applies.
+   */
+  it("adds back 1040 line 12e on line 2a and leaves line 3 blank without Schedule A", () => {
     const without = evaluate({ "decisions.scope.must_file_schedule_a": false });
     expect(without("form-1040", "form-1040.line.12e")).toBe(STANDARD);
     expect(without("form-6251", "form-6251.0.line.2a_taxes_or_standard_deduction")).toBe(STANDARD);
-    expect(without.result("form-6251", "form-6251.0.line.3_other_adjustments")).toHaveProperty(
+    expect(without.result("form-6251", "form-6251.0.line.3_other_adjustments")).not.toHaveProperty(
       "unsupported",
-      true,
+    );
+    expect(without("form-6251", "form-6251.0.line.3_other_adjustments")).toBeUndefined();
+    const line1b = without("form-6251", "form-6251.0.line.1b_taxable_income_start") as number;
+    expect(without("form-6251", "form-6251.0.line.4_alternative_minimum_taxable_income")).toBe(
+      line1b + STANDARD + SPREAD,
     );
   });
 });

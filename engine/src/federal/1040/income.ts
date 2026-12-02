@@ -8,12 +8,13 @@ import { files2555 } from "../2555/results.js";
 import { files4563, form4563Line15Total, incomeNotExcludedGap } from "../4563/results.js";
 import { line1fFrom8839, socialSecurityGapFrom8839 } from "../8839/receivers.js";
 import { expatriationIncomeGap } from "../8854/gaps.js";
+import { line4bWithFundingDistribution } from "../8889/receivers.js";
 import { line4bWithForm8915F, line5bWithForm8915F } from "../8915-f/receivers.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { roundedWithReceived } from "../passThrough/receipts.js";
 import { PUB_590A_GAP } from "../schedule-1/pub590a.js";
 import { form1040Line7a } from "../schedule-d/lines.js";
-import type { Form1040FilingInfo } from "./filingInfo.js";
+import type { Form1040FilingInfo, IraLine } from "./filingInfo.js";
 import { line3a, line7aWithoutScheduleD } from "./form8814Lines.js";
 import type { Form1040 } from "./types.js";
 import { WITHOUT_8839 } from "./withoutForm8839.js";
@@ -125,12 +126,14 @@ export const line4a = (_: unknown, info: Form1040FilingInfo) =>
 
 /*
  * MANUAL EDIT: line 4b adds the Form 8606 filer's line 18, and line 15c when
- * Part I applies (Part III, line 25c, is not modeled). With a Form 8915-F,
+ * Part I applies (Part III's line 25c is in `taxable`). Two filers: both
+ * forms' lines, figured from the answers (8606 lines.ts). With a Form 8915-F,
  * its line 26 and the IRA part of line 32 replace the 1099-R amounts it
- * reports (federal/8915-f/receivers.ts).
+ * reports (federal/8915-f/receivers.ts). A qualified HSA funding distribution
+ * (Form 8889 line 10) makes it a gap (federal/8889/receivers.ts).
  */
 export function line4b(form: Form, info: Form1040FilingInfo) {
-  const rows = line4bFromRows(form, info);
+  const rows = line4bWithFundingDistribution(line4bFromRows(form, info), info);
   const disaster = info.form8915FReturn;
   if (!disaster) return rows;
   return line4bWithForm8915F(rows, info.iraDistributions !== undefined, form, disaster);
@@ -140,8 +143,8 @@ function line4bFromRows(form: Form, info: Form1040FilingInfo) {
   const ira = info.iraDistributions;
   if (ira?.taxable === undefined) return undefined;
   if (ira.form8606Filers === 0) return roundDollars(ira.taxable);
-  // Only the first Form 8606 copy is evaluated, so two filers leave line 4b blank.
-  if (ira.form8606Filers > 1) return undefined;
+  // Only the first Form 8606 copy is evaluated, so two filers read both forms' figures.
+  if (ira.form8606Filers > 1) return line4bOfTwoFilers(ira.taxable, ira.form8606BothFilers);
   if (ira.form8606PartI && ira.form8606Line1Gap) return unsupported(ira.form8606Line1Gap);
   const line15c = form["form-8606.1.line.15c_taxable_traditional_distributions"];
   const line16 = form["form-8606.1.line.16_net_amount_converted"];
@@ -151,6 +154,12 @@ function line4bFromRows(form: Form, info: Form1040FilingInfo) {
   // 8606 inst. line 18: zero or less is not included on line 4b.
   const fromPartI = ira.form8606PartI ? line15c : 0;
   return roundDollars(sum(ira.taxable, fromPartI, atLeast(0, line18 ?? 0)));
+}
+
+function line4bOfTwoFilers(taxable: number, both: IraLine["form8606BothFilers"]) {
+  if (both === undefined) return undefined;
+  if ("gap" in both) return unsupported(both.gap);
+  return roundDollars(sum(taxable, both.amount));
 }
 
 export const line4cRollover = (_: unknown, info: Form1040FilingInfo) =>

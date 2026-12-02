@@ -49,6 +49,10 @@ import { treatedAsPaidReason } from "./section163j.js";
  * - form_8990: a section 163(j) amount for Form 8990 Schedule A or B
  *   (section163j.ts); none is deducted this year, and an amount treated as
  *   paid makes the K-1 unsupported on Schedule E (treatedAsPaidReason);
+ * - form_6251: a trust's box 12 alternative minimum tax item; Form 6251 reads it
+ *   by its code (federal/6251/resolveInfo.ts): code A on line 2j, codes B to F
+ *   in Part III, codes G to I on the line the trust's statement names, code J
+ *   for the 2026 Form 8801;
  * - no_line: an item the instructions say needs no entry on the return.
  */
 export type Route =
@@ -71,6 +75,7 @@ export type Route =
   | "form_8611_line_8"
   | "form_3800"
   | "form_8990"
+  | "form_6251"
   | "no_line";
 
 /* The comment over each entry is the corpus block that sends the item there. */
@@ -96,6 +101,8 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     other_tax_exempt_income: "form_7203",
     nondeductible_expenses: "form_7203",
     distribution: "form_7203",
+    // irs-1120sk1-inst-2025::sec::box-16-items-affecting-shareholder-basis::b02: code E, Form 7203 Part II; a gain stops the K-1 (basis.ts)
+    loan_repayment: "form_7203",
     // irs-1120sk1-inst-2025::sec::box-16-items-affecting-shareholder-basis::b02: code F; Form 1116 reads Schedule K-3 instead
     foreign_tax_paid: "schedule_3_line_1",
     // irs-1120sk1-inst-2025::sec::box-17-other-information::b11
@@ -190,6 +197,8 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     foreign_tax_paid: "schedule_3_line_1",
     // irs-1041k1-inst-2025::sec::box-14-other-information::b03
     net_investment_income: "form_8960_line_7",
+    // irs-1041k1-inst-2025::sec::box-12-alternative-minimum-tax-items::b01: "used to prepare your Form 6251"
+    amt_item: "form_6251",
   },
 };
 

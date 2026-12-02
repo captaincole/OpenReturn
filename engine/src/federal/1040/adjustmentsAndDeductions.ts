@@ -2,17 +2,18 @@
 
 import type { FormAccessor } from "../../defineForm.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
-import { unsupported } from "../../types.js";
 import { deductionGap, standardDeductionShare } from "../4563/receivers.js";
 import { nonresidentAlienGap } from "../4563/results.js";
+import {
+  puertoRicoDeductionGap,
+  puertoRicoStandardDeduction,
+} from "../schedule-8812/puertoRico.js";
+import { excessInclusionFloor } from "../schedule-e/excessInclusion.js";
 import { awaitsSchedule1A, standardDeduction } from "./deductions.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import type { Form1040 } from "./types.js";
 
 type Form = FormAccessor<Form1040>;
-
-const QUALIFIED_TIPS_GAP =
-  "The return has employee cash tips, and the 2025 deduction for qualified tips (Schedule 1-A Part II) is not modeled: no fact says the tips came from a listed tipped occupation.";
 
 // MANUAL EDIT: line 10 = Schedule 1 line 26; blank when Schedule 1 is not filed.
 export function line10(form: Form) {
@@ -66,17 +67,21 @@ export function line12e(form: Form, info: Form1040FilingInfo) {
   // MANUAL EDIT: with Form 4563, a nonresident alien has no standard deduction (federal/4563/results.ts).
   const alien = nonresidentAlienGap(info);
   if (alien) return alien;
+  // MANUAL EDIT: with Puerto Rico income excluded, these are shared too (schedule-8812/puertoRico.ts).
+  const shareGap = (itemized: boolean) =>
+    deductionGap(info, itemized) ?? puertoRicoDeductionGap(info);
   if (info.useItemizedDeductions === true) {
     const itemized = form["schedule-a.0.line.17_total_itemized_deductions"];
-    return deductionGap(info, true) ?? (typeof itemized === "number" ? itemized : undefined);
+    return shareGap(true) ?? (typeof itemized === "number" ? itemized : undefined);
   }
   // MANUAL EDIT: Exception 5 (irs-1040-inst-2025::sec::line-12c-2::b01): Schedule A line 16.
   if (info.increasedStandardDeduction !== false) {
     const increased = form["schedule-a.0.line.16_other_itemized_deductions_amount"];
-    return deductionGap(info, false) ?? numberOrBlank(increased);
+    return shareGap(false) ?? numberOrBlank(increased);
   }
-  // MANUAL EDIT: with Form 4563, the share of gross income subject to U.S. tax (Pub. 570, chapter 4).
-  return standardDeductionShare(form, info, standardDeduction(info));
+  // MANUAL EDIT: with Form 4563 or Puerto Rico income excluded, the share of gross income subject to U.S. tax (Pub. 570, chapter 4).
+  const share = standardDeductionShare(form, info, standardDeduction(info));
+  return puertoRicoStandardDeduction(form, info, share);
 }
 
 // MANUAL EDIT: line 13a = Form 8995 line 15 or Form 8995-A line 39; at most one files (whichForm.ts).
@@ -87,14 +92,10 @@ export function line13a(form: Form) {
 
 /*
  * MANUAL EDIT: line 13b = Schedule 1-A line 38; blank when Schedule 1-A is not filed.
- * Employee cash tips may be qualified tips (irs-1040-inst-2025::sec::part-ii::b01),
- * and Part II is not modeled, so the line shows the gap. A married filer
- * must file jointly to claim it, so a separate return has no gap.
+ * Employee cash tips may be qualified tips (irs-1040-inst-2025::sec::part-ii::b01):
+ * Schedule 1-A asks which are, and waits for the answer (schedule-1-a/answers.ts).
  */
-export function line13b(form: Form, info: Form1040FilingInfo) {
-  if (info.employeeCashTips && info.filingStatus !== "married_filing_separately") {
-    return unsupported(QUALIFIED_TIPS_GAP);
-  }
+export function line13b(form: Form) {
   const value = form["schedule-1-a.1.line.38_total_additional_deductions"];
   return typeof value === "number" ? value : undefined;
 }
@@ -122,8 +123,20 @@ export function line14(form: Form, info: Form1040FilingInfo) {
 /*
  * Blank when line 14 is blank: sum() would read it as 0 and tax all of 11b.
  * MANUAL EDIT: also blank when 11b is blank; sum() would give 0 taxable income.
+ * MANUAL EDIT: a REMIC's excess inclusion, Schedule E line 38 column (c), is the
+ * smallest taxable income. Blank while it waits.
+ * DECISION (2026-12-01, by the author, schedule-e-1): the form face says "Subtract
+ * line 14 from line 11b. If zero or less, enter -0-" (irs-1040-face-2025::sec::face-page-2::b01);
+ * Schedule E's instructions say "If the amount in column (c) is larger than your
+ * taxable income would otherwise be, enter the amount from column (c) on Form 1040
+ * ... line 15" (irs-1040se-inst-2025::sec::part-iv-2::b01). The engine follows
+ * Schedule E: the Form 1040 instructions are silent on it, and section 860E(a)(1)
+ * (usc-26-2025::sec::s860e::a-1) sets the same floor.
  */
-export const line15 = (form: Form) =>
-  form["line.11b"] === undefined || form["line.14"] === undefined
-    ? undefined
-    : atLeast(0, sum(form["line.11b"], -form["line.14"]));
+export function line15(form: Form, info: Form1040FilingInfo) {
+  if (form["line.11b"] === undefined || form["line.14"] === undefined) return undefined;
+  const otherwise = atLeast(0, sum(form["line.11b"], -form["line.14"]));
+  const floor = excessInclusionFloor(info);
+  if (floor === "waits") return undefined;
+  return floor === undefined ? otherwise : atLeast(floor, otherwise);
+}

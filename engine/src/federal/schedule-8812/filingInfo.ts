@@ -1,4 +1,8 @@
-import type { DependentCredit, DependentFactValue } from "../../facts/index.js";
+import type {
+  DependentCredit,
+  DependentFactValue,
+  PuertoRicoResidence,
+} from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Money } from "../../money.js";
 import type { Form8396FilingInfo } from "../8396/filingInfo.js";
@@ -43,4 +47,6 @@ export interface Schedule8812FilingInfo
   w2SocialSecurityTaxWithheld?: Money;
   /** Line 21: W-2 box 6 (Medicare tax withheld) on every W-2. */
   w2MedicareTaxWithheld?: Money;
+  /** Lines 2a, 20 Next and 21: a bona fide resident of Puerto Rico; undefined without one. */
+  puertoRicoResidence?: PuertoRicoResidence;
 }

@@ -20,7 +20,13 @@ import { resolve8824Info } from "../8824/resolveInfo.js";
 import { qofSection1231GapOf } from "../8997/resolveInfo.js";
 import { describeItem, entityTitle, passThroughEntitiesOnReturn } from "../passThrough/items.js";
 import { spousePropertiesOnReturn } from "../rentals/passive.js";
-import { NO_ACTIVITY, activityOf, form4797Activities, type LinkedExchange } from "./activities.js";
+import {
+  NO_ACTIVITY,
+  activityOf,
+  form4797Activities,
+  section1231ByActivity,
+  type LinkedExchange,
+} from "./activities.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
 import { form4797Lines, type Form4797Lines, type InstallmentAmounts } from "./lines.js";
 import { placeProperty, saleGap, type PlacedProperty } from "./properties.js";
@@ -74,8 +80,9 @@ function section1231K1s(inputs: ResolverInputs, joint: boolean) {
  * A loss on line 2 or 10 while Form 8582 files: "If you have an overall loss from
  * passive activities and you report a loss on an asset used in a passive activity,
  * use Form 8582 ... to see how much loss is allowed before entering it on Form 4797"
- * (irs-4797-inst-2025::sec::passive-loss-limitations::b01). Form 8582 reads no
- * Form 4797 amount, so the loss is a gap, not the whole loss.
+ * (irs-4797-inst-2025::sec::passive-loss-limitations::b01). Form 8582 Part IX
+ * gives a rental's allowed Form 4797 loss (8582/allocation.ts), but this form
+ * is figured before Form 8582 and does not take it, so the loss is a gap.
  */
 function passiveLossGap(inputs: ResolverInputs, placed: PlacedProperty[]): string | undefined {
   const losses = placed.flatMap((each) =>
@@ -83,7 +90,7 @@ function passiveLossGap(inputs: ResolverInputs, placed: PlacedProperty[]): strin
   );
   if (losses.length === 0) return undefined;
   if (resolve8582Info(inputs).mustFile?.["form-8582"]?.value !== true) return undefined;
-  return `${losses.join(", ")}: a loss on line 2 or 10 while Form 8582 files. A loss on an asset used in a passive activity goes through Form 8582 first (passive-loss-limitations::b01), and Form 8582 reads no Form 4797 amount.`;
+  return `${losses.join(", ")}: a loss on line 2 or 10 while Form 8582 files. A loss on an asset used in a passive activity goes through Form 8582 first (passive-loss-limitations::b01), and Form 4797 does not yet enter the allowed loss from Form 8582 Part VIII or IX.`;
 }
 
 /*
@@ -293,7 +300,8 @@ function activitiesOf(
   const figured = form4797Activities(linked, lines, exchanges.linked);
   const waiting =
     activities.includes(undefined) || exchanges.unanswered.length > 0 || lines.waitsForLine8;
-  return { ...figured, ordinaryGap: summary ?? figured.ordinaryGap, waiting };
+  const section1231 = section1231ByActivity(linked, exchanges.linked);
+  return { ...figured, ordinaryGap: summary ?? figured.ordinaryGap, waiting, section1231 };
 }
 
 /* The section 1250 properties of Part III, for the Unrecaptured Section 1250 Gain Worksheet lines 1–3. */

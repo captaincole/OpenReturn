@@ -384,15 +384,15 @@ describe("FTB 3807 NOL deduction and Schedule CA (540) line 9b3", () => {
 });
 
 describe("no LAMBRA facts, nothing changes", () => {
-  it("leaves line 9b3 and Schedule P line 8 with their reasons", () => {
+  it("leaves line 9b3 with its reason and Schedule P line 8 blank", () => {
     const run = evaluate(javindhraScenario.facts, javindhraScenario.decisions);
     expect(run.files("form-3807")).toBe(false);
     expect(reasonOf(run.field("schedule-ca", "2.line.b9b3_subtractions"))).toContain(
       "FTB Forms 3805Z, 3807, or 3809",
     );
-    expect(reasonOf(run.field("schedule-p", "2.part3.8_credit_amount_col_a"))).toContain(
-      "Section A2 line 8",
-    );
+    // A Section A2 line with no credit is blank (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+    expect(isGap(run.field("schedule-p", "2.part3.8_credit_amount_col_a"))).toBe(false);
+    expect(run.value("schedule-p", "2.part3.8_credit_amount_col_a")).toBeUndefined();
   });
 
   it("gives the shemerin return without its LAMBRA facts no LAMBRA line", () => {

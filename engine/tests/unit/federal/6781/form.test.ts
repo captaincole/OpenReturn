@@ -5,12 +5,16 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  SECTION_1256_CARRYBACK_KEY,
+  STRADDLE_ELECTIONS_KEY,
   makeSection1256ContractFactKey,
   makeSection1256StatementFactKey,
+  makeStraddlePositionFactKey,
   type Section1256StatementFactValue,
+  type StraddlePositionFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { evaluateScenario } from "../../../../src/index.js";
+import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { hollisScenario as base } from "../../../scenarios/synthetic/hollis/index.js";
 
@@ -51,8 +55,19 @@ function evaluate(section1256: TaxFactRow[], extraDecisions: AIDecisionRow[] = [
     const found = field(formId, id);
     return found?.ok ? found.value : undefined;
   };
-  return { files, field, value };
+  const pending = () => {
+    const { pendingDecisions, pendingFacts } = pendingInputs(result);
+    return [...pendingDecisions, ...pendingFacts];
+  };
+  return { files, field, value, pending };
 }
+
+const stated = (key: string, value: unknown): TaxFactRow => ({
+  ...template,
+  id: `f-${key}`,
+  key,
+  value,
+});
 
 const LINE_4 = "0.line.4_short_term_gain_other_forms";
 const LINE_11 = "0.line.11_long_term_gain_other_forms";
@@ -77,19 +92,16 @@ describe("Form 6781 who files", () => {
 });
 
 describe("Schedule D lines 4 and 11 with no Form 6781", () => {
-  it("stay unsupported with the reasons they had before", () => {
+  it("are blank: no other form sends them an amount", () => {
     const run = evaluate([]);
     expect(run.files("form-6781")).toBe(false);
     expect(run.files("schedule-d")).toBe(false);
     const withSale = evaluate([], [decision("decisions.scope.must_file_schedule_d", true)]);
     const line4 = withSale.field("schedule-d", LINE_4);
     const line11 = withSale.field("schedule-d", LINE_11);
-    expect(line4).toMatchObject({ ok: false, unsupported: true });
-    expect(line11).toMatchObject({ ok: false, unsupported: true });
-    expect(line4 && !line4.ok && line4.reason).toMatch(
-      /^Requires data from Forms 6252, 4684, 6781/,
-    );
-    expect(line11 && !line11.ok && line11.reason).toMatch(/^Requires gain figures from Form 4797/);
+    const blank = { ok: false, reason: expect.stringContaining("binding returned undefined") };
+    expect(line4).toMatchObject(blank);
+    expect(line11).toMatchObject(blank);
   });
 });
 
@@ -125,9 +137,20 @@ describe("Form 6781 rows and Schedule D", () => {
     expect(run.value("schedule-d", LINE_11)).toBe(2849);
   });
 
-  it("a net loss reaches Schedule D as losses", () => {
+  it("a net loss waits for the box D answer", () => {
     const run = evaluate([statement("one", { brokerName: "One", box8: -9000 })]);
+    expect(run.value("form-6781", "0.line.6_loss_carried_back")).toBeUndefined();
+    expect(run.value("schedule-d", LINE_4)).toBeUndefined();
+    expect(run.pending()).toContain(SECTION_1256_CARRYBACK_KEY);
+  });
+
+  it("a net loss with no carryback reaches Schedule D as losses", () => {
+    const run = evaluate([
+      statement("one", { brokerName: "One", box8: -9000 }),
+      stated(SECTION_1256_CARRYBACK_KEY, { elects: false }),
+    ]);
     expect(run.value("form-6781", "0.line.6_loss_carried_back")).toBe(0);
+    expect(run.value("form-6781", "0.header.box_d_net_section_1256_loss_election")).toBe(false);
     expect(run.value("schedule-d", LINE_4)).toBe(-3600);
     expect(run.value("schedule-d", LINE_11)).toBe(-5400);
     expect(run.value("schedule-d", "1.line.21_allowable_loss")).toBe(3000);
@@ -140,5 +163,82 @@ describe("Form 6781 rows and Schedule D", () => {
     );
     expect(run.value("schedule-d", LINE_4)).toBe(400);
     expect(run.field("schedule-d", LINE_11)).toMatchObject({ ok: false, unsupported: true });
+  });
+});
+
+describe("Form 6781 Part II on a whole return", () => {
+  const straddle = (slug: string, value: Partial<StraddlePositionFactValue>) =>
+    stated(makeStraddlePositionFactKey(slug), {
+      description: slug,
+      dateEntered: "02/03/2025",
+      dateClosed: "09/15/2025",
+      grossSalesPrice: 10000,
+      costOrBasis: 10000,
+      unrecognizedGainOnOffsettingPositions: 0,
+      character: "short_term",
+      ...value,
+    });
+  const noElections = stated(STRADDLE_ELECTIONS_KEY, {
+    mixedStraddle: false,
+    straddleByStraddle: false,
+    mixedStraddleAccount: false,
+  });
+
+  it("a straddle alone files Form 6781 and Schedule D", () => {
+    const run = evaluate([straddle("gain", { grossSalesPrice: 12500 }), noElections]);
+    expect([run.files("form-6781"), run.files("schedule-d")]).toEqual([true, true]);
+    expect(run.value("form-6781", "0.line.13a_short_term_straddle_gains")).toBe(2500);
+    expect(run.value("form-6781", "0.line.3_net_gain_or_loss")).toBeUndefined();
+    expect(run.value("schedule-d", LINE_4)).toBe(2500);
+  });
+
+  it("a straddle loss reaches Schedule D line 11 as a loss; the elections are asked", () => {
+    const run = evaluate([
+      straddle("loss", {
+        costOrBasis: 14000,
+        unrecognizedGainOnOffsettingPositions: 1500,
+        character: "long_term",
+      }),
+    ]);
+    expect(run.value("form-6781", "0.line.10_row1_col_h")).toBe(2500);
+    expect(run.value("form-6781", "0.line.11b_long_term_straddle_losses")).toBe(2500);
+    expect(run.value("schedule-d", LINE_11)).toBe(-2500);
+    expect(run.value("form-6781", "0.header.box_a_mixed_straddle_election")).toBeUndefined();
+    expect(run.pending()).toContain(STRADDLE_ELECTIONS_KEY);
+  });
+
+  it("a third loss row is a gap on the line 10 rows; line 11a counts it", () => {
+    const run = evaluate([
+      noElections,
+      ...[1, 2, 3].map((index) => straddle(`loss-${index}`, { costOrBasis: 10000 + index * 100 })),
+    ]);
+    expect(run.field("form-6781", "0.line.10_row1_col_a")).toMatchObject({ unsupported: true });
+    expect(run.value("form-6781", "0.line.11a_short_term_straddle_losses")).toBe(600);
+  });
+
+  /*
+   * irs-6781-form-2025::sec::line-13b::b02: "include the collectibles gain or
+   * (loss) from Part II on line 3 of the 28% Rate Gain Worksheet".
+   */
+  it("a long-term collectible's gain goes on line 13b and line 3 of the 28% Rate Gain Worksheet", () => {
+    const run = evaluate([
+      noElections,
+      straddle("gold", { grossSalesPrice: 14000, character: "long_term", collectible: true }),
+    ]);
+    expect(run.value("form-6781", "0.line.13b_long_term_straddle_gains")).toBe(4000);
+    expect(run.value("schedule-d", LINE_11)).toBe(4000);
+    expect(run.value("schedule-d", "1.line.18_rate_gain_worksheet_amount")).toBe(4000);
+  });
+
+  it("a gap on Form 6781 makes Schedule D line 4 a gap, not a blank", () => {
+    const run = evaluate([
+      straddle("forward", { costOrBasis: 12000, character: "sixty_forty" }),
+      stated(STRADDLE_ELECTIONS_KEY, {
+        mixedStraddle: true,
+        straddleByStraddle: false,
+        mixedStraddleAccount: false,
+      }),
+    ]);
+    expect(run.field("schedule-d", LINE_4)).toMatchObject({ ok: false, unsupported: true });
   });
 });

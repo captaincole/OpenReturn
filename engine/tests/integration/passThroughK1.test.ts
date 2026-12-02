@@ -12,7 +12,9 @@ import {
   type W2FactValue,
 } from "../../src/facts";
 import type { TaxFactRow } from "../../src/facts/rows";
+import { QOF_QUESTION_KEY } from "../../src/federal/schedule-d/salesInfo";
 import { sum } from "../../src/money";
+import { decisionRow } from "../helpers/fixtureBuilders";
 import { lanScenario } from "../scenarios/synthetic/lan";
 import { matScenario } from "../scenarios/synthetic/mat";
 import { minScenario } from "../scenarios/synthetic/min";
@@ -236,8 +238,25 @@ describe("a trust K-1's items join the beneficiary's own lines (mat)", () => {
     expect(mat.files("schedule-e")).toBe(false);
   });
 
-  it("is ready to file with nothing pending", () => {
-    expect(pendingInputs(mat.result)).toEqual({
+  /*
+   * Schedule D asks the question above Part I (a qualified opportunity fund
+   * disposal) through Form 8997's must-file decision; mat's scenario does not
+   * answer it, so this run adds the No (schedule-d/salesInfo.ts).
+   */
+  it("is ready to file with nothing pending once the QOF question is answered", () => {
+    const qofNo = decisionRow({
+      userId: matScenario.decisions[0].userId,
+      taxYear: matScenario.taxYear,
+      key: QOF_QUESTION_KEY,
+      decision: false,
+      rationale: "No qualified opportunity fund investment.",
+    });
+    const answered = run(
+      { ...matScenario, decisions: [...matScenario.decisions, qofNo] },
+      matScenario.facts,
+    );
+    expect(pendingInputs(mat.result).pendingDecisions).toEqual([QOF_QUESTION_KEY]);
+    expect(pendingInputs(answered.result)).toEqual({
       pendingDecisions: [],
       pendingFacts: [],
       pendingAssumptions: [],
@@ -354,14 +373,11 @@ describe("a trust K-1's items join the beneficiary's own lines (mat)", () => {
     expect(onlyShortTerm.value("form-1040.line.7a")).toBe(900);
   });
 
-  it("names a 28% rate gain on Schedule D line 18, a worksheet the engine does not fill", () => {
+  it("puts a 28% rate gain on line 4 of the 28% Rate Gain Worksheet and Schedule D line 18", () => {
     const collectibles = run(matScenario, withBoxes({ box: "4b", amount: 1000 }));
-    const line18 = collectibles.field("schedule-d.1.line.18_rate_gain_worksheet_amount");
-    expect(line18?.ok === false && line18.reason).toContain(
-      "Shandalle Family Trust (estate or trust K-1): collectibles (28%) gain (loss) (box 4b)",
-    );
-    const line20 = collectibles.field("schedule-d.1.line.20_use_qual_div_worksheet_yes");
-    expect(line20?.ok === false && line20.unsupported).toBe(true);
+    // irs-1041k1-inst-2025::sec::boxes-4b-and-4c-28-rate-gain-and::b01: no loss on line 7, no carryover.
+    expect(collectibles.value("schedule-d.1.line.18_rate_gain_worksheet_amount")).toBe(1000);
+    expect(collectibles.value("schedule-d.1.line.20_use_qual_div_worksheet_no")).toBe(true);
   });
 
   it("adds the trust's interest, dividends and gain to Form 8960 above the threshold", () => {

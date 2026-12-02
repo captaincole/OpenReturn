@@ -1,5 +1,5 @@
 /*
- * Schedule P (540) Part III, Section A2 lines 6 to 8: FTB 3541's original
+ * Schedule P (540) Part III, Section A2 lines 6 to 9: FTB 3541's original
  * (223) and new (237) motion picture credits, then FTB 3807's LAMBRA credit
  * (198; the DECISION in 3807/creditUsed.ts), then FTB 3831's Homeless Hiring
  * Tax Credit (244; the DECISION in 3831/creditUsed.ts), then FTB 3554's New Employment
@@ -19,7 +19,7 @@
  * line 5, else line 4, else line 3, the tax over TMT. A line 3 of 0 leaves
  * column (b) at 0 and the whole credit in column (d) (::section-a-instructions::b01).
  * Columns follow ::column-a-through-column-d-instructions::b01 (3804-cr/lines.ts,
- * scheduleCreditRow). A line with no credit keeps its reason.
+ * scheduleCreditRow). A line with no credit is blank.
  */
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
@@ -71,8 +71,13 @@ type Info = SchedulePFilingInfo &
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
-/* The lines the engine fills in Section A2; line 9 keeps its reason in partIII.ts. */
-const SECTION_A2_LINES = [6, 7, 8] as const;
+/*
+ * The four coded lines of Section A2 (the form; line 10 is the prior year AMT
+ * credit, partIII.ts). Line 9 takes the fourth credit. Each credit form that
+ * places its own credit (3548/creditUsed.ts, 3540/scheduleLine.ts and the
+ * others) still names line 8 as the last line it reads: QUESTIONS.md.
+ */
+const SECTION_A2_LINES = [6, 7, 8, 9] as const;
 type A2Line = (typeof SECTION_A2_LINES)[number];
 
 /* One Section A2 credit: its code, name and column (a). */
@@ -82,13 +87,12 @@ interface A2Credit {
   available: number;
 }
 
-/* The reason a line keeps when it has no credit: the one it had before. */
-const noCreditReason = (line: number) =>
-  `Section A2 line ${line}, a credit with carryover provisions chosen from the Credit Table — no credit facts.`;
-
-/* Four Section A2 credits: the engine fills lines 6 to 8 only. */
+/*
+ * Five or more Section A2 credits: the form prints four coded lines and the
+ * instructions name no continuation statement, which the engine does not write.
+ */
 const MORE_CREDITS_THAN_LINES =
-  "The return has more Section A2 credits than lines 6 to 8 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3831's, FTB 3554's, FTB 3814's, FTB 3821's, FTB 3820's, FTB 3808's, FTB 3548's, FTB 3547's and FTB 3540's); the engine does not fill line 9.";
+  "The return has more Section A2 credits than lines 6 to 9 hold (FTB 3541's original and new credits, FTB 3807's, FTB 3831's, FTB 3554's, FTB 3814's, FTB 3821's, FTB 3820's, FTB 3808's, FTB 3548's, FTB 3547's and FTB 3540's); the engine writes no statement for the rest.";
 
 const BALANCES_BEFORE_A2: Array<keyof ScheduleP> = [
   "1.part3.5_child_dependent_care_credit_col_c",
@@ -189,8 +193,8 @@ function sectionA2Credits(form: Form, info: Info): A2Credit[] | Unsupported | un
 /*
  * FTB 3548's disabled access credit (205), after the LAMBRA credit and before
  * FTB 3547's credit (the DECISION in 3548/creditUsed.ts); none with no credit.
- * On line 9, which the engine does not fill, the credit is a gap
- * (disabledAccessScheduleLine).
+ * On line 9 the credit is a gap: FTB 3548 still names line 8 as the last
+ * line it reads (disabledAccessScheduleLine).
  */
 function disabledAccessA2Credit(form: Form, info: Info): A2Credit[] | Unsupported | undefined {
   const read = (fieldId: string) => form[fieldId];
@@ -221,7 +225,12 @@ const column =
     const credits = sectionA2Credits(form, info);
     if (credits === undefined || isGap(credits)) return credits;
     if (credits.length > SECTION_A2_LINES.length) return unsupported(MORE_CREDITS_THAN_LINES);
-    if (credits.length <= index) return unsupported(noCreditReason(line));
+    /*
+     * A line with no credit is blank by rule: "Complete column (a) through
+     * column (d) for each line on which you are taking a credit"
+     * (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+     */
+    if (credits.length <= index) return undefined;
     const rows = sectionA2Rows(form, credits);
     if (rows === undefined) return rows;
     return pick(rows[index].credit, rows[index].row);

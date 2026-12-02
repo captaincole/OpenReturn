@@ -42,4 +42,7 @@ export interface Schedule2FilingInfo
     Pick<Form8611FilingInfo, "form8611Copies">,
     Pick<Form4255FilingInfo, "form4255" | "form4255Gap">,
     Pick<Form965AFilingInfo, "form965A" | "form965AGap">,
-    Pick<Form5329FilingInfo, "earlyDistributionPeople" | "earlyDistributionTaxWithoutForm"> {}
+    Pick<
+      Form5329FilingInfo,
+      "earlyDistributionPeople" | "earlyDistributionTaxWithoutForm" | "form5329Filers"
+    > {}

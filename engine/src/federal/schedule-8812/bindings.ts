@@ -10,6 +10,12 @@ import { mortgageCreditGap } from "../8396/creditGap.js";
 import { line6cFrom8839 } from "../8839/receivers.js";
 import { form8859Files, homebuyerCreditGap } from "../8859/creditLimit.js";
 import type { Schedule8812FilingInfo } from "./filingInfo.js";
+import {
+  bonaFidePuertoRicoResident,
+  puertoRicoExcludedIncome,
+  puertoRicoWaits,
+  type PuertoRicoInfo,
+} from "./puertoRico.js";
 import type { Schedule8812 } from "./types.js";
 import {
   ADDITIONAL_CREDIT_PER_CHILD,
@@ -36,9 +42,6 @@ const PHASEOUT_RATE = 0.05;
 
 // MANUAL EDIT: line 16b ($1,700), line 19 ($2,500), line 20 (15%) and line 20 Next ($5,100) are in worksheetB.ts.
 
-const NO_FORM_2555 =
-  "The foreign earned income and housing exclusions (Form 2555) have no fact kind.";
-
 type Form = FormAccessor<Schedule8812>;
 type Bindings = Partial<{
   [K in keyof Schedule8812]: BindingFn<Schedule8812, Schedule8812FilingInfo, K>;
@@ -58,12 +61,19 @@ export function register(): void {
         return typeof line11a === "number" ? line11a : undefined;
       },
       /*
+       * MANUAL EDIT: line 2a, "Enter income from Puerto Rico that you excluded"
+       * (irs-1040s8-face-2025::sec::face-part-i::b01): the stated amount of a
+       * bona fide resident (puertoRico.ts); blank without residence.
+       */
+      "0.line.2a_puerto_rico_income_excluded": (_, info) => puertoRicoExcludedIncome(info),
+      /*
        * MANUAL EDIT: line 2b, "Enter the amounts from lines 45 and 50 of your
        * Form 2555" (irs-1040s8-face-2025::sec::face-part-i::b01), every
-       * person's form. Without Form 2555 it keeps the reason it had.
+       * person's form. MANUAL EDIT: without Form 2555 nothing is excluded
+       * and the line is blank, as line 2a is without Puerto Rico residence.
        */
       "0.line.2b_form_2555_lines_45_50": (form, info) =>
-        files2555(info) ? excludedAmounts(form, info) : unsupported(NO_FORM_2555),
+        files2555(info) ? excludedAmounts(form, info) : undefined,
       // MANUAL EDIT: line 2c, "Enter the amount from line 15 of your Form 4563", every person's form; blank without it.
       "0.line.2c_form_4563_line_15": (_, info) => form4563Line15Total(info),
       // A subtotal stays blank, not "0", when every addend is blank.
@@ -74,10 +84,10 @@ export function register(): void {
         if (line2a === undefined && line2b === undefined && line2c === undefined) return undefined;
         return sum(line2a, line2b, line2c);
       },
-      // Waits while Form 4563 waits: its line 15 is added on line 2c.
+      // Waits while Form 4563 waits (its line 15 is added on line 2c), or line 2a's amount.
       "0.line.3_modified_agi": (form, info) => {
         const line1 = form["0.line.1_form_1040_line_11a"];
-        if (line1 === undefined || form4563Waits(info)) return undefined;
+        if (line1 === undefined || form4563Waits(info) || puertoRicoWaits(info)) return undefined;
         return sum(line1, form["0.line.2d_total_excluded_income"]);
       },
       "0.line.4_qualifying_children_under_17": (_, info) => info.childTaxCreditCount,
@@ -207,10 +217,7 @@ export function register(): void {
       ...partIIBBindings(),
     },
 
-    unsupported: {
-      "0.line.2a_puerto_rico_income_excluded":
-        "Income excluded as a bona fide resident of Puerto Rico has no fact kind.",
-    },
+    unsupported: {},
 
     // This SSN widget (text, maxLength 11) keeps the dashes; the 1040 comb widget strips them.
     formatters: {
@@ -283,8 +290,8 @@ function partIIABindings(): Bindings {
       return answer === undefined ? undefined : !answer;
     },
     "1.line.20_line16b_at_least_5100_yes": (form) => line16bAtLeastPartIIBMinimum(form),
-    "1.line.27_additional_child_tax_credit": (form) => {
-      const partIIB = completesPartIIB(form);
+    "1.line.27_additional_child_tax_credit": (form, info) => {
+      const partIIB = completesPartIIB(form, info);
       if (partIIB === undefined) return undefined;
       const line17 = sum(form["1.line.17_smaller_of_16a_16b"]);
       const line20Or26 = partIIB
@@ -304,22 +311,23 @@ function partIIBBindings(): Bindings {
      * line 13. Without Form 8959 it is boxes 4 and 6. Tier 1 RRTA has no fact.
      */
     "1.line.21_withheld_ss_medicare_taxes": (form, info) =>
-      completesPartIIB(form) === true ? withheldSocialSecurityAndMedicare(form, info) : undefined,
-    "1.line.22_schedule_1_and_2_taxes": (form) =>
-      completesPartIIB(form) === true ? scheduleOneAndTwoTaxes(form) : undefined,
-    "1.line.23_total_lines_21_22": (form) =>
-      completesPartIIB(form) === true
-        ? sum(
-            form["1.line.21_withheld_ss_medicare_taxes"],
-            form["1.line.22_schedule_1_and_2_taxes"],
-          )
+      completesPartIIB(form, info) === true
+        ? withheldSocialSecurityAndMedicare(form, info)
         : undefined,
+    "1.line.22_schedule_1_and_2_taxes": (form, info) =>
+      completesPartIIB(form, info) === true ? scheduleOneAndTwoTaxes(form) : undefined,
+    // MANUAL EDIT: waits while line 21 waits for a Puerto Rico resident's Form 499R-2/W-2PR amounts.
+    "1.line.23_total_lines_21_22": (form, info) => {
+      const line21 = form["1.line.21_withheld_ss_medicare_taxes"];
+      if (completesPartIIB(form, info) !== true || line21 === undefined) return undefined;
+      return sum(line21, form["1.line.22_schedule_1_and_2_taxes"]);
+    },
     /*
      * MANUAL EDIT: Form 1040 line 27a is blank with no EIC, so its outcome tells no EIC (0)
      * from an EIC still waiting; only on this branch.
      */
     "1.line.24_eic_and_schedule_3_line_11": (form, info) =>
-      completesPartIIB(form) === true ? eicAndScheduleThreeLine11(form, info) : undefined,
+      completesPartIIB(form, info) === true ? eicAndScheduleThreeLine11(form, info) : undefined,
     "1.line.25_line23_minus_line24": (form) => {
       const line23 = form["1.line.23_total_lines_21_22"];
       const line24 = form["1.line.24_eic_and_schedule_3_line_11"];
@@ -355,15 +363,25 @@ function line16bAtLeastPartIIBMinimum(form: Form): boolean | undefined {
 
 /*
  * Line 20 Next: Part II-B applies when line 16b is $5,100 or more and line 20
- * is less than line 17. A bona fide resident of Puerto Rico also completes it,
- * but residence there has no fact.
+ * is less than line 17. MANUAL EDIT: with less on line 16b, "No. If you are a
+ * bona fide resident of Puerto Rico, go to line 21. Otherwise, skip Part II-B"
+ * (irs-1040s8-face-2025::sec::face-part-i::b03): the resident completes it
+ * whatever line 20 is.
+ *
+ * DECISION (2026-12-01, by the author, schedule-8812-1): the face sends every
+ * resident to line 21 ("No. If you are a bona fide resident of Puerto Rico, go
+ * to line 21", face-part-i::b03); Credit Limit Worksheet B line 6 adds "and
+ * line 5 above is less than line 1 above"
+ * (irs-1040s8-inst-2025::sec::credit-limit-worksheet-b-keep-for-your-records::b02).
+ * The schedule follows the face, the worksheet its own line, because each
+ * form's own text decides how it is filled and line 27 is the same either way.
  */
-function completesPartIIB(form: Form): boolean | undefined {
+function completesPartIIB(form: Form, info: PuertoRicoInfo): boolean | undefined {
   const atLeastMinimum = line16bAtLeastPartIIBMinimum(form);
   const line17 = form["1.line.17_smaller_of_16a_16b"];
   const line20 = form["1.line.20_line19_times_15_percent"];
   if (atLeastMinimum === undefined || line17 === undefined || line20 === undefined) {
     return undefined;
   }
-  return atLeastMinimum && line20 < line17;
+  return atLeastMinimum ? line20 < line17 : bonaFidePuertoRicoResident(info);
 }
