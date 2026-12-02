@@ -1,4 +1,9 @@
-import { RENTAL_KEYS, rentalsOnReturn, type RentalFactValue } from "../../facts/index.js";
+import {
+  RENTAL_KEYS,
+  getRemicResidualInterestFacts,
+  rentalsOnReturn,
+  type RentalFactValue,
+} from "../../facts/index.js";
 import {
   filingStatusOf,
   missingInputs,
@@ -139,6 +144,18 @@ function k1sOnScheduleE(
 }
 
 /*
+ * MANUAL EDIT: Part IV's REMIC residual interests (part-iv::b01). A spouse's is
+ * on a joint return only; an unknown status counts it until known, as a spouse's
+ * property. A REMIC with an answer line 38 or 39 needs waits on its key.
+ */
+function remicsOnReturn(inputs: ResolverInputs) {
+  const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
+  return getRemicResidualInterestFacts(inputs.facts).filter(
+    (remic) => remic.owner === "taxpayer" || joint,
+  );
+}
+
+/*
  * irs-1040se-inst-2025::sec::general-instructions::b01: Schedule E reports income
  * or loss from rental real estate and royalties (Part I), and from partnerships,
  * S corporations, estates, trusts and REMICs (Parts II–IV). The engine has facts
@@ -172,7 +189,9 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
   // MANUAL EDIT: Form 4835's net goes on line 40 (irs-4835-inst-2025::sec::face-part-ii::b02).
   const form4835 = resolve4835Info(inputs).mustFile?.["form-4835"];
   const farmRental = form4835?.value === true;
-  const files = rentalFiles || farmRental || k1Keys.length + k1.spouseKeys.length > 0;
+  const remics = remicsOnReturn(inputs);
+  const files =
+    rentalFiles || farmRental || remics.length > 0 || k1Keys.length + k1.spouseKeys.length > 0;
   const columns = properties.slice(0, PROPERTY_COLUMNS.length);
   const rentalColumns = rentalColumnsOf(inputs);
   /*
@@ -189,7 +208,7 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
             ? []
             : [
                 {
-                  rule: "fallback: a rental real estate or royalty property fact, a Schedule K-1, or Form 4835",
+                  rule: "fallback: a rental real estate or royalty property fact, a Schedule K-1, Form 4835, or a REMIC residual interest",
                   value: files,
                   triggeredByDecisionKeys: farmRental
                     ? (form4835?.derivation?.triggeredByDecisionKeys ?? [])
@@ -200,6 +219,7 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
                     ...spouseKeys,
                     ...k1Keys,
                     ...k1.spouseKeys,
+                    ...remics.map((remic) => remic.key),
                   ],
                 },
               ],
@@ -213,6 +233,9 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
         ),
         ...Object.fromEntries(overflowKeys.map((key) => [key, undefined])),
         ...Object.fromEntries(passThroughOpenKeys(inputs).map((key) => [key, undefined])),
+        ...Object.fromEntries(
+          remics.filter((remic) => remic.missing.length > 0).map((remic) => [remic.key, undefined]),
+        ),
         ...(rentalFiles ? { [RENTAL_KEYS.paymentsRequire1099]: paymentsRequire1099 } : {}),
         ...passiveAnswers(columns, professional),
         ...(paymentsRequire1099 === true ? { [RENTAL_KEYS.filedRequired1099s]: filed1099s } : {}),
@@ -227,5 +250,6 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
     rentalPaymentsRequire1099: paymentsRequire1099,
     rentalFiled1099s: filed1099s,
     realEstateProfessional: professional,
+    remicResidualInterests: remics.length > 0 ? remics : undefined,
   };
 }

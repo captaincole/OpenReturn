@@ -18,6 +18,7 @@ import type { ItemType } from "../passThrough/itemTypes.js";
 import { k1sOnForm6198, limitContextFrom } from "../passThrough/limits.js";
 import { isPassiveItem, releasedOnDisposition } from "../passThrough/passiveActivity.js";
 import { allowedWithRoute, routeEntities, type RoutedEntity } from "../passThrough/routing.js";
+import { remicsOnScheduleE } from "./excessInclusion.js";
 import { line40ForLine41 } from "./farmRental.js";
 import type { ScheduleEFilingInfo } from "./filingInfo.js";
 import type { PartIBindings } from "./lines.js";
@@ -395,9 +396,9 @@ function line27(yes: boolean): Fn {
  * Line 41: lines 26, 32, 37, 39 and 40. MANUAL EDIT: a K-1 with an item that
  * has no route makes it unsupported, with every reason; Part I waits on line 26
  * only when Part I is in use, Part II on line 32 and Part III on line 37 only
- * when they have a row, and line 40 only when Form 4835 files with a farm
- * rental. Line 39 is unsupported (no fact) and adds nothing; any K-1 gap is
- * reported here, a trust K-1's too.
+ * when they have a row, Part IV on line 39 only with a REMIC (partIV.ts), and
+ * line 40 only when Form 4835 files with a farm rental. Any K-1 gap is reported
+ * here, a trust K-1's too.
  */
 function line41(form: Form, info: Info): number | Unsupported | undefined {
   const gaps = passThroughGaps(info);
@@ -416,11 +417,15 @@ function line41(form: Form, info: Info): number | Unsupported | undefined {
   const line37 = line37ForLine41(form, info);
   const hasPartII = partIIEntities(info).length > 0;
   const hasPartIII = partIIIEntities(info).length > 0;
+  const line39 = numberOrBlank(form["1.line.39_remic_income_combined"]);
+  const hasPartIV = remicsOnScheduleE(info).length > 0;
   if (info.partIInUse && line26 === undefined) return undefined;
   if (hasPartII && line32 === undefined) return undefined;
   if (hasPartIII && line37 === undefined) return undefined;
-  if (!info.partIInUse && !hasPartII && !hasPartIII && line40 === undefined) return undefined;
-  return sum(line26, line32, line37, form["1.line.39_remic_income_combined"], line40);
+  if (hasPartIV && line39 === undefined) return undefined;
+  const anyPart = info.partIInUse || hasPartII || hasPartIII || hasPartIV;
+  if (!anyPart && line40 === undefined) return undefined;
+  return sum(line26, line32, line37, line39, line40);
 }
 
 export function partIIBindings(): PartIBindings {
