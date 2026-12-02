@@ -10,12 +10,13 @@
 
 import { isUnsupported } from "../../../lineAmount.js";
 import { numberOrBlank } from "../../../money.js";
-import { unsupported, type Unsupported } from "../../../types.js";
+import type { Unsupported } from "../../../types.js";
 import { jointCustodyCredit, seniorHouseholdCredit } from "../schedule-p/lines.js";
 import { claimsDependentParent, claimsJointCustody } from "../schedule-p/sectionB1.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { gapFor, type Form540NRForm, type Form540NRLine } from "./form540NRBinding.js";
 import { custodyWorksheetLine3, proratedHouseholdCredits, ratioDigits } from "./lines.js";
+import { scheduleP540NRHouseholdCredits } from "./schedulePCredits.js";
 import { exemptionCreditPercentage, exemptionCreditsAfterLimit } from "./tax.js";
 
 /* A credit line: an amount, null with no credit, a gap, or undefined while it waits. */
@@ -131,21 +132,14 @@ export const line54PercentageDecimalDigits: Form540NRLine<
   return percentage === undefined ? undefined : ratioDigits(percentage).decimals;
 };
 
-const SCHEDULE_P_540NR_CREDITS = unsupported(
-  "Schedule P (540NR) is completed: line 55 takes its Section B1 lines 12 to 14 (ca-540nr-booklet-2025::sec::schedule-p-540nr::b01), which the engine does not figure on Schedule P (540NR) yet.",
-);
-
-const claimsAny = (info: Form540NRFilingInfo) =>
-  claimsJointCustody(info) ||
-  claimsDependentParent(info) ||
-  info.caHouseholdCredits?.seniorHeadOfHousehold === true;
-
 /*
  * Line 55, Part II line 13: the three prorated credits, each up to its cap
  * (::part-ii::b01; lines.ts). A gap or a wait on one line is the line's.
+ * With Schedule P (540NR) completed: its Section B1 lines 12 to 14 column (b)
+ * (schedulePCredits.ts).
  */
 export function line55Outcome(form: Form540NRForm, info: Form540NRFilingInfo): CreditOutcome {
-  if (filesSchedulePNR(info) && claimsAny(info)) return SCHEDULE_P_540NR_CREDITS;
+  if (filesSchedulePNR(info)) return scheduleP540NRHouseholdCredits(form);
   const [jointCustody, dependentParent, seniorHeadOfHousehold] = outcomesOf(form, info);
   const all = [jointCustody, dependentParent, seniorHeadOfHousehold];
   const gap = all.find(isUnsupported);

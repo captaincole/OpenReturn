@@ -77,12 +77,11 @@ const isGap = (result: unknown) =>
   (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
 describe("Form 8912: no facts, nothing changes", () => {
-  it("a return with no bond facts files no Form 8912 and keeps Schedule 3 line 6k's old reason", () => {
-    const { files, field } = evaluate(wren as Base);
+  it("a return with no bond facts files no Form 8912 and leaves Schedule 3 line 6k blank", () => {
+    const { files, field, value } = evaluate(wren as Base);
     expect(files("form-8912")).toBe(false);
-    const sixK = field("schedule-3", "0.line.6k") as { reason?: string };
-    expect(isGap(sixK)).toBe(true);
-    expect(sixK.reason).toBe("No scenario uses this credit or payment yet.");
+    expect(isGap(field("schedule-3", "0.line.6k"))).toBe(false);
+    expect(value("schedule-3", "0.line.6k")).toBeUndefined();
   });
 
   it("the decision false keeps the form off and adds no interest", () => {

@@ -167,14 +167,12 @@ describe("Form 8859 with Form 2555 and a qualifying child (no Credit Limit Works
 });
 
 describe("no Form 8859 facts, nothing changes", () => {
-  it("Schedule 3 line 6h keeps its old reason, and the child tax credit is not limited by 6h", () => {
+  it("Schedule 3 line 6h is blank, and the child tax credit is not limited by 6h", () => {
     const run = evaluate(withoutCarry, withDecision("decisions.scope.must_file_schedule_3", true));
     expect(run.files("form-8859")).toBe(false);
-    expect(run.field("schedule-3", LINE_6H)).toMatchObject({
-      ok: false,
-      unsupported: true,
-      reason: "No scenario uses this credit or payment yet.",
-    });
+    const line6h = run.field("schedule-3", LINE_6H) as { ok: boolean; unsupported?: boolean };
+    expect(line6h.ok).toBe(false);
+    expect(line6h.unsupported).toBeUndefined();
     expect(run.value("schedule-8812", LINE_13)).toBe(3545);
     expect(run.value("form-1040", "line.19")).toBe(2200);
   });
