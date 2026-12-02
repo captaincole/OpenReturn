@@ -31,7 +31,8 @@ import {
   type Form4797Lines,
   type PartIVColumn,
 } from "../../../federal/4797/lines.js";
-import { sum } from "../../../money.js";
+import type { SaleRow } from "../../../federal/4797/properties.js";
+import { sum, sumOrBlank } from "../../../money.js";
 
 export interface ScheduleD1Lines extends Form4797Lines {
   /* Line 19: federal Schedule 1 line 4 (Form 4797 line 18b); undefined while blank or waiting. */
@@ -49,6 +50,35 @@ export interface ScheduleD1Inputs extends Form4797Inputs {
   federalLine18b?: number;
   /* Federal Form 4797 waits for its line 8 answer. */
   federalWaits: boolean;
+  /* A like-kind exchange waits for its California recapture (received.ts): lines 5, 7–12 and 15–21 wait. */
+  exchangeWaits?: boolean;
+}
+
+/*
+ * Line 10, an FTB 3805E amount: "enter the amount on Schedule D-1, line 10,
+ * column (g), and write 'FTB 3805E' to the left of the amount"
+ * (ca-3805e-inst-2025::sec::line-26-and-line-37::b01). The row prints only
+ * columns (a) and (g), as federal Form 4797's "From Form 6252" row does.
+ */
+export const FROM_FTB_3805E = "FTB 3805E";
+
+const withFtb3805ELabel = (rows: SaleRow[]): SaleRow[] =>
+  rows.map((row) => (row.fromForm6252 ? { ...row, description: FROM_FTB_3805E } : row));
+
+const NO_INSTALLMENT = { line4: [], line10: [], line15: [], waits: false };
+
+/*
+ * The received amounts while an exchange waits: form4797Lines's wait (the
+ * installment flag) leaves lines 4, 7–12, 15, 17 and 18b blank, and lines 5 and
+ * 16 are blank too.
+ */
+function receivedAmounts(inputs: ScheduleD1Inputs): Form4797Inputs {
+  if (!inputs.exchangeWaits) return inputs;
+  return {
+    ...inputs,
+    installment: { ...(inputs.installment ?? NO_INSTALLMENT), waits: true },
+    likeKindExchanges: undefined,
+  };
 }
 
 /*
@@ -69,17 +99,48 @@ export function ordinaryAdjustment(
 
 /* Parts I to IV with California amounts, then lines 19–21. */
 export function scheduleD1Lines(inputs: ScheduleD1Inputs): ScheduleD1Lines {
-  const lines = form4797Lines(inputs);
+  const lines = form4797Lines(receivedAmounts(inputs));
   const waits = inputs.federalWaits || lines.waitsForLine8;
   const line19 = waits ? undefined : inputs.federalLine18b;
   const line20 = waits ? undefined : lines.line18b;
   return {
     ...lines,
+    partIIRows: withFtb3805ELabel(lines.partIIRows),
     line19,
     line20,
     ...(waits ? {} : ordinaryAdjustment(line19, line20)),
     waitsForLine19Or20: waits,
   };
+}
+
+/*
+ * Federal line 7 or line 17 holds an amount from a part this schedule does not
+ * take. Line 7 adds lines 2 through 6 and line 17 lines 10 through 16 (the
+ * form); this schedule takes every part but lines 3 and 14, Form 4684 Section B,
+ * which the engine's federal Form 4797 does not take either. When the federal
+ * totals hold more than the parts this schedule takes, a casualty amount
+ * reached federal Form 4797, and lines 3, 14 and 7–21 are a gap
+ * (resolveInfo.ts) rather than a California total without it.
+ */
+export function federalHasUntakenPart(federal: Form4797Lines): boolean {
+  const line7 = sumOrBlank(
+    ...federal.partIRows.map((row) => row.gainOrLoss),
+    federal.line4,
+    federal.line5,
+    federal.line6,
+  );
+  const line17 = sumOrBlank(
+    ...federal.partIIRows.map((row) => row.gainOrLoss),
+    federal.line11 === undefined ? undefined : -federal.line11,
+    federal.line12,
+    federal.line13,
+    federal.line15,
+    federal.line16,
+  );
+  return (
+    (federal.line7 !== undefined && federal.line7 !== line7) ||
+    (federal.line17 !== undefined && federal.line17 !== line17)
+  );
 }
 
 const recaptureTotal = (column: PartIVColumn | undefined): number => column?.line35 ?? 0;

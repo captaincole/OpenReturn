@@ -5,6 +5,7 @@
 
 import { atLeast, numberOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import type { Form172Figures } from "./filingInfo.js";
 import { isGap, nolAmount, partI, type PartIInputs, type PartILines } from "./lines.js";
 import { carrybackColumns, type CarrybackColumns } from "./partII.js";
 import {
@@ -19,6 +20,9 @@ import { carrybackYearComplete } from "./resolveInfo.js";
 
 export const FARMING_LOSS_GAP =
   "A farming loss is the NOL figured with only the income and deductions of farming businesses (irs-172-inst-2025::sec::when-to-use-an-nol::b02); with a Schedule K-1 or a Form 4797 on the return the engine cannot tell their farming items apart.";
+
+export const NOL_BOUND_GAP =
+  "The wages were at least the business losses and $3,000, so the engine did not ask for the farming loss carryback answers, yet line 24 shows an NOL: a business deduction outside that bound (wagesRuleOutNol) made it.";
 
 /* Part I needs nothing else when line 1 is zero or more. */
 const NO_LOSS_INPUTS: Omit<PartIInputs, "agi" | "deduction"> = {
@@ -91,10 +95,18 @@ export function carrybackOf(
   const nol = nolAmount(lines);
   if (isGap(nol)) return nol;
   if (nol === 0) return "none";
-  if (figures.waivesFarmingCarryback === undefined) return undefined;
   const farmingLoss = farmingLossOf(form, info, nol);
   if (farmingLoss === undefined || isGap(farmingLoss)) return farmingLoss;
   if (farmingLoss === 0) return "none";
+  const columns = columnsOf(figures, farmingLoss);
+  // A wait with nothing asked: the wages ruled an NOL out (the resolver), and the bound missed this one.
+  if (columns === undefined && figures.nolRuledOut) return unsupported(NOL_BOUND_GAP);
+  return columns;
+}
+
+/* Both columns from the stated answers; undefined while the waiver or a year's amounts wait. */
+function columnsOf(figures: Form172Figures, farmingLoss: number): CarrybackColumns | undefined {
+  if (figures.waivesFarmingCarryback === undefined) return undefined;
   const complete = (year: typeof figures.carryback2023) =>
     carrybackYearComplete(year) ? year : undefined;
   const columns = carrybackColumns(

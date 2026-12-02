@@ -12,7 +12,7 @@ import {
   schedule2Line,
 } from "../4255/schedule2.js";
 import { additionalMedicareGap, otherTaxesGap, selfEmploymentTaxGap } from "../4563/receivers.js";
-import { earlyDistributionTax } from "../5329/lines.js";
+import { schedule2Line8 } from "../5329/taxTotals.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
 import { recaptureTaxForSchedule2 as lowIncomeHousingRecaptureTax } from "../8611/results.js";
 import { form8621Amount } from "../8621/totals.js";
@@ -32,8 +32,6 @@ const total = (...values: unknown[]): number | undefined =>
 
 const NO_FORM_8853_LINE_17E = "Form 8853 (Archer MSA) not ingested; no Archer MSA scenario yet";
 const NO_FORM_8853_LINE_17F = "Form 8853 (Medicare Advantage MSA) not ingested; no scenario yet";
-const OTHER_PARTS_OF_5329 =
-  "Form 5329 files by decision, but only its Part I (early distributions) is figured; Parts II–IX have no facts.";
 
 const NO_PFIC = "No PFIC (Form 8621) ingestion or scenario yet.";
 const NO_OTHER_RECAPTURE = "No credit-recapture scenario (Forms 8874/8882) yet";
@@ -98,24 +96,6 @@ function line17zEntries(
   if (typeof adjustment !== "number") return adjustment;
   if (fundGap !== undefined) return unsupported(fundGap);
   return [...fundEntries, ...penalties, [FORM_8978_ADJUSTMENT_TYPE, adjustment]];
-}
-
-/*
- * MANUAL EDIT: line 8 takes Form 5329 line 4 of each person, the combined tax
- * on a joint return (irs-5329-inst-2025::sec::specific-instructions::b01). With
- * no Form 5329 (code 1 alone), it is "the taxable amount of the distribution
- * by 10%", the same amount (irs-1040-inst-2025::sec::line-8::b01–b02). Blank
- * with no early distribution, and while a person's answers wait.
- */
-function line8(info: Schedule2FilingInfo): number | Unsupported | undefined {
-  const people = info.earlyDistributionPeople ?? [];
-  const gap = people.find((person) => person.gap !== undefined)?.gap;
-  if (gap !== undefined) return unsupported(gap);
-  if (people.length === 0)
-    return info.mustFile?.["form-5329"]?.value === true
-      ? unsupported(OTHER_PARTS_OF_5329)
-      : undefined;
-  return earlyDistributionTax(people);
 }
 
 export function register(): void {
@@ -233,7 +213,15 @@ export function register(): void {
         additionalMedicareGap(info) ??
         total(form["form-8959.0.line.18_total_additional_medicare_tax"]),
       "0.line.12_net_investment_income_tax": (form) => total(form["form-8960.0.line.17"]),
-      "0.line.8_additional_tax_iras_tax_favored_accounts": (_, info) => line8(info),
+      /*
+       * MANUAL EDIT: line 8 is the tax of every part of each person's Form 5329,
+       * the combined tax on a joint return (irs-5329-inst-2025::sec::specific-instructions::b01).
+       * With no Form 5329 (code 1 alone), it is "the taxable amount of the
+       * distribution by 10%" (irs-1040-inst-2025::sec::line-8::b01–b02). Blank
+       * with nothing to add, and while an answer waits (federal/5329/taxTotals.ts).
+       */
+      "0.line.8_additional_tax_iras_tax_favored_accounts": (form, info) =>
+        schedule2Line8(form, info),
       // irs-1040-inst-2025::sec::line-8::b02: "check the box on line 8 to indicate that you don't have to file Form 5329".
       "0.line.8_ira_tax_favored_accounts_not_required": (_, info) =>
         info.earlyDistributionTaxWithoutForm === true ? true : undefined,

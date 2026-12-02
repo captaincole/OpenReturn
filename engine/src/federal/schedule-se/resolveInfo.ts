@@ -1,12 +1,16 @@
 import {
+  SELF_EMPLOYMENT_TAX_KEYS,
   businessesOnReturn,
   farmOwnerOf,
   farmsOnReturn,
   isW2FactKey,
   ownerOf,
+  readSelfEmploymentTaxAnswers,
+  type BusinessFactValue,
+  type SelfEmploymentTaxAnswers,
   type W2FactValue,
 } from "../../facts/index.js";
-import { roundDollars, sum, sumOrBlank } from "../../money.js";
+import { sum, sumOrBlank } from "../../money.js";
 import {
   filingStatusOf,
   missingInputs,
@@ -14,55 +18,41 @@ import {
   w2Owner,
   type ResolverInputs,
 } from "../../resolverInputs.js";
-import { netProfit, tentativeProfit } from "../schedule-c/lines.js";
+import {
+  netProfit,
+  grossIncome as scheduleCGrossIncome,
+  tentativeProfit,
+} from "../schedule-c/lines.js";
 import { scheduleCOpen } from "../schedule-c/resolveInfo.js";
+import { grossIncome as farmGrossIncome, grossIncomeWaits } from "../schedule-f/income.js";
 import { scheduleFOpen } from "../schedule-f/resolveInfo.js";
 import { farmsTotal } from "../schedule-f/totals.js";
 import type { ScheduleSEFilingInfo } from "./filingInfo.js";
-import { CRP_FILING_THRESHOLD, MIN_NET_EARNINGS, netEarnings } from "./lines.js";
+import { CHURCH_EMPLOYEE_INCOME_THRESHOLD, MIN_NET_EARNINGS, netEarnings } from "./lines.js";
+import {
+  NO_COST_OF_GOODS_SOLD,
+  anyOptionalMethodApplied,
+  optionalMethodWaits,
+  optionalMethods,
+  type NonfarmAmounts,
+} from "./optionalMethods.js";
+import { filesScheduleSE, partILines } from "./partI.js";
+
+type Business = { key: string; value: BusinessFactValue };
 
 /*
  * irs-1040sse-inst-2025::sec::who-must-file-schedule-se::b01: line 4c of $400 or
- * more. Schedule C (line 2) and Schedule F (line 1a, with line 1b) feed line 3;
- * partnership earnings, church employee income and the optional methods have
- * no facts yet.
+ * more, or church employee income of $108.28 or more. Schedule C (line 2) and
+ * Schedule F (line 1a, with line 1b) feed line 3; the optional methods (Part II)
+ * feed line 4b; partnership earnings have no facts yet. A Schedule C business
+ * that Form 4361 exempts stays off line 2.
  * One Schedule SE per person; a spouse's Schedule SE on a joint return is not
  * modeled, so a spouse-owned business on a joint return leaves the question open.
  */
 export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingInfo {
-  // An unknown filing status may turn out joint, so a spouse's business counts until it is known.
-  const status = filingStatusOf(inputs);
-  const { businesses, malformedKeys } = businessesOnReturn(
-    inputs.facts,
-    status === undefined || status === "married_filing_jointly",
-  );
-  const own = businesses.filter((business) => ownerOf(business.value) === "taxpayer");
-  const spouseBusiness = businesses.length > own.length;
-  const onReturn = businesses.map((business) => business.value);
-  const profits = own.map((business) => netProfit(business.value, onReturn));
-  const known = profits.every((profit) => profit !== undefined);
-  const profit = own.length === 0 || !known ? undefined : sum(...profits);
-  const line4a = profit === undefined ? 0 : netEarnings(profit);
-  /*
-   * A blank line 31 that is a tentative loss (line 29 < 0) can only add a limited
-   * loss, so when the known profits alone stay under $400 the answer is still no.
-   */
-  const knownProfit = sum(...profits.filter((value) => value !== undefined));
-  const onlyLossesUnknown = own.every(
-    (business, index) => profits[index] !== undefined || (tentativeProfit(business.value) ?? 0) < 0,
-  );
-  const farm = farmPart(inputs, status === undefined || status === "married_filing_jointly");
-  const decided =
-    !spouseBusiness &&
-    !scheduleCOpen(inputs) &&
-    malformedKeys.length === 0 &&
-    farm.decided &&
-    farm.known &&
-    (known ||
-      (onlyLossesUnknown &&
-        netEarnings(knownProfit + sum(farm.profit) - sum(farm.crp)) < MIN_NET_EARNINGS));
-  const line3 = selfEmploymentLine3(profit, farm, known);
-  const files = line3 !== undefined && mustFileForLine3(line3, profit ?? 0, farm);
+  const parts = selfEmploymentParts(inputs);
+  const { own, answers, scheduleCNetProfit, line2, farm, methods, lines, regularKnown } = parts;
+  const { decided, files } = mustFileAnswer(inputs, parts);
   const wages = taxpayerSocialSecurityWages(inputs);
   return {
     mustFile: {
@@ -71,6 +61,8 @@ export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingI
        * spouse's business on a joint return, a business fact that cannot be read, or an
        * open Schedule C (a 1099-K that names no business). Farms the same way: a waiting
        * or unhandled line 34, a spouse's farm on a joint return, or an open Schedule F.
+       * An elected optional method waits for its answers. Church employee income of
+       * $108.28 or more settles it alone.
        */
       "schedule-se": resolveMustFile(inputs.decisionByKey, {
         explicitKey: "decisions.scope.must_file_schedule_se",
@@ -78,7 +70,7 @@ export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingI
           ? []
           : [
               {
-                rule: "fallback: Schedule SE line 4c (92.35% of Schedule C and Schedule F net profit, less line 1b) is $400 or more, or lines 1a and 2 are $434 or more with an amount on line 1b",
+                rule: "fallback: Schedule SE line 4c (92.35% of Schedule C and Schedule F net profit, less line 1b, plus the optional methods of Part II) is $400 or more, church employee income is $108.28 or more, or lines 1a and 2 are $434 or more with an amount on line 1b",
                 value: files,
                 triggeredByFactKeys: [...own.map((business) => business.key), ...farm.keys],
               },
@@ -86,25 +78,165 @@ export function resolveScheduleSEInfo(inputs: ResolverInputs): ScheduleSEFilingI
       }),
     },
     missingInputs: {
-      "schedule-se": missingInputs(
-        Object.fromEntries(wages.unplacedW2Keys.map((key) => [key, undefined])),
-      ),
+      "schedule-se": [
+        ...missingInputs(Object.fromEntries(wages.unplacedW2Keys.map((key) => [key, undefined]))),
+        ...missingAnswers(answers, own.length > 0, line2.amounts.any),
+      ],
     },
-    scheduleCNetProfit: profit,
-    scheduleCNetProfitWaits: own.length > 0 && profit === undefined,
+    scheduleCNetProfit,
+    scheduleCNetProfitWaits: own.length > 0 && scheduleCNetProfit === undefined,
+    line2NetProfit: line2.amounts.profit,
+    line2NetProfitWaits: line2.amounts.any && !line2.known,
     farmNetProfit: farm.profit,
     farmNetProfitGap: farm.gap,
     farmNetProfitWaits: farm.waits,
     crpPayments: farm.crp,
-    selfEmploymentLine3: line3,
+    churchEmployeeIncome: answers.churchEmployeeIncome,
+    form4361Approved: answers.form4361Approved,
+    scheduleSEOptionalMethods: methods,
+    selfEmploymentLine3: regularKnown ? lines.line3 : undefined,
+    // 0 when Part I stops at line 4c; undefined with no line 4c, as before church income and Part II.
+    selfEmploymentLine6:
+      regularKnown && lines.line4c !== undefined ? (lines.line6 ?? 0) : undefined,
     w2SocialSecurityWagesAndTips: wages.wages,
   };
+}
+
+/* The parts of Schedule SE from facts: the businesses, the farms, Part II and lines 1a to 6. */
+function selfEmploymentParts(inputs: ResolverInputs) {
+  // An unknown filing status may turn out joint, so a spouse's business counts until it is known.
+  const status = filingStatusOf(inputs);
+  const joint = status === undefined || status === "married_filing_jointly";
+  const { businesses, malformedKeys } = businessesOnReturn(inputs.facts, joint);
+  const own = businesses.filter((business) => ownerOf(business.value) === "taxpayer");
+  const onReturn = businesses.map((business) => business.value);
+  const answers = readSelfEmploymentTaxAnswers(inputs.facts);
+  const exempt = exemptBusinessKeys(answers);
+  const profitOf = (business: Business) => netProfit(business.value, onReturn);
+  const profits = own.map(profitOf);
+  const allKnown = profits.every((profit) => profit !== undefined);
+  const scheduleCNetProfit = own.length === 0 || !allKnown ? undefined : sum(...profits);
+  const line2Businesses = own.filter((business) => !exempt.has(business.key));
+  const line2 = line2Part(line2Businesses, profitOf);
+  const farm = farmPart(inputs, joint);
+  const methods = optionalMethods(answers, farm, line2.amounts);
+  const lines = partILines({
+    farmProfit: farm.profit,
+    crp: farm.crp,
+    any: { farm: farm.any, nonfarm: line2.amounts.any },
+    nonfarmProfit: line2.amounts.profit,
+    churchEmployeeIncome: answers.churchEmployeeIncome,
+    methods,
+  });
+  const regularKnown = line2.known && farm.known && !optionalMethodWaits(methods);
+  const ownKeys = own.map((business) => business.key);
+  const exemptKnown = [...exempt].every((key) => ownKeys.includes(key));
+  const businessesSettled =
+    businesses.length === own.length && malformedKeys.length === 0 && exemptKnown;
+  return {
+    own,
+    answers,
+    scheduleCNetProfit,
+    line2,
+    farm,
+    methods,
+    lines,
+    regularKnown,
+    businessesSettled,
+  };
+}
+
+type Parts = ReturnType<typeof selfEmploymentParts>;
+
+/*
+ * Who files, and whether the facts settle it. A blank line 31 leaves the
+ * question open, unless only losses are unknown and the known profits stay
+ * under $400; so does a spouse's business on a joint return, a business fact
+ * that cannot be read, an exempt business that names no business, or an open
+ * Schedule C or F. Church employee income of $108.28 or more settles it alone.
+ * An elected method that waits for its answers files, so the form asks for
+ * them (QUESTIONS.md).
+ */
+function mustFileAnswer(inputs: ResolverInputs, parts: Parts) {
+  const { answers, line2, farm, methods, lines, regularKnown } = parts;
+  const churchFiles = (answers.churchEmployeeIncome ?? 0) >= CHURCH_EMPLOYEE_INCOME_THRESHOLD;
+  const electionWaits = optionalMethodWaits(methods);
+  const files = churchFiles || electionWaits || (regularKnown && filesScheduleSE(lines));
+  const onlyLossesOpen =
+    line2.onlyLossesUnknown &&
+    farm.known &&
+    !anyOptionalMethodApplied(methods) &&
+    netEarnings(line2.knownProfit + sum(farm.profit) - sum(farm.crp)) < MIN_NET_EARNINGS;
+  const decided =
+    churchFiles ||
+    electionWaits ||
+    (parts.businessesSettled &&
+      !scheduleCOpen(inputs) &&
+      farm.decided &&
+      (regularKnown || onlyLossesOpen));
+  return { decided, files };
+}
+
+/* The Schedule C businesses Form 4361 exempts; none without an approved Form 4361. */
+function exemptBusinessKeys(answers: SelfEmploymentTaxAnswers): Set<string> {
+  return new Set(answers.form4361Approved === true ? (answers.form4361ExemptBusinesses ?? []) : []);
+}
+
+/*
+ * The answers Schedule SE waits for: the exempt businesses of an approved Form
+ * 4361 when the taxpayer has a business, and the nonfarm optional method's two
+ * answers about earlier years when that method is elected.
+ */
+function missingAnswers(
+  answers: SelfEmploymentTaxAnswers,
+  hasBusiness: boolean,
+  nonfarm: boolean,
+): string[] {
+  const keys = SELF_EMPLOYMENT_TAX_KEYS;
+  const exemptAsked = answers.form4361Approved === true && hasBusiness;
+  const nonfarmAsked = answers.nonfarmOptionalMethod === true && nonfarm;
+  return missingInputs({
+    [keys.form4361ExemptBusinesses]: exemptAsked ? answers.form4361ExemptBusinesses : [],
+    [keys.regularlySelfEmployed]: nonfarmAsked ? answers.regularlySelfEmployed : true,
+    [keys.nonfarmOptionalPriorYears]: nonfarmAsked ? answers.nonfarmOptionalPriorYears : 0,
+  });
+}
+
+/*
+ * Line 2: the taxpayer's businesses that Form 4361 does not exempt. Line 31 is
+ * their net profit; line 7, their gross income, is what the nonfarm optional
+ * method reads (the form, Part II, note 4).
+ */
+function line2Part(
+  line2Businesses: Business[],
+  profitOf: (business: Business) => number | undefined,
+) {
+  const profits = line2Businesses.map(profitOf);
+  const known = profits.every((profit) => profit !== undefined);
+  const grossParts = line2Businesses.map((business) => scheduleCGrossIncome(business.value));
+  const sellsGoods = line2Businesses.some((business) => business.value.sellsGoods === true);
+  const amounts: NonfarmAmounts = {
+    any: line2Businesses.length > 0,
+    profit: line2Businesses.length === 0 || !known ? undefined : sum(...profits),
+    grossIncome: grossParts.every((part) => part !== undefined) ? sum(...grossParts) : undefined,
+    grossIncomeGap: sellsGoods ? NO_COST_OF_GOODS_SOLD : undefined,
+  };
+  /*
+   * A blank line 31 that is a tentative loss (line 29 < 0) can only add a limited
+   * loss, so when the known profits alone stay under $400 the answer is still no.
+   */
+  const onlyLossesUnknown = line2Businesses.every(
+    (business, index) => profits[index] !== undefined || (tentativeProfit(business.value) ?? 0) < 0,
+  );
+  const knownProfit = sum(...profits.filter((value) => value !== undefined));
+  return { amounts, known, onlyLossesUnknown, knownProfit };
 }
 
 /*
  * Line 1a: the taxpayer's farms, Schedule F line 34 (irs-1040sf-inst-2025::sec::line-34::b02);
  * line 1b: their taxable CRP payments received while on social security
- * (irs-1040sse-inst-2025::sec::line-1b::b01). A spouse's farm on a joint return
+ * (irs-1040sse-inst-2025::sec::line-1b::b01); Schedule F line 9, the gross farm
+ * income the farm optional method reads. A spouse's farm on a joint return
  * needs the spouse's Schedule SE, which is not modeled, so the answer stays open.
  */
 function farmPart(inputs: ResolverInputs, joint: boolean) {
@@ -112,10 +244,12 @@ function farmPart(inputs: ResolverInputs, joint: boolean) {
   const own = farms.filter((farm) => farmOwnerOf(farm.value) === "taxpayer");
   const total = farmsTotal(own);
   const crp = sumOrBlank(...own.map((farm) => farm.value.crpPaymentsWhileReceivingSocialSecurity));
+  const grossWaits = own.some((farm) => grossIncomeWaits(farm.value));
   return {
     keys: own.map((farm) => farm.key),
     any: own.length > 0,
     profit: total?.kind === "amount" ? total.amount : undefined,
+    grossIncome: grossWaits ? undefined : sum(...own.map((farm) => farmGrossIncome(farm.value))),
     gap: total?.kind === "gap" ? total.reason : undefined,
     waits: total?.kind === "waits",
     known: total === undefined || total.kind === "amount",
@@ -128,38 +262,16 @@ function farmPart(inputs: ResolverInputs, joint: boolean) {
   };
 }
 
-type FarmPart = ReturnType<typeof farmPart>;
-
-/* Line 3 from facts: line 1a plus line 2 less line 1b; undefined while a part waits or with neither. */
-function selfEmploymentLine3(
-  scheduleC: number | undefined,
-  farm: FarmPart,
-  scheduleCKnown: boolean,
-): number | undefined {
-  if (!scheduleCKnown || !farm.known || farm.gap) return undefined;
-  if (scheduleC === undefined && !farm.any) return undefined;
-  return sum(roundDollars(farm.profit), roundDollars(scheduleC)) - sum(roundDollars(farm.crp));
-}
-
-/* Who must file: line 4c of $400 or more, or the line 1b rule ($434 of lines 1a and 2). */
-function mustFileForLine3(line3: number, scheduleC: number, farm: FarmPart): boolean {
-  if (netEarnings(line3) >= MIN_NET_EARNINGS) return true;
-  const line1aAnd2 = sum(roundDollars(farm.profit), roundDollars(scheduleC));
-  return farm.crp !== undefined && line1aAnd2 >= CRP_FILING_THRESHOLD;
-}
-
 /*
- * Line 6 from facts, for Form 8959's Who Must File: line 4c (92.35% of line 3,
- * 0 under $400); no optional methods or church income. 0 when Schedule SE is not
- * filed, undefined while its must-file answer, line 31 or line 34 is open.
+ * Line 6 from facts, for Form 8959's Who Must File and Form 4563: line 4c
+ * (0 under $400 without church employee income) plus line 5b. 0 when Schedule
+ * SE is not filed, undefined while its must-file answer or a part of line 3 is open.
  */
 export function selfEmploymentIncome(info: ScheduleSEFilingInfo): number | undefined {
   const filed = info.mustFile?.["schedule-se"]?.value;
   if (filed === false) return 0;
-  const line3 = info.selfEmploymentLine3;
-  if (filed === undefined || line3 === undefined) return undefined;
-  const line4a = netEarnings(line3);
-  return line4a >= MIN_NET_EARNINGS ? line4a : 0;
+  if (filed === undefined) return undefined;
+  return info.selfEmploymentLine6;
 }
 
 /*
