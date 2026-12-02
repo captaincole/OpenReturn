@@ -53,7 +53,7 @@ describe("tcb-us-004 Form 8283", () => {
   it("files with three copies: rows 4 + 4 + 3", () => {
     expect(ctx.filingInfo?.mustFile?.["form-8283"]?.value).toBe(true);
     expect(spec.copies?.count(ctx.filingInfo)).toBe(3);
-    expect(ctx.filingInfo?.form8283Copies?.map((copy) => copy.length)).toEqual([4, 4, 3]);
+    expect(ctx.filingInfo?.form8283Copies?.map((copy) => copy.sectionA.length)).toEqual([4, 4, 3]);
     expect(ctx.filingInfo?.missingInputs?.["form-8283"]).toEqual([]);
   });
 

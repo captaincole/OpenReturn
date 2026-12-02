@@ -8,7 +8,7 @@ import type { DepreciationMethod } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { ISODate, isoDate } from "../../values.js";
-import { METHOD_TEXT, RECOVERY_YEARS, type FederalAssetFigures } from "./assets.js";
+import { METHOD_TEXT, recoveryYearsOf, type FederalAssetFigures } from "./assets.js";
 import type { Form4562FilingInfo } from "./filingInfo.js";
 import { amortizationThisYear, form4562Figures, type Line19Row } from "./lines.js";
 import type { Form4562 } from "./types.js";
@@ -18,6 +18,8 @@ type AnyBinding = BindingFn<Form4562, Form4562FilingInfo, keyof Form4562>;
 
 const SPLIT_ROW =
   "The class has assets with different methods or conventions; its one row cannot show them, and the engine writes no attached statement.";
+const MORE_THAN_ONE_MONTH =
+  "The property of this row was placed in service in more than one month; the row holds one month, and the engine writes no attached statement.";
 const MORE_THAN_TWO_MONTHS =
   "The real property was placed in service in more than two months; the form has two rows, and the engine writes no attached statement.";
 const MORE_THAN_TWO_COSTS =
@@ -52,7 +54,9 @@ const monthYear = (date: string) => {
 /* Lines 19a–19g: basis, period, convention, method and deduction for one class row. */
 function classRowBindings(row: string): Record<string, AnyBinding> {
   const split = (entry: Line19Row) =>
-    sharedText(entry, "method") === undefined || sharedText(entry, "convention") === undefined;
+    sharedText(entry, "method") === undefined ||
+    sharedText(entry, "convention") === undefined ||
+    new Set(entry.assets.map((figures) => recoveryYearsOf(figures.asset))).size !== 1;
   const cell =
     (read: (entry: Line19Row) => unknown): AnyBinding =>
     (_, info) => {
@@ -63,7 +67,7 @@ function classRowBindings(row: string): Record<string, AnyBinding> {
   return {
     [`0.line.${row}_basis`]: cell((entry) => entry.basis),
     [`0.line.${row}_recovery_period`]: cell(
-      (entry) => `${RECOVERY_YEARS[entry.assets[0].asset.recoveryClass]} yrs.`,
+      (entry) => `${recoveryYearsOf(entry.assets[0].asset)} yrs.`,
     ),
     [`0.line.${row}_convention`]: cell((entry) => sharedText(entry, "convention")),
     [`0.line.${row}_method`]: cell((entry) => sharedText(entry, "method")),
@@ -88,7 +92,8 @@ function monthGroup(
   const months = [
     ...new Set(entry.assets.map((figures) => monthYear(figures.asset.placedInService))),
   ];
-  if (months.length > rows) return unsupported(MORE_THAN_TWO_MONTHS);
+  if (months.length > rows)
+    return unsupported(rows === 1 ? MORE_THAN_ONE_MONTH : MORE_THAN_TWO_MONTHS);
   const chosen = months[index];
   if (chosen === undefined) return undefined;
   const members = entry.assets.filter(
@@ -144,6 +149,31 @@ export function line19Bindings(): Bindings {
         return group === undefined || "unsupported" in group ? group : "39 yrs.";
       },
     },
+  ) as Bindings;
+}
+
+/*
+ * Lines 20a–20e (irs-4562-inst-2025::sec::section-c::b03–b04): 20a prints the
+ * class life in column (d); 20b–20e print their period and S/L, and 20c–20e MM.
+ * Each of 20c–20e has one row, so one month placed in service.
+ */
+export function line20Bindings(): Bindings {
+  const line20a = classRowBindings("20a");
+  const line20b = classRowBindings("20b");
+  return Object.assign(
+    {},
+    {
+      "0.line.20a_basis": line20a["0.line.20a_basis"],
+      "0.line.20a_recovery_period": line20a["0.line.20a_recovery_period"],
+      "0.line.20a_convention": line20a["0.line.20a_convention"],
+      "0.line.20a_deduction": line20a["0.line.20a_deduction"],
+      "0.line.20b_basis": line20b["0.line.20b_basis"],
+      "0.line.20b_convention": line20b["0.line.20b_convention"],
+      "0.line.20b_deduction": line20b["0.line.20b_deduction"],
+    },
+    realPropertyRows("20c", 1),
+    realPropertyRows("20d", 1),
+    realPropertyRows("20e", 1),
   ) as Bindings;
 }
 
