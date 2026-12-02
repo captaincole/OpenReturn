@@ -154,7 +154,7 @@ const line12 =
 
 export function register(): void {
   defineForm<ScheduleDCa, ScheduleDCaFilingInfo>("schedule-d-ca", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("schedule-d-ca", {
       "0.header.name": (_, info) =>
         info.scheduleDCaFigures && info.taxpayerFirstName && info.taxpayerLastName
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`

@@ -1,12 +1,11 @@
 /*
  * An RDP filing on the California returns. The worksheet gives Form 540 its
- * line 13 (and Schedule CA (540) its column A), but a California return of
- * registered domestic partners also needs the other partner's California
- * amounts (state wages, Schedule CA adjustments, itemized deductions,
- * withholding, payments and credits), which the engine does not hold. A
- * California form that reaches such a filing names that gap on each line it
- * cannot fill, so no line prints this filing's amounts alone as the couple's
- * (QUESTIONS.md, "Proposals for a discussion").
+ * line 13 (and Schedule CA (540) its column A); the other partner's stated
+ * California amounts (facts/kinds/caRdpPartnerCalifornia.ts) give Form 540
+ * and Schedule CA the rest of a joint return (partnerCalifornia.ts). Every
+ * other California form that figures an amount figures it from this filing's
+ * facts alone, so it names a gap on each line it cannot fill, and no line
+ * prints this filing's amounts alone as the couple's.
  */
 
 import type { FormAccessor } from "../../../defineForm.js";
@@ -88,10 +87,27 @@ const isIdentityField = (key: string): boolean =>
     .slice(0, 2)
     .some((part) => IDENTITY_PARTS.has(part));
 
+/* The forms wrapped with withRdpPartnerGaps, by form id: each adds itself when it registers. */
+const PARTNER_GAP_FORMS = new Set<string>();
+
 /*
  * A California form's bindings on an RDP filing: the header and signing
  * fields stay, every other field is a named gap. On every other return each
- * binding is unchanged.
+ * binding is unchanged. The form's id joins the list that Form 540 and
+ * Schedule CA (540) check (partnerGapFormsFiling).
  */
-export const withRdpPartnerGaps = <TBindings extends object>(bindings: TBindings): TBindings =>
-  withRdpFilingGaps(bindings, isIdentityField, () => RDP_PARTNER_CALIFORNIA_AMOUNTS);
+export function withRdpPartnerGaps<TBindings extends object>(
+  formId: string,
+  bindings: TBindings,
+): TBindings {
+  PARTNER_GAP_FORMS.add(formId);
+  return withRdpFilingGaps(bindings, isIdentityField, () => RDP_PARTNER_CALIFORNIA_AMOUNTS);
+}
+
+/*
+ * The forms with the partner gap that file on this return. Their amounts are
+ * gaps on an RDP filing, and a form that reads one would see a blank, so Form
+ * 540 and Schedule CA (540) name them instead of printing a total without them.
+ */
+export const partnerGapFormsFiling = (info: BaseFilingInfo): string[] =>
+  [...PARTNER_GAP_FORMS].filter((formId) => info.mustFile?.[formId]?.value === true).sort();

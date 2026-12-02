@@ -497,7 +497,7 @@ export const SCHEDULE_P_UNSUPPORTED = CALIFORNIA_PART_UNSUPPORTED;
 
 export function register(): void {
   defineForm<ScheduleP, SchedulePFilingInfo>("schedule-p", {
-    bindings: withRdpPartnerGaps(SCHEDULE_P_BINDINGS),
+    bindings: withRdpPartnerGaps("schedule-p", SCHEDULE_P_BINDINGS),
     unsupported: {},
   });
 }

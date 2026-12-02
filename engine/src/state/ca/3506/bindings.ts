@@ -181,7 +181,7 @@ const formatPhone = (value: string) => Phone.format(value as Parameters<typeof P
 
 export function register(): void {
   defineForm<Form3506, Form3506FilingInfo>("form-3506", {
-    bindings: withRdpPartnerGaps(form3506Bindings()),
+    bindings: withRdpPartnerGaps("form-3506", form3506Bindings()),
     formatters: {
       "0.line.1c_care_provider_telephone_provider1": formatPhone,
       "0.line.1c_care_provider_telephone_provider2": formatPhone,

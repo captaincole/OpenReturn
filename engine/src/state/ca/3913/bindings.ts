@@ -22,7 +22,7 @@ function lineOf<T extends number | string>(
 
 export function register(): void {
   defineForm<Form3913, Form3913FilingInfo>("form-3913", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3913", {
       "0.header.names_on_return": (_, info) => namesOnReturn(info),
       "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
       /*

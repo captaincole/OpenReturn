@@ -24,6 +24,10 @@ against the form and its instructions, then locked the engine's output.
   Alliandre is 67.
 - Stated adjustments: line 1h ($4,800), line 5 $12,000 (a joint Form 8582
   allows none of the rental loss), line 20 $0.
+- Alliandre's California amounts are stated too
+  (`ca_rdp.partner_california_amounts`): W-2 box 16 $38,000, California tax
+  withheld $1,150, estimated payments $600, no Schedule CA difference of
+  Alliandre's own, nothing that Schedule A lists.
 
 ## What it covers
 
@@ -33,9 +37,12 @@ against the form and its instructions, then locked the engine's output.
   loan interest deduction (21).
 - Form 540 line 13 from line 27, column D; the header with both partners, the
   California status and the "different from federal" box; lines 7, 9, 11 and 32.
-- Schedule CA (540) column A from column D.
-- The other Form 540 lines and Schedule CA columns B and C are named gaps:
-  they need Alliandre's California amounts (schedule-rdp/QUESTIONS.md).
+- Schedule CA (540) column A from column D; column B takes the couple's
+  social security (line 6b) and unemployment (line 7) from column A.
+- Form 540 lines 12 to 19 and 31 to 115 for the couple: line 12 and line 71
+  add Alliandre's stated amounts, line 72 is Alliandre's, line 18 is the
+  standard deduction for married/RDP filing jointly. The couple gets a refund.
+- Lines 3b, 1a and 7a of Schedule CA keep the gaps every return has there.
 - No documents: the forms and stated answers have no PDF.
 
 ## Hand check
@@ -65,3 +72,13 @@ against the form and its instructions, then locked the engine's output.
 | 540 lines 7, 9, 11 | 2 ($306); 1 ($153); 459 | joint: two exemptions; Alliandre is 65 or older |
 | 540 line 32 | 459 | line 13 under the $504,411 joint threshold: no limit |
 | Schedule CA col A | 1a 133,000 … 27 161,676 | RDP column D; 2a = 500 + 300; 3a = 1,800 + 600 |
+| Schedule CA col B 6b, 7, 10, 27 | 25,500; 2,000; 27,500; 27,500 | California excludes social security and unemployment: column A of lines 6b and 7 |
+| Schedule CA Part II line 30 | 11,412 | no Schedule A, so the standard deduction for married/RDP filing jointly |
+| 540 line 12 | 128,200 | 90,200 (Annoura's box 16) + 38,000 (Alliandre's) |
+| 540 lines 14, 15, 16, 17 | 27,500; 134,176; 0; 134,176 | Schedule CA line 27 column B; 161,676 − 27,500; column C is 0 |
+| 540 lines 18, 19 | 11,412; 122,764 | standard deduction; 134,176 − 11,412 |
+| 540 line 31 | 4,589 | Schedule Y: 3,974.82 + 8% × (122,764 − 115,084) = 4,589.22 |
+| 540 lines 33, 35, 48, 64 | 4,130 | 4,589 − 459; no other tax or credit |
+| 540 lines 71, 72, 78 | 5,450; 600; 6,050 | 4,300 + 1,150; Alliandre's 600; 5,450 + 600 |
+| 540 lines 93, 95 | 6,050 | no use tax, no ISR penalty |
+| 540 lines 97, 99, 115 | 1,920 | refund: 6,050 − 4,130 |

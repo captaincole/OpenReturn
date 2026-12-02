@@ -1,18 +1,29 @@
 /* Form 540 taxable income: lines 12 to 19. */
 
 import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
+import { sumOfSentParts } from "../../../lineAmount.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { partIIUnsupported } from "../schedule-ca/increasedStandard.js";
+import { partnerPart } from "../schedule-rdp/partnerCalifornia.js";
 import { filesScheduleRdp, isRdpFiling } from "../schedule-rdp/rdpFiling.js";
 import { rdpFederalAgi } from "../schedule-rdp/results.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
 import { dependentStandardDeduction } from "./lines.js";
 
-// MANUAL EDIT: round the W-2 box 16 sum to the nearest dollar.
-export const line12StateWages: Form540Line<"line.12_state_wages"> = (_, info) =>
-  roundDollars(info.w2StateWages);
+/*
+ * MANUAL EDIT: round the W-2 box 16 sum to the nearest dollar. On a joint
+ * RDP return, plus the other partner's stated box 16 wages: "Enter the total
+ * amount of your state wages ... from each of your federal Form(s) W-2"
+ * (ca-540-inst-2025::sec::line-12-state-wages::b01), both partners' on one
+ * joint return. Blank when neither part has an amount.
+ */
+export const line12StateWages: Form540Line<"line.12_state_wages"> = (_, info) => {
+  const ownWages = info.w2StateWages === undefined ? "none" : roundDollars(info.w2StateWages);
+  const partnerWages = partnerPart(info, (partner) => partner.stateWages);
+  return sumOfSentParts(ownWages, partnerWages);
+};
 
 /*
  * The first method of ftb-pub-737-2025::sec::ftb-pub-737-2025-page-3::b04

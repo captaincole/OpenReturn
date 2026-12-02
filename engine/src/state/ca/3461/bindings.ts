@@ -81,5 +81,7 @@ const form3461Bindings: Bindings = {
 };
 
 export function register(): void {
-  defineForm<Form3461, Info>("form-3461", { bindings: withRdpPartnerGaps(form3461Bindings) });
+  defineForm<Form3461, Info>("form-3461", {
+    bindings: withRdpPartnerGaps("form-3461", form3461Bindings),
+  });
 }

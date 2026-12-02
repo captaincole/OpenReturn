@@ -128,16 +128,17 @@ describe("the other California forms on an RDP filing", () => {
     expect(header?.result).toMatchObject({ ok: true, value: "400000731" });
   });
 
-  it("leaves the California side out of the deductions comparison", () => {
+  it("shows the couple's California side of the deductions comparison", () => {
+    // Annoura's Schedule A holds only California income tax and SDI, which California takes out.
     const comparison = evaluate(annoura).deductions.comparison;
-    expect(comparison?.ca).toBeUndefined();
+    expect(comparison?.ca).toMatchObject({ itemized: 0, standard: 11412 });
   });
 });
 
 describe("withRdpPartnerGaps", () => {
   const bindings = { "0.header.name": () => "A", "0.line.1": () => 5, "signing.date": () => "x" };
   const run = (info: object) =>
-    Object.entries(withRdpPartnerGaps(bindings)).map(([key, bind]) => [
+    Object.entries(withRdpPartnerGaps("form-test", bindings)).map(([key, bind]) => [
       key,
       (bind as (form: never, info: never) => unknown)(undefined as never, info as never),
     ]);

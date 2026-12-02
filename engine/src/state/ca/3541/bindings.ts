@@ -201,7 +201,7 @@ const partIVBindings: Bindings = {
 
 export function register(): void {
   defineForm<Form3541, Form3541FilingInfo>("form-3541", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3541", {
       ...header,
       ...programBoxes,
       ...electionBox,

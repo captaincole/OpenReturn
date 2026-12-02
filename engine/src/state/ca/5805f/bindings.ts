@@ -146,6 +146,6 @@ export function form5805FBindings(): Bindings {
 
 export function register(): void {
   defineForm<Form5805F, Form5805FFilingInfo>("form-5805f", {
-    bindings: withRdpPartnerGaps(form5805FBindings()),
+    bindings: withRdpPartnerGaps("form-5805f", form5805FBindings()),
   });
 }

@@ -163,6 +163,6 @@ const FORM_3504_BINDINGS: Bindings = {
 
 export function register(): void {
   defineForm<Form3504, Form3504FilingInfo>("form-3504", {
-    bindings: withRdpPartnerGaps(FORM_3504_BINDINGS),
+    bindings: withRdpPartnerGaps("form-3504", FORM_3504_BINDINGS),
   });
 }

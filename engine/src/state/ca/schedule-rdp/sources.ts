@@ -29,7 +29,7 @@ const STUDENT_LOAN_DEPENDENT =
   "This filing is claimed as a dependent, so its own line 21 is blank; the couple's student loan interest deduction for a dependent is not figured.";
 
 /* An exclusion on either partner's return: Form 2555 or Form 4563 on this filing, or the partner's line 8d or 24j. */
-function hasExclusion(info: ScheduleRdpFilingInfo): boolean {
+export function hasExclusion(info: ScheduleRdpFilingInfo): boolean {
   const partner = info.scheduleRdp?.partner?.lines;
   return files2555(info) || files4563(info) || sum(partner?.b8d) !== 0 || sum(partner?.c24j) !== 0;
 }

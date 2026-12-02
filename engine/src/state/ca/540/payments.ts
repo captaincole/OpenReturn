@@ -3,12 +3,14 @@
  * 71 adds is read in withholding.ts.
  */
 
+import { sumOfSentParts, type PartAmount } from "../../../lineAmount.js";
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { caEitcOutcome, creditLine, NONE, type CaCreditOutcome } from "../3514/credit.js";
 import { fytcOutcome, yctcOutcome } from "../3514/youngChildAndFosterYouth.js";
 import { files3541 } from "../3541/creditUsed.js";
 import { refundableFilmCredit, refundableFilmCreditWaits } from "../3541/partIV.js";
+import { partnerPart } from "../schedule-rdp/partnerCalifornia.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
 
@@ -30,18 +32,39 @@ function ftb3514Credits(form: Form540Form, info: Form540FilingInfo): CaCreditOut
   return Object.values(FTB_3514_CREDITS).map((credit) => credit(form, info));
 }
 
+/* This filing's own part of a line: "none" when blank. */
+const ownPart = (amount: number | undefined): PartAmount =>
+  amount === undefined ? "none" : roundDollars(amount);
+
 /*
  * MANUAL EDIT: round the W-2 box 17 sum to the nearest dollar.
  * MANUAL EDIT: W-2 box 17 and the other forms' California withholding (withholding.ts).
+ * On a joint RDP return, plus the other partner's stated California
+ * withholding (schedule-rdp/partnerCalifornia.ts).
  */
-export const line71CaIncomeTaxWithheld: Form540Line<"line.71_ca_income_tax_withheld"> = (_, info) =>
-  roundDollars(sumOrBlank(info.w2StateWithholding, info.caWithholdingOtherForms));
+export const line71CaIncomeTaxWithheld: Form540Line<"line.71_ca_income_tax_withheld"> = (
+  _,
+  info,
+) => {
+  const ownWithholding = ownPart(sumOrBlank(info.w2StateWithholding, info.caWithholdingOtherForms));
+  const partnerWithholding = partnerPart(info, (partner) => partner.californiaWithholding);
+  return sumOfSentParts(ownWithholding, partnerWithholding);
+};
 
-// MANUAL EDIT: the total of the stated payments (ca-540-inst-2025::sec::line-72-2025-california-estimated-tax-and-other-payments::b01).
+/*
+ * MANUAL EDIT: the total of the stated payments (ca-540-inst-2025::sec::line-72-2025-california-estimated-tax-and-other-payments::b01).
+ * On a joint RDP return, plus the other partner's: "If you or your
+ * spouse/RDP made separate estimated tax payments, but are now filing a
+ * joint income tax return, add the amounts you each paid" (::b02).
+ */
 export const line72CaEstimatedTaxPayments: Form540Line<"line.72_ca_estimated_tax_payments"> = (
   _,
   info,
-) => roundDollars(info.caEstimatedAndOtherPayments);
+) => {
+  const ownPayments = ownPart(info.caEstimatedAndOtherPayments);
+  const partnerPayments = partnerPart(info, (partner) => partner.estimatedAndOtherPayments);
+  return sumOfSentParts(ownPayments, partnerPayments);
+};
 
 /*
  * Line 73: "Enter the total of California withholding from Forms 592-B and
@@ -50,10 +73,13 @@ export const line72CaEstimatedTaxPayments: Form540Line<"line.72_ca_estimated_tax
  * The stated totals of each kind of form (facts/kinds/caReturnAmounts.ts),
  * rounded once; blank with none.
  */
-export const line73Withholding592B593: Form540Line<"line.73_withholding_592b_593"> = (_, info) =>
-  roundDollars(
-    sumOrBlank(info.form540Answers?.withholding592B, info.form540Answers?.withholding593),
-  );
+export const line73Withholding592B593: Form540Line<"line.73_withholding_592b_593"> = (_, info) => {
+  const answers = info.form540Answers;
+  const ownWithholding = ownPart(sumOrBlank(answers?.withholding592B, answers?.withholding593));
+  // On a joint RDP return, plus the other partner's Forms 592-B and 593.
+  const partnerWithholding = partnerPart(info, (partner) => partner.withholding592B593);
+  return sumOfSentParts(ownWithholding, partnerWithholding);
+};
 
 /*
  * Line 74: "Enter your Refundable Program 4.0 California Motion Picture and

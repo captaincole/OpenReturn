@@ -7,27 +7,21 @@
  * as Schedule CA does, so line 1a's column A is the worksheet's line 1a,
  * column D; lines 2a to 6a take the sum of the TP1 and TP2 boxes.
  *
- * Columns B and C and Part II are named gaps on such a filing: they need the
- * other partner's California adjustments and the partners' combined federal
- * Schedule A ("Complete a federal Schedule A (Form 1040) for each taxpayer.
- * Combine the line items", ftb-pub-737-2025::sec::part-ii-adjustments-to-federal::b01),
- * which the engine does not hold (schedule-rdp/QUESTIONS.md). The header stays.
+ * Columns B and C and Part II add the other partner's stated California
+ * amounts (rdpCouple.ts). The header stays.
  */
 
 import type { FormAccessor } from "../../../defineForm.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { unsupported } from "../../../types.js";
 import type { ScheduleRdpFilingInfo } from "../schedule-rdp/filingInfo.js";
-import { filesScheduleRdp, withRdpFilingGaps } from "../schedule-rdp/rdpFiling.js";
+import { filesScheduleRdp } from "../schedule-rdp/rdpFiling.js";
 import { rdpCell } from "../schedule-rdp/results.js";
 import { WORKSHEET_LINES } from "../schedule-rdp/rows.js";
-
-const PARTNER_CALIFORNIA_ADJUSTMENTS =
-  "An RDP filing: Schedule CA (540) columns B and C and Part II need the other partner's California adjustments and the partners' combined federal Schedule A, which the engine does not hold; column A takes Schedule RDP column D.";
+import { withRdpCouple } from "./rdpCouple.js";
 
 const COLUMN_A_SUFFIX = "_federal";
 const LINE_MARK = ".line.";
-const HEADER_MARK = ".header.";
 
 /* The worksheet line a column A field takes: "0.line.1a_federal" takes line 1a. */
 function worksheetLineOf(key: string): string | undefined {
@@ -55,8 +49,7 @@ export function withRdpColumnA<TBindings extends object>(
   bindings: TBindings,
   unsupportedFields: Readonly<Record<string, string>>,
 ): { bindings: TBindings; unsupported: Record<string, string> } {
-  const keeps = (key: string) => key.includes(HEADER_MARK);
-  const gapped = withRdpFilingGaps(bindings, keeps, () => PARTNER_CALIFORNIA_ADJUSTMENTS);
+  const gapped = withRdpCouple(bindings);
   const columnA = Object.entries(gapped).map(([key, bind]) => {
     const line = worksheetLineOf(key);
     return [key, line === undefined || !bind ? bind : fromWorksheet(line, bind as AnyBinding)];

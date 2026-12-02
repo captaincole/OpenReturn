@@ -47,7 +47,7 @@ const exclusionGap = (info: Form3805pFilingInfo) => {
 };
 export function register(): void {
   defineForm<Form3805p, Form3805pFilingInfo>("form-3805p", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3805p", {
       // MANUAL EDIT: Part II and the signature area (partII.ts).
       ...partIIBindings,
       ...partIIIBindings,

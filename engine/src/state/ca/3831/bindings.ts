@@ -108,6 +108,6 @@ const partI: Bindings = {
 
 export function register(): void {
   defineForm<Form3831, Form3831FilingInfo>("form-3831", {
-    bindings: withRdpPartnerGaps({ ...header, ...partI, ...worksheet }),
+    bindings: withRdpPartnerGaps("form-3831", { ...header, ...partI, ...worksheet }),
   });
 }

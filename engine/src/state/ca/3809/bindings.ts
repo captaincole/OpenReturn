@@ -204,7 +204,7 @@ const side1: Bindings = {
 
 export function register(): void {
   defineForm<Form3809, Info>("form-3809", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3809", {
       ...header,
       ...side1,
       ...scheduleZBindings,

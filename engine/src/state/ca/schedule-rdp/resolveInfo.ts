@@ -9,14 +9,18 @@
 import {
   CA_FILING_STATUS_KEY,
   isSocialSecurityFactKey,
+  MORTGAGE_KEYS,
+  RDP_PARTNER_CALIFORNIA_KEY,
   RDP_PARTNER_RETURN_KEY,
   rdpAdjustmentKey,
   readRdpAdjustments,
+  readRdpPartnerCalifornia,
   readRdpPartnerReturn,
   readTraditionalIraFact,
   SPOUSE_KEYS,
   studentLoanInterestForms,
   type RdpAdjustmentLine,
+  type RdpPartnerCaliforniaValue,
   type RdpPartnerReturnValue,
 } from "../../../facts/index.js";
 import { resolveScheduleEInfo } from "../../../federal/schedule-e/resolveInfo.js";
@@ -26,6 +30,7 @@ import {
   californiaFilingStatusOf,
   filingStatusOf,
   missingInputs,
+  num,
   sumW2Box,
   text,
   type ResolverInputs,
@@ -150,6 +155,40 @@ const partnerIdentity = (inputs: ResolverInputs): Record<string, unknown> =>
       }
     : {};
 
+/* This filing's own home mortgage interest and points (federal Schedule A lines 8a to 8c). */
+function ownMortgageInterest(inputs: ResolverInputs): number {
+  return sum(
+    num(inputs, MORTGAGE_KEYS.interestForm1098),
+    num(inputs, MORTGAGE_KEYS.interestNotForm1098),
+    num(inputs, MORTGAGE_KEYS.pointsNotForm1098),
+  );
+}
+
+const PARTNER_MORTGAGE_LINES = ["8a", "8b", "8c"] as const;
+
+/*
+ * The partner's California amounts when complete. With home mortgage
+ * interest on both sides, the combined debt answer is part of the fact
+ * (ftb-pub-737-2025::sec::part-ii-adjustments-to-federal::b01): without it
+ * the fact is incomplete and asked again.
+ *
+ * DECISION (2026-12-02, schedule-rdp-5): the other partner's California
+ * amounts are stated answers, one fact, as the partner's federal return is.
+ * The owner decided it: the product reads no filed return, and "one partner
+ * might not want to use our engine to do their taxes". No second computed
+ * return, no linked filings, no partner documents.
+ */
+function completePartnerCalifornia(inputs: ResolverInputs): RdpPartnerCaliforniaValue | undefined {
+  const stated = readRdpPartnerCalifornia(inputs.facts);
+  const itemized = stated?.itemizedDeductions;
+  if (!stated || itemized === undefined || itemized === "none") return stated;
+  const partnerInterest = sum(...PARTNER_MORTGAGE_LINES.map((line) => itemized.scheduleA[line]));
+  const bothHaveInterest = partnerInterest > 0 && ownMortgageInterest(inputs) > 0;
+  return bothHaveInterest && itemized.combinedHomeDebtWithinLimit === undefined
+    ? undefined
+    : stated;
+}
+
 export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilingInfo {
   const mustFile = scheduleRdpMustFile(inputs);
   if (mustFile.value !== true) return { mustFile: { "schedule-rdp": mustFile } };
@@ -159,15 +198,21 @@ export function resolveScheduleRdpInfo(inputs: ResolverInputs): ScheduleRdpFilin
   const required = requiredAdjustments(inputs, mode, partner);
   // An incomplete partner fact is asked again, as a missing one is.
   const partnerAnswer = partner && !partnerAnswersMissing(partner) ? partner : undefined;
+  const partnerCalifornia = mode === "joint" ? completePartnerCalifornia(inputs) : undefined;
   return {
     mustFile: { "schedule-rdp": mustFile },
     missingInputs: {
       "schedule-rdp": missingInputs({
-        ...(mode === "joint" ? { [RDP_PARTNER_RETURN_KEY]: partnerAnswer } : {}),
+        ...(mode === "joint"
+          ? {
+              [RDP_PARTNER_RETURN_KEY]: partnerAnswer,
+              [RDP_PARTNER_CALIFORNIA_KEY]: partnerCalifornia,
+            }
+          : {}),
         ...partnerIdentity(inputs),
         ...Object.fromEntries(required.map((line) => [rdpAdjustmentKey(line), stated[line]])),
       }),
     },
-    scheduleRdp: { mode, partner, stated, required },
+    scheduleRdp: { mode, partner, stated, required, partnerCalifornia },
   };
 }

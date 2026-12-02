@@ -127,6 +127,6 @@ export function form3510Bindings(): Bindings {
 
 export function register(): void {
   defineForm<Form3510, Form3510FilingInfo>("form-3510", {
-    bindings: withRdpPartnerGaps(form3510Bindings()),
+    bindings: withRdpPartnerGaps("form-3510", form3510Bindings()),
   });
 }

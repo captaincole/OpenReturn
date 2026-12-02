@@ -83,5 +83,7 @@ const BINDINGS: Bindings = {
 };
 
 export function register(): void {
-  defineForm<ScheduleD540NR, Info>("schedule-d-540nr", { bindings: withRdpPartnerGaps(BINDINGS) });
+  defineForm<ScheduleD540NR, Info>("schedule-d-540nr", {
+    bindings: withRdpPartnerGaps("schedule-d-540nr", BINDINGS),
+  });
 }

@@ -203,7 +203,7 @@ export function scheduleXBindings(): Bindings {
 
 export function register(): void {
   defineForm<ScheduleX, ScheduleXFilingInfo>("schedule-x", {
-    bindings: withRdpPartnerGaps(scheduleXBindings()),
+    bindings: withRdpPartnerGaps("schedule-x", scheduleXBindings()),
     formatters: {
       // The field holds 11 characters: the SSN prints dashed.
       "0.header.ssn_or_itin": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),

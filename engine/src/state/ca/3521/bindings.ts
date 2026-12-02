@@ -143,7 +143,7 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3521, Info>("form-3521", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3521", {
       ...header,
       ...partI,
       ...partII,

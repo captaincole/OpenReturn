@@ -74,7 +74,7 @@ export function form3801Bindings(): Bindings {
 
 export function register(): void {
   defineForm<Form3801, Form3801FilingInfo>("form-3801", {
-    bindings: withRdpPartnerGaps(form3801Bindings()),
+    bindings: withRdpPartnerGaps("form-3801", form3801Bindings()),
     formatters: {
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
     },

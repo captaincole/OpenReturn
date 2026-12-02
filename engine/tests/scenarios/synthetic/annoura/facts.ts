@@ -9,6 +9,7 @@
 
 import {
   CA_FILING_STATUS_KEY,
+  RDP_PARTNER_CALIFORNIA_KEY,
   RDP_PARTNER_RETURN_KEY,
   SPOUSE_KEYS,
   STUDENT_LOAN_KEYS,
@@ -23,6 +24,7 @@ import {
   type DividendFactValue,
   type GovernmentPaymentsFactValue,
   type InterestFactValue,
+  type RdpPartnerCaliforniaValue,
   type RdpPartnerReturnValue,
   type StudentLoanInterestFactValue,
   type TradeFactValue,
@@ -154,6 +156,22 @@ export const ALLIANDRE_RETURN: RdpPartnerReturnValue = {
   },
 };
 
+/*
+ * Alliandre's California amounts for the joint return, as Alliandre states
+ * them: W-2 box 16 equals box 1 and box 17 holds the California tax withheld;
+ * two California estimated payments for the studio. No California
+ * difference on Alliandre's own lines: the social security that California
+ * excludes is figured for the couple from column A. Alliandre has nothing
+ * that Schedule A lists (a renter's partner, no gifts).
+ */
+export const ALLIANDRE_CALIFORNIA: RdpPartnerCaliforniaValue = {
+  stateWages: 38000,
+  californiaWithholding: 1150,
+  estimatedAndOtherPayments: 600,
+  scheduleCa: { subtractions: {}, additions: {} },
+  itemizedDeductions: "none",
+};
+
 export const annouraFacts: TaxFactRow[] = [
   idFact("name.first", TAXPAYER.firstName),
   idFact("name.last", TAXPAYER.lastName),
@@ -254,6 +272,12 @@ export const annouraFacts: TaxFactRow[] = [
     RDP_PARTNER_RETURN_KEY,
     ALLIANDRE_RETURN,
     `${VERBAL}: Alliandre's 2025 Form 1040 and Schedule 1, prepared elsewhere.`,
+  ),
+  fact(
+    "other",
+    RDP_PARTNER_CALIFORNIA_KEY,
+    ALLIANDRE_CALIFORNIA,
+    `${VERBAL}: Alliandre's 2025 W-2 state boxes and California estimated payments.`,
   ),
   // Pub. 737 line 1h: the partner's coverage in W-2 box 1, excluded for California.
   fact(
