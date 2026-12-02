@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   HSA_FAMILY_LIMIT_SHARE_KEY,
   hsaKeysFor,
+  makeRetirementDistributionFactKey,
   makeW2FactKey,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
@@ -228,5 +229,38 @@ describe("a W-2 code W on a joint return that names neither spouse", () => {
     });
     const line9 = run.field(FORM, "0.line.9_employer_contributions");
     expect(line9?.ok).toBe(false);
+    /* "Combine the amounts on line 13 of both Forms 8889" (::how-to-complete-part-i::b01): a gap, not one spouse's amount. */
+    expect(run.copies.some((lines) => typeof lines["0.line.13_hsa_deduction"] === "object")).toBe(
+      true,
+    );
+    expect(run.field("schedule-1", "1.line.13")?.ok).toBe(false);
+  });
+});
+
+describe("an IRA's HSA funding distribution on Form 1040 line 4b", () => {
+  const ira = {
+    ...template,
+    id: "f-ira",
+    category: "retirement",
+    key: makeRetirementDistributionFactKey("ridgeline-ira", "hfd"),
+    value: {
+      payerName: "Ridgeline Trust",
+      owner: "spouse",
+      box1: 2000,
+      box2a: 2000,
+      box7: "7",
+      box7IraSepSimple: true,
+    },
+  } satisfies TaxFactRow;
+
+  it("is a gap, not the 1099-R's taxable amount (irs-1040-inst-2025::sec::attach-form-s-1099-r-to::b04)", () => {
+    const run = evaluate({ facts: [ira] });
+    expect(run.copies[1]["0.line.10_qualified_hsa_funding_distributions"]).toBe(2000);
+    expect(run.field("form-1040", "line.4b")?.ok).toBe(false);
+  });
+
+  it("without the funding distribution the 1099-R's taxable amount stays on line 4b", () => {
+    const run = evaluate({ facts: [ira], drop: (fact) => fact.key === spouse.fundingDistribution });
+    expect(run.value("form-1040", "line.4b")).toBe(2000);
   });
 });

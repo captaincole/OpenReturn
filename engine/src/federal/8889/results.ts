@@ -207,6 +207,12 @@ function partOne(info: Form8889FilingInfo, holder: HsaHolder): Form8889Lines {
       ? line11
       : atLeast(0, line8 - line11);
   const coverage = line1Coverage(info, holder);
+  /* A gap on line 12 is a gap on line 13, so Schedule 1 line 13 never adds a partial total. */
+  const line13 = isUnsupported(line12)
+    ? line12
+    : isNumber(line2) && isNumber(line12)
+      ? Math.min(line2, line12)
+      : undefined;
   return {
     "0.line.1_self_only_coverage": coverage === "self-only" ? true : undefined,
     "0.line.1_family_coverage": coverage === "family" ? true : undefined,
@@ -216,8 +222,7 @@ function partOne(info: Form8889FilingInfo, holder: HsaHolder): Form8889Lines {
     "0.line.10_qualified_hsa_funding_distributions": line10,
     "0.line.11_add_lines_9_and_10": line11,
     "0.line.12_subtract_line11_from_line8": line12,
-    "0.line.13_hsa_deduction":
-      isNumber(line2) && isNumber(line12) ? Math.min(line2, line12) : undefined,
+    "0.line.13_hsa_deduction": line13,
   };
 }
 
