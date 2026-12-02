@@ -69,6 +69,8 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
 }
 
 const UNSUPPORTED = { ok: false, unsupported: true };
+/* A Schedule D column (g) with no sale in its boxes and no QOF row of its term is blank. */
+const BLANK = { ok: false, reason: expect.stringContaining("binding returned undefined") };
 const YES = "0.header.qof_disposal_yes";
 const NO = "0.header.qof_disposal_no";
 
@@ -266,10 +268,11 @@ describe("Schedule D and Form 8949 with Form 8997", () => {
 });
 
 describe("no Form 8997 facts, nothing changes", () => {
-  it("the QOF question stays a gap and lines 3 and 10 are not held", () => {
+  it("the QOF question waits for the must-file decision and lines 3 and 10 are not held", () => {
     const run = evaluate(otherFacts);
-    expect(run.field("schedule-d", YES)).toMatchObject(UNSUPPORTED);
-    expect(run.field("schedule-d", NO)).toMatchObject(UNSUPPORTED);
+    expect(run.field("schedule-d", YES)).toMatchObject(BLANK);
+    expect(run.field("schedule-d", NO)).toMatchObject(BLANK);
+    expect(run.missing("schedule-d")).toContain(MUST_FILE);
     expect(run.value("schedule-d", "0.line.8b_gain_loss")).toBe(50000);
     expect(run.field("schedule-d", "0.line.10_gain_loss")).not.toMatchObject(UNSUPPORTED);
     // No sale has an adjustment: the column (g) total is 0 (printed blank).

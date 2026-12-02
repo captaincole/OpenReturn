@@ -8,6 +8,7 @@ import type { Form8824FilingInfo } from "../8824/filingInfo.js";
 import type { Form8949FilingInfo } from "../8949/filingInfo.js";
 import type { Form8997FilingInfo } from "../8997/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
+import type { SalesRate28 } from "./sales.js";
 
 /*
  * Line 13 also reads Form 8814's totals (line 10); line 11 reads Form 4797's and
@@ -24,7 +25,7 @@ export interface ScheduleDFilingInfo
     Pick<Form8824FilingInfo, "form8824Totals">,
     Pick<
       Form8997FilingInfo,
-      "qofDisposal" | "qofScheduleDGaps" | "qofColumnG" | "qofSection1231Gap"
+      "qofDisposal" | "qofScheduleDGaps" | "qofColumnG" | "qofSection1231Gap" | "form8997Gap"
     >,
     Pick<
       Form4797FilingInfo,
@@ -43,4 +44,8 @@ export interface ScheduleDFilingInfo
   // 1099-DIV box 2b and box 2d, every payer: the Unrecaptured Section 1250 Gain Worksheet lines 11 and 14 (line 19).
   dividendUnrecaptured1250Gain?: number;
   dividendCollectiblesGain?: number;
+  // Form 8949 Part II rows for lines 1 and 2 of the 28% Rate Gain Worksheet (line 18).
+  salesRate28?: SalesRate28;
+  // Stated: the collectibles part of Forms 4684, 6252, 6781 and 8824 (28% Rate Gain Worksheet line 3).
+  collectiblesGainOtherForms?: number;
 }
