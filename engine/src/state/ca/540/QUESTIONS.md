@@ -33,12 +33,26 @@ Block ids are in `ca-540-inst-2025::sec::` unless named. This file covers the li
 ## Should we do this now
 
 20. **Lines 43 to 45 with no credit form, and line 74 with no FTB 3541.** They keep main's reasons: a gap on every return that files none of those forms. The 3541 tests lock line 74's reason, and lines 43 to 45 are the other credit forms'. Line 74 could be blank (FTB 3541 is the credit's only source). Lines 43 to 45 also hold the four credits the Form 540 instructions figure with a worksheet (see the proposal). Not done now: no dollars change, and each touches another form's tests.
+21. **Line 115 when line 110 is more than line 99, and on a balance-due return.** "More than line 99, subtract line 99 from the sum of line 110, line 112, and line 113 and enter the result on line 114" (`line-115-refund-or-no-amount-due::b01`): the text gives line 115 nothing, and "leave it blank unless the instructions for a line specifically tell you to enter -0-" (`filling-in-your-tax-return::b01`). The engine prints 0 on line 115 whenever line 99 has a number, as before this change; the blind fill left it blank. The `alex` scenario locks line 115 as "0", so the change waits. No dollars change.
 
 ## Proposals for a discussion
 
 - **Missing inputs found while the return is figured.** A binding can only wait; only a resolver lists what to ask, and a resolver cannot read line 17. The renter's credit record (and FTB 5805's prior-year tax) should be asked only when line 17 is under the limit. A field result that names its missing answer would let Cade ask exactly those filers.
 - **The four worksheet credits on lines 43 and 44.** Joint custody head of household (code 170, 30% of line 35 up to $610), dependent parent (173, the same worksheet), senior head of household (163, 2% of line 19 up to $1,860, AGI up to $98,652) and child adoption (197, 50% of costs up to $2,500 a child) (`credit-for-joint-custody-head-of-household-code-170::b01` to `credit-for-child-adoption-costs-code-197::b02`). Each needs a stated qualification fact, and with Schedule P (540) its Section B1 or B2 row, which Schedule P does not fill yet. Then lines 43 to 45 are blank, not a gap, on a return with no other credit.
 - **The renter's credit with Schedule P (540).** It goes through Section B1 line 15, which Schedule P does not fill yet; line 46 is a gap then, and lines 47 and 48 carry it.
+
+## Second opinions
+
+Compared with PolicyEngine-US 2.162.1 (commit 50af7fba69), `variables/gov/states/ca` and `parameters/gov/states/ca`, on 2026-12-01. It is a lead, never the rule.
+
+- **Use tax lookup table** (`ca_use_tax`, `use_tax/main.yaml`, `additional.yaml`): the 2025 bands ($1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 14, 16, 19) and 0.0001 above $199,999 match `USE_TAX_TABLE`. PolicyEngine does not round the amount above the table; the engine rounds to the dollar (item 9).
+- **Renter's credit** (`ca_renter_credit`, `renter/amount.yaml`, `income_cap.yaml`): $60 single or separate, $120 otherwise; limits $53,994 and $107,988 for 2025. Same as the engine. PolicyEngine follows the statute's "claimed" and lived-with test, not the record's "can be claimed" (item 2: a source conflict, not a bug). It does not model the homeowner's exemption or the exempt-property questions.
+- **Lines 7 to 9 with line 6** (`ca_exemptions`): one personal credit for each spouse no one can claim, and blind and senior credits only for a spouse no one can claim. Same as row 540-1.
+- **Line 18 for a dependent** (`ca_standard_deduction`): the smaller of the California amount and the larger of $1,350 or earned income plus $450. Same as item 7.
+
+Not compared: lines 91 to 117 other than the table (PolicyEngine has no balance lines), the header, the preparer and the designee. IRS Direct File has no California return.
+
+The blind fill of 15 cases (2026-12-01) agreed on every dollar; the one difference was line 115 blank against 0 (item 21).
 
 ## Confidence
 
