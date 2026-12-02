@@ -125,13 +125,17 @@ describe("lines 51 to 55", () => {
     expect(run.value("1.line.54_credit_percentage_decimal_digits")).toBeUndefined();
     expect(run.value("1.line.55_credit_amount")).toBeUndefined();
   });
-  it("Schedule P (540NR) completed: lines 51 to 53 blank, line 55 and the totals are gaps", () => {
+  it("Schedule P (540NR) completed: lines 51 to 54 blank, lines 55 and 61 take Section B1 column (b)", () => {
     const run = evaluate({}, { "decisions.scope.must_file_schedule_p_540nr": true });
     expect(run.value("1.line.51_joint_custody_hoh_credit")).toBeUndefined();
     expect(run.value("1.line.53_senior_hoh_credit")).toBeUndefined();
-    expect(run.gap("1.line.55_credit_amount")).toContain("Schedule P (540NR)");
-    expect(run.gap("2.line.61_renters_credit")).toContain("Schedule P (540NR)");
-    expect(run.gap("2.line.62_total_credits")).toBeDefined();
+    expect(run.value("1.line.54_credit_percentage_decimal_digits")).toBeUndefined();
+    // Lines 12 and 14 column (a): 135 and 551; column (b) stops at line 11's 449 of tax.
+    expect(run.value("1.line.55_credit_amount")).toBe(135 + 314);
+    // Line 15 column (a) is $40 (8 months); no tax is left for column (b).
+    expect(run.value("2.line.61_renters_credit")).toBe(0);
+    expect(run.value("2.line.62_total_credits")).toBe(449);
+    expect(run.value("2.line.63_tax_after_credits")).toBe(0);
   });
   it("no household answer: lines 51 to 55 blank", () => {
     const run = evaluate({ [CA_HOUSEHOLD_CREDITS_KEY]: undefined });

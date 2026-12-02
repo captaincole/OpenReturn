@@ -2,7 +2,8 @@
  * Schedule P (540NR) Part II lines 25 to 45: the tentative minimum tax on
  * California AMTI. Lines 22 to 24 (the exemption and the tax on total AMTI)
  * are Schedule P (540)'s rules (bindings.ts). Each line here reads the form
- * and calls the arithmetic in lines.ts.
+ * and calls the arithmetic in lines.ts; lines 27, 29b, 29c, 29e to 29r and 31
+ * take stated California parts (californiaParts.ts).
  */
 
 import type { FormAccessor } from "../../../defineForm.js";
@@ -12,6 +13,12 @@ import { unsupported } from "../../../types.js";
 import { gapFor } from "../540nr/form540NRBinding.js";
 import { prorated, ratioDigits } from "../540nr/lines.js";
 import { itemizesForCalifornia } from "../schedule-p/bindings.js";
+import {
+  CALIFORNIA_PART_BINDINGS,
+  line27Waits,
+  line29ItemWaits,
+  line31Waits,
+} from "./californiaParts.js";
 import type { ScheduleP540NRFilingInfo } from "./filingInfo.js";
 import { asScheduleP, type Bind } from "./fromScheduleP.js";
 import {
@@ -55,9 +62,9 @@ const line26: Bind = (form) => {
 };
 
 // Line 28: "Combine line 25 through line 27"; line 27 is in parentheses (the form).
-const line28: Bind = (form) => {
+const line28: Bind = (form, info) => {
   const caAgi = numberOrBlank(form["1.line.25_california_agi"]);
-  if (caAgi === undefined) return undefined;
+  if (caAgi === undefined || line27Waits(form, info)) return undefined;
   return californiaAgiForAmt(
     caAgi,
     numberOrBlank(form["1.line.26_nol_adjustment"]) ?? 0,
@@ -122,25 +129,32 @@ const line29d: Bind = (form, info) => {
   return stated === undefined ? undefined : positiveOrBlank(roundDollars(stated));
 };
 
-/* A Part I line 10 spread with no stated California part: lines 29 to 45 wait. */
-const isoPartWaits = (form: Form, info: Info) =>
-  numberOrBlank(form["0.line.10_iso_cqso"]) !== undefined && info.isoCaliforniaSpread === undefined;
+/*
+ * A Part I amount with no stated California part (the line 10 spread, or an
+ * adjustment of lines 8 to 13l, californiaParts.ts): lines 29 to 45 wait.
+ */
+const californiaPartWaits = (form: Form, info: Info) =>
+  (numberOrBlank(form["0.line.10_iso_cqso"]) !== undefined &&
+    info.isoCaliforniaSpread === undefined) ||
+  line29ItemWaits(form, info);
 
 // Line 29: "Add amounts on line a through line r, and enter total here" (the form).
 const line29: Bind = (form, info) =>
-  isoPartWaits(form, info) ? undefined : sumOrBlank(...LINE_29_ITEMS.map((item) => form[item]));
+  californiaPartWaits(form, info)
+    ? undefined
+    : sumOrBlank(...LINE_29_ITEMS.map((item) => form[item]));
 
 // Line 30: "Combine line 28 and line 29" (the form).
 const line30: Bind = (form, info) => {
   const line28Amount = numberOrBlank(form["1.line.28_combine_lines_25_through_27"]);
-  if (line28Amount === undefined || isoPartWaits(form, info)) return undefined;
+  if (line28Amount === undefined || californiaPartWaits(form, info)) return undefined;
   return line28Amount + (numberOrBlank(form["1.line.29_adjustments_preferences_total"]) ?? 0);
 };
 
-// Line 32: "Subtract line 31 from line 30" (the form); line 31 is a gap, read as blank, as Part I line 20 is.
+// Line 32: "Subtract line 31 from line 30" (the form); it waits while line 31 does (californiaParts.ts).
 const line32: Bind = (form) => {
   const line30Amount = numberOrBlank(form["1.line.30_combine_lines_28_and_29"]);
-  if (line30Amount === undefined) return undefined;
+  if (line30Amount === undefined || line31Waits(form)) return undefined;
   return californiaAmtAgi(
     line30Amount,
     0,
@@ -164,9 +178,6 @@ const copyOfPartI =
   (field: keyof ScheduleP540NR, gap?: Bind): Bind =>
   (form, info) =>
     whenItemized((each) => numberOrBlank(each[field]) ?? gap?.(each, info))(form, info);
-
-const PART_I_4_REASON =
-  "Part I line 4 is not figured: no fact on the use of home-equity loan proceeds (Schedule P (540) line 4).";
 
 const LINE_34_ITEMS = [
   "1.line.34a_medical_dental_expense",
@@ -290,6 +301,8 @@ const LINES_25_TO_42: Readonly<Record<string, Bind>> = {
   "1.line.25_california_agi": line25,
   "1.line.26_nol_adjustment": line26,
   "1.line.28_combine_lines_25_through_27": line28,
+  // Lines 27, 29b, 29c, 29e to 29r and 31: the stated California parts (californiaParts.ts).
+  ...CALIFORNIA_PART_BINDINGS,
   "1.line.29a_investment_interest_expense": line29a,
   "1.line.29d_iso_cqso": line29d,
   "1.line.29_adjustments_preferences_total": line29,
@@ -298,7 +311,8 @@ const LINES_25_TO_42: Readonly<Record<string, Bind>> = {
   "1.line.33_itemized_deductions": line33,
   "1.line.34a_medical_dental_expense": copyOfPartI("0.line.2_medical_dental_expenses"),
   "1.line.34b_personal_real_property_taxes": copyOfPartI("0.line.3_personal_real_property_taxes"),
-  "1.line.34c_home_mortgage_interest": whenItemized(() => unsupported(PART_I_4_REASON)),
+  // Part I line 4 is the stated amount (ca_amt.adjustment.home_mortgage_interest), for an itemizer only.
+  "1.line.34c_home_mortgage_interest": copyOfPartI("0.line.4_home_mortgage_interest"),
   "1.line.34d_miscellaneous_itemized_deductions": copyOfPartI(
     "0.line.5_miscellaneous_itemized_deductions",
   ),
