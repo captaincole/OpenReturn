@@ -3,26 +3,19 @@
  * (lines 35, 36, 39, 43, 44 and 47), figured from those forms' filing info so
  * the resolver can decide who files and Schedule 2 can add the tax.
  *
- * Form 8889 keeps its lines in its bindings, not in pure functions, so
- * form8889Lines repeats their arithmetic: line 2 (own contributions), line 3
- * (the 2025 limit by months of coverage), line 4 (Form 8853 lines 1 and 2),
- * line 8 (line 3 less line 4; line 7 is not figured), line 9 (employer
- * contributions), line 12 (line 8 less lines 9 and 10, at least 0; line 10 is
- * not figured) and line 16 (line 14c less line 15). A unit test checks these
- * values against the evaluated Form 8889, so the two cannot drift apart.
+ * Form 8889's lines come from its own pure functions (8889/results.ts), for
+ * the taxpayer's copy: line 2 (own contributions), line 8 (the limit), line 9
+ * (employer contributions), line 12 (line 8 less line 11, at least 0) and
+ * line 16 (the taxable distributions). A unit test checks these values
+ * against the evaluated Form 8889.
  */
 
-import { atLeast, roundDollars, sum } from "../../money.js";
+import { isUnsupported, type LineAmount } from "../../lineAmount.js";
+import { sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import type { Form8853FilingInfo, Form8853Lines } from "../8853/filingInfo.js";
-import { archerSpouseSelfOnly, files8853, form8853Total } from "../8853/results.js";
 import type { Form8889FilingInfo } from "../8889/filingInfo.js";
-
-/* Form 8889 line 3: the 2025 annual limits and the age-55 amount (the 8889 bindings' constants). */
-const SELF_ONLY_LIMIT = 4300;
-const FAMILY_LIMIT = 8550;
-const AGE_55_AMOUNT = 1000;
-const MONTHS = 12;
+import { form8889Lines as linesOfHolder } from "../8889/results.js";
 
 export interface Form8889Lines {
   line2: number;
@@ -32,51 +25,34 @@ export interface Form8889Lines {
   line16: number;
 }
 
-const isMarried = (status: string | undefined) =>
-  status === "married_filing_jointly" || status === "married_filing_separately";
-
-/* Line 3, as the 8889 binding figures it; undefined while an answer waits. */
-function line3(info: Form8889FilingInfo): number | undefined {
-  if (!info.hsaCoverageType || info.hsaCoverageMonths === undefined) return undefined;
-  if (info.taxpayerAge55AtYearEnd === undefined) return undefined;
-  const family = info.hsaCoverageType === "family";
-  const additional =
-    info.taxpayerAge55AtYearEnd && !(isMarried(info.filingStatus) && family) ? AGE_55_AMOUNT : 0;
-  const annual = (family ? FAMILY_LIMIT : SELF_ONLY_LIMIT) + additional;
-  return roundDollars((annual * info.hsaCoverageMonths) / MONTHS);
-}
-
-/* Line 4: a gap or a blank line counts as 0, as line 5 reads it. */
-function line4(info: Form8889FilingInfo & Form8853FilingInfo): number {
-  if (!files8853(info)) return 0;
-  if (archerSpouseSelfOnly(info) && info.hsaCoverageType === "self-only") return 0;
-  const total = form8853Total(info, [
-    "0.line.1_employer_contributions",
-    "0.line.2_archer_msa_contributions",
-  ]);
-  return typeof total === "number" ? total : 0;
-}
-
-/* The taxpayer's Form 8889 lines; undefined while line 2 or line 3 waits for an answer. */
+/*
+ * The taxpayer's Form 8889 lines; "none" when the taxpayer has no Form 8889
+ * (only the spouse has an HSA), "waits" while line 2, 8 or 12 waits for an
+ * answer, or the gap of the first line that has one. A blank line 9 or 16 is 0.
+ */
 export function form8889Lines(
   info: Form8889FilingInfo & Form8853FilingInfo,
-): Form8889Lines | undefined {
-  const limit = line3(info);
-  const own = roundDollars(info.hsaOwnContributions);
-  if (limit === undefined || own === undefined) return undefined;
-  const line8 = limit - line4(info);
-  const line9 = roundDollars(info.hsaEmployerContributions) ?? 0;
-  const line14c = sum(
-    roundDollars(info.hsaDistributionsTotal),
-    -sum(roundDollars(info.hsaRolledOverOrExcessWithdrawn)),
-  );
-  const line15 = info.hsaDistributionsAllQualified === true ? line14c : 0;
+): Form8889Lines | Unsupported | "waits" | "none" {
+  const holder = info.hsaHolders?.find((each) => each.owner === "taxpayer");
+  if (holder === undefined) return "none";
+  const lines = linesOfHolder(info, holder);
+  const values: LineAmount[] = [
+    lines["0.line.2_hsa_contributions"],
+    lines["0.line.8_add_lines_6_and_7"],
+    lines["0.line.9_employer_contributions"],
+    lines["0.line.12_subtract_line11_from_line8"],
+    lines["0.line.16_taxable_hsa_distributions"],
+  ];
+  const gap = values.find(isUnsupported);
+  if (gap !== undefined) return gap;
+  const [line2, line8, line9, line12, line16] = values;
+  if (line2 === undefined || line8 === undefined || line12 === undefined) return "waits";
   return {
-    line2: own,
-    line8,
-    line9,
-    line12: atLeast(0, line8 - line9),
-    line16: atLeast(0, line14c - line15),
+    line2: sum(line2),
+    line8: sum(line8),
+    line9: sum(line9),
+    line12: sum(line12),
+    line16: sum(line16),
   };
 }
 

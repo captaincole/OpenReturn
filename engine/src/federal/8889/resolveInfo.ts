@@ -1,84 +1,161 @@
-import { bornBeforeJan2_1971 } from "../../birthDate.js";
-import { HSA_COVERAGE_KEYS, type HsaCoverageType } from "../../facts/index.js";
+import { bornBeforeJan2_1960, bornBeforeJan2_1961, bornBeforeJan2Of } from "../../birthDate.js";
+import {
+  HSA_FAMILY_LIMIT_SHARE_KEY,
+  hsaKeysFor,
+  isHsaDistributionFactKey,
+  readLastMonthRuleFailure,
+  SPOUSE_KEYS,
+  type HsaCoverageType,
+  type HsaDistributionFactValue,
+  type HsaOwner,
+  type W2FactValue,
+} from "../../facts/index.js";
 import { sum } from "../../money.js";
 import {
   factsInCategory,
   missingInputs,
   resolveMustFile,
+  w2Owner,
   type ResolverInputs,
 } from "../../resolverInputs.js";
-import type { Form8889FilingInfo } from "./filingInfo.js";
+import type { Form8889FilingInfo, HsaHolder } from "./filingInfo.js";
+import { holderInputs } from "./missing.js";
 
-const SA_KEY_RE = /^account\.[^.]+\.hsa_distributions\.[^.]+$/;
+const UNPLACED_W2 =
+  "A W-2 with box 12 code W on a joint return names neither spouse (no owner, and its SSN does not settle it), so line 9 cannot be split between the two Forms 8889.";
+const UNREADABLE_FAILURE =
+  "The stated last-month-rule failure (hsa.last_month_rule_failure) needs contributed, selfOnlyMonths and familyMonths as numbers.";
 
 export function resolve8889Info(inputs: ResolverInputs): Form8889FilingInfo {
-  const { factByKey } = inputs;
-  const coverageType = factByKey.get(HSA_COVERAGE_KEYS.coverageType) as HsaCoverageType | undefined;
-  const employer = employerContributions(inputs);
-  /* A 1099-SA for an Archer MSA or a Medicare Advantage MSA (box 5) goes on Form 8853, not here. */
-  const distributions = factsInCategory(inputs, "hsa").filter(
-    (row) => SA_KEY_RE.test(row.key) && isHsaAccount(row.value),
-  );
+  const joint = isJoint(inputs);
+  const holders = (joint ? (["taxpayer", "spouse"] as const) : (["taxpayer"] as const))
+    .map((owner) => holderOf(inputs, owner, joint))
+    .filter((holder): holder is HsaHolder => holder !== undefined);
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8889",
     fallbacks: [
       {
         rule: "fallback: HSA coverage, W-2 box 12 code W, or 1099-SA present",
-        value: coverageType !== undefined || employer !== undefined || distributions.length > 0,
+        value: holders.length > 0,
       },
     ],
   });
-  const ownContributions = numberFact(factByKey.get(HSA_COVERAGE_KEYS.ownContributions));
-  const coverageMonths = numberFact(factByKey.get(HSA_COVERAGE_KEYS.coverageMonths));
-  const allQualified = factByKey.get(HSA_COVERAGE_KEYS.distributionsAllQualified) as
-    boolean | undefined;
-  const dob = factByKey.get("identity.dob") as string | undefined;
+  const files = resolution.value === true;
+  /* A form that files by decision alone is the taxpayer's, with every answer to ask. */
+  const filers =
+    files && holders.length === 0 ? [holderOf(inputs, "taxpayer", joint, true)!] : holders;
+  const share = numberFact(inputs.factByKey.get(HSA_FAMILY_LIMIT_SHARE_KEY));
   return {
     mustFile: { "form-8889": resolution },
     missingInputs: {
-      "form-8889": missingInputs({
-        [HSA_COVERAGE_KEYS.coverageType]: coverageType,
-        [HSA_COVERAGE_KEYS.coverageMonths]: coverageMonths,
-        [HSA_COVERAGE_KEYS.ownContributions]: ownContributions,
-        /* Line 3: the additional contribution amount turns on age 55 at year end. */
-        ...(coverageType !== undefined ? { "identity.dob": dob } : {}),
-        ...(distributions.length > 0
-          ? { [HSA_COVERAGE_KEYS.distributionsAllQualified]: allQualified }
-          : {}),
-      }),
+      "form-8889": files ? missingInputs(holderInputs(filers, inputs, share)) : [],
     },
-    hsaCoverageType: coverageType,
-    hsaCoverageMonths: coverageMonths,
-    hsaOwnContributions: ownContributions,
-    hsaEmployerContributions: employer,
-    hsaDistributionsTotal:
-      distributions.length > 0
-        ? sum(...distributions.map((row) => numberFact((row.value as { box1?: unknown }).box1)))
-        : undefined,
-    hsaDistributionsAllQualified: allQualified,
-    hsaRolledOverOrExcessWithdrawn: numberFact(
-      factByKey.get(HSA_COVERAGE_KEYS.rolledOverOrExcessWithdrawn),
-    ),
-    taxpayerAge55AtYearEnd: bornBeforeJan2_1971(dob),
+    hsaHolders: files ? filers : [],
+    hsaFamilyLimitShare: share,
+    hsaEmployerContributions: employerContributions(inputs, () => true),
   };
 }
 
-function employerContributions(inputs: ResolverInputs): number | undefined {
+const isJoint = (inputs: ResolverInputs) =>
+  inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_jointly";
+
+/* One person's answers; undefined when the person has no HSA activity on the return. */
+function holderOf(
+  inputs: ResolverInputs,
+  owner: HsaOwner,
+  joint: boolean,
+  always = false,
+): HsaHolder | undefined {
+  const { factByKey } = inputs;
+  const keys = hsaKeysFor(owner);
+  const stated = Object.values(keys).some((key) => factByKey.has(key));
+  const employer = employerContributions(inputs, (w2) => w2Owner(inputs, w2) === owner);
+  const unplaced = owner === "taxpayer" && joint && hasUnplacedCodeW(inputs);
+  const distributions = distributionRows(inputs, owner, joint);
+  if (!always && !stated && employer === undefined && !unplaced && distributions.length === 0) {
+    return undefined;
+  }
+  const dob = factByKey.get(owner === "taxpayer" ? "identity.dob" : SPOUSE_KEYS.dob) as
+    string | undefined;
+  const failureFact = factByKey.get(keys.lastMonthRuleFailure);
+  const failure = readLastMonthRuleFailure(failureFact);
+  return {
+    owner,
+    coverageType: factByKey.get(keys.coverageType) as HsaCoverageType | undefined,
+    coverageMonths: numberFact(factByKey.get(keys.coverageMonths)),
+    familyCoverageMonths: numberFact(factByKey.get(keys.familyCoverageMonths)),
+    eligibleOnDecember1: booleanFact(factByKey.get(keys.eligibleOnDecember1)),
+    ownContributions: numberFact(factByKey.get(keys.ownContributions)),
+    employerContributions: employer,
+    employerGap: unplaced ? UNPLACED_W2 : undefined,
+    fundingDistribution: numberFact(factByKey.get(keys.fundingDistribution)),
+    distributionsTotal:
+      distributions.length > 0 ? sum(...distributions.map((row) => row.box1)) : undefined,
+    rolledOverOrExcessWithdrawn: numberFact(factByKey.get(keys.rolledOverOrExcessWithdrawn)),
+    distributionsAllQualified: booleanFact(factByKey.get(keys.distributionsAllQualified)),
+    qualifiedMedicalExpensesPaid: numberFact(factByKey.get(keys.qualifiedMedicalExpensesPaid)),
+    age55: bornBeforeJan2Of(dob, 1971),
+    age55In2024: bornBeforeJan2Of(dob, 1970),
+    age65: age65Of(dob),
+    disabled: booleanFact(factByKey.get(keys.disabled)),
+    taxableBeforeException: numberFact(factByKey.get(keys.taxableBeforeException)),
+    lastMonthRuleFailure: failure,
+    lastMonthRuleFailureGap:
+      failureFact !== undefined && failure === undefined ? UNREADABLE_FAILURE : undefined,
+    fundingDistributionFailure: numberFact(factByKey.get(keys.fundingDistributionFailure)),
+  };
+}
+
+/* 65 by December 31, 2024 (every 2025 distribution comes after), during 2025, or not yet. */
+function age65Of(dob: string | undefined): HsaHolder["age65"] {
+  const beforeYear = bornBeforeJan2_1960(dob);
+  const byYearEnd = bornBeforeJan2_1961(dob);
+  if (beforeYear === undefined || byYearEnd === undefined) return undefined;
+  if (beforeYear) return "before_year";
+  return byYearEnd ? "during_year" : "not_reached";
+}
+
+/* W-2 box 12 code W of the W-2s that pass `include`; undefined with none. */
+function employerContributions(
+  inputs: ResolverInputs,
+  include: (w2: W2FactValue) => boolean,
+): number | undefined {
   let total: number | undefined;
   for (const row of factsInCategory(inputs, "wages")) {
-    const box12 = (row.value as { box12?: Array<{ code: string; amount: number }> }).box12 ?? [];
-    for (const entry of box12) {
+    const w2 = row.value as W2FactValue;
+    if (!include(w2)) continue;
+    for (const entry of w2.box12 ?? []) {
       if (entry.code.toUpperCase() === "W") total = (total ?? 0) + entry.amount;
     }
   }
   return total;
 }
 
-function isHsaAccount(value: unknown): boolean {
-  const accountType = (value as { box5?: unknown }).box5;
-  return accountType === undefined || accountType === "HSA";
+function hasUnplacedCodeW(inputs: ResolverInputs): boolean {
+  return employerContributions(inputs, (w2) => w2Owner(inputs, w2) === undefined) !== undefined;
+}
+
+/*
+ * The person's 1099-SAs for an HSA. A 1099-SA for an Archer MSA or a Medicare
+ * Advantage MSA (box 5) goes on Form 8853, not here. On a return that is not
+ * joint every HSA is the filer's.
+ */
+function distributionRows(
+  inputs: ResolverInputs,
+  owner: HsaOwner,
+  joint: boolean,
+): HsaDistributionFactValue[] {
+  return factsInCategory(inputs, "hsa")
+    .filter((row) => isHsaDistributionFactKey(row.key))
+    .map((row) => row.value as HsaDistributionFactValue)
+    .filter((value) => value.box5 === undefined || value.box5 === "HSA")
+    .filter((value) => !joint || (value.owner ?? "taxpayer") === owner);
 }
 
 function numberFact(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function booleanFact(value: unknown): boolean | undefined {
+  return typeof value === "boolean" ? value : undefined;
 }
