@@ -10,6 +10,7 @@ import { netLongTermGain } from "../1040/qdcgInputs.js";
 import { NOT_DISTRIBUTION_TAX_FIELDS } from "../5329/taxTotals.js";
 import { FORM_8689_LINE_41_ID, FORM_8689_LINE_46_ID } from "../8689/results.js";
 import { figuredForm8814 } from "../8814/totals.js";
+import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
 
 export type ReturnAccessor = { readonly [fieldId: string]: unknown };
 
@@ -85,7 +86,10 @@ const usviCredit = (form: ReturnAccessor) =>
 /* Line 13z with the Form 8689 credit taken out: an amount the instructions do not name. */
 const otherLine13z = (form: ReturnAccessor) => sum(form[SCHEDULE_3_LINE_13Z]) - usviCredit(form);
 
-/* What Part I needs from the return; undefined while Form 1040 line 22 or 25d waits. */
+/*
+ * What Part I needs from the return; undefined while Form 1040 line 22 or 25d
+ * waits, or while Schedule H's total (Schedule 2 line 9, irs-2210-inst-2025::sec::line-2::b01) waits.
+ */
 export interface PartIReturnAmounts {
   taxAfterCredits: number;
   otherTaxesWithoutHousehold: number;
@@ -98,7 +102,9 @@ export interface PartIReturnAmounts {
 export function partIReturnAmounts(form: ReturnAccessor): PartIReturnAmounts | undefined {
   const line22 = numberOrBlank(form["form-1040.line.22"]);
   const line25d = numberOrBlank(form["form-1040.line.25d"]);
-  if (line22 === undefined || line25d === undefined) return undefined;
+  if (line22 === undefined || line25d === undefined || householdEmploymentTaxesWait(form)) {
+    return undefined;
+  }
   return {
     taxAfterCredits: line22,
     otherTaxesWithoutHousehold:
@@ -123,14 +129,6 @@ export function partIReturnAmounts(form: ReturnAccessor): PartIReturnAmounts | u
 export function partIGap(form: ReturnAccessor): string | undefined {
   if (LINE_3_UNNAMED_PAYMENTS.some((id) => hasAmount(form, id)) || otherLine13z(form) !== 0) {
     return "Schedule 3 line 13a, 13c, 13d or 13z has an amount, and the Form 2210 line 3 (Form 2210-F line 4) instructions do not say whether it counts as a refundable credit.";
-  }
-  /*
-   * Line 2 includes household employment taxes (irs-2210-inst-2025::sec::line-2::b01),
-   * but Schedule 2 line 9 is blank when Schedule H line 9 is Yes (FUTA not
-   * modeled), so the amount is not known. Form 1040 line 24 is blank then too.
-   */
-  if (form["schedule-h.0.line.9_yes"] === true) {
-    return "Schedule H line 9 is Yes: the engine does not figure FUTA tax (Schedule H Part II), so the household employment taxes on Form 2210 (or Form 2210-F) line 2 (irs-2210-inst-2025::sec::line-2::b01) are not known.";
   }
   return undefined;
 }

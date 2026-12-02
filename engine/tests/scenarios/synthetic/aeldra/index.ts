@@ -13,7 +13,21 @@ import { aeldraDecisions } from "./decisions.js";
 import { aeldraExpected } from "./expected.js";
 import { AELDRA_TAX_YEAR, AELDRA_USER_ID, aeldraFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5471", "schedule-1", "form-1040"];
+const FORM_IDS = [
+  "form-5471",
+  "form-5471-schedule-e",
+  "form-5471-schedule-h",
+  "form-5471-schedule-i-1",
+  "form-5471-schedule-j",
+  "form-5471-schedule-m",
+  "form-5471-schedule-p",
+  "form-5471-schedule-q",
+  "form-5471-schedule-r",
+  "form-8992",
+  "form-8992-schedule-a",
+  "schedule-1",
+  "form-1040",
+];
 
 export const aeldraScenario: Scenario = {
   name: "aeldra",

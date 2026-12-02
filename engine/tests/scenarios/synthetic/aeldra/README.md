@@ -6,7 +6,7 @@ She works part time for an Austin outfitter (one W-2). In 2023 she bought all th
 
 The Schedule C and F amounts, and the Schedule I results of Worksheets A and B, are her stated answers from the company's accounts and her adviser's work. The U.S. dollar columns are stated, not translated by the engine (decision 5471-1).
 
-Forms that file: Form 1040, Schedule 1, Form 5471. No line 5 dividend, so Form 1040 line 3b stays blank (the dividend gap is a unit test).
+Forms that file: Form 1040, Schedule 1, Form 5471. No line 5 dividend, so Form 1040 line 3b stays blank (the dividend gap is a unit test). She also states the fewest answers for the company's other separate schedules (`schedules.ts`): Schedules E, H, I-1, J, M, Q and R (Form 5471), all general category and in euros, agree with Schedules C, F and P; all its income is subpart F income, so Schedule I-1 line 6 and Form 8992 line 3 are 0 and no GILTI reaches Schedule 1, and the return waits for no answer.
 
 ## Inputs
 
