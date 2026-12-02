@@ -3,6 +3,7 @@
 import { defineForm } from "../../defineForm.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
+import { carryforwardFromPriorYears } from "../8995-a-schedule-c/lines.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import {
@@ -19,8 +20,6 @@ type Read = Record<string, unknown>;
 /* Lines 5, 9 and 14. */
 const QBI_RATE = 0.2;
 
-const QBI_CARRYFORWARD =
-  "No fact gives a qualified business net loss carried forward from the prior year (prior-year Form 8995 line 16).";
 const REIT_PTP_CARRYFORWARD =
   "No fact gives a qualified REIT dividends and PTP loss carried forward from the prior year (prior-year Form 8995 line 17).";
 
@@ -78,16 +77,19 @@ function line2Pending(form: Read, info: Form8995FilingInfo): boolean {
 /*
  * Line 3 (irs-8995-inst-2025::sec::line-3::b01): "the qualified portion of
  * trade or business (loss) carryforward allowed in calculating taxable income
- * in the current year": a K-1's basis loss carried from an earlier year and
- * allowed now (qbi/resolveInfo.ts). MANUAL EDIT: no fact gives last year's line
- * 16, so without a K-1 amount the line stays the gap it was; with one it
- * counts the K-1's part only (QUESTIONS.md in federal/passThrough/).
+ * in the current year". MANUAL EDIT: two parts, added as Schedule C (Form
+ * 8995-A) line 2 adds them (carryforwardFromPriorYears): the stated
+ * carryforward, last year's line 16 or Schedule C (Form 8995-A) line 6
+ * (irs-8995a-inst-2025::sec::line-6::b01: "must be reported in the next tax
+ * year on Schedule C (Form 8995-A), line 2, or Form 8995, line 3"), and a K-1's
+ * basis loss carried from an earlier year and allowed now (qbi/resolveInfo.ts).
+ * The stated fact absent means none, so the line is blank with no part.
  */
 function line3(info: Form8995FilingInfo) {
-  const amounts = (info.qbiBusinesses ?? [])
+  const carriedK1Losses = (info.qbiBusinesses ?? [])
     .map((business) => business.priorYearQbiLoss)
     .filter((amount): amount is number => amount !== undefined);
-  return amounts.length > 0 ? roundDollars(sum(...amounts)) : unsupported(QBI_CARRYFORWARD);
+  return carryforwardFromPriorYears(info.priorYearQbiLossCarryforward, carriedK1Losses);
 }
 
 // Lines 3 and 7 print in parentheses: a positive loss that the combining lines subtract.
