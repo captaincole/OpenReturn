@@ -6,6 +6,8 @@
  */
 
 import {
+  FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
   makeForeignCorporationPartFactKey,
   makeW2FactKey,
@@ -19,7 +21,9 @@ import {
   KESTREL_BALANCE_SHEET,
   KESTREL_INCOME_STATEMENT,
   KESTREL_OTHER_INFORMATION,
+  KESTREL_SCHEDULE_A_SHARES,
   KESTREL_SHAREHOLDER_INCOME,
+  KESTREL_TESTED_INCOME,
 } from "./corporation.js";
 import { KESTREL_SCHEDULE_E } from "./scheduleE.js";
 
@@ -143,5 +147,17 @@ export const lanfearFacts: TaxFactRow[] = [
     makeForeignCorporationPartFactKey(KESTREL_SLUG, SCHEDULE_E_PART),
     KESTREL_SCHEDULE_E,
     "Stated by Lanfear from Kestrel's 2025 tax assessments and her adviser's Schedule E-1 tax pool records.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationPartFactKey(KESTREL_SLUG, FOREIGN_CORPORATION_TESTED_INCOME_PART),
+    KESTREL_TESTED_INCOME,
+    "Stated by Lanfear from Kestrel's 2025 accounts and her adviser's tested income computation.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey(KESTREL_SLUG),
+    KESTREL_SCHEDULE_A_SHARES,
+    "Stated by Lanfear from her adviser's pro rata share computation for 2025.",
   ),
 ];

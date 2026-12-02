@@ -8,7 +8,24 @@ Kestrel's taxes fall in two separate categories, so three Schedules E print: gen
 
 Schedule E sends nothing to Form 1040: an individual claims no credit for a foreign corporation's taxes without a section 962 election. Schedule E-1 line 15 reduces columns (a) to (c) to zero, and line 12 takes off the taxes on the distribution to her.
 
-Forms that file: Form 1040, Schedule 1, Form 5471, Schedule E (Form 5471) (three copies). The expected values cover the first copy (GEN); the unit tests (`tests/unit/federal/5471-schedule-e/form.test.ts`) check the PAS and TOTAL copies.
+The rest of Kestrel's Dutch profit is tested income: the income that Schedule E's Dutch tax of EUR 382,400 falls on. She owns the stock directly (Category 5a), so she attaches separate Schedule I-1 and figures her GILTI inclusion on Form 8992 and its Schedule A. Form 8992 Part II line 5 goes to Schedule 1 line 8o. The Dutch tax on it is above 18.9%, but no GILTI high-tax election is stated, so none applies.
+
+Forms that file: Form 1040, Schedule 1, Form 5471, Schedule E (Form 5471) (three copies), Schedules H, I-1, J, M, P, Q and R (Form 5471), Form 8992 and Schedule A (Form 8992). The expected values cover the first copy of Schedule E (GEN); the unit tests (`tests/unit/federal/5471-schedule-e/form.test.ts`) check the PAS and TOTAL copies. The goldens also hold Schedule I-1, Schedule A and Form 8992.
+
+## Schedule I-1: what the answers rest on
+
+The company's books and Schedule E give every line; where they state too little, the plainest consistent amount is used (`corporation.ts`).
+
+- Line 1, "Enter the CFC's gross income" (`irs-5471-inst-2025::sec::line-1-4::b01`): Schedule C line 10, EUR 2,520,000.
+- Line 2b, "the CFC's gross income or loss taken into account in determining the CFC's subpart F income" (`::line-2b-2::b01`): the interest (EUR 96,000) and the gross of the sales income (EUR 176,368). Schedule I's subpart F income, $180,900, is EUR 160,277. The deductions that belong to it are the income tax that is not the tested group's (452,000 − 382,400) and the sales income's share of Schedule C lines 11 to 20 by gross profit.
+- Line 5, "the deductions (including taxes) properly allocable to the amount on line 4" (`::line-5-4::b01`): the rest of lines 11 to 20, and the tested group's Dutch tax.
+- Line 7, the taxes "properly attributable to the CFC's tested income group" (`::line-7-2::b01`): the Dutch tax that Schedule E puts in the tested group, EUR 382,400.
+- Line 8 (QBAI): the scenario states no quarter closes. They are the Schedule F depreciable property less its depreciation (lines 8a and 8b), on a straight line, at the 0.886 average. The property also makes the sales income, so only its dual use ratio counts (`::line-8-2::b02`): 2,247,632 / 2,424,000.
+- No interest is in tested income.
+
+## What still waits
+
+Schedules H, J, M, P, Q and R (Form 5471) wait for their answers. None sends an amount to Form 1040.
 
 ## Inputs
 
@@ -54,14 +71,27 @@ Rates: EUR 0.886 and CHF 0.831 (IRS 2025 yearly average); EUR on 2024-12-16 is 1
 | Sch E PAS E-1 13 (a), 15 (a) | line 4 (a) | 25,229; −25,229 |
 | Sch E TOTAL S1 line 5, 6 | 464,374 + 25,229; 411,550 + 24,000 | 489,603; 435,550 |
 | Sch E TOTAL E-1 8 (a) | 7,500 + 25,229 | 32,729 |
-| Schedule 1 line 8n, 9, 10 | Sch I 1e + 1f = 68,500 + 112,400 | 180,900 |
+| Sch I-1 line 1, 2b, 4 | 3,924,000 − 1,500,000 + 96,000; 96,000 + 176,368; 2,520,000 − 272,368 | 2,520,000; 272,368; 2,247,632 |
+| Sch I-1 line 5 | 584,000 − 42,491 + 382,400 | 923,909 |
+| Sch I-1 line 6 | 2,247,632 − 923,909; ÷ 0.886 (IRS 2025 average) = 1,494,044.02 | €1,323,723; $1,494,044 |
+| Sch I-1 line 7 | 382,400 ÷ 0.886 | $431,603 |
+| Sch I-1 line 8 | (342,233 + 339,421 + 336,610 + 333,798) ÷ 4 = 338,015.50; ÷ 0.886 | €338,016; $381,508 |
+| Sch A row 1 (c), (e), (g) | her 100% shares of lines 6 and 8 | 1,494,044; 1,494,044; 381,508 |
+| 8992 Part I line 1, 3 | Sch A line 1 (e) | 1,494,044 |
+| 8992 Part II line 2, 4 | 10% of 381,508; no interest | 38,151 |
+| 8992 Part II line 5 | 1,494,044 − 38,151 | 1,455,893 |
+| Sch A row 1 (k), (l) | 1.0000 × 1,455,893 | 1,455,893 |
+| Schedule 1 line 8n | Sch I 1e + 1f = 68,500 + 112,400 | 180,900 |
+| Schedule 1 line 8o | Form 8992 Part II line 5 | 1,455,893 |
+| Schedule 1 line 9, 10 | 180,900 + 1,455,893 | 1,636,793 |
 | 1040 line 1a, 1z | W-2 box 1 | 142,000 |
-| 1040 line 9, 11a | 142,000 + 180,900 | 322,900 |
+| 1040 line 8 | Schedule 1 line 10 | 1,636,793 |
+| 1040 line 9, 11a | 142,000 + 1,636,793 | 1,778,793 |
 | 1040 line 12e, 14 | single standard deduction | 15,750 |
-| 1040 line 15 | 322,900 − 15,750 | 307,150 |
-| 1040 line 16 | single rates: 57,231 + (307,150 − 250,525) × 35% = 77,049.75 | 77,050 |
-| 1040 line 22, 24 | no credits | 77,050 |
+| 1040 line 15 | 1,778,793 − 15,750 | 1,763,043 |
+| 1040 line 16 | single rates: 188,769.75 + (1,763,043 − 626,350) × 37% = 609,346.16 | 609,346 |
+| 1040 line 22, 24 | no credits | 609,346 |
 | 1040 line 25a, 33 | W-2 box 2 | 24,800 |
-| 1040 line 37 | 77,050 − 24,800 | 52,250 |
+| 1040 line 37 | 609,346 − 24,800 | 584,546 |
 
-Blank by rule on the GEN copy: E-1 lines 3b (a) to (c), 9 and 10 (no U.S. corporate shareholder is deemed to pay a tax) and the boxes with nothing stated. The rendered Schedule E (all three copies) was read page by page: every value sits in its box.
+Blank by rule on the GEN copy: E-1 lines 3b (a) to (c), 9 and 10 (no U.S. corporate shareholder is deemed to pay a tax) and the boxes with nothing stated. The rendered Schedule E (all three copies) was read page by page: every value sits in its box. So were Schedule I-1, Schedule A and Form 8992.
