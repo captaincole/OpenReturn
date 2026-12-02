@@ -105,6 +105,14 @@ export interface NoncashGiftPartialInterest {
    * property, unrelated use): `costBasis` is the entire property's (line-3::b02).
    */
   contributedInterestBasis?: number;
+  /*
+   * A later gift of a fractional interest in tangible personal property
+   * (`priorYearsDeduction` above 0): the interest given now, valued at the
+   * entire property's FMV on the day of the first fractional gift (this
+   * year's fraction × that FMV). The gift deducts the smaller of this and
+   * `fairMarketValue` (irs-pub-526-2025::sec::fractional-interest-in-tangible-personal::b01).
+   */
+  valueAtInitialContribution?: number;
 }
 
 /* Section B Part II lines 5a to 5c: the conditions placed on the gift (part-ii-partial-interests-and-restricted-use::b01). */

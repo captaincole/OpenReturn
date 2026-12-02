@@ -205,6 +205,7 @@ const harbor = painting({
   fairMarketValue: 22000,
   partialInterest: {
     priorYearsDeduction: 22000,
+    valueAtInitialContribution: 22000,
     propertyLocation: "1902 Barton Hills Drive, Austin, TX 78704, three months of each year",
     personInPossession: "Beonin Talvaren (donor), three months of each year",
   },

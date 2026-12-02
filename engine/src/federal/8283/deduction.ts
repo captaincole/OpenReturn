@@ -71,21 +71,43 @@ interface ContributedPart {
 }
 
 /*
+ * irs-pub-526-2025::sec::fractional-interest-in-tangible-personal::b01: "If
+ * you make an additional contribution later, the FMV of that contribution
+ * will be determined by using the smaller of: The FMV of the property at the
+ * time of the initial contribution, or The FMV of the property at the time of
+ * the additional contribution." A partial interest in tangible personal
+ * property with a deduction claimed before for the same property (line 4b(2)
+ * above 0) is such an additional gift: it takes the smaller value, and waits
+ * for `valueAtInitialContribution`. Every other gift takes its stated FMV.
+ */
+export function contributionValue(gift: NoncashGiftFactValue): number | undefined {
+  const interest = gift.partialInterest;
+  const additional =
+    interest !== undefined && interest.priorYearsDeduction > 0 && isTangiblePersonalProperty(gift);
+  if (!additional) return gift.fairMarketValue;
+  if (interest.valueAtInitialContribution === undefined) return undefined;
+  return Math.min(gift.fairMarketValue, interest.valueAtInitialContribution);
+}
+
+/*
  * irs-pub-526-2025::sec::bargain-sales::b01: "Step 1. Subtract the amount you
  * received for the property from the property's FMV at the time of sale. This
  * gives you the FMV of the contributed part. Step 2. Find the adjusted basis of
  * the contributed part. It equals: Adjusted basis of entire property × (FMV of
  * contributed part ÷ FMV of entire property)". A partial interest's reduction
- * uses the basis of the interest given (facts/kinds/noncashGifts.ts).
+ * uses the basis of the interest given (facts/kinds/noncashGifts.ts). The FMV
+ * is the contribution's value (contributionValue); undefined while it waits.
  */
-export function contributedPart(gift: NoncashGiftFactValue): ContributedPart {
+export function contributedPart(gift: NoncashGiftFactValue): ContributedPart | undefined {
   const basis = gift.partialInterest
     ? gift.partialInterest.contributedInterestBasis
     : gift.costBasis;
+  const fairMarketValue = contributionValue(gift);
+  if (fairMarketValue === undefined) return undefined;
   const received = gift.bargainSaleAmountReceived ?? 0;
-  if (received <= 0) return { value: gift.fairMarketValue, basis };
-  const value = atLeast(0, gift.fairMarketValue - received);
-  const share = gift.fairMarketValue > 0 ? value / gift.fairMarketValue : 0;
+  if (received <= 0) return { value: fairMarketValue, basis };
+  const value = atLeast(0, fairMarketValue - received);
+  const share = fairMarketValue > 0 ? value / fairMarketValue : 0;
   return { value, basis: basis === undefined ? undefined : basis * share };
 }
 
@@ -140,6 +162,7 @@ function limitedToBasis(gift: NoncashGiftFactValue): boolean {
 function deductionBeforeStateTaxCredit(gift: NoncashGiftFactValue): number | undefined {
   if (wornItemNotDeductible(gift)) return 0;
   const part = contributedPart(gift);
+  if (part === undefined) return undefined;
   const limited = vehicleLimit(gift, part.value);
   if (limited === undefined) return undefined;
   if (gift.propertyType === "intellectual_property") {

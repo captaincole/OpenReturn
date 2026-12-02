@@ -55,7 +55,7 @@ the other line 2 boxes and the two gaps.
 | 8283 line 3 A (c), (f) | 22,000, 36,000 | the 25% interest; the whole painting's basis (line-3::b02) |
 | 8283 line 3 B (c), (f), (g) | 9,500, 11,000, 1,500 | the bargain sale: 9,500 − 1,500 = 8,000 given (Pub. 526 bargain-sales::b01) |
 | 8283 line 3 C (c) | 400 | the appraisal |
-| 8283 line 4a, 4b(1), 4b(2) | A, 22,000, 22,000 | row A; this year; the 2023 gift of the first 25% |
+| 8283 line 4a, 4b(1), 4b(2) | A, 22,000, 22,000 | row A; this year, the smaller of the value at the 2023 gift and now, both 22,000 (Pub. 526 fractional-interest-in-tangible-personal::b01); the 2023 gift of the first 25% |
 | 8283 line 5a, 5b, 5c | Yes, No, No | the museum may not sell it for 10 years |
 | 8283 Part III | Property C | row C is $500 or less |
 | Schedule A line 12 | 48,600 | 3,100 + 900 + 12,400 + 1,800 + 22,000 + 8,000 + 400 |

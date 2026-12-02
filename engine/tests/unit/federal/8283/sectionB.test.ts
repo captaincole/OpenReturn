@@ -130,6 +130,46 @@ describe("the deduction: bargain sales and unrelated use", () => {
     ).toBeUndefined();
   });
 
+  it("fractional-interest-in-tangible-personal::b01: a later 30% share takes the smaller of the first gift's value and today's", () => {
+    // 30% given in 2024 for $18,000 (whole $60,000); 30% more now, appraised at $27,000 (whole $90,000).
+    const interest = {
+      priorYearsDeduction: 18000,
+      propertyLocation: "Home",
+      valueAtInitialContribution: 18000,
+    };
+    const later = gift({
+      propertyType: "art",
+      fairMarketValue: 27000,
+      costBasis: 40000,
+      partialInterest: interest,
+    });
+    expect(giftDeduction(later)).toBe(18000);
+    const fact = { giftSlug: "s", gift: later, factKey: makeNoncashGiftFactKey("s") };
+    const page = sectionBPages(form8283Plan([fact]).sectionBRows)[0];
+    expect(appraisedValueColumn(page.rows[0])).toBe(27000);
+    // The value went down since the first gift: today's FMV is the smaller.
+    const lower = { ...interest, valueAtInitialContribution: 30000 };
+    expect(giftDeduction({ ...later, partialInterest: lower })).toBe(27000);
+    // Without the first gift's value the deduction waits, and the gift is a missing input.
+    const unknown = {
+      ...later,
+      partialInterest: { ...lower, valueAtInitialContribution: undefined },
+    };
+    expect(giftDeduction(unknown)).toBeUndefined();
+    const waiting = { giftSlug: "s", gift: unknown, factKey: makeNoncashGiftFactKey("s") };
+    expect(sectionBMissing(sectionBPages(form8283Plan([waiting]).sectionBRows)[0])).toEqual([
+      waiting.factKey,
+    ]);
+    // A first gift (nothing deducted before) and a security take the stated FMV.
+    expect(
+      giftDeduction({
+        ...unknown,
+        partialInterest: { priorYearsDeduction: 0, propertyLocation: "Home" },
+      }),
+    ).toBe(27000);
+    expect(giftDeduction({ ...unknown, propertyType: "other_security" })).toBe(27000);
+  });
+
   it("the deduction is never more than the FMV", () => {
     for (const received of [0, 100, 4000]) {
       const value = gift({
