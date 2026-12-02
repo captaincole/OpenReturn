@@ -1,11 +1,12 @@
 /*
  * What Schedule D reads from the Form 8949 sales beyond the box totals: the
- * column (g) adjustments of each box (lines 1b, 2, 3, 8b, 9 and 10) and the
- * Part II rows that the 28% Rate Gain Worksheet takes (lines 1 and 2). Pure
- * functions of the boxed trades, so the resolver and the tests share them.
+ * Part II rows that the 28% Rate Gain Worksheet takes (lines 1 and 2), each
+ * with its column (g) as Form 8949 prints it (BoxedTrade.adjustment,
+ * 8949/lines.ts). Pure functions of the boxed trades, so the resolver and the
+ * tests share them. Column (g) of each box is Form 8949's total (columnG.ts).
  */
 
-import { isLongTermBox, type Form8949Box } from "../../facts/index.js";
+import { isLongTermBox } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import type { BoxedTrade } from "../8949/copyPlan.js";
 
@@ -23,29 +24,12 @@ export function hasCode(trade: BoxedTrade, code: string): boolean {
   return [...(trade.trade.adjustmentCode ?? "").toUpperCase()].includes(code);
 }
 
-/*
- * Column (g) of each box: "Enter in this column any necessary adjustments to
- * gain (or loss)" (part-ii::b29), added across every row with cents kept. A box
- * whose rows hold no adjustment has no entry, so the line stays blank.
- */
-export function adjustmentsByBox(
-  trades: readonly BoxedTrade[],
-): Partial<Record<Form8949Box, number>> {
-  const out: Partial<Record<Form8949Box, number>> = {};
-  for (const boxed of trades) {
-    const amount = boxed.trade.adjustmentAmount;
-    if (amount === undefined || amount === 0) continue;
-    out[boxed.box] = sum(out[boxed.box], amount);
-  }
-  return out;
-}
-
 /* A Form 8949 row's column (h) as printed: rounded (d) − rounded (e) + rounded (g). */
 function rowGainOrLoss(boxed: BoxedTrade): number {
   return (
     roundDollars(boxed.trade.proceeds) -
     roundDollars(boxed.basis ?? 0) +
-    roundDollars(boxed.trade.adjustmentAmount ?? 0)
+    roundDollars(boxed.adjustment?.amount ?? 0)
   );
 }
 
@@ -113,7 +97,7 @@ function exclusionEntry(boxed: BoxedTrade): { entry: number } | { gap: string } 
   if ((boxed.trade.adjustmentCode ?? "").trim().length !== SECTION_1202_CODE.length) {
     return { gap: SECTION_1202_WITH_OTHER_CODES };
   }
-  return section1202Entry(-(boxed.trade.adjustmentAmount ?? 0), boxed.trade.dateAcquired);
+  return section1202Entry(-(boxed.adjustment?.amount ?? 0), boxed.trade.dateAcquired);
 }
 
 export function salesRate28(trades: readonly BoxedTrade[]): SalesRate28 {

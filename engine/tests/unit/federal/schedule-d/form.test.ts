@@ -107,8 +107,13 @@ describe("column (h) examples (irs-1040sd-inst-2025::sec::example-3-adjustment::
   ] as Array<[string, number, number, number | undefined, number, number]>)(
     "%s",
     (_, proceeds, costBasis, adjustmentAmount, columnG, columnH) => {
+      /*
+       * Examples 1 and 2 have no adjustment, so no column (f) code; a code B with
+       * box A and no amount is a Form 8949 gap (8949/lines.ts rowAdjustment).
+       */
+      const adjustmentCode = adjustmentAmount === undefined ? undefined : "B";
       const run = withSales([
-        ["partI.boxA", { proceeds, costBasis, adjustmentCode: "B", adjustmentAmount }],
+        ["partI.boxA", { proceeds, costBasis, adjustmentCode, adjustmentAmount }],
       ]);
       expect(run.line("0.line.1b_adjustments")).toBe(columnG);
       expect(run.line("0.line.1b_gain_loss")).toBe(columnH);
