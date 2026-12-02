@@ -4,6 +4,7 @@ import { SSN } from "../../values.js";
 import type { ScheduleHFilingInfo } from "./filingInfo.js";
 import {
   ADDITIONAL_MEDICARE_WITHHOLDING_THRESHOLD,
+  line1Wages,
   line9,
   lineA,
   lineAEmployees,
@@ -35,11 +36,7 @@ export function register(): void {
       "0.line.C_yes": (_, info) => yes(lineC(info)),
       "0.line.C_no": (_, info) => no(lineC(info)),
       "0.line.1": (_, info) =>
-        partI(info)
-          ? roundDollars(
-              sum(...lineAEmployees(info).map((employee) => employee.socialSecurityWages)),
-            )
-          : undefined,
+        partI(info) ? roundDollars(sum(...lineAEmployees(info).map(line1Wages))) : undefined,
       // 12.4%: employee and employer share together.
       "0.line.2": (form) =>
         form["0.line.1"] === undefined ? undefined : roundDollars(form["0.line.1"] * 0.124),

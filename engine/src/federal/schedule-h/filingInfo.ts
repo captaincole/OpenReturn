@@ -28,6 +28,8 @@ export interface ScheduleHFilingInfo extends BaseFilingInfo {
   householdFutaWagesWait?: boolean;
   /** Lines 10, 13, 14, 17 and the worksheets: the state unemployment accounts. */
   householdStateUnemployment?: readonly StateUnemploymentRow[];
+  /** True while no state account is recorded and no answer says none was paid (line 10 waits). */
+  householdStateAccountWait?: boolean;
   /** Line 11, as stated. */
   householdStateContributionsPaidOnTime?: boolean;
   /** Line 12, as stated. */

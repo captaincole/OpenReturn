@@ -17,7 +17,7 @@ import {
 } from "./partII.js";
 
 export interface PartII {
-  line10: boolean;
+  line10?: boolean;
   line11?: boolean;
   line12?: boolean;
   section?: Section;
@@ -32,12 +32,14 @@ export function partIIOf(info: ScheduleHFilingInfo): PartII | undefined {
   const accounts = info.householdStateUnemployment ?? [];
   const employees = info.householdFutaEmployees ?? [];
   const answers = {
-    line10: line10(accounts),
+    // Waits while no account is recorded and no answer says none was paid (resolveInfo.ts).
+    line10: info.householdStateAccountWait === true ? undefined : line10(accounts),
     line11: line11(accounts, info.householdStateContributionsPaidOnTime),
     line12: info.householdFutaWagesAllStateTaxable,
   };
   const section = sectionOf([answers.line10, answers.line11, answers.line12]);
-  if (info.householdFutaWagesWait === true) return { ...answers, section };
+  const waits = info.householdFutaWagesWait === true || info.householdStateAccountWait === true;
+  if (waits) return { ...answers, section };
   return {
     ...answers,
     section,

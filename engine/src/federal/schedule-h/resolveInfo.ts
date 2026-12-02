@@ -1,5 +1,7 @@
 import {
   HOUSEHOLD_EMPLOYMENT_KEYS,
+  HOUSEHOLD_FUTA_EMPLOYEE_KIND,
+  STATE_UNEMPLOYMENT_KIND,
   householdEmployeeSlugOf,
   isHouseholdEmployeeFactKey,
   isHouseholdFutaEmployeeFactKey,
@@ -48,27 +50,44 @@ export function resolveScheduleHInfo(inputs: ResolverInputs): ScheduleHFilingInf
     ],
   });
   const partII = resolvePartII(inputs, household);
-  const withoutFutaWages = futaKeysMissing(factKeys, household);
+  const futaMissing = futaWagesMissing(factKeys, household);
+  const accountMissing = stateAccountMissing(inputs, partII.householdStateUnemployment);
+  const stated = rows.length > 0 || partII.householdFutaEmployees.length > 0;
   const info: ScheduleHFilingInfo = {
     mustFile: { "schedule-h": resolution },
-    householdEmployees: employees.length > 0 ? employees : undefined,
+    householdEmployees: householdEmployeesOf(employees, stated || paid1000 !== undefined),
     householdEmployerEin: values.find((value) => value.employerEin)?.employerEin,
     householdPaid1000InAQuarter: paid1000,
     ...partII,
-    householdFutaWagesWait: withoutFutaWages.length > 0,
+    householdFutaWagesWait: futaMissing.length > 0,
+    householdStateAccountWait: accountMissing.length > 0,
   };
   const partIIMissing = futaApplies(info)
-    ? [...missingForPartII(info, household), ...withoutFutaWages]
+    ? [...accountMissing, ...missingForPartII(info, household), ...futaMissing]
     : [];
   return {
     ...info,
     missingInputs: {
-      "schedule-h": [
-        ...missingInputs(rows.length > 0 ? { [paidKey]: paid1000 } : {}),
-        ...partIIMissing,
-      ],
+      "schedule-h": [...missingInputs(stated ? { [paidKey]: paid1000 } : {}), ...partIIMissing],
     },
   };
+}
+
+/*
+ * Lines A and B read the household W-2s. With none recorded but the household
+ * answers stated, both are No: a W-2 is required for an employee paid $2,800 or
+ * more, or with income tax withheld, and "If the wages are below $2,800 for 2025
+ * and you complete boxes 3, 4, 5, and 6 on Form W-2, the SSA will reject your
+ * Form W-2" (irs-1040sh-inst-2025::sec::who-needs-to-file-form-w-2-and::b02). So
+ * an employer on line C ("Yes. Skip lines 1–9 and go to line 10",
+ * irs-1040sh-face-2025::sec::face-header::b02) has no household W-2 to record.
+ */
+function householdEmployeesOf(
+  employees: HouseholdEmployee[],
+  answersStated: boolean,
+): HouseholdEmployee[] | undefined {
+  if (employees.length > 0) return employees;
+  return answersStated ? [] : undefined;
 }
 
 type HouseholdRow = { key: string; value: unknown };
@@ -90,12 +109,38 @@ function resolvePartII(inputs: ResolverInputs, household: HouseholdRow[]) {
   };
 }
 
-/* Lines 15 and 20: the FUTA wages fact of each employee with a household W-2 (same slug). */
-function futaKeysMissing(w2Keys: readonly string[], household: HouseholdRow[]): string[] {
+/*
+ * Lines 15 and 20: the FUTA wages fact of each employee with a household W-2 (same
+ * slug). With no W-2 and no FUTA wages fact, the kind of fact is asked: line C Yes
+ * means an employee was paid, and "including employees paid less than $1,000"
+ * (irs-1040sh-inst-2025::sec::line-15::b01) they all count.
+ */
+function futaWagesMissing(w2Keys: readonly string[], household: HouseholdRow[]): string[] {
   const keys = new Set(household.map((row) => row.key));
+  const anyFuta = household.some((row) => isHouseholdFutaEmployeeFactKey(row.key));
+  if (w2Keys.length === 0) return anyFuta ? [] : [HOUSEHOLD_FUTA_EMPLOYEE_KIND];
   return w2Keys
     .map((key) => makeHouseholdFutaEmployeeFactKey(householdEmployeeSlugOf(key)))
     .filter((key) => !keys.has(key));
+}
+
+/*
+ * Line 10 and the credit read the state accounts. "You may be able to take a
+ * credit of up to 5.4% against the FUTA tax ... you must pay all the required
+ * contributions for 2025 to your state unemployment fund by April 15, 2026"
+ * (irs-1040sh-inst-2025::sec::part-ii::b01). With no account recorded the engine
+ * asks whether any was paid; a Yes with no account asks for the account.
+ */
+function stateAccountMissing(
+  inputs: ResolverInputs,
+  accounts: readonly StateUnemploymentFactValue[],
+): string[] {
+  if (accounts.length > 0) return [];
+  const paid = answerOf(inputs, HOUSEHOLD_EMPLOYMENT_KEYS.paidStateUnemployment);
+  if (paid === false) return [];
+  return paid === true
+    ? [STATE_UNEMPLOYMENT_KIND]
+    : [HOUSEHOLD_EMPLOYMENT_KEYS.paidStateUnemployment];
 }
 
 /*

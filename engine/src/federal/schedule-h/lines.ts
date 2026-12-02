@@ -6,7 +6,18 @@ export const HOUSEHOLD_WAGE_THRESHOLD = 2800;
 /* Line 5: Additional Medicare Tax withholding on wages over this, per employee. */
 export const ADDITIONAL_MEDICARE_WITHHOLDING_THRESHOLD = 200000;
 
+/*
+ * Line 1: "If you paid any household employee cash wages of more than $176,100 in
+ * 2025, include on line 1 only the first $176,100 of that employee's cash wages"
+ * (irs-1040sh-inst-2025::sec::line-1::b01). W-2 box 3 never holds more; the cap
+ * guards a box 3 stated above it.
+ */
+export const SOCIAL_SECURITY_WAGE_BASE = 176100;
+
 type Info = ScheduleHFilingInfo;
+
+export const line1Wages = (employee: HouseholdEmployee): number =>
+  Math.min(employee.socialSecurityWages, SOCIAL_SECURITY_WAGE_BASE);
 
 export function paysLineA(employee: HouseholdEmployee): boolean {
   return Math.max(employee.socialSecurityWages, employee.medicareWages) >= HOUSEHOLD_WAGE_THRESHOLD;

@@ -88,12 +88,22 @@ export const HOUSEHOLD_EMPLOYMENT_KEYS = {
   stateContributionsPaidOnTime: "household_employment.state_contributions_paid_by_april_15",
   /* Line 12: all wages taxable for FUTA were also taxable for the state's unemployment tax. */
   futaWagesAllStateTaxable: "household_employment.futa_wages_all_state_taxable",
+  /*
+   * Asked only when Part II applies and no state account is recorded: did the
+   * employer pay contributions to any state unemployment fund for 2025? No means
+   * Section B with no line 17 row (no credit).
+   */
+  paidStateUnemployment: "household_employment.paid_state_unemployment",
 } as const;
+
+/* The kind of each fact below, named as a pending answer while no fact of the kind exists. */
+export const HOUSEHOLD_FUTA_EMPLOYEE_KIND = "household_employment.futa_employee";
+export const STATE_UNEMPLOYMENT_KIND = "household_employment.state_unemployment";
 
 const HH_CATEGORY = "household_employment";
 const HH_KEY_RE = /^employee\.([^.]+)\.household_w2$/;
-const FUTA_EMPLOYEE_PREFIX = "household_employment.futa_employee.";
-const STATE_UNEMPLOYMENT_PREFIX = "household_employment.state_unemployment.";
+const FUTA_EMPLOYEE_PREFIX = `${HOUSEHOLD_FUTA_EMPLOYEE_KIND}.`;
+const STATE_UNEMPLOYMENT_PREFIX = `${STATE_UNEMPLOYMENT_KIND}.`;
 
 export function makeHouseholdEmployeeFactKey(employeeSlug: string): string {
   return `employee.${employeeSlug}.household_w2`;
