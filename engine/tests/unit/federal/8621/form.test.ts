@@ -74,7 +74,8 @@ describe("No fund fact: nothing changes", () => {
     expect(run.files("form-8621")).toBe(false);
     expect(run.value("form-1040", "line.8")).toBeUndefined();
     expect(run.value("form-1040", "line.3b")).toBe(0); // as before: no dividend fact sums to 0
-    expect(run.field("form-1040", "line.16_from_other_form")).toMatchObject(UNSUPPORTED);
+    // Form 1040 (2026-12-02): with no box 3 tax, box 3 is blank, not a gap.
+    expect(run.value("form-1040", "line.16_from_other_form")).toBeUndefined();
     expect(run.files("schedule-d")).toBe(false);
     expect(run.files("schedule-b")).toBe(false);
   });

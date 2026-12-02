@@ -21,11 +21,7 @@ import { atLeast, numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { FilingStatus } from "../../../values.js";
 import { scheduleCreditRow, type CreditRow } from "../3804-cr/lines.js";
-import {
-  RENTERS_CREDIT_AGI_LIMIT_OTHER,
-  RENTERS_CREDIT_AGI_LIMIT_SINGLE,
-  rentersCredit,
-} from "../540-2ez/rentersCredit.js";
+import { rentersCredit } from "../540-2ez/rentersCredit.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import { jointCustodyCredit, seniorHouseholdCredit } from "./lines.js";
 
@@ -56,16 +52,6 @@ const isGap = (value: unknown): value is Unsupported =>
 
 const NONRESIDENT_RETURN = unsupported(
   "On Form 540NR these credits are figured on Form 540NR lines 51 to 53 and 61 with the California percentage, which the engine does not figure; Schedule P (540NR) does not take them from Schedule P (540)'s rule.",
-);
-
-/*
- * Line 15 with no qualification record: the renter's credit is asked on Form
- * 540 2EZ only, so a Form 540 return within the income limit does not know
- * whether it applies. Form 540 line 46 takes this line when Schedule P (540)
- * is completed; without it, no record leaves line 46 blank (540/rentersCredit.ts).
- */
-export const NO_RENTERS_RECORD = unsupported(
-  "Nonrefundable Renter's Credit eligibility requires income limits, rent paid, landlord details, and rental address data — no fact ingestion path or scenario built for this yet.",
 );
 
 /* What the household credits' filing status tests read; Form 540NR lines 51 and 52 run them too. */
@@ -140,17 +126,24 @@ function seniorWorksheet(read: ReadField, info: SchedulePFilingInfo): LineCredit
  * separately" (the Form 540NR record, ca-540nr-booklet-2025::sec::franchise-tax-board::b05;
  * the Form 540 record is not in the corpus, QUESTIONS.md).
  */
+/*
+ * DECISION (2026-12-02, schedule-p-2): with no qualification record stated,
+ * line 15 has no credit, at any income, and nothing is asked. "If you paid
+ * rent for at least six months in 2025 on your principal residence located in
+ * California, you may qualify to claim the nonrefundable renter's credit ...
+ * Complete the Nonrefundable Renter's Credit Qualification Record"
+ * (ca-540-inst-2025::sec::line-46-nonrefundable-renter-s-credit::b01): the
+ * text does not tell every filer to complete the record. This is the one rule
+ * for Form 540 line 46, Form 540NR line 61 and line 15 of Schedule P (540) and
+ * Schedule P (540NR). A record that is started and lacks an answer still waits.
+ */
 function rentersWorksheet(read: ReadField, info: SchedulePFilingInfo): LineCredit {
+  const record = info.caRentersCreditRecord;
+  if (record === undefined) return null;
   const status = statusOf(info);
   const agi = numberOrBlank(read(LINE_17));
   if (status === undefined || agi === undefined) return undefined;
   const twoEzStatus = status === "married_filing_separately" ? "single" : status;
-  const record = info.caRentersCreditRecord;
-  if (record === undefined) {
-    const limit =
-      twoEzStatus === "single" ? RENTERS_CREDIT_AGI_LIMIT_SINGLE : RENTERS_CREDIT_AGI_LIMIT_OTHER;
-    return agi > limit ? null : NO_RENTERS_RECORD;
-  }
   const outcome = rentersCredit({
     status: twoEzStatus,
     fullYearResident: true,
@@ -288,7 +281,7 @@ export function householdCreditsOnReturn(
  * Form 540 line 46: line 15 column (b), "Enter the total amount of
  * nonrefundable renter's credit from column (b), Section B1 on Form 540, line
  * 46" (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01). Blank
- * with no credit; the gap with no record within the income limit.
+ * with no credit, and with no record (schedule-p-2).
  */
 export function rentersCreditOnReturn(
   read: ReadField,

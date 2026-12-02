@@ -1,0 +1,5 @@
+# Decisions: Form 1040
+
+| # | Date | Form | Question | Text A | Text B | Decision | Dollars | Where | What the statute says (26 U.S.C.) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1040-1 | 2026-12-02 | Form 1040 | Lines 35a and 36 split an overpayment between a refund and next year's estimated tax. When an estimated tax penalty (line 38) is due, which of the two lines does it come off? | "subtract the penalty from the amount you would otherwise enter on line 35a or line 36. Lines 35a, 36, and 38 must equal line 34" (`irs-1040-inst-2025::sec::figuring-the-penalty::b01`). | "Enter on line 36 the amount, if any, of the overpayment on line 34 you want applied to your 2026 estimated tax ... This election ... can’t be changed later" (`irs-1040-inst-2025::sec::line-36::b01`). | Off line 35a first. Line 36 keeps the stated amount unless the overpayment left after the penalty is smaller. One rule for every return: the stated election stands. | Yes: line 34 $3,000, penalty $200, $1,000 applied: line 35a $1,800 and line 36 $1,000; the other reading gives $2,000 and $800. | `federal/1040/lines.ts` (`splitOverpayment`) | Not read. |

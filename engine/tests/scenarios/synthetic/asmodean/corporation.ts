@@ -6,11 +6,13 @@
  */
 
 import type {
+  CfcTestedItemValue,
   ForeignCorporationBalanceSheet,
   ForeignCorporationEarningsAndProfitsValue,
   ForeignCorporationIncomeStatement,
   ForeignCorporationOtherInformation,
   ForeignCorporationShareholderIncome,
+  ForeignCorporationTestedIncomeValue,
 } from "../../../../src/facts/index.js";
 
 const both = (functionalCurrency: number, usDollars: number) => ({ functionalCurrency, usDollars });
@@ -117,4 +119,50 @@ export const BRENNHOLZ_EARNINGS_AND_PROFITS: ForeignCorporationEarningsAndProfit
     { countryCode: "SY", amount: 1300 },
     { countryCode: "IR", amount: 650 },
   ],
+};
+
+/*
+ * Separate Schedule I-1, in euros, from the same books (README.md). Line 1 is
+ * Schedule C line 10, EUR 334,000. Line 2b is the gross income of the
+ * foreign personal holding company income of Schedule I line 1e: the
+ * dividends, interest, royalties and net currency gain of Schedule C lines 4,
+ * 5, 6b and 8 (1,500 + 4,200 + 6,000 + 500). Line 1e, $9,520, is EUR 8,435 at
+ * the 0.886 average, so EUR 3,765 of deductions belong to that income: its
+ * share of the tax (33,000 × 12,200 / 334,000 = 1,205) and 2,560 of other
+ * costs. Line 5 is the rest of Schedule C lines 11 to 21a: 202,000 + 33,000 −
+ * 3,765. The deferred tax of line 21b is a book entry, not a tax paid or
+ * accrued, so it is no deduction. No high-tax election.
+ */
+export const BRENNHOLZ_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
+  includesPassiveCategoryIncome: false,
+  grossIncome: 334000,
+  subpartFIncome: 12200,
+  allocableDeductions: 231235,
+  // Schedule C line 21a less the 1,205 that belongs to the passive income.
+  testedForeignIncomeTaxes: 31795,
+  /*
+   * Schedule F lines 8a less 8b in dollars (230,000 at the start, 227,140 at
+   * the end), a straight line through the four quarter closes, at 0.886. The
+   * clay pit (depletion) and the land are not depreciable property.
+   */
+  specifiedTangibleProperty: [
+    { adjustedBasis: 203147 },
+    { adjustedBasis: 202513 },
+    { adjustedBasis: 201880 },
+    { adjustedBasis: 201246 },
+  ],
+  // Schedule C line 13; none is qualified interest expense. Its interest income is in line 2b.
+  interestExpense: 5400,
+};
+
+/*
+ * Schedule A (Form 8992): his pro rata shares (Regulations section
+ * 1.951A-1(d)). He owns all of the stock for the whole year, so each share is
+ * 100% of the Schedule I-1 dollars: line 6 $102,218, line 8 $228,213 and
+ * line 9d $6,095.
+ */
+export const BRENNHOLZ_SCHEDULE_A_SHARES: CfcTestedItemValue = {
+  proRataShare: 102218,
+  proRataShareOfQbai: 228213,
+  proRataShareOfTestedInterestExpense: 6095,
 };

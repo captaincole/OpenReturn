@@ -29,8 +29,7 @@ Schedule P (540) figures a California resident's alternative minimum tax (AMT) a
 ## Pattern change (proposals for a discussion)
 
 19. **Ask line 17, the AMTI exclusion, on every return with a business.** Before: `ca_amt.amti_exclusion` is an optional stated answer, so a qualified taxpayer who does not state it gets no exclusion, and AMT is overstated by 7% of the business income (`::g-alternative-minimum-taxable-income-amti-exclusion::b01`: "A qualified taxpayer must exclude ..."). After: the resolver asks it whenever Schedule P is completed and the return holds a trade or business (Schedule C, E business, F, a K-1); 19 existing scenarios with Schedule P and a business would then wait for it, among them `tcb-ca-007`, which has an answer key, so a person decides.
-20. **Ask the renter's record on Form 540.** Before: Form 540 line 46 and Schedule P (540) line 15 keep a reason for a renter within the income limit, because the record is asked on Form 540 2EZ only, and the resolver cannot see California AGI to know when to ask. After: the record is asked on every Form 540 return with a rent answer; that is Form 540's to decide. Changes dollars: $60 or $120 for a renter who is not asked.
-21. **California part of each Part I adjustment on Form 540NR.** Before: Schedule P (540NR) lines 27, 29b to 29r and 31 keep the reason in `californiaPart.ts`. After: each takes a stated California amount, as line 29d has (`caAmtCaliforniaAmounts.ts`).
+20. **California part of each Part I adjustment on Form 540NR.** Before: Schedule P (540NR) lines 27, 29b to 29r and 31 keep the reason in `californiaPart.ts`. After: each takes a stated California amount, as line 29d has (`caAmtCaliforniaAmounts.ts`).
 
 ## Second opinions
 
@@ -49,6 +48,6 @@ Schedule P (540) figures a California resident's alternative minimum tax (AMT) a
 | Line 22, child limit | Stated rule; own reading on earned income (item 6) |
 | Part III line 9, line 19 | Stated rule (column rules) |
 | Part III lines 12 to 14 | Stated rule (Form 540 worksheets); own reading on AGI (item 9) |
-| Part III line 15 | Stated rule (renter's record); own reading for MFS (item 11) |
+| Part III line 15 | Stated rule (renter's record); own reading for MFS (item 11); no record is no credit (decision `schedule-p-2`) |
 | Part III lines 23, 24 and Form 540 line 61 | Stated rule (the form) |
 | Order of Section B1 before B2 | Decision `schedule-p-1` |

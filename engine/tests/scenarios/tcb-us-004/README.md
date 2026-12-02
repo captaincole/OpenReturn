@@ -44,6 +44,7 @@ Forms checked: Form 1040, Schedules 1, 2, A, B, C, D, SE and 8812, Forms 4952, 8
 - The answers hold $3,225 of the spouse's student loan interest with `paid_student_loan_interest` false; the key takes no deduction, so the facts hold none.
 - The gifts' text (donee, description, how acquired, method) is the key's: the answers' words in capitals. The property type maps the answers' `itemType` code; `O` (the clothes) is "other". The answers' total of gifts other than cash ($5,000) stays as a fact, but Schedule A line 12 reads the 11 gifts instead (they add to the same $5,000).
 - The answers give no investment interest paid this year, so `investment_interest.expense_paid` is absent and Form 4952 line 1 is blank; `investment_interest.investment_expenses` is 0.
+- The answer No to Schedule D's qualified opportunity fund question (`decisions.scope.must_file_8997` false) is the product's default, not an answer of the case.
 
 ## Lines the key fills that the engine leaves blank, on purpose
 

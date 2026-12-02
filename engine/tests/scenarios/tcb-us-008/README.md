@@ -34,6 +34,7 @@ Forms checked: Form 1040, Schedules 1, 2, A, C, D and SE, Forms 8959, 8960 and 8
 - Two home office answers are not in the case: the same area was used all year, and all of the business's gross income came from its use of the home. The key's line 30 ($720 = 144 × $5) needs both.
 - The spouse's name and SSN come from the key's header.
 - The gift facts add the answers' limit categories: cash $300 + $30,000, other than cash $100 + $200 + $0, carryovers $3 + $3 + $1 + $2 + $1. The gifts are under 20% of AGI, so no Pub. 526 limit applies.
+- The answer No to Schedule D's qualified opportunity fund question (`decisions.scope.must_file_8997` false) is the product's default, not an answer of the case.
 
 ## Lines the key fills that the engine leaves blank, or that are not checked
 

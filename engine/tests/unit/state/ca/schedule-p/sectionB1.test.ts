@@ -10,7 +10,6 @@ import type { CaRentersCreditFactValue } from "../../../../../src/facts/index.js
 import type { SchedulePFilingInfo } from "../../../../../src/state/ca/schedule-p/filingInfo.js";
 import {
   householdCreditsOnReturn,
-  NO_RENTERS_RECORD,
   rentersCreditOnReturn,
   sectionB1Credits,
 } from "../../../../../src/state/ca/schedule-p/sectionB1.js";
@@ -109,10 +108,11 @@ describe("line 15, the renter's credit", () => {
     expect(sectionB1Credits(over, mfs)[15]).toBeNull();
   });
 
-  it("with no record: none over the limit, the gap within it", () => {
+  it("with no record: no credit at any income, and nothing waits (decision schedule-p-2)", () => {
     const over = read({ ...FORM_540, "form-540.line.17_ca_agi": 60000 });
     expect(sectionB1Credits(over, info("single"))[15]).toBeNull();
-    expect(sectionB1Credits(read(), info("single"))[15]).toBe(NO_RENTERS_RECORD);
+    expect(sectionB1Credits(read(), info("single"))[15]).toBeNull();
+    expect(sectionB1Credits(read({}), info("single"))[15]).toBeNull();
   });
 
   it("waits while the record stops short of an answer it needs", () => {

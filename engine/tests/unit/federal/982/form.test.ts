@@ -13,7 +13,6 @@ import {
   type CanceledDebtFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { QOF_QUESTION_KEY } from "../../../../src/federal/schedule-d/salesInfo.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { aililScenario } from "../../../scenarios/synthetic/ailil/index.js";
@@ -97,8 +96,8 @@ describe("the scenarios' receiving lines", () => {
     expect(result.files("form-982")).toBe(true);
     expect(result.value("schedule-1", "0.line.8c")).toBe(15000);
     expect(result.value("form-982", "0.part3.corporation_amount_excluded")).toBeUndefined();
-    // Schedule D asks the QOF question above Part I, which ailil does not answer (schedule-d/salesInfo.ts).
-    expect(result.pending).toEqual([QOF_QUESTION_KEY]);
+    // ailil answers Schedule D's QOF question No (schedule-d/salesInfo.ts), so nothing waits.
+    expect(result.pending).toEqual([]);
   });
 
   it("berowyn: line 1e's $25,000 is a California addition on line 8c column C", () => {

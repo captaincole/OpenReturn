@@ -10,6 +10,11 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 
 export const masemaDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "W-2 wages exceed the filing threshold."),
+  dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question.",
+  ),
   dec("decisions.scope.filing_status", "single", "Masema stated single filing status."),
   dec("decisions.scope.has_reportable_sales", true, "The 1099-B reports two sales."),
   dec("decisions.scope.has_digital_assets", false, "Masema stated no digital assets."),

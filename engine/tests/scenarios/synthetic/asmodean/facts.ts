@@ -7,7 +7,10 @@
  */
 
 import {
+  FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationPartFactKey,
   makeForeignCorporationScheduleHFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
@@ -20,7 +23,9 @@ import {
   BRENNHOLZ_EARNINGS_AND_PROFITS,
   BRENNHOLZ_INCOME_STATEMENT,
   BRENNHOLZ_OTHER_INFORMATION,
+  BRENNHOLZ_SCHEDULE_A_SHARES,
   BRENNHOLZ_SHAREHOLDER_INCOME,
+  BRENNHOLZ_TESTED_INCOME,
 } from "./corporation.js";
 
 export const ASMODEAN_USER_ID = "asmodean-integration";
@@ -144,5 +149,17 @@ export const asmodeanFacts: TaxFactRow[] = [
     makeForeignCorporationScheduleHFactKey(BRENNHOLZ_SLUG),
     BRENNHOLZ_EARNINGS_AND_PROFITS,
     "Stated by Asmodean from his adviser's 2025 earnings and profits computation for Brennholz Keramik GmbH.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationPartFactKey(BRENNHOLZ_SLUG, FOREIGN_CORPORATION_TESTED_INCOME_PART),
+    BRENNHOLZ_TESTED_INCOME,
+    "Stated by Asmodean from Brennholz Keramik GmbH's 2025 accounts and his adviser's tested income computation.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey(BRENNHOLZ_SLUG),
+    BRENNHOLZ_SCHEDULE_A_SHARES,
+    "Stated by Asmodean from his adviser's pro rata share computation for 2025.",
   ),
 ];

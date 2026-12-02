@@ -15,7 +15,6 @@ import {
 import type { TaxFactRow } from "../../src/facts/rows";
 import { QOF_QUESTION_KEY } from "../../src/federal/schedule-d/salesInfo";
 import { sum } from "../../src/money";
-import { decisionRow } from "../helpers/fixtureBuilders";
 import { lanScenario } from "../scenarios/synthetic/lan";
 import { matScenario } from "../scenarios/synthetic/mat";
 import { minScenario } from "../scenarios/synthetic/min";
@@ -241,23 +240,22 @@ describe("a trust K-1's items join the beneficiary's own lines (mat)", () => {
 
   /*
    * Schedule D asks the question above Part I (a qualified opportunity fund
-   * disposal) through Form 8997's must-file decision; mat's scenario does not
-   * answer it, so this run adds the No (schedule-d/salesInfo.ts).
+   * disposal) through Form 8997's must-file decision; mat's scenario answers
+   * No, the default, and a run without that answer asks it
+   * (schedule-d/salesInfo.ts).
    */
-  it("is ready to file with nothing pending once the QOF question is answered", () => {
-    const qofNo = decisionRow({
-      userId: matScenario.decisions[0].userId,
-      taxYear: matScenario.taxYear,
-      key: QOF_QUESTION_KEY,
-      decision: false,
-      rationale: "No qualified opportunity fund investment.",
-    });
-    const answered = run(
-      { ...matScenario, decisions: [...matScenario.decisions, qofNo] },
+  it("is ready to file with nothing pending, and asks the QOF question without its answer", () => {
+    const unanswered = run(
+      {
+        ...matScenario,
+        decisions: matScenario.decisions.filter(
+          (decision) => decision.decisionKey !== QOF_QUESTION_KEY,
+        ),
+      },
       matScenario.facts,
     );
-    expect(pendingInputs(mat.result).pendingDecisions).toEqual([QOF_QUESTION_KEY]);
-    expect(pendingInputs(answered.result)).toEqual({
+    expect(pendingInputs(unanswered.result).pendingDecisions).toEqual([QOF_QUESTION_KEY]);
+    expect(pendingInputs(mat.result)).toEqual({
       pendingDecisions: [],
       pendingFacts: [],
       pendingAssumptions: [],

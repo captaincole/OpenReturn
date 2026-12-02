@@ -85,17 +85,15 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
   return { files, value, reason, pending: pendingInputs(result) };
 }
 
-const OLD_1F =
-  "Requires Form 8839 (Adoption Benefits) computation — no Form 8839 ingestion or scenario built yet.";
-const OLD_30 =
-  "Refundable adoption credit from Form 8839 line 13 — Form 8839 not ingested and no adoption expense scenario built yet.";
-
 describe("no adoption facts: nothing changes", () => {
   const run = evaluate(plainFacts);
   it("Form 8839 does not file", () => expect(run.files("form-8839")).toBe(false));
-  it("1040 lines 1f and 30 keep their reasons", () => {
-    expect(run.reason("form-1040", "line.1f")).toBe(OLD_1F);
-    expect(run.reason("form-1040", "line.30")).toBe(OLD_30);
+  // Form 1040 (2026-12-02): without Form 8839, lines 1f and 30 are blank, not gaps.
+  it("1040 lines 1f and 30 are blank", () => {
+    expect(run.reason("form-1040", "line.1f")).toBeUndefined();
+    expect(run.value("form-1040", "line.1f")).toBeUndefined();
+    expect(run.reason("form-1040", "line.30")).toBeUndefined();
+    expect(run.value("form-1040", "line.30")).toBeUndefined();
   });
   it("Schedule 3 does not file", () => expect(run.files("schedule-3")).toBe(false));
   it("line 9 is wages and interest only", () =>
@@ -140,7 +138,8 @@ describe("who files", () => {
       decision("decisions.scope.must_file_8839", false),
     ]);
     expect(run.files("form-8839")).toBe(false);
-    expect(run.reason("form-1040", "line.30")).toBe(OLD_30);
+    expect(run.reason("form-1040", "line.30")).toBeUndefined();
+    expect(run.value("form-1040", "line.30")).toBeUndefined();
   });
 });
 

@@ -15,7 +15,7 @@ import {
   sectionC,
   type TaxInputs,
 } from "../../../../src/federal/3800/lines.js";
-import { separateReturnGap } from "../../../../src/federal/3800/tax.js";
+import { line7Of, separateReturnGap, type Form3800Info } from "../../../../src/federal/3800/tax.js";
 import { unsupported } from "../../../../src/types.js";
 
 const tax = (line7: number, line14: Cell, extra: Partial<TaxInputs> = {}): TaxInputs => ({
@@ -187,5 +187,23 @@ describe("Form 3800 line 13 on a separate return", () => {
     expect(separateReturnGap("single")).toBeUndefined();
     expect(separateReturnGap("married_filing_jointly")).toBeUndefined();
     expect(separateReturnGap(undefined)).toBeUndefined();
+  });
+});
+
+describe("Form 3800 line 7", () => {
+  const form = {
+    "form-1040.line.16": 20_800,
+    "schedule-2.0.line.1z_total_lines_1a_through_1y": 0,
+  };
+  const info = (educationCreditRecapture?: number) =>
+    ({ form1040Answers: { educationCreditRecapture } }) as unknown as Form3800Info;
+
+  it("leaves out an education credit recapture (irs-3800-inst-2025::sec::line-7::b01)", () => {
+    // $20,000 of tax on taxable income and an $800 ECR on line 16.
+    expect(line7Of(form, info(800))).toBe(20_000);
+  });
+
+  it("is line 16 and Schedule 2 line 1z with no recapture", () => {
+    expect(line7Of(form, info())).toBe(20_800);
   });
 });

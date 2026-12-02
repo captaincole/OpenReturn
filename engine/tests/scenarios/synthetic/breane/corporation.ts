@@ -6,11 +6,13 @@
  */
 
 import type {
+  CfcTestedItemValue,
   ForeignCorporationBalanceSheet,
   ForeignCorporationIncomeStatement,
   ForeignCorporationOtherInformation,
   ForeignCorporationSchedulePFactValue,
   ForeignCorporationShareholderIncome,
+  ForeignCorporationTestedIncomeValue,
 } from "../../../../src/facts/index.js";
 
 const both = (functionalCurrency: number, usDollars: number) => ({ functionalCurrency, usDollars });
@@ -157,4 +159,48 @@ export const HARROWGATE_SCHEDULE_P: ForeignCorporationSchedulePFactValue = {
       ],
     },
   ],
+};
+
+/*
+ * Separate Schedule I-1, in pounds, from the same books (README.md). Line 1
+ * is Schedule C line 10: 820,000 − 560,000 + 16,000 = 276,000. Line 2b is the
+ * gross income behind Schedule I's subpart F income: the interest of
+ * Schedule C line 5 (£16,000, all passive income, with no deduction, as
+ * Schedule I line 1e says) and the part of the gross profit that is foreign
+ * base company sales income. The sales income nets £50,000 (line 1f), and
+ * the deductions and tax of lines 11 to 21a (176,000) fall on the gross
+ * profit (260,000) by gross income, so its gross is 50,000 × 260,000 /
+ * 84,000 = 154,762, with 104,762 of deductions. Line 5 is the rest: 176,000
+ * − 104,762 = 71,238. No high-tax election.
+ */
+export const HARROWGATE_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
+  includesPassiveCategoryIncome: false,
+  grossIncome: 276000,
+  subpartFIncome: 170762,
+  allocableDeductions: 71238,
+  // Line 21a by the same gross income: 25,000 × 105,238 / 260,000.
+  testedForeignIncomeTaxes: 10119,
+  /*
+   * Schedule F lines 8a less 8b in dollars (110,000 at the start, 104,200 at
+   * the end), a straight line through the four quarter closes, at 0.759.
+   * The property also makes the sales income, so only its dual use ratio
+   * counts (irs-5471-inst-2025::sec::line-8-2::b02): the tested part of the
+   * gross profit, 105,238 / 260,000.
+   */
+  specifiedTangibleProperty: [
+    { adjustedBasis: 33348 },
+    { adjustedBasis: 32903 },
+    { adjustedBasis: 32457 },
+    { adjustedBasis: 32012 },
+  ],
+};
+
+/*
+ * Schedule A (Form 8992): her pro rata shares (Regulations section
+ * 1.951A-1(d)). She owns all of the stock for the whole year, so each share
+ * is 100% of the Schedule I-1 dollars: line 6 $44,796 and line 8 $43,057.
+ */
+export const HARROWGATE_SCHEDULE_A_SHARES: CfcTestedItemValue = {
+  proRataShare: 44796,
+  proRataShareOfQbai: 43057,
 };

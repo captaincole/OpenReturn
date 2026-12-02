@@ -11,6 +11,11 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 export const annouraDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Wages are over the filing threshold."),
   dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question.",
+  ),
+  dec(
     "decisions.scope.filing_status",
     "single",
     "Registered domestic partners file single for federal (FTB Pub. 737).",

@@ -6,7 +6,10 @@
  */
 
 import {
+  FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationPartFactKey,
   makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
@@ -18,8 +21,10 @@ import {
   HARROWGATE_BALANCE_SHEET,
   HARROWGATE_INCOME_STATEMENT,
   HARROWGATE_OTHER_INFORMATION,
+  HARROWGATE_SCHEDULE_A_SHARES,
   HARROWGATE_SCHEDULE_P,
   HARROWGATE_SHAREHOLDER_INCOME,
+  HARROWGATE_TESTED_INCOME,
 } from "./corporation.js";
 
 export const BREANE_USER_ID = "breane-integration";
@@ -130,5 +135,17 @@ export const breaneFacts: TaxFactRow[] = [
     makeForeignCorporationSchedulePFactKey(SLUG),
     HARROWGATE_SCHEDULE_P,
     "Stated by Breane from her adviser's PTEP accounts for Harrowgate Timber Products Ltd.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationPartFactKey(SLUG, FOREIGN_CORPORATION_TESTED_INCOME_PART),
+    HARROWGATE_TESTED_INCOME,
+    "Stated by Breane from Harrowgate Timber Products Ltd's 2025 accounts and her adviser's tested income computation.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey(SLUG),
+    HARROWGATE_SCHEDULE_A_SHARES,
+    "Stated by Breane from her adviser's pro rata share computation for 2025.",
   ),
 ];

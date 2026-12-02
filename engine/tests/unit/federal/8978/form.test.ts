@@ -231,7 +231,9 @@ describe("no Form 8986, nothing changes", () => {
     expect(run.files("schedule-3")).toBe(false);
     expect(isGap(run.field("schedule-2", "1.line.17z_other_taxes_amount"))).toBe(false);
     expect(run.value("schedule-2", "1.line.17z_other_taxes_amount")).toBeUndefined();
-    expect(isGap(run.field("form-1040", "line.16_from_other_form"))).toBe(true);
+    // Form 1040 (2026-12-02): with no box 3 tax, box 3 is blank, not a gap.
+    expect(isGap(run.field("form-1040", "line.16_from_other_form"))).toBe(false);
+    expect(run.value("form-1040", "line.16_from_other_form")).toBeUndefined();
     expect(run.value("form-1040", "line.24")).toBe(1_855);
   });
 });

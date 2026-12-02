@@ -21,15 +21,10 @@ import type { Unsupported } from "../../../types.js";
 import type { FilingStatus } from "../../../values.js";
 import { caExemptionCreditsAfterLimit } from "../../../worksheets/caAgiLimitation.js";
 import type { CreditRow } from "../3804-cr/lines.js";
-import {
-  RENTERS_CREDIT_AGI_LIMIT_OTHER,
-  RENTERS_CREDIT_AGI_LIMIT_SINGLE,
-} from "../540-2ez/rentersCredit.js";
 import { nonresidentRentersCredit, ratioDigits } from "../540nr/lines.js";
 import {
   claimsDependentParent,
   claimsJointCustody,
-  NO_RENTERS_RECORD,
   sectionB1Rows,
   type SectionB1Line,
 } from "../schedule-p/sectionB1.js";
@@ -180,11 +175,8 @@ export function rentersCredit540NR(
   const line17 = numberOrBlank(form[NR("1.line.17_agi_all_sources")]);
   if (status === undefined || line17 === undefined) return undefined;
   const record = info.caRentersCreditRecord;
-  if (record === undefined) {
-    const single = status === "single" || status === "married_filing_separately";
-    const limit = single ? RENTERS_CREDIT_AGI_LIMIT_SINGLE : RENTERS_CREDIT_AGI_LIMIT_OTHER;
-    return line17 > limit ? null : NO_RENTERS_RECORD;
-  }
+  // No record stated: no credit and nothing asked, at any income (decision schedule-p-2).
+  if (record === undefined) return null;
   const outcome = nonresidentRentersCredit({
     status,
     line17,

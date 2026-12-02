@@ -16,6 +16,11 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 
 export const galinaDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "She has wages and self-employment activity."),
+  dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question.",
+  ),
   dec("decisions.scope.filing_status", "single", "Unmarried all of 2025."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
   dec("decisions.scope.has_reportable_sales", true, "Three sales: two on a 1099-B, one with none."),
