@@ -87,6 +87,11 @@ export const ITEM_TYPES = {
   // A general business credit for Form 3800 Part III; the detail names the credit.
   business_credit: kind("general business credit", "credit"),
   credit: kind("credit", "credit"),
+  /*
+   * Tax a RIC or REIT paid on undistributed capital gains: Schedule 3 line 13a
+   * (irs-1065k1-inst-2025::sec::box-15-credits::b04, irs-1120sk1-inst-2025::sec::box-13-credits::b05).
+   */
+  undistributed_capital_gains_credit: kind("undistributed capital gains credit", "credit"),
   credit_recapture: kind("credit recapture", "credit"),
   /* Form 8611 line 8: a recapture the entity figured (irs-8611-form-2025::sec::face-page-1::b02). */
   low_income_housing_recapture_42j5: kind(

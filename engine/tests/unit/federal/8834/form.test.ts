@@ -117,12 +117,12 @@ describe("Form 8834 who files", () => {
     expect(run.files("form-3800")).toBe(false);
   });
 
-  it("no qualified electric vehicle credit: nothing changes, and Schedule 3 line 6i keeps its old reason", () => {
+  it("no qualified electric vehicle credit: nothing changes, and Schedule 3 line 6i is blank, not a gap", () => {
     const run = evaluate(factsWith({ [VANS]: undefined }));
     expect(run.files("form-8834")).toBe(false);
     expect(run.files("form-8582-cr")).toBe(false);
     expect(run.files("form-6251")).toBe(false);
-    expect(isGap(run.field("schedule-3", "0.line.6i"))).toBe(true);
+    expect(isGap(run.field("schedule-3", "0.line.6i"))).toBe(false);
     const other = evaluateScenario({
       filing: { id: "pevara-8834", taxYear: pevaraScenario.taxYear },
       facts: pevaraScenario.facts,
@@ -134,7 +134,7 @@ describe("Form 8834 who files", () => {
     const line6i = other.forms
       .get("schedule-3")
       ?.fields.find((each) => each.fieldId === "schedule-3.0.line.6i")?.result;
-    expect(isGap(line6i)).toBe(true);
+    expect(isGap(line6i)).toBe(false);
   });
 
   it("a carryover of 0 files nothing", () => {
@@ -148,7 +148,7 @@ describe("Form 8834 who files", () => {
       decision("decisions.scope.must_file_8834", false),
     ]);
     expect(run.files("form-8834")).toBe(false);
-    expect(isGap(run.field("schedule-3", "0.line.6i"))).toBe(true);
+    expect(isGap(run.field("schedule-3", "0.line.6i"))).toBe(false);
   });
 
   it("no net passive income: Form 8582-CR allows nothing and the form leaves the return", () => {

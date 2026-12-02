@@ -135,7 +135,9 @@ describe("the box tables", () => {
     for (const { form, row } of credits) expect(routeOf(form, row.type)).toBe("form_3800");
     const other = cases.filter(({ row }) => row.type === "credit");
     expect(other.every(({ form, row }) => routeOf(form, row.type) === undefined)).toBe(true);
-    expect(rowFor(BOX_TABLES["1065"], "15", "H").type).toBe("credit");
+    expect(rowFor(BOX_TABLES["1065"], "15", "H").type).toBe("undistributed_capital_gains_credit");
+    expect(routeOf("1065", "undistributed_capital_gains_credit")).toBe("schedule_3_line_13a");
+    expect(routeOf("1120-S", "undistributed_capital_gains_credit")).toBe("schedule_3_line_13a");
     expect(rowFor(BOX_TABLES["1065"], "15", "AP").type).toBe("credit");
     expect(rowFor(BOX_TABLES["1120-S"], "13", "ZZ").type).toBe("credit");
   });
@@ -158,6 +160,7 @@ describe("the box tables", () => {
       "1120-S box 12 code E (charitable_contribution)",
       "1120-S box 12 code F (charitable_contribution)",
       "1120-S box 12 code G (charitable_contribution)",
+      "1120-S box 13 code H (undistributed_capital_gains_credit)",
       "1120-S box 16 code A (tax_exempt_interest)",
       "1120-S box 16 code B (other_tax_exempt_income)",
       "1120-S box 16 code C (nondeductible_expenses)",
@@ -191,6 +194,7 @@ describe("the box tables", () => {
       "1065 box 13 code F (charitable_contribution)",
       "1065 box 13 code G (charitable_contribution)",
       "1065 box 13 code K (excess_business_interest_expense)",
+      "1065 box 15 code H (undistributed_capital_gains_credit)",
       "1065 box 18 code A (tax_exempt_interest)",
       "1065 box 18 code B (other_tax_exempt_income)",
       "1065 box 18 code C (nondeductible_expenses)",

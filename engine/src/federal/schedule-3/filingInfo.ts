@@ -19,12 +19,14 @@ import type { Form8978FilingInfo } from "../8978/filingInfo.js";
  * Form 8911's Schedules A. Line 6a reads Form 3800's sources. Line 6l reads
  * Form 8978's line 14 total. Line 6i reads Form 8834's passive carryovers
  * (in Form 3800's, through Form 8582-CR). Line 6k reads Form 8912's Parts III
- * and IV. Lines 10 and 11 read Part II's own slots below.
+ * and IV. Lines 10, 11, 13a, 13b and 13d read Part II's own slots below; line
+ * 13c reads Form 3800's sources, and line 13z Form 1116's line 22 gap.
  */
 
 /*
- * Schedule 3 lines 10 and 11 in whole dollars, from the facts (resolvePartTwo.ts).
- * Form 1040 line 31 reads them too, so it reads no Schedule 3 field (partTwo.ts).
+ * Schedule 3 lines 10, 11, 13a, 13b and 13d in whole dollars, from the facts
+ * (resolvePartTwo.ts). Form 1040 line 31 reads them too, so it reads no
+ * Schedule 3 field (partTwo.ts).
  */
 export interface Schedule3PartTwoInfo extends BaseFilingInfo {
   /* Line 10: the payment with an extension; undefined with none. */
@@ -33,6 +35,16 @@ export interface Schedule3PartTwoInfo extends BaseFilingInfo {
   schedule3ExcessSocialSecurity?: number;
   /* Why line 11 is unsupported. */
   schedule3ExcessSocialSecurityGap?: string;
+  /* Line 13a: the K-1 code H tax on undistributed capital gains; undefined with none. */
+  schedule3UndistributedGainsTax?: number;
+  /* Line 13b: the section 1341 credit; undefined with none, or while it waits. */
+  schedule3ClaimOfRightCredit?: number;
+  /* Why line 13b is unsupported: the stated method is the Schedule A deduction (Method 1). */
+  schedule3ClaimOfRightGap?: string;
+  /* Line 13b waits for the earlier year's tax, as filed or refigured. */
+  schedule3ClaimOfRightWaits?: boolean;
+  /* Why line 13d is unsupported: Form 965-A has a 2025 triggering event. */
+  schedule3DeferredSection965Gap?: string;
 }
 
 export type Schedule3FilingInfo = Schedule3PartTwoInfo &

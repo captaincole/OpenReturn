@@ -39,6 +39,8 @@ import { treatedAsPaidReason } from "./section163j.js";
  *   Basis Worksheet, partnerBasis.ts);
  * - schedule_3_line_1: the foreign tax credit: a trust K-1 is one more Form 1116
  *   source (1116/sources.ts); an S corporation's needs Schedule K-3 (unsupported there);
+ * - schedule_3_line_13a: the tax a RIC or REIT paid on undistributed capital
+ *   gains (schedule-3/resolvePartTwo.ts);
  * - form_8960_line_7: the beneficiary's net investment income adjustment, on
  *   Form 8960 lines 7 and 13 (8960/modifications.ts);
  * - form_8611_line_8: a recapture of the low-income housing credit, one Form
@@ -73,6 +75,7 @@ export type Route =
   | "form_7203"
   | "partner_basis"
   | "schedule_3_line_1"
+  | "schedule_3_line_13a"
   | "form_8960_line_7"
   | "form_8611_line_8"
   | "form_3800"
@@ -120,6 +123,8 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     low_income_housing_recapture: "form_8611_line_8",
     // irs-1120sk1-inst-2025::sec::report-on-form-7207-advanced-manufacturing::b03 to ::b05: "Form 3800, Part III, line …"
     business_credit: "form_3800",
+    // irs-1120sk1-inst-2025::sec::box-13-credits::b05: code H, "Report these taxes on Schedule 3 (Form 1040) ... line 13a"
+    undistributed_capital_gains_credit: "schedule_3_line_13a",
   },
   "1065": {
     // irs-1065k1-inst-2025::sec::income-loss::b01, ::b02: column (h), (k), (g) or (i) by participation
@@ -172,6 +177,8 @@ export const ROUTES: Readonly<Record<K1Form, Partial<Record<ItemType, Route>>>> 
     low_income_housing_recapture: "form_8611_line_8",
     // irs-1065k1-inst-2025::sec::box-15-credits::b01: "report this credit directly in Form 3800, Part III"
     business_credit: "form_3800",
+    // irs-1065k1-inst-2025::sec::box-15-credits::b04: code H, "Report these taxes on Schedule 3 (Form 1040), Part II, line 13a"
+    undistributed_capital_gains_credit: "schedule_3_line_13a",
   },
   "1041": {
     // irs-1041k1-inst-2025::sec::box-1-interest-income::b01

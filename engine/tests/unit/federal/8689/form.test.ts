@@ -200,7 +200,7 @@ describe("Form 8689 on the return", () => {
 });
 
 describe("Form 8689: no facts, nothing changes", () => {
-  it("a Schedule 3 with no Form 8689 keeps lines 13z and 14 unsupported with the old reasons", () => {
+  it("a Schedule 3 with no Form 8689 and no other line 13 amount leaves lines 13z and 14 blank", () => {
     const result = evaluateScenario({
       filing: { id: "form-8689-wren", taxYear: WREN_TAX_YEAR },
       facts: wrenFacts,
@@ -209,13 +209,13 @@ describe("Form 8689: no facts, nothing changes", () => {
     });
     const schedule3 = result.forms.get("schedule-3");
     expect(schedule3?.mustFile.ok && schedule3.mustFile.value).toBe(true);
-    const reason = (id: string) => {
+    const blank = (id: string) => {
       const found = schedule3?.fields.find((each) => each.fieldId === `schedule-3.${id}`)?.result;
-      return found && !found.ok ? found.reason : undefined;
+      return found !== undefined && !found.ok && found.unsupported !== true;
     };
-    expect(reason("0.line.13z_amount")).toBe("No scenario uses this credit or payment yet.");
-    expect(reason("0.line.13z_description")).toBe("No scenario uses this credit or payment yet.");
-    expect(reason("0.line.14")).toBe("Total of lines 13a–13z, which are not modeled.");
+    expect(blank("0.line.13z_amount")).toBe(true);
+    expect(blank("0.line.13z_description")).toBe(true);
+    expect(blank("0.line.14")).toBe(true);
   });
 
   it("without the fact, Schedule 3 lines 13z and 14 keep their reasons and Form 1040 line 31 is blank", () => {
