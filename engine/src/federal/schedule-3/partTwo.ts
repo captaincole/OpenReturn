@@ -1,24 +1,32 @@
 /*
  * Schedule 3 Part II as line 15 adds it: "Add lines 9 through 12 and 14".
  * Schedule 3 and Form 1040 line 31 ("Amount from Schedule 3, line 15") both
- * call partTwoTotal, so the two lines cannot differ. Lines 10, 11 and 12 come
- * from the filing info, and line 9 from Form 8962 only when that form files:
- * a read of a Schedule 3 field from Form 1040 tripled the evaluation time of
- * every return with a Schedule 3 (federal/4136/QUESTIONS.md, doubt 9).
+ * call partTwoTotal, so the two lines cannot differ. Lines 10 to 13b and 13d
+ * come from the filing info, line 9 from Form 8962 only when that form files,
+ * line 13c from Form 3800 only when it has an elective payment, and line 13z
+ * from Form 8689 only when it files: a read of a Schedule 3 field from Form
+ * 1040 tripled the evaluation time of every return with a Schedule 3
+ * (federal/4136/QUESTIONS.md, doubt 9).
  */
 
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import { numberOrBlank, sumOrBlank } from "../../money.js";
-import { unsupported, type Unsupported } from "../../types.js";
+import { unsupported } from "../../types.js";
+import { addCells, blankForZero } from "../3800/cells.js";
+import { form3800RowsOf, partIIIRowOf } from "../3800/form.js";
+import { PART_III_ROWS } from "../3800/rows.js";
 import { line12From4136 } from "../4136/receivers.js";
 import { usviCreditOf } from "../8689/results.js";
-import type { Schedule3PartTwoInfo } from "./filingInfo.js";
+import type { Schedule3FilingInfo } from "./filingInfo.js";
+import { line14Total, type Line } from "./lines.js";
 
 type Accessor = { readonly [fieldId: string]: unknown };
-type Line = number | Unsupported | undefined;
 
 export const NET_PTC_ID = "form-8962.0.line.26_net_ptc";
 const EXCESS_ADVANCE_PTC_ID = "form-8962.0.line.27_excess_advance_ptc";
+
+const own = (info: BaseFilingInfo) => info as Schedule3FilingInfo;
+const files = (info: BaseFilingInfo, formId: string) => info.mustFile?.[formId]?.value === true;
 
 /*
  * Line 9: "If the premium tax credit you can claim exceeds your advance credit
@@ -27,34 +35,95 @@ const EXCESS_ADVANCE_PTC_ID = "form-8962.0.line.27_excess_advance_ptc";
  * Blank when Form 8962 does not file, and for 0.
  */
 export function line9From8962(form: Accessor, info: BaseFilingInfo): number | undefined {
-  if (info.mustFile?.["form-8962"]?.value !== true) return undefined;
+  if (!files(info, "form-8962")) return undefined;
   const net = numberOrBlank(form[NET_PTC_ID]);
   return net !== undefined && net > 0 ? net : undefined;
 }
 
 /* Line 10: the payment with an extension (irs-1040-inst-2025::sec::line-10-4::b01). */
 export const line10 = (info: BaseFilingInfo): number | undefined =>
-  (info as Schedule3PartTwoInfo).schedule3ExtensionPayment;
+  own(info).schedule3ExtensionPayment;
 
 /* Line 11: the excess social security tax (excessSocialSecurity.ts), or its gap. */
 export function line11(info: BaseFilingInfo): Line {
-  const own = info as Schedule3PartTwoInfo;
-  if (own.schedule3ExcessSocialSecurityGap !== undefined) {
-    return unsupported(own.schedule3ExcessSocialSecurityGap);
+  const gap = own(info).schedule3ExcessSocialSecurityGap;
+  return gap !== undefined ? unsupported(gap) : own(info).schedule3ExcessSocialSecurity;
+}
+
+/* Line 13a: the K-1 code H tax on undistributed capital gains (resolvePartTwo.ts). */
+export const line13a = (info: BaseFilingInfo): number | undefined =>
+  own(info).schedule3UndistributedGainsTax;
+
+/* Line 13b: the section 1341 credit (resolvePartTwo.ts); blank while it waits. */
+export const line13b = (info: BaseFilingInfo): number | undefined =>
+  own(info).schedule3ClaimOfRightCredit;
+
+/* Whether the return makes an elective payment election on Form 3800 (Part III column (h)). */
+const electivePaymentOnReturn = (info: BaseFilingInfo): boolean =>
+  files(info, "form-3800") &&
+  own(info).form3800Sources?.current.some((source) => source.credit.electivePayment) === true;
+
+/*
+ * Line 13c: "Enter any net elective payment election amount from Form 3800,
+ * Part III, line 6, column (j)" (irs-1040-inst-2025::sec::line-13c::b01): line
+ * 6 adds column (j) of every Part III row, as Form 3800's own line 6 does
+ * (3800/tableBindings.ts). Blank without an elective payment; "waits" while
+ * Form 3800's rows wait; Form 3800's gap stays a gap here.
+ */
+export function line13c(form: Accessor, info: BaseFilingInfo): Line | "waits" {
+  if (!electivePaymentOnReturn(info)) return undefined;
+  const rows = form3800RowsOf(form, own(info));
+  if (rows === undefined) return "waits";
+  return blankForZero(addCells(...PART_III_ROWS.map((row) => partIIIRowOf(rows, row.line)?.j)));
+}
+
+/* Line 13d: blank by rule, or the gap of a 2025 triggering event (resolvePartTwo.ts). */
+export function line13d(info: BaseFilingInfo): Line {
+  const gap = own(info).schedule3DeferredSection965Gap;
+  return gap === undefined ? undefined : unsupported(gap);
+}
+
+const SECTION_960C_GAP =
+  "Form 5471 files: an increase in limitation under section 960(c) that is more than the U.S. income tax of Form 1116 Part III line 20 is a refundable credit on line 13z (irs-1040-inst-2025::sec::line-13z::b01), and Form 1116 line 22 is not figured.";
+
+/*
+ * Line 13z: Form 8689's credit, "Enter 'Form 8689' and the amount paid"
+ * (irs-1040-inst-2025::sec::virgin-islands-enter-form-8689-and::b01;
+ * federal/8689/results.ts), and the section 960(c) credit, an excess of Form
+ * 1116 line 22 over line 20 (line-13z::b01): a gap while Form 1116 line 22 is
+ * one. Blank without either, and for 0; "waits" while Form 8689 line 41 waits.
+ */
+export function line13z(form: Accessor, info: BaseFilingInfo): Line | "waits" {
+  if (files(info, "form-1116") && own(info).foreignTax?.line22Gap !== undefined) {
+    return unsupported(SECTION_960C_GAP);
   }
-  return own.schedule3ExcessSocialSecurity;
+  const credit = usviCreditOf(form, info);
+  if (credit === "none") return undefined;
+  if (credit === undefined) return "waits";
+  return credit > 0 ? credit : undefined;
+}
+
+/* Line 14: "Add lines 13a through 13z" (lines.ts); "waits" while a line waits. */
+export function line14(form: Accessor, info: BaseFilingInfo): Line | "waits" {
+  const c = line13c(form, info);
+  const z = line13z(form, info);
+  if (c === "waits" || z === "waits" || own(info).schedule3ClaimOfRightWaits === true) {
+    return "waits";
+  }
+  return line14Total([line13a(info), line13b(info), c, line13d(info), z]);
 }
 
 /*
  * A line that files and is still blank while it waits: Form 4136 line 17
- * waiting for a registration number, or Form 8962 with neither line 26 nor
- * line 27 figured. Line 15 waits with it rather than add the other lines alone.
+ * waiting for a registration number, a line 13 amount (line14), or Form 8962
+ * with neither line 26 nor line 27 figured. Line 15 waits with it rather than
+ * add the other lines alone.
  */
-function partTwoWaits(form: Accessor, info: BaseFilingInfo): boolean {
+function partTwoWaits(form: Accessor, info: BaseFilingInfo, own14: Line | "waits"): boolean {
   const fuel = line12From4136(info);
   if (fuel !== undefined && fuel.value === undefined) return true;
-  if (usviCreditOf(form, info) === undefined) return true;
-  if (info.mustFile?.["form-8962"]?.value !== true) return false;
+  if (own14 === "waits") return true;
+  if (!files(info, "form-8962")) return false;
   return (
     numberOrBlank(form[NET_PTC_ID]) === undefined &&
     numberOrBlank(form[EXCESS_ADVANCE_PTC_ID]) === undefined
@@ -62,32 +131,19 @@ function partTwoWaits(form: Accessor, info: BaseFilingInfo): boolean {
 }
 
 /*
- * Line 14: "Add lines 13a through 13z". Only line 13z has a rule, Form 8689's
- * credit (federal/8689/results.ts); lines 13a to 13d have no facts, so they
- * count as none. "none" without Form 8689, undefined while it waits, blank for 0.
- */
-export function line14(form: Accessor, info: BaseFilingInfo): number | undefined | "none" {
-  const credit = usviCreditOf(form, info);
-  if (credit === "none" || credit === undefined) return credit;
-  return credit > 0 ? credit : undefined;
-}
-
-/*
- * Line 15. Line 14 is Form 8689's credit when that form files; with no Form
- * 8689 no line 13 item is known to apply and line 14 counts as none. A gap on
- * line 11 or 12 is a gap here; blank when every line is blank or one waits.
+ * Line 15. A gap on line 11, 12 or 14 is a gap here; blank when every line is
+ * blank or one waits.
  */
 export function partTwoTotal(form: Accessor, info: BaseFilingInfo): Line {
-  const line12 = line12From4136(info)?.value;
   const own14 = line14(form, info);
   const lines: Line[] = [
     line9From8962(form, info),
     line10(info),
     line11(info),
-    line12,
-    own14 === "none" ? undefined : own14,
+    line12From4136(info)?.value,
+    own14 === "waits" ? undefined : own14,
   ];
   const gap = lines.find((line) => typeof line === "object");
   if (gap !== undefined) return gap;
-  return partTwoWaits(form, info) ? undefined : sumOrBlank(...lines);
+  return partTwoWaits(form, info, own14) ? undefined : sumOrBlank(...lines);
 }

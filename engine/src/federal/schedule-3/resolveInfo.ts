@@ -1,4 +1,4 @@
-import { ESTIMATED_TAX_KEYS } from "../../facts/index.js";
+import { CLAIM_OF_RIGHT_KEYS, ESTIMATED_TAX_KEYS } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { resolve1116Info } from "../1116/resolveInfo.js";
 import { resolve2441Info } from "../2441/resolveInfo.js";
@@ -46,7 +46,8 @@ export function resolveSchedule3Info(inputs: ResolverInputs): Schedule3FilingInf
   const form1116 = resolve1116Info(inputs);
   const foreignTaxCredit =
     form1116.mustFile?.["form-1116"]?.value === true || form1116.foreignTax?.election === true;
-  const partTwo = resolveSchedule3PartTwo(inputs);
+  const { claimOfRightMissing, ...partTwo } = resolveSchedule3PartTwo(inputs);
+  const undistributedGainsK1Keys = k1KeysWithRoute(inputs, "schedule_3_line_13a");
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_schedule_3",
     fallbacks: [
@@ -138,7 +139,27 @@ export function resolveSchedule3Info(inputs: ResolverInputs): Schedule3FilingInf
           partTwo.schedule3ExcessSocialSecurity !== undefined ||
           partTwo.schedule3ExcessSocialSecurityGap !== undefined,
       },
+      {
+        rule: "fallback: a Schedule K-1 reports tax paid on undistributed capital gains (line 13a)",
+        value: undistributedGainsK1Keys.length > 0,
+        triggeredByFactKeys: undistributedGainsK1Keys,
+      },
+      {
+        rule: "fallback: a repayment over $3,000 under a claim of right takes the section 1341 credit (line 13b)",
+        value:
+          partTwo.schedule3ClaimOfRightCredit !== undefined ||
+          partTwo.schedule3ClaimOfRightWaits === true,
+        triggeredByFactKeys: [CLAIM_OF_RIGHT_KEYS.repaid],
+      },
+      {
+        rule: "fallback: Form 965-A has a 2025 triggering event (line 13d)",
+        value: partTwo.schedule3DeferredSection965Gap !== undefined,
+      },
     ],
   });
-  return { ...partTwo, mustFile: { "schedule-3": resolution } };
+  return {
+    ...partTwo,
+    mustFile: { "schedule-3": resolution },
+    missingInputs: { "schedule-3": resolution.value === true ? claimOfRightMissing : [] },
+  };
 }

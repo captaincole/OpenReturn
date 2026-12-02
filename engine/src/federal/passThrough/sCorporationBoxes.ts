@@ -199,8 +199,8 @@ const DEDUCTIONS: BoxTable = [
 
 /*
  * Box 13: each credit; the detail names it. A general business credit goes to
- * Form 3800 (business_credit); code H (Schedule 3 line 13a), the bond credits
- * (Form 8912) and code ZZ are other credits, which have no route yet.
+ * Form 3800 (business_credit); code H goes to Schedule 3 line 13a; the bond
+ * credits (Form 8912) and code ZZ are other credits, which have no route yet.
  */
 const credit = (code: string, label: string, detail: string) =>
   coded("13", code, "business_credit", label, detail);
@@ -227,7 +227,7 @@ const BOX_13: BoxTable = [
   // box-13-credits::b04
   credit("G", "Other rental credits", "other_rental"),
   // box-13-credits::b05
-  otherCredit("H", "Undistributed capital gains credit", "undistributed_capital_gains"),
+  coded("13", "H", "undistributed_capital_gains_credit", "Undistributed capital gains credit"),
   // box-13-credits::b05
   credit("I", "Biofuel producer credit", "biofuel_producer"),
   // box-13-credits::b05

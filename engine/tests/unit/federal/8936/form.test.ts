@@ -241,8 +241,6 @@ describe("Form 8936 Parts II and V", () => {
   });
 
   /* Lines 8 and 21 go to Form 3800 lines 1y and 1aa; its line 38 is Schedule 3 line 6a. */
-  const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason;
-
   it("a business-use credit reaches Form 3800 line 1y, and its line 38 Schedule 3 line 6a", () => {
     const facts = factsWith({ [NEW_KEY]: { ...ELAYNE_NEW_VEHICLE, businessUsePercent: 40 } });
     const run = evaluate(facts);
@@ -265,12 +263,11 @@ describe("Form 8936 Parts II and V", () => {
     expect(typeof run.value("schedule-3", "0.line.6a")).toBe("number");
   });
 
-  it("personal use only: no Form 3800, and line 6a keeps the general reason", () => {
+  it("personal use only: no Form 3800, and line 6a is blank", () => {
     const run = evaluate(base.facts);
     expect(run.files("form-3800")).toBe(false);
-    const line6a = run.field("schedule-3", "0.line.6a");
-    expect(isGap(line6a)).toBe(true);
-    expect(reasonOf(line6a)).toBe("No scenario uses this credit or payment yet.");
+    expect(isGap(run.field("schedule-3", "0.line.6a"))).toBe(false);
+    expect(run.value("schedule-3", "0.line.6a")).toBeUndefined();
   });
 });
 
