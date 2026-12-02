@@ -14,6 +14,11 @@ export const jordanDecisions: AIDecisionRow[] = [
     true,
     "W-2 wages far exceed the single-filer filing threshold.",
   ),
+  dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question, not a fact of the source.",
+  ),
   dec("decisions.scope.filing_status", "single", "Jordan stated single filing status."),
   dec("decisions.scope.has_reportable_sales", true, "1099-B and 1099-DA report sales."),
   dec(

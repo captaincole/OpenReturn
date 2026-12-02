@@ -10,6 +10,11 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 export const androlDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the joint threshold."),
   dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question.",
+  ),
+  dec(
     "decisions.scope.filing_status",
     "married_filing_jointly",
     "Married all year, filing together.",

@@ -10,6 +10,11 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 
 export const nildraDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the single threshold."),
+  dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question.",
+  ),
   dec("decisions.scope.filing_status", "single", "Divorced in 2014; not remarried."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
   dec("decisions.scope.has_reportable_sales", true, "Three sales of shares on a 1099-B."),

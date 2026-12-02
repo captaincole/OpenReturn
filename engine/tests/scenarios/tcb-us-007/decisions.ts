@@ -16,6 +16,11 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 
 export const tcbUs007Decisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the MFS filing threshold."),
+  dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question, not a fact of the source.",
+  ),
   dec("decisions.scope.filing_status", "married_filing_separately", "Answers: married_separately."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity in the answers."),
   dec("decisions.scope.has_reportable_sales", true, "Two Etrade 1099-Bs report one sale each."),

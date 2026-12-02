@@ -10,6 +10,11 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 
 export const bayleDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the single threshold."),
+  dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question.",
+  ),
   dec("decisions.scope.filing_status", "single", "Not married at the end of 2025."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
   dec("decisions.scope.has_reportable_sales", true, "He sold his partnership interest."),

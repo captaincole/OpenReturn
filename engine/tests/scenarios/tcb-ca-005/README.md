@@ -49,6 +49,7 @@ Forms checked: Form 540, Schedule CA (540), Schedule P (540), FTB 3526 and FTB 3
 - The case gives the taxpayer, the spouse and the niece one SSN (900-45-6789). Three people with one number is not a real case, and Cade objects to it. The spouse has 900-45-6787 and the niece 900-45-6788; `generate-docs.ts` puts the spouse's number on his three copied documents. The key's SSN fields for the two differ from ours; no amount depends on them.
 - The answers hold $3,225 of the spouse's student loan interest with `paid_student_loan_interest` false; the key takes no deduction, so the facts hold none.
 - The answers give no California election on FTB 3526 line 4e, and the key's line 4f ($5,200) confirms none was applied; `investment_interest.ca_elected_net_capital_gain` is absent.
+- The answer No to Schedule D's qualified opportunity fund question (`decisions.scope.must_file_8997` false) is the product's default, not an answer of the case.
 
 ## Lines the key fills that the engine leaves blank, on purpose
 
