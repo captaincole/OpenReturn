@@ -275,22 +275,12 @@ describe("Form 4797 waits and gaps", () => {
     expect(evaluate(facts).value("form-4797", "1.line.20_gross_sales_price_col_a")).toBe(350000);
   });
 
-  it("a Part I loss while Form 8582 files makes lines 7–18b and what they send a gap", () => {
+  it("a nonpassive business's Part I loss stays on the form in full while Form 8582 files", () => {
+    // Only a passive activity's loss goes through Form 8582 (passive-loss-limitations::b01; passiveLimit.ts).
     const run = evaluate(base.facts, [decision("decisions.scope.must_file_8582", true)]);
-    expect(run.field("form-4797", "0.line.7_net_section_1231_gain_loss")).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
-    expect(run.field("schedule-1", SCHEDULE_1_LINE_4)).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
-    expect(run.field("schedule-d", SCHEDULE_D_LINE_11)).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
-    // The rows and Part III still print.
     expect(run.value("form-4797", "0.line.2_row2_col_g")).toBe(-2500);
+    expect(run.value("form-4797", "0.line.7_net_section_1231_gain_loss")).toBe(94960);
+    expect(run.value("schedule-1", SCHEDULE_1_LINE_4)).toBe(46400);
     expect(run.value("form-4797", "1.line.31_total_recapture_amounts")).toBe(30500);
   });
 

@@ -32,12 +32,15 @@ answers (last year's Form 8582 is not read).
   tests (`tests/unit/federal/8582/part9Allocation.test.ts`).
 - Schedule E line 22 from Part IX column (e) of the Schedule E form, also for
   C, which has income on line 21.
+- Form 4797 takes the allowed loss from Part IX column (e) on line 2 or 10,
+  "PAL" to the left (`4797/passiveLimit.ts`;
+  `how-to-report-allowed-losses::b05`). The unallowed 1,515 (786 + 419 + 1,310)
+  stays off Form 4797 and carries forward in Part VII. Schedule 1 line 4 takes
+  line 18b, so Form 1040 totals. Form 172 files by its fallback (a rental
+  loss); only its line 1 has an amount.
 - Not covered: Part II and Part VI. With a passive rental's Form 4797 amount,
-  line 6 is a named gap (`8582/magiGap.ts`).
-- Form 4797 does not take the allowed loss yet. Its lines 7 to 18b are a named
-  gap (`8582/QUESTIONS.md`, Proposals). Schedule 1 lines 4 and 10 carry the
-  gap, so Form 1040 lines 8, 9 and 11a and Form 172 line 1 are blank: they
-  are locked blank. Form 172 files by its fallback (a rental loss).
+  line 6 is a named gap (`8582/magiGap.ts`), and Form 4797 lines 7 to 18b take
+  that gap.
 
 ## Hand check
 
@@ -63,3 +66,16 @@ answers (last year's Form 8582 is not read).
 | Sch E line 22 B, C | 5,715, 1,500 | Part IX column (e) of Schedule E |
 | Sch E lines 24–26 | 8,000, 7,215, 785 | 6,000 + 2,000; 5,715 + 1,500 |
 | Allowed in all | 10,000 | 6,810 + 3,190 = line 11 |
+| 4797 line 2 (g) B, C | −714, −1,690 | Part IX column (e) of Form 4797 Part I: 1,500 − 786; 3,000 − 1,310 |
+| 4797 line 10 (g) B | −381 | Part IX column (e) of Form 4797 Part II: 800 − 419 |
+| 4797 line 7, line 11 | −2,404, (2,404) | −714 − 1,690; a loss, so line 11 |
+| 4797 lines 17, 18b | −785, −785 | −381 − 2,404 + 2,000 (line 13); no line 18a |
+| Sch 1 lines 4, 5, 10 | −785, 785, 0 | line 18b; Schedule E line 41; −785 + 785 |
+| 1040 lines 8, 9, 10, 11a, 11b | 0, 142,000, 0, 142,000, 142,000 | Sch 1 line 10; 142,000 + 0; no adjustments |
+| 1040 lines 15, 16 | 126,250, 23,147 | 142,000 − 15,750; 2025 single rates: 1,192.50 + 4,386 + 12,072.50 + 24% × 22,900 = 23,147 |
+| 1040 lines 18, 22, 24 | 23,147 | no Schedule 2 or credits |
+| 1040 lines 33, 37 | 21,500, 1,647 | W-2 box 2; 23,147 − 21,500 |
+| Form 172 line 1 | 126,250 | AGI 142,000 less the standard deduction 15,750 |
+
+Net passive amount: the 10,000 of passive income less the 10,000 allowed is 0,
+which is Schedule 1 line 10 (Schedule E's 785 and Form 4797's −785).

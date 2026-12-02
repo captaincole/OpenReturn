@@ -8,8 +8,8 @@
  * ::line-9b1-through-line-9b3::b01).
  *
  * Column E: the California amount of each line, as the taxpayer states it
- * (facts/kinds/caCaliforniaAmounts.ts; ::column-e-california-amounts::b01).
- * The totals add the lines: line 10 (::line-10-total-3::b01), line 26
+ * (facts/kinds/caCaliforniaAmounts.ts; ::column-e-california-amounts::b01),
+ * except the lines the instructions figure (figuredColumnE.ts). The totals add the lines: line 10 (::line-10-total-3::b01), line 26
  * (::line-26-2::b01) and line 27, "Subtract line 26 from Section B, line 10
  * in column E" (::line-27-total-2::b01).
  */
@@ -19,58 +19,15 @@ import { caCaliforniaAmountKey, type CaStatedAmountLine } from "../../../facts/i
 import { numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { columnD } from "../540nr/lines.js";
+import { figuredColumnE, type ColumnE, type ColumnEContext } from "./figuredColumnE.js";
 import type { ScheduleCa540NRFilingInfo } from "./filingInfo.js";
+import { TOTALS, type PartIILine, type TotalLine } from "./partIILines.js";
 import type { ScheduleCa540NR } from "./types.js";
 
 type Form = FormAccessor<ScheduleCa540NR>;
 type Info = ScheduleCa540NRFilingInfo;
 
-/* The lines that hold a total in every column, and the lines each adds (column E). */
-const TOTALS = {
-  "1z": ["1a", "1b", "1c", "1d", "1e", "1f", "1g", "1h", "1i"],
-  b9a: [
-    "b8b",
-    "b8c",
-    "b8e",
-    "b8g",
-    "b8h",
-    "b8i",
-    "b8j",
-    "b8k",
-    "b8l",
-    "b8m",
-    "b8p",
-    "b8q",
-    "b8r",
-    "b8s",
-    "b8t",
-    "b8u",
-    "b8v",
-    "b8z",
-  ],
-  b10: [
-    "1z",
-    "2b",
-    "3b",
-    "4b",
-    "5b",
-    "7a",
-    "b2a",
-    "b3",
-    "b4",
-    "b5",
-    "b6",
-    "b9a",
-    "b9b1",
-    "b9b2",
-    "b9b3",
-  ],
-  c25: ["c24a", "c24b", "c24d", "c24e", "c24f", "c24g", "c24h", "c24k", "c24z"],
-  c26: ["c12", "c14", "c15", "c16", "c17", "c18", "c19a", "c20", "c21", "c23", "c25"],
-} as const;
-
-export type TotalLine = keyof typeof TOTALS | "c27";
-export type PartIILine = CaStatedAmountLine | TotalLine;
+export type { PartIILine, TotalLine } from "./partIILines.js";
 
 const NEGATIVE_LINES: readonly string[] = ["b9b1", "b9b2", "b9b3"];
 
@@ -123,21 +80,29 @@ export function columnDOf(form: Form, line: PartIILine): number | undefined {
   return columnD(sum(federal), sum(subtractions), sum(additions));
 }
 
-/* A column E amount: a number, blank, waiting for its answer, or a gap. */
-type ColumnE =
-  | { kind: "amount"; value: number }
-  | { kind: "blank" }
-  | { kind: "waits" }
-  | { kind: "gap"; gap: Unsupported };
-
 const isTotal = (line: PartIILine): line is TotalLine => line in TOTALS || line === "c27";
 
+/* A line with an amount in column B or column C: a California difference. */
+const hasAdjustment = (form: Form, line: PartIILine) =>
+  ["subtractions", "additions"].some((column) => !!numberOrBlank(form[fieldOf(line, column)]));
+
+const contextOf = (form: Form, info: Info): ColumnEContext => ({
+  info,
+  columnE: (line) => columnEOf(form, info, line),
+  columnD: (line) => columnDOf(form, line),
+  hasAdjustment: (line) => hasAdjustment(form, line),
+});
+
 /*
- * A stated line: the taxpayer's amount. With none, a line with no column D
- * amount is blank; a line the form asks for waits for its answer; any other
- * line is a gap, because a blank would read as no California income.
+ * A line of the taxpayer's amounts: the figure the instructions give for it
+ * in this case (figuredColumnE.ts), else the stated amount. With none, a line
+ * with no column D amount is blank; a line the form asks for waits for its
+ * answer; any other line is a gap, because a blank would read as no
+ * California income.
  */
 function statedLine(form: Form, info: Info, line: CaStatedAmountLine): ColumnE {
+  const figured = figuredColumnE(line, contextOf(form, info));
+  if (figured !== undefined) return figured;
   const stated = info.californiaAmounts?.[line];
   if (stated !== undefined) return checkedAgainstScheduleR(info, line, roundDollars(stated));
   const total = columnDOf(form, line);
