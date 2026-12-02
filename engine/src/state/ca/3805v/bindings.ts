@@ -5,6 +5,7 @@ import { namesOnReturn } from "../../../federal/returnNames.js";
 import { formatDollars } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { isUnsupportedResult } from "../3801/context.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { carryoverDeductions, type Info, type Read } from "./figures.js";
 import type { SectionALines } from "./lines.js";
 import { CURRENT_ROWS, GENERAL, PRIOR_ROWS, type CarryoverRowLines } from "./partIII.js";
@@ -212,7 +213,7 @@ const bracketed = (value: number) =>
 
 export function register(): void {
   defineForm<Form3805V, Info>("form-3805v", {
-    bindings: form3805VBindings(),
+    bindings: withRdpPartnerGaps(form3805VBindings()),
     formatters: {
       "0.part1.1_adjusted_gross_income": bracketed,
       "0.part1.3a_agi_less_deductions": bracketed,

@@ -9,6 +9,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
 import type { Form3507FilingInfo } from "../3507/filingInfo.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3870FilingInfo } from "./filingInfo.js";
 import { line2, line3 } from "./lines.js";
 import { electedCreditRows, type ElectedCreditRow } from "./rows.js";
@@ -83,7 +84,7 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3870, Info>("form-3870", {
-    bindings: { ...header, ...line1, ...totals },
+    bindings: withRdpPartnerGaps({ ...header, ...line1, ...totals }),
     filesOnlyWithAmountOn: "form-3870.0.line.2_election_refundable_credit_amount",
   });
 }

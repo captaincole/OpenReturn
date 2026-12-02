@@ -13,6 +13,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { isGap } from "../../../federal/3800/cells.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { ratioText } from "../schedule-s/lines.js";
 import { ttaCreditGap, ttaCreditUsed } from "./creditUsed.js";
 import {
@@ -203,6 +204,11 @@ const side1: Bindings = {
 
 export function register(): void {
   defineForm<Form3809, Info>("form-3809", {
-    bindings: { ...header, ...side1, ...scheduleZBindings, ...entityOnlyBindings },
+    bindings: withRdpPartnerGaps({
+      ...header,
+      ...side1,
+      ...scheduleZBindings,
+      ...entityOnlyBindings,
+    }),
   });
 }

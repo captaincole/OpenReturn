@@ -10,6 +10,7 @@
 import { defineForm, type BindingFn, type FormAccessor } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import type { Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { naturalHeritageCreditAvailable, naturalHeritageCreditUsed } from "./creditUsed.js";
 import {
   carryoverOf,
@@ -140,6 +141,6 @@ const lines: Bindings = {
 
 export function register(): void {
   defineForm<Form3503, Info>("form-3503", {
-    bindings: { ...header, ...partIBindings, ...lines },
+    bindings: withRdpPartnerGaps({ ...header, ...partIBindings, ...lines }),
   });
 }

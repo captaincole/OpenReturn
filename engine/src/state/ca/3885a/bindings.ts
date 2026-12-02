@@ -1,9 +1,10 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
-import { METHOD_TEXT, RECOVERY_YEARS } from "../../../federal/4562/assets.js";
+import { METHOD_TEXT, recoveryYearsOf } from "../../../federal/4562/assets.js";
 import { unsupported } from "../../../types.js";
 import { ISODate, isoDate, SSN } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3885AFilingInfo } from "./filingInfo.js";
 import {
   CA_SECTION_179_GAP,
@@ -71,7 +72,11 @@ const line3Rows = rowBindings<CaliforniaAssetRow>("3", (figures) => figures.line
   date_placed_in_service: (row) => ISODate.usSlash(isoDate(row.asset.placedInService)),
   california_basis: (row) => row.basis,
   method: (row) => METHOD_TEXT[row.asset.method],
-  life_or_rate: (row) => lifeText(RECOVERY_YEARS[row.asset.recoveryClass]),
+  // MANUAL EDIT: an ADS asset's period (federal/4562/assets.ts); blank while it waits.
+  life_or_rate: (row) => {
+    const years = recoveryYearsOf(row.asset);
+    return years === undefined ? undefined : lifeText(years);
+  },
   california_depreciation: (row) => row.depreciation,
 });
 
@@ -87,7 +92,7 @@ const line9Rows = rowBindings<CaliforniaAmortizationRow>("9", (figures) => figur
 
 export function register(): void {
   defineForm<Form3885A, Form3885AFilingInfo>("form-3885a", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       "0.header.name": (_, info) =>
         info.taxpayerFirstName && info.taxpayerLastName
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
@@ -120,6 +125,6 @@ export function register(): void {
       "0.line.13_federal_amortization": total((figures) => figures.line13),
       "0.line.14a_california_more": total((figures) => figures.line14a),
       "0.line.14b_california_less": total((figures) => figures.line14b),
-    },
+    }),
   });
 }

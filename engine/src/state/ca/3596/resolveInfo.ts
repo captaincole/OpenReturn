@@ -4,7 +4,11 @@ import {
   farmsOnReturn,
 } from "../../../facts/index.js";
 import { passThroughEntitiesOnReturn } from "../../../federal/passThrough/items.js";
-import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import {
+  californiaFilingStatusOf,
+  resolveMustFile,
+  type ResolverInputs,
+} from "../../../resolverInputs.js";
 import { caEitcChildren } from "../3514/children.js";
 import { answersOf, preparerOf } from "./facts.js";
 import type { Form3596FilingInfo } from "./filingInfo.js";
@@ -62,7 +66,8 @@ export function resolve3596Info(inputs: ResolverInputs): Form3596FilingInfo {
   if (resolution.value !== true) {
     return { mustFile: { "form-3596": resolution }, missingInputs: { "form-3596": [] } };
   }
-  const joint = filingStatusOf(inputs) === "married_filing_jointly";
+  // A joint California return, which an RDP couple files married (baseFilingInfo.ts).
+  const joint = californiaFilingStatusOf(inputs) === "married_filing_jointly";
   const { listed, open } = caEitcChildren(inputs);
   const preparer = preparerOf(inputs);
   const answers = answersOf(inputs);

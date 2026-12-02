@@ -90,7 +90,10 @@ function line14Subtraction(form: Form, info: Info) {
   type HeritageForm = Parameters<typeof naturalHeritageLine12Subtraction>[0];
   const heritage = naturalHeritageLine12Subtraction(form as HeritageForm, info);
   const noHeritage = isGap(heritage) && heritage.reason === LINE_12_SUBTRACTIONS_GAP;
-  if (part === null && noHeritage) return unsupported(LINE_14_REASON);
+  if (part === null && noHeritage) {
+    // MANUAL EDIT: a stated line 13 column B amount (partIIStated.ts) is the line's one figured row.
+    return numberOrBlank(form["5.page2.charity_13_subtractions"]) ?? unsupported(LINE_14_REASON);
+  }
   if (isGap(part)) return unsupported(LINE_14_REASON);
   if (isGap(heritage) && !noHeritage) return heritage;
   if (part === undefined || heritage === undefined) return undefined;

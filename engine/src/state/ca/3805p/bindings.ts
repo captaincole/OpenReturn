@@ -3,6 +3,7 @@
 import { defineForm } from "../../../defineForm.js";
 import { atLeast, roundDollars } from "../../../money.js";
 import { unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3805pFilingInfo } from "./filingInfo.js";
 import { msaOwner, partIIIBindings } from "./partIII.js";
 import type { Form3805p } from "./types.js";
@@ -43,7 +44,7 @@ const FILED_ALONE =
 
 export function register(): void {
   defineForm<Form3805p, Form3805pFilingInfo>("form-3805p", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       ...partIIIBindings,
       "0.header.first_name": (_, info) =>
         ownerField(info, info.taxpayerFirstName, info.spouseFirstName),
@@ -105,7 +106,7 @@ export function register(): void {
           simple * CA_SIMPLE_IRA_EARLY_TAX_RATE + (line3 - simple) * CA_EARLY_DISTRIBUTION_TAX_RATE,
         );
       },
-    },
+    }),
 
     unsupported: {
       "0.part2.line_5_education_able_distributions_in_income": PART_II,

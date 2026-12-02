@@ -11,6 +11,7 @@ import { namesOnReturn } from "../../../federal/returnNames.js";
 import { roundDollars } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3801CRInfo } from "./filingInfo.js";
 import { caPassiveCreditLimitOf } from "./form.js";
 import type { Form3801CRLines } from "./lines.js";
@@ -108,7 +109,7 @@ export const form3801CRBindings = (): Record<string, Rule> => ({
 
 export function register(): void {
   defineForm<Form3801CR, Form3801CRInfo>("form-3801-cr", {
-    bindings: form3801CRBindings() as never,
+    bindings: withRdpPartnerGaps(form3801CRBindings() as never),
     formatters: {
       "0.header.taxpayer_id_number": (value) =>
         SSN.format(value as Parameters<typeof SSN.format>[0]),

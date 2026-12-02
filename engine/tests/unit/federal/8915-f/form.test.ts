@@ -134,7 +134,8 @@ describe("Form 8915-F: no facts, nothing changes", () => {
     );
   });
 
-  it("Form 8606 lines 15b and 25b stay unfigured without a Form 8915-F fact", () => {
+  // Form 8606 QUESTIONS.md 1: no qualified disaster distribution leaves line 15b blank, not a gap.
+  it("Form 8606 line 15b stays blank without a Form 8915-F fact", () => {
     const facts = sorileaScenario.facts.filter((fact) => !isForm(fact));
     const run = evaluateScenario({
       filing: { id: "form-8606-test", taxYear: 2025 },
@@ -147,7 +148,8 @@ describe("Form 8915-F: no facts, nothing changes", () => {
       ?.fields.find(
         (each) => each.fieldId === "form-8606.1.line.15b_qualified_disaster_distributions",
       );
-    expect(line15b?.result).toMatchObject(UNSUPPORTED);
+    expect(line15b?.result.ok).toBe(false);
+    expect(line15b?.result).not.toMatchObject(UNSUPPORTED);
   });
 });
 

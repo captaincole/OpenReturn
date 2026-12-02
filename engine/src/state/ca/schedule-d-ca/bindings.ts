@@ -4,6 +4,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { form4797Files, scheduleDGainFromForm4797 } from "../../../federal/4797/receivers.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { ScheduleDCaFilingInfo } from "./filingInfo.js";
 import {
   adjustment,
@@ -153,7 +154,7 @@ const line12 =
 
 export function register(): void {
   defineForm<ScheduleDCa, ScheduleDCaFilingInfo>("schedule-d-ca", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       "0.header.name": (_, info) =>
         info.scheduleDCaFigures && info.taxpayerFirstName && info.taxpayerLastName
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
@@ -183,6 +184,6 @@ export function register(): void {
       // Lines 12a and 12b (::line-12a::b01, ::line-12b::b01).
       "3.line.12a": line12("line12a"),
       "3.line.12b": line12("line12b"),
-    },
+    }),
   });
 }

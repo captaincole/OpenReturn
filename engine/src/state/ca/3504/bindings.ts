@@ -7,6 +7,7 @@
 
 import { defineForm, type BindingFn } from "../../../defineForm.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3504Copy, Form3504FilingInfo } from "./filingInfo.js";
 import { columnD, dateRange, LINE_2_ROWS, LINE_4_ROWS, LINE_5_PROPERTIES } from "./lines.js";
 import type { Form3504 } from "./types.js";
@@ -161,5 +162,7 @@ const FORM_3504_BINDINGS: Bindings = {
 };
 
 export function register(): void {
-  defineForm<Form3504, Form3504FilingInfo>("form-3504", { bindings: FORM_3504_BINDINGS });
+  defineForm<Form3504, Form3504FilingInfo>("form-3504", {
+    bindings: withRdpPartnerGaps(FORM_3504_BINDINGS),
+  });
 }

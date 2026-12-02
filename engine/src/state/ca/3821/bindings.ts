@@ -10,6 +10,7 @@ import { defineForm, type BindingFn, type FormAccessor } from "../../../defineFo
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { cannabisEquityClaimedOnForm, linesOfForm } from "./creditUsed.js";
 import type { CannabisEquityForm, Form3821FilingInfo } from "./filingInfo.js";
 import {
@@ -119,5 +120,7 @@ const header: Bindings = {
 };
 
 export function register(): void {
-  defineForm<Form3821, Form3821FilingInfo>("form-3821", { bindings: { ...header, ...lines } });
+  defineForm<Form3821, Form3821FilingInfo>("form-3821", {
+    bindings: withRdpPartnerGaps({ ...header, ...lines }),
+  });
 }

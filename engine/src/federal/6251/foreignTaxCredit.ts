@@ -10,6 +10,8 @@ import type { Form1116FilingInfo } from "../1116/filingInfo.js";
 import { isGap } from "../1116/lines.js";
 import { negativeReportingYearTax } from "../8978/receivers.js";
 import { scheduleJRefigure } from "../schedule-j/form.js";
+import { partIGap, type AmtInfo } from "./adjustments.js";
+import { partIIIGap } from "./partIII.js";
 
 type Accessor = { readonly [fieldId: string]: unknown };
 type Value = number | Unsupported | undefined;
@@ -82,13 +84,26 @@ export function line11Of(form: Accessor, info: Form1116FilingInfo): Value {
 }
 
 /*
+ * A gap in Part I (adjustments.ts) or in Part III's worksheets (partIII.ts):
+ * line 7 and every line after it cannot be figured.
+ */
+export function figureGap(form: Accessor, info: AmtInfo): Unsupported | undefined {
+  return partIGap(info) ?? partIIIGap(form, info);
+}
+
+/*
  * Line 11 when it is a gap, else undefined. A gap reads as blank through the
  * accessor, so Schedule 2 lines 2 and 3 and Form 1040 lines 17 and 18 ask here:
- * a missing AMT foreign tax credit must not drop the AMT from the total tax
+ * a missing AMT foreign tax credit, or a Part I or Part III line the engine
+ * cannot figure, must not drop the AMT from the total tax
  * (irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01).
+ * The readers pass their own filing info; it is the whole return's at run time,
+ * so it holds the fields Form 6251 reads.
  */
 export function amtGap(form: Accessor, info: Form1116FilingInfo): Unsupported | undefined {
   if (info.mustFile?.["form-6251"]?.value !== true) return undefined;
+  const early = figureGap(form, info as AmtInfo);
+  if (early) return early;
   const line11 = line11Of(form, info);
   return isGap(line11) ? line11 : undefined;
 }

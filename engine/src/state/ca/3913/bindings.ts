@@ -3,6 +3,7 @@
 import { defineForm } from "../../../defineForm.js";
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3913FilingInfo } from "./filingInfo.js";
 import type { Form3913Lines } from "./lines.js";
 import type { Form3913 } from "./types.js";
@@ -21,7 +22,7 @@ function lineOf<T extends number | string>(
 
 export function register(): void {
   defineForm<Form3913, Form3913FilingInfo>("form-3913", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       "0.header.names_on_return": (_, info) => namesOnReturn(info),
       "0.header.ssn_or_itin": (_, info) => info.taxpayerSSN,
       /*
@@ -45,6 +46,6 @@ export function register(): void {
       "0.line.5_line_3_more_than_line_4": lineOf((form) => yesNo(form.line5Yes)),
       // MANUAL EDIT: the amount prints only under Yes: "Enter the result here".
       "0.line.5_moving_expense_deduction": lineOf((form) => form.line5),
-    },
+    }),
   });
 }

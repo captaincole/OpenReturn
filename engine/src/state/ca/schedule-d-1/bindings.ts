@@ -7,6 +7,7 @@ import type { PartIIIColumn, SaleRow } from "../../../federal/4797/properties.js
 import { namesOnReturn } from "../../../federal/returnNames.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { SSN } from "../../../values.js";
+import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import { COLUMNS_PER_COPY, ROWS_PER_COPY, entryOnCopy } from "./copies.js";
 import type { ScheduleD1FilingInfo } from "./filingInfo.js";
 import type { ScheduleD1Lines } from "./lines.js";
@@ -20,9 +21,11 @@ type Bindings = Partial<{
 type LineFn<T> = (form: unknown, info: ScheduleD1FilingInfo) => T | Unsupported | undefined;
 
 /*
- * MANUAL EDIT: lines 3, 14 and 18a (federal Form 4684 Section B), 4 and 15 (FTB
- * 3805E) and 5 and 16 (federal Form 8824) are in `unsupported` below. Line 29f is
- * "for corporations only": blank on an individual return.
+ * MANUAL EDIT: lines 4 and 15 take FTB 3805E, and lines 5 and 16 federal Form
+ * 8824 with California amounts (received.ts). Lines 3, 14 and 18a take federal
+ * Form 4684 Section B, which the engine does not model: blank, or a gap when a
+ * federal total holds such an amount (casualtyLineOf). Line 29f is "for
+ * corporations only": blank on an individual return.
  */
 
 const copyIndexOf = (info: ScheduleD1FilingInfo): number => info.scheduleD1CopyIndex ?? 0;
@@ -52,14 +55,52 @@ function summaryLineOf(pick: (lines: ScheduleD1Lines) => number | undefined): Li
   };
 }
 
-/* MANUAL EDIT: columns (a)–(g) of the line 2 and line 10 rows (federal properties.ts saleRow). */
+/*
+ * A line another form sends (lines 4, 5, 15 and 16): that form's gap holds the
+ * line, on the first copy, unless the whole schedule is a gap.
+ */
+function receivedLineOf(
+  gapOf: (info: ScheduleD1FilingInfo) => string | undefined,
+  pick: (lines: ScheduleD1Lines) => number | undefined,
+): LineFn<number> {
+  return (form, info) => {
+    const gap = gapOf(info);
+    if (gap && !info.scheduleD1Gap && copyIndexOf(info) === 0) return unsupported(gap);
+    return lineOf(pick)(form, info);
+  };
+}
+
+/*
+ * Lines 3, 14 and 18a: "Gain, if any, from federal Form 4684, line 39", "Net
+ * gain or (loss) from federal Form 4684, lines 31 and 38a (completed using
+ * California amounts)" and the line 11 loss "from federal Form 4684, Section B,
+ * Part II, column (b)(ii)" (the form; ca-540-sched-d1-inst-2025::sec::part-ii::b03).
+ * Only Form 4684 Section B (business and income-producing property) has these
+ * lines, and the engine has no fact for such a casualty: the casualty fact is
+ * personal-use property (Section A), whose amounts go to Schedule A and Schedule
+ * D. So the lines are blank in every case the engine models. When federal Form
+ * 4797 ever holds a Section B amount, the casualty gap holds them (lines.ts
+ * federalHasUntakenPart).
+ */
+const casualtyLineOf: LineFn<number> = (_, info) => {
+  if (info.scheduleD1Gap) return unsupported(info.scheduleD1Gap);
+  if (info.scheduleD1CasualtyGap && copyIndexOf(info) === 0) {
+    return unsupported(info.scheduleD1CasualtyGap);
+  }
+  return undefined;
+};
+
+/*
+ * MANUAL EDIT: columns (a)–(g) of the line 2 and line 10 rows (federal properties.ts
+ * saleRow). An FTB 3805E row prints "FTB 3805E" and column (g) only (lines.ts).
+ */
 const ROW_COLUMNS: Array<[string, (row: SaleRow) => Value]> = [
   ["a", (row) => row.description],
-  ["b", (row) => printedDate(row.dateAcquired)],
-  ["c", (row) => printedDate(row.dateSold)],
-  ["d", (row) => row.grossSalesPrice],
+  ["b", (row) => (row.fromForm6252 ? undefined : printedDate(row.dateAcquired))],
+  ["c", (row) => (row.fromForm6252 ? undefined : printedDate(row.dateSold))],
+  ["d", (row) => (row.fromForm6252 ? undefined : row.grossSalesPrice)],
   ["e", (row) => row.depreciation],
-  ["f", (row) => row.costPlusExpense],
+  ["f", (row) => (row.fromForm6252 ? undefined : row.costPlusExpense)],
   ["g", (row) => row.gainOrLoss],
 ];
 
@@ -178,6 +219,17 @@ const PART_I_AND_II: Bindings = {
   "0.line.1a_gross_proceeds_1099b_1099s": lineOf((lines) => lines.line1a),
   "0.line.1b_macrs_partial_disposition_gain": lineOf((lines) => lines.line1b),
   "0.line.1c_macrs_partial_disposition_loss": lineOf((lines) => lines.line1c),
+  "0.line.3_gain_from_form_4684": casualtyLineOf,
+  // MANUAL EDIT: line 4, FTB 3805E line 26 or 37 of business property held more than one year.
+  "0.line.4_section_1231_installment_gain": receivedLineOf(
+    (info) => info.scheduleD1InstallmentGaps?.line4,
+    (lines) => lines.line4,
+  ),
+  // MANUAL EDIT: line 5, Form 8824's section 1231 gain or (loss) with California amounts (b-special-rules::b01).
+  "0.line.5_section_1231_like_kind_gain_loss": receivedLineOf(
+    (info) => info.scheduleD1ExchangeGap,
+    (lines) => lines.line5,
+  ),
   // Line 6 is line 35 when a gain; lines 7–12 net the section 1231 gains (part-i::b02, b03; part-ii::b01).
   "0.line.6_gain_from_line_35": lineOf((lines) => lines.line6),
   "0.line.7_net_section_1231_gain_loss": summaryLineOf((lines) => lines.line7),
@@ -187,7 +239,19 @@ const PART_I_AND_II: Bindings = {
   "0.line.11_loss_from_line_7": summaryLineOf((lines) => lines.line11),
   "0.line.12_gain_from_line_7_or_8": summaryLineOf((lines) => lines.line12),
   "0.line.13_gain_from_line_34": lineOf((lines) => lines.line13),
+  "0.line.14_net_gain_loss_form_4684": casualtyLineOf,
+  // MANUAL EDIT: line 15, FTB 3805E line 25 or 36 (part-ii::b01).
+  "0.line.15_ordinary_gain_installment_sales": receivedLineOf(
+    (info) => info.scheduleD1InstallmentGaps?.line15,
+    (lines) => lines.line15,
+  ),
+  // MANUAL EDIT: line 16, Form 8824's ordinary gain or (loss) with California amounts (b-special-rules::b01).
+  "0.line.16_ordinary_like_kind_gain_loss": receivedLineOf(
+    (info) => info.scheduleD1ExchangeGap,
+    (lines) => lines.line16,
+  ),
   "0.line.17_total_ordinary_gain_loss": summaryLineOf((lines) => lines.line17),
+  "0.line.18a_form_4684_loss_in_line_11": casualtyLineOf,
   "0.line.18b_redetermined_gain_loss": summaryLineOf((lines) => lines.line18b),
   // MANUAL EDIT: Part II Section B, lines 19–21 (part-ii::b03).
   "1.line.19_federal_ordinary_gain_loss": summaryLineOf((lines) => lines.line19),
@@ -202,7 +266,7 @@ const PART_I_AND_II: Bindings = {
 
 export function register(): void {
   defineForm<ScheduleD1, ScheduleD1FilingInfo>("schedule-d-1", {
-    bindings: {
+    bindings: withRdpPartnerGaps({
       ...rowBindings(),
       ...partIIIBindings(),
       ...partIVBindings(),
@@ -211,24 +275,7 @@ export function register(): void {
         info.scheduleD1 || info.scheduleD1Gap ? namesOnReturn(info) : undefined,
       "0.header.taxpayer_id_number": (_, info) =>
         info.scheduleD1 || info.scheduleD1Gap ? info.taxpayerSSN : undefined,
-    },
-
-    unsupported: {
-      "0.line.3_gain_from_form_4684":
-        "Federal Form 4684 Section B (business and income-producing property) is not modeled: no line 39 gain reaches Schedule D-1.",
-      "0.line.14_net_gain_loss_form_4684":
-        "Federal Form 4684 Section B (business and income-producing property) is not modeled: no lines 31 and 38a amount reaches Schedule D-1.",
-      "0.line.18a_form_4684_loss_in_line_11":
-        "Line 18a needs a loss from federal Form 4684 Section B, Part II, column (b)(ii); Form 4684 Section B is not modeled.",
-      "0.line.4_section_1231_installment_gain":
-        "The engine does not carry an FTB 3805E (installment sales) line 26 or 37 section 1231 gain to Schedule D-1 yet; lines 7 to 21 are a gap when one is sent.",
-      "0.line.15_ordinary_gain_installment_sales":
-        "The engine does not carry an FTB 3805E (installment sales) line 25 or 36 ordinary gain to Schedule D-1 yet; lines 7 to 21 are a gap when one is sent.",
-      "0.line.5_section_1231_like_kind_gain_loss":
-        "Federal Form 8824 (like-kind exchanges) has no rules: no section 1231 gain or loss reaches Schedule D-1.",
-      "0.line.16_ordinary_like_kind_gain_loss":
-        "Federal Form 8824 (like-kind exchanges) has no rules: no ordinary gain or loss reaches Schedule D-1.",
-    },
+    }),
 
     formatters: {
       "0.header.taxpayer_id_number": (value) =>

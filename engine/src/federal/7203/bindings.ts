@@ -5,45 +5,25 @@
  * passThrough/basis.ts, which the basis stage of the loss limits reads too.
  * One copy for each S corporation K-1 that files the form (resolveInfo.ts).
  * A line is blank while the holding lacks an answer, and the K-1's reason when
- * the computation does not handle the case. QUESTIONS.md lists the doubts.
+ * the computation does not handle the case. Part II is in partII.ts.
+ * QUESTIONS.md lists the doubts, DECISIONS.md the decisions.
  */
 
 import { defineForm, type FormSpec } from "../../defineForm.js";
 import { unsupported } from "../../types.js";
 import {
-  figureBasis,
+  soldSomeShares,
   type BasisFigures,
-  type DebtBasisLines,
   type IncreaseLine,
   type PartIIILine,
   type PartIIIRow,
 } from "../passThrough/basis.js";
-import type { PassThroughEntity } from "../passThrough/items.js";
+import { aboveZero, entityOf, fromFigures, type Fn, type Info } from "./figures.js";
 import type { Form7203FilingInfo } from "./filingInfo.js";
+import { partIIBindings } from "./partII.js";
 import type { Form7203 } from "./types.js";
 
-type Info = Form7203FilingInfo;
-type Fn = (form: unknown, info: Info) => unknown;
 type Spec = FormSpec<Form7203, Info>;
-
-const entityOf = (info: Info): PassThroughEntity | undefined =>
-  info.form7203Entities?.[info.form7203CopyIndex ?? 0];
-
-/* A line from the figures: blank while they wait, the reason when they cannot be figured. */
-function fromFigures(read: (figures: BasisFigures) => unknown): Fn {
-  return (_, info) => {
-    const entity = entityOf(info);
-    if (!entity) return undefined;
-    const outcome = figureBasis(entity);
-    if (outcome.kind === "waiting") return undefined;
-    if (outcome.kind === "unsupported") return unsupported(outcome.reason);
-    return read(outcome.figures);
-  };
-}
-
-/* An amount the form prints only when it is more than 0 (a row with nothing to enter). */
-const aboveZero = (amount: number | undefined) =>
-  amount !== undefined && amount > 0 ? amount : undefined;
 
 /*
  * Lines 8 to 14 when line 7 is more than 0, and lines 11 to 14 when line 10 is:
@@ -73,6 +53,36 @@ function shareholder(info: Info): { name?: string; id?: string } {
   };
 }
 
+const PARTIAL_SALE =
+  "A sale or redemption of part of the stock needs two Forms 7203, one to the date of the sale and one to the year end, each describing the period it covers (irs-7203-inst-2025::sec::item-c::b01, ::line-13::b01), which the engine does not print.";
+
+/*
+ * Item C: "If there is a partial stock sale or partial redemption, you may
+ * file more than one Form 7203 and provide a description of what period the
+ * form covers" (irs-7203-inst-2025::sec::item-c::b01). One form covers all of
+ * the stock otherwise, so the item is blank.
+ */
+const stockBlock: Fn = (_, info) => {
+  const entity = entityOf(info);
+  return entity && soldSomeShares(entity) ? unsupported(PARTIAL_SALE) : undefined;
+};
+
+/*
+ * Item D(5): 'check "Other" and enter the method by which you acquired your
+ * stock' (::item-d::b01); item E: a Regulations section 1.1367-1(g) election
+ * in effect (::item-e::b01), unchecked without one.
+ */
+const otherMethod: Fn = (_, info) => {
+  const entity = entityOf(info);
+  return entity?.holding?.stockAcquiredAs === "other"
+    ? entity.stockBasis?.stockAcquiredDescription
+    : undefined;
+};
+const election: Fn = (_, info) => {
+  const entity = entityOf(info);
+  return entity ? entity.stockBasis?.section1367Election === true : undefined;
+};
+
 function headerBindings(): Record<string, Fn> {
   const acquired = Object.fromEntries(
     Object.entries(ACQUIRED_AS).map(([field, answer]): [string, Fn] => [
@@ -88,6 +98,9 @@ function headerBindings(): Record<string, Fn> {
     "0.header.identifying_number": (_, info) => shareholder(info).id,
     "0.header.a_s_corporation_name": (_, info) => entityOf(info)?.name,
     "0.header.b_employer_identification_number": (_, info) => entityOf(info)?.ein,
+    "0.header.c_stock_block": stockBlock,
+    "0.header.d5_other_description": otherMethod,
+    "0.header.e_section_1367_election": election,
     ...acquired,
   };
 }
@@ -102,7 +115,21 @@ const INCREASE_FIELDS: Record<IncreaseLine, string> = {
   "3g": "0.line.3g_net_capital_gains",
   "3h": "0.line.3h_net_section_1231_gain",
   "3i": "0.line.3i_other_income",
+  "3j": "0.line.3j_excess_depletion_adjustment",
   "3k": "0.line.3k_tax_exempt_income",
+  "3l": "0.line.3l_recapture_business_credits",
+  "3m": "0.line.3m_other_items_increase_basis",
+};
+
+/*
+ * Line 13 (::line-13::b01): other decreases, and under the election the
+ * nondeductible expenses of lines 8a to 8c. A partial sale's reduction needs
+ * the second form.
+ */
+const line13: Fn = (form, info) => {
+  const entity = entityOf(info);
+  if (entity && soldSomeShares(entity)) return unsupported(PARTIAL_SALE);
+  return afterLine10((figures) => aboveZero(figures.stock.line13))(form, info);
 };
 
 /* Part I (irs-7203-inst-2025::sec::part-i::b01 to ::line-13::b01). */
@@ -124,51 +151,15 @@ function partIBindings(): Record<string, Fn> {
     "0.line.6_distributions": fromFigures((figures) => aboveZero(figures.stock.line6)),
     "0.line.7_stock_basis_after_distributions": fromFigures((figures) => figures.stock.line7),
     "0.line.8a_nondeductible_expenses": afterLine7((figures) => aboveZero(figures.stock.line8a)),
+    "0.line.8b_depletion_oil_gas": afterLine7((figures) => aboveZero(figures.stock.line8b)),
+    "0.line.8c_business_credits": afterLine7((figures) => aboveZero(figures.stock.line8c)),
     "0.line.9_total_basis_decreases": afterLine7((figures) => figures.stock.line9),
     "0.line.10_stock_basis_before_loss_items": fromFigures((figures) => figures.stock.line10),
     "0.line.11_allowable_loss_deduction_items": afterLine10((figures) => figures.stock.line11),
     "0.line.12_debt_basis_restoration": afterLine10((figures) => aboveZero(figures.stock.line12)),
+    "0.line.13_other_items_decrease_basis": line13,
     "0.line.14_total_loss_restoration_other": afterLine10((figures) => figures.stock.line14),
     "0.line.15_stock_basis_end": fromFigures((figures) => figures.stock.line15),
-  };
-}
-
-/* Part II column (d), the total of the loans; lines with no amount stay blank. */
-const DEBT_FIELDS: Array<[string, (debt: DebtBasisLines) => number | undefined]> = [
-  ["0.line.16_loan_balance_beginning_col_d", (debt) => debt.line16],
-  ["0.line.17_additional_loans_col_d", (debt) => aboveZero(debt.line17)],
-  ["0.line.18_loan_balance_before_repayment_col_d", (debt) => debt.line18],
-  ["0.line.20_loan_balance_end_col_d", (debt) => debt.line20],
-  ["1.line.21_debt_basis_beginning_col_d", (debt) => debt.line21],
-  ["1.line.22_amount_from_line_17_col_d", (debt) => aboveZero(debt.line22)],
-  ["1.line.23_debt_basis_restoration_col_d", (debt) => aboveZero(debt.line23)],
-  ["1.line.24_debt_basis_before_repayment_col_d", (debt) => debt.line24],
-  ["1.line.27_debt_basis_before_nondeductible_col_d", (debt) => debt.line27],
-  ["1.line.28_nondeductible_expenses_excess_col_d", (debt) => aboveZero(debt.line28)],
-  ["1.line.29_debt_basis_before_losses_col_d", (debt) => debt.line29],
-  ["1.line.30_allowable_losses_excess_col_d", (debt) => aboveZero(debt.line30)],
-  ["1.line.31_debt_basis_end_col_d", (debt) => debt.line31],
-];
-
-/*
- * Part II (irs-7203-inst-2025::sec::part-ii::b01 to ::line-30::b01), only for a
- * shareholder with loans. Lines 19, 26 and 32 to 34 stay blank: a loan
- * repayment stops the computation (basis.ts), so none reaches the form.
- */
-function partIIBindings(): Record<string, Fn> {
-  const blankWithoutRepayment = fromFigures(() => undefined);
-  return {
-    ...Object.fromEntries(
-      DEBT_FIELDS.map(([field, read]): [string, Fn] => [
-        field,
-        fromFigures((figures) => (figures.debt ? read(figures.debt) : undefined)),
-      ]),
-    ),
-    "0.line.19_principal_debt_repayment_col_d": blankWithoutRepayment,
-    "1.line.26_nontaxable_debt_repayment_col_d": blankWithoutRepayment,
-    "1.line.32_repayment_col_d": blankWithoutRepayment,
-    "1.line.33_nontaxable_repayments_col_d": blankWithoutRepayment,
-    "1.line.34_reportable_gain_col_d": blankWithoutRepayment,
   };
 }
 
@@ -240,39 +231,6 @@ function partIIIBindings(): Record<string, Fn> {
   return Object.fromEntries([...lines, ...totals]);
 }
 
-const ONE_TOTAL =
-  "The holding gives one total for all of the shareholder's loans, so the engine fills column (d) only; one column for each formal note is not modeled.";
-
-/* The Part II fields of columns (a) to (c), and the loan kind checkboxes. */
-function perLoanFields(): Record<string, string> {
-  const stems = [
-    "0.line.16_loan_balance_beginning",
-    "0.line.17_additional_loans",
-    "0.line.18_loan_balance_before_repayment",
-    "0.line.19_principal_debt_repayment",
-    "0.line.20_loan_balance_end",
-    "1.line.21_debt_basis_beginning",
-    "1.line.22_amount_from_line_17",
-    "1.line.23_debt_basis_restoration",
-    "1.line.24_debt_basis_before_repayment",
-    "1.line.25_repayment_basis_ratio",
-    "1.line.26_nontaxable_debt_repayment",
-    "1.line.27_debt_basis_before_nondeductible",
-    "1.line.28_nondeductible_expenses_excess",
-    "1.line.29_debt_basis_before_losses",
-    "1.line.30_allowable_losses_excess",
-    "1.line.31_debt_basis_end",
-    "1.line.32_repayment",
-    "1.line.33_nontaxable_repayments",
-    "1.line.34_reportable_gain",
-    "0.line.section_a_formal_note",
-    "0.line.section_a_open_account",
-  ];
-  return Object.fromEntries(
-    stems.flatMap((stem) => ["a", "b", "c"].map((column) => [`${stem}_col_${column}`, ONE_TOTAL])),
-  );
-}
-
 export function register(): void {
   defineForm<Form7203, Form7203FilingInfo>("form-7203", {
     bindings: {
@@ -281,24 +239,5 @@ export function register(): void {
       ...partIIBindings(),
       ...partIIIBindings(),
     } as Spec["bindings"],
-    unsupported: {
-      "0.header.c_stock_block":
-        "No fact gives a stock block; one form covers all of the shareholder's stock (irs-7203-inst-2025::sec::item-c::b01).",
-      "0.header.d5_other_description":
-        "No fact describes another way the stock was acquired (item D(5)).",
-      "0.header.e_section_1367_election":
-        "No fact gives a Regulations section 1.1367-1(g) election; the engine figures basis without it (item E).",
-      "0.line.3j_excess_depletion_adjustment":
-        "No K-1 item gives the excess depletion adjustment (line 3j).",
-      "0.line.3l_recapture_business_credits":
-        "A K-1 credit recapture's effect on basis is not modeled (line 3l): the K-1 is unsupported.",
-      "0.line.3m_other_items_increase_basis": "No fact gives other items that increase basis.",
-      "0.line.8b_depletion_oil_gas": "Oil and gas depletion (line 8b) is not modeled.",
-      "0.line.8c_business_credits":
-        "A K-1 credit's effect on basis (line 8c) is not modeled: the K-1 is unsupported.",
-      "0.line.13_other_items_decrease_basis":
-        "No fact gives other decreases (line 13): a sale of part of the stock stops the K-1.",
-      ...perLoanFields(),
-    } as Spec["unsupported"],
   });
 }

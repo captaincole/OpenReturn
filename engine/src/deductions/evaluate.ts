@@ -266,13 +266,21 @@ function comparisonOf(
   const bound: Changes = items.some((state) => state.status === "for_cpa")
     ? { [MORTGAGE_KEYS.outstandingPrincipalForm1098]: 0 }
     : {};
+  /*
+   * California's standard deduction takes the California filing status (an
+   * RDP couple files married/RDP there). On an RDP filing Schedule CA line 29
+   * is a named gap, so the California side has no itemized total and the
+   * comparison leaves it out, as it does for any gap.
+   */
+  const caStatus = info.californiaFilingStatus;
   const comparison = compareDeductions({
     totals: totalsOf(Object.keys(bound).length > 0 ? run(bound) : pass),
     standards: {
       federal: federalStandard,
-      ca: files(info, "form-540")
-        ? lookupStandardDeduction("state-ca", 2025, info.filingStatus)
-        : undefined,
+      ca:
+        files(info, "form-540") && caStatus
+          ? lookupStandardDeduction("state-ca", 2025, caStatus)
+          : undefined,
     },
     whatIfs: whatIfs(items, stated, assumedKeys, run, bound),
   });

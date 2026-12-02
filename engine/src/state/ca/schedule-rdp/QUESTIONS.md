@@ -123,12 +123,18 @@ person decides.
    every California form reads `californiaFilingStatus` (a mechanical change,
    no value changes on other returns), or each form takes the RDP gap. FTB
    3532's must-file rule already reads it.
+   Done: every California form that figures an amount wraps its bindings in
+   `withRdpPartnerGaps` (`rdpFiling.ts`), so on an RDP filing only its header
+   and signing fields print. FTB 3840 (one exchange's amounts), FTB 3872 and
+   FTB 3596 (no amounts) read the California status instead. The resolvers
+   of the gapped forms still decide who files with the federal status.
 3. **Form 540NR and Form 540 2EZ.** Before: every line is a named gap on an
    RDP filing. After: Form 540NR takes line 27 on line 13, once each
    partner's California-source amounts have a fact (proposal 1).
 4. **The deductions comparison** (`deductions/evaluate.ts`). Before: it looks
    up the California standard deduction with the federal status. After: it
-   reads the California status.
+   reads the California status. Done; on an RDP filing Schedule CA line 29 is
+   a named gap, so the comparison has no California side.
 5. **The California filing status is a stated fact, `filing_status.california`.**
    Before: the federal status is the decision `decisions.scope.filing_status`;
    the California one follows `filing_status.ca_hoh_marital_status` (FTB
