@@ -1,6 +1,7 @@
 /*
- * Schedule D's reads of the Form 8949 sales: column (g) of each box and the
- * Part II rows of the 28% Rate Gain Worksheet (lines 1 and 2). Sources: Form
+ * Schedule D's reads of the Form 8949 sales: the Part II rows of the 28% Rate
+ * Gain Worksheet (lines 1 and 2). Column (g) of each box is Form 8949's total
+ * (tests/unit/federal/8949). Sources: Form
  * 8949 instructions, columns (f) and (g) (irs-8949-inst-2025::sec::part-ii::b29,
  * b31, b36); Schedule D instructions, Exclusion of Gain on QSB Stock and line 18
  * (irs-1040sd-inst-2025::sec::exclusion-of-gain-on-qualified::b01, line-18::b02).
@@ -9,8 +10,8 @@
 import { describe, expect, it } from "vitest";
 import type { Form8949Box, TradeFactValue } from "../../../../src/facts/index.js";
 import type { BoxedTrade } from "../../../../src/federal/8949/copyPlan.js";
+import { rowAdjustment } from "../../../../src/federal/8949/lines.js";
 import {
-  adjustmentsByBox,
   dateNumber,
   salesRate28,
   section1202Entry,
@@ -24,42 +25,8 @@ const sale = (
   box,
   basis: trade.costBasis,
   trade: { tradeId: "t", description: "x", dateSold: "06/01/2025", proceeds: 0, ...trade },
+  adjustment: rowAdjustment(trade.adjustmentCode, trade.adjustmentAmount, box),
   ...extra,
-});
-
-describe("column (g) of each box", () => {
-  it("adds the rows' adjustments of a box, with cents kept", () => {
-    const trades = [
-      sale("partI.boxA", { proceeds: 8000, costBasis: 10000, adjustmentAmount: 1200.4 }),
-      sale("partI.boxA", { proceeds: 1000, costBasis: 900, adjustmentAmount: 0.4 }),
-      sale("partII.boxD", { proceeds: 500, costBasis: 100 }),
-    ];
-    const totals = adjustmentsByBox(trades);
-    expect(Object.keys(totals)).toEqual(["partI.boxA"]);
-    expect(totals["partI.boxA"]).toBeCloseTo(1200.8, 6);
-  });
-
-  it("has no entry for a box whose rows hold no adjustment", () => {
-    expect(adjustmentsByBox([sale("partII.boxD", { proceeds: 500, adjustmentAmount: 0 })])).toEqual(
-      {},
-    );
-  });
-
-  it("nets a row with more than one code (part-ii::b29: $5,000 − $1,000 = $4,000)", () => {
-    const trades = [sale("partII.boxF", { adjustmentCode: "BO", adjustmentAmount: 4000 })];
-    expect(adjustmentsByBox(trades)).toEqual({ "partII.boxF": 4000 });
-  });
-
-  // irs-8949-inst-2025::sec::part-ii::b29, b30: the main home example.
-  it("takes the example's ($220,000) for a home sale with codes E and H", () => {
-    const home = sale("partII.boxF", {
-      proceeds: 320000,
-      costBasis: 100000,
-      adjustmentCode: "EH",
-      adjustmentAmount: -220000,
-    });
-    expect(adjustmentsByBox([home])).toEqual({ "partII.boxF": -220000 });
-  });
 });
 
 describe("the dates of a section 1202 exclusion", () => {

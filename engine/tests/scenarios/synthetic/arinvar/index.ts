@@ -13,8 +13,7 @@ import { arinvarDecisions } from "./decisions.js";
 import { arinvarExpected } from "./expected.js";
 import { ARINVAR_TAX_YEAR, ARINVAR_USER_ID, arinvarFacts } from "./facts.js";
 
-/* Form 8949 is left out: its column (g) rows are not printed yet (schedule-d/QUESTIONS.md). */
-const FORM_IDS = ["schedule-b", "schedule-d", "form-1040"];
+const FORM_IDS = ["form-8949", "schedule-b", "schedule-d", "form-1040"];
 
 export const arinvarScenario: Scenario = {
   name: "arinvar",

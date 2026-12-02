@@ -13,6 +13,52 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  "form-8949": {
+    engineFields: {
+      // Row 1 — (d) Proceeds (sales price)
+      "form-8949.0.part1.row1_proceeds": 8000,
+      // Row 1 — (e) Cost or other basis
+      "form-8949.0.part1.row1_cost_basis": 10000,
+      // Row 1 — (g) Amount of adjustment
+      "form-8949.0.part1.row1_adjustment_amount": 1200,
+      // Row 1 — (h) Gain or (loss)
+      "form-8949.0.part1.row1_gain_loss": -800,
+      // Line 2 Totals — (d) Proceeds (sales price)
+      "form-8949.0.part1.totals_proceeds": 8000,
+      // Line 2 Totals — (e) Cost or other basis
+      "form-8949.0.part1.totals_cost_basis": 10000,
+      // Line 2 Totals — (g) Amount of adjustment
+      "form-8949.0.part1.totals_adjustment_amount": 1200,
+      // Line 2 Totals — (h) Gain or (loss)
+      "form-8949.0.part1.totals_gain_loss": -800,
+      // Row 1 — (d) Proceeds (sales price)
+      "form-8949.1.part2.row1_proceeds": 30000,
+      // Row 1 — (e) Cost or other basis
+      "form-8949.1.part2.row1_cost_basis": 18000,
+      // Row 1 — (h) Gain or (loss)
+      "form-8949.1.part2.row1_gain_loss": 12000,
+      // Row 2 — (d) Proceeds (sales price)
+      "form-8949.1.part2.row2_proceeds": 7000,
+      // Row 2 — (e) Cost or other basis
+      "form-8949.1.part2.row2_cost_basis": 9000,
+      // Row 2 — (g) Amount of adjustment
+      "form-8949.1.part2.row2_adjustment_amount": 600,
+      // Row 2 — (h) Gain or (loss)
+      "form-8949.1.part2.row2_gain_loss": -1400,
+      // Line 2 Totals — (d) Proceeds (sales price)
+      "form-8949.1.part2.totals_proceeds": 37000,
+      // Line 2 Totals — (e) Cost or other basis
+      "form-8949.1.part2.totals_cost_basis": 27000,
+      // Line 2 Totals — (g) Amount of adjustment
+      "form-8949.1.part2.totals_adjustment_amount": 600,
+      // Line 2 Totals — (h) Gain or (loss)
+      "form-8949.1.part2.totals_gain_loss": 10600,
+    },
+    renderedChecked: [
+      "form-8949.0.part1.box_a_short_term_basis_reported",
+      "form-8949.1.part2.box_d_long_term_basis_reported",
+    ],
+  },
   "schedule-b": {
     engineFields: {
       // Line 5 — Amount (row 1)

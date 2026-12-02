@@ -1,6 +1,6 @@
 /*
- * The resolver's part for the sales: the column (g) adjustments of each Form
- * 8949 box, the Part II rows of the 28% Rate Gain Worksheet, and the stated
+ * The resolver's part for the sales: the Part II rows of the 28% Rate Gain
+ * Worksheet, and the stated
  * collectibles part of the other forms' amounts (its line 3). Also the
  * must-file fallback of a Form 8824 exchange.
  */
@@ -11,13 +11,12 @@ import { sendsToScheduleD } from "../8824/receivers.js";
 import { resolve8824Info } from "../8824/resolveInfo.js";
 import { resolve8997Info } from "../8997/resolveInfo.js";
 import type { ScheduleDFilingInfo } from "./filingInfo.js";
-import { adjustmentsByBox, salesRate28 } from "./sales.js";
+import { salesRate28 } from "./sales.js";
 
 export function scheduleDSalesInfo(
   inputs: ResolverInputs,
-): Pick<ScheduleDFilingInfo, "form8949Adjustments" | "salesRate28" | "collectiblesGainOtherForms"> {
+): Pick<ScheduleDFilingInfo, "salesRate28" | "collectiblesGainOtherForms"> {
   return {
-    form8949Adjustments: adjustmentsByBox(inputs.trades.boxed),
     salesRate28: salesRate28(inputs.trades.boxed),
     collectiblesGainOtherForms: num(inputs, COLLECTIBLES_GAIN_OTHER_FORMS_KEY),
   };

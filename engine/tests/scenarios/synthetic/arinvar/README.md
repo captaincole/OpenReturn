@@ -4,9 +4,9 @@ Arinvar Coldmere is single and lives in Spokane, Washington. Every name and amou
 
 She has one W-2. Her broker's 1099-B reports five sales, and she sold two things privately. Each of the six Form 8949 boxes holds a sale with a column (g) adjustment: wash sales (code W), selling expenses (code E) and collectibles (code C). A gold trust and a painting are collectibles held more than a year. Her REIT fund's 1099-DIV has capital gain distributions with unrecaptured section 1250 gain (box 2b) and a collectibles gain (box 2d). She carries a capital loss over from last year. She held no qualified opportunity fund investment. She takes the standard deduction. The return is federal only: Washington has no income tax.
 
-The scenario fills Schedule D lines 1b through 3 and 8b through 10 with all four columns, both carryover lines, line 18 (the 28% Rate Gain Worksheet) and line 19 (the Unrecaptured Section 1250 Gain Worksheet, without Form 4797). Line 20 is No, so Form 1040 line 16 comes from the Schedule D Tax Worksheet. Form 8949 is not in the scenario: it does not print column (g) yet. The examples of the instructions are unit tests (`tests/unit/federal/schedule-d/`).
+The scenario fills Schedule D lines 1b through 3 and 8b through 10 with all four columns, both carryover lines, line 18 (the 28% Rate Gain Worksheet) and line 19 (the Unrecaptured Section 1250 Gain Worksheet, without Form 4797). Line 20 is No, so Form 1040 line 16 comes from the Schedule D Tax Worksheet. Form 8949 locks the first copy of Parts I and II (boxes A and D), with its column (g) totals; Schedule D's column (g) of each line is Form 8949's total. The examples of the instructions are unit tests (`tests/unit/federal/schedule-d/`).
 
-Forms that file: Form 1040, Schedule B, Schedule D (and Form 8949).
+Forms that file: Form 1040, Schedule B, Schedule D and Form 8949.
 
 ## Inputs
 

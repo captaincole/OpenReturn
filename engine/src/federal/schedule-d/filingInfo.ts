@@ -1,4 +1,3 @@
-import type { Form8949Box } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Money } from "../../money.js";
 import type { Form4797FilingInfo } from "../4797/filingInfo.js";
@@ -45,8 +44,6 @@ export interface ScheduleDFilingInfo
   // 1099-DIV box 2b and box 2d, every payer: the Unrecaptured Section 1250 Gain Worksheet lines 11 and 14 (line 19).
   dividendUnrecaptured1250Gain?: number;
   dividendCollectiblesGain?: number;
-  // Form 8949 column (g) of each box, cents kept (lines 1b, 2, 3, 8b, 9 and 10; sales.ts).
-  form8949Adjustments?: Partial<Record<Form8949Box, number>>;
   // Form 8949 Part II rows for lines 1 and 2 of the 28% Rate Gain Worksheet (line 18).
   salesRate28?: SalesRate28;
   // Stated: the collectibles part of Forms 4684, 6252, 6781 and 8824 (28% Rate Gain Worksheet line 3).
