@@ -11,8 +11,10 @@ import {
   qualifiedDividendsPlusNetCapitalGain,
   taxableIncomeBeforeQbi,
 } from "../qbi/lines.js";
+import { namesOnReturn } from "../returnNames.js";
 import type { Form8995AFilingInfo } from "./filingInfo.js";
 import { aboveThreshold, needsScheduleA, partIBusinesses, qbiLimits } from "./lines.js";
+import { line29Carryforward, line30Combined, line40CarriedForward } from "./reitPtp.js";
 import {
   AGGREGATION_GAP,
   isAggregated,
@@ -306,6 +308,8 @@ export function register(): void {
           ? Math.min(line32, line36)
           : undefined;
       },
+      // "Name(s) shown on return" (irs-8995a-face-2025::sec::face-header::b01): the shared rule.
+      "0.header.name": (_, info) => namesOnReturn(info),
       "0.header.taxpayer_id": (_, info) => info.taxpayerSSN,
       // MANUAL EDIT: Parts I and II, one column per Part I business (partIBusinesses).
       "0.part1.business_a_name": (form, info) => businessIn(form, info, "a")?.name,
@@ -422,7 +426,8 @@ export function register(): void {
         if (!businesses) return undefined;
         return businesses.length > 0 ? num(form["0.line.16"]) : 0;
       },
-      "1.line.30": (form) => atLeast(0, sum(form["1.line.28"], form["1.line.29"])),
+      "1.line.29": (_, info) => line29Carryforward(info.reitPtpLossCarryforward),
+      "1.line.30": (form) => line30Combined(num(form["1.line.28"]), num(form["1.line.29"])),
       "1.line.32": (form) =>
         typeof form["1.line.27"] === "number"
           ? sum(form["1.line.27"], form["1.line.31"])
@@ -438,14 +443,11 @@ export function register(): void {
         typeof form["1.line.37"] === "number" && section199AgDeductions(info) !== undefined
           ? sum(form["1.line.37"], form["1.line.38"])
           : undefined,
-    },
-
-    unsupported: {
-      "0.header.name":
-        "Full name needs first and last name joined together. There is no single full-name fact and no rule to join text, and binding only first or last name would print a partial name.",
-      "1.line.29": "No prior-year REIT/PTP loss carryforward fact ingested yet.",
-      "1.line.40":
-        "Line 40 is min(line 28 + line 29, 0), the REIT/PTP loss carried forward. fromFields only supports a floor, not a ceiling at 0, and we don't ingest PTP losses or prior-year carryforwards.",
+      // A K-1's unknown section 199A dividends leave line 28 a gap, and so the loss carried.
+      "1.line.40": (form, info) =>
+        info.qualifiedReitDividendsGap
+          ? unsupported(info.qualifiedReitDividendsGap)
+          : line40CarriedForward(num(form["1.line.28"]), num(form["1.line.29"])),
     },
   });
 }

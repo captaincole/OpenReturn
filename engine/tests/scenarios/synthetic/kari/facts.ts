@@ -94,6 +94,23 @@ const parcel: NoncashGiftFactValue = {
   fairMarketValue: 150000,
   valuationMethod: "Appraisal",
   stateTaxCredit: 82500,
+  /* Form 8283 Section B: the appraisal, the appraiser and the district's signed Part V. */
+  physicalCondition: "Undeveloped oak woodland, good condition, no structures",
+  appraiser: {
+    name: "Teodora Vance",
+    title: "Certified General Real Estate Appraiser",
+    street: "214 Commercial Street, Suite 3",
+    city: "Grass Valley",
+    state: "CA",
+    zip: "95945",
+    identifyingNumber: "00-0003503",
+  },
+  doneeAcknowledgment: {
+    ein: "00-0008283",
+    dateReceived: "08/19/2025",
+    signerTitle: "General Manager",
+  },
+  unrelatedUse: false,
 };
 
 /* Part I, from the WCB certificate. */

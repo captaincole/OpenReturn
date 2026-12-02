@@ -17,7 +17,7 @@
  * and after FTB 3503's in Section B2), the other
  * state tax credit (Schedule S) and the PTE elective tax credit (FTB 3804-CR).
  * They are unsupported when no such
- * form files. Line 46 stays unsupported in bindings.ts and reads as blank.
+ * form files. Line 46 is the renter's credit (rentersCredit.ts).
  */
 
 import { atLeast, numberOrBlank, sum, sumOrBlank } from "../../../money.js";
@@ -77,10 +77,12 @@ import {
   HISTORIC_REHAB_CREDIT_NAME,
   historicRehabCreditOnReturn,
 } from "../3835/creditUsed.js";
+import { claimsHouseholdCredit, householdCreditsOnReturn } from "../schedule-p/sectionB1.js";
 import { OTHER_STATE_CREDIT_CODE, OTHER_STATE_CREDIT_NAME } from "../schedule-s/lines.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
+import { rentersCreditWaits } from "./rentersCredit.js";
 
 const files3506 = (info: Form540FilingInfo) => info.mustFile?.["form-3506"]?.value === true;
 const ftb3506Credit = (form: Form540Form) =>
@@ -234,6 +236,9 @@ function otherCredits(
       .filter((credit) => credit.program.section === section)
       .map(({ program, used }) => ({ name: program.name, code: program.code, amount: used }));
   const priorYearAmt = files3510(info) ? (priorYearAmtCreditUsed(read) ?? 0) : 0;
+  // Schedule P (540) Section B1 lines 12 to 14, after line 10 and before Section B2 (schedule-p/sectionB1.ts).
+  const household = householdCreditsOnReturn(read, info);
+  if (household === undefined || isGap(household)) return household;
   return [
     { name: PRISON_LABOR_CREDIT_NAME, code: PRISON_LABOR_CREDIT_CODE, amount: prisonLabor },
     ...filmIn("A2"),
@@ -262,6 +267,7 @@ function otherCredits(
     { name: AG_TRANSPORT_CREDIT_NAME, code: AG_TRANSPORT_CREDIT_CODE, amount: agTransport },
     ...repealedIn("A2"),
     { name: PRIOR_YEAR_AMT_CREDIT_NAME, code: PRIOR_YEAR_AMT_CREDIT_CODE, amount: priorYearAmt },
+    ...household,
     ...filmIn("B2"),
     {
       name: ENTERPRISE_ZONE_CREDIT_NAME,
@@ -317,7 +323,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3821(info) ||
   files3820(info) ||
   files3835(info) ||
-  files3540(info);
+  files3540(info) ||
+  claimsHouseholdCredit(info);
 
 /*
  * "To claim only one or two credits, enter the credit name, code, and amount of
@@ -418,6 +425,7 @@ export const line45SchedulePCredits: Form540Line<"line.45_schedule_p_credits"> =
  * while another credit waits, and has the gap of one that has a gap.
  */
 export const line47TotalCredits: Form540Line<"line.47_total_credits"> = (form, info) => {
+  if (rentersCreditWaits(form, info)) return undefined;
   const credits = CREDIT_LINES.map((id) => form[id]);
   const others = otherCredits(form, info);
   if (others === undefined || isGap(others)) return others;
@@ -433,7 +441,8 @@ export const line48TaxAfterCredits: Form540Line<"line.48_tax_after_credits"> = (
   const tax = form["line.35_total_tax_after_credits"];
   if (typeof tax !== "number") return undefined;
   const credits = form["line.47_total_credits"];
-  if (files3506(info) && credits === undefined) return undefined;
+  if ((files3506(info) || rentersCreditWaits(form, info)) && credits === undefined)
+    return undefined;
   const others = otherCredits(form, info);
   if (others === undefined || isGap(others)) return others;
   return atLeast(0, sum(tax, credits === undefined ? 0 : -credits));

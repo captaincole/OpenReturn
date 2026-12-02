@@ -7,6 +7,7 @@
 
 import { defineForm } from "../../../defineForm.js";
 import { SSN } from "../../../values.js";
+import { contribution, line110TotalContributions } from "./contributions.js";
 import {
   line40ChildDependentCareCredit,
   line43CreditAmount,
@@ -19,6 +20,18 @@ import {
   line47TotalCredits,
   line48TaxAfterCredits,
 } from "./credits.js";
+import {
+  line116AccountNumber,
+  line116Checking,
+  line116DirectDepositAmount,
+  line116RoutingNumber,
+  line116Savings,
+  line117AccountNumber,
+  line117Checking,
+  line117DirectDepositAmount,
+  line117RoutingNumber,
+  line117Savings,
+} from "./directDeposit.js";
 import {
   formatDependentId,
   line10DependentExemptionAmount,
@@ -47,10 +60,6 @@ import {
   headerLastName,
   headerMailingSameAsResidence,
   headerMiddleInitial,
-  headerResidenceApartment,
-  headerResidenceCity,
-  headerResidenceState,
-  headerResidenceZip,
   headerSpouseDateOfBirth,
   headerSpouseFirstName,
   headerSpouseLastName,
@@ -66,6 +75,27 @@ import {
   page2TaxpayerSsn,
 } from "./header.js";
 import {
+  headerAdditionalInformation,
+  headerFiscalYearEndMonth,
+  headerForeignCountryName,
+  headerForeignPostalCode,
+  headerForeignProvinceStateCounty,
+  headerIsAmendedReturn,
+  headerPrincipalBusinessActivityCode,
+  headerPriorName,
+  headerPrivateMailbox,
+  headerResidenceApartment,
+  headerResidenceCity,
+  headerResidenceState,
+  headerResidenceStreetAddress,
+  headerResidenceZip,
+  headerSpousePriorName,
+  headerSpouseSuffix,
+  headerSuffix,
+  line5QualifyingChildName,
+  line6ClaimedAsDependent,
+} from "./headerAnswers.js";
+import {
   line61AlternativeMinimumTax,
   line62BehavioralHealthServicesTax,
   line63OtherTaxesCreditRecapture,
@@ -74,6 +104,7 @@ import {
 import {
   line71CaIncomeTaxWithheld,
   line72CaEstimatedTaxPayments,
+  line73Withholding592B593,
   line74MotionPictureProductionCredit,
   line75Eitc,
   line76YoungChildTaxCredit,
@@ -84,6 +115,7 @@ import { withForm540RdpGaps } from "./rdpFiling.js";
 import {
   line100TaxDue,
   line111AmountYouOwe,
+  line112InterestAndPenalties,
   line113Ftb5805Attached,
   line113Ftb5805FAttached,
   line113UnderpaymentEstimatedTax,
@@ -94,12 +126,32 @@ import {
   line92FullYearHealthCoverage,
   line92IsrPenalty,
   line93PaymentsBalance,
+  line94UseTaxBalance,
   line95PaymentsAfterIsrPenalty,
   line96IsrPenaltyBalance,
   line97OverpaidTax,
+  line98AppliedTo2026EstimatedTax,
   line99OverpaidTaxAvailable,
 } from "./refundOrAmountDue.js";
-import { signingTaxpayerEmail, signingTaxpayerPhone } from "./signing.js";
+import { line46RentersCredit } from "./rentersCredit.js";
+import {
+  signingDateSigned,
+  signingDesigneeAuthorized,
+  signingDesigneeName,
+  signingDesigneePhone,
+  signingHealthCoverageInformation,
+  signingOrganDonorSpouse,
+  signingOrganDonorTaxpayer,
+  signingPreparerFirmAddress,
+  signingPreparerFirmEin,
+  signingPreparerFirmName,
+  signingPreparerName,
+  signingPreparerPhone,
+  signingPreparerPtin,
+  signingTaxpayerEmail,
+  signingTaxpayerPhone,
+  signingVoterInformation,
+} from "./signing.js";
 import {
   line31TaxAmount,
   line31TaxFromFtb3800,
@@ -129,34 +181,53 @@ export function register(): void {
   defineForm<Form540, Form540FilingInfo>("form-540", {
     // An RDP filing: the lines Schedule RDP cannot settle are named gaps (rdpFiling.ts).
     bindings: withForm540RdpGaps({
-      // Header: names, SSNs, address and residence (header.ts).
+      // Header: the AMENDED and fiscal year boxes (headerAnswers.ts).
+      "header.is_amended_return": headerIsAmendedReturn,
+      "header.fiscal_year_end_month": headerFiscalYearEndMonth,
+
+      // Header: names, SSNs and address (header.ts; suffixes, PBA code, PMB and foreign address in headerAnswers.ts).
       "header.first_name": headerFirstName,
       "header.middle_initial": headerMiddleInitial,
       "header.last_name": headerLastName,
+      "header.suffix": headerSuffix,
       "header.ssn": headerSsn,
       "header.spouse_first_name": headerSpouseFirstName,
       "header.spouse_middle_initial": headerSpouseMiddleInitial,
       "header.spouse_last_name": headerSpouseLastName,
+      "header.spouse_suffix": headerSpouseSuffix,
       "header.spouse_ssn": headerSpouseSsn,
+      "header.additional_information": headerAdditionalInformation,
+      "header.principal_business_activity_code": headerPrincipalBusinessActivityCode,
       "header.home_address": headerHomeAddress,
       "header.apartment": headerApartment,
+      "header.private_mailbox": headerPrivateMailbox,
       "header.city": headerCity,
       "header.state": headerState,
       "header.zip": headerZip,
+      "header.foreign_country_name": headerForeignCountryName,
+      "header.foreign_province_state_county": headerForeignProvinceStateCounty,
+      "header.foreign_postal_code": headerForeignPostalCode,
+
+      // Date of birth, prior name and principal residence (header.ts, headerAnswers.ts).
       "header.date_of_birth": headerDateOfBirth,
       "header.spouse_date_of_birth": headerSpouseDateOfBirth,
+      "header.prior_name": headerPriorName,
+      "header.spouse_prior_name": headerSpousePriorName,
       "header.county_at_filing": headerCountyAtFiling,
       "header.mailing_same_as_residence": headerMailingSameAsResidence,
+      "header.residence_street_address": headerResidenceStreetAddress,
       "header.residence_apartment": headerResidenceApartment,
       "header.residence_city": headerResidenceCity,
       "header.residence_state": headerResidenceState,
       "header.residence_zip": headerResidenceZip,
 
-      // Filing status, lines 1 to 5 (header.ts).
+      // Filing status, lines 1 to 5, and line 6 (header.ts, headerAnswers.ts).
+      "header.ca_filing_status_differs_from_federal": headerStatusDiffersFromFederal,
       "header.filing_status": headerFilingStatus,
       "header.spouse_rdp_year_of_death": line5SpouseRdpYearOfDeath,
+      "header.qualifying_surviving_spouse_instructions_ref": line5QualifyingChildName,
       "header.mfs_spouse_rdp_name_and_ssn": line3MfsSpouseRdpName,
-      "header.ca_filing_status_differs_from_federal": headerStatusDiffersFromFederal,
+      "header.claimed_as_dependent": line6ClaimedAsDependent,
 
       // Exemptions, lines 7 to 9 (exemptions.ts).
       "line.7_personal_exemption_count": line7PersonalExemptionCount,
@@ -219,6 +290,8 @@ export function register(): void {
       "line.44_credit_code": line44CreditCode,
       "line.44_credit_amount": line44CreditAmount,
       "line.45_schedule_p_credits": line45SchedulePCredits,
+      // Line 46, the renter's credit (rentersCredit.ts).
+      "line.46_renters_credit": line46RentersCredit,
       "line.47_total_credits": line47TotalCredits,
       "line.48_tax_after_credits": line48TaxAfterCredits,
 
@@ -231,6 +304,7 @@ export function register(): void {
       // Payments, lines 71 to 78 (payments.ts).
       "line.71_ca_income_tax_withheld": line71CaIncomeTaxWithheld,
       "line.72_ca_estimated_tax_payments": line72CaEstimatedTaxPayments,
+      "line.73_withholding_592b_593": line73Withholding592B593,
       "line.74_motion_picture_production_credit": line74MotionPictureProductionCredit,
       "line.75_eitc": line75Eitc,
       "line.76_young_child_tax_credit": line76YoungChildTaxCredit,
@@ -243,21 +317,73 @@ export function register(): void {
       "line.92_full_year_health_coverage": line92FullYearHealthCoverage,
       "line.92_isr_penalty": line92IsrPenalty,
       "line.93_payments_balance": line93PaymentsBalance,
+      "line.94_use_tax_balance": line94UseTaxBalance,
       "line.95_payments_after_isr_penalty": line95PaymentsAfterIsrPenalty,
       "line.96_isr_penalty_balance": line96IsrPenaltyBalance,
       "line.97_overpaid_tax": line97OverpaidTax,
+      "line.98_applied_to_2026_estimated_tax": line98AppliedTo2026EstimatedTax,
       "line.99_overpaid_tax_available": line99OverpaidTaxAvailable,
       "line.100_tax_due": line100TaxDue,
+
+      // Contributions, codes 400 to 449 and line 110 (contributions.ts).
+      "line.contrib_400_ca_seniors_special_fund": contribution(400),
+      "line.contrib_401_alzheimers_fund": contribution(401),
+      "line.contrib_403_rare_endangered_species_fund": contribution(403),
+      "line.contrib_405_breast_cancer_research_fund": contribution(405),
+      "line.contrib_406_firefighters_memorial_fund": contribution(406),
+      "line.contrib_407_emergency_food_for_families_fund": contribution(407),
+      "line.contrib_408_peace_officer_memorial_fund": contribution(408),
+      "line.contrib_413_ca_cancer_research_fund": contribution(413),
+      "line.contrib_422_school_supplies_homeless_children_fund": contribution(422),
+      "line.contrib_423_state_parks_protection_fund": contribution(423),
+      "line.contrib_424_protect_our_coast_and_oceans_fund": contribution(424),
+      "line.contrib_431_prevention_animal_homelessness_fund": contribution(431),
+      "line.contrib_438_senior_citizen_advocacy_fund": contribution(438),
+      "line.contrib_439_native_ca_wildlife_rehabilitation_fund": contribution(439),
+      "line.contrib_445_mental_health_crisis_prevention_fund": contribution(445),
+      "line.contrib_447_ca_als_research_network_fund": contribution(447),
+      "line.contrib_448_ca_pediatric_cancer_research_fund": contribution(448),
+      "line.contrib_449_parkinsons_disease_research_fund": contribution(449),
+      "line.110_total_contributions": line110TotalContributions,
+
+      // Amount you owe, interest and penalties, refund: lines 111 to 115 (refundOrAmountDue.ts).
       "line.111_amount_you_owe": line111AmountYouOwe,
+      "line.112_interest_and_late_penalties": line112InterestAndPenalties,
       "line.112_ftb_5805_attached": line113Ftb5805Attached,
       "line.112_ftb_5805f_attached": line113Ftb5805FAttached,
       "line.113_underpayment_estimated_tax": line113UnderpaymentEstimatedTax,
       "line.114_total_amount_due": line114TotalAmountDue,
       "line.115_refund_or_no_amount_due": line115RefundOrNoAmountDue,
 
-      // Signing (signing.ts).
+      // Direct deposit, lines 116 and 117 (directDeposit.ts).
+      "line.116_account_type_checking": line116Checking,
+      "line.116_account_type_savings": line116Savings,
+      "line.116_routing_number": line116RoutingNumber,
+      "line.116_account_number": line116AccountNumber,
+      "line.116_direct_deposit_amount": line116DirectDepositAmount,
+      "line.117_secondary_account_type_checking": line117Checking,
+      "line.117_secondary_account_type_savings": line117Savings,
+      "line.117_secondary_routing_number": line117RoutingNumber,
+      "line.117_secondary_account_number": line117AccountNumber,
+      "line.117_secondary_direct_deposit_amount": line117DirectDepositAmount,
+
+      // Voter, health care and organ donor choices; signing; preparer; designee (signing.ts).
+      "signing.voter_registration_info_request": signingVoterInformation,
+      "signing.wants_health_care_coverage_info": signingHealthCoverageInformation,
+      "signing.organ_donor_primary_taxpayer": signingOrganDonorTaxpayer,
+      "signing.organ_donor_spouse_rdp": signingOrganDonorSpouse,
+      "signing.date_signed": signingDateSigned,
       "signing.taxpayer_email": signingTaxpayerEmail,
       "signing.taxpayer_phone": signingTaxpayerPhone,
+      "signing.preparer_name": signingPreparerName,
+      "signing.preparer_phone": signingPreparerPhone,
+      "signing.preparer_firm_name": signingPreparerFirmName,
+      "signing.preparer_ptin": signingPreparerPtin,
+      "signing.preparer_firm_address": signingPreparerFirmAddress,
+      "signing.preparer_firm_ein": signingPreparerFirmEin,
+      "signing.third_party_designee_authorized": signingDesigneeAuthorized,
+      "signing.third_party_designee_name": signingDesigneeName,
+      "signing.third_party_designee_phone": signingDesigneePhone,
     }),
 
     /*
@@ -271,132 +397,7 @@ export function register(): void {
       "dependents.dep3_ssn": formatDependentId,
     },
 
-    unsupported: {
-      "line.94_use_tax_balance":
-        "Form 540 line 94 (use tax balance) — no scenario has use tax above its payments (line 91 more than line 78), and the corpus has no FTB text for line 94 to ground the rule.",
-      "line.110_total_contributions":
-        "Form 540 line 110 (total voluntary contributions, codes 400-449) — no voluntary-contribution fact ingestion path built yet.",
-      "header.is_amended_return":
-        "No amended-return scenario yet — we don't model Schedule X / amended filing triggers.",
-      "header.fiscal_year_end_month":
-        "Fiscal year filers only — MVP only supports calendar-year (Jan–Dec) filers; no fiscal-year scenario ingested.",
-      "header.suffix": "No identity.name.suffix fact exists in the available fact catalog.",
-      "header.spouse_suffix":
-        "No MFJ/RDP scenario yet — spouse suffix field unsupported until we ingest spouse identity facts.",
-      "header.additional_information":
-        "Free-text supplemental field with no defined fact or decision mapping; rarely populated and scenario-dependent.",
-      "header.principal_business_activity_code":
-        "No self-employment / business-activity fact ingested yet; this field is only relevant for business-income filers.",
-      "header.private_mailbox":
-        "No private mailbox fact key exists in the identity schema; this is an edge-case address field not yet modeled.",
-      "header.foreign_country_name":
-        "No foreign address facts are ingested; MVP supports domestic US addresses only. This field is only relevant for taxpayers with a foreign mailing address.",
-      "header.foreign_province_state_county":
-        "No foreign address facts are ingested; MVP supports domestic US addresses only.",
-      "header.foreign_postal_code":
-        "No foreign address facts are ingested; MVP supports domestic US addresses only.",
-      "header.prior_name":
-        "No prior-name fact key exists in the identity category; taxpayer name-change scenario not modeled.",
-      "header.spouse_prior_name":
-        "No MFJ scenario ingested, and no prior-name fact key exists for the spouse.",
-      "header.residence_street_address":
-        "No separate principal-residence street address fact exists; the identity address facts represent the mailing address. A distinct principal-residence address scenario has no ingestion path yet.",
-      "header.qualifying_surviving_spouse_instructions_ref":
-        "Static instructions reference label on the form; no computable value — no scenario for QSS filing status with deceased spouse data ingested.",
-      "header.claimed_as_dependent":
-        "No scenario yet where the taxpayer themselves is claimed as a dependent by another person — no fact or decision models this.",
-      "line.46_renters_credit":
-        "Nonrefundable Renter's Credit eligibility requires income limits, rent paid, landlord details, and rental address data — no fact ingestion path or scenario built for this yet.",
-      "line.73_withholding_592b_593":
-        "Form 592-B and 593 withholding (partnership/LLC/real estate withholding) requires separate fact ingestion — no ingestion path or scenario built yet.",
-      "line.98_applied_to_2026_estimated_tax":
-        "Taxpayer-elected amount applied to 2026 estimated tax — this is a discretionary user input with no fact or decision key; we'd need an estimated-tax-election intake flow to support it.",
-      "line.contrib_400_ca_seniors_special_fund":
-        "Voluntary charitable contribution — taxpayer-elected dollar amount with no fact or decision key. Would require a voluntary-contributions intake flow and senior-status verification to support.",
-      "line.contrib_401_alzheimers_fund":
-        "Voluntary charitable contribution — taxpayer-elected dollar amount with no fact or decision key. Would require a voluntary-contributions intake flow to support.",
-      "line.contrib_403_rare_endangered_species_fund":
-        "Voluntary charitable contribution — taxpayer-elected dollar amount with no fact or decision key. Would require a voluntary-contributions intake flow to support.",
-      "line.contrib_405_breast_cancer_research_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_406_firefighters_memorial_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_407_emergency_food_for_families_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_408_peace_officer_memorial_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_413_ca_cancer_research_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_422_school_supplies_homeless_children_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_423_state_parks_protection_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_424_protect_our_coast_and_oceans_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_431_prevention_animal_homelessness_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_438_senior_citizen_advocacy_fund":
-        "Voluntary contribution amount elected by the taxpayer — no fact ingestion path exists for charitable donation elections on CA 540 contribution lines.",
-      "line.contrib_439_native_ca_wildlife_rehabilitation_fund":
-        "Voluntary charitable contribution — no fact ingestion path for taxpayer donation amounts; unsupported until a voluntary-contributions scenario is built.",
-      "line.contrib_445_mental_health_crisis_prevention_fund":
-        "Voluntary charitable contribution — no fact ingestion path for taxpayer donation amounts; unsupported until a voluntary-contributions scenario is built.",
-      "line.contrib_447_ca_als_research_network_fund":
-        "Voluntary charitable contribution — no fact ingestion path for taxpayer donation amounts; unsupported until a voluntary-contributions scenario is built.",
-      "line.contrib_448_ca_pediatric_cancer_research_fund":
-        "Voluntary charitable contribution — no fact ingestion path for taxpayer donation amounts; unsupported until a voluntary-contributions scenario is built.",
-      "line.contrib_449_parkinsons_disease_research_fund":
-        "Voluntary charitable contribution — no fact ingestion path for taxpayer donation amounts; unsupported until a voluntary-contributions scenario is built.",
-      "line.112_interest_and_late_penalties":
-        "Interest and penalty calculations require FTB-computed penalty amounts based on filing date, payment history, and underpayment rules — no fact ingestion path or scenario for this yet.",
-      "line.116_account_type_checking":
-        "Bank account type (checking) is taxpayer-provided direct-deposit preference — no fact ingestion path built for banking details.",
-      "line.116_routing_number":
-        "Bank routing number is taxpayer-provided direct-deposit preference — no fact ingestion path built for banking details.",
-      "line.116_account_number":
-        "Bank account number is taxpayer-provided direct-deposit preference — no fact ingestion path built for banking details.",
-      "line.116_direct_deposit_amount":
-        "Direct deposit split amount is a taxpayer allocation choice (all or partial of line 115) — no fact or decision models this preference yet.",
-      "line.116_account_type_savings":
-        "Bank account type (savings) is taxpayer-provided direct-deposit preference — no fact ingestion path built for banking details.",
-      "line.117_secondary_account_type_checking":
-        "Secondary bank account type (checking) is a taxpayer-provided direct-deposit split preference — no fact ingestion path built for banking details.",
-      "line.117_secondary_routing_number":
-        "Secondary bank routing number is a taxpayer-provided direct-deposit split detail — no fact ingestion path built for banking details.",
-      "line.117_secondary_account_number":
-        "No fact key exists for a secondary bank account number; bank account data is not ingested.",
-      "line.117_secondary_direct_deposit_amount":
-        "No fact or decision captures the taxpayer's chosen split amount for a secondary direct deposit account.",
-      "line.117_secondary_account_type_savings":
-        "No fact key exists for secondary bank account type (checking vs. savings); bank account data is not ingested.",
-      "signing.voter_registration_info_request":
-        "Voluntary voter registration opt-in checkbox — no fact or decision models this taxpayer preference.",
-      "signing.wants_health_care_coverage_info":
-        "Voluntary single_select asking if taxpayer wants health care coverage info — no decision models this preference.",
-      "signing.organ_donor_primary_taxpayer":
-        "Voluntary organ donor registry opt-in for primary taxpayer — no fact or decision models this election.",
-      "signing.organ_donor_spouse_rdp":
-        "Voluntary organ donor registry opt-in for spouse/RDP — no MFJ scenario built and no fact models this election.",
-      "signing.date_signed":
-        "Signing date is set at the moment the taxpayer executes the return — no static fact captures it and it is not a fixed value.",
-      "signing.preparer_name":
-        "Paid preparer block — no paid-preparer ingestion scenario built yet. Self-filed returns leave this blank.",
-      "signing.preparer_phone":
-        "Paid preparer block — no paid-preparer ingestion scenario built yet. Self-filed returns leave this blank.",
-      "signing.preparer_firm_name":
-        "Paid preparer block — no paid-preparer ingestion scenario built yet. Self-filed returns leave this blank.",
-      "signing.preparer_ptin":
-        "Paid preparer block — no paid-preparer ingestion scenario built yet. Self-filed returns leave this blank.",
-      "signing.preparer_firm_address":
-        "Paid preparer block — no paid-preparer ingestion scenario built yet. Self-filed returns leave this blank.",
-      "signing.preparer_firm_ein":
-        "Paid preparer block — no paid-preparer ingestion scenario built yet. Self-filed returns leave this blank.",
-      "signing.third_party_designee_authorized":
-        "Third-party designee authorization — no designee ingestion scenario built yet. Most self-filed returns do not authorize a third-party designee.",
-      "signing.third_party_designee_name":
-        "Third-party designee block — no designee ingestion scenario built yet.",
-      "signing.third_party_designee_phone":
-        "Third-party designee block — no designee ingestion scenario built yet.",
-    },
+    // Every field has a rule; a case the engine cannot figure is a gap inside its binding.
+    unsupported: {},
   });
 }

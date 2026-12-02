@@ -44,6 +44,18 @@ export const line72CaEstimatedTaxPayments: Form540Line<"line.72_ca_estimated_tax
 ) => roundDollars(info.caEstimatedAndOtherPayments);
 
 /*
+ * Line 73: "Enter the total of California withholding from Forms 592-B and
+ * 593 ... Caution: Do not include withholding from federal Form W-2, W-2G, or
+ * 1099" (ca-540-inst-2025::sec::line-73-withholding-form-592-b-and-or-form-593::b01).
+ * The stated totals of each kind of form (facts/kinds/caReturnAmounts.ts),
+ * rounded once; blank with none.
+ */
+export const line73Withholding592B593: Form540Line<"line.73_withholding_592b_593"> = (_, info) =>
+  roundDollars(
+    sumOrBlank(info.form540Answers?.withholding592B, info.form540Answers?.withholding593),
+  );
+
+/*
  * Line 74: "Enter your Refundable Program 4.0 California Motion Picture and
  * Television Production Credit from form FTB 3541 ... line 25"
  * (ca-540-inst-2025::sec::line-74-refundable-program-4-0-california-motion-picture-and-television-production-credit::b01).

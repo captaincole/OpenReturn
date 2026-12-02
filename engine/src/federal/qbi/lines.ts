@@ -1,6 +1,7 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
 import { healthDeductionOfBusiness } from "../7206/results.js";
+import { tipsDeductedForBusiness } from "../schedule-1-a/results.js";
 import type { PropertyColumn } from "../schedule-e/filingInfo.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 
@@ -78,6 +79,7 @@ type QbiInfo = Pick<
   | "form7206Plans"
   | "form7206Line5"
   | "form2555Filers"
+  | "schedule1A"
 >;
 
 /*
@@ -104,8 +106,12 @@ function selfEmploymentDeduction(
  * less the deductible part of SE tax, the self-employed plan deduction
  * (Schedule 1 line 16) attributed to it (qbi/resolveInfo.ts), and the
  * self-employed health insurance deduction of its plans (Form 7206 line 14,
- * irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15). Unrounded;
- * undefined while it waits or when qbiGap says why it is a gap.
+ * irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15), and its
+ * qualified tips that Schedule 1-A line 13 deducts: "Do not include in QBI
+ * amounts that were deducted under IRC 224 for qualified tips"
+ * (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b02; the share:
+ * schedule-1-a/results.ts). Unrounded; undefined while it waits or when qbiGap
+ * says why it is a gap.
  */
 export function businessQbi(
   form: Record<string, unknown>,
@@ -117,13 +123,17 @@ export function businessQbi(
   }
   const deduction = selfEmploymentDeduction(form, info, business);
   const healthInsurance = healthDeductionOfBusiness(business.factKey, form, info);
-  if (deduction === undefined || healthInsurance === undefined) return undefined;
+  const deductedTips = tipsDeductedForBusiness(business.factKey, form, info);
+  if (deduction === undefined || healthInsurance === undefined || deductedTips === undefined) {
+    return undefined;
+  }
   return (
     business.netProfit +
     (business.form4797Ordinary ?? 0) -
     deduction -
     (business.retirementPlanDeduction ?? 0) -
-    healthInsurance
+    healthInsurance -
+    deductedTips
   );
 }
 

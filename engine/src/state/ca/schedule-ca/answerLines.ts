@@ -24,10 +24,6 @@ const copy = (federalId: string) => (form: Record<string, unknown>) => {
   const amount = numberOrBlank(form[`schedule-1.${federalId}`]);
   return amount === 0 ? undefined : amount;
 };
-const copyText = (federalId: string) => (form: Record<string, unknown>) => {
-  const value = form[`schedule-1.${federalId}`];
-  return typeof value === "string" ? value : undefined;
-};
 
 /* Column A copies: Section B lines 2 and 8, Section C lines 16–25. */
 const COPIED: Array<[keyof ScheduleCa, string]> = [
@@ -351,9 +347,7 @@ export function answerLines(): Bindings {
   );
   return {
     ...(bindings as Bindings),
-    "0.line.b2b_divorce_date": copyText("0.line.2b"),
-    "2.line.c19b_recipient_ssn": copyText("1.line.19b"),
-    "2.line.c19c_divorce_date": copyText("1.line.19c"),
+    // Lines 2b, 19b and 19c: alimony.ts.
     /*
      * Line 3 column B: "enter the amount of federal business income from line 3,
      * column A, on line 3, column B"; column C the loss

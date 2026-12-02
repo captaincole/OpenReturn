@@ -11,11 +11,7 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
-import {
-  form3805ETotals,
-  salesForScheduleD1,
-  SCHEDULE_D1_GAP,
-} from "../../../../../src/state/ca/3805e/totals.js";
+import { form3805ETotals } from "../../../../../src/state/ca/3805e/totals.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { alderHome, foothillLot } from "../../../../scenarios/synthetic/joline/facts.js";
 import { jolineScenario as base } from "../../../../scenarios/synthetic/joline/index.js";
@@ -214,25 +210,25 @@ describe("what FTB 3805E sends on", () => {
     expect(line("schedule-ca", "0.line.7a_additions")).toBe(9990);
   });
 
-  it("business property goes to Schedule D-1, which does not take it: no line 1 row, the route is a gap", () => {
+  it("business property goes to Schedule D-1, not to Schedule D (540) line 1", () => {
     const business = { ...foothillLot, use: "business" as const, relatedParty: undefined };
     const sales = [{ key: "installment_sale.shop", value: business }];
     const totals = form3805ETotals(sales, false, undefined);
     expect(totals.scheduleDRows).toEqual([]);
-    expect(totals.scheduleD1Gap).toBe(SCHEDULE_D1_GAP);
-    expect(salesForScheduleD1(sales, false)).toEqual(["installment_sale.shop"]);
   });
 
-  it("on the return, a business sale's form makes Schedule CA line 4 columns B and C a gap", () => {
+  it("on the return, Schedule D-1 line 4 takes a business sale's line 26 with California amounts", () => {
+    // 60,000 × (300,000 − 90,000 − 6,000) / 300,000 = 60,000 × 0.68 = 40,800; federal 38,802.
     const business = { ...foothillLot, use: "business" as const, relatedParty: undefined };
     const { line } = evaluate([...others, saleRow("shop", business)]);
-    expect(line("schedule-ca", "0.line.b4_subtractions")).toBe("unsupported");
-    expect(line("schedule-ca", "0.line.b4_additions")).toBe("unsupported");
+    expect(line("form-4797", "0.line.4_section_1231_gain_installment_sales")).toBe(38802);
+    expect(line("schedule-d-1", "0.line.4_section_1231_installment_gain")).toBe(40800);
+    expect(line("schedule-ca", "0.line.b4_subtractions")).toBeUndefined();
+    expect(line("schedule-ca", "0.line.b4_additions")).toBeUndefined();
   });
 
   it("a capital asset with only the same amounts sends nothing to Schedule D-1", () => {
     const totals = form3805ETotals([{ key: home.key, value: alderHome }], false, undefined);
-    expect(totals.scheduleD1Gap).toBeUndefined();
     expect(totals.scheduleDRows.map((row) => row.gain)).toEqual([107058]);
   });
 

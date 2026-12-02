@@ -8,6 +8,7 @@ import type { DependentCredit, DependentFactValue } from "../../facts/kinds/depe
 import { ssn } from "../../values.js";
 import { dayOf, monthOf, yearOf } from "../1310/lines.js";
 import { files4563 } from "../4563/results.js";
+import { bonaFidePuertoRicoResident } from "../schedule-8812/puertoRico.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import type { Form1040 } from "./types.js";
 
@@ -23,14 +24,15 @@ type RowBinding = (form: FormAccessor<Form1040>, info: Form1040FilingInfo) => un
  * 4563: its filer was a bona fide resident of American Samoa all year, and
  * "The United States means the 50 states and the District of Columbia. It
  * doesn't include Puerto Rico or U.S. territories"
- * (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b12).
+ * (irs-1040-inst-2025::sec::definitions-and-special-rules-2::b12). So does a
+ * bona fide resident of Puerto Rico (the puerto_rico.residence fact).
  */
 const HALF_OF_2025_DAYS = 182;
 
 export const headerMainHomeUsOverHalfYear = (_: unknown, info: Form1040FilingInfo) => {
   const abroad = (info.form2555Filers ?? []).some((filer) => filer.days > HALF_OF_2025_DAYS);
   if (abroad && info.mustFile?.["form-2555"]?.value === true) return undefined;
-  if (files4563(info)) return undefined;
+  if (files4563(info) || bonaFidePuertoRicoResident(info)) return undefined;
   return info.homeAddressState ? true : undefined;
 };
 
