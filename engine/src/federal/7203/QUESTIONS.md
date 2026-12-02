@@ -64,7 +64,13 @@ election's order against the loans).
    proportion to its reduced basis" (::line-4::b01). Default: when the net
    increase does not cover every repaid loan, it is shared among them in
    proportion to their reductions too. Regulations section 1.1367-2(c)(2)
-   says no more.
+   says no more. "Its reduced basis" could also be read as the basis left
+   after the reduction. The cited regulation settles it: "in proportion to
+   the amount that the basis of each outstanding indebtedness has been
+   reduced ... and not restored" (`cfr-26-2025::sec::s1.1367-2::c-2`). The
+   engine and the blind fill both follow it. Example: loans reduced by $1,000
+   and $4,800 (bases left $0 and $200) share a $1,300 remainder as $224 and
+   $1,076; the other reading gives $0 and $1,300.
 10. **A gain on a repayment, and a distribution above basis.** Line 34's gain
     is a capital gain on Form 8949 for a formal note and ordinary income on
     Form 4797 for an open account (::line-34::b01); line 6 above line 5 is a
@@ -82,7 +88,13 @@ election's order against the loans).
 12. **Lines 8 to 14 when line 7 is 0.** The form says to skip them and enter 0
     on line 15, while line 28 still takes nondeductible expenses "in excess of
     stock basis (line 9 minus line 7)" (::line-28::b01). Default: lines 8a to
-    14 print blank, and line 28 uses lines 8a to 8c less line 7.
+    14 print blank, and line 28 uses lines 8a to 8c less line 7. Under the
+    election this holds for line 13 too: the election's expenses print on no
+    line, the computation still carries them, and the loan takes the losses
+    first (DECISIONS.md 7203-1). Example: stock basis $0, a $1,000 loss, $800
+    of expenses, a $1,000 loan: line 13 and line 28 blank, line 30 $1,000,
+    $800 of expenses carried. Reading the election's line 13 as $800 and line
+    28 as the smaller of it and line 27 would allow only $200 of the loss.
 13. **Line 13 after the losses.** The form takes line 13 off line 10 after
     line 11 (lines 14 and 15), so other decreases come after the losses.
     Default: as printed; an amount that line 10 less line 11 does not cover
@@ -118,6 +130,21 @@ election's order against the loans).
 | Lines 25, 26 and Section C, lines 32 to 34 | published example with numbers (1.1367-2(e) Examples 3 and 7); line 25's places own reading |
 | More than three loans, columns (a) to (c) | unsupported |
 | Part III, every row and column | published example with numbers (1.1366-2(a)(6) Example 2) and the scenarios |
+
+## Blind fill (2026-11-29)
+
+A preparer filled 14 cases from the blank form and the instructions only.
+Every compared line matched the engine's computation. The one difference,
+line 13 in the election case, is a skipped line: the printed field is blank
+(question 12) and the blind fill wrote 0.
+
+## Second opinions
+
+- **PolicyEngine-US 2.155.7** (commit edf32cac4b): does not model Form 7203.
+  S corporation income is an input (`s_corp_income`) with no stock or debt
+  basis limit, so it checks no line here.
+- **IRS Direct File**: its published scope has no Schedule K-1 income, so it
+  has no basis rules to compare (no checkout read).
 
 ## Proposals for a discussion
 

@@ -93,6 +93,34 @@ describe("The election (item E, line 13)", () => {
     expect(run.value("0.line.10_stock_basis_before_loss_items")).toBe(31450);
     expect(run.value("0.line.13_other_items_decrease_basis")).toBe(1100);
   });
+
+  it("line 7 at 0 skips line 13, and the loan takes the loss before the expenses", () => {
+    /*
+     * "If the result is zero or less, enter -0-, skip lines 8 through 14"
+     * (irs-7203-face-2025::sec::face-part-i::b01); the order is DECISIONS.md 7203-1.
+     */
+    const run = evaluate({
+      answers: {
+        section1367Election: true,
+        adjustments: undefined,
+        loans: [{ kind: "formal_note", balanceAtStart: 1000, debtBasisAtStart: 1000 }],
+      },
+      holding: { stockBasisAtStart: 0, capitalContributions: undefined, carriedLosses: undefined },
+      k1: {
+        boxes: [
+          { box: "1", amount: -1000 },
+          { box: "16", code: "C", amount: 800 },
+        ],
+        section199A: { ...baseK1.section199A!, qualifiedBusinessIncome: -1000 },
+      },
+    });
+    expect(run.value("0.line.7_stock_basis_after_distributions")).toBe(0);
+    expect(run.value("0.line.13_other_items_decrease_basis")).toBeUndefined();
+    expect(run.value("0.line.15_stock_basis_end")).toBe(0);
+    expect(run.value("1.line.28_nondeductible_expenses_excess_col_d")).toBeUndefined();
+    expect(run.value("1.line.30_allowable_losses_excess_col_d")).toBe(1000);
+    expect(run.value("1.line.47_total_loss_col_d")).toBe(1000);
+  });
 });
 
 describe("The loan columns (irs-7203-inst-2025::sec::part-ii::b01)", () => {
