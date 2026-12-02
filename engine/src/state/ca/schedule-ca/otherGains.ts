@@ -23,6 +23,18 @@ const NO_FORM_4797_SUBTRACTIONS =
 const NO_FORM_4797_ADDITIONS =
   "Other gains/losses CA additions (Sch CA Section B line 4 col C) require CA-specific basis adjustments for Form 4797 transactions; no ingestion path for Schedule 1 or Form 4797 yet.";
 
+/*
+ * Column A holds a passive rental's Form 4797 loss as federal Form 8582 allows
+ * it. California allows it by FTB 3801: "get form FTB 3801 ... to see how much
+ * of the loss is allowed before entering it on Schedule D-1"
+ * (ca-540-sched-d1-inst-2025::sec::b-special-rules::b07). FTB 3801's rows take
+ * a rental's Schedule E amounts only, not its Form 4797 gain or loss
+ * (3801/californiaRentals.ts), so it gives no California allowed loss for the
+ * difference.
+ */
+const PASSIVE_LOSS_GAP =
+  "A passive rental's Form 4797 loss is in column A as federal Form 8582 allows it; California allows it by FTB 3801 (ca-540-sched-d1-inst-2025::sec::b-special-rules::b07), and FTB 3801 does not take a rental's Form 4797 amounts, so the difference is not known.";
+
 const scheduleD1Files = (info: ScheduleCaFilingInfo): boolean =>
   info.mustFile?.["schedule-d-1"]?.value === true;
 
@@ -33,6 +45,7 @@ const scheduleD1Files = (info: ScheduleCaFilingInfo): boolean =>
  */
 function adjustment(info: ScheduleCaFilingInfo, pick: "line21a" | "line21b", noForm4797: string) {
   if (!form4797Files(info) && !scheduleD1Files(info)) return unsupported(noForm4797);
+  if (form4797Files(info) && info.form4797PassiveLimit) return unsupported(PASSIVE_LOSS_GAP);
   if (!scheduleD1Files(info)) return undefined;
   const gap = info.scheduleD1Gap ?? info.scheduleD1SummaryGap;
   if (gap) return unsupported(`Schedule D-1: ${gap}`);
@@ -40,8 +53,10 @@ function adjustment(info: ScheduleCaFilingInfo, pick: "line21a" | "line21b", noF
 }
 
 export const otherGainsBindings: Bindings = {
-  "0.line.b4_federal": (_, info) =>
-    form4797Files(info) ? scheduleOneLine4(info) : unsupported(NO_FORM_4797_FEDERAL),
+  "0.line.b4_federal": (form, info) =>
+    form4797Files(info)
+      ? scheduleOneLine4(info, (fieldId) => form[fieldId])
+      : unsupported(NO_FORM_4797_FEDERAL),
   "0.line.b4_subtractions": (_, info) => adjustment(info, "line21a", NO_FORM_4797_SUBTRACTIONS),
   "0.line.b4_additions": (_, info) => adjustment(info, "line21b", NO_FORM_4797_ADDITIONS),
 };

@@ -119,28 +119,45 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8582.2.part9.block_3_col_c": "0.05594",
     },
   },
-  // MANUAL EDIT: Schedule 1 line 4 is the Form 4797 gap (8582/QUESTIONS.md, Proposal A), so line 10 is too and AGI waits.
+  // MANUAL EDIT: Schedule 1 line 4 takes Form 4797's allowed loss (4797/passiveLimit.ts), so lines 8 to 37 total (README.md).
   "form-1040": {
     engineFields: {
       "form-1040.line.1a": 142000,
       "form-1040.line.1z": 142000,
+      "form-1040.line.8": 0,
+      "form-1040.line.9": 142000,
+      "form-1040.line.10": 0,
+      "form-1040.line.11a": 142000,
+      "form-1040.line.11b": 142000,
       "form-1040.line.12e": 15750,
       "form-1040.line.14": 15750,
+      "form-1040.line.15": 126250,
+      "form-1040.line.16": 23147,
+      "form-1040.line.18": 23147,
+      "form-1040.line.22": 23147,
+      "form-1040.line.24": 23147,
       "form-1040.line.25a": 21500,
       "form-1040.line.25d": 21500,
+      "form-1040.line.33": 21500,
+      "form-1040.line.37": 1647,
     },
-    renderedBlank: ["form-1040.line.8", "form-1040.line.9", "form-1040.line.11a"],
   },
   "schedule-1": {
     engineFields: {
+      // Line 4 — Form 4797 line 18b, with the allowed passive losses
+      "schedule-1.0.line.4": -785,
       // Line 5 — Schedule E line 41
       "schedule-1.0.line.5": 785,
+      // Line 10 — lines 1 through 7 and 9: −785 + 785
+      "schedule-1.0.line.10": 0,
     },
-    renderedBlank: ["schedule-1.0.line.4", "schedule-1.0.line.10"],
+    renderedChecked: ["schedule-1.0.line.4_form_4797"],
   },
-  // MANUAL EDIT: files by its fallback (a rental loss); line 1 waits for AGI.
+  // MANUAL EDIT: files by its fallback (a rental loss); line 1 is AGI less the standard deduction.
   "form-172": {
-    renderedBlank: ["form-172.0.part1.1_agi_less_deductions"],
+    engineFields: {
+      "form-172.0.part1.1_agi_less_deductions": 126250,
+    },
   },
   "schedule-e": {
     engineFields: {
@@ -226,26 +243,34 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-4797.0.line.2_row1_col_e": 4000,
       // Line 2, row 1 — (f) Cost or other basis, plus improvements and expense of sale
       "form-4797.0.line.2_row1_col_f": 6000,
-      // Line 2, row 1 — (g) Gain or (loss). Subtract (f) from the sum of (d) and (e)
-      "form-4797.0.line.2_row1_col_g": -1500,
+      // MANUAL EDIT: column (g) holds the allowed loss, Form 8582 Part IX column (e) (passiveLimit.ts).
+      "form-4797.0.line.2_row1_col_g": -714,
       // Line 2, row 2 — (d) Gross sales price
       "form-4797.0.line.2_row2_col_d": 400,
       // Line 2, row 2 — (e) Depreciation allowed or allowable since acquisition
       "form-4797.0.line.2_row2_col_e": 3600,
       // Line 2, row 2 — (f) Cost or other basis, plus improvements and expense of sale
       "form-4797.0.line.2_row2_col_f": 7000,
-      // Line 2, row 2 — (g) Gain or (loss). Subtract (f) from the sum of (d) and (e)
-      "form-4797.0.line.2_row2_col_g": -3000,
+      // MANUAL EDIT: the cottage's allowed loss, Form 8582 Part IX copy 2 column (e).
+      "form-4797.0.line.2_row2_col_g": -1690,
       // Line 10, row 1 — (d) Gross sales price
       "form-4797.0.line.10_row1_col_d": 1200,
       // Line 10, row 1 — (e) Depreciation allowed or allowable since acquisition
       "form-4797.0.line.10_row1_col_e": 400,
       // Line 10, row 1 — (f) Cost or other basis, plus improvements and expense of sale
       "form-4797.0.line.10_row1_col_f": 2400,
-      // Line 10, row 1 — (g) Gain or (loss). Subtract (f) from the sum of (d) and (e)
-      "form-4797.0.line.10_row1_col_g": -800,
+      // MANUAL EDIT: the condo's allowed Part II loss, Form 8582 Part IX column (e).
+      "form-4797.0.line.10_row1_col_g": -381,
+      // Line 7 — lines 2 through 6: −714 − 1,690
+      "form-4797.0.line.7_net_section_1231_gain_loss": -2404,
+      // Line 11 — the loss from line 7 (the form prints the parentheses)
+      "form-4797.0.line.11_loss_from_line_7": 2404,
       // Line 13 — Gain, if any, from line 31
       "form-4797.0.line.13_gain_from_line_31": 2000,
+      // Line 17 — lines 10 through 16: −381 − 2,404 + 2,000
+      "form-4797.0.line.17_ordinary_gain_loss_total": -785,
+      // Line 18b — line 17 with no line 18a
+      "form-4797.0.line.18b_redetermined_ordinary_gain_loss": -785,
       // Line 20 — Gross sales price — Property A
       "form-4797.1.line.20_gross_sales_price_col_a": 2600,
       // Line 21 — Cost or other basis plus expense of sale — Property A
@@ -264,6 +289,12 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-4797.1.line.30_total_gains_all_properties": 2000,
       // Line 31 — Add property columns A through D, lines 25b, 26g, 27c, 28b, and 29b
       "form-4797.1.line.31_total_recapture_amounts": 2000,
+    },
+    // MANUAL EDIT: "PAL" to the left of each allowed loss (irs-8582-inst-2025::sec::how-to-report-allowed-losses::b05).
+    renderedText: {
+      "form-4797.0.line.2_row1_col_a": "PAL Condo furniture",
+      "form-4797.0.line.2_row2_col_a": "PAL Cottage furniture",
+      "form-4797.0.line.10_row1_col_a": "PAL Television",
     },
   },
 };
