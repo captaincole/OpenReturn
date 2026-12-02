@@ -130,10 +130,14 @@ describe("no facts, nothing changes", () => {
 
 describe("the nesta return", () => {
   const run = evaluate(base.facts);
-  it("line 18 adds 17g to 17m and line 21 adds 11, 13, 14, 15 and 18", () => {
-    expect(run.line(LINE_18)).toBe(7_100 + 4_180 + 5_350 + 800 + 4_000 + 10_000);
-    expect(run.line(LINE_21)).toBe(1_890 + 149 + 412 + 33_075 + 31_430);
-    expect(run.value("form-1040", "line.23")).toBe(66_956);
+  it("line 18 adds 17a, 17g to 17m and 17z; line 21 adds 11, 13, 14, 15 and 18", () => {
+    expect(run.line(LINE_17A)).toBe(2_400);
+    expect(run.line(LINE_17A_TEXT)).toBe("8882");
+    expect(run.line(LINE_17Z)).toBe(400);
+    expect(run.line(LINE_17Z_TEXT)).toBe("Section 1260(b) interest");
+    expect(run.line(LINE_18)).toBe(2_400 + 7_100 + 4_180 + 5_350 + 800 + 4_000 + 10_000 + 400);
+    expect(run.line(LINE_21)).toBe(1_890 + 149 + 412 + 33_075 + 34_230);
+    expect(run.value("form-1040", "line.23")).toBe(69_756);
   });
   it("names the filer in the header", () => {
     expect(run.line("0.header.taxpayer_name")).toBe("Nesta Corravel");

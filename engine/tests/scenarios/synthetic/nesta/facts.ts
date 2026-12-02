@@ -106,6 +106,8 @@ const additionalTaxes: Required<
     | "section457A"
     | "excessBenefits"
     | "expatriatedStockCompensation"
+    | "childcareFacilityRecapture"
+    | "otherTaxes"
   >
 > = {
   residentialLotInterest: 412.37,
@@ -122,6 +124,8 @@ const additionalTaxes: Required<
   section457A: { amount: 22000, interest: 950 },
   excessBenefits: 8000,
   expatriatedStockCompensation: 50000,
+  childcareFacilityRecapture: 2400,
+  otherTaxes: [{ type: "Section 1260(b) interest", amount: 400 }],
 };
 
 const idFact = (suffix: string, value: string) =>
@@ -185,5 +189,15 @@ export const nestaFacts: TaxFactRow[] = [
     keys.expatriatedStockCompensation,
     additionalTaxes.expatriatedStockCompensation,
     "unvested stock options when Halvard became an expatriated corporation.",
+  ),
+  stated(
+    keys.childcareFacilityRecapture,
+    additionalTaxes.childcareFacilityRecapture,
+    "her former consulting firm's childcare facility (Form 8882 credit, 2019) stopped operating.",
+  ),
+  stated(
+    keys.otherTaxes,
+    additionalTaxes.otherTaxes,
+    "interest on a constructive ownership transaction open in earlier years.",
   ),
 ];

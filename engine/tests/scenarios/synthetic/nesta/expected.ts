@@ -33,6 +33,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-2.0.line.14_interest_tax_installment_residential_lots": 412,
       // Line 15 — Interest on the deferred tax on gain from certain installment sales with a sales
       "schedule-2.0.line.15_interest_deferred_tax_installment_sales": 33075,
+      // Line 17a — Recapture of other credits: the stated Form 8882 childcare facilities recapture
+      "schedule-2.1.line.17a_recapture_other_credits_amount": 2400,
       // Line 17g — Recapture of a charitable contribution deduction related to a fractional intere
       "schedule-2.1.line.17g_recapture_charitable_contribution_fractional_interest": 7100,
       // Line 17h — Income you received from a nonqualified deferred compensation plan that fails t
@@ -45,12 +47,18 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-2.1.line.17k_golden_parachute_payments": 4000,
       // Line 17m — Excise tax on insider stock compensation from an expatriated corporation
       "schedule-2.1.line.17m_excise_tax_insider_stock_compensation_expatriated_corp": 10000,
+      // Line 17z — Any other taxes: the stated section 1260(b) interest
+      "schedule-2.1.line.17z_other_taxes_amount": 400,
       // Line 18 — Total additional taxes. Add lines 17a through 17z
-      "schedule-2.1.line.18_total_additional_taxes": 31430,
+      "schedule-2.1.line.18_total_additional_taxes": 34230,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
-      "schedule-2.1.line.21_total_other_taxes": 66956,
+      "schedule-2.1.line.21_total_other_taxes": 69756,
     },
-    renderedText: { "schedule-2.0.header.taxpayer_name": "Nesta Corravel" },
+    renderedText: {
+      "schedule-2.0.header.taxpayer_name": "Nesta Corravel",
+      "schedule-2.1.line.17a_recapture_other_credits_description": "8882",
+      "schedule-2.1.line.17z_other_taxes_description": "Section 1260(b) interest",
+    },
     // Line 4 box 1: an approved Form 4361 and no other self-employment income, so no Schedule SE.
     renderedChecked: ["schedule-2.0.line.4_se_tax_exemption_4361"],
     renderedBlank: [
@@ -116,9 +124,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
       "form-1040.line.22": 155135,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
-      "form-1040.line.23": 66956,
+      "form-1040.line.23": 69756,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 222091,
+      "form-1040.line.24": 224891,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 95000,
       // Line 25b — Federal income tax withheld from Form(s) 1099
@@ -130,7 +138,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 108890,
       // Line 37 — Amount you owe
-      "form-1040.line.37": 113201,
+      "form-1040.line.37": 116001,
     },
   },
 };

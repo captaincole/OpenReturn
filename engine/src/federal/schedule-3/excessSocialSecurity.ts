@@ -37,15 +37,17 @@ const RAILROAD_LABEL_WORDS = ["RRTA", "TIER 1", "TIER 2"] as const;
 
 /*
  * W-2 box 12 codes A and M: uncollected social security (or RRTA) tax on tips
- * and on group-term life insurance. Pub. 3's worksheet line 2 adds them, and
- * the engine does not figure them (Schedule 2 line 13 is unsupported).
+ * and on group-term life insurance, which Schedule 2 line 13 now takes. Pub. 3's
+ * worksheet line 2 adds the uncollected tax "included in the total on Schedule 2
+ * (Form 1040), line 6", a line that holds neither code; which amounts line 2
+ * takes is open (federal/schedule-2/QUESTIONS.md), so the case stays a gap.
  */
 const UNCOLLECTED_SOCIAL_SECURITY_CODES = ["A", "M"] as const;
 
 export const RAILROAD_W2_GAP =
   "A W-2 of this person shows railroad retirement (RRTA) tax in box 14, and the engine has no input for the tier 1 RRTA tax that line 11 adds (irs-1040-inst-2025::sec::line-11-2::b01).";
 export const UNCOLLECTED_TAX_GAP =
-  "A W-2 of this person shows uncollected social security tax in box 12 (code A or M), which the excess social security worksheet adds (irs-pub-3-2025::sec::credit-for-excess-social-security-tax-withheld-worksheet::b01), and Schedule 2 line 13 is not computed.";
+  "A W-2 of this person shows uncollected social security tax in box 12 (code A or M), and the excess social security worksheet's line 2 names only the uncollected tax on Schedule 2 line 6 (irs-pub-3-2025::sec::credit-for-excess-social-security-tax-withheld-worksheet::b01); whether it adds the code A and M amounts of Schedule 2 line 13 is not decided.";
 
 /* One person's line 11 in dollars and cents, or why the engine cannot figure it. */
 export type ExcessSocialSecurity = { amount: number } | { gap: string };
