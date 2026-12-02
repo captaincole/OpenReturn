@@ -56,6 +56,7 @@ export const ledger: BusinessFactValue = {
   materiallyParticipated: true,
   startedThisYear: true,
   paymentsRequire1099: true,
+  filedRequired1099: true,
   sellsGoods: false,
   grossReceipts: 210000,
   expenses: {
