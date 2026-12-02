@@ -7,7 +7,9 @@
 
 import * as exemptions from "../540/exemptions.js";
 import * as header from "../540/header.js";
+import * as headerAnswers from "../540/headerAnswers.js";
 import * as signing from "../540/signing.js";
+import type { Form540NRLine } from "./form540NRBinding.js";
 import { fromForm540 } from "./fromForm540.js";
 
 export const headerFirstName = fromForm540<"0.header.first_name", "header.first_name">(
@@ -124,6 +126,87 @@ export const line10DependentRelationship = (row: Row) =>
   fromForm540<`0.line.10_dependent_${Row}_relationship`, `dependents.dep${Row}_relationship`>(
     exemptions.line10DependentRelationship(row),
   );
+
+/*
+ * The header answers, by Form 540's rules (540/headerAnswers.ts): the
+ * AMENDED box ("If you need to amend your Form 540NR, complete an amended Form
+ * 540NR and check the box at the top of Form 540NR indicating AMENDED return.
+ * Attach Schedule X", ca-540nr-booklet-2025::sec::before-you-begin::b02), the
+ * suffixes (::before-you-begin::b02), the in-care-of line
+ * (::additional-information::b01), the PBA code
+ * (::principal-business-activity-pba-code::b01), the private mailbox, the
+ * foreign address (::foreign-address::b01), the prior names (::prior-name::b01),
+ * the line 5 entry space (::qualifying-surviving-spouse-rdp::b01: "If the
+ * child is not claimed as your dependent, enter the child's name") and line 6
+ * (::line-6::b01). The same texts as Form 540's.
+ */
+export const headerIsAmendedReturn = fromForm540<
+  "0.header.is_amended_return",
+  "header.is_amended_return"
+>(headerAnswers.headerIsAmendedReturn);
+
+/*
+ * Blank by rule: "Fiscal year filers only. Enter month of year end" (the
+ * face). The engine figures the 2025 calendar-year return of an individual.
+ */
+export const headerFiscalYearEndMonth: Form540NRLine<"0.header.fiscal_year_end_month"> = () =>
+  undefined;
+
+export const headerSuffix = fromForm540<"0.header.suffix", "header.suffix">(
+  headerAnswers.headerSuffix,
+);
+export const headerSpouseSuffix = fromForm540<"0.header.spouse_suffix", "header.spouse_suffix">(
+  headerAnswers.headerSpouseSuffix,
+);
+export const headerAdditionalInformation = fromForm540<
+  "0.header.additional_information",
+  "header.additional_information"
+>(headerAnswers.headerAdditionalInformation);
+export const headerPrincipalBusinessActivityCode = fromForm540<
+  "0.header.principal_business_activity_code",
+  "header.principal_business_activity_code"
+>(headerAnswers.headerPrincipalBusinessActivityCode);
+export const headerPrivateMailbox = fromForm540<
+  "0.header.private_mailbox",
+  "header.private_mailbox"
+>(headerAnswers.headerPrivateMailbox);
+export const headerForeignCountryName = fromForm540<
+  "0.header.foreign_country_name",
+  "header.foreign_country_name"
+>(headerAnswers.headerForeignCountryName);
+export const headerForeignProvinceStateCounty = fromForm540<
+  "0.header.foreign_province_state_county",
+  "header.foreign_province_state_county"
+>(headerAnswers.headerForeignProvinceStateCounty);
+export const headerForeignPostalCode = fromForm540<
+  "0.header.foreign_postal_code",
+  "header.foreign_postal_code"
+>(headerAnswers.headerForeignPostalCode);
+export const headerPriorName = fromForm540<"0.header.prior_name", "header.prior_name">(
+  headerAnswers.headerPriorName,
+);
+export const headerSpousePriorName = fromForm540<
+  "0.header.spouse_prior_name",
+  "header.spouse_prior_name"
+>(headerAnswers.headerSpousePriorName);
+
+/*
+ * "If your California filing status is different from your federal filing
+ * status, check the box here" (the face; ::filing-status-2::b01, "Usually,
+ * your California filing status must be the same"): Form 540's rule.
+ */
+export const headerStatusDiffersFromFederal = fromForm540<
+  "0.header.ca_filing_status_differs_from_federal",
+  "header.ca_filing_status_differs_from_federal"
+>(header.headerStatusDiffersFromFederal);
+export const line5QualifyingChildName = fromForm540<
+  "0.header.qualifying_surviving_spouse_see_instructions",
+  "header.qualifying_surviving_spouse_instructions_ref"
+>(headerAnswers.line5QualifyingChildName);
+export const line6ClaimedAsDependent = fromForm540<
+  "0.line.6_claimed_as_dependent",
+  "header.claimed_as_dependent"
+>(headerAnswers.line6ClaimedAsDependent);
 
 export const signingTaxpayerEmail = fromForm540<
   "5.signing.taxpayer_email",

@@ -5,6 +5,7 @@ import {
   isEmployerPlanDistribution,
   isInterestFactKey,
   isRetirementDistributionFactKey,
+  OTHER_INCOME_KEYS,
   readCaCaliforniaAmounts,
   readCaResidencyFact,
   type CaStatedAmountLine,
@@ -20,6 +21,7 @@ import {
   factsInCategory,
   filingStatusOf,
   missingInputs,
+  num,
   resolveMustFile,
   sumInvestmentBox,
   sumW2Box,
@@ -77,6 +79,8 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
     ["b4", files(resolve4797Info(inputs), "form-4797")],
     ["b5", files(resolveScheduleEInfo(inputs), "schedule-e")],
     ["b6", files(resolveScheduleFInfo(inputs), "schedule-f")],
+    // Section B line 8i: a stated prize or award (Schedule 1 line 8i).
+    ["b8i", (num(inputs, OTHER_INCOME_KEYS.prizesAndAwards) ?? 0) !== 0],
     // Section C line 18: a 1099-INT box 2 penalty, charged while a resident or not.
     ["c18", !nonresident && sumInvestmentBox(inputs, "box2", isInterestFactKey) > 0],
   ];

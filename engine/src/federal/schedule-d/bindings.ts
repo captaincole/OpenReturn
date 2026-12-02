@@ -53,7 +53,7 @@ export function register(): void {
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
           : undefined,
       "0.header.ssn": (_, info) => info.taxpayerSSN,
-      "0.line.4_short_term_gain_other_forms": line4,
+      "0.line.4_short_term_gain_other_forms": (_, info) => line4(info),
       // MANUAL EDIT: a K-1's net short-term and long-term gain (irs-1041k1-inst-2025::sec::boxes-3-and-4a-net-short-term-and-net::b01).
       "0.line.5_net_short_term_passthrough": (_, info) =>
         roundedWithReceived(undefined, info.passThroughShortTermGain),
@@ -69,7 +69,7 @@ export function register(): void {
           form["0.line.4_short_term_gain_other_forms"],
           form["0.line.5_net_short_term_passthrough"],
         ) - sum(form["0.line.6_short_term_loss_carryover"]),
-      "0.line.11_long_term_gain_other_forms": line11,
+      "0.line.11_long_term_gain_other_forms": (_, info) => line11(info),
       "0.line.12_net_long_term_passthrough": (_, info) =>
         roundedWithReceived(undefined, info.passThroughLongTermGain),
       /*

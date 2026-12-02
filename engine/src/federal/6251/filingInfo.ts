@@ -48,13 +48,14 @@ export type TrustAmtItems =
 /*
  * Lines 2a and 3: the increased standard deduction mode, and the standard
  * deduction it lists. Line 2g: Form 8814's private activity bond interest.
- * Line 10: the Form 4972 tax that 1040 line 16 holds.
+ * Line 10: the Form 4972 tax that 1040 line 16 holds. Line 4: Schedule E's
+ * REMICs, whose excess inclusion is its floor.
  */
 export interface Form6251FilingInfo
   extends
     BaseFilingInfo,
     Pick<ScheduleAFilingInfo, "increasedStandardDeduction">,
-    Pick<Form1040FilingInfo, "spouseItemizesSeparately">,
+    Pick<Form1040FilingInfo, "spouseItemizesSeparately" | "remicResidualInterests">,
     Pick<Form8814FilingInfo, "form8814Totals">,
     Pick<Form4972FilingInfo, "form4972Tax">,
     Form1116FilingInfo {

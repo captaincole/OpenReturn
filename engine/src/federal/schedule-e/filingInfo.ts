@@ -1,4 +1,4 @@
-import type { RentalFactValue } from "../../facts/index.js";
+import type { RemicResidualInterestFact, RentalFactValue } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import type { Form4835FilingInfo } from "../4835/filingInfo.js";
@@ -54,4 +54,10 @@ export interface ScheduleEFilingInfo
    * 8582 read them with the properties. Undefined with no partnership K-1.
    */
   passiveK1Activities?: PassiveK1Activities;
+  /*
+   * Part IV: the REMIC residual interests on this return, in fact order; undefined
+   * with none. Form 1040 line 15 and Form 6251 line 4 read their excess inclusion
+   * (excessInclusion.ts).
+   */
+  remicResidualInterests?: RemicResidualInterestFact[];
 }

@@ -2,8 +2,7 @@
  * Form 4797 for the whole return: lines 1a–18b and 30–35, from the placed
  * properties (properties.ts), the amounts of Form 6252 (lines 4, 10 and 15) and
  * Form 8824 (lines 5 and 16). Each money line is whole dollars. Lines 3, 14 and
- * 18a come from Form 4684 Section B, which the engine does not model: those
- * lines are unsupported (bindings.ts).
+ * 18a come from Form 4684 Section B (4684/receivers.ts).
  */
 
 import { section179RecaptureAmount, type Section179RecaptureFactValue } from "../../facts/index.js";
@@ -27,6 +26,8 @@ export interface Form4797Lines {
   line1b?: number;
   line1c?: number;
   partIRows: SaleRow[];
+  /* Form 4684 line 39, the net long-term casualty gain. */
+  line3?: number;
   /* Form 6252 lines 26 and 37 of trade or business property held more than 1 year. */
   line4?: number;
   /* Section 1231 gain or (loss) from like-kind exchanges, Form 8824. */
@@ -39,11 +40,15 @@ export interface Form4797Lines {
   line11?: number;
   line12?: number;
   line13?: number;
+  /* Form 4684 lines 31 and 38a. */
+  line14?: number;
   /* Form 6252 lines 25 and 36. */
   line15?: number;
   /* Ordinary gain or (loss) from like-kind exchanges, Form 8824. */
   line16?: number;
   line17?: number;
+  /* The part of line 11's loss from Form 4684 line 35 column (b)(ii), a positive amount. */
+  line18a?: number;
   line18b?: number;
   partIIIColumns: PartIIIColumn[];
   line30?: number;
@@ -99,6 +104,19 @@ export interface Form4797Inputs {
    * its ordinary gain or (loss) (lines 21 and 22; irs-8824-inst-2025::sec::line-22::b01).
    */
   likeKindExchanges?: { line5?: number; line16?: number };
+  /*
+   * Form 4684 Section B (4684/receivers.ts): line 3 takes line 39, line 14 lines
+   * 31 and 38a, and line 18a reads line 35 column (b)(ii). While its Part II
+   * waits, lines 3, 7–12, 14, 17 and 18b wait too.
+   */
+  casualty?: CasualtyAmounts;
+}
+
+export interface CasualtyAmounts {
+  line3?: number;
+  line14?: number;
+  line35IncomeProducing?: number;
+  waits: boolean;
 }
 
 const rowsIn = (properties: PlacedProperty[], part: "part_i" | "part_ii"): SaleRow[] =>
@@ -176,27 +194,54 @@ export function partIVColumn(
 }
 
 /*
+ * Line 18a: with a gain on line 3, a loss on line 11 and a loss on Form 4684
+ * line 35 column (b)(ii), "the smaller of the loss on Form 4797, line 11, or the
+ * loss on Form 4684, line 35, column (b)(ii)" (irs-4797-inst-2025::sec::line-18a::b01).
+ */
+function line18aOf(line3?: number, line11?: number, line35IncomeProducing?: number) {
+  if ((line3 ?? 0) <= 0 || (line11 ?? 0) <= 0 || (line35IncomeProducing ?? 0) <= 0) {
+    return undefined;
+  }
+  return Math.min(line11 ?? 0, line35IncomeProducing ?? 0);
+}
+
+interface OtherOrdinary {
+  line13?: number;
+  line14?: number;
+  line15?: number;
+  line16?: number;
+}
+
+/*
  * Line 17 combines lines 10 through 16 (line 11 subtracts: it holds a loss in
- * parentheses); line 18b is line 17 without the line 18a loss, which the engine
- * never has (it comes from Form 4684 Section B).
+ * parentheses); line 18b is line 17 without the line 18a loss ("Redetermine the
+ * gain or (loss) on line 17 excluding the loss, if any, on line 18a").
  */
 function partIITotals(
   rows: SaleRow[],
   netting: ReturnType<typeof section1231Netting>,
-  line13?: number,
-  line15?: number,
-  line16?: number,
+  other: OtherOrdinary,
+  line18a?: number,
 ) {
   if (netting.waitsForLine8) return {};
   const line17 = sumOrBlank(
     ...rows.map((row) => row.gainOrLoss),
     netting.line11 === undefined ? undefined : -netting.line11,
     netting.line12,
-    line13,
-    line15,
-    line16,
+    other.line13,
+    other.line14,
+    other.line15,
+    other.line16,
   );
-  return { line17, line18b: line17 };
+  const line18b = line18a === undefined || line17 === undefined ? line17 : line17 + line18a;
+  return { line17, line18a, line18b };
+}
+
+/* Lines 3 and 14 from Form 4684, blank while its Part II waits. */
+function casualtyLines(casualty: CasualtyAmounts | undefined) {
+  if (casualty === undefined) return { waits: false };
+  if (casualty.waits) return { waits: true };
+  return { line3: casualty.line3, line14: casualty.line14, waits: false };
 }
 
 const totalOrBlank = (amounts: number[] | undefined): number | undefined =>
@@ -212,18 +257,22 @@ export function form4797Lines(inputs: Form4797Inputs): Form4797Lines {
   const partIIIColumns = columnsOf(inputs.properties);
   const summary = partIIISummary(partIIIColumns);
   const line6 = positiveOrBlank(summary.line32);
-  const waits = installment?.waits === true;
+  const casualty = casualtyLines(inputs.casualty);
+  const waits = installment?.waits === true || casualty.waits;
   const line4 = waits ? undefined : totalOrBlank(installment?.line4);
   const { line5, line16 } = inputs.likeKindExchanges ?? {};
+  const { line3, line14 } = casualty;
   const line7 = waits
     ? undefined
-    : sumOrBlank(...partIRows.map((row) => row.gainOrLoss), line4, line5, line6);
+    : sumOrBlank(...partIRows.map((row) => row.gainOrLoss), line3, line4, line5, line6);
   const netting = waits
     ? { waitsForLine8: true }
     : section1231Netting(line7, inputs.nonrecapturedLosses);
   const line13 = positiveOrBlank(summary.line31);
   const line15 = waits ? undefined : totalOrBlank(installment?.line15);
   const partial = partialDispositions(inputs.properties);
+  const line18a = line18aOf(line3, netting.line11, inputs.casualty?.line35IncomeProducing);
+  const ordinary = { line13, line14, line15, line16 };
   return {
     line1a:
       inputs.reportedProceeds.length > 0
@@ -232,16 +281,15 @@ export function form4797Lines(inputs: Form4797Inputs): Form4797Lines {
     line1b: partial.gain.length > 0 ? sum(...partial.gain) : undefined,
     line1c: partial.loss.length > 0 ? sum(...partial.loss) : undefined,
     partIRows,
+    line3,
     line4,
     line5,
     line6,
     line7,
     ...netting,
     partIIRows,
-    line13,
-    line15,
-    line16,
-    ...partIITotals(partIIRows, netting, line13, line15, line16),
+    ...ordinary,
+    ...partIITotals(partIIRows, netting, ordinary, line18a),
     partIIIColumns,
     ...summary,
     partIV: {
