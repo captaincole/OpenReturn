@@ -14,7 +14,15 @@ import { breaneDecisions } from "./decisions.js";
 import { breaneExpected } from "./expected.js";
 import { BREANE_TAX_YEAR, BREANE_USER_ID, breaneFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5471-schedule-p", "form-5471", "schedule-1", "form-1040"];
+const FORM_IDS = [
+  "form-5471-schedule-p",
+  "form-5471",
+  "form-5471-schedule-i-1",
+  "form-8992-schedule-a",
+  "form-8992",
+  "schedule-1",
+  "form-1040",
+];
 
 export const breaneScenario: Scenario = {
   name: "breane",
