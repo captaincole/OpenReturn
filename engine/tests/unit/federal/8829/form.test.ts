@@ -76,6 +76,20 @@ describe("Form 8829 and the deduction choice", () => {
     expect(isGap(run.field("schedule-c", "0.line.30"))).toBe(true);
   });
 
+  it("the standard deduction with Schedule A filed for California is a gap", () => {
+    const itemize = base.decisions.find((each) => each.decisionKey === ITEMIZE)!;
+    const scheduleA: AIDecisionRow = {
+      ...itemize,
+      id: "must-file-schedule-a",
+      decisionKey: "decisions.scope.must_file_schedule_a",
+      decision: true,
+    };
+    const run = evaluate(base.facts, [...base.decisions, scheduleA]);
+    expect(isGap(run.field("form-8829", "0.line.16_excess_mortgage_interest_col_b"))).toBe(true);
+    expect(isGap(run.field("form-8829", "0.line.36_allowable_expenses"))).toBe(true);
+    expect(isGap(run.field("schedule-c", "0.line.30"))).toBe(true);
+  });
+
   it("an owner with no mortgage interest and no taxes does not wait on the choice", () => {
     const facts = withOffice({ mortgageInterest: 0, realEstateTaxes: 0 });
     const run = evaluate(facts, withChoice("itemized"));
