@@ -24,6 +24,27 @@ import { cannabisEquitySectionA2Fallback } from "../3821/resolveInfo.js";
 import { homelessHiringSectionA2Fallback } from "../3831/resolveInfo.js";
 import { filmSectionA2Fallback, moreThanTwoCreditsFallback } from "./creditCount.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
+import {
+  statedAdjustmentFactKeys,
+  statedAnswersRequired,
+  statedSchedulePInfo,
+} from "./statedInputs.js";
+
+/*
+ * "Complete Schedule P (540) to see if AMT applies to you"
+ * (ca-540-sched-p-inst-2025::sec::b-who-must-file::b01): a stated Part I
+ * adjustment, or the AMTI exclusion, is an entry on Part I, so the engine
+ * completes the schedule and line 26 says whether AMT is owed.
+ */
+function statedAdjustmentFallback(inputs: ResolverInputs, files540: boolean) {
+  const keys = statedAdjustmentFactKeys(inputs);
+  return {
+    rule: `fallback: Form 540 files (${files540}) with ${keys.length} stated Part I adjustment(s)`,
+    value: files540 && keys.length > 0,
+    triggeredByFactKeys: keys,
+    triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
+  };
+}
 
 /*
  * ca-540-sched-p-inst-2025::sec::b-who-must-file::b01: complete Schedule P (540)
@@ -33,10 +54,9 @@ import type { SchedulePFilingInfo } from "./filingInfo.js";
  * exists (the incentive stock option spread, line 10) or the return itemizes (the
  * Part I add-backs then come from Schedule CA): line 26 says whether AMT is owed.
  * It also attaches with a credit for prior year AMT or more than two credits
- * (creditCount.ts).
- * A filer with neither has no adjustment the engine knows, so the schedule is not
- * completed; the other preferences (depreciation, passive activities, K-1 items)
- * have no facts yet. The 540 instructions' Box C (CA AGI over the exemption
+ * (creditCount.ts), and is completed with any stated Part I adjustment or the
+ * AMTI exclusion (statedInputs.ts). A filer with none of these has no
+ * adjustment the engine knows, so the schedule is not completed. The 540 instructions' Box C (CA AGI over the exemption
  * phase-out start, ca-540-inst-2025::sec::box-c::b01) is left out: with the
  * standard deduction and no adjustment, AMTI equals CA AGI and 7% of it less the
  * exemption never exceeds the regular tax, and Part III credits are not modeled.
@@ -85,6 +105,7 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
         triggeredByFactKeys: prisonLabor,
         triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
       },
+      statedAdjustmentFallback(inputs, files540),
       moreThanTwoCreditsFallback(inputs, files540),
       filmSectionA2Fallback(inputs, files540),
       lambraSectionA2Fallback(inputs, files540),
@@ -115,8 +136,10 @@ export function resolveSchedulePInfo(inputs: ResolverInputs): SchedulePFilingInf
             })
           : []),
         ...(iso.hasExercise ? iso.missing : []),
+        ...(files ? missingInputs(statedAnswersRequired(inputs)) : []),
       ],
     },
+    ...statedSchedulePInfo(inputs),
     isoExerciseSpread: iso.spread,
     isoSharesSoldInYear: iso.soldInYear,
     caAmtDisallowedInterestCarryover,
