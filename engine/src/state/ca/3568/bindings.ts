@@ -67,8 +67,15 @@ const birthNameLine =
     return name === undefined ? undefined : filledText(read(name));
   };
 
-const SIGNED_BY_HAND =
-  "The taxpayer signs and dates FTB 3568 (ca-3568-inst-2025::sec::company::b01, Signature); no fact holds the date it is signed.";
+/*
+ * The signature date: blank by rule. "The taxpayer completing this form and
+ * claiming the dependent exemption credit is required to sign and date"
+ * (ca-3568-inst-2025::sec::company::b01, Signature). The date belongs to the
+ * act of signing, which the taxpayer does by hand on the printed form after
+ * it is prepared, as with the signature itself (the form has no box for it).
+ * A date the engine wrote before then would be a guess.
+ */
+const DATED_WHEN_SIGNED = (): undefined => undefined;
 
 /* Every FTB 3568 binding; the unit tests evaluate them without the engine. */
 export function form3568Bindings(): Bindings {
@@ -134,12 +141,10 @@ export function form3568Bindings(): Bindings {
     "0.line.7_school_or_company_name": answerText((fact) => fact.schoolOrCompany?.name),
     "0.line.7_school_or_company_city": answerText((fact) => fact.schoolOrCompany?.city),
     "0.line.7_school_or_company_state": answerText((fact) => fact.schoolOrCompany?.state),
+    "0.signing.date_signed": DATED_WHEN_SIGNED,
   };
 }
 
 export function register(): void {
-  defineForm<Form3568, Form3568FilingInfo>("form-3568", {
-    bindings: form3568Bindings(),
-    unsupported: { "0.signing.date_signed": SIGNED_BY_HAND },
-  });
+  defineForm<Form3568, Form3568FilingInfo>("form-3568", { bindings: form3568Bindings() });
 }

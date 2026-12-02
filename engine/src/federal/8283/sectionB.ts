@@ -1,103 +1,195 @@
 /*
- * The Form 8283 fields the engine does not fill. Section B is for a gift over
- * $5,000 that Section A does not take (irs-8283-inst-2025::sec::which-sections-to-complete::b05);
- * page 2 (Parts II to V) belongs to Section B. Such a gift is left off Section A
- * (lines.ts needsSectionB) and still counts on Schedule A line 12.
+ * Form 8283 Section B (irs-8283-inst-2025::sec::section-b::b01): one item, or
+ * up to three items of one group to one donee, on each form (copies.ts).
+ * Part I describes the property, Part II a partial interest or a restriction,
+ * Part III the items appraised at $500 or less, Part IV the appraiser and
+ * Part V the donee. Pure functions over one form's page; the bindings read them.
  */
 
-import type { Form8283 } from "./types.js";
+import type {
+  NoncashGiftAppraiser,
+  NoncashGiftDonee,
+  NoncashGiftFactValue,
+  NoncashPropertyType,
+} from "../../facts/index.js";
+import { roundDollars } from "../../money.js";
+import type { SectionBPage } from "./copies.js";
+import { monthAndYear } from "./lines.js";
+import type { Form8283Row } from "./rows.js";
 
-/* which-sections-to-complete::b02–b03: a gift made through a pass-through entity. */
-const PASS_THROUGH =
-  "The engine has no fact for a noncash gift made through a partnership or S corporation, so it prints no donating entity's name, identifying number or family pass-through box.";
-/* section-b::b01, line-2::b01, line-3::b01. */
-const SECTION_B_PART_I =
-  "Section B (a gift over $5,000 that needs a qualified appraisal) is not modeled: the engine fills only Section A.";
-/* part-ii-partial-interests-and-restricted-use::b01. */
-const SECTION_B_PART_II =
-  "Section B Part II (a partial interest in, or a restriction on the use of, a Section B property) is not modeled.";
-/* part-iii-taxpayer-donor-statement::b01. */
-const SECTION_B_PART_III =
-  "Section B Part III (the items of a Section B group appraised at $500 or less) is not modeled.";
-/* part-iv-declaration-of-appraiser::b01. */
-const SECTION_B_PART_IV =
-  "Section B Part IV is the appraiser's declaration for a Section B property, which the engine does not model.";
-/* part-v-donee-acknowledgment::b01. */
-const SECTION_B_PART_V =
-  "Section B Part V is the donee's acknowledgment of a Section B property, which the engine does not model.";
+/* Line 3 rows A–C. */
+export const SECTION_B_LETTERS = ["A", "B", "C"] as const;
+/* Part III: "an appraised value of not more than $500 (per item)" (part-iii-taxpayer-donor-statement::b01). */
+export const PART_III_LIMIT = 500;
 
-export const FORM_8283_UNSUPPORTED: Partial<Record<keyof Form8283, string>> = {
-  "0.header.original_entity_name": PASS_THROUGH,
-  "0.header.original_entity_identifying_number": PASS_THROUGH,
-  "0.header.family_pass_through_entity": PASS_THROUGH,
-  "0.line.2a_art_20000_or_more": SECTION_B_PART_I,
-  "0.line.2d_other_real_estate": SECTION_B_PART_I,
-  "0.line.2i_vehicles": SECTION_B_PART_I,
-  "0.line.2b_qualified_conservation_contribution": SECTION_B_PART_I,
-  "0.line.2e_equipment": SECTION_B_PART_I,
-  "0.line.2j_clothing_household_items": SECTION_B_PART_I,
-  "0.line.2b1_certified_historic_structure": SECTION_B_PART_I,
-  "0.line.2f_securities": SECTION_B_PART_I,
-  "0.line.2k_digital_assets": SECTION_B_PART_I,
-  "0.line.2b1_nps_number": SECTION_B_PART_I,
-  "0.line.2g_collectibles": SECTION_B_PART_I,
-  "0.line.2l_other": SECTION_B_PART_I,
-  "0.line.2c_art_less_than_20000": SECTION_B_PART_I,
-  "0.line.2h_intellectual_property": SECTION_B_PART_I,
-  "0.line.3_row_a_col_a_property_description": SECTION_B_PART_I,
-  "0.line.3_row_a_col_b_physical_condition": SECTION_B_PART_I,
-  "0.line.3_row_a_col_c_appraised_value": SECTION_B_PART_I,
-  "0.line.3_row_b_col_a_property_description": SECTION_B_PART_I,
-  "0.line.3_row_b_col_b_physical_condition": SECTION_B_PART_I,
-  "0.line.3_row_b_col_c_appraised_value": SECTION_B_PART_I,
-  "0.line.3_row_c_col_a_property_description": SECTION_B_PART_I,
-  "0.line.3_row_c_col_b_physical_condition": SECTION_B_PART_I,
-  "0.line.3_row_c_col_c_appraised_value": SECTION_B_PART_I,
-  "0.line.3_row_a_col_d_date_acquired": SECTION_B_PART_I,
-  "0.line.3_row_a_col_e_how_acquired": SECTION_B_PART_I,
-  "0.line.3_row_a_col_f_cost_basis": SECTION_B_PART_I,
-  "0.line.3_row_a_col_g_bargain_sale_amount": SECTION_B_PART_I,
-  "0.line.3_row_a_col_h_conservation_relevant_basis": SECTION_B_PART_I,
-  "0.line.3_row_a_col_i_deduction_claimed": SECTION_B_PART_I,
-  "0.line.3_row_b_col_d_date_acquired": SECTION_B_PART_I,
-  "0.line.3_row_b_col_e_how_acquired": SECTION_B_PART_I,
-  "0.line.3_row_b_col_f_cost_basis": SECTION_B_PART_I,
-  "0.line.3_row_b_col_g_bargain_sale_amount": SECTION_B_PART_I,
-  "0.line.3_row_b_col_h_conservation_relevant_basis": SECTION_B_PART_I,
-  "0.line.3_row_b_col_i_deduction_claimed": SECTION_B_PART_I,
-  "0.line.3_row_c_col_d_date_acquired": SECTION_B_PART_I,
-  "0.line.3_row_c_col_e_how_acquired": SECTION_B_PART_I,
-  "0.line.3_row_c_col_f_cost_basis": SECTION_B_PART_I,
-  "0.line.3_row_c_col_g_bargain_sale_amount": SECTION_B_PART_I,
-  "0.line.3_row_c_col_h_conservation_relevant_basis": SECTION_B_PART_I,
-  "0.line.3_row_c_col_i_deduction_claimed": SECTION_B_PART_I,
-  "1.line.4a_partial_interest_property_letter": SECTION_B_PART_II,
-  "1.line.4b_1_deduction_this_tax_year": SECTION_B_PART_II,
-  "1.line.4b_2_deduction_prior_tax_years": SECTION_B_PART_II,
-  "1.line.4c_prior_year_donee_name": SECTION_B_PART_II,
-  "1.line.4c_prior_year_donee_address": SECTION_B_PART_II,
-  "1.line.4c_prior_year_donee_city_state_zip": SECTION_B_PART_II,
-  "1.line.4d_tangible_property_location": SECTION_B_PART_II,
-  "1.line.4e_person_with_possession": SECTION_B_PART_II,
-  "1.line.4e_person_with_possession_continued": SECTION_B_PART_II,
-  "1.line.5a_restriction_on_donee_use_yes": SECTION_B_PART_II,
-  "1.line.5a_restriction_on_donee_use_no": SECTION_B_PART_II,
-  "1.line.5b_rights_given_to_others_yes": SECTION_B_PART_II,
-  "1.line.5b_rights_given_to_others_no": SECTION_B_PART_II,
-  "1.line.5c_restriction_particular_use_yes": SECTION_B_PART_II,
-  "1.line.5c_restriction_particular_use_no": SECTION_B_PART_II,
-  "1.part3.items_appraised_500_or_less": SECTION_B_PART_III,
-  "1.part4.appraiser_name": SECTION_B_PART_IV,
-  "1.part4.appraiser_title": SECTION_B_PART_IV,
-  "1.part4.appraiser_business_address": SECTION_B_PART_IV,
-  "1.part4.appraiser_identifying_number": SECTION_B_PART_IV,
-  "1.part4.appraiser_city_state_zip": SECTION_B_PART_IV,
-  "1.part5.date_property_received": SECTION_B_PART_V,
-  "1.part5.unrelated_use_yes": SECTION_B_PART_V,
-  "1.part5.unrelated_use_no": SECTION_B_PART_V,
-  "1.part5.donee_name": SECTION_B_PART_V,
-  "1.part5.donee_ein": SECTION_B_PART_V,
-  "1.part5.donee_address": SECTION_B_PART_V,
-  "1.part5.donee_city_state_zip": SECTION_B_PART_V,
-  "1.part5.donee_authorized_signer_title": SECTION_B_PART_V,
-};
+/* Property that is neither tangible personal property nor real property: column (b) is blank for it (line-3::b01). */
+const NOT_PHYSICAL: ReadonlySet<NoncashPropertyType> = new Set([
+  "publicly_traded_security",
+  "other_security",
+  "digital_asset",
+  "intellectual_property",
+]);
+
+export const isPhysicalProperty = (gift: NoncashGiftFactValue): boolean =>
+  !NOT_PHYSICAL.has(gift.propertyType);
+
+export const isMember = (gift: NoncashGiftFactValue): boolean => gift.passThrough !== undefined;
+
+const isConservation = (gift: NoncashGiftFactValue): boolean =>
+  gift.propertyType === "conservation";
+
+const trimmed = (text: string | undefined): string | undefined => text?.trim() || undefined;
+
+/* Line 2b(1): the NPS number of a qualified conservation contribution of a certified historic structure (deduction-for-donation-of-inventory::b11–b12). */
+export function historicStructureNumber(page: SectionBPage): string | undefined {
+  if (page.box !== "2b") return undefined;
+  const numbers = page.rows.map((row) => trimmed(row.gift.certifiedHistoricStructureNpsNumber));
+  return numbers.find((number) => number !== undefined);
+}
+
+/* Column (b): "If any tangible personal property or real property was donated" (line-3::b01). */
+export const physicalConditionColumn = (row: Form8283Row): string | undefined =>
+  isPhysicalProperty(row.gift) ? trimmed(row.gift.physicalCondition) : undefined;
+
+/*
+ * Column (c): the FMV from the appraisal, the taxpayer's share of property
+ * owned jointly (line-3::b01); a member of a pass-through entity enters the
+ * total appraised FMV (::b02).
+ */
+export function appraisedValueColumn(row: Form8283Row): number | undefined {
+  const passThrough = row.gift.passThrough;
+  if (passThrough) return roundDollars(passThrough.totalAppraisedValue);
+  return roundDollars(row.gift.fairMarketValue);
+}
+
+/* Column (d): the date acquired, month and year, or "Various" (line-3::b02). */
+export const sectionBDateAcquired = (row: Form8283Row): string | undefined =>
+  monthAndYear(row.gift.dateAcquired);
+
+/* Column (g): "Enter the amount received for bargain sales" (line-3::b03); blank for a gift with no sale. */
+export function bargainSaleColumn(row: Form8283Row): number | undefined {
+  const received = row.gift.bargainSaleAmountReceived ?? 0;
+  return received > 0 ? roundDollars(received) : undefined;
+}
+
+/*
+ * Column (h): only for a qualified conservation contribution of a
+ * pass-through entity, where "An ultimate member should report its own
+ * relevant basis" (line-3::b03–b04). Blank for every other gift.
+ */
+export function relevantBasisColumn(row: Form8283Row): number | undefined {
+  if (!isMember(row.gift) || !isConservation(row.gift)) return undefined;
+  return roundDollars(row.gift.passThrough?.relevantBasis);
+}
+
+/*
+ * Column (h) is required unless the three-year holding period or the family
+ * pass-through entity exception applies, and then still for a certified
+ * historic structure (line-3::b04).
+ */
+export function relevantBasisRequired(gift: NoncashGiftFactValue): boolean {
+  const passThrough = gift.passThrough;
+  if (!passThrough || !isConservation(gift)) return false;
+  const historic = trimmed(gift.certifiedHistoricStructureNpsNumber) !== undefined;
+  const excepted =
+    passThrough.familyPassThroughEntity || passThrough.threeYearHoldingPeriodException === true;
+  return historic || !excepted;
+}
+
+/* Column (i): only "if you are a pass-through entity or a member" (line-3::b04): the member's share. */
+export const deductionClaimedColumn = (row: Form8283Row): number | undefined =>
+  isMember(row.gift) ? roundDollars(row.deduction) : undefined;
+
+/* The one row a part of Part II describes, or "many" when the part applies to more than one property. */
+export type PartTwoRow = { row: Form8283Row; letter: string } | "many" | undefined;
+
+function onePartTwoRow(
+  page: SectionBPage,
+  applies: (gift: NoncashGiftFactValue) => boolean,
+): PartTwoRow {
+  const matches = page.rows
+    .map((row, index) => ({ row, letter: SECTION_B_LETTERS[index] }))
+    .filter(({ row }) => applies(row.gift) && !isConservation(row.gift));
+  if (matches.length > 1) return "many";
+  return matches[0];
+}
+
+/*
+ * Lines 4a–4e: "Complete lines 4a–4e only if you contributed less than the
+ * entire interest in property listed in Section B, Part I" (part-ii-partial-interests-and-restricted-use::b01).
+ * Part II is for property other than a qualified conservation contribution.
+ */
+export const partialInterestRow = (page: SectionBPage): PartTwoRow =>
+  onePartTwoRow(page, (gift) => gift.partialInterest !== undefined);
+
+/* Lines 5a–5c: "only if you attached restrictions to the right to the income, use, or disposition" (::b01). */
+export const restrictionsRow = (page: SectionBPage): PartTwoRow =>
+  onePartTwoRow(page, (gift) => gift.restrictions !== undefined);
+
+/* Line 4c: the prior year's donee, its street, and its city, state and ZIP code. */
+export const doneeCityStateZip = (donee: NoncashGiftDonee): string =>
+  `${donee.city}, ${donee.state} ${donee.zip}`;
+
+/* Line 4e prints on a short line and a full line under it. */
+export const POSSESSION_FIRST_LINE = 24;
+
+/* The words that fit on the first line, and the rest. */
+export function splitAtWord(text: string, firstLine: number): [string, string | undefined] {
+  const words = text
+    .trim()
+    .split(" ")
+    .filter((word) => word.length > 0);
+  let first = "";
+  let index = 0;
+  for (; index < words.length; index++) {
+    const next = first === "" ? words[index] : `${first} ${words[index]}`;
+    if (next.length > firstLine && first !== "") break;
+    first = next;
+  }
+  const rest = words.slice(index).join(" ");
+  return [first, rest === "" ? undefined : rest];
+}
+
+/*
+ * Part III: each item of Part I that "the appraisal identifies as having a
+ * value of $500 or less"; "If you show a single item as 'Property A' in Part I
+ * and that item is appraised at $500 or less, then the entry 'Property A' in
+ * Part III is enough" (part-iii-taxpayer-donor-statement::b01–b02). Each row is one item.
+ */
+export function partThreeItems(page: SectionBPage): string | undefined {
+  const letters = page.rows
+    .map((row, index) => ({ value: appraisedValueColumn(row), letter: SECTION_B_LETTERS[index] }))
+    .filter(({ value }) => value !== undefined && value <= PART_III_LIMIT)
+    .map(({ letter }) => `Property ${letter}`);
+  return letters.length > 0 ? letters.join(", ") : undefined;
+}
+
+/* Part IV: the page's appraiser; "many" when its rows name different appraisers. */
+export function pageAppraiser(page: SectionBPage): NoncashGiftAppraiser | "many" | undefined {
+  const named = page.rows.flatMap((row) => (row.gift.appraiser ? [row.gift.appraiser] : []));
+  const distinct = new Set(named.map((appraiser) => JSON.stringify(appraiser)));
+  if (distinct.size > 1) return "many";
+  return named[0];
+}
+
+/* The appraiser's or the donee's city, state and ZIP code on one line. */
+export const cityStateZip = (place: { city: string; state: string; zip: string }): string =>
+  `${place.city}, ${place.state} ${place.zip}`;
+
+/*
+ * Part V is the donee's. "The donee organization is not required to complete
+ * Part V for each member's Form 8283" (part-v-donee-acknowledgment::b02): a
+ * member's form leaves it blank.
+ */
+export const completesPartFive = (page: SectionBPage): boolean => !isMember(page.rows[0].gift);
+
+export const pageAcknowledgment = (page: SectionBPage) =>
+  page.rows.find((row) => row.gift.doneeAcknowledgment)?.gift.doneeAcknowledgment;
+
+/* Part V's question: yes when the donee puts any item to an unrelated use; undefined while one is not stated. */
+export function unrelatedUseAnswer(page: SectionBPage): boolean | undefined {
+  const answers = page.rows.map((row) => row.gift.unrelatedUse);
+  if (answers.some((answer) => answer === true)) return true;
+  if (answers.some((answer) => answer === undefined)) return undefined;
+  return false;
+}

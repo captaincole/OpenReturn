@@ -17,6 +17,7 @@
  * attaches the schedule, which the instructions say to complete in any case.
  */
 
+import { CA_HOUSEHOLD_CREDITS_KEY, isCaHouseholdCredits } from "../../../facts/index.js";
 import type { ResolverInputs } from "../../../resolverInputs.js";
 import { naturalHeritageCreditFactKeys } from "../3503/resolveInfo.js";
 import { RESEARCH_CREDIT_CODE } from "../3523/lines.js";
@@ -32,6 +33,20 @@ import { enterpriseZoneCreditKeys } from "../3805z/resolveInfo.js";
 import { ttaCreditFactKeys } from "../3809/resolveInfo.js";
 import { historicRehabCreditFactKeys } from "../3835/resolveInfo.js";
 import { otherStateCreditInputs } from "../schedule-s/resolveInfo.js";
+
+/*
+ * The household credits of Section B1 lines 12 to 14 the fact claims, one each:
+ * joint custody head of household or dependent parent (one of the two,
+ * sectionB1.ts) and senior head of household. The engine's filing status and
+ * income tests run on the lines themselves; a claim counts here.
+ */
+function householdCreditKeys(inputs: ResolverInputs): { count: number; factKeys: string[] } {
+  const claim = inputs.factByKey.get(CA_HOUSEHOLD_CREDITS_KEY);
+  if (!isCaHouseholdCredits(claim)) return { count: 0, factKeys: [] };
+  const custody = claim.jointCustodyHeadOfHousehold === true || claim.dependentParent === true;
+  const count = (custody ? 1 : 0) + (claim.seniorHeadOfHousehold === true ? 1 : 0);
+  return { count, factKeys: count > 0 ? [CA_HOUSEHOLD_CREDITS_KEY] : [] };
+}
 
 export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boolean) {
   const passive = caPassiveCreditsClaimed(inputs);
@@ -56,7 +71,9 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
   const historicRehab = historicRehabCreditFactKeys(inputs);
   // FTB 3540: each repealed credit code is one credit.
   const repealed = repealedCreditFactKeys(inputs);
+  const household = householdCreditKeys(inputs);
   const count =
+    household.count +
     (researchOnlyHere ? 1 : 0) +
     (historicRehab.length > 0 ? 1 : 0) +
     repealed.length +
@@ -85,6 +102,7 @@ export function moreThanTwoCreditsFallback(inputs: ResolverInputs, files540: boo
       ...research,
       ...historicRehab,
       ...repealed,
+      ...household.factKeys,
     ],
     triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
   };

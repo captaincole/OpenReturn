@@ -105,6 +105,10 @@ export const excessBusinessLossBindings: Bindings = {
       form["1.line.b8p_additions"],
       form["1.line.b8d_additions"],
       form["1.line.b8a_additions"],
+      // MANUAL EDIT: the same with a stated line 8e, 8k or 8v column C amount (partIStated.ts).
+      form["1.line.b8e_additions"],
+      form["1.line.b8k_additions"],
+      form["1.line.b8v_additions"],
     ];
     if (rowAmounts.every((row) => numberOrBlank(row) === undefined)) return base;
     return sumOrBlank(...OTHER_INCOME_ADDITIONS.map((id) => form[id]));
