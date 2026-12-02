@@ -2,6 +2,7 @@
 
 export * from "./kinds/accountingMethodChange.js";
 export * from "./kinds/activitiesOnReturn.js";
+export * from "./kinds/additionalDeductions.js";
 export * from "./kinds/adjustments.js";
 export * from "./kinds/adoption.js";
 export * from "./kinds/advancedManufacturing.js";
@@ -79,6 +80,7 @@ export * from "./kinds/caResearchCredit.js";
 export * from "./kinds/caResidency.js";
 export * from "./kinds/caReturnAmounts.js";
 export * from "./kinds/caReturnElections.js";
+export * from "./kinds/caScheduleCaAdjustments.js";
 export * from "./kinds/casualty.js";
 export * from "./kinds/caTargetedTaxArea.js";
 export * from "./kinds/caTaxExpenditure.js";
