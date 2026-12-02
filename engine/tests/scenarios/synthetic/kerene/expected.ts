@@ -154,8 +154,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     },
     // Line 2's exception number prints as two digits.
     renderedText: { "form-3805p.0.part1.line_2_exception_number": "05" },
-    // Part II: no Coverdell ESA, QTP or ABLE amount (her stated no). Line 11: no
-    // Medicare Advantage MSA. The signature area: the form goes with Form 540.
+    /*
+     * Part II: no Coverdell ESA, QTP or ABLE amount (her stated no). Line 11: no
+     * Medicare Advantage MSA. The signature area: the form goes with Form 540.
+     */
     renderedBlank: [
       "form-3805p.0.part2.line_5_education_able_distributions_in_income",
       "form-3805p.0.part2.line_6_distributions_not_subject_to_tax",

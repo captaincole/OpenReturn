@@ -26,8 +26,10 @@ const CA_SIMPLE_IRA_EARLY_TAX_RATE = 0.06;
  * sets the owner when one person took every early distribution.
  */
 function ownerField<T>(info: Form3805pFilingInfo, taxpayer: T, spouse: T): T | undefined {
-  // MANUAL EDIT: with no early distribution, the person with the MSA (Part III),
-  // then the one person with an education or ABLE amount (Part II).
+  /*
+   * MANUAL EDIT: with no early distribution, the person with the MSA (Part III),
+   * then the one person with an education or ABLE amount (Part II).
+   */
   const msa = msaOwner(info);
   const education = info.educationAbleOwners ?? [];
   const owner =
