@@ -292,6 +292,33 @@ describe("line 6: someone can claim the filers as dependents", () => {
     expect(run.line("line.18_deductions")).toBe(11_412);
   });
 
+  it("a single filer someone can claim: line 7 is 0 and line 18 is $4,000 + $450, not $5,706", () => {
+    const run = evaluate(
+      factsWith(
+        {
+          [DESIGN_W2]: low(DESIGN_W2, 4_000),
+          [CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer]: true,
+          [CA_RENTERS_CREDIT_KEY]: { paidRentHalfYear: false },
+        },
+        [],
+        [TRANSIT_W2, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse],
+      ),
+      [decision("decisions.scope.filing_status", "single")],
+    );
+    expect(run.line("header.claimed_as_dependent")).toBe(true);
+    expect(run.line("line.7_personal_exemption_count")).toBe(0);
+    expect(run.line("line.18_deductions")).toBe(4_450);
+  });
+
+  it("lines 8 and 9 leave out the spouse someone can claim (::line-9-senior-exemptions::b01)", () => {
+    const senior = { [SPOUSE_KEYS.dob]: "10/27/1955" };
+    const claimed = evaluate(factsWith({ ...senior, [CA_DEPENDENT_OF_ANOTHER_KEYS.spouse]: true }));
+    expect(claimed.line("line.9_senior_exemption_count")).toBeUndefined();
+    const notClaimed = evaluate(factsWith(senior));
+    expect(notClaimed.line("line.9_senior_exemption_count")).toBe(1);
+    expect(notClaimed.line("line.9_senior_exemption_amount")).toBe(153);
+  });
+
   it("a claimable filer's renter's credit waits for question 5, and lines 47 and 48 with it", () => {
     const run = evaluate(factsWith({ [CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer]: true }));
     expect(run.pending).toContain(CA_RENTERS_CREDIT_KEY);

@@ -171,6 +171,8 @@ describe("line 111 (line-111-amount-you-owe::b01)", () => {
     expect(amountYouOwe({ line99: 1_799, line110: 5_035 })).toBe(3_236);
     expect(amountYouOwe({ line99: 1_799, line110: 230 })).toBeUndefined();
     expect(amountYouOwe({ line99: 1_799, line110: 1_799 })).toBeUndefined();
+    // $100 available, $150 of contributions: $50, not the whole $150.
+    expect(amountYouOwe({ line99: 100, line110: 150 })).toBe(50);
   });
 
   it("excessOf is blank unless the first is larger", () => {

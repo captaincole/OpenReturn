@@ -105,9 +105,11 @@ const lineSixChecked = (info: Form540FilingInfo) =>
 
 /*
  * The standard deduction: the chart's for most people; with line 6 checked,
- * "If you checked the box on Form 540, line 6, use the California Standard
- * Deduction Worksheet for Dependents"
- * (ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b02;
+ * "If someone else can claim you as a dependent ... To figure your standard
+ * deduction, use the California Standard Deduction Worksheet for Dependents"
+ * (ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b02),
+ * which is "only if your parent, or someone else, can claim you (or your
+ * spouse/RDP) as a dependent" (::california-standard-deduction-worksheet-for-dependents::b01;
  * lines.ts).
  */
 function standardDeduction(form: Form540Form, info: Form540FilingInfo): number | undefined {
