@@ -4,7 +4,11 @@
  * 1040 line 4b reads line 25c before Form 8606 is evaluated.
  */
 
-import type { RetirementDistributionFactValue, RothIraFactValue } from "../../facts/index.js";
+import type {
+  RetirementDistributionFactValue,
+  RothIraFactValue,
+  TraditionalIraFactValue,
+} from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 
 /* irs-8606-inst-2025::sec::line-20::b01: at most $10,000 of qualified first-time homebuyer expenses. */
@@ -56,6 +60,11 @@ export function line25cWorksheet(
   return { line1: line19, line2, line3, line4, line5: line3 > line2 ? line3 - line2 : undefined };
 }
 
+/* Line 16 of the person's 2025 Form 8606: the amount converted to a Roth IRA (line 8 with Part I). */
+export function line16Of(ira: TraditionalIraFactValue | undefined): number {
+  return roundDollars(ira?.convertedToRoth ?? 0);
+}
+
 /*
  * Line 20: the expenses, at most $10,000 less the earlier first-time homebuyer
  * distributions (irs-8606-inst-2025::sec::line-20::b01).
@@ -82,12 +91,15 @@ function line25bOf(line25a: number, line21: number, qualifiedDisaster: number): 
  * rollovers, returned contributions and the other listed exclusions). Line 23
  * of zero or less skips lines 24 and 25 (the form's text). Line 25b takes the
  * person's Form 8915-F Roth IRA qualified disaster distributions; without
- * them it is blank and line 25c is line 25a.
+ * them it is blank and line 25c is line 25a. `line16` is the person's 2025
+ * Roth conversion (this year's line 16, from `line16Of`), which line 24 adds;
+ * Form 5329 reads only lines 20 and 23 and does not pass it (QUESTIONS.md 9).
  */
 export function partIIIFigures(
   rows: RetirementDistributionFactValue[],
   roth: RothIraFactValue,
   qualifiedDisaster?: number,
+  line16 = 0,
 ): PartIIIFigures {
   const gross = sum(...rows.map((row) => row.box1));
   const line19 = roundDollars(atLeast(0, gross - (roth.notOnLine19 ?? 0)));
@@ -113,7 +125,16 @@ export function partIIIFigures(
       line25a: undefined,
       line25c: line23,
     };
-  const line24 = roundDollars(roth.conversionAndRolloverBasis);
+  /*
+   * Line 24 includes "line 16 of your 2001 through 2025 Forms 8606"
+   * (irs-8606-inst-2025::sec::line-24::b01), and the chart adds "line 16 of
+   * your 2025 Form 8606" too (irs-8606-inst-2025::sec::table-2-for-line-3-above::b02):
+   * the stated basis is from before 2025, and this year's conversion is added.
+   */
+  const line24 =
+    roth.conversionAndRolloverBasis === undefined
+      ? undefined
+      : roundDollars(roth.conversionAndRolloverBasis) + line16;
   const line25a = line24 === undefined ? undefined : atLeast(0, line23 - line24);
   const line25b =
     line25a === undefined || qualifiedDisaster === undefined

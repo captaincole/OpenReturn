@@ -1,11 +1,11 @@
 import {
-  ROTH_IRA_CODES,
   hasDistributionCode,
   isRetirementDistributionFactKey,
   makeRothIraFactKey,
   makeTraditionalIraFactKey,
   readRothIraFact,
   readTraditionalIraFact,
+  ROTH_IRA_CODES,
   type IraOwner,
   type RetirementDistributionFactValue,
   type TraditionalIraFactValue,
@@ -23,7 +23,7 @@ import { iraAnswers } from "../schedule-1/answers.js";
 import { contributionLimit, iraWorksheetGap } from "../schedule-1/iraDeduction.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
 import type { Form8606FilingInfo, IraHolder } from "./filingInfo.js";
-import { NONQUALIFIED_ROTH_CODES, partIIIFigures } from "./partIII.js";
+import { line16Of, NONQUALIFIED_ROTH_CODES, partIIIFigures } from "./partIII.js";
 
 const OWNERS: IraOwner[] = ["taxpayer", "spouse"];
 const MUST_FILE_KEY = "decisions.scope.must_file_8606";
@@ -175,7 +175,7 @@ function needsMoreAnswers(holder: IraHolder): boolean {
 /* Part III needs line 22's basis once line 21 is above 0, and line 24's once line 23 is. */
 function rothAnswersComplete(holder: IraHolder): boolean {
   if (!holder.roth) return false;
-  const figures = partIIIFigures(holder.rothRows, holder.roth);
+  const figures = partIIIFigures(holder.rothRows, holder.roth, undefined, line16Of(holder.ira));
   if (figures.line21 > 0 && figures.line22 === undefined) return false;
   return !((figures.line23 ?? 0) > 0 && figures.line24 === undefined);
 }

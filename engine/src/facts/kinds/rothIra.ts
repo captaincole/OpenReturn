@@ -13,7 +13,12 @@ export interface RothIraFactValue {
   firstTimeHomebuyerExpenses?: number;
   /* Line 22: basis in regular Roth IRA contributions. */
   contributionBasis?: number;
-  /* Line 24: basis in conversions and in rollovers from qualified plans. */
+  /*
+   * Line 24: basis in conversions and in rollovers from qualified plans, as of
+   * the end of 2024 (the line 24 chart or the total of earlier conversions),
+   * plus 2025 rollovers from a qualified plan. The engine adds this year's
+   * Form 8606 line 16 (irs-8606-inst-2025::sec::line-24::b01).
+   */
   conversionAndRolloverBasis?: number;
   /*
    * Line 20: the qualified first-time homebuyer distributions of earlier years;

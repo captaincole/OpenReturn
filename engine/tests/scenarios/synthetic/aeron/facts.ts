@@ -170,7 +170,8 @@ const ilvaneIra: TraditionalIraFactValue = {
 /*
  * Ilvane's Form 8606 Part III answers. Regular contribution basis $3,000 on
  * her 2024 Form 8606, plus $1,500 from line 5 of her 2024 Line 25c Worksheet
- * (a 2024 distribution she repaid); conversion basis $6,000.
+ * (a 2024 distribution she repaid); conversion basis $6,000 from before 2025
+ * (line 24 would add her 2025 conversion; her line 23 is 0, so it is blank).
  */
 const ilvaneRothAnswers: RothIraFactValue = {
   notOnLine19: 0,

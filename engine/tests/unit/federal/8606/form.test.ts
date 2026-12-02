@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeRetirementDistributionFactKey,
   makeTraditionalIraFactKey,
   type TraditionalIraFactValue,
 } from "../../../../src/facts/index.js";
@@ -69,6 +70,22 @@ describe("Form 8606 for each spouse", () => {
     expect(partIIFigures(ilvane, one)).toEqual({ line16: 7050, line17: 7000, line18: 50 });
     const three = partIIIFigures(ilvane.rothRows, ilvane.roth!);
     expect([three.line19, three.line21, three.line22, three.line23]).toEqual([4000, 4000, 4500, 0]);
+  });
+
+  it("line 24 adds the spouse's 2025 conversion (line-24::b01): a $15,000 code T distribution is not taxable", () => {
+    const rothKey = makeRetirementDistributionFactKey("black-mountain", "roth");
+    const bigger = evaluate(
+      factsWith({
+        [rothKey]: {
+          ...(base.facts.find((fact) => fact.key === rothKey)!.value as object),
+          box1: 15000,
+        },
+      }),
+    );
+    // Line 23: 15,000 − 4,500 = 10,500; line 24: 6,000 + 7,050 = 13,050; line 25a: 0.
+    // Line 4b keeps 12,909 + 17,540 + 50; the stated $6,000 alone would add $4,500.
+    expect(bigger.value("form-1040", "line.4a")).toBe(59050);
+    expect(bigger.value("form-1040", "line.4b")).toBe(30499);
   });
 
   it("Form 1040 line 4b adds both forms: 12,909 + 17,540 + 50", () => {

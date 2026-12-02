@@ -14,7 +14,7 @@ import {
   type PartIFigures,
   type PartIIFigures,
 } from "./lines.js";
-import { partIIIFigures, type PartIIIFigures } from "./partIII.js";
+import { line16Of, partIIIFigures, type PartIIIFigures } from "./partIII.js";
 import type { Form8606 } from "./types.js";
 
 type Form = FormAccessor<Form8606>;
@@ -84,7 +84,12 @@ function partIIIBindings() {
     (_: unknown, info: Form8606FilingInfo) => {
       const holder = holderOf(info);
       if (!holder?.rothDistribution || !holder.roth) return undefined;
-      const figures = partIIIFigures(holder.rothRows, holder.roth, holder.qualifiedDisasterRoth);
+      const figures = partIIIFigures(
+        holder.rothRows,
+        holder.roth,
+        holder.qualifiedDisasterRoth,
+        line16Of(holder.ira),
+      );
       // A line 19 of 0: "don't complete Part III" (irs-8606-inst-2025::sec::line-19::b02).
       return figures.line19 === 0 ? undefined : read(figures);
     };

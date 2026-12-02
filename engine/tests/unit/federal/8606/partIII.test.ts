@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { RetirementDistributionFactValue } from "../../../../src/facts/index.js";
 import {
+  line16Of,
   line20Of,
   line25cWorksheet,
   partIIIFigures,
@@ -14,6 +15,7 @@ const codeJ = (box1: number): RetirementDistributionFactValue => ({
   box7: "J",
   box7IraSepSimple: false,
 });
+const codeT = (box1: number): RetirementDistributionFactValue => ({ ...codeJ(box1), box7: "T" });
 
 describe("Form 8606 Part III", () => {
   it("is not taxable within the contribution basis (line 23 is 0)", () => {
@@ -28,6 +30,21 @@ describe("Form 8606 Part III", () => {
     });
     expect(figures.line23).toBe(4000);
     expect(figures.line25c).toBe(3000);
+  });
+  it("adds this year's line 16 to the stated conversion basis on line 24 (line-24::b01)", () => {
+    const roth = { contributionBasis: 4500, conversionAndRolloverBasis: 6000 };
+    const figures = partIIIFigures([codeT(15000)], roth, undefined, 7050);
+    expect([figures.line23, figures.line24, figures.line25a]).toEqual([10500, 13050, 0]);
+    // Without the 2025 conversion, $4,500 is taxable.
+    expect(partIIIFigures([codeT(15000)], roth).line25c).toBe(4500);
+  });
+  it("leaves line 24 waiting while the stated basis is missing, with a conversion", () => {
+    const figures = partIIIFigures([codeT(9000)], { contributionBasis: 5000 }, undefined, 7050);
+    expect([figures.line23, figures.line24, figures.line25c]).toEqual([4000, undefined, undefined]);
+  });
+  it("takes line 16 from the converted amount, rounded", () => {
+    expect(line16Of({ convertedToRoth: 7050.4 })).toBe(7050);
+    expect(line16Of(undefined)).toBe(0);
   });
   it("limits line 20 to $10,000", () => {
     expect(partIIIFigures([codeJ(20000)], { firstTimeHomebuyerExpenses: 15000 }).line20).toBe(
