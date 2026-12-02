@@ -5,8 +5,10 @@
  */
 
 import type {
+  CfcTestedItemValue,
   ForeignCorporationScheduleQFactValue,
   ForeignCorporationShareholderIncome,
+  ForeignCorporationTestedIncomeValue,
   ScheduleQStated,
 } from "../../../../src/facts/index.js";
 
@@ -200,4 +202,44 @@ export const HARROWGATE_SHAREHOLDER_INCOME: ForeignCorporationShareholderIncome 
   incomeBlocked: false,
   incomeUnblocked: false,
   hasExtraordinaryDispositionAccount: false,
+};
+
+/*
+ * Separate Schedule I-1, in pounds, from the same income groups as Schedule Q
+ * (README.md). Line 1 is the gross income of the subpart F income groups and
+ * the tested units, high-tax amounts included: 480,000 + 8,000 + 2,300,000 +
+ * 62,000 = 2,850,000. It leaves out the residual group (£70,000), which is
+ * neither subpart F income nor tested income and has no exclusion line here,
+ * and the recaptured subpart F income (£12,000), which recharacterizes
+ * earnings and adds no gross income. Line 2b: the subpart F groups that are
+ * not high-taxed, 240,000 + 60,000 + 8,000 + 62,000. Line 2c: the English
+ * unit's sales income under the subpart F high-tax exception and its tested
+ * income under the GILTI high-tax exclusion (the column (xiv) boxes),
+ * 180,000 + 1,400,000. Line 4 is the Dublin tested unit, and line 5 its
+ * expenses and taxes: 560,000 + 10,000 + 8,000 + 30,000 + 40,000 + 31,250.
+ */
+export const HARROWGATE_TESTED_INCOME: ForeignCorporationTestedIncomeValue = {
+  includesPassiveCategoryIncome: false,
+  grossIncome: 2850000,
+  subpartFIncome: 370000,
+  highTaxExceptionIncome: 1580000,
+  allocableDeductions: 679250,
+  // The Dublin tested unit's taxes (Schedule Q line 3(2), column (x)).
+  testedForeignIncomeTaxes: 31250,
+  /*
+   * No tangible property is stated for the company (no Schedule F for Category 5b), so no QBAI.
+   * The Dublin tested unit's interest (columns (iv) and (v)); none is qualified interest expense.
+   */
+  interestExpense: 18000,
+};
+
+/*
+ * Schedule A (Form 8992): her pro rata shares (Regulations section
+ * 1.951A-1(d)). She holds 12% of the stock all year, so each
+ * share is 12% of the Schedule I-1 dollars, kept to the cent: line 6
+ * $290,843 and line 9d $23,715.
+ */
+export const HARROWGATE_SCHEDULE_A_SHARES: CfcTestedItemValue = {
+  proRataShare: 34901.16,
+  proRataShareOfTestedInterestExpense: 2845.8,
 };

@@ -13,6 +13,68 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  "form-5471-schedule-i-1": {
+    engineFields: {
+      // Line 1, Functional currency column — Gross income
+      "form-5471-schedule-i-1.0.line.1_gross_income_col_functional_currency": 276000,
+      // Line 2b — Exclusions: Subpart F income
+      "form-5471-schedule-i-1.0.line.2b_subpart_f_income": 170762,
+      // Line 3, Functional currency column — Total exclusions (combine lines 2a through 2e)
+      "form-5471-schedule-i-1.0.line.3_total_exclusions_col_functional_currency": 170762,
+      // Line 4, Functional currency column — Gross income less total exclusions (line 1 minus line
+      "form-5471-schedule-i-1.0.line.4_gross_income_less_exclusions_col_functional_currency": 105238,
+      // Line 5, Functional currency column — Deductions properly allocable to amount on line 4
+      "form-5471-schedule-i-1.0.line.5_allocable_deductions_col_functional_currency": 71238,
+      // Line 6, Functional currency column — Tested income (loss) (line 4 minus line 5)
+      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_functional_currency": 34000,
+      // Line 6, U.S. dollars column — Tested income (loss) (line 4 minus line 5)
+      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars": 44796,
+      // Line 7, Functional currency column — Tested foreign income taxes
+      "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_functional_currency": 10119,
+      // Line 7, U.S. dollars column — Tested foreign income taxes
+      "form-5471-schedule-i-1.0.line.7_tested_foreign_income_taxes_col_us_dollars": 13332,
+      // Line 8, Functional currency column — Qualified business asset investment (QBAI)
+      "form-5471-schedule-i-1.0.line.8_qbai_col_functional_currency": 32680,
+      // Line 8, U.S. dollars column — Qualified business asset investment (QBAI)
+      "form-5471-schedule-i-1.0.line.8_qbai_col_us_dollars": 43057,
+    },
+  },
+  "form-8992-schedule-a": {
+    engineFields: {
+      // Row 1, column (c) — Tested Income
+      "form-8992-schedule-a.0.line.row_1_col_c": 44796,
+      // Row 1, column (e) — Pro Rata Share of Tested Income
+      "form-8992-schedule-a.0.line.row_1_col_e": 44796,
+      // Row 1, column (g) — Pro Rata Share of Qualified Business Asset Investment (QBAI)
+      "form-8992-schedule-a.0.line.row_1_col_g": 43057,
+      // Row 1, column (l) — GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Part II, Li
+      "form-8992-schedule-a.0.line.row_1_col_l": 40490,
+      // Line 1, column (c) — Totals: Tested Income
+      "form-8992-schedule-a.0.line.total_col_c": 44796,
+      // Line 1, column (e) — Totals: Pro Rata Share of Tested Income
+      "form-8992-schedule-a.0.line.total_col_e": 44796,
+      // Line 1, column (g) — Totals: Pro Rata Share of Qualified Business Asset Investment (QBAI)
+      "form-8992-schedule-a.0.line.total_col_g": 43057,
+      // Line 1, column (l) — Totals: GILTI Allocated to Tested Income CFCs (Multiply Form 8992, Pa
+      "form-8992-schedule-a.0.line.total_col_l": 40490,
+    },
+  },
+  "form-8992": {
+    engineFields: {
+      // Part I, Line 1 — Sum of Pro Rata Share of Net Tested Income
+      "form-8992.0.part1.1_sum_net_tested_income": 44796,
+      // Part I, Line 3 — Net CFC Tested Income. Combine lines 1 and 2. If zero or less, stop here
+      "form-8992.0.part1.3_net_cfc_tested_income": 44796,
+      // Part II, Line 1 — Net CFC Tested Income. Enter amount from Part I, line 3
+      "form-8992.0.part2.1_net_cfc_tested_income": 44796,
+      // Part II, Line 2 — Deemed Tangible Income Return (DTIR)
+      "form-8992.0.part2.2_deemed_tangible_income_return": 4306,
+      // Part II, Line 4 — Net DTIR. Subtract line 3c from line 2. If zero or less, enter -0-
+      "form-8992.0.part2.4_net_dtir": 4306,
+      // Part II, Line 5 — GILTI. Subtract line 4 from line 1. If zero or less, enter -0-
+      "form-8992.0.part2.5_gilti": 40490,
+    },
+  },
   "form-5471-schedule-p": {
     engineFields: {
       // Line 1a, column (a) — Balance at beginning of year (Reclassified section 965(a) PTEP)
@@ -339,12 +401,14 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     engineFields: {
       // Line 8n — Section 951(a) inclusion (see instructions)
       "schedule-1.0.line.8n": 86956,
+      // Line 8o — Section 951A(a) inclusion (see instructions)
+      "schedule-1.0.line.8o": 40490,
       // Line 8z — Other income amount
       "schedule-1.0.line.8z": 1260,
       // Line 9 — Total other income. Add lines 8a through 8z
-      "schedule-1.0.line.9": 88216,
+      "schedule-1.0.line.9": 128706,
       // Line 10 — Combine lines 1 through 7 and 9. This is your additional income
-      "schedule-1.0.line.10": 88216,
+      "schedule-1.0.line.10": 128706,
     },
   },
   "form-1040": {
@@ -354,27 +418,27 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 1z — Add lines 1a through 1h
       "form-1040.line.1z": 88000,
       // Line 8 — Additional income from Schedule 1, line 10
-      "form-1040.line.8": 88216,
+      "form-1040.line.8": 128706,
       // Line 9 — Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income
-      "form-1040.line.9": 176216,
+      "form-1040.line.9": 216706,
       // Line 11a — Subtract line 10 from line 9. This is your adjusted gross income
-      "form-1040.line.11a": 176216,
+      "form-1040.line.11a": 216706,
       // Line 11b — Amount from line 11a (adjusted gross income)
-      "form-1040.line.11b": 176216,
+      "form-1040.line.11b": 216706,
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 15750,
       // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 160466,
+      "form-1040.line.15": 200956,
       // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 31359,
+      "form-1040.line.16": 41369,
       // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 31359,
+      "form-1040.line.18": 41369,
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 31359,
+      "form-1040.line.22": 41369,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 31359,
+      "form-1040.line.24": 41369,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 11200,
       // Line 25d — Add lines 25a through 25c
@@ -382,7 +446,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 11200,
       // Line 37 — Amount you owe
-      "form-1040.line.37": 20159,
+      "form-1040.line.37": 30169,
     },
   },
 };

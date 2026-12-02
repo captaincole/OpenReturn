@@ -13,12 +13,20 @@ import { pelivarDecisions } from "./decisions.js";
 import { pelivarExpected } from "./expected.js";
 import { PELIVAR_TAX_YEAR, PELIVAR_USER_ID, pelivarFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5471-schedule-r", "form-5471", "schedule-1", "form-1040"];
+const FORM_IDS = [
+  "form-5471-schedule-r",
+  "form-5471",
+  "form-5471-schedule-i-1",
+  "form-8992-schedule-a",
+  "form-8992",
+  "schedule-1",
+  "form-1040",
+];
 
 export const pelivarScenario: Scenario = {
   name: "pelivar",
   description:
-    "Single NV filer: a W-2 and 60% of a Dutch CFC that made four cash distributions (Schedule R (Form 5471), nine rows; the PTEP exchange gain on Schedule 1 line 8z).",
+    "Single NV filer: a W-2 and 60% of a Dutch CFC that made four cash distributions (Schedule R (Form 5471), nine rows; the PTEP exchange gain on Schedule 1 line 8z), and separate Schedule I-1 to Form 8992: the GILTI inclusion on Schedule 1 line 8o.",
   verification: "unverified",
   taxYear: PELIVAR_TAX_YEAR,
   userId: PELIVAR_USER_ID,

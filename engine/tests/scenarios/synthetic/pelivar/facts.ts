@@ -5,8 +5,11 @@
  */
 
 import {
+  FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  makeCfcTestedItemFactKey,
   makeForeignCorporationDistributionsFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationPartFactKey,
   makeForeignCorporationSchedulePFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
@@ -19,8 +22,10 @@ import {
   ZEEWIND_DISTRIBUTIONS,
   ZEEWIND_INCOME_STATEMENT,
   ZEEWIND_OTHER_INFORMATION,
+  ZEEWIND_SCHEDULE_A_SHARES,
   ZEEWIND_SCHEDULE_P,
   ZEEWIND_SHAREHOLDER_INCOME,
+  ZEEWIND_TESTED_INCOME,
 } from "./corporation.js";
 
 export const PELIVAR_USER_ID = "pelivar-integration";
@@ -148,5 +153,17 @@ export const pelivarFacts: TaxFactRow[] = [
     makeForeignCorporationSchedulePFactKey(ZEEWIND_SLUG),
     ZEEWIND_SCHEDULE_P,
     "Stated by Pelivar from her PTEP accounts and her adviser's dollar basis of each distribution.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationPartFactKey(ZEEWIND_SLUG, FOREIGN_CORPORATION_TESTED_INCOME_PART),
+    ZEEWIND_TESTED_INCOME,
+    "Stated by Pelivar from Zeewind Instrumenten B.V.'s 2025 accounts and her adviser's tested income computation.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey(ZEEWIND_SLUG),
+    ZEEWIND_SCHEDULE_A_SHARES,
+    "Stated by Pelivar from her adviser's pro rata share computation for 2025.",
   ),
 ];

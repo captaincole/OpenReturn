@@ -6,14 +6,27 @@
  */
 
 import {
+  FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  makeCfcTestedItemFactKey,
+  makeForeignCorporationDistributionsFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationPartFactKey,
   makeForeignCorporationTransactionsFactKey,
   makeW2FactKey,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
-import { BORNHALD, CASCADIA, HONG_KONG } from "./corporations.js";
+import {
+  BORNHALD,
+  CASCADIA,
+  CASCADIA_SCHEDULE_A_SHARES,
+  CASCADIA_TESTED_INCOME,
+  HONG_KONG,
+  HONG_KONG_SCHEDULE_A_SHARES,
+  HONG_KONG_TESTED_INCOME,
+  NO_DISTRIBUTIONS,
+} from "./corporations.js";
 import { CASCADIA_TRANSACTIONS, HONG_KONG_TRANSACTIONS } from "./transactions.js";
 
 export const BORNHALD_USER_ID = "bornhald-integration";
@@ -100,5 +113,41 @@ export const bornhaldFacts: TaxFactRow[] = [
     makeForeignCorporationTransactionsFactKey(HONG_KONG_SLUG),
     HONG_KONG_TRANSACTIONS,
     "Stated by Bornhald from Ashcombe Trading (Hong Kong) Limited's 2025 related-party ledger.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationPartFactKey(CASCADIA_SLUG, FOREIGN_CORPORATION_TESTED_INCOME_PART),
+    CASCADIA_TESTED_INCOME,
+    "Stated by Bornhald from Cascadia Rigging Ltd.'s 2025 accounts and her accountant's tested income computation.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationPartFactKey(HONG_KONG_SLUG, FOREIGN_CORPORATION_TESTED_INCOME_PART),
+    HONG_KONG_TESTED_INCOME,
+    "Stated by Bornhald from Ashcombe Trading (Hong Kong) Limited's 2025 accounts.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationDistributionsFactKey(CASCADIA_SLUG),
+    NO_DISTRIBUTIONS,
+    "Stated by Bornhald: Cascadia Rigging Ltd. made no distribution in 2025.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationDistributionsFactKey(HONG_KONG_SLUG),
+    NO_DISTRIBUTIONS,
+    "Stated by Bornhald: Ashcombe Trading (Hong Kong) Limited made no distribution in 2025.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey(CASCADIA_SLUG),
+    CASCADIA_SCHEDULE_A_SHARES,
+    "Stated by Bornhald from her accountant's pro rata share computation for 2025.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey(HONG_KONG_SLUG),
+    HONG_KONG_SCHEDULE_A_SHARES,
+    "Stated by Bornhald from her accountant's pro rata share computation for 2025.",
   ),
 ];

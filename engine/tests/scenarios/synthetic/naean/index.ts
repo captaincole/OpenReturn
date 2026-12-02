@@ -13,12 +13,20 @@ import { naeanDecisions } from "./decisions.js";
 import { naeanExpected } from "./expected.js";
 import { NAEAN_TAX_YEAR, NAEAN_USER_ID, naeanFacts } from "./facts.js";
 
-const FORM_IDS = ["form-5471-schedule-q", "form-5471", "schedule-1", "form-1040"];
+const FORM_IDS = [
+  "form-5471-schedule-q",
+  "form-5471",
+  "form-5471-schedule-i-1",
+  "form-8992-schedule-a",
+  "form-8992",
+  "schedule-1",
+  "form-1040",
+];
 
 export const naeanScenario: Scenario = {
   name: "naean",
   description:
-    "Single NV filer: a W-2 and 12% of a foreign-controlled English CFC (Category 5b): Form 5471 Schedule I on Schedule 1 line 8n, and separate Schedule Q for the general and passive categories with the TOTAL copy.",
+    "Single NV filer: a W-2 and 12% of a foreign-controlled English CFC (Category 5b): Form 5471 Schedule I on Schedule 1 line 8n, and separate Schedule Q for the general and passive categories with the TOTAL copy, and separate Schedule I-1 to Form 8992: the GILTI inclusion on Schedule 1 line 8o.",
   verification: "unverified",
   taxYear: NAEAN_TAX_YEAR,
   userId: NAEAN_USER_ID,

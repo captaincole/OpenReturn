@@ -6,7 +6,24 @@ She is a sensor engineer (one W-2). She owns 12% of Harrowgate Instruments Limit
 
 The Schedule Q amounts are her stated answers from the income group schedules the company sends its U.S. shareholders. Column (xii) is stated in U.S. dollars (decision 5471-schedule-q-1). Her Schedule I amounts are her adviser's Worksheet A results; Schedule Q sends nothing to Form 1040.
 
-Forms that file: Form 1040, Schedule 1, Form 5471, Schedule Q (three copies: GEN, PAS, TOTAL). The expected values check the first copy; the TOTAL copy is checked in the unit tests.
+The Dublin branch's income is tested income; the English unit's is not, because the company applies the GILTI high-tax exclusion to it (the column (xiv) box on Schedule Q line 3(1)). She owns her stock directly (Category 5b), so she attaches separate Schedule I-1 and figures her GILTI inclusion on Form 8992 and its Schedule A. Form 8992 Part II line 5 goes to Schedule 1 line 8o.
+
+Forms that file: Form 1040, Schedule 1, Form 5471, Schedule Q (three copies: GEN, PAS, TOTAL), Schedules I-1 and P (Form 5471), Form 8992 and Schedule A (Form 8992). The expected values check the first copy of Schedule Q; the TOTAL copy is checked in the unit tests. The goldens also hold Schedule I-1, Schedule A and Form 8992.
+
+## Schedule I-1: what the answers rest on
+
+Schedule Q's income groups give every line; where they state too little, the plainest consistent amount is used (`corporation.ts`).
+
+- Line 1, "Enter the CFC's gross income" (`irs-5471-inst-2025::sec::line-1-4::b01`): the gross income of the subpart F income groups and the tested units, £2,850,000. It leaves out the residual group (£70,000), which is "not of a type that is included in one of the subpart F income groups or a tested income group" (`::line-4-6::b01`) and has no exclusion line on Schedule I-1, and the recaptured subpart F income, which adds no gross income.
+- Line 2b, subpart F gross income "computed after application of the high-tax exception" (`::line-2b-2::b01`): the groups that are not high-taxed, £370,000.
+- Line 2c, the income excluded by the subpart F high-tax exception, "include amounts excluded from tested income under Regulations section 1.951A-2(c)(7)" (`::line-2c::b01`): the English unit's sales income and tested income, £1,580,000.
+- Lines 5, 7 and 9a: the Dublin tested unit's expenses, taxes and interest from Schedule Q line 3(2).
+- Line 8 (QBAI): no tangible property is stated (a Category 5b filer files no Schedule F), so QBAI is 0 and the inclusion is her whole share of tested income.
+- Schedule A: she holds 12% of the stock all year, so her shares are 12% of the Schedule I-1 dollars, kept to the cent.
+
+## What still waits
+
+Schedule P (Form 5471) waits for its answers. It sends no amount to Form 1040.
 
 ## Inputs
 
@@ -37,4 +54,33 @@ Forms that file: Form 1040, Schedule 1, Form 5471, Schedule Q (three copies: GEN
 | 5 (ii) | 1g + 1h + 1k + 2 + 3 + 4 = 240,000 + 60,000 + 8,000 + 12,000 + 900,000 + 1,650,000 (decision 5471-schedule-q-2) | 2,870,000 |
 | 5 (xii) | 20,500 + 5,900 + 2,300 + 42,000 (line 4 has none) | 70,700 |
 | 5 (xi); (xvi) | 2,870,000 − 2,049,625; less (xv) 12,000 | 820,375; 808,375 |
+
+## Hand check: Schedule I-1, Form 8992 and Form 1040
+
+| Line | Rule | Value |
+| --- | --- | --- |
+| Sch I-1 line 1 | 480,000 + 8,000 + 2,300,000 + 62,000 | 2,850,000 |
+| Sch I-1 line 2b, 2c, 3 | 240,000 + 60,000 + 8,000 + 62,000; 180,000 + 1,400,000 | 370,000; 1,580,000; 1,950,000 |
+| Sch I-1 line 4, 5 | 2,850,000 − 1,950,000; 560,000 + 10,000 + 8,000 + 30,000 + 40,000 + 31,250 | 900,000; 679,250 |
+| Sch I-1 line 6 | 900,000 − 679,250 (Schedule Q line 3, (xi)); ÷ 0.759 (IRS 2025 average) = 290,843.21 | £220,750; $290,843 |
+| Sch I-1 line 7 | 31,250 ÷ 0.759 | $41,173 |
+| Sch I-1 line 9a, 9d | 10,000 + 8,000; ÷ 0.759 | £18,000; $23,715 |
+| Sch A row 1 (e), (j) | 12% of 290,843 and 23,715 | 34,901.16; 2,845.80 |
+| 8992 Part I line 1, 3 | Sch A line 1 (e) | 34,901 |
+| 8992 Part II line 2 | no QBAI | blank |
+| 8992 Part II line 3a, 3c | Sch A line 1 (j) | 2,846 |
+| 8992 Part II line 4 | 0 − 2,846; if zero or less, 0 | 0 |
+| 8992 Part II line 5 | 34,901 − 0 | 34,901 |
 | Schedule 1 line 8n | Schedule I 1e + 1f + 1g + 1h | 29,410 |
+| Schedule 1 line 8o | Form 8992 Part II line 5 | 34,901 |
+| Schedule 1 line 9, 10 | 29,410 + 34,901 | 64,311 |
+| 1040 line 1a, 1z | W-2 box 1 | 145,000 |
+| 1040 line 8 | Schedule 1 line 10 | 64,311 |
+| 1040 line 9, 11a | 145,000 + 64,311 | 209,311 |
+| 1040 line 12e, 14 | single standard deduction | 15,750 |
+| 1040 line 15 | 209,311 − 15,750 | 193,561 |
+| 1040 line 16 | single rates: 17,651 + (193,561 − 103,350) × 24% = 39,301.64 | 39,302 |
+| 1040 line 25a, 33 | W-2 box 2 | 24,800 |
+| 1040 line 37 | 39,302 − 24,800 | 14,502 |
+
+The rendered Schedule I-1, Schedule A and Form 8992 were read: every value sits in its box.
