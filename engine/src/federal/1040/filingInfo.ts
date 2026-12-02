@@ -13,6 +13,7 @@ import type { Form8615FilingInfo } from "../8615/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
 import type { Form8863FilingInfo } from "../8863/filingInfo.js";
+import type { Form8889FilingInfo } from "../8889/filingInfo.js";
 import type { Form8915FFilingInfo } from "../8915-f/filingInfo.js";
 import type { Form8919FilingInfo } from "../8919/filingInfo.js";
 import type { Form8978FilingInfo } from "../8978/filingInfo.js";
@@ -32,7 +33,7 @@ import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
  * deduction mode. Line 1c reads Form 4137's tip income. Line 1g adds a
  * second Form 8919 (a spouse's) from its filers.
  * Line 1h reads Form 3903's excess reimbursement. Line 1a reads Form 2106's.
- * Lines 4b and 5b read Form 8915-F's totals.
+ * Lines 4b and 5b read Form 8915-F's totals. Line 4b reads Form 8889's holders (line 10).
  * Lines 3a–3c, 7a, 7b and 16 read Form 8814's totals. Line 16 reads Form 8615
  * and Form 4972's tax. Lines 3b and 16 read Form 8621's totals. Line 3b
  * reads Form 5471's copies (a gap for their dividends). Line 16
@@ -67,6 +68,7 @@ export interface Form1040FilingInfo
     Pick<Form2555FilingInfo, "form2555Filers">,
     Pick<ScheduleJFilingInfo, "scheduleJ">,
     Pick<Form1310FilingInfo, "datesOfDeath">,
+    Pick<Form8889FilingInfo, "hsaHolders">,
     Form1116FilingInfo {
   /** Social Security with a traditional IRA contribution and a plan: Pub. 590-A figures line 6b (schedule-1/pub590a.ts). */
   pub590aWorksheets?: boolean;

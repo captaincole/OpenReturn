@@ -19,6 +19,7 @@ import { form8621Amount } from "../8621/totals.js";
 import { recaptureTaxForSchedule2 } from "../8828/results.js";
 import { files8853, form8853Total } from "../8853/results.js";
 import { line17nFromLookBackForms } from "../8866/results.js";
+import { totalOverCopies } from "../8889/results.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { totalOver } from "../8936/credit.js";
 import { FORM_8978_ADJUSTMENT_TYPE, line17zAdjustment } from "../8978/receivers.js";
@@ -250,10 +251,11 @@ export function register(): void {
       // MANUAL EDIT: line 17b is Form 8828 line 23 (irs-1040-inst-2025::sec::line-17b::b01).
       "1.line.17b_recapture_federal_mortgage_subsidy": (form, info) =>
         recaptureTaxForSchedule2(form, info),
-      "1.line.17c_additional_tax_hsa_distributions": (form) =>
-        total(form["form-8889.0.line.17b_additional_20pct_tax"]),
-      "1.line.17d_additional_tax_hsa_ineligible_individual": (form) =>
-        total(form["form-8889.0.line.21_additional_tax_10pct"]),
+      // MANUAL EDIT: Form 8889 lines 17b and 21 of each spouse's form (federal/8889/results.ts).
+      "1.line.17c_additional_tax_hsa_distributions": (_, info) =>
+        totalOverCopies(info, "0.line.17b_additional_20pct_tax"),
+      "1.line.17d_additional_tax_hsa_ineligible_individual": (_, info) =>
+        totalOverCopies(info, "0.line.21_additional_tax_10pct"),
       /*
        * MANUAL EDIT: lines 17e and 17f = Form 8853 lines 9b and 13b (irs-1040-inst-2025::sec::line-17e::b01,
        * ::line-17f::b01). Without Form 8853 each keeps the reason it had before the form had rules.

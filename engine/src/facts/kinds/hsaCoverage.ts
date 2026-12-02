@@ -1,11 +1,20 @@
-/* Employer HSA contributions come from W-2 box 12 code W, not from here. */
+/*
+ * Form 8889 answers. Employer HSA contributions come from W-2 box 12 code W and
+ * distributions from Form 1099-SA, not from here. The keys below are the
+ * taxpayer's; on a joint return the spouse's own HSA uses the same keys under
+ * "hsa.spouse." (hsaKeysFor), because each spouse files a separate Form 8889
+ * (irs-8889-inst-2025::sec::specific-instructions::b01).
+ */
 
 import type { FactsView } from "../../types.js";
 
 export type HsaCoverageType = "self-only" | "family";
+export type HsaOwner = "taxpayer" | "spouse";
 
 export const HSA_COVERAGE_KEYS = {
+  /* Line 1: the HDHP coverage, the plan in effect longer, or family on December 1. */
   coverageType: "hsa.coverage_type",
+  /* Line 3: the months of 2025 the person was an eligible individual on the 1st (0 to 12). */
   coverageMonths: "hsa.coverage_months",
   ownContributions: "hsa.own_contributions",
   distributionsAllQualified: "hsa.distributions_all_qualified",
@@ -16,7 +25,85 @@ export const HSA_COVERAGE_KEYS = {
    * taxpayer states one.
    */
   rolledOverOrExcessWithdrawn: "hsa.distributions_rolled_over",
+  /*
+   * Line 3 worksheet: of the coverage months, those with family coverage, only
+   * when the coverage type changed during 2025. Absent: every month had the
+   * line 1 coverage.
+   */
+  familyCoverageMonths: "hsa.family_coverage_months",
+  /*
+   * The last-month rule: true when the person was an eligible individual on
+   * December 1, 2025 (irs-8889-inst-2025::sec::who-must-file::b02). Absent:
+   * the limit is figured month by month, the smaller amount.
+   */
+  eligibleOnDecember1: "hsa.eligible_on_december_1",
+  /*
+   * Line 15 when not every distribution paid qualified medical expenses: the
+   * part that did (irs-8889-inst-2025::sec::line-15::b01). A number.
+   */
+  qualifiedMedicalExpensesPaid: "hsa.qualified_medical_expenses_paid",
+  /* Line 10: the qualified HSA funding distribution from an IRA in 2025 (::line-10::b01). */
+  fundingDistribution: "hsa.qualified_funding_distribution",
+  /*
+   * Line 17a: true when the account beneficiary became disabled before or
+   * during 2025 (::exceptions-to-the-additional-20-tax::b01).
+   */
+  disabled: "hsa.disabled",
+  /*
+   * Line 17b: the part of line 16 paid out before the beneficiary turned 65 or
+   * became disabled in 2025 (0 when disabled before 2025). A number.
+   */
+  taxableBeforeException: "hsa.taxable_before_exception",
+  /*
+   * Line 18: the person was eligible on December 1, 2024 only, used the
+   * last-month rule for 2024, and stopped being an eligible individual in 2025
+   * for a reason other than death or disability (::who-must-file::b03).
+   * A LastMonthRuleFailure.
+   */
+  lastMonthRuleFailure: "hsa.last_month_rule_failure",
+  /*
+   * Line 19: the qualified HSA funding distributions whose testing period the
+   * person failed in 2025, other than by death or disability
+   * (::employer-contribution-worksheet::b02). A number.
+   */
+  fundingDistributionFailure: "hsa.funding_distribution_failure",
 } as const;
+
+/*
+ * Line 6: the percent of the family contribution limit allocated to the
+ * taxpayer, when both spouses have HSAs and family coverage. Absent on a joint
+ * return: an equal split (irs-8889-inst-2025::sec::line-6::b01). Required on a
+ * separate return with family coverage: 100 when the spouse has no HSA.
+ */
+export const HSA_FAMILY_LIMIT_SHARE_KEY = "hsa.family_limit_share";
+
+export type HsaKeys = { [K in keyof typeof HSA_COVERAGE_KEYS]: string };
+
+const SPOUSE_PREFIX = "hsa.spouse.";
+
+/* The keys of one person's Form 8889: the taxpayer's as above, the spouse's under "hsa.spouse.". */
+export function hsaKeysFor(owner: HsaOwner): HsaKeys {
+  if (owner === "taxpayer") return HSA_COVERAGE_KEYS;
+  const entries = Object.entries(HSA_COVERAGE_KEYS).map(([name, key]) => [
+    name,
+    `${SPOUSE_PREFIX}${key.slice("hsa.".length)}`,
+  ]);
+  return Object.fromEntries(entries) as HsaKeys;
+}
+
+/*
+ * The 2024 contributions that used the last-month rule: their total (own,
+ * employer and funding distributions, as Form 8889 lines 2, 9 and 10 of 2024
+ * show them) and the months of 2024 the person was actually an eligible
+ * individual on the 1st, by coverage. familyLimitShare is the percent of the
+ * 2024 family limit allocated to the person (absent: 100).
+ */
+export interface LastMonthRuleFailure {
+  contributed: number;
+  selfOnlyMonths: number;
+  familyMonths: number;
+  familyLimitShare?: number;
+}
 
 export interface HsaCoverage {
   coverageType?: HsaCoverageType;
@@ -42,4 +129,15 @@ export function getHsaCoverage(facts: FactsView): HsaCoverage {
   out.rolledOverOrExcessWithdrawn = read(HSA_COVERAGE_KEYS.rolledOverOrExcessWithdrawn) as
     number | undefined;
   return out;
+}
+
+/* A stated last-month-rule failure; undefined when the fact is absent or malformed. */
+export function readLastMonthRuleFailure(value: unknown): LastMonthRuleFailure | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const fields = value as Record<string, unknown>;
+  const isCount = (field: unknown) => typeof field === "number" && Number.isFinite(field);
+  if (!isCount(fields.contributed) || !isCount(fields.selfOnlyMonths)) return undefined;
+  if (!isCount(fields.familyMonths)) return undefined;
+  if (fields.familyLimitShare !== undefined && !isCount(fields.familyLimitShare)) return undefined;
+  return value as LastMonthRuleFailure;
 }
