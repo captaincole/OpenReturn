@@ -33,11 +33,16 @@ export function recoveryFactor(scheme: PonziTheftFactValue): number {
 }
 
 /*
- * Line 45 is "the excess, if any" of line 43 over line 44 (Rev. Proc. 2009-20
- * section 4.06(1); irs-4684-inst-2025::sec::line-45::b01: the investment
- * "eligible for a deduction"), so it is not less than zero. Line 51 is not less
- * than zero either: a recovery larger than line 47 leaves no deduction
- * (QUESTIONS.md, question 3).
+ * DECISION (2026-11-29, by the author, 4684-2): the form face prints line 45 as
+ * "Subtract line 44 from line 43. This is your total qualified investment"
+ * (irs-4684-face-2025::sec::face-part-i-2::b01), with no floor. The
+ * instructions call it "the amount of your investment that is eligible for a
+ * deduction" (irs-4684-inst-2025::sec::line-45::b01), and Rev. Proc. 2009-20
+ * section 4.06 defines the qualified investment as "the excess, if any". The
+ * engine follows the instructions and the revenue procedure: line 45 is not
+ * less than zero, because a negative line 51 would enter line 28 as a theft
+ * gain that no theft made. Line 51 is not less than zero either: a recovery
+ * larger than line 47 leaves no deduction (QUESTIONS.md, "Two texts conflict", item 1).
  */
 export function sectionCLines(scheme: PonziTheftFactValue): SectionCLines {
   const line40 = roundDollars(scheme.initialInvestment);

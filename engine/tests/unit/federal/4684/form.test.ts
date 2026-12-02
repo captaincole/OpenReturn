@@ -13,9 +13,12 @@ import {
   isBusinessPropertySaleFactKey,
   isPonziTheftFactKey,
   makeBusinessCasualtyEventFactKey,
+  makeCasualtyEventFactKey,
   type BusinessCasualtyEventFactValue,
+  type CasualtyEventFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { COLLECTIBLES_GAP } from "../../../../src/federal/4684/capitalGains.js";
 import { HOME_GAP } from "../../../../src/federal/4684/sectionB.js";
 import { resolveFilingInfo } from "../../../../src/filingInfo.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
@@ -47,6 +50,7 @@ function evaluate(facts: TaxFactRow[]) {
 }
 
 const FIRE_KEY = makeBusinessCasualtyEventFactKey("warehouse-fire");
+const BURGLARY_KEY = makeCasualtyEventFactKey("burglary");
 const fireFact = base.facts.find((fact) => fact.key === FIRE_KEY)!;
 const fire = fireFact.value as BusinessCasualtyEventFactValue;
 const withFire = (event: BusinessCasualtyEventFactValue): TaxFactRow => ({
@@ -74,6 +78,8 @@ describe("Schedule 1 line 4 when Form 4797 is not otherwise required", () => {
     expect(run.value("schedule-1", "0.line.4")).toBe(-6000);
     expect(run.value("schedule-1", "0.line.4_form_4684")).toBe(true);
     expect(run.value("schedule-1", "0.line.4_form_4797")).toBeUndefined();
+    expect(run.value("schedule-1", "0.line.10")).toBe(-6000);
+    expect(run.value("form-1040", "line.8")).toBe(-6000);
   });
 
   it("puts line 32 on Schedule A line 16 alone", () => {
@@ -116,6 +122,50 @@ describe("gaps and waits", () => {
     ]);
     expect(run.pending).toContain(FIRE_KEY);
     expect(run.value("form-4684", "1.line.39_net_long_term_gain")).toBeUndefined();
+  });
+
+  /*
+   * Jewelry in place of the handbag: its $5,000 long-term gain is a collectibles
+   * gain for the 28% Rate Gain Worksheet (irs-1040sd-inst-2025::sec::line-18::b02),
+   * which the engine does not figure, so Schedule D lines 4 and 11 are gaps.
+   */
+  it("a collectible's long-term gain makes Schedule D lines 4 and 11 gaps", () => {
+    const burglary = base.facts.find((fact) => fact.key === BURGLARY_KEY)!;
+    const event = burglary.value as CasualtyEventFactValue;
+    const jewelry = {
+      ...burglary,
+      value: {
+        ...event,
+        properties: event.properties.map((each, index) =>
+          index === 0 ? { ...each, type: "Jewelry", collectible: true } : each,
+        ),
+      },
+    };
+    const run = evaluate([...base.facts.filter((fact) => fact.key !== BURGLARY_KEY), jewelry]);
+    expect(run.field("schedule-d", "0.line.11_long_term_gain_other_forms")).toMatchObject({
+      unsupported: true,
+      reason: COLLECTIBLES_GAP,
+    });
+    // One send holds both parts: line 4 is a gap too.
+    expect(run.field("schedule-d", "0.line.4_short_term_gain_other_forms")).toMatchObject({
+      unsupported: true,
+      reason: COLLECTIBLES_GAP,
+    });
+  });
+
+  it("a long-term gain with no collectible answer waits, and asks for the burglary", () => {
+    const burglary = base.facts.find((fact) => fact.key === BURGLARY_KEY)!;
+    const event = burglary.value as CasualtyEventFactValue;
+    const unanswered = {
+      ...burglary,
+      value: {
+        ...event,
+        properties: event.properties.map((each) => ({ ...each, collectible: undefined })),
+      },
+    };
+    const run = evaluate([...base.facts.filter((fact) => fact.key !== BURGLARY_KEY), unanswered]);
+    expect(run.pending).toContain(BURGLARY_KEY);
+    expect(run.value("schedule-d", "0.line.11_long_term_gain_other_forms")).toBeUndefined();
   });
 });
 

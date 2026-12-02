@@ -5,12 +5,29 @@
  * long-term ones on line 11 (irs-4684-inst-2025::sec::line-15::b01).
  */
 
-import type { CasualtyEventFactValue } from "../../facts/index.js";
+import type { CasualtyEventFactValue, CasualtyPropertyValue } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import { hasGain, line12, propertyLines, sectionATotals } from "./lines.js";
 
 export const MIXED_PERIOD_GAP =
   "A casualty whose loss properties were held for different periods splits its $100 reduction between short-term and long-term losses, and the instructions do not say how.";
+
+/*
+ * The 28% Rate Gain Worksheet's line 3 takes "the total of all collectibles
+ * gain or (loss) from Form 4684, line 4 (but only if Form 4684, line 15, is
+ * more than zero)" (irs-1040sd-inst-2025::sec::line-18::b02). The engine does
+ * not figure that worksheet, and Form 1040 line 16 counts Schedule D line 18 as
+ * zero, so the gain would be taxed at the 15% rate, not up to 28%. With such a
+ * gain both parts are a gap (QUESTIONS.md, question 5 and "Pattern change").
+ */
+export const COLLECTIBLES_GAP =
+  "A long-term gain on Form 4684 line 4 from a collectible goes on the 28% Rate Gain Worksheet (Schedule D line 18), which the engine does not figure.";
+
+/* A long-term gain on line 4: the only gain the 28% Rate Gain Worksheet takes from Form 4684. */
+const longTermGain = (property: CasualtyPropertyValue): boolean =>
+  hasGain(property) &&
+  property.heldMoreThanOneYear === true &&
+  (propertyLines(property).line4 ?? 0) > 0;
 
 /* What Schedule D lines 4 and 11 take from Form 4684; each part is undefined when no item has that period. */
 export interface CasualtyCapitalGains {
@@ -72,6 +89,11 @@ export function casualtyCapitalGains(
   const items = itemsOf(events);
   if (typeof items === "string") return { ...NONE, gap: items };
   if (items.some((item) => item.period === undefined)) return { ...NONE, waits: true };
+  const collectibles = events.flatMap((event) =>
+    event.properties.filter(longTermGain).map((property) => property.collectible),
+  );
+  if (collectibles.includes(true)) return { ...NONE, gap: COLLECTIBLES_GAP };
+  if (collectibles.includes(undefined)) return { ...NONE, waits: true };
   return {
     shortTerm: partOf(items, false),
     longTerm: partOf(items, true),
@@ -80,11 +102,24 @@ export function casualtyCapitalGains(
   };
 }
 
-/* The facts whose holding period a net gain needs: every property with a gain or a loss in a net-gain year. */
-export function needsHoldingPeriod(events: readonly CasualtyEventFactValue[]): boolean[] {
+const netGainYear = (events: readonly CasualtyEventFactValue[]): boolean => {
   const totals = events.length > 0 ? sectionATotals(events) : undefined;
-  const netGain = totals !== undefined && (totals.line13 ?? 0) > (totals.line14 ?? 0);
+  return totals !== undefined && (totals.line13 ?? 0) > (totals.line14 ?? 0);
+};
+
+/*
+ * The facts whose answers a net gain needs: the holding period of every
+ * property, and whether a property with a long-term gain on line 4 is a collectible.
+ */
+export function needsHoldingPeriod(events: readonly CasualtyEventFactValue[]): boolean[] {
+  const netGain = netGainYear(events);
   return events.map(
-    (event) => netGain && event.properties.some((each) => each.heldMoreThanOneYear === undefined),
+    (event) =>
+      netGain &&
+      event.properties.some(
+        (each) =>
+          each.heldMoreThanOneYear === undefined ||
+          (longTermGain(each) && each.collectible === undefined),
+      ),
   );
 }

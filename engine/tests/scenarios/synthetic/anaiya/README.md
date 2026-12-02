@@ -4,7 +4,7 @@ Anaiya Thornbury is single and lives in Tampa, Florida. Every name, number and a
 
 She is a veterinarian with one W-2. She itemizes. In 2025 she had:
 
-- a burglary at home: jewelry and an e-bike, insured for more than their basis (Section A gains);
+- a burglary at home: a designer handbag and an e-bike, insured for more than their basis (Section A gains; the handbag is not a collectible, so its gain is not a 28% rate gain);
 - a hurricane, a federally declared disaster, that damaged her boat (Section A loss);
 - a January 2026 tornado that damaged her pergola, which she elects to deduct on this 2025 return (Section A loss and Section D);
 - a fire at the warehouse of an equipment business she has wound down: a forklift, rare coins and gold held for investment, and a van (Section B);
@@ -22,7 +22,7 @@ The branch where Form 4797 does not file (Schedule 1 line 4 with the "4684" box)
 | W-2, Bayshore Animal Hospital | box 1 $185,000, box 2 $31,000 |
 | Form 1098 | interest $14,200, principal $380,000 |
 | Itemized answers | real estate tax $5,600, cash gifts $2,500 |
-| Burglary | jewelry basis $4,000, paid $9,000 (long-term); e-bike basis $2,500, paid $3,100 (short-term) |
+| Burglary | handbag basis $4,000, paid $9,000 (long-term, not a collectible); e-bike basis $2,500, paid $3,100 (short-term) |
 | Hurricane, DR-9921 | boat basis $18,000, insurance $9,000, value $16,000 before, $4,000 after |
 | Tornado, DR-9940, 01/24/2026, elected | pergola basis $3,000, no insurance, value $2,800 before, $1,000 after |
 | Warehouse fire | forklift (business, short) basis $22,000, insurance $15,000, value $24,000 → $3,000; coins (investment, short, destroyed) basis $7,500, insurance $1,000, value $8,000; gold (investment, long, no recapture) basis $12,000, paid $84,000; van (business, long) basis $9,000, insurance $2,000, value $14,000 → $6,000 |

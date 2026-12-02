@@ -35,6 +35,15 @@ export interface CasualtyPropertyValue {
    * gain, which Schedule D takes as short-term and long-term parts.
    */
   heldMoreThanOneYear?: boolean;
+  /*
+   * A collectible: "Collectibles include works of art, rugs, antiques, metals
+   * (such as gold, silver, and platinum bullion), gems, stamps, coins,
+   * alcoholic beverages, and certain other tangible property"
+   * (irs-1040sd-inst-2025::sec::line-18::b01). Its
+   * long-term gain on line 4 goes on line 3 of the 28% Rate Gain Worksheet when
+   * line 15 is more than zero (line-18::b02). Asked only for such a gain.
+   */
+  collectible?: boolean;
 }
 
 /*

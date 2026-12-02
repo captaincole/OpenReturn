@@ -13,7 +13,7 @@ import type { CasualtyAmounts } from "./lines.js";
 
 /*
  * A casualty amount on line 3 or 14 names no Schedule C business or rental, so
- * QBI and Form 8960 line 5b cannot place it (4684/QUESTIONS.md, Proposals).
+ * QBI and Form 8960 line 5b cannot place it (4684/QUESTIONS.md, Pattern change).
  */
 export const CASUALTY_ACTIVITY_GAP =
   "Form 4684 Section B sends an amount to Form 4797 lines 3 or 14, and the casualty fact names no activity, so its share of a business's QBI or of Form 8960 line 5b is not known.";

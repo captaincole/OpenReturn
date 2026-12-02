@@ -78,7 +78,8 @@ const burglary: CasualtyEventFactValue = {
   qualifiedDisasterLoss: false,
   properties: [
     {
-      type: "Jewelry",
+      // Not a collectible: a jewel or a gold piece would go on the 28% Rate Gain Worksheet.
+      type: "Designer handbag",
       ...place,
       dateAcquired: "05/02/2012",
       costBasis: 4000,
@@ -87,6 +88,7 @@ const burglary: CasualtyEventFactValue = {
       fairMarketValueBefore: 9500,
       fairMarketValueAfter: 0,
       heldMoreThanOneYear: true,
+      collectible: false,
     },
     {
       type: "Electric bicycle",

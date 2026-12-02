@@ -1,12 +1,14 @@
 /*
  * Source: irs-4684-inst-2025::sec::line-15::b01 (a net gain: the short-term
- * net on Schedule D line 4, the long-term net on line 11). The first case is
+ * net on Schedule D line 4, the long-term net on line 11) and
+ * irs-1040sd-inst-2025::sec::line-18::b02 (a collectible's gain). The first case is
  * anaiya's Section A (her README's hand check); the others are limit tests.
  */
 
 import { describe, expect, it } from "vitest";
 import type { CasualtyEventFactValue, CasualtyPropertyValue } from "../../../../src/facts/index.js";
 import {
+  COLLECTIBLES_GAP,
   MIXED_PERIOD_GAP,
   casualtyCapitalGains,
   needsHoldingPeriod,
@@ -30,6 +32,7 @@ const gain = (basis: number, received: number, long: boolean): CasualtyPropertyV
   fairMarketValueBefore: received,
   fairMarketValueAfter: 0,
   heldMoreThanOneYear: long,
+  collectible: false,
 });
 
 const event = (properties: CasualtyPropertyValue[], declared = true): CasualtyEventFactValue => ({
@@ -96,6 +99,32 @@ describe("limits", () => {
     expect(casualtyCapitalGains([event([gain(1000, 20000, true)], false), mixed]).gap).toBe(
       MIXED_PERIOD_GAP,
     );
+  });
+
+  /*
+   * The reviewer's case: jewelry (basis $4,000, insurance $9,000, long-term) in
+   * place of the handbag. Worksheet line 3 would take its $5,000 gain
+   * (irs-1040sd-inst-2025::sec::line-18::b02); the engine has no worksheet.
+   */
+  it("holds the long-term part for a collectible's gain, and asks the answer", () => {
+    const jewelry = { ...gain(4000, 9000, true), collectible: true };
+    const stolen = event([jewelry, gain(2500, 3100, false)], false);
+    expect(casualtyCapitalGains([stolen, hurricane, tornado])).toEqual({
+      shortTerm: undefined,
+      longTerm: undefined,
+      gap: COLLECTIBLES_GAP,
+      waits: false,
+    });
+    const unanswered = event([{ ...jewelry, collectible: undefined }], false);
+    expect(casualtyCapitalGains([unanswered, hurricane])).toMatchObject({ waits: true });
+    expect(needsHoldingPeriod([unanswered, hurricane])).toEqual([true, false]);
+  });
+
+  it("does not ask a short-term gain, or a gain in a net-loss year, whether it is a collectible", () => {
+    const shortTerm = { ...gain(2500, 3100, false), collectible: undefined };
+    expect(casualtyCapitalGains([event([shortTerm], false)])).toMatchObject({ shortTerm: 600 });
+    const longTerm = { ...gain(1000, 1100, true), collectible: undefined };
+    expect(needsHoldingPeriod([event([longTerm], false), hurricane])).toEqual([false, false]);
   });
 
   it("keeps a net short-term loss when the long-term gain is larger", () => {
