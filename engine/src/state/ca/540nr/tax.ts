@@ -111,7 +111,7 @@ export const line38PercentageDecimalDigits: Form540NRLine<
  * ::agi-limitation-worksheet::b02). Line n is Form 540's line 32 rule, the same
  * worksheet on the same lines 7 to 13.
  */
-const exemptionCreditsAfterLimit = fromForm540<
+export const exemptionCreditsAfterLimit = fromForm540<
   "1.line.39_ca_prorated_exemption_credits",
   "line.32_exemption_credits"
 >(form540ExemptionCreditsAfterLimit);
