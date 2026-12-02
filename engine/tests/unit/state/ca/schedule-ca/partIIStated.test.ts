@@ -103,6 +103,27 @@ describe("Part II stated amounts reach line 18", () => {
   });
 });
 
+describe("Schedule P (540) line 3 adds back line 6 column C (decision schedule-ca-2)", () => {
+  const SCHEDULE_P_LINE_3 = "schedule-p.0.line.3_personal_real_property_taxes";
+  const AMTI = "schedule-p.1.line.21_alternative_minimum_taxable_income";
+  const foreignTax = caScheduleCaAdditionKey("p2_6");
+
+  it("jisao: $8,400 of Alameda property tax plus $1,100 of foreign property tax is 9,500", () => {
+    const { value } = run(jisao.facts);
+    expect(value("schedule-ca.4.page2.taxes_6_additions")).toBe(1100);
+    expect(value(SCHEDULE_P_LINE_3)).toBe(9500);
+    expect(value(AMTI)).toBe(159470);
+  });
+
+  it("without a column C amount, line 3 is lines 5b, 5c and 6 column A less column B", () => {
+    // Taxable income rises by the $1,100 California no longer deducts; the AMTI stays the same.
+    const { value } = run(jisao.facts.filter((fact) => fact.key !== foreignTax));
+    expect(value(SCHEDULE_P_LINE_3)).toBe(8400);
+    expect(value("schedule-p.0.line.15_taxable_income")).toBe(148160 + 1100);
+    expect(value(AMTI)).toBe(159470);
+  });
+});
+
 describe("lines 19, 20 and 27", () => {
   it("jisao: 2,600 + 450 + 1,200 = 4,250 less 2% of $173,050 (3,461) is 789; line 27 adds 380", () => {
     const { value } = run(jisao.facts);

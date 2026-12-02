@@ -171,17 +171,30 @@ const partI: Bindings = {
    * Schedule CA Part II lines 5b and 5c, column A, and line 6 (column A minus
    * column B) (ca-540-sched-p-inst-2025::sec::line-3-personal-property-taxes-and-real-property-taxes::b01).
    * The state income tax (line 5a) is not on this line.
+   *
+   * DECISION (2026-12-01, by the author, schedule-ca-2): the same block says
+   * "line 6 (column A minus column B)" and lists "State, local, or foreign
+   * real property taxes". Since federal law suspended the deduction, foreign
+   * property taxes reach California only on Schedule CA line 6 column C:
+   * "Federal law suspended the deduction for foreign property taxes.
+   * California law does not conform. Enter the amount on line 6, column C"
+   * (ca-540-sched-ca-inst-2025::sec::line-6-other-taxes::b01). The engine
+   * follows the list and adds line 6 column C, so the foreign real property
+   * tax California deducts is added back for the minimum tax, as IRC
+   * 56(b)(1)(A)(ii) does for taxes in 164(a)(1) (usc-26-2025::sec::s56::b-1-A),
+   * which R&TC 17062(b)(1) adopts. With no column C amount nothing changes.
    */
   "0.line.3_personal_real_property_taxes": (form, info) => {
     if (itemizesForCalifornia(form, info) !== true) return undefined;
-    const columnA = sumOrBlank(
+    const taxes = sumOrBlank(
       form["schedule-ca.4.page2.taxes_5b_federal"],
       form["schedule-ca.4.page2.taxes_5c_federal"],
       form["schedule-ca.4.page2.taxes_6_federal"],
+      form["schedule-ca.4.page2.taxes_6_additions"],
     );
-    if (columnA === undefined) return undefined;
+    if (taxes === undefined) return undefined;
     return positiveOrBlank(
-      roundDollars(columnA - sum(form["schedule-ca.4.page2.taxes_6_subtractions"])),
+      roundDollars(taxes - sum(form["schedule-ca.4.page2.taxes_6_subtractions"])),
     );
   },
   // Schedule CA Part II line 25 (ca-540-sched-p-inst-2025::sec::line-5-miscellaneous-itemized-deductions::b01).
