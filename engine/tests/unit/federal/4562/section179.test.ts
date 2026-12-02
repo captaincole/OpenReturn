@@ -41,6 +41,23 @@ describe("Pub. 946, Dollar Limits example: $2,500,000 machinery and a $25,000 sa
   });
 });
 
+describe("Pub. 946, Excepted Property: an asset that must use ADS is not section 179 property", () => {
+  const outsideUs = asset({ description: "Loader used abroad", cost: 60000, ads: "required" });
+  const machine = asset({ cost: 20000, section179Elected: 5000 });
+
+  it("leaves a required-ADS asset with no election out of line 2", () => {
+    const figures = section179Figures({ assets: [machine, outsideUs] });
+    expect(figures.line2).toBe(20000);
+  });
+
+  it("keeps an elected ADS asset (bond-financed) or an elected-ADS asset on line 2", () => {
+    const bondFinanced = { ...outsideUs, section179Elected: 1000 };
+    const electedAds = { ...outsideUs, ads: "elected" as const };
+    expect(section179Figures({ assets: [machine, bondFinanced] }).line2).toBe(80000);
+    expect(section179Figures({ assets: [machine, electedAds] }).line2).toBe(80000);
+  });
+});
+
 describe("Pub. 946, Married Individuals example: separate returns, $4,000,000 and $300,000", () => {
   const assets = [asset({ cost: 4000000, section179Elected: 100000 })];
   const answers = { assets, section179BusinessIncome: 5000000, spouseSection179Cost: 300000 };

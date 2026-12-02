@@ -16,13 +16,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   "form-4562": {
     engineFields: {
       // Line 1 — Maximum amount
-      "form-4562.0.line.1_maximum_amount": 237400,
+      "form-4562.0.line.1_maximum_amount": 172600,
       // Line 2 — Total cost of section 179 property placed in service
-      "form-4562.0.line.2_total_cost_section_179_property": 237400,
+      "form-4562.0.line.2_total_cost_section_179_property": 172600,
       // Line 3 — Threshold cost of section 179 property before reduction in limitation
       "form-4562.0.line.3_threshold_cost": 4000000,
       // Line 5 — Dollar limitation for tax year. Subtract line 4 from line 1. If zero or less, ent
-      "form-4562.0.line.5_dollar_limitation": 237400,
+      "form-4562.0.line.5_dollar_limitation": 172600,
       // Line 6, row 1 — (b) Cost (business use only)
       "form-4562.0.line.6_row1_cost": 9000,
       // Line 6, row 1 — (c) Elected cost

@@ -21,8 +21,8 @@ Forms that file: Form 1040, Schedules 1, C and E, Forms 4562 (two copies), 8582 
 
 | Line | Rule | Value |
 | --- | --- | --- |
-| 4562 line 2 | 2025 personal property: 45,000 + 6,000 + 9,000 + 28,000 + 12,000 + 60,000 + 4,800, car 90% of 34,000, van 42,000 | 237,400 |
-| 4562 lines 1, 5 | smaller of line 2 and 2,500,000; no reduction | 237,400 |
+| 4562 line 2 | 2025 personal property: 45,000 + 6,000 + 9,000 + 28,000 + 12,000, car 90% of 34,000, van 42,000; the wheel loader (used outside the United States) and the sign (leased to a county) are not section 179 property | 172,600 |
+| 4562 lines 1, 5 | smaller of line 2 and 2,500,000; no reduction | 172,600 |
 | 4562 line 8 | 9,000 + 20,000 + 3,000 | 32,000 |
 | 4562 lines 11–13 | smaller of 30,000 and line 5; 32,000 + 4,500 − 30,000 | 30,000 / 30,000 / 6,500 |
 | 4562 line 14 | 40% of 6,000; 40% of 8,000; 40% of 12,000 | 10,400 |

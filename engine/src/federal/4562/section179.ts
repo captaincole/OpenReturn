@@ -53,6 +53,18 @@ const electing = (asset: DepreciableAsset) =>
   (asset.section179Elected ?? 0) > 0 && !asset.listedProperty && placedIn2025(asset);
 
 /*
+ * Pub. 946 (irs-pub-946-2025::sec::excepted-property-2::b01): "you cannot elect
+ * the section 179 deduction for ... Property used predominantly outside the
+ * United States ... Property used by certain tax-exempt organizations ...
+ * Property used by governmental units or foreign persons". Each of these must
+ * use ADS, so an asset with required ADS and no election is left out of line 2.
+ * An election on it is the taxpayer's statement that it is section 179 property
+ * (tax-exempt bond financing also requires ADS and does not exclude it).
+ */
+const excludedFromSection179 = (asset: DepreciableAsset) =>
+  asset.ads === "required" && (asset.section179Elected ?? 0) === 0;
+
+/*
  * Line 2: the business-use cost of the activity's personal property placed in
  * service in 2025, listed property used more than 50% included (::line-2::b01),
  * plus, married filing separately, the spouse's.
@@ -64,6 +76,7 @@ export function section179PropertyCost(depreciation: ScopedDepreciation): number
     (asset) =>
       placedIn2025(asset) &&
       RECOVERY_YEARS[asset.recoveryClass] <= PERSONAL_PROPERTY_MAX_YEARS &&
+      !excludedFromSection179(asset) &&
       (!asset.listedProperty || qualifyingListed.has(asset)),
   );
   return roundDollars(sum(...personal.map(businessBasis)));
