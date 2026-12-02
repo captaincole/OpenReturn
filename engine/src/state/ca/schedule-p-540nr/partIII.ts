@@ -9,11 +9,13 @@
  * Each credit form a row takes (FTB 3506, 3507, 3510, 3541, 3801-CR,
  * 3804-CR, Schedule S) is figured for Form 540 only (540nr/californiaForms.ts),
  * so a row whose form this return needs is that form's gap; with none needed
- * the row is Schedule P (540)'s: blank, or the reason it has no facts.
+ * the row is Schedule P (540)'s: blank when no credit is taken. Section B1
+ * (lines 12 to 15) takes the Form 540NR worksheets (sectionB1.ts).
  */
 
 import { numberOrBlank } from "../../../money.js";
 import type { Bind } from "./fromScheduleP.js";
+import { SECTION_B1_BINDINGS } from "./sectionB1.js";
 
 // Line 1: "Enter the amount from Form 540NR, line 42" (the form).
 const line1: Bind = (form) =>
@@ -25,9 +27,22 @@ const line2: Bind = (form) => numberOrBlank(form["1.line.43_california_tmt"]);
 // Line 22: "Enter your alternative minimum tax from Side 2, Part II, line 45" (the form).
 const line22: Bind = (form) => numberOrBlank(form["1.line.45_alternative_minimum_tax"]);
 
+/*
+ * Line 10's blank after "Code: 188 Credit for prior year alternative minimum
+ * tax ____________________" (ca-540nr-sched-p-face-2025::sec::face-part-iii::b01).
+ * No text says what it holds: the column instructions put the credit in
+ * column (a) (::column-a-through-column-d-instructions::b01), Section A2 asks
+ * for "the credit code and credit name in the space provided"
+ * (::how-to-compute-the-limitation::b03), and line 10 prints both. Blank by
+ * the form: there is nothing left to enter (QUESTIONS.md).
+ */
+const line10Entry: Bind = () => undefined;
+
 export const PART_III_BINDINGS: Readonly<Record<string, Bind>> = {
   "2.part3.1_tax_from_form_540nr_line_42": line1,
   "2.part3.2_tentative_minimum_tax": line2,
+  "2.part3.10_prior_year_amt_entry": line10Entry,
+  ...SECTION_B1_BINDINGS,
   "2.part3.22_alternative_minimum_tax_col_c": line22,
 };
 
@@ -60,22 +75,3 @@ export function creditFormsOf(field: string): readonly string[] {
   const row = rowOf(field);
   return row === undefined ? [] : (ROW_FORMS[row] ?? []);
 }
-
-const HOH_CREDITS =
-  "Section B1 lines 12 to 14 take the joint custody head of household, dependent parent and senior head of household credits from Form 540NR lines 51 to 53 and the line 54 percentage; no fact asks whether the taxpayer qualifies (Form 540NR lines 51 to 55).";
-
-/*
- * The Schedule P (540NR) fields Schedule P (540) does not have: the credit
- * from Form 540NR and its percentage on lines 12 to 14, and the blank after
- * line 10's name.
- */
-export const PART_III_UNSUPPORTED: Readonly<Record<string, string>> = {
-  "2.part3.10_prior_year_amt_entry":
-    "The form prints a blank after the line 10 credit name; the instructions do not say what it holds (the credit amount is column (a)).",
-  "2.part3.12_joint_custody_hoh_credit_from_540nr": HOH_CREDITS,
-  "2.part3.12_joint_custody_hoh_credit_percentage": HOH_CREDITS,
-  "2.part3.13_dependent_parent_credit_from_540nr": HOH_CREDITS,
-  "2.part3.13_dependent_parent_credit_percentage": HOH_CREDITS,
-  "2.part3.14_senior_hoh_credit_from_540nr": HOH_CREDITS,
-  "2.part3.14_senior_hoh_credit_percentage": HOH_CREDITS,
-};

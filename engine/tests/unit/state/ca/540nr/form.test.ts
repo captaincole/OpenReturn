@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_RESIDENCY_FACT_KEYS,
+  OTHER_INCOME_KEYS,
   caCaliforniaAmountKey,
   makeGovernmentPaymentsFactKey,
   makeInterestFactKey,
@@ -67,6 +68,12 @@ function evaluate(facts: Record<string, unknown> = {}, decisions: Record<string,
   };
   return { result, files, field, value, pending: pendingInputs(result) };
 }
+
+const ALIMONY = {
+  [OTHER_INCOME_KEYS.alimonyReceived]: 1200,
+  [OTHER_INCOME_KEYS.alimonyReceivedAgreementDate]: "2015-03-01",
+  [OTHER_INCOME_KEYS.alimonyReceivedAgreementExcludes]: false,
+};
 
 const INTEREST_KEY = makeInterestFactKey("golden-bear-savings");
 const INTEREST = base.facts.find((fact) => fact.key === INTEREST_KEY)!.value as Record<
@@ -156,10 +163,17 @@ describe("column E is a stated answer", () => {
   });
 
   // A penalty on early withdrawal of savings (1099-INT box 2) is Schedule 1 line 18, Schedule CA line 18.
-  it("a line the form does not ask for is a gap, and so are the totals, never 0", () => {
+  it("a part-year resident's penalty on early withdrawal of savings is asked", () => {
     const run = evaluate({ [INTEREST_KEY]: { ...INTEREST, box2: 120 } });
     expect(run.value("schedule-ca-540nr.2.line.c18_total_ca_law")).toBe(120);
-    expect(run.field("schedule-ca-540nr.2.line.c18_ca_amounts")).toMatchObject({
+    expect(run.pending.pendingFacts).toContain(caCaliforniaAmountKey("c18"));
+  });
+
+  // Alimony received under a 2015 agreement is Schedule 1 line 2a, Schedule CA Section B line 2a.
+  it("a line the form does not ask for is a gap, and so are the totals, never 0", () => {
+    const run = evaluate(ALIMONY);
+    expect(run.value("schedule-ca-540nr.0.line.b2a_total_ca_law")).toBe(1200);
+    expect(run.field("schedule-ca-540nr.0.line.b2a_ca_amounts")).toMatchObject({
       unsupported: true,
     });
     expect(run.field("schedule-ca-540nr.3.line.c27_ca_amounts")).toMatchObject({
@@ -171,12 +185,9 @@ describe("column E is a stated answer", () => {
   });
 
   it("stating that line clears the gap", () => {
-    const run = evaluate({
-      [INTEREST_KEY]: { ...INTEREST, box2: 120 },
-      [caCaliforniaAmountKey("c18")]: 120,
-    });
-    expect(run.value("schedule-ca-540nr.3.line.c26_ca_amounts")).toBe(120);
-    expect(run.value("schedule-ca-540nr.3.line.c27_ca_amounts")).toBe(76650 - 120);
+    const run = evaluate({ ...ALIMONY, [caCaliforniaAmountKey("b2a")]: 1200 });
+    expect(run.value("schedule-ca-540nr.2.line.b10_ca_amounts")).toBe(76650 + 1200);
+    expect(run.value("schedule-ca-540nr.3.line.c27_ca_amounts")).toBe(76650 + 1200);
   });
 });
 

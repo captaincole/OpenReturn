@@ -175,7 +175,9 @@ describe("Form 8978 line 14 on the return", () => {
     const total = run.line("0.line.14_total_increase_decrease_reporting_year_tax") as number;
     expect(total).toBe(3_700 - 4_457 + 216);
     expect(run.value("schedule-3", "0.line.6l")).toBe(-total);
-    expect(isGap(run.field("schedule-2", "1.line.17z_other_taxes_amount"))).toBe(true);
+    // No other tax on line 17z: it is blank (Schedule 2 has a rule for every line).
+    expect(isGap(run.field("schedule-2", "1.line.17z_other_taxes_amount"))).toBe(false);
+    expect(run.value("schedule-2", "1.line.17z_other_taxes_amount")).toBeUndefined();
   });
 
   it("Form 6251 line 10 and Form 1116 line 20 are lower by a negative line 14", () => {
@@ -223,11 +225,12 @@ describe("Form 8978 gaps", () => {
 });
 
 describe("no Form 8986, nothing changes", () => {
-  it("Schedule 3 line 6l and Schedule 2 line 17z keep their old reasons", () => {
+  it("Schedule 3 line 6l keeps its old reason; Schedule 2 line 17z is blank", () => {
     const run = evaluate(harineScenario, without8978Facts(harineScenario));
     expect(run.files("form-8978")).toBe(false);
     expect(run.files("schedule-3")).toBe(false);
-    expect(isGap(run.field("schedule-2", "1.line.17z_other_taxes_amount"))).toBe(true);
+    expect(isGap(run.field("schedule-2", "1.line.17z_other_taxes_amount"))).toBe(false);
+    expect(run.value("schedule-2", "1.line.17z_other_taxes_amount")).toBeUndefined();
     // Form 1040 (2026-12-02): with no box 3 tax, box 3 is blank, not a gap.
     expect(isGap(run.field("form-1040", "line.16_from_other_form"))).toBe(false);
     expect(run.value("form-1040", "line.16_from_other_form")).toBeUndefined();

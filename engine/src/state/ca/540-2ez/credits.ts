@@ -14,7 +14,20 @@ import { whenQualified } from "./income.js";
 import { line18SeniorExemption, line21Tax } from "./lines.js";
 import { rentersCredit } from "./rentersCredit.js";
 
-/* Line 18: $153 for each senior on line 7, none when line 6 is checked (line-18-senior-exemption::b01). */
+/*
+ * Line 18: $153 for each senior on line 7, none when line 6 is checked (line-18-senior-exemption::b01).
+ *
+ * DECISION (2026-12-02, by the author, 540-2ez-1): on a joint return where
+ * only one spouse can be claimed, line 18 is blank for both spouses. Line 18:
+ * "You cannot claim this exemption credit if someone else can claim you as a
+ * dependent on their tax return" (line-18-senior-exemption::b01), and the
+ * face's line 6 is one box, "If someone can claim you (or your spouse/RDP)".
+ * The Dependent Tax Worksheet counts the personal credit per spouse: "If
+ * married/RDP and only one spouse/RDP can be claimed, enter $153"
+ * (dependent-tax-worksheet::b01). The engine follows line 18's own sentence:
+ * the 2EZ's senior line has no per-spouse rule, unlike Form 540's line 7 that
+ * decision 540-1 reads (QUESTIONS.md, item 13).
+ */
 export const line18Senior: Form540TwoEZLine<"1.line.18_senior_exemption_amount"> = (form, info) =>
   whenQualified(form, info, () =>
     line18SeniorExemption(

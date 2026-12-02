@@ -3,6 +3,7 @@
 export * from "./kinds/accountingMethodChange.js";
 export * from "./kinds/activitiesOnReturn.js";
 export * from "./kinds/additionalDeductions.js";
+export * from "./kinds/additionalTaxes.js";
 export * from "./kinds/adjustments.js";
 export * from "./kinds/adoption.js";
 export * from "./kinds/advancedManufacturing.js";
@@ -93,6 +94,7 @@ export * from "./kinds/cfcTestedItem.js";
 export * from "./kinds/childcareCredit.js";
 export * from "./kinds/childInvestmentIncome.js";
 export * from "./kinds/childUnearnedIncome.js";
+export * from "./kinds/claimOfRight.js";
 export * from "./kinds/cleanElectricity.js";
 export * from "./kinds/cleanEnergyProperty.js";
 export * from "./kinds/cleanFuelFacility.js";

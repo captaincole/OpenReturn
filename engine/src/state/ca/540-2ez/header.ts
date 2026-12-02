@@ -1,13 +1,13 @@
 /*
- * Form 540 2EZ Side 1 and the top of Side 2: names, SSNs, address, residence,
+ * Form 540 2EZ Side 1 and the top of Side 2: names, SSNs, address, county,
  * filing status (lines 1 to 5), line 6, and the exemptions on lines 7 and 8
  * with the Dependents table. The rules are Form 540's (state/ca/540/header.ts,
- * exemptions.ts): the same facts, the same booklet text.
+ * exemptions.ts): the same facts, the same booklet text. The boxes that read
+ * the stated header answers are in headerAnswerLines.ts.
  */
 
 import type { BindingFn } from "../../../defineForm.js";
 import type { DependentFactValue } from "../../../facts/kinds/dependents.js";
-import { unsupported } from "../../../types.js";
 import { ssn, type FilingStatus } from "../../../values.js";
 import type { Form540TwoEZFilingInfo } from "./filingInfo.js";
 import type { Form540TwoEZLine } from "./form540TwoEZBinding.js";
@@ -60,28 +60,6 @@ export const mailingSameAsResidence: Form540TwoEZLine<"0.header.mailing_same_as_
 ) => (info.mailingSameAsResidence === undefined ? undefined : info.mailingSameAsResidence);
 
 /*
- * "If not, enter below your principal/physical residence address at the time
- * of filing" (the face). With the box checked the block stays blank. A
- * residence apart from the mailing address has no fact: the identity address
- * facts are the mailing address, so the block is a gap then.
- */
-const RESIDENCE_GAP = unsupported(
-  "The principal residence differs from the mailing address, and no fact holds a residence address apart from it (as on Form 540).",
-);
-const residence = (info: Form540TwoEZFilingInfo) =>
-  info.mailingSameAsResidence === false ? RESIDENCE_GAP : undefined;
-export const residenceStreet: Form540TwoEZLine<"0.header.residence_street_address"> = (_, info) =>
-  residence(info);
-export const residenceApartment: Form540TwoEZLine<"0.header.residence_apartment"> = (_, info) =>
-  residence(info);
-export const residenceCity: Form540TwoEZLine<"0.header.residence_city"> = (_, info) =>
-  residence(info);
-export const residenceState: Form540TwoEZLine<"0.header.residence_state"> = (_, info) =>
-  residence(info);
-export const residenceZip: Form540TwoEZLine<"0.header.residence_zip"> = (_, info) =>
-  residence(info);
-
-/*
  * "If your California filing status is different from your federal filing
  * status, check the box": the engine has one filing status decision, used by
  * both returns, so the statuses never differ and the box stays unchecked.
@@ -97,23 +75,6 @@ export const spouseYearOfDeath: Form540TwoEZLine<"0.header.spouse_rdp_year_of_de
   _,
   info,
 ) => (info.filingStatus === "qualifying_surviving_spouse" ? info.spouseYearOfDeath : undefined);
-
-/*
- * The entry space under line 5: "If the child isn't claimed as your dependent,
- * enter the child's name" (ca-540-2ez-booklet-2025::sec::qualifying-surviving-spouse-rdp::b01).
- * A qualifying surviving spouse with a dependent claims the child: blank. With
- * no dependent the child is not claimed, and no fact names that child.
- */
-export const qssChildName: Form540TwoEZLine<
-  "0.header.qualifying_surviving_spouse_instructions_ref"
-> = (_, info) => {
-  if (info.filingStatus !== "qualifying_surviving_spouse") return undefined;
-  return (info.dependents?.length ?? 0) > 0
-    ? undefined
-    : unsupported(
-        "A qualifying surviving spouse's child who is not a dependent has no fact to name the child.",
-      );
-};
 
 /* Line 6: the answer for the taxpayer, or on a joint return for either spouse (caDependentOfAnother.ts). */
 export const line6ClaimedAsDependent: Form540TwoEZLine<"0.header.claimed_as_dependent"> = (

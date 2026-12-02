@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { bindingKind } from "../../../../../src/engine.js";
 import {
   AMT_KEYS,
   CA_AMT_CALIFORNIA_KEYS,
@@ -17,6 +18,7 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
+import catalog from "../../../../../src/state/ca/schedule-p-540nr/catalog.json";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { pevinScenario as base } from "../../../../scenarios/synthetic/pevin/index.js";
 import { pritalleScenario } from "../../../../scenarios/synthetic/pritalle/index.js";
@@ -247,6 +249,12 @@ describe("forms the engine figures for Form 540 only", () => {
 });
 
 describe("every field has its rule", () => {
+  it("the unsupported list is empty: every catalog field has a binding", () => {
+    evaluate();
+    const kinds = catalog.fields.map(({ fieldId }) => [fieldId, bindingKind(fieldId)]);
+    expect(kinds.filter(([, kind]) => kind !== "binding")).toEqual([]);
+  });
+
   it("no field of the base return reports a read the maps do not name", () => {
     const run = evaluate();
     const form = run.result.forms.get("schedule-p-540nr")!;

@@ -19,6 +19,15 @@
  *   The nonfarm method also needs two answers about earlier years: net earnings
  *   of $400 or more in 2 of the 3 years before 2025, and the number of earlier
  *   years the method was used (5 at most in a lifetime).
+ * - The exemptions of Schedule 2 line 4 (irs-1040-inst-2025::sec::line-4-3::b01,
+ *   ::b02): an approved Form 4029 (a member of a recognized religious sect, "you
+ *   are exempt from SE tax ... In this case, don't file Schedule SE",
+ *   irs-1040sse-inst-2025::sec::members-of-certain-religious-sects::b01); self-
+ *   employment income exempt under a social security agreement with the foreign
+ *   country the person lives in ("Don't complete Schedule SE",
+ *   irs-1040sse-inst-2025::sec::u-s-citizens-or-resident-aliens-living-outside::b02);
+ *   community income of a business the other spouse carried on; and the net
+ *   profit from fees as a notary public (Schedule C).
  */
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -38,6 +47,14 @@ export const SELF_EMPLOYMENT_TAX_KEYS = {
   regularlySelfEmployed: "self_employment.regularly_self_employed",
   /* A number: the earlier years in which the person used the nonfarm optional method. */
   nonfarmOptionalPriorYears: "self_employment.nonfarm_optional_method_prior_years",
+  /* Schedule 2 line 4 box 2: a boolean, true when the IRS approved the person's Form 4029. */
+  form4029Approved: "self_employment.form_4029_approved",
+  /* Schedule 2 line 4 box 3 "EAS": a boolean, true when the self-employment income is exempt under a social security agreement. */
+  socialSecurityAgreementExempt: "self_employment.exempt_under_social_security_agreement",
+  /* Schedule 2 line 4 box 3 "ECI": a boolean, true for community income of a business the other spouse carried on. */
+  exemptCommunityIncome: "self_employment.exempt_community_income",
+  /* Schedule 2 line 4 box 3 "EN": a number, the net profit as a notary public from Schedule C. */
+  notaryNetProfit: "self_employment.notary_net_profit",
 } as const;
 
 const SELF_EMPLOYMENT_CATEGORY = "self_employment";
@@ -50,6 +67,10 @@ export interface SelfEmploymentTaxAnswers {
   nonfarmOptionalMethod?: boolean;
   regularlySelfEmployed?: boolean;
   nonfarmOptionalPriorYears?: number;
+  form4029Approved?: boolean;
+  socialSecurityAgreementExempt?: boolean;
+  exemptCommunityIncome?: boolean;
+  notaryNetProfit?: number;
 }
 
 const valueOf = (facts: ReadonlyArray<FactRow>, key: string): unknown =>
@@ -77,5 +98,9 @@ export function readSelfEmploymentTaxAnswers(
     nonfarmOptionalMethod: asBoolean(valueOf(facts, keys.nonfarmOptionalMethod)),
     regularlySelfEmployed: asBoolean(valueOf(facts, keys.regularlySelfEmployed)),
     nonfarmOptionalPriorYears: asNumber(valueOf(facts, keys.nonfarmOptionalPriorYears)),
+    form4029Approved: asBoolean(valueOf(facts, keys.form4029Approved)),
+    socialSecurityAgreementExempt: asBoolean(valueOf(facts, keys.socialSecurityAgreementExempt)),
+    exemptCommunityIncome: asBoolean(valueOf(facts, keys.exemptCommunityIncome)),
+    notaryNetProfit: asNumber(valueOf(facts, keys.notaryNetProfit)),
   };
 }

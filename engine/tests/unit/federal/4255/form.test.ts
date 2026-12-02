@@ -77,8 +77,11 @@ describe("Form 4255 on a return", () => {
     expect(files("form-4255")).toBe(false);
     for (const id of SCHEDULE_2_PART_I) expect(value("schedule-2", id)).toBeUndefined();
     expect(value("schedule-2", "1.line.19_recapture_net_epe_form4255_line1d")).toBeUndefined();
-    expect(isGap(field("schedule-2", "1.line.17a_recapture_other_credits_amount"))).toBe(true);
-    expect(isGap(field("schedule-2", "1.line.17z_other_taxes_amount"))).toBe(true);
+    // Blank: Schedule 2 has a rule for every line (no Form 4255, no other recapture or tax).
+    expect(isGap(field("schedule-2", "1.line.17a_recapture_other_credits_amount"))).toBe(false);
+    expect(isGap(field("schedule-2", "1.line.17z_other_taxes_amount"))).toBe(false);
+    expect(value("schedule-2", "1.line.17a_recapture_other_credits_amount")).toBeUndefined();
+    expect(value("schedule-2", "1.line.17z_other_taxes_amount")).toBeUndefined();
     expect(value("form-1040", "line.17")).toBeUndefined();
   });
 
