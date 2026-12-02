@@ -2,103 +2,35 @@
 
 import { defineForm } from "../../defineForm.js";
 import { sum } from "../../money.js";
-import { unsupported, type Unsupported } from "../../types.js";
+import { unsupported } from "../../types.js";
 import { withLaterCopies } from "../4137/laterCopies.js";
-import {
-  boxOf,
-  entryAmount,
-  entryTypes,
-  form4255ForSchedule2,
-  schedule2Line,
-} from "../4255/schedule2.js";
+import { boxOf, entryAmount, entryTypes, schedule2Line } from "../4255/schedule2.js";
 import { additionalMedicareGap, otherTaxesGap, selfEmploymentTaxGap } from "../4563/receivers.js";
 import { schedule2Line8 } from "../5329/taxTotals.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
 import { recaptureTaxForSchedule2 as lowIncomeHousingRecaptureTax } from "../8611/results.js";
-import { form8621Amount } from "../8621/totals.js";
 import { recaptureTaxForSchedule2 } from "../8828/results.js";
 import { files8853, form8853Total } from "../8853/results.js";
 import { line17nFromLookBackForms } from "../8866/results.js";
 import { totalOverCopies } from "../8889/results.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { totalOver } from "../8936/credit.js";
-import { FORM_8978_ADJUSTMENT_TYPE, line17zAdjustment } from "../8978/receivers.js";
 import { line20From965A } from "../965-a/receivers.js";
 import { householdEmploymentTaxes, householdEmploymentTaxesWait } from "../schedule-h/results.js";
 import type { Schedule2FilingInfo } from "./filingInfo.js";
+import {
+  form8621Line,
+  line17aEntries,
+  line17zEntries,
+  listAmount,
+  listTypes,
+} from "./listLines.js";
+import { lineFourGap, ownBindings } from "./ownBindings.js";
 import type { Schedule2 } from "./types.js";
 
 /* Blank, not 0, when every line is blank, as on the paper form. */
 const total = (...values: unknown[]): number | undefined =>
   values.every((value) => value === undefined) ? undefined : sum(...values);
-
-const NO_FORM_8853_LINE_17E = "Form 8853 (Archer MSA) not ingested; no Archer MSA scenario yet";
-const NO_FORM_8853_LINE_17F = "Form 8853 (Medicare Advantage MSA) not ingested; no scenario yet";
-
-const NO_PFIC = "No PFIC (Form 8621) ingestion or scenario yet.";
-const NO_OTHER_RECAPTURE = "No credit-recapture scenario (Forms 8874/8882) yet";
-const NO_SECTION_965 =
-  "No section 965 / Form 965-A scenario yet; the deferred installment amount is informational and is not added into line 21.";
-const NO_OTHER_TAXES = "No miscellaneous other-taxes (PWA penalties, etc.) scenario yet.";
-const SECTION_1294_DEFERRED_TAX = "1294DT";
-const NO_1294_DEFERRED_TAX = `Form 8621 line 23 is blank on every copy (no section 1294 election ends this year), so "${SECTION_1294_DEFERRED_TAX}" adds nothing here; the other taxes of line 17z (PWA penalties, etc.) are not modeled.`;
-
-/*
- * A line that takes a Form 8621 amount. With no fund fact it keeps the reason
- * it had; a fund's gap is its gap; otherwise the amount, or blank with none.
- * Line 17z has other taxes the engine does not model: with no Form 8621
- * amount it stays unsupported (keepWithout names that reason).
- */
-function form8621Line(
-  info: Schedule2FilingInfo,
-  amountOf: (amounts: NonNullable<Schedule2FilingInfo["form8621Totals"]>["amounts"]) => number,
-  without: string,
-  keepWithout?: string,
-): number | Unsupported | undefined {
-  const totals = info.form8621Totals;
-  if (totals === undefined) return unsupported(without);
-  if (totals.gap !== undefined) return unsupported(totals.gap);
-  const amount = form8621Amount(totals, amountOf);
-  if (amount === undefined) return keepWithout === undefined ? undefined : unsupported(keepWithout);
-  return amount;
-}
-
-/*
- * MANUAL EDIT: line 17z lists each tax with its type: Form 8621 line 23 as
- * "1294DT" (irs-8621-inst-2025::sec::line-23::b01), and the part of a negative
- * Form 8978 line 14 that Schedule 3 line 6l could not take, as "Form 8978 ADJ"
- * (irs-1040-inst-2025::sec::line-17z::b01, ::line-19-2::b01;
- * federal/8978/receivers.ts), and Form 4255's penalties as "PWA7210",
- * "PWA8933" and "NPWA" (federal/4255/schedule2.ts). With none, the line keeps
- * the reason it had.
- */
-function line17zEntries(
-  form: { readonly [fieldId: string]: unknown },
-  info: Schedule2FilingInfo,
-): Array<[type: string, amount: number]> | Unsupported | undefined {
-  const recapture = form4255ForSchedule2(info);
-  if (recapture === undefined || (typeof recapture === "object" && "unsupported" in recapture))
-    return recapture;
-  const penalties = recapture === "none" ? [] : recapture.line17z;
-  const fund = form8621Line(
-    info,
-    (amounts) => amounts.deferredTaxDue,
-    NO_OTHER_TAXES,
-    NO_1294_DEFERRED_TAX,
-  );
-  const fundEntries: Array<[string, number]> =
-    typeof fund === "number" ? [[SECTION_1294_DEFERRED_TAX, fund]] : [];
-  const fundGap = info.form8621Totals?.gap;
-  const adjustment = line17zAdjustment(form, info, typeof fund === "number" ? fund : 0);
-  if (adjustment === undefined) {
-    if (typeof fund === "number" || (penalties.length > 0 && fundGap === undefined))
-      return [...fundEntries, ...penalties];
-    return fund;
-  }
-  if (typeof adjustment !== "number") return adjustment;
-  if (fundGap !== undefined) return unsupported(fundGap);
-  return [...fundEntries, ...penalties, [FORM_8978_ADJUSTMENT_TYPE, adjustment]];
-}
 
 export function register(): void {
   defineForm<Schedule2, Schedule2FilingInfo>("schedule-2", {
@@ -178,10 +110,11 @@ export function register(): void {
         ),
       /*
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-4-3::b01: Schedule SE line 12.
-       * A gap when Form 4563 excludes self-employment income (federal/4563/receivers.ts).
+       * A gap when Form 4563 excludes self-employment income (federal/4563/receivers.ts),
+       * or when a notary's fees sit next to a Schedule SE that files (ownBindings.ts).
        */
       "0.line.4_self_employment_tax": (form, info) =>
-        selfEmploymentTaxGap(info) ?? total(form["schedule-se.0.line.12"]),
+        lineFourGap(info) ?? selfEmploymentTaxGap(info) ?? total(form["schedule-se.0.line.12"]),
       /*
        * MANUAL EDIT: irs-1040-inst-2025::sec::line-5-2::b01: "the total of any taxes
        * from Form 4137", line 13 of each spouse's form. Blank when no Form 4137 files.
@@ -235,17 +168,8 @@ export function register(): void {
        * none, Forms 8874 and 8882 are still not modeled. Line 19 is line 1d column (l).
        */
       "1.line.17a_recapture_other_credits_description": (_, info) =>
-        entryTypes(
-          info,
-          (amounts) => amounts.line17a,
-          () => unsupported(NO_OTHER_RECAPTURE),
-        ),
-      "1.line.17a_recapture_other_credits_amount": (_, info) =>
-        entryAmount(
-          info,
-          (amounts) => amounts.line17a,
-          () => unsupported(NO_OTHER_RECAPTURE),
-        ),
+        listTypes(line17aEntries(info)),
+      "1.line.17a_recapture_other_credits_amount": (_, info) => listAmount(line17aEntries(info)),
       "1.line.19_recapture_net_epe_form4255_line1d": (_, info) =>
         schedule2Line(info, (amounts) => amounts.line19),
       // MANUAL EDIT: line 17b is Form 8828 line 23 (irs-1040-inst-2025::sec::line-17b::b01).
@@ -258,16 +182,12 @@ export function register(): void {
         totalOverCopies(info, "0.line.21_additional_tax_10pct"),
       /*
        * MANUAL EDIT: lines 17e and 17f = Form 8853 lines 9b and 13b (irs-1040-inst-2025::sec::line-17e::b01,
-       * ::line-17f::b01). Without Form 8853 each keeps the reason it had before the form had rules.
+       * ::line-17f::b01). Blank without Form 8853.
        */
       "1.line.17e_additional_tax_archer_msa_distributions": (_, info) =>
-        files8853(info)
-          ? form8853Total(info, ["0.line.9b_additional_20_tax"])
-          : unsupported(NO_FORM_8853_LINE_17E),
+        files8853(info) ? form8853Total(info, ["0.line.9b_additional_20_tax"]) : undefined,
       "1.line.17f_additional_tax_medicare_advantage_msa_distributions": (_, info) =>
-        files8853(info)
-          ? form8853Total(info, ["0.line.13b_additional_50_tax"])
-          : unsupported(NO_FORM_8853_LINE_17F),
+        files8853(info) ? form8853Total(info, ["0.line.13b_additional_50_tax"]) : undefined,
       /*
        * MANUAL EDIT: line 17p is Form 8621 line 16f of every fund, line 17q its
        * line 24 (irs-8621-inst-2025::sec::line-16f::b02, ::line-24::b01;
@@ -285,22 +205,19 @@ export function register(): void {
        * MANUAL EDIT: line 17n is Form 8697 Part I line 10 or Part II line 11
        * (irs-8697-inst-2025::sec::filing-instructions::b01), plus Form 8866 line 10
        * (irs-8866-inst-2025::sec::change-of-taxpayer::b02; irs-1040-inst-2025::sec::line-17n::b01).
-       * With neither form it keeps its reason (federal/8866/results.ts).
+       * Blank when neither form files (federal/8866/results.ts names a gap there).
        */
-      "1.line.17n_lookback_interest_section_167g_460b": (_, info) => line17nFromLookBackForms(info),
+      "1.line.17n_lookback_interest_section_167g_460b": (_, info) =>
+        info.mustFile?.["form-8697"]?.value === true || info.mustFile?.["form-8866"]?.value === true
+          ? line17nFromLookBackForms(info)
+          : undefined,
       "1.line.17p_interest_form8621_line16f_section_1291_fund": (_, info) =>
-        form8621Line(info, (amounts) => amounts.section1291Interest, NO_PFIC),
+        form8621Line(info, (amounts) => amounts.section1291Interest),
       "1.line.17q_interest_form8621_line24": (_, info) =>
-        form8621Line(info, (amounts) => amounts.deferredTaxInterest, NO_PFIC),
-      // MANUAL EDIT: line 17z also lists "Form 8978 ADJ" (line17zEntries below).
-      "1.line.17z_other_taxes_amount": (form, info) => {
-        const entries = line17zEntries(form, info);
-        return Array.isArray(entries) ? sum(...entries.map(([, amount]) => amount)) : entries;
-      },
-      "1.line.17z_other_taxes_description": (form, info) => {
-        const entries = line17zEntries(form, info);
-        return Array.isArray(entries) ? entries.map(([type]) => type).join("; ") : entries;
-      },
+        form8621Line(info, (amounts) => amounts.deferredTaxInterest),
+      // MANUAL EDIT: line 17z's types and amounts (listLines.ts).
+      "1.line.17z_other_taxes_amount": (form, info) => listAmount(line17zEntries(form, info)),
+      "1.line.17z_other_taxes_description": (form, info) => listTypes(line17zEntries(form, info)),
       "1.line.18_total_additional_taxes": (form) =>
         total(
           form["1.line.17a_recapture_other_credits_amount"],
@@ -328,16 +245,17 @@ export function register(): void {
        */
       /*
        * MANUAL EDIT: line 20 = Form 965-A Part II Totals, column (k), the installments paid
-       * for 2025 (federal/965-a/receivers.ts). Not part of line 21. No Form 965-A: the old reason.
+       * for 2025 (federal/965-a/receivers.ts). Not part of line 21. Blank with no Form 965-A.
        */
       "1.line.20_section_965_net_tax_liability_installment": (_, info) => {
         const received = line20From965A(info);
-        return received === "none" ? unsupported(NO_SECTION_965) : received;
+        return received === "none" ? undefined : received;
       },
       "1.line.21_total_other_taxes": (form, info) =>
         householdEmploymentTaxesWait(form)
           ? undefined
-          : (otherTaxesGap(info) ??
+          : (lineFourGap(info) ??
+            otherTaxesGap(info) ??
             total(
               form["0.line.4_self_employment_tax"],
               form["0.line.7_total_additional_ss_medicare_tax"],
@@ -352,39 +270,7 @@ export function register(): void {
               form["1.line.18_total_additional_taxes"],
               form["1.line.19_recapture_net_epe_form4255_line1d"],
             )),
-    },
-
-    unsupported: {
-      "0.header.taxpayer_name":
-        "Full name needs first + last name joined together. No single full-name fact exists and lookupFact can't concatenate, and form-1040 has no combined-name field to reference.",
-      "0.line.4_se_tax_exemption_4361":
-        "No self-employment / Form 4361 clergy-exemption scenario modeled yet.",
-      "0.line.4_se_tax_exemption_4029":
-        "No self-employment / Form 4029 religious-group exemption scenario modeled yet.",
-      "0.line.4_se_tax_exemption_other":
-        "No self-employment exemption scenario (EAS/EN notary) modeled yet.",
-      "0.line.4_se_tax_exemption_other_form_number":
-        "No self-employment exemption scenario (EAS/EN notary) modeled yet.",
-      "0.line.13_uncollected_ss_medicare_rrta_tax_w2":
-        "W-2 box 12 codes A/B/M/N are not exposed as summable fields; no uncollected-tip-tax scenario yet",
-      "0.line.14_interest_tax_installment_residential_lots":
-        "No installment-sale (section 453(l)(3)) scenario yet",
-      "0.line.15_interest_deferred_tax_installment_sales":
-        "No section 453A(c) installment-sale scenario yet",
-      "1.line.17g_recapture_charitable_contribution_fractional_interest":
-        "No fractional-interest charitable contribution recapture scenario yet",
-      "1.line.17h_income_nonqualified_deferred_compensation_409a":
-        "No section 409A NQDC scenario yet (W-2 box 12 code Z / 1099-MISC box 15 tax plus interest computation not modeled)",
-      "1.line.17i_compensation_nonqualified_deferred_compensation_457a":
-        "No section 457A NQDC scenario yet",
-      "1.line.17j_section_72m5_excess_benefits_tax":
-        "No section 72(m)(5) excess benefits (owner-employee plan) scenario yet",
-      "1.line.17k_golden_parachute_payments":
-        "No golden parachute scenario yet (W-2 box 12 code K / 1099-NEC box 3 excise not modeled)",
-      "1.line.17m_excise_tax_insider_stock_compensation_expatriated_corp":
-        "No section 4985 expatriated-corporation insider stock compensation scenario yet.",
-      "1.line.17o_tax_non_effectively_connected_income_nonresident_alien":
-        "No dual-status / nonresident alien (Form 1040-NR) scenario yet.",
+      ...ownBindings,
     },
   });
 }

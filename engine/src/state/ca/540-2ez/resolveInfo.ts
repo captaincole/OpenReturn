@@ -22,6 +22,7 @@ import {
   type ResolverInputs,
 } from "../../../resolverInputs.js";
 import type { Ca2EZElections, Ca2EZInputs, Form540TwoEZFilingInfo } from "./filingInfo.js";
+import { askedHeaderAnswers, headerAnswers, preparerOf } from "./headerAnswers.js";
 import { form540TwoEZMustFile } from "./mustFile.js";
 import { factQualification } from "./qualification.js";
 import { rentersRecordComplete } from "./rentersCredit.js";
@@ -96,6 +97,8 @@ function ca2EZInputs(inputs: ResolverInputs): Ca2EZInputs {
     depositAccount1: caRefundDepositAccount(inputs.factByKey, 1),
     depositAccount2: caRefundDepositAccount(inputs.factByKey, 2),
     elections: elections(inputs),
+    header: headerAnswers(inputs),
+    preparer: preparerOf(inputs),
     notQualified: qualification.reasons,
     qualificationWaits: qualification.waits,
   };
@@ -148,6 +151,8 @@ function requiredAnswers(inputs: ResolverInputs): Record<string, unknown> {
         }),
     // Line 27: the full-year coverage box.
     "health_coverage.full_year_mec": inputs.factByKey.get("health_coverage.full_year_mec"),
+    // The residence block and the line 5 entry space, when the return reaches them.
+    ...askedHeaderAnswers(inputs, headerAnswers(inputs)),
   };
 }
 
