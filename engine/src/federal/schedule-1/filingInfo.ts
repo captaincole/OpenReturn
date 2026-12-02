@@ -108,4 +108,36 @@ export interface Schedule1FilingInfo
   studentLoanBox2Checked?: boolean;
   /** Line 21: the taxpayer, or the spouse on a joint return, is claimed as another person's dependent. */
   studentLoanClaimedAsDependent?: boolean;
+  /** The entry space at the top: Form 1099-K amounts in error or for personal items sold at a loss. */
+  form1099KAmountInError?: number;
+  /** Line 7 and its entry space: 2025 unemployment compensation repaid in 2025. */
+  unemploymentRepaid?: number;
+  /** Line 1: the taxable part of the Form 1099-G box 2 refunds, cents kept (stateRefund.ts). */
+  stateRefundTaxable?: number;
+  /** Line 1: why the engine cannot figure it. */
+  stateRefundGap?: string;
+  /** Line 1: a refund waits on an answer about the 2024 return. */
+  stateRefundWaits?: boolean;
+  /** Lines 8j, 8l, 8m, 8q, 8r, 8s and 8v as stated. */
+  hobbyIncome?: number;
+  personalPropertyRental?: number;
+  olympicMedalsAndPrizes?: number;
+  ableTaxableDistributions?: number;
+  scholarshipsNotOnW2?: number;
+  medicaidWaiverInW2Box1?: number;
+  digitalAssetIncome?: number;
+  /** Lines 8t and 8u: both parts, in W-2 box 1 and not on a W-2. */
+  nonqualifiedPension?: number;
+  inmateWages?: number;
+  /** Form 1040 line 1a: the W-2 box 1 amounts that lines 8t and 8u report instead (irs-1040-inst-2025::sec::line-1a::b01, b02). */
+  w2WagesOnScheduleOne?: number;
+  /** Lines 24b and 24g as stated. */
+  personalPropertyRentalExpenses?: number;
+  chaplain403bContributions?: number;
+  /** Line 24k: Schedule K-1 (Form 1041) box 11 code A, cents kept; its gap; or a K-1 that waits. */
+  section67eDeductions?: number;
+  section67eGap?: string;
+  section67eWaits?: boolean;
+  /** Line 24c: Social Security benefits are on the return (Form 1040 line 6b reads line 25). */
+  socialSecurityOnReturn?: boolean;
 }

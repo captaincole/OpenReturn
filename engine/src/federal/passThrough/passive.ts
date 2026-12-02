@@ -17,11 +17,16 @@ import type { EntityItems, LimitContext, LimitStage, StageOutcome } from "./limi
 import { sortPartnership, type PassiveK1Activity } from "./passiveActivity.js";
 import { passAll, unsupportedFor } from "./stageHelpers.js";
 
-/* Guaranteed payments are generally not passive (irs-1065k1-inst-2025::sec::box-4a-guaranteed-payments-for-services::b01). */
+/*
+ * Guaranteed payments are generally not passive (irs-1065k1-inst-2025::sec::box-4a-guaranteed-payments-for-services::b01).
+ * A trust's section 67(e) excess deductions on termination are an adjustment
+ * to income, not an activity's deduction (irs-1041k1-inst-2025::sec::box-11-code-a-excess-deductions-on::b01).
+ */
 const NONPASSIVE_TYPES: ReadonlyArray<ItemType> = [
   "guaranteed_payment_services",
   "guaranteed_payment_capital",
   "guaranteed_payments_total",
+  "section_67e_termination_deduction",
 ];
 
 /* An item the passive rules sort: not portfolio, and an amount of income, loss or deduction. */
