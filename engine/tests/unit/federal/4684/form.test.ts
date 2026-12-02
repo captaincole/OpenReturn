@@ -18,7 +18,6 @@ import {
   type CasualtyEventFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
-import { COLLECTIBLES_GAP } from "../../../../src/federal/4684/capitalGains.js";
 import { HOME_GAP } from "../../../../src/federal/4684/sectionB.js";
 import { resolveFilingInfo } from "../../../../src/filingInfo.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
@@ -126,10 +125,10 @@ describe("gaps and waits", () => {
 
   /*
    * Jewelry in place of the handbag: its $5,000 long-term gain is a collectibles
-   * gain for the 28% Rate Gain Worksheet (irs-1040sd-inst-2025::sec::line-18::b02),
-   * which the engine does not figure, so Schedule D lines 4 and 11 are gaps.
+   * gain for line 3 of the 28% Rate Gain Worksheet
+   * (irs-1040sd-inst-2025::sec::line-18::b02), so Schedule D line 18 has it.
    */
-  it("a collectible's long-term gain makes Schedule D lines 4 and 11 gaps", () => {
+  it("a collectible's long-term gain goes on the 28% Rate Gain Worksheet", () => {
     const burglary = base.facts.find((fact) => fact.key === BURGLARY_KEY)!;
     const event = burglary.value as CasualtyEventFactValue;
     const jewelry = {
@@ -142,15 +141,13 @@ describe("gaps and waits", () => {
       },
     };
     const run = evaluate([...base.facts.filter((fact) => fact.key !== BURGLARY_KEY), jewelry]);
-    expect(run.field("schedule-d", "0.line.11_long_term_gain_other_forms")).toMatchObject({
-      unsupported: true,
-      reason: COLLECTIBLES_GAP,
-    });
-    // One send holds both parts: line 4 is a gap too.
-    expect(run.field("schedule-d", "0.line.4_short_term_gain_other_forms")).toMatchObject({
-      unsupported: true,
-      reason: COLLECTIBLES_GAP,
-    });
+    const before = evaluate(base.facts);
+    expect(run.value("schedule-d", "0.line.4_short_term_gain_other_forms")).toBe(600);
+    expect(run.value("schedule-d", "0.line.11_long_term_gain_other_forms")).toBe(400);
+    expect(run.value("schedule-d", "1.line.18_rate_gain_worksheet_amount")).toBe(5000);
+    // The $400 net long-term gain moves from 15% to 24%: $36 more tax.
+    expect(before.value("form-1040", "line.16")).toBe(26519);
+    expect(run.value("form-1040", "line.16")).toBe(26555);
   });
 
   it("a long-term gain with no collectible answer waits, and asks for the burglary", () => {

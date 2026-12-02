@@ -8,7 +8,6 @@
 import { describe, expect, it } from "vitest";
 import type { CasualtyEventFactValue, CasualtyPropertyValue } from "../../../../src/facts/index.js";
 import {
-  COLLECTIBLES_GAP,
   MIXED_PERIOD_GAP,
   casualtyCapitalGains,
   needsHoldingPeriod,
@@ -103,16 +102,17 @@ describe("limits", () => {
 
   /*
    * The reviewer's case: jewelry (basis $4,000, insurance $9,000, long-term) in
-   * place of the handbag. Worksheet line 3 would take its $5,000 gain
-   * (irs-1040sd-inst-2025::sec::line-18::b02); the engine has no worksheet.
+   * place of the handbag. Worksheet line 3 takes its $5,000 line 4 gain
+   * (irs-1040sd-inst-2025::sec::line-18::b02); the parts do not change.
    */
-  it("holds the long-term part for a collectible's gain, and asks the answer", () => {
+  it("names a collectible's line 4 gain for the 28% worksheet, and asks the answer", () => {
     const jewelry = { ...gain(4000, 9000, true), collectible: true };
     const stolen = event([jewelry, gain(2500, 3100, false)], false);
     expect(casualtyCapitalGains([stolen, hurricane, tornado])).toEqual({
-      shortTerm: undefined,
-      longTerm: undefined,
-      gap: COLLECTIBLES_GAP,
+      shortTerm: 600,
+      longTerm: 400,
+      collectibles: 5000,
+      gap: undefined,
       waits: false,
     });
     const unanswered = event([{ ...jewelry, collectible: undefined }], false);

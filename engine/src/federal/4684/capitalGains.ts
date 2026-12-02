@@ -15,14 +15,11 @@ export const MIXED_PERIOD_GAP =
 /*
  * The 28% Rate Gain Worksheet's line 3 takes "the total of all collectibles
  * gain or (loss) from Form 4684, line 4 (but only if Form 4684, line 15, is
- * more than zero)" (irs-1040sd-inst-2025::sec::line-18::b02). The engine does
- * not figure that worksheet, and Form 1040 line 16 counts Schedule D line 18 as
- * zero, so the gain would be taxed at the 15% rate, not up to 28%. With such a
- * gain both parts are a gap (QUESTIONS.md, question 5 and "Pattern change").
+ * more than zero)" (irs-1040sd-inst-2025::sec::line-18::b02). The parts below
+ * exist only with a net gain (line 13 more than line 14), so the collectibles
+ * part is the line 4 gain of each long-term property stated a collectible;
+ * Schedule D adds it to the worksheet (schedule-d/partIII.ts).
  */
-export const COLLECTIBLES_GAP =
-  "A long-term gain on Form 4684 line 4 from a collectible goes on the 28% Rate Gain Worksheet (Schedule D line 18), which the engine does not figure.";
-
 /* A long-term gain on line 4: the only gain the 28% Rate Gain Worksheet takes from Form 4684. */
 const longTermGain = (property: CasualtyPropertyValue): boolean =>
   hasGain(property) &&
@@ -33,6 +30,8 @@ const longTermGain = (property: CasualtyPropertyValue): boolean =>
 export interface CasualtyCapitalGains {
   shortTerm: number | undefined;
   longTerm: number | undefined;
+  /* Line 3 of the 28% Rate Gain Worksheet: the long-term line 4 gains of collectibles; undefined with none. */
+  collectibles?: number;
   gap: string | undefined;
   /* A holding period is not answered, or the totals wait. */
   waits: boolean;
@@ -89,14 +88,17 @@ export function casualtyCapitalGains(
   const items = itemsOf(events);
   if (typeof items === "string") return { ...NONE, gap: items };
   if (items.some((item) => item.period === undefined)) return { ...NONE, waits: true };
-  const collectibles = events.flatMap((event) =>
-    event.properties.filter(longTermGain).map((property) => property.collectible),
-  );
-  if (collectibles.includes(true)) return { ...NONE, gap: COLLECTIBLES_GAP };
-  if (collectibles.includes(undefined)) return { ...NONE, waits: true };
+  const longTermGains = events.flatMap((event) => event.properties.filter(longTermGain));
+  if (longTermGains.some((property) => property.collectible === undefined)) {
+    return { ...NONE, waits: true };
+  }
+  const collectibleGains = longTermGains
+    .filter((property) => property.collectible === true)
+    .map((property) => propertyLines(property).line4 ?? 0);
   return {
     shortTerm: partOf(items, false),
     longTerm: partOf(items, true),
+    ...(collectibleGains.length > 0 && { collectibles: sum(...collectibleGains) }),
     gap: undefined,
     waits: false,
   };

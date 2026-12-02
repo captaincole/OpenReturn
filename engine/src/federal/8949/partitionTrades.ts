@@ -7,6 +7,7 @@ import {
 } from "../../facts/index.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
 import type { BoxedTrade } from "./copyPlan.js";
+import { netProceedsOfUnreportedSale, rowAdjustment } from "./lines.js";
 
 /*
  * Mirrors facts/kinds/trade.ts. parseTradeFact() needs a full TaxFactRow,
@@ -26,6 +27,13 @@ export interface PartitionedTrades {
 /*
  * The per-trade box decision wins over the dates: the broker reports the
  * term, and a "VARIOUS" acquired date cannot be dated.
+ *
+ * DECISION (2026-11-29, by the author, 8949-1): every sale is a Form 8949 row,
+ * a box A or D sale with no adjustment too. Exception 1 says "You may
+ * aggregate those transactions and report them directly on either line 1a ...
+ * or line 8a ... of Schedule D" (irs-8949-inst-2025::sec::part-ii::b04, b05);
+ * line 1 says "Enter all sales and exchanges of capital assets" on the form
+ * (line-1::b01). The engine applies one rule to every return: the rows.
  */
 export function partitionTrades(
   facts: ReadonlyArray<{ key: string; value: unknown; category: string }>,
@@ -51,25 +59,29 @@ export function partitionTrades(
     if (quantity === undefined && !printsShareCount(printed.description)) {
       missingQuantityKeys.push(`${row.key}.quantity`);
     }
-    const trade: TradeFactValue = { ...printed, quantity };
-    const decided = decisionByKey.get(makeForm8949BoxDecisionKey(trade.tradeId));
-    const longTerm = typeof decided === "string" ? isLongTermBox(decided) : isLongTermTrade(trade);
-    (longTerm ? long : short).push(trade);
+    const statedTrade: TradeFactValue = { ...printed, quantity };
+    const decided = decisionByKey.get(makeForm8949BoxDecisionKey(statedTrade.tradeId));
+    const longTerm =
+      typeof decided === "string" ? isLongTermBox(decided) : isLongTermTrade(statedTrade);
     const box: Form8949Box =
       typeof decided === "string"
         ? (decided as Form8949Box)
         : longTerm
           ? "partII.boxD"
           : "partI.boxA";
+    const trade = netProceedsOfUnreportedSale(statedTrade, box);
+    (longTerm ? long : short).push(trade);
     const basis = trade.costBasis ?? stated.get(`${row.key}.reported_basis`);
     // A sale in a foreign currency not converted has no amounts (incomeInDollars.ts).
     const rateGap = exchangeRateGap(printed);
+    const adjustment = rowAdjustment(trade.adjustmentCode, trade.adjustmentAmount, box);
     boxed.push({
       trade,
       box,
       basis,
       ...(waitsForExchangeRate(printed) && { waitsForRate: true }),
       ...(rateGap !== undefined && { rateGap }),
+      ...(Object.keys(adjustment).length > 0 && { adjustment }),
     });
     factKeys.push(row.key);
   }
