@@ -1,4 +1,5 @@
 import {
+  RENTAL_KEYS,
   SECTION_1231_KEYS,
   businessesOnReturn,
   getForm1099SFacts,
@@ -19,7 +20,7 @@ import { form4797Receipt, type Form4797Receipt } from "../8824/receivers.js";
 import { resolve8824Info } from "../8824/resolveInfo.js";
 import { qofSection1231GapOf } from "../8997/resolveInfo.js";
 import { describeItem, entityTitle, passThroughEntitiesOnReturn } from "../passThrough/items.js";
-import { spousePropertiesOnReturn } from "../rentals/passive.js";
+import { booleanFact, isPassiveActivity, spousePropertiesOnReturn } from "../rentals/passive.js";
 import {
   NO_ACTIVITY,
   activityOf,
@@ -27,8 +28,15 @@ import {
   section1231ByActivity,
   type LinkedExchange,
 } from "./activities.js";
+import { casualtyFeeds, withCasualtyGap } from "./casualty.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
-import { form4797Lines, type Form4797Lines, type InstallmentAmounts } from "./lines.js";
+import {
+  form4797Lines,
+  type Form4797Inputs,
+  type Form4797Lines,
+  type InstallmentAmounts,
+} from "./lines.js";
+import type { PassiveLimit } from "./passiveLimit.js";
 import { placeProperty, saleGap, type PlacedProperty } from "./properties.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_4797";
@@ -76,21 +84,74 @@ function section1231K1s(inputs: ResolverInputs, joint: boolean) {
   });
 }
 
+/* A Part I or Part II row with a loss. */
+const isLossRow = (each: PlacedProperty) => each.part !== "part_iii" && each.row.gainOrLoss < 0;
+
+const LINE_7_GAIN_GAP =
+  "A passive rental's loss on line 2 goes on Form 4797 only as Form 8582 allows it (passiveLimit.ts), and with less of it allowed line 7 can be a gain, which goes to Schedule D line 11 (irs-4797-inst-2025::sec::line-7::b01). Schedule D, the line 8 answer and the Unrecaptured Section 1250 Gain Worksheet read Form 4797's lines before Form 8582 allocates the loss, so lines 7 to 18b are a gap.";
+
+const PASSIVE_BUSINESS_GAP =
+  "A Schedule C business the owner did not materially participate in sold property at a loss while Form 8582 files: its loss goes through Form 8582 first (irs-4797-inst-2025::sec::passive-loss-limitations::b01), and the engine does not put a passive business on Form 8582 (8582/QUESTIONS.md, Proposal C).";
+
+/* The rentals on the return that are, or may be, passive activities (Form 8582 Parts IV and V). */
+function passiveRentalKeys(inputs: ResolverInputs, joint: boolean): Set<string> {
+  const professional = booleanFact(inputs.factByKey.get(RENTAL_KEYS.realEstateProfessional));
+  return new Set(
+    rentalsOnReturn(inputs.facts, joint)
+      .properties.filter((each) => isPassiveActivity(each.value, professional) !== false)
+      .map((each) => each.key),
+  );
+}
+
 /*
  * A loss on line 2 or 10 while Form 8582 files: "If you have an overall loss from
  * passive activities and you report a loss on an asset used in a passive activity,
  * use Form 8582 ... to see how much loss is allowed before entering it on Form 4797"
- * (irs-4797-inst-2025::sec::passive-loss-limitations::b01). Form 8582 Part IX
- * gives a rental's allowed Form 4797 loss (8582/allocation.ts), but this form
- * is figured before Form 8582 and does not take it, so the loss is a gap.
+ * (irs-4797-inst-2025::sec::passive-loss-limitations::b01). A passive rental's
+ * loss takes Form 8582's allowed loss at evaluation (passiveLimit.ts). A loss
+ * whose activity is not answered waits; a passive business's loss is a gap.
+ *
+ * The limit can only shrink a loss. With each passive loss at 0, line 7 still
+ * zero or a loss means line 7 stays a loss whatever Form 8582 allows: Schedule D
+ * line 11, line 8 and the section 1250 worksheet read nothing from Form 4797, and
+ * only the rows and lines 7–18b change. Otherwise lines 7–18b are a gap.
  */
-function passiveLossGap(inputs: ResolverInputs, placed: PlacedProperty[]): string | undefined {
-  const losses = placed.flatMap((each) =>
-    each.part !== "part_iii" && each.row.gainOrLoss < 0 ? [each.row.description] : [],
+function passiveLimitOf(
+  inputs: ResolverInputs,
+  joint: boolean,
+  placed: PlacedProperty[],
+  activities: Array<string | undefined>,
+  lineInputs: Form4797Inputs,
+): { limit?: PassiveLimit; gap?: string } {
+  if (!placed.some(isLossRow)) return {};
+  if (resolve8582Info(inputs).mustFile?.["form-8582"]?.value !== true) return {};
+  const passiveBusinesses = new Set(
+    businessesOnReturn(inputs.facts, joint)
+      .businesses.filter((each) => each.value.materiallyParticipated === false)
+      .map((each) => each.key),
   );
-  if (losses.length === 0) return undefined;
-  if (resolve8582Info(inputs).mustFile?.["form-8582"]?.value !== true) return undefined;
-  return `${losses.join(", ")}: a loss on line 2 or 10 while Form 8582 files. A loss on an asset used in a passive activity goes through Form 8582 first (passive-loss-limitations::b01), and Form 4797 does not yet enter the allowed loss from Form 8582 Part VIII or IX.`;
+  const losing = (index: number) => isLossRow(placed[index]);
+  if (activities.some((each, index) => losing(index) && passiveBusinesses.has(each ?? ""))) {
+    return { gap: PASSIVE_BUSINESS_GAP };
+  }
+  const rentals = passiveRentalKeys(inputs, joint);
+  const limited = activities.map((each, index) =>
+    losing(index) && each !== undefined && rentals.has(each) ? each : undefined,
+  );
+  const open = (index: number) => losing(index) && activities[index] === undefined;
+  const waits = placed.some((_, index) => open(index));
+  if (!waits && limited.every((each) => each === undefined)) return {};
+  const mayShrink = (index: number) => limited[index] !== undefined || open(index);
+  const bound = form4797Lines({
+    ...lineInputs,
+    properties: placed.map((each, index) =>
+      each.part === "part_iii" || !mayShrink(index)
+        ? each
+        : { ...each, row: { ...each.row, gainOrLoss: 0 } },
+    ),
+  });
+  if ((bound.line7 ?? 0) > 0) return { gap: LINE_7_GAIN_GAP };
+  return { limit: { inputs: lineInputs, activities: limited, waits } };
 }
 
 /*
@@ -188,6 +249,7 @@ function mustFile4797(inputs: ResolverInputs, joint: boolean, exchangeKeys: stri
   const recaptures = readSection179RecaptureFacts(inputs.facts);
   const k1Keys = section1231K1s(inputs, joint).map(({ entity }) => entity.key);
   const installment = installmentFeeds(inputs);
+  const casualty = casualtyFeeds(inputs);
   const keys = [
     ...sales.sales.map((sale) => sale.key),
     ...sales.malformedKeys,
@@ -214,12 +276,28 @@ function mustFile4797(inputs: ResolverInputs, joint: boolean, exchangeKeys: stri
         value: sellerKeys.length > 0,
         triggeredByFactKeys: sellerKeys,
       },
+      // MANUAL EDIT: Form 4684 line 39 goes on line 3, with no other place (4797/casualty.ts).
+      {
+        rule: "fallback: a Form 4684 line 39 casualty or theft gain (line 3)",
+        value: casualty.requiresForm4797,
+        triggeredByFactKeys: casualty.requiresForm4797 ? casualty.keys : [],
+      },
     ],
   });
-  const factCount = keys.length + exchangeKeys.length;
+  const casualtyCount = casualty.amounts === undefined ? 0 : casualty.keys.length;
+  const factCount = keys.length + exchangeKeys.length + casualtyCount;
   // The seller's Form 8594 has no amount of its own here: it is the gap of the lines that take the sale.
   const noFacts = seller?.gap ?? NO_FACTS;
-  return { resolution, sales, recaptures, installment, factCount, noFacts, sellerGap: seller?.gap };
+  return {
+    resolution,
+    sales,
+    recaptures,
+    installment,
+    casualty,
+    factCount,
+    noFacts,
+    sellerGap: seller?.gap,
+  };
 }
 
 const NO_FACTS =
@@ -319,10 +397,20 @@ function section1250Properties(placed: PlacedProperty[]) {
   );
 }
 
+/*
+ * QBI takes an activity's ordinary amounts from the resolver's lines, which keep
+ * each passive loss in full, so with a limited loss they are a gap (qbi/form4797.ts).
+ */
+function qbiGapOf(limit: PassiveLimit | undefined): string | undefined {
+  return limit === undefined
+    ? undefined
+    : "A passive rental's loss on line 2 or 10 takes Form 8582's allowed loss at evaluation (passiveLimit.ts), and QBI reads the loss in full, so the ordinary amounts are not known.";
+}
+
 export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
   const receipt = form4797Receipt(resolve8824Info(inputs).form8824Totals);
-  const { resolution, sales, recaptures, installment, factCount, noFacts, sellerGap } =
+  const { resolution, sales, recaptures, installment, casualty, factCount, noFacts, sellerGap } =
     mustFile4797(inputs, joint, receipt.keys);
   const filed: Form4797FilingInfo = { mustFile: { "form-4797": resolution } };
   if (resolution.value !== true) return filed;
@@ -350,14 +438,17 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
   const placed = sales.sales.map((sale) =>
     placeProperty(sale.value, priceOf(sale, forms, shared) ?? 0),
   );
-  const lines = form4797Lines({
+  const lineInputs: Form4797Inputs = {
     properties: placed,
     reportedProceeds: reportedProceeds(sales.sales, forms),
     nonrecapturedLosses: num(inputs, SECTION_1231_KEYS.nonrecapturedLosses),
     recaptures: recaptures.recaptures.map((each) => each.value),
     installment: installment.amounts,
     likeKindExchanges: { line5: receipt.line5, line16: receipt.line16 },
-  });
+    casualty: casualty.amounts,
+  };
+  const lines = form4797Lines(lineInputs);
+  const passive = passiveLimitOf(inputs, joint, placed, activities, lineInputs);
   const businessIds = new Set(
     businessesOnReturn(inputs.facts, joint).businesses.map((each) => each.key.split(".")[1] ?? ""),
   );
@@ -366,17 +457,23 @@ export function resolve4797Info(inputs: ResolverInputs): Form4797FilingInfo {
     sellerGap ??
     summaryGap(inputs, joint, receipt.gap) ??
     installment.gap ??
-    passiveLossGap(inputs, placed) ??
+    casualty.gap ??
+    passive.gap ??
     qofSection1231GapOf(inputs);
   // A Form 6252 sale that waits is asked on Form 6252; line 8 is asked only for its own wait.
-  const asksLine8 = lines.waitsForLine8 && !installment.amounts.waits;
+  const asksLine8 = lines.waitsForLine8 && !installment.amounts.waits && !casualty.amounts?.waits;
   return {
     ...filed,
     form4797: lines,
+    form4797PassiveLimit: summary === undefined ? passive.limit : undefined,
     form4797SummaryGap: summary,
     form4797ExchangeGap: receipt.gap,
     form4797InstallmentGaps: installment.gaps,
-    form4797Activities: activitiesOf(placed, activities, lines, summary, exchanges),
+    form4797Activities: withCasualtyGap(
+      activitiesOf(placed, activities, lines, summary ?? qbiGapOf(passive.limit), exchanges),
+      lines.line3 === undefined && lines.line14 === undefined ? undefined : casualty.amounts,
+    ),
+    form4797CasualtyGap: casualty.gap,
     form4797PartIVGap: partIVGaps(recaptures.recaptures, businessIds),
     form4797Section1250: section1250Properties(placed),
     missingInputs: {

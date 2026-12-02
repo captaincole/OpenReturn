@@ -2,13 +2,18 @@
  * What Form 4797 sends to other lines: Schedule 1 line 4 (line 18b), Schedule D
  * line 11 (the section 1231 gain of line 7 or 9) and Schedule D line 19 (the
  * Unrecaptured Section 1250 Gain Worksheet). Each is a gap while the form's
- * summary is one, and blank while the line 8 answer is missing.
+ * summary is one, and blank while the line 8 answer is missing. Only line 18b
+ * takes a passive rental's allowed loss: the resolver keeps lines 7–18b a gap
+ * when the allowed loss could change what Schedule D reads (resolveInfo.ts).
  */
 
+import { isUnsupported } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { unrecapturedSection1250Gain } from "../../worksheets/unrecapturedSection1250.js";
+import type { FieldReader } from "../8582/allocation.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
+import { form4797AfterPassiveLimit } from "./passiveLimit.js";
 
 type Amount = number | Unsupported | undefined;
 
@@ -20,9 +25,16 @@ function summaryGap(info: Form4797FilingInfo): Unsupported | undefined {
   return gap === undefined ? undefined : unsupported(`Form 4797: ${gap}`);
 }
 
-/* Schedule 1 line 4: Form 4797 line 18b (the form's line 18b text). */
-export function scheduleOneLine4(info: Form4797FilingInfo): Amount {
-  return summaryGap(info) ?? info.form4797?.line18b;
+/*
+ * Schedule 1 line 4: Form 4797 line 18b (the form's line 18b text), with a
+ * passive rental's loss as Form 8582 allows it (passiveLimit.ts). `read` reads
+ * other forms' fields by full id.
+ */
+export function scheduleOneLine4(info: Form4797FilingInfo, read: FieldReader): Amount {
+  const gap = summaryGap(info);
+  if (gap) return gap;
+  const lines = form4797AfterPassiveLimit(read, info);
+  return isUnsupported(lines) ? unsupported(`Form 4797: ${lines.reason}`) : lines?.line18b;
 }
 
 /*

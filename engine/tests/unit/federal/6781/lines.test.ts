@@ -88,6 +88,14 @@ describe("Form 6781 line 1", () => {
     expect(aggregateProfitOrLoss({ brokerName: "B" })).toBe(0);
   });
 
+  // QUESTIONS.md 13: box 9 (the 2024 year-end amount, already taxed) is subtracted, a loss in it added back.
+  it("subtracts a box 9 loss: (4,000) − (1,500) + 2,000 = (500)", () => {
+    const boxes = { brokerName: "B", box8: -4000, box9: -1500, box10: 2000 };
+    expect(aggregateProfitOrLoss(boxes)).toBe(-500);
+    const result = partI([aggregateProfitOrLoss(boxes)]);
+    expect([result.line7, result.line8, result.line9]).toEqual([-500, -200, -300]);
+  });
+
   it("names a 1099-B row by the form and the broker", () => {
     const row = line1Row({
       kind: "statement",

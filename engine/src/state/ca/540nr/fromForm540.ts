@@ -13,6 +13,7 @@
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import type { Form540FilingInfo } from "../540/filingInfo.js";
 import type { Form540 } from "../540/types.js";
+import type { Form540NRFilingInfo } from "./filingInfo.js";
 import type { Form540NRLine } from "./form540NRBinding.js";
 import type { Form540NR } from "./types.js";
 
@@ -46,6 +47,7 @@ const FORM_540_TO_540NR: Readonly<Record<string, string | null>> = {
   "line.110_total_contributions": "3.line.120_total_contributions",
   "line.112_interest_and_late_penalties": "4.line.122_interest_and_late_penalties",
   "line.113_underpayment_estimated_tax": "4.line.123_underpayment_estimated_tax",
+  "line.115_refund_or_no_amount_due": "4.line.125_refund_or_no_amount_due",
   "schedule-ca.3.line.c27_subtractions": "schedule-ca-540nr.3.line.c27_subtractions",
   "schedule-ca.3.line.c27_additions": "schedule-ca-540nr.3.line.c27_additions",
 };
@@ -72,9 +74,19 @@ export function asForm540(form: FormAccessor<Form540NR>): FormAccessor<Form540> 
 
 type Form540Method<K extends keyof Form540> = BindingFn<Form540, Form540FilingInfo, K>;
 
+/*
+ * The filing info, seen as Form 540's: Form 540 does not file on a Form 540NR
+ * return, so its stated answers are this return's (filingInfo.ts).
+ */
+const asForm540Info = (info: Form540NRFilingInfo): Form540FilingInfo => ({
+  ...info,
+  form540Answers: info.form540NRAnswers,
+});
+
 /* The Form 540 method of line `K540`, as the binding of Form 540NR line `K`. */
 export function fromForm540<K extends keyof Form540NR, K540 extends keyof Form540>(
   method: Form540Method<K540>,
 ): Form540NRLine<K> {
-  return (form, info) => method(asForm540(form), info) as ReturnType<Form540NRLine<K>>;
+  return (form, info) =>
+    method(asForm540(form), asForm540Info(info)) as ReturnType<Form540NRLine<K>>;
 }

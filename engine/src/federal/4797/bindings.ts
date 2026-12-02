@@ -1,6 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
-import { defineForm, type BindingFn } from "../../defineForm.js";
+import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { namesOnReturn } from "../returnNames.js";
@@ -8,6 +9,7 @@ import { rowOnCopy } from "./copies.js";
 import { printedDate } from "./dates.js";
 import type { Form4797FilingInfo } from "./filingInfo.js";
 import type { Form4797Lines, PartIVColumn } from "./lines.js";
+import { form4797AfterPassiveLimit } from "./passiveLimit.js";
 import type { PartIIIColumn, SaleRow } from "./properties.js";
 import type { Form4797 } from "./types.js";
 
@@ -16,8 +18,8 @@ type Fn = BindingFn<Form4797, Form4797FilingInfo, keyof Form4797>;
 type Bindings = Partial<{ [K in keyof Form4797]: BindingFn<Form4797, Form4797FilingInfo, K> }>;
 
 /*
- * MANUAL EDIT: lines 3, 14 and 18a (Form 4684 Section B) are in `unsupported`
- * below. Lines 4 and 15 take Form 6252's amounts, and lines 5 and 16 Form 8824's.
+ * MANUAL EDIT: lines 3, 14 and 18a take Form 4684 Section B's amounts. Lines 4
+ * and 15 take Form 6252's amounts, and lines 5 and 16 Form 8824's.
  */
 type LineFn<T> = (form: unknown, info: Form4797FilingInfo) => T | Unsupported | undefined;
 
@@ -25,29 +27,43 @@ const copyIndexOf = (info: Form4797FilingInfo): number => info.form4797CopyIndex
 
 /*
  * A line of a copy's rows or columns (copies.ts): unsupported with a gap, blank
- * with no figured form. `pick` gets the copy's index.
+ * with no figured form. `pick` gets the copy's index. A line that a passive
+ * rental's loss reaches (`limited`: the rows' columns (a) and (g), lines 1c,
+ * 7–12 and 17–18b) takes the lines after Form 8582's allowed loss
+ * (passiveLimit.ts); every other line reads the resolver's lines.
  */
 function copyLineOf<T extends Value>(
   pick: (lines: Form4797Lines, copyIndex: number) => T | undefined,
+  limited = false,
 ): LineFn<T> {
-  return (_, info) => {
+  return (form, info) => {
     if (info.form4797Gap) return unsupported(info.form4797Gap);
-    return info.form4797 === undefined ? undefined : pick(info.form4797, copyIndexOf(info));
+    const lines = limited
+      ? form4797AfterPassiveLimit((fieldId) => (form as FormAccessor<Form4797>)[fieldId], info)
+      : info.form4797;
+    if (isUnsupported(lines)) return lines;
+    return lines === undefined ? undefined : pick(lines, copyIndexOf(info));
   };
 }
 
 /* A total of the whole form: on the first copy only (copies.ts). */
-function lineOf<T extends Value>(pick: (lines: Form4797Lines) => T | undefined): LineFn<T> {
-  return copyLineOf((lines, copyIndex) => (copyIndex === 0 ? pick(lines) : undefined));
+function lineOf<T extends Value>(
+  pick: (lines: Form4797Lines) => T | undefined,
+  limited = false,
+): LineFn<T> {
+  return copyLineOf((lines, copyIndex) => (copyIndex === 0 ? pick(lines) : undefined), limited);
 }
 
-/* A line of lines 7–18b, which also waits on the summary gap (a K-1 section 1231 item, a Form 6252 or 8824 gap). */
+/*
+ * A line of lines 7–18b, which also waits on the summary gap (a K-1 section 1231
+ * item, a Form 6252 or 8824 gap), and takes a passive rental's allowed loss.
+ */
 function summaryLineOf(pick: (lines: Form4797Lines) => number | undefined): LineFn<number> {
   return (form, info) => {
     if (info.form4797SummaryGap && !info.form4797Gap && copyIndexOf(info) === 0) {
       return unsupported(info.form4797SummaryGap);
     }
-    return lineOf(pick)(form, info);
+    return lineOf(pick, true)(form, info);
   };
 }
 
@@ -60,7 +76,12 @@ function exchangeLineOf(pick: (lines: Form4797Lines) => number | undefined): Lin
   return receivedLineOf((info) => info.form4797ExchangeGap, pick);
 }
 
-/* MANUAL EDIT: columns (a)–(g) of the line 2 and line 10 rows (properties.ts saleRow). */
+/*
+ * MANUAL EDIT: columns (a)–(g) of the line 2 and line 10 rows (properties.ts
+ * saleRow). Columns (a) and (g) take a passive rental's allowed loss, "PAL" in
+ * column (a) (passiveLimit.ts); the others print the sale as stated.
+ */
+const LIMITED_COLUMNS = new Set(["a", "g"]);
 const ROW_COLUMNS: Array<[string, (row: SaleRow) => Value]> = [
   ["a", (row) => row.description],
   ["b", (row) => (row.fromForm6252 ? undefined : printedDate(row.dateAcquired))],
@@ -95,7 +116,7 @@ function rowBindings(): Bindings {
         out[`0.line.${line}_row${slot + 1}_col_${column}`] = copyLineOf((lines, copyIndex) => {
           const row = rows(lines)[rowOnCopy(copyIndex, slot)];
           return row === undefined ? undefined : pick(row);
-        });
+        }, LIMITED_COLUMNS.has(column));
       }
     }
   }
@@ -201,7 +222,7 @@ export function register(): void {
       // MANUAL EDIT: lines 1a–1c (line-1a::b01, line-1b::b01, line-1c::b01); 1c as a positive amount.
       "0.line.1a_gross_proceeds_1099b_1099s": lineOf((lines) => lines.line1a),
       "0.line.1b_gain_macrs_partial_dispositions": lineOf((lines) => lines.line1b),
-      "0.line.1c_loss_macrs_partial_dispositions": lineOf((lines) => lines.line1c),
+      "0.line.1c_loss_macrs_partial_dispositions": lineOf((lines) => lines.line1c, true),
       // MANUAL EDIT: line 6 is line 32 when a gain; lines 7–12 net the section 1231 gains (lines.ts).
       "0.line.5_section_1231_like_kind_exchanges": exchangeLineOf((lines) => lines.line5),
       "0.line.6_gain_from_line_32": lineOf((lines) => lines.line6),
@@ -222,21 +243,23 @@ export function register(): void {
         (lines) => lines.line15,
       ),
       "0.line.16_ordinary_like_kind_exchanges": exchangeLineOf((lines) => lines.line16),
+      // MANUAL EDIT: lines 3, 14 and 18a take Form 4684 Section B (lines 39, 31 and 38a, 35 (b)(ii): 4797/casualty.ts).
+      "0.line.3_gain_form_4684": receivedLineOf(
+        (info) => info.form4797CasualtyGap,
+        (lines) => lines.line3,
+      ),
+      "0.line.14_net_gain_loss_form_4684": receivedLineOf(
+        (info) => info.form4797CasualtyGap,
+        (lines) => lines.line14,
+      ),
       "0.line.17_ordinary_gain_loss_total": summaryLineOf((lines) => lines.line17),
+      // MANUAL EDIT: line 18a prints its loss as a positive amount, as line 11 does.
+      "0.line.18a_loss_form_4684_income_producing": summaryLineOf((lines) => lines.line18a),
       "0.line.18b_redetermined_ordinary_gain_loss": summaryLineOf((lines) => lines.line18b),
       // MANUAL EDIT: the Summary of Part III Gains (lines 30–32).
       "1.line.30_total_gains_all_properties": lineOf((lines) => lines.line30),
       "1.line.31_total_recapture_amounts": lineOf((lines) => lines.line31),
       "1.line.32_gain_less_recapture": lineOf((lines) => lines.line32),
-    },
-
-    unsupported: {
-      "0.line.3_gain_form_4684":
-        "Form 4684 Section B (business and income-producing property) is not modeled: the casualty fact covers personal-use property only, so no line 39 gain reaches Form 4797.",
-      "0.line.14_net_gain_loss_form_4684":
-        "Form 4684 Section B (business and income-producing property) is not modeled: no lines 31 and 38a amount reaches Form 4797.",
-      "0.line.18a_loss_form_4684_income_producing":
-        "Line 18a needs a loss on Form 4684 line 35 column (b)(ii) (irs-4797-inst-2025::sec::line-18a::b01); Form 4684 Section B is not modeled.",
     },
 
     formatters: {

@@ -8,6 +8,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN, type FilingStatus } from "../../values.js";
 import { files2555 } from "../2555/results.js";
 import { withForm8814 } from "../8814/totals.js";
+import { excessInclusionFloor } from "../schedule-e/excessInclusion.js";
 import {
   line2b,
   line2d,
@@ -160,9 +161,9 @@ const skipsLines35To37 = (form: Form): boolean =>
  * MANUAL EDIT: combine lines 1b through 3 (each negative line holds its own sign), then
  * the MFS add-on (irs-6251-inst-2025::sec::line-4-alternative-minimum-taxable-income::b01).
  * A gap among lines 1b to 3 is a gap here; blank while line 2c, 2j or 2t waits (sum()
- * would count it as 0). Schedule E line 38 column (c) (the REMIC floor,
- * ::special-rule-for-holders-of-a-residual-interest-in-a::b01) has no rule on
- * Schedule E, so the return holds no REMIC and the floor never applies.
+ * would count it as 0). MANUAL EDIT: the REMIC floor, after the MFS add-on: "the
+ * amount you enter on line 4 may not be less than the amount on Schedule E, line 38,
+ * column (c)" (irs-6251-inst-2025::sec::special-rule-for-holders-of-a-residual-interest-in-a::b01).
  */
 function line4(form: Form, info: AmtInfo): number | Unsupported | undefined {
   const gap = partIGap(info);
@@ -170,7 +171,11 @@ function line4(form: Form, info: AmtInfo): number | Unsupported | undefined {
   const line1b = numberOrBlank(form["0.line.1b_taxable_income_start"]);
   if (line1b === undefined || line2cOutcome(form, info).waits || partIWaits(info)) return undefined;
   const combined = sum(...partILines().map((line) => form[line]));
-  return info.filingStatus === undefined ? combined : withMfsAddOn(combined, info.filingStatus);
+  const amti =
+    info.filingStatus === undefined ? combined : withMfsAddOn(combined, info.filingStatus);
+  const floor = excessInclusionFloor(info);
+  if (floor === "waits") return undefined;
+  return floor === undefined ? amti : atLeast(floor, amti);
 }
 
 /*

@@ -3,6 +3,7 @@ import {
   GAMBLING_KEYS,
   businessesOnReturn,
   farmsOnReturn,
+  form6781AmountFactKeys,
   getGamblingWinningsFacts,
   getGovernmentPaymentsFacts,
   getLtcBenefitsFacts,
@@ -15,6 +16,7 @@ import {
   isRetirementDistributionFactKey,
   isSocialSecurityFactKey,
   readBusinessPropertySaleFacts,
+  straddleGainUpperBound,
   type RetirementDistributionFactValue,
   type SocialSecurityFactValue,
 } from "../../facts/index.js";
@@ -102,6 +104,8 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     sumInvestmentBox(inputs, "box2a", isDividendFactKey),
     atLeast(0, tradeGain),
     atLeast(0, section1256Gain),
+    // Form 6781 Part II gains reach line 7a the same way.
+    straddleGainUpperBound(inputs.facts),
     // Form 4797 reaches 1040 line 7a and Schedule 1 line 4.
     form4797GainUpperBound(inputs.facts),
     // Form 6252 reaches 1040 line 7a (Schedule D) and Schedule 1 line 4 (Form 4797).
@@ -187,7 +191,7 @@ export function investmentSignals(
     inputs.facts.some((fact) => fact.category === "investment_income") ||
     form8814IncomeUpperBound(inputs) > 0 ||
     carryover ||
-    getSection1256Facts(inputs.facts).length > 0 ||
+    form6781AmountFactKeys(inputs.facts).length > 0 ||
     getPficFundFacts(inputs.facts).length > 0 ||
     passThroughHasInvestmentIncome(inputs.facts) ||
     (businesses.length > 0 && !scheduleCNonpassive) ||

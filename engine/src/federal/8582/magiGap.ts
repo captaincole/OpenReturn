@@ -28,21 +28,31 @@ export const MAGI_WITH_FORM_4797_GAP =
 export interface MagiGapInfo {
   passThroughEntities?: ReadonlyArray<unknown>;
   rentalProperties?: ReadonlyArray<{ factKey: string; passive?: boolean }>;
-  form4797Activities?: { amounts: ReadonlyArray<{ key: string; total: number }> };
+  form4797Activities?: {
+    amounts: ReadonlyArray<{ key: string; total: number }>;
+    section1231?: ReadonlyArray<{ key: string; amount: number }>;
+  };
   filingStatus?: string;
   livedApartFromSpouseAllYear?: boolean;
 }
 
-/* A passive rental on the return with a Form 4797 gain or loss (4797/activities.ts). */
+/*
+ * A passive rental on the return with a Form 4797 gain or loss (4797/activities.ts):
+ * a total, or a Part I amount that a Part II amount offsets. Form 4797 takes such
+ * a rental's allowed loss from Parts VII to IX (4797/passiveLimit.ts), which read
+ * line 9, so line 6 must not read Schedule 1 line 4 then.
+ */
 function passiveForm4797Amount(info: MagiGapInfo): boolean {
   const passive = new Set(
     (info.rentalProperties ?? []).flatMap((property) =>
       property.passive === true ? [property.factKey] : [],
     ),
   );
-  return (info.form4797Activities?.amounts ?? []).some(
-    (entry) => entry.total !== 0 && passive.has(entry.key),
-  );
+  const activities = info.form4797Activities;
+  return [
+    ...(activities?.amounts ?? []).map((entry) => ({ key: entry.key, amount: entry.total })),
+    ...(activities?.section1231 ?? []),
+  ].some((entry) => entry.amount !== 0 && passive.has(entry.key));
 }
 
 /* The gap, or undefined when line 6 is not needed or the return has neither case. */

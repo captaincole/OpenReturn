@@ -46,6 +46,8 @@ import {
   headerLivedApartMfsHoh,
   headerMainHomeUsOverHalfYear,
   headerMfsSpouseFullName,
+  headerNonresidentAlienSpouse,
+  headerNonresidentAlienSpouseName,
   headerSpouseDeceasedDay,
   headerSpouseDeceasedMonth,
   headerSpouseDeceasedYear,
@@ -156,6 +158,8 @@ export function register(): void {
       "header.hoh_qss_qualifying_child_name": hohQssQualifyingChildName,
       "header.filing_status_mfs": filingStatusMfs,
       "header.mfs_spouse_full_name": headerMfsSpouseFullName,
+      "header.nonresident_alien_spouse_checkbox": headerNonresidentAlienSpouse,
+      "header.nonresident_alien_spouse_name": headerNonresidentAlienSpouseName,
       "header.digital_assets_yes": headerDigitalAssetsYes,
       "header.digital_assets_no": headerDigitalAssetsNo,
       ...dependentRowBindings(),
@@ -269,10 +273,6 @@ export function register(): void {
         "No fact or decision models the taxpayer's voluntary Presidential Election Campaign Fund $3 designation; no intake question captures this.",
       "header.presidential_campaign_spouse":
         "No fact or decision models the spouse's voluntary Presidential Election Campaign Fund $3 designation; no MFJ/spouse scenario ingested.",
-      "header.nonresident_alien_spouse_checkbox":
-        "No nonresident/dual-status alien spouse scenario modeled yet — requires a specific MFJ+NRA-spouse fact we haven't ingested.",
-      "header.nonresident_alien_spouse_name":
-        "No nonresident/dual-status alien spouse scenario modeled yet — spouse name field only applies when the NRA-spouse checkbox is checked, which has no ingestion path.",
       "line.1b":
         "Household employee wages not reported on W-2 require a separate household-employer intake scenario not yet built; no fact key exists for this.",
       "line.1d":
