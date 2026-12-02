@@ -17,7 +17,7 @@ npm run corpus --silent -- read <docId> <first-section> --through <last-section>
 npm run corpus --silent -- law read "3101(b)(2)"        # Internal Revenue Code
 npm run corpus --silent -- law read "1.1401-1(d)"       # Treasury regulations (the library holds 26 CFR Parts 1 and 301 only)
 npm run corpus --silent -- law read "CA 17052(a)"       # California Revenue and Taxation Code
-npm run corpus --silent -- law search "<words>" --source statute|regulations|california
+npm run corpus --silent -- law search "<words>" --source statute|regulations|california --mode fts
 ```
 
 Read a section once and use it for every requirement it covers.
@@ -56,7 +56,7 @@ Read the statute passage, then the regulation under it. Record what each says on
 
 - `id`: `<form>-R<two digits>`, in the order of the form.
 - `line`: the form line, or `form` for a requirement of the whole form.
-- `topic`: a short label in the form "<subject>: <point>", lower case, so that the same point on another form gets the same label.
+- `topic`: a short label in the form "<subject>: <point>", lower case, so that the same point on another form gets the same label. Pick `<subject>` from this fixed list whenever one fits: `must-file`, `filing-status`, `age-and-dob`, `dependents`, `rounding`, `agi-and-magi`, `wages-and-income`, `interest-and-dividends`, `business-income`, `capital-gains`, `passive-activity`, `self-employment`, `retirement`, `foreign-income`, `adjustments`, `standard-deduction`, `itemized-deductions`, `amt`, `additional-taxes`, `credits`, `withholding-and-payments`, `household-employment`, `ca-conformity`, `ca-residency`.
 - `sources`: the form face and the instructions (and a publication when the instructions send the reader there). `kind` is `form_face`, `instructions` or `publication`.
 - `law`: `kind` is `statute`, `regulation` or `ca_statute`. Empty for `form only`.
 - `says`: that one text's own answer on the point, in a few words.

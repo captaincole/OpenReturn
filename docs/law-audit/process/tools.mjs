@@ -10,13 +10,14 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const here = ".scratch/law-audit";
-const envLines = readFileSync("canon/.env", "utf8").split("\n");
-const envValue = (key) =>
-  envLines.find((line) => line.startsWith(`${key}=`))?.slice(key.length + 1);
+const envPath = ["canon/.env", "canon/.env.development"].find((path) => existsSync(path));
+const envLines = envPath ? readFileSync(envPath, "utf8").split("\n") : [];
+const envValue = (key, fallback) =>
+  envLines.find((line) => line.startsWith(`${key}=`))?.slice(key.length + 1) ?? fallback;
 const libraries = [
-  envValue("CORPUS_DB_PATH"),
-  join(envValue("LAW_DB_DIR"), "federal.db"),
-  join(envValue("LAW_DB_DIR"), "ca.db"),
+  envValue("CORPUS_DB_PATH", "canon/.data/corpus.db"),
+  join(envValue("LAW_DB_DIR", "canon/.data/law"), "federal.db"),
+  join(envValue("LAW_DB_DIR", "canon/.data/law"), "ca.db"),
 ].filter((path) => path && existsSync(path));
 
 const readJson = (form, name) => JSON.parse(readFileSync(join(here, form, name), "utf8"));
@@ -171,9 +172,14 @@ const judged = (form) => {
     class: all[finding.id].class ?? finding.class,
   }));
 };
-const AUDIT_DATE = "2026-11-27";
-const resultsByForm = () =>
-  Object.fromEntries(
+const DEFAULT_AUDIT_DATE = "2026-11-27";
+const auditDates = () =>
+  existsSync(join(here, "dates.json"))
+    ? JSON.parse(readFileSync(join(here, "dates.json"), "utf8"))
+    : {};
+const resultsByForm = () => {
+  const dates = auditDates();
+  return Object.fromEntries(
     matchedForms()
       .map((form) => [form, judged(form)])
       .filter(([, findings]) => findings)
@@ -183,9 +189,10 @@ const resultsByForm = () =>
           (totals, finding) => ({ ...totals, [finding.class]: (totals[finding.class] ?? 0) + 1 }),
           {},
         );
-        return [form, { date: AUDIT_DATE, findings: counts, note: "" }];
+        return [form, { date: dates[form] ?? DEFAULT_AUDIT_DATE, findings: counts, note: "" }];
       }),
   );
+};
 const formName = (form) => {
   const california =
     engineForms().find((entry) => entry.form === form)?.jurisdiction === "California";
@@ -307,6 +314,29 @@ const commands = {
     writeJson(form, "record-quote-check.json", { total: results.length, failed: bad.length, bad });
     console.log(`${form}: ${results.length} quotes, ${bad.length} failed`);
     bad.forEach((result) => console.log(`  ${result.id}  ${result.blockId}  ${result.check}`));
+  },
+  topics: () => {
+    const byTopic = new Map();
+    for (const folder of readdirSync(here).filter(
+      (name) => name.endsWith("-record") && has(name, "requirements.json"),
+    )) {
+      const form = folder.slice(0, -"-record".length);
+      for (const item of readJson(folder, "requirements.json")) {
+        const key = (item.topic ?? "").trim().toLowerCase();
+        if (!key) continue;
+        const list = byTopic.get(key) ?? [];
+        list.push({ form, id: item.id, layers: item.layers, requirement: item.requirement });
+        byTopic.set(key, list);
+      }
+    }
+    const shared = [...byTopic.entries()]
+      .filter(([, items]) => new Set(items.map((item) => item.form)).size > 1)
+      .sort(([left], [right]) => left.localeCompare(right));
+    console.log(`shared topics across forms: ${shared.length}`);
+    for (const [topic, items] of shared) {
+      const summary = items.map((item) => `${item.form}:${item.id}(${item.layers})`).join(", ");
+      console.log(`  ${topic} -> ${summary}`);
+    }
   },
   stats: (form) => {
     const count = (items, key) =>
