@@ -17,6 +17,11 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 export const tcbCa009Decisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the filing threshold."),
   dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question, not a fact of the source.",
+  ),
+  dec(
     "decisions.scope.filing_status",
     "qualifying_surviving_spouse",
     "Answers: qualifying_widower; the spouse died in 2023 and the son lived in the home all year.",

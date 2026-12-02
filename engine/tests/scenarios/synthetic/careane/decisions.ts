@@ -14,6 +14,11 @@ export const careaneDecisions: AIDecisionRow[] = [
     "Gross income is over the separate-return threshold.",
   ),
   dec(
+    "decisions.scope.must_file_8997",
+    false,
+    "No qualified opportunity fund investment: the default answer to the Schedule D question.",
+  ),
+  dec(
     "decisions.scope.filing_status",
     "married_filing_separately",
     "Married all of 2025 to Davram, filing separately.",

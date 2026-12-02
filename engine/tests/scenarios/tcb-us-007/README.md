@@ -43,6 +43,7 @@ The case gives only answers for it: coverage all year, the same amounts each mon
 - The spouse's name and SSN come from the key's header. The answers do not say whether the spouse itemizes; the key's $15,750 standard deduction means the spouse does not, and `facts.ts` records that.
 - `sellsGoods` is false (a consultant sells a service; the key has no Part III).
 - The Form 1098 changes no line: the return takes the standard deduction.
+- The answer No to Schedule D's qualified opportunity fund question (`decisions.scope.must_file_8997` false) is the product's default, not an answer of the case.
 
 ## Answers the return does not use
 

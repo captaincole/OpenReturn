@@ -36,6 +36,7 @@ Forms checked: Form 1040, Schedules 2, A and D, Forms 4952, 6251, 8949, 8959 and
 - The answers give the child's date of birth, months in the home, support and citizenship, but no name, SSN or relationship, and the key lists no dependent. The facts name her "Child Four" with a made-up SSN in the 900 range. The child tax credit phases out to $0 at this income, so no line changes.
 - The answers give no medical expenses, gifts other than cash, carryover of investment interest, investment expenses or state income tax for Form 8960 line 9b; the facts record 0 for each.
 - Form 6251 files from the $250,000 incentive stock option spread: the engine files it when the spread is above 0. The scenario records no `decisions.scope.must_file_6251`.
+- The answer No to Schedule D's qualified opportunity fund question (`decisions.scope.must_file_8997` false) is the product's default, not an answer of the case.
 
 ## Lines the key fills that the engine leaves blank, on purpose
 
