@@ -4,6 +4,7 @@ import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import type { Form8995AScheduleBFilingInfo } from "../8995-a-schedule-b/filingInfo.js";
+import { carryforwardGap } from "../8995-a-schedule-c/carryforward.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import {
@@ -131,9 +132,9 @@ function line25(form: Read, info: Form8995AFilingInfo, column: Column): number |
 /*
  * Line 2 without loss netting: a business's QBI (qbi/lines.ts businessQbi: Schedule
  * C line 31 less the deductible part of SE tax and the self-employed plan
- * deduction), or a rental's allowed income. No facts give SE health insurance or a
- * prior-year qualified business loss carryforward; line 2 counts neither. An SSTB
- * in the phase-in range takes Schedule A (Form 8995-A) line 11.
+ * deduction), or a rental's allowed income. No facts give SE health insurance; a
+ * qualified loss carryforward files Schedule C (Form 8995-A), so line 2 here has
+ * none. An SSTB in the phase-in range takes Schedule A (Form 8995-A) line 11.
  */
 function qbiWithoutNetting(form: Read, info: Info, business: QbiBusiness): number | undefined {
   const qbi = needsScheduleA(form, info, business)
@@ -145,27 +146,30 @@ function qbiWithoutNetting(form: Read, info: Info, business: QbiBusiness): numbe
 
 /*
  * MANUAL EDIT: a K-1's carried basis loss allowed this year is a qualified loss
- * carryforward (irs-8995-inst-2025::sec::line-3::b01), which Schedule C (Form
- * 8995-A) line 2 would take; that line has no rules, so the business is a gap.
+ * carryforward (irs-8995-inst-2025::sec::line-3::b01) that Schedule C (Form
+ * 8995-A) line 2 nets; with that schedule decided off, the business is a gap.
  */
 const PRIOR_YEAR_QBI_LOSS_GAP =
-  "A K-1 loss carried from an earlier year and allowed this year is a qualified loss carryforward on Schedule C (Form 8995-A) line 2, which is not modeled.";
+  "A K-1 loss carried from an earlier year and allowed this year is a qualified loss carryforward that only Schedule C (Form 8995-A) line 2 nets, and that schedule is not filed.";
 
 // MANUAL EDIT: with loss netting, line 2 is Schedule C (Form 8995-A) line 1 column (c) (line-2::b01).
 function line2(form: Read, info: Info, column: Column) {
   const business = businessIn(form, info, column);
   if (!business) return undefined;
   if (business.qbiGap) return unsupported(business.qbiGap);
-  if ((business.priorYearQbiLoss ?? 0) > 0) return unsupported(PRIOR_YEAR_QBI_LOSS_GAP);
   if (isAggregated(info, business)) return unsupported(AGGREGATION_GAP);
   // MANUAL EDIT: an excess business loss (Form 461) holds the column (qbi/excessBusinessLoss.ts).
   const hold = excessBusinessLossHold(form, info, info.qbiBusinesses);
   if (hold !== undefined) return hold === "waiting" ? undefined : hold;
   const netting = info.mustFile?.["form-8995-a-schedule-c"]?.value;
+  // MANUAL EDIT: a gap of Schedule C line 2 (its carryforward.ts) is every column's.
   if (netting === true) {
-    return num(form[`form-8995-a-schedule-c.0.line.1_col_c_adjusted_qbi_${column}`]);
+    const schedule = `form-8995-a-schedule-c.0.line.1_col_c_adjusted_qbi_${column}`;
+    return carryforwardGap(form, info) ?? num(form[schedule]);
   }
-  return netting === false ? qbiWithoutNetting(form, info, business) : undefined;
+  if (netting !== false) return undefined;
+  if ((business.priorYearQbiLoss ?? 0) > 0) return unsupported(PRIOR_YEAR_QBI_LOSS_GAP);
+  return qbiWithoutNetting(form, info, business);
 }
 
 /*
