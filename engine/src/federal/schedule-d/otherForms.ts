@@ -9,8 +9,9 @@
  */
 
 import type { FormAccessor } from "../../defineForm.js";
-import { numberOrBlank, sumOrBlank } from "../../money.js";
-import { unsupported, type Unsupported } from "../../types.js";
+import { sumOfSentParts, type LineAmount, type PartAmount } from "../../lineAmount.js";
+import { numberOrBlank } from "../../money.js";
+import { unsupported } from "../../types.js";
 import { form4797Files, scheduleDGainFromForm4797 } from "../4797/receivers.js";
 import { destinationTotal, type Destination } from "../6252/totals.js";
 import { scheduleDReceipt } from "../8824/receivers.js";
@@ -20,21 +21,24 @@ import type { ScheduleD } from "./types.js";
 type Form = FormAccessor<ScheduleD>;
 
 /*
- * MANUAL EDIT: lines 4 and 11 take Form 6781 Part I lines 8 and 9
- * (irs-6781-form-2025::sec::line-8::b01, line-9::b01; no QOF deferral is modeled).
+ * Each part below answers "what does this form add to the line?": "none"
+ * when it sends the line nothing, a gap, blank (undefined) while it waits,
+ * or its amount. A line adds its parts with sumOfSentParts: the first gap
+ * in the order named, blank when a part waits, blank when no part sends.
  */
-const FORM_6781_FIELD = {
-  line4: "form-6781.0.line.8_short_term_capital_gain_loss",
-  line11: "form-6781.0.line.9_long_term_capital_gain_loss",
-} as const;
 
-type Line = keyof typeof FORM_6781_FIELD;
-
-/* Form 6781's amount for a line while it files, else blank. */
-function form6781Amount(form: Form, info: ScheduleDFilingInfo, line: Line) {
-  return info.mustFile?.["form-6781"]?.value === true
-    ? numberOrBlank(form[FORM_6781_FIELD[line]])
-    : undefined;
+/*
+ * MANUAL EDIT: lines 4 and 11 take Form 6781's line 8 − 11a + 13a and line 9 −
+ * 11b + 13b (irs-6781-form-2025::sec::line-8::b01, line-9::b01,
+ * line-11a::b01, line-11b::b01, line-13a::b01, line-13b::b01; 6781/plan.ts; no
+ * QOF deferral is modeled), each a gap when the form has one.
+ */
+function form6781Part(
+  info: ScheduleDFilingInfo,
+  line: "scheduleDLine4" | "scheduleDLine11",
+): PartAmount {
+  if (info.mustFile?.["form-6781"]?.value !== true) return "none";
+  return info.form6781?.[line];
 }
 
 /*
@@ -47,12 +51,12 @@ function form6781Amount(form: Form, info: ScheduleDFilingInfo, line: Line) {
 const FORM_4684_GAP =
   "Form 4684 has a net gain (line 13 more than line 14): its short-term and long-term parts go on Schedule D lines 4 and 11 by each property's holding period, which the engine does not split (schedule-d/QUESTIONS.md).";
 
-function form4684Gap(form: Form, info: ScheduleDFilingInfo): Unsupported | undefined {
-  if (info.mustFile?.["form-4684"]?.value !== true) return undefined;
+function form4684Part(form: Form, info: ScheduleDFilingInfo): PartAmount {
+  if (info.mustFile?.["form-4684"]?.value !== true) return "none";
   const gains = form["form-4684.0.line.13_total_gains"];
-  if (typeof gains !== "number") return undefined;
+  if (typeof gains !== "number") return "none";
   const losses = numberOrBlank(form["form-4684.0.line.14_total_losses"]) ?? 0;
-  return gains > losses ? unsupported(FORM_4684_GAP) : undefined;
+  return gains > losses ? unsupported(FORM_4684_GAP) : "none";
 }
 
 /*
@@ -62,80 +66,90 @@ function form4684Gap(form: Form, info: ScheduleDFilingInfo): Unsupported | undef
  * 11)" (irs-pub-537-2025::sec::reporting-an-installment-sale::b03). A sale's gap
  * holds the line; a sale that waits leaves it blank.
  */
-function installmentPart(destination: Destination | undefined) {
-  if (destination === undefined) return { sends: false as const };
-  if (destination.gap !== undefined) {
-    return { sends: true as const, gap: unsupported(`Form 6252: ${destination.gap}`) };
-  }
-  return { sends: true as const, waits: destination.waits, amount: destinationTotal(destination) };
+function form6252Part(destination: Destination | undefined): PartAmount {
+  if (destination === undefined) return "none";
+  if (destination.gap !== undefined) return unsupported(`Form 6252: ${destination.gap}`);
+  if (destination.waits) return undefined;
+  return destinationTotal(destination) ?? "none";
 }
 
-/* A Form 8824 receipt's amount, else blank. */
-const exchangeAmount = (exchange: ReturnType<typeof scheduleDReceipt>) =>
-  exchange.kind === "amount" ? exchange.amount : undefined;
-
 /*
- * MANUAL EDIT: line 4 takes Form 6252's short-term gain of a capital asset
- * (installmentPart) and Form 8824's short-term gain or (loss): line 22 of a
- * capital asset held 1 year or less, line 14 of other property, Part IV line 36
- * (irs-8824-inst-2025::sec::line-22::b01, line-36::b01; 8824/receivers.ts).
+ * MANUAL EDIT: Form 8824's gain or (loss): line 22 of a capital asset, line 14
+ * of other property, Part IV line 36, short-term on line 4 and long-term on
+ * line 11 (irs-8824-inst-2025::sec::line-22::b01, line-36::b01; 8824/receivers.ts).
  */
-export function line4(form: Form, info: ScheduleDFilingInfo) {
-  const installment = installmentPart(info.form6252Totals?.scheduleDLine4);
-  const exchange = scheduleDReceipt(info, "shortTermCapital");
-  if (installment.gap) return installment.gap;
+function form8824Part(
+  info: ScheduleDFilingInfo,
+  period: "shortTermCapital" | "longTermCapital",
+): PartAmount {
+  const exchange = scheduleDReceipt(info, period);
   if (exchange.kind === "gap") return unsupported(exchange.reason);
-  const casualty = form4684Gap(form, info);
-  if (casualty) return casualty;
-  if (installment.waits) return undefined;
-  return sumOrBlank(
-    installment.amount,
-    exchangeAmount(exchange),
-    form6781Amount(form, info, "line4"),
-  );
+  return exchange.kind === "amount" ? exchange.amount : "none";
 }
 
 /*
- * MANUAL EDIT: line 11 also takes Form 4797's section 1231 gain (line 7 or 9:
- * irs-4797-inst-2025::sec::line-7::b01, line-9::b01) and each QEF's Form 8621
- * line 7c, "a net long-term capital gain. Enter this amount in Part II of the
- * Schedule D" (irs-8621-inst-2025::sec::line-7c::b01), on the line of a fund's
+ * MANUAL EDIT: each QEF's Form 8621 line 7c, "a net long-term capital gain.
+ * Enter this amount in Part II of the Schedule D"
+ * (irs-8621-inst-2025::sec::line-7c::b01), on the line of a fund's
  * undistributed long-term gain (irs-1040sd-inst-2025::sec::undistributed-capital::b01;
- * federal/8621/QUESTIONS.md, question 1). Form 6252's long-term gain of a
- * capital asset (installmentPart) and Form 8824's long-term gain or (loss)
- * (irs-8824-inst-2025::sec::line-22::b01, line-36::b01; 8824/receivers.ts) also
- * reach the line, and Form 6781 line 9 while it files.
+ * federal/8621/QUESTIONS.md, question 1).
  */
-function qefGainForLine11(info: ScheduleDFilingInfo): number | Unsupported | undefined {
+function form8621Part(info: ScheduleDFilingInfo): PartAmount {
   const totals = info.form8621Totals;
-  if (totals === undefined) return undefined;
+  if (totals === undefined) return "none";
   if (totals.gap !== undefined) return unsupported(totals.gap);
   const gain = totals.amounts.capitalGain;
-  return gain === 0 ? undefined : gain;
+  return gain === 0 ? "none" : gain;
 }
 
-export function line11(form: Form, info: ScheduleDFilingInfo) {
-  // MANUAL EDIT: a QOF deferral or inclusion of section 1231 gain changes Form 4797 line 2 (Form 8997, resolveInfo.ts).
+/*
+ * MANUAL EDIT: Form 4797's section 1231 gain (line 7 or 9:
+ * irs-4797-inst-2025::sec::line-7::b01, line-9::b01); blank while its line 8
+ * answer is missing.
+ */
+function form4797Part(info: ScheduleDFilingInfo): PartAmount {
+  if (!form4797Files(info)) return "none";
+  const gain = scheduleDGainFromForm4797(info);
+  if (typeof gain === "object") return gain;
+  if (info.form4797?.waitsForLine8) return undefined;
+  return gain ?? "none";
+}
+
+/*
+ * Line 4: "Short-term gain from Form 6252 and short-term gain or (loss) from
+ * Forms 4684, 6781, and 8824" (irs-1040sd-face-2025::sec::face-part-i).
+ */
+export function line4(form: Form, info: ScheduleDFilingInfo): LineAmount {
+  const installmentSale = form6252Part(info.form6252Totals?.scheduleDLine4);
+  const likeKindExchange = form8824Part(info, "shortTermCapital");
+  const casualty = form4684Part(form, info);
+  const section1256 = form6781Part(info, "scheduleDLine4");
+  return sumOfSentParts(installmentSale, likeKindExchange, casualty, section1256);
+}
+
+/*
+ * Line 11: "Gain from Form 4797, Part I; long-term gain from Forms 2439 and
+ * 6252; and long-term gain or (loss) from Forms 4684, 6781, and 8824"
+ * (irs-1040sd-face-2025::sec::face-part-ii), and a QEF's Form 8621 line 7c.
+ * MANUAL EDIT: a QOF deferral or inclusion of section 1231 gain changes Form
+ * 4797 line 2 (Form 8997, resolveInfo.ts), and a Form 8621 general-rules loss
+ * is not modeled: either holds the whole line.
+ */
+export function line11(form: Form, info: ScheduleDFilingInfo): LineAmount {
   const lossGap = info.form8621Totals?.generalRulesLossGap ?? info.qofSection1231Gap;
   if (lossGap) return unsupported(lossGap);
-  const qefGain = qefGainForLine11(info);
-  const files4797 = form4797Files(info);
-  const installment = installmentPart(info.form6252Totals?.scheduleDLine11);
-  const exchange = scheduleDReceipt(info, "longTermCapital");
-  if (typeof qefGain === "object") return qefGain;
-  if (installment.gap) return installment.gap;
-  if (exchange.kind === "gap") return unsupported(exchange.reason);
-  const casualty = form4684Gap(form, info);
-  if (casualty) return casualty;
-  const form4797 = files4797 ? scheduleDGainFromForm4797(info) : undefined;
-  if (typeof form4797 === "object") return form4797;
-  if (files4797 && info.form4797?.waitsForLine8) return undefined;
-  if (installment.waits) return undefined;
-  return sumOrBlank(
-    form4797,
-    form6781Amount(form, info, "line11"),
-    qefGain,
-    installment.amount,
-    exchangeAmount(exchange),
+  const fundGain = form8621Part(info);
+  const installmentSale = form6252Part(info.form6252Totals?.scheduleDLine11);
+  const likeKindExchange = form8824Part(info, "longTermCapital");
+  const casualty = form4684Part(form, info);
+  const section1231 = form4797Part(info);
+  const section1256 = form6781Part(info, "scheduleDLine11");
+  return sumOfSentParts(
+    fundGain,
+    installmentSale,
+    likeKindExchange,
+    casualty,
+    section1231,
+    section1256,
   );
 }

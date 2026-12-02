@@ -4,7 +4,7 @@ import {
   CAPITAL_LOSS_CARRYOVER_KEYS,
   NET_INVESTMENT_INCOME_KEYS,
   SPOUSE_KEYS,
-  getSection1256Facts,
+  form6781AmountFactKeys,
   isDividendFactKey,
   readBusinessPropertySaleFacts,
 } from "./facts/index.js";
@@ -133,14 +133,15 @@ export function resolve8949Info(inputs: ResolverInputs): Form8949FilingInfo {
  * Also fires for capital-gain distributions without 8949, for a capital loss
  * carried over from last year: Schedule D lines 6 and 14 take it
  * (irs-1040sd-inst-2025::sec::capital-loss-carryover-worksheet-lines-6-and-14::b02),
- * and for a section 1256 contract: Form 6781 lines 8 and 9 go on lines 4 and 11
- * (irs-6781-form-2025::sec::line-8::b01, line-9::b01).
+ * and for a section 1256 contract or a straddle: Form 6781 lines 8, 9, 11a to
+ * 13b go on lines 4 and 11 (irs-6781-form-2025::sec::line-8::b01, line-9::b01,
+ * line-11a::b01, line-13b::b01).
  */
 export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInfo {
   const carryoverKeys = Object.values(CAPITAL_LOSS_CARRYOVER_KEYS).filter(
     (key) => (num(inputs, key) ?? 0) > 0,
   );
-  const section1256Keys = getSection1256Facts(inputs.facts).map((fact) => fact.key);
+  const section1256Keys = form6781AmountFactKeys(inputs.facts);
   // irs-1041k1-inst-2025::sec::boxes-3-and-4a-net-short-term-and-net::b01: lines 5 and 12.
   const k1Keys = [...new Set(SCHEDULE_D_ROUTES.flatMap((route) => k1KeysWithRoute(inputs, route)))];
   const resolution = resolveMustFile(inputs.decisionByKey, {
@@ -153,7 +154,7 @@ export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInf
         triggeredByFactKeys: carryoverKeys,
       },
       {
-        rule: "fallback: a section 1256 contract (Form 6781 Part I)",
+        rule: "fallback: a section 1256 contract or a straddle (Form 6781 Parts I and II)",
         value: section1256Keys.length > 0,
         triggeredByFactKeys: section1256Keys,
       },

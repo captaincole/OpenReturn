@@ -89,7 +89,7 @@ export function rate28Lines(
   if (sales?.gap !== undefined) return { state: gapState(sales.gap) };
   if (sales?.waits === true) return { state: WAITS };
   const reported = sum(info.dividendCollectiblesGain, k1.amount);
-  const otherForms = info.collectiblesGainOtherForms ?? 0;
+  const otherForms = sum(info.collectiblesGainOtherForms, form6781Collectibles(info));
   if (sales?.present !== true && reported === 0 && otherForms === 0) return { state: NONE };
   const lines = rate28GainWorksheet({
     form8949Collectibles: sales?.collectibles ?? 0,
@@ -101,6 +101,19 @@ export function rate28Lines(
   });
   // Line 7: "If more than zero, also enter this amount on Schedule D, line 18."
   return { state: lines.line7 > 0 ? { kind: "amount", value: lines.line7 } : NONE, lines };
+}
+
+/*
+ * Line 3 takes "the total of all collectibles gain or (loss) from Form 4684,
+ * line 4 (but only if Form 4684, line 15, is more than zero); Form 6252; Form
+ * 6781, Part II; and Form 8824" (irs-1040sd-inst-2025::sec::line-18::b02).
+ * Form 6781 figures its Part II part (6781/plan.ts); the others are a stated
+ * answer (facts/kinds/collectiblesGain.ts).
+ */
+function form6781Collectibles(info: ScheduleDFilingInfo): number | undefined {
+  return info.mustFile?.["form-6781"]?.value === true
+    ? info.form6781?.partIICollectibles
+    : undefined;
 }
 
 const isTrustK1 = (form: string) => form === "1041";
