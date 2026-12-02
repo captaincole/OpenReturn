@@ -16,7 +16,12 @@ import {
   type HomeOfficeSimplified,
 } from "../../facts/kinds/business.js";
 import { atLeast, roundDollars, sum, sumOrBlank } from "../../money.js";
-import { form8829Figures, homeOfficeActualGap, sharedHomeGap } from "../8829/lines.js";
+import {
+  form8829Figures,
+  homeOfficeActualGap,
+  homeOfficeActualWaits,
+  sharedHomeGap,
+} from "../8829/lines.js";
 import { allowedBusinessLoss } from "./atRisk.js";
 import { line13Depreciation, partVEntries } from "./attachments.js";
 
@@ -167,7 +172,7 @@ function form8829Line36(
   const office = business.homeOfficeActual;
   const line29 = tentativeProfit(business);
   if (!office || line29 === undefined) return undefined;
-  if (office.ownsHome !== false || office.allGrossIncomeFromHome !== true) return undefined;
+  if (homeOfficeActualWaits(office) || office.allGrossIncomeFromHome !== true) return undefined;
   if (homeOfficeActualGap(office) || sharedHomeGap(business, onReturn)) return undefined;
   return form8829Figures(office, line29).line36;
 }
