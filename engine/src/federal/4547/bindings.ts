@@ -173,8 +173,10 @@ export function register(): void {
       ...preparerBindings,
     },
 
-    // The SSN widgets (text, maxLength 11) keep the dashes; a phone prints as 555-123-4567,
-    // the firm's EIN (maxLength 10) as 12-3456789.
+    /*
+     * The SSN widgets (text, maxLength 11) keep the dashes; a phone prints as 555-123-4567,
+     * the firm's EIN (maxLength 10) as 12-3456789.
+     */
     formatters: {
       "0.header.parent_ssn": formatSsn,
       "0.line.2_child_ssn_col_a": formatSsn,
