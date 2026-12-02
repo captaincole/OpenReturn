@@ -77,19 +77,16 @@ describe("Form 6781 who files", () => {
 });
 
 describe("Schedule D lines 4 and 11 with no Form 6781", () => {
-  it("stay unsupported with the reasons they had before", () => {
+  it("are blank: no other form sends them an amount", () => {
     const run = evaluate([]);
     expect(run.files("form-6781")).toBe(false);
     expect(run.files("schedule-d")).toBe(false);
     const withSale = evaluate([], [decision("decisions.scope.must_file_schedule_d", true)]);
     const line4 = withSale.field("schedule-d", LINE_4);
     const line11 = withSale.field("schedule-d", LINE_11);
-    expect(line4).toMatchObject({ ok: false, unsupported: true });
-    expect(line11).toMatchObject({ ok: false, unsupported: true });
-    expect(line4 && !line4.ok && line4.reason).toMatch(
-      /^Requires data from Forms 6252, 4684, 6781/,
-    );
-    expect(line11 && !line11.ok && line11.reason).toMatch(/^Requires gain figures from Form 4797/);
+    const blank = { ok: false, reason: expect.stringContaining("binding returned undefined") };
+    expect(line4).toMatchObject(blank);
+    expect(line11).toMatchObject(blank);
   });
 });
 
