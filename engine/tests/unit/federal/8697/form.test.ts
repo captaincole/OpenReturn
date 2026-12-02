@@ -11,7 +11,6 @@ import {
   type RegularLookBackFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { NO_LOOK_BACK_FORM } from "../../../../src/federal/8697/results.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { dagdaraScenario as base } from "../../../scenarios/synthetic/dagdara/index.js";
@@ -69,16 +68,14 @@ describe("Form 8697 who files", () => {
     expect(run.value("schedule-2", LINE_17N)).toBe(1_291);
   });
 
-  it("the explicit decision turns it off; line 17n keeps its reason", () => {
+  it("the explicit decision turns it off; line 17n is blank", () => {
     const run = evaluate(base.facts, [
       ...base.decisions,
       decision("decisions.scope.must_file_8697", false),
     ]);
     expect(run.files("form-8697")).toBe(false);
-    expect(run.field("schedule-2", LINE_17N)).toMatchObject({
-      ...UNSUPPORTED,
-      reason: NO_LOOK_BACK_FORM,
-    });
+    expect(run.field("schedule-2", LINE_17N)).not.toMatchObject(UNSUPPORTED);
+    expect(run.value("schedule-2", LINE_17N)).toBeUndefined();
   });
 
   it("a decision to file with no fact waits for the fact, so Cade asks for it", () => {
@@ -95,9 +92,10 @@ describe("Form 8697 who files", () => {
 describe("with no look-back fact, nothing changes", () => {
   const without = evaluate(otherFacts);
 
-  it("the form does not file and line 17n is unsupported, as before", () => {
+  it("the form does not file and line 17n is blank (Schedule 2 has a rule for every line)", () => {
     expect(without.files("form-8697")).toBe(false);
-    expect(without.field("schedule-2", LINE_17N)).toMatchObject(UNSUPPORTED);
+    expect(without.field("schedule-2", LINE_17N)).not.toMatchObject(UNSUPPORTED);
+    expect(without.value("schedule-2", LINE_17N)).toBeUndefined();
   });
 
   it("Schedule 2 line 21 and Form 1040 line 23 hold the self-employment tax alone", () => {
