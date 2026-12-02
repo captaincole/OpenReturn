@@ -166,6 +166,32 @@ describe("gaps and waits", () => {
   });
 });
 
+/*
+ * irs-4684-face-2025::sec::face-part-ii::b02: line 38b goes on Schedule A line
+ * 16, which counts only on a return that itemizes.
+ */
+describe("the itemize-or-standard choice", () => {
+  it("is asked while Section B sends Schedule A an amount and the choice is not made", () => {
+    const decisions = base.decisions.filter(
+      (row) => row.decisionKey !== "decisions.itemize_vs_standard",
+    );
+    const result = evaluateScenario({
+      filing: { id: "form-4684-itemize", taxYear: base.taxYear },
+      facts: base.facts,
+      decisions,
+      authEmail: null,
+    });
+    expect(pendingInputs(result).pendingDecisions).toContain("decisions.itemize_vs_standard");
+    const answered = evaluateScenario({
+      filing: { id: "form-4684-itemize", taxYear: base.taxYear },
+      facts: base.facts,
+      decisions: base.decisions,
+      authEmail: null,
+    });
+    expect(pendingInputs(answered).pendingDecisions).not.toContain("decisions.itemize_vs_standard");
+  });
+});
+
 describe("no Section B, C or D fact", () => {
   it("files no Part II, no Section C or D, and no Form 4797 line 3 or 14", () => {
     const facts = base.facts.filter(

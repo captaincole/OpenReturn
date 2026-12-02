@@ -10,7 +10,7 @@ import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { casualtyCapitalGains, needsHoldingPeriod } from "./capitalGains.js";
 import type { Form4684FilingInfo } from "./filingInfo.js";
 import { hasGain } from "./lines.js";
-import { sectionBTotals } from "./partII.js";
+import { sectionBTotals, type SectionBTotals } from "./partII.js";
 import { businessEventWaits, businessPartI, ponziPartI } from "./sectionB.js";
 import { electionMissingDates, sectionDLines, type ElectingEvent } from "./sectionD.js";
 
@@ -94,6 +94,24 @@ function mustFile4684(
   });
 }
 
+const ITEMIZE_KEY = "decisions.itemize_vs_standard";
+
+/*
+ * Lines 32 and 38b go on Schedule A: "Individuals, enter the amount from
+ * income-producing property on Schedule A (Form 1040), line 16"
+ * (irs-4684-face-2025::sec::face-part-ii::b02). That loss counts only for a
+ * return that itemizes, so while Section B sends Schedule A an amount the
+ * form asks the itemize-or-standard choice (Schedule A, which asks it, files
+ * only once the choice is itemized).
+ */
+function itemizeQuestion(inputs: ResolverInputs, totals: SectionBTotals | undefined): string[] {
+  const lines = totals?.partII;
+  const toScheduleA = [lines?.line32, lines?.line38b].some(
+    (amount) => amount !== undefined && amount !== 0,
+  );
+  return toScheduleA && inputs.decisionByKey.get(ITEMIZE_KEY) === undefined ? [ITEMIZE_KEY] : [];
+}
+
 /*
  * irs-4684-inst-2025::sec::general-instructions::b01: "Use Form 4684 to report
  * gains and losses from casualties and thefts." The form files with a casualty
@@ -122,9 +140,13 @@ export function resolve4684Info(inputs: ResolverInputs): Form4684FilingInfo {
     ...businessCasualtyEvents.map((fact) => businessPartI(fact.event)),
   ];
   const sectionD = sectionDLines(electing);
+  const sectionB = sectionBTotals(partsI);
   return {
     ...base,
-    form4684SectionB: sectionBTotals(partsI),
+    missingInputs: {
+      "form-4684": [...base.missingInputs["form-4684"], ...itemizeQuestion(inputs, sectionB)],
+    },
+    form4684SectionB: sectionB,
     form4684SectionD: typeof sectionD === "object" ? sectionD : undefined,
     form4684SectionDGap: typeof sectionD === "string" ? sectionD : undefined,
     form4684CapitalGains: casualtyCapitalGains(casualtyEvents.map((fact) => fact.event)),
