@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
   SPOUSE_KEYS,
   type ForeignCorporationFactValue,
@@ -19,6 +20,7 @@ import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { aeldraScenario as base } from "../../../scenarios/synthetic/aeldra/index.js";
 
 const CORRIB = makeForeignCorporationFactKey("corrib-outdoor-supply");
+const CORRIB_FORM_8992_ROW = makeCfcTestedItemFactKey("corrib-outdoor-supply");
 const corrib = base.facts.find((fact) => fact.key === CORRIB)!.value as ForeignCorporationFactValue;
 
 const decision = (key: string, value: unknown): AIDecisionRow =>
@@ -46,13 +48,16 @@ const withoutScheduleP = [
 const isGap = (result: unknown) =>
   (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
-/* The base facts with the corporation replaced (undefined drops it) and extra facts added. */
+/* The facts about Corrib: its own fact, its separate schedules and its Form 8992 row. */
+const isAboutCorrib = (key: string) => key.startsWith(CORRIB) || key === CORRIB_FORM_8992_ROW;
+
+/* The base facts with the corporation replaced (undefined drops every fact about it) and extra facts added. */
 function factsWith(
   corporation: Partial<ForeignCorporationFactValue> | undefined,
   extra: TaxFactRow[] = [],
 ) {
   const kept = base.facts
-    .filter((fact) => fact.key !== CORRIB || corporation !== undefined)
+    .filter((fact) => corporation !== undefined || !isAboutCorrib(fact.key))
     .map((fact) =>
       fact.key === CORRIB ? { ...fact, value: { ...corrib, ...corporation } } : fact,
     );

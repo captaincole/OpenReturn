@@ -354,6 +354,253 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.37": 22165,
     },
   },
+  // The separate schedules and Form 8992, locked when their answers were stated (README.md).
+  "form-5471-schedule-e": {
+    engineFields: {
+      // Line 1, column (g) — Income Subject to Tax in the Foreign Jurisdiction
+      "form-5471-schedule-e.0.part1_section1.1_col_g": 90200,
+      // Line 1, column (j) — Tax Paid or Accrued (in local currency in which the tax is payable)
+      "form-5471-schedule-e.0.part1_section1.1_col_j": 10700,
+      // Line 1, column (l) — Tax Paid or Accrued in U.S. Dollars (divide column (j) by column (k))
+      "form-5471-schedule-e.0.part1_section1.1_col_l": 12077,
+      // Line 1, column (m) — Tax Paid or Accrued in Functional Currency of Foreign Corporation
+      "form-5471-schedule-e.0.part1_section1.1_col_m": 10700,
+      // Line 5 — Total (combine lines 1 through 4 of column (l)). Also report amount on Schedule E
+      "form-5471-schedule-e.0.part1_section1.5_col_l": 12077,
+      // Line 6 — Total (combine lines 1 through 4 of column (m))
+      "form-5471-schedule-e.0.part1_section1.6_col_m": 10700,
+      // Schedule E-1, line 4, column (a) — Taxes reported on Schedule E, Part I, Section 1, line 5
+      "form-5471-schedule-e.1.sched_e1.4_col_a": 12077,
+      // Schedule E-1, line 8, column (a) — Taxes paid or accrued on current income/E&P or accumula
+      "form-5471-schedule-e.1.sched_e1.8_col_a": 12077,
+      // Schedule E-1, line 13, column (a) — Balance of taxes paid or accrued (combine lines 8 thro
+      "form-5471-schedule-e.1.sched_e1.13_col_a": 12077,
+      // Schedule E-1, line 15, column (a) — Reduction for other taxes not deemed paid (Subpart F I
+      "form-5471-schedule-e.1.sched_e1.15_col_a": -12077,
+    },
+  },
+  "form-5471-schedule-h": {
+    engineFields: {
+      // Line 1 — Current year net income or (loss) per foreign books of account
+      "form-5471-schedule-h.0.line.1_net_income_foreign_books": 78900,
+      // Line 5a — Current earnings and profits (line 1 plus line 3 minus line 4)
+      "form-5471-schedule-h.0.line.5a_current_earnings_profits": 78900,
+      // Line 5c — Combine lines 5a and 5b
+      "form-5471-schedule-h.0.line.5c_combined_earnings_profits": 78900,
+      // Line 5c(i) — General category
+      "form-5471-schedule-h.0.line.5c_i_general_category": 78900,
+      // Line 5d — Current earnings and profits in U.S. dollars (line 5c translated at the average
+      "form-5471-schedule-h.0.line.5d_earnings_profits_usd": 89032,
+    },
+  },
+  "form-5471-schedule-i-1": {
+    engineFields: {
+      // verified zero
+      "form-5471-schedule-i-1.0.line.6_tested_income_loss_col_us_dollars": 0,
+      // Line 1, Functional currency column — Gross income
+      "form-5471-schedule-i-1.0.line.1_gross_income_col_functional_currency": 198500,
+      // Line 2b — Exclusions: Subpart F income
+      "form-5471-schedule-i-1.0.line.2b_subpart_f_income": 198500,
+      // Line 3, Functional currency column — Total exclusions (combine lines 2a through 2e)
+      "form-5471-schedule-i-1.0.line.3_total_exclusions_col_functional_currency": 198500,
+    },
+  },
+  "form-5471-schedule-j": {
+    engineFields: {
+      // Line 1a, column (a) Post-2017 E&P Not Previously Taxed — Balance at beginning of year (as
+      "form-5471-schedule-j.0.part1.1a_col_a": 276000,
+      // Line 1c, column (a) Post-2017 E&P Not Previously Taxed — Adjusted beginning balance (combi
+      "form-5471-schedule-j.0.part1.1c_col_a": 276000,
+      // Line 3, column (a) Post-2017 E&P Not Previously Taxed — Current year E&P (or deficit in E&
+      "form-5471-schedule-j.0.part1.3_col_a": 78900,
+      // Line 7, column (a) Post-2017 E&P Not Previously Taxed — Total current and accumulated E&P
+      "form-5471-schedule-j.0.part1.7_col_a": 354900,
+      // Line 8, column (a) Post-2017 E&P Not Previously Taxed — Amounts reclassified to section 95
+      "form-5471-schedule-j.0.part1.8_col_a": -80493,
+      // Line 14, column (a) Post-2017 E&P Not Previously Taxed — Balance at beginning of next year
+      "form-5471-schedule-j.0.part1.14_col_a": 274407,
+      // Line 1a, column (e)(x) Section 951(a)(1)(A) PTEP — Balance at beginning of year (as report
+      "form-5471-schedule-j.1.part1.1a_col_e_x": 90000,
+      // Line 1a, column (f) Total Section 964(a) E&P — Balance at beginning of year (as reported o
+      "form-5471-schedule-j.1.part1.1a_col_f": 366000,
+      // Line 1c, column (e)(x) Section 951(a)(1)(A) PTEP — Adjusted beginning balance (combine lin
+      "form-5471-schedule-j.1.part1.1c_col_e_x": 90000,
+      // Line 1c, column (f) Total Section 964(a) E&P — Adjusted beginning balance (combine lines 1
+      "form-5471-schedule-j.1.part1.1c_col_f": 366000,
+      // Line 3, column (f) Total Section 964(a) E&P — Current year E&P (or deficit in E&P)
+      "form-5471-schedule-j.1.part1.3_col_f": 78900,
+      // Line 7, column (e)(x) Section 951(a)(1)(A) PTEP — Total current and accumulated E&P (combi
+      "form-5471-schedule-j.1.part1.7_col_e_x": 90000,
+      // Line 7, column (f) Total Section 964(a) E&P — Total current and accumulated E&P (combine l
+      "form-5471-schedule-j.1.part1.7_col_f": 444900,
+      // Line 8, column (e)(x) Section 951(a)(1)(A) PTEP — Amounts reclassified to section 959(c)(2
+      "form-5471-schedule-j.1.part1.8_col_e_x": 80493,
+      // Line 9, column (e)(x) Section 951(a)(1)(A) PTEP — Actual distributions
+      "form-5471-schedule-j.1.part1.9_col_e_x": -6755,
+      // Line 9, column (f) Total Section 964(a) E&P — Actual distributions
+      "form-5471-schedule-j.1.part1.9_col_f": -6755,
+      // Line 14, column (e)(x) Section 951(a)(1)(A) PTEP — Balance at beginning of next year (comb
+      "form-5471-schedule-j.1.part1.14_col_e_x": 163738,
+      // Line 14, column (f) Total Section 964(a) E&P — Balance at beginning of next year (combine
+      "form-5471-schedule-j.1.part1.14_col_f": 438145,
+    },
+  },
+  "form-5471-schedule-m": {
+    engineFields: {
+      // Line 32, column (b) — Amounts borrowed (enter the maximum loan balance during the year) —
+      "form-5471-schedule-m.1.line.32_col_b": 50000,
+      // Line 34, column (b) — Amounts loaned (enter the maximum loan balance during the year) — U.
+      "form-5471-schedule-m.1.line.34_col_b": 15000,
+    },
+  },
+  "form-5471-schedule-p": {
+    engineFields: {
+      // Line 1a, column (j) — Balance at beginning of year (Section 951(a)(1)(A) PTEP)
+      "form-5471-schedule-p.1.part1.1a_col_j": 90000,
+      // Line 1a, column (k) — Balance at beginning of year (Total)
+      "form-5471-schedule-p.1.part1.1a_col_k": 90000,
+      // Line 1c, column (j) — Adjusted beginning balance (combine lines 1a and 1b) (Section 951(a)
+      "form-5471-schedule-p.1.part1.1c_col_j": 90000,
+      // Line 1c, column (k) — Adjusted beginning balance (combine lines 1a and 1b) (Total)
+      "form-5471-schedule-p.1.part1.1c_col_k": 90000,
+      // Line 6, column (j) — Total previously taxed E&P (combine lines 1c through 5) (Section 951(
+      "form-5471-schedule-p.1.part1.6_col_j": 90000,
+      // Line 6, column (k) — Total previously taxed E&P (combine lines 1c through 5) (Total)
+      "form-5471-schedule-p.1.part1.6_col_k": 90000,
+      // Line 7, column (j) — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3)
+      "form-5471-schedule-p.1.part1.7_col_j": 80493,
+      // Line 7, column (k) — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3)
+      "form-5471-schedule-p.1.part1.7_col_k": 80493,
+      // Line 8, column (j) — Actual distributions of previously taxed E&P (Section 951(a)(1)(A) PT
+      "form-5471-schedule-p.1.part1.8_col_j": -6755,
+      // Line 8, column (k) — Actual distributions of previously taxed E&P (Total)
+      "form-5471-schedule-p.1.part1.8_col_k": -6755,
+      // Line 12, column (j) — Balance at beginning of next year (combine lines 6 through 11) (Sect
+      "form-5471-schedule-p.1.part1.12_col_j": 163738,
+      // Line 12, column (k) — Balance at beginning of next year (combine lines 6 through 11) (Tota
+      "form-5471-schedule-p.1.part1.12_col_k": 163738,
+      // Line 1a, column (j) — Balance at beginning of year (Section 951(a)(1)(A) PTEP)
+      "form-5471-schedule-p.3.part2.1a_col_j": 97407,
+      // Line 1a, column (k) — Balance at beginning of year (Total)
+      "form-5471-schedule-p.3.part2.1a_col_k": 97407,
+      // Line 1c, column (j) — Adjusted beginning balance (combine lines 1a and 1b) (Section 951(a)
+      "form-5471-schedule-p.3.part2.1c_col_j": 97407,
+      // Line 1c, column (k) — Adjusted beginning balance (combine lines 1a and 1b) (Total)
+      "form-5471-schedule-p.3.part2.1c_col_k": 97407,
+      // Line 6, column (j) — Total previously taxed E&P (combine lines 1c through 5) (Section 951(
+      "form-5471-schedule-p.3.part2.6_col_j": 97407,
+      // Line 6, column (k) — Total previously taxed E&P (combine lines 1c through 5) (Total)
+      "form-5471-schedule-p.3.part2.6_col_k": 97407,
+      // Line 7, column (j) — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3)
+      "form-5471-schedule-p.3.part2.7_col_j": 90850,
+      // Line 7, column (k) — Amounts reclassified to section 959(c)(2) E&P from section 959(c)(3)
+      "form-5471-schedule-p.3.part2.7_col_k": 90850,
+      // Line 8, column (j) — Actual distributions of previously taxed E&P (Section 951(a)(1)(A) PT
+      "form-5471-schedule-p.3.part2.8_col_j": -7311,
+      // Line 8, column (k) — Actual distributions of previously taxed E&P (Total)
+      "form-5471-schedule-p.3.part2.8_col_k": -7311,
+      // Line 12, column (j) — Balance at beginning of next year (combine lines 6 through 11) (Sect
+      "form-5471-schedule-p.3.part2.12_col_j": 180946,
+      // Line 12, column (k) — Balance at beginning of next year (combine lines 6 through 11) (Tota
+      "form-5471-schedule-p.3.part2.12_col_k": 180946,
+    },
+  },
+  "form-5471-schedule-q": {
+    engineFields: {
+      // Line 1a, column (ii) — Gross Income: Dividends, Interest, Rents, Royalties, & Annuities (T
+      "form-5471-schedule-q.0.line.1a_col_ii": 10200,
+      // Line 1a(1), column (ii) — Gross Income
+      "form-5471-schedule-q.0.line.1a_1_col_ii": 10200,
+      // Line 1b, column (ii) — Gross Income: Net Gain From Certain Property Transactions (Total)
+      "form-5471-schedule-q.0.line.1b_col_ii": 1600,
+      // Line 1b(1), column (ii) — Gross Income
+      "form-5471-schedule-q.0.line.1b_1_col_ii": 1600,
+      // Line 1d, column (ii) — Gross Income: Net Foreign Currency Gain (Total)
+      "form-5471-schedule-q.0.line.1d_col_ii": -200,
+      // Line 1d(1), column (ii) — Gross Income
+      "form-5471-schedule-q.0.line.1d_1_col_ii": -200,
+      // Line 1f, column (ii) — Gross Income: Other Foreign Personal Holding Company Income (Total)
+      "form-5471-schedule-q.0.line.1f_col_ii": 900,
+      // Line 1f(1), column (ii) — Gross Income
+      "form-5471-schedule-q.0.line.1f_1_col_ii": 900,
+      // Line 1a, column (xi) — Net Income (column (ii) less columns (iii) through (x)): Dividends,
+      "form-5471-schedule-q.1.line.1a_col_xi": 10200,
+      // Line 1a, column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)):
+      "form-5471-schedule-q.1.line.1a_col_xvi": 10200,
+      // Line 1a(1), column (xi) — Net Income (column (ii) less columns (iii) through (x)): Dividen
+      "form-5471-schedule-q.1.line.1a_1_col_xi": 10200,
+      // Line 1a(1), column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)
+      "form-5471-schedule-q.1.line.1a_1_col_xvi": 10200,
+      // Line 1b, column (xi) — Net Income (column (ii) less columns (iii) through (x)): Net Gain F
+      "form-5471-schedule-q.1.line.1b_col_xi": 1600,
+      // Line 1b, column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)):
+      "form-5471-schedule-q.1.line.1b_col_xvi": 1600,
+      // Line 1b(1), column (xi) — Net Income (column (ii) less columns (iii) through (x)): Net Gai
+      "form-5471-schedule-q.1.line.1b_1_col_xi": 1600,
+      // Line 1b(1), column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)
+      "form-5471-schedule-q.1.line.1b_1_col_xvi": 1600,
+      // Line 1d, column (xi) — Net Income (column (ii) less columns (iii) through (x)): Net Foreig
+      "form-5471-schedule-q.1.line.1d_col_xi": -200,
+      // Line 1d, column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)):
+      "form-5471-schedule-q.1.line.1d_col_xvi": -200,
+      // Line 1d(1), column (xi) — Net Income (column (ii) less columns (iii) through (x)): Net For
+      "form-5471-schedule-q.1.line.1d_1_col_xi": -200,
+      // Line 1d(1), column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)
+      "form-5471-schedule-q.1.line.1d_1_col_xvi": -200,
+      // Line 1f, column (xi) — Net Income (column (ii) less columns (iii) through (x)): Other Fore
+      "form-5471-schedule-q.1.line.1f_col_xi": 900,
+      // Line 1f, column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)):
+      "form-5471-schedule-q.1.line.1f_col_xvi": 900,
+      // Line 1f(1), column (xi) — Net Income (column (ii) less columns (iii) through (x)): Other F
+      "form-5471-schedule-q.1.line.1f_1_col_xi": 900,
+      // Line 1f(1), column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)
+      "form-5471-schedule-q.1.line.1f_1_col_xvi": 900,
+      // Line 1g, column (ii) — Gross Income: Foreign Base Company Sales Income (Total)
+      "form-5471-schedule-q.2.line.1g_col_ii": 186000,
+      // Line 1g, column (iii) — Definitely Related Expenses: Foreign Base Company Sales Income (To
+      "form-5471-schedule-q.2.line.1g_col_iii": 106800,
+      // Line 1g(1), column (ii) — Gross Income
+      "form-5471-schedule-q.2.line.1g_1_col_ii": 186000,
+      // Line 1g(1), column (iii) — Definitely Related Expenses
+      "form-5471-schedule-q.2.line.1g_1_col_iii": 106800,
+      // Line 5, column (ii) — Gross Income: Total
+      "form-5471-schedule-q.2.line.5_col_ii": 198500,
+      // Line 5, column (iii) — Definitely Related Expenses: Total
+      "form-5471-schedule-q.2.line.5_col_iii": 106800,
+      // Line 1g, column (x) — Other Current Year Taxes: Foreign Base Company Sales Income (Total)
+      "form-5471-schedule-q.3.line.1g_col_x": 10700,
+      // Line 1g, column (xi) — Net Income (column (ii) less columns (iii) through (x)): Foreign Ba
+      "form-5471-schedule-q.3.line.1g_col_xi": 68500,
+      // Line 1g, column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)):
+      "form-5471-schedule-q.3.line.1g_col_xvi": 68500,
+      // Line 1g(1), column (x) — Other Current Year Taxes: Foreign Base Company Sales Income
+      "form-5471-schedule-q.3.line.1g_1_col_x": 10700,
+      // Line 1g(1), column (xi) — Net Income (column (ii) less columns (iii) through (x)): Foreign
+      "form-5471-schedule-q.3.line.1g_1_col_xi": 68500,
+      // Line 1g(1), column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)
+      "form-5471-schedule-q.3.line.1g_1_col_xvi": 68500,
+      // Line 5, column (x) — Other Current Year Taxes: Total
+      "form-5471-schedule-q.3.line.5_col_x": 10700,
+      // Line 5, column (xi) — Net Income (column (ii) less columns (iii) through (x)): Total
+      "form-5471-schedule-q.3.line.5_col_xi": 81000,
+      // Line 5, column (xvi) — Net Income After Loss Allocation (column (xi) minus column (xv)): T
+      "form-5471-schedule-q.3.line.5_col_xvi": 81000,
+    },
+  },
+  "form-5471-schedule-r": {
+    engineFields: {
+      // Line 1, column (c) — Amount of distribution in foreign corporation’s functional currency
+      "form-5471-schedule-r.0.line.1_col_c": 6755,
+      // Line 1, column (d) — Amount of E&P distribution in foreign corporation’s functional curren
+      "form-5471-schedule-r.0.line.1_col_d": 6755,
+    },
+  },
+  "form-8992": {
+    engineFields: {
+      // verified zero
+      "form-8992.0.part1.3_net_cfc_tested_income": 0,
+    },
+  },
 };
 
 export function aeldraExpected(formId: string): ExpectedResults {

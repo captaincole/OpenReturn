@@ -6,7 +6,7 @@ She manages a shipping line (a W-2) and owns and runs a shipyard, an S corporati
 
 Her business losses pass the $313,000 threshold, so federal Form 461 and California's FTB 3461 each figure an excess business loss. They differ by $3,000: Form 461 puts every capital loss on line 11, while FTB 3461 keeps a capital loss in the business loss when the business capital loss is $3,000 or more (ca-3461-inst-2025::sec::line-11::b01). Schedule CA line 8p takes the federal adjustment out (column B) and adds California's (column C), so California AGI is $3,000 above federal AGI. She has no carryover from 2024 (line 14b blank). The sister scenario `nisao` covers a carryover.
 
-The documents have no PDFs: their facts are the boxes as they would print them. The answers the forms read: the rental is not a trade or business, the royalty is portfolio income, the $6,000 recovery is business income (line 8), the business capital loss is $5,000, and no FTB 3461 carryover from 2024.
+The documents have no PDFs: their facts are the boxes as they would print them. The answers the forms read: the rental is not a trade or business, the royalty is portfolio income, the $6,000 recovery is business income (line 8), the business capital loss is $5,000, and no FTB 3461 carryover from 2024. She files no FTB 3801 (`decisions.scope.must_file_3801` is no): she has no passive loss, because the rental has net income and the shipyard is not a passive activity.
 
 ## Inputs
 
