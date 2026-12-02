@@ -38,7 +38,7 @@ None. No two official texts point different ways on this form, so the form has n
 
 ### Proposals for a discussion
 
-- **Line 3, the prior-year business loss.** Before: line 3 takes only a K-1's carried basis loss (`qbi/resolveInfo.ts`); with none, line 3 is `unsupported` on every return with a business (hattori's Schedule C among them), and line 4 counts it as 0. After: one stated answer next to `qbi.reit_ptp_loss_carryforward` (`qbi.business_loss_carryforward`, last year's Form 8995 line 16 or Schedule C (Form 8995-A) line 6), read by Form 8995 line 3 and Schedule C (Form 8995-A) line 2 in one change, with a rule for how it combines with the K-1 part. Not done here: the fact kind file must stay identical to the Form 8995-A lane's copy, and that lane owns Schedule C (Form 8995-A).
+- **Line 3, the prior-year business loss — done.** One stated answer, `qbi.prior_year_loss_carryforward` (`facts/kinds/qbiLossCarryforward.ts`): last year's Form 8995 line 16 or Schedule C (Form 8995-A) line 6. Form 8995 line 3 and Schedule C (Form 8995-A) line 2 both read it with `carryforwardFromPriorYears` (`8995-a-schedule-c/lines.ts`), which adds a K-1's carried basis loss. Absent means none, so line 3 is blank.
 - **An attached statement.** Before: a form with more rows than it prints marks the overflow `unsupported` (Form 8995 row v, FTB 3885A). After: the engine writes a statement page (name, TIN and amount for each extra business) next to the form, so a sixth business needs no manual edit.
 
 ## Confidence
@@ -46,7 +46,7 @@ None. No two official texts point different ways on this form, so the form has n
 | Field group | Confidence |
 | --- | --- |
 | Header, line 1 rows, lines 2, 4, 5 | stated rule (earlier work) |
-| Line 3 | stated rule; the prior-year line 16 case is a gap |
+| Line 3 | stated rule (stated answer and a K-1's carried loss) |
 | Line 6 | stated rule (REIT dividends only; no PTP) |
 | Line 7 | stated rule (stated answer, face and line-7 text) |
 | Lines 8, 9, 17 | stated rule (form arithmetic) |

@@ -17,6 +17,11 @@ export const egeaninDecisions: AIDecisionRow[] = [
   dec("decisions.itemize_vs_standard", "standard", "The standard deduction is larger."),
   dec("decisions.scope.must_file_ca_540", true, "Full-year California resident."),
   dec("decisions.scope.ca_residency", "full_year", "Lived in Long Beach all of 2025."),
+  dec(
+    "decisions.scope.must_file_3801",
+    false,
+    "No passive loss: the rental has net income, the shipyard is not passive and there is no carryover.",
+  ),
   dec("decisions.scope.mailing_same_as_principal_residence", true, "Mailing address is the home."),
   dec("decisions.scope.use_tax_zero_reason", "no_use_tax_owed", "No out-of-state purchases."),
   dec("decisions.refund.refund_full_overpayment_federal", true, "Refund any overpayment."),

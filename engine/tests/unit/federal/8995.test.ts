@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   makeBusinessFactKey,
   makeDividendFactKey,
+  QBI_LOSS_CARRYFORWARD_KEY,
   type BusinessFactValue,
   type DividendFactValue,
 } from "../../../src/facts/index.js";
@@ -120,5 +121,29 @@ describe("Form 8995", () => {
     expect(
       ["line.1i_c", "line.2", "line.4", "line.10", "line.15", "line.16"].map(form.value),
     ).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
+  });
+
+  // Line 3 (irs-8995-inst-2025::sec::line-3::b01): last year's line 16, a stated answer.
+  const carryforward = (amount: number) =>
+    row("self_employment", QBI_LOSS_CARRYFORWARD_KEY, amount);
+
+  it("subtracts a stated carryforward on line 3 from line 2", () => {
+    const form = form8995([business("design", { grossReceipts: 150 }), carryforward(100)]);
+    expect(form.files).toBe(true);
+    expect(["line.2", "line.3", "line.4", "line.5", "line.16"].map(form.value)).toEqual([
+      150, 100, 50, 10, 0,
+    ]);
+  });
+
+  it("carries the rest forward on line 16 when the carryforward is larger", () => {
+    const form = form8995([business("design", { grossReceipts: 150 }), carryforward(400)]);
+    expect(["line.2", "line.3", "line.4", "line.5", "line.16"].map(form.value)).toEqual([
+      150, 400, 0, 0, 250,
+    ]);
+  });
+
+  it("leaves line 3 blank with no carryforward stated", () => {
+    const form = form8995([business("design", { grossReceipts: 150 })]);
+    expect(["line.3", "line.4"].map(form.value)).toEqual([undefined, 150]);
   });
 });

@@ -12,6 +12,7 @@ import {
   type RetirementDistributionFactValue,
   type TaxFavoredAccountsFactValue,
 } from "../../facts/index.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { atLeast } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import type { Unsupported } from "../../types.js";
@@ -32,7 +33,7 @@ export const ABLE_ANNUAL_LIMIT = 19000;
 export const EDUCATION_DISTRIBUTION_GAP =
   "A taxable distribution from a Coverdell ESA, a QTP or an ABLE account: the engine reads no Form 1099-Q or 1099-QA and does not figure the taxable earnings (Schedule 1 line 8z or 8q), so Part II is not figured.";
 export const SPOUSE_HSA_GAP =
-  "The spouse states an HSA excess, but the engine's Form 8889 is the taxpayer's, so the spouse's Part VII is not figured.";
+  "The spouse states an HSA excess: Part VII is figured from the taxpayer's Form 8889 only, so the spouse's Part VII is not figured.";
 export const TWO_MSA_HOLDERS_GAP =
   "Both spouses hold an Archer MSA: the engine figures one Form 8853, so Part VI cannot tell whose contributions are whose.";
 export const EMPLOYER_EXCESS_GAP =
@@ -127,9 +128,14 @@ function partVII(
   // Stated HSA contributions with no coverage answer: the limit (line 12) is not known yet.
   if (!files && inputs.factByKey.has(HSA_COVERAGE_KEYS.ownContributions))
     return { kind: "waits", keys: [HSA_COVERAGE_KEYS.coverageType] };
-  const lines = files ? form8889Lines(info) : undefined;
-  if (files && lines === undefined)
-    return prior > 0 ? { kind: "waits", keys: [] } : { kind: "blank" };
+  const figured = files ? form8889Lines(info) : "none";
+  if (figured === "waits") {
+    // Lines 2, 8 or 12 of Form 8889 wait: Part VII waits for the same answers.
+    const keys = [...(info.missingInputs?.["form-8889"] ?? [])];
+    return prior > 0 || keys.length > 0 ? { kind: "waits", keys } : { kind: "blank" };
+  }
+  if (isUnsupported(figured)) return { kind: "gap", reason: figured.reason };
+  const lines = figured === "none" ? undefined : figured;
   const excess2025 = lines === undefined ? 0 : atLeast(0, lines.line2 - lines.line12);
   const employerExcess = lines !== undefined && lines.line9 > lines.line8;
   if (employerExcess) return { kind: "gap", reason: EMPLOYER_EXCESS_GAP };

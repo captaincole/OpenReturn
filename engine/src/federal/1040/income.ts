@@ -8,6 +8,7 @@ import { files2555 } from "../2555/results.js";
 import { files4563, form4563Line15Total, incomeNotExcludedGap } from "../4563/results.js";
 import { line1fFrom8839, socialSecurityGapFrom8839 } from "../8839/receivers.js";
 import { expatriationIncomeGap } from "../8854/gaps.js";
+import { line4bWithFundingDistribution } from "../8889/receivers.js";
 import { line4bWithForm8915F, line5bWithForm8915F } from "../8915-f/receivers.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { roundedWithReceived } from "../passThrough/receipts.js";
@@ -128,10 +129,11 @@ export const line4a = (_: unknown, info: Form1040FilingInfo) =>
  * Part I applies (Part III's line 25c is in `taxable`). Two filers: both
  * forms' lines, figured from the answers (8606 lines.ts). With a Form 8915-F,
  * its line 26 and the IRA part of line 32 replace the 1099-R amounts it
- * reports (federal/8915-f/receivers.ts).
+ * reports (federal/8915-f/receivers.ts). A qualified HSA funding distribution
+ * (Form 8889 line 10) makes it a gap (federal/8889/receivers.ts).
  */
 export function line4b(form: Form, info: Form1040FilingInfo) {
-  const rows = line4bFromRows(form, info);
+  const rows = line4bWithFundingDistribution(line4bFromRows(form, info), info);
   const disaster = info.form8915FReturn;
   if (!disaster) return rows;
   return line4bWithForm8915F(rows, info.iraDistributions !== undefined, form, disaster);

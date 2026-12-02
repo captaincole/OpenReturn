@@ -61,7 +61,8 @@ const NONRESIDENT_RETURN = unsupported(
 /*
  * Line 15 with no qualification record: the renter's credit is asked on Form
  * 540 2EZ only, so a Form 540 return within the income limit does not know
- * whether it applies (Form 540 line 46 has the same gap).
+ * whether it applies. Form 540 line 46 takes this line when Schedule P (540)
+ * is completed; without it, no record leaves line 46 blank (540/rentersCredit.ts).
  */
 export const NO_RENTERS_RECORD = unsupported(
   "Nonrefundable Renter's Credit eligibility requires income limits, rent paid, landlord details, and rental address data — no fact ingestion path or scenario built for this yet.",

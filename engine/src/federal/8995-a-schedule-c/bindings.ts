@@ -3,14 +3,24 @@
  */
 
 import { defineForm } from "../../defineForm.js";
-import { atLeast, roundDollars, sum } from "../../money.js";
+import { roundDollars } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import { needsScheduleA, partIBusinesses } from "../8995-a/lines.js";
 import { scheduleAAmount } from "../8995-a/schedules.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import { namesOnReturn } from "../returnNames.js";
+import { carriedQbiLosses, carryforwardGap } from "./carryforward.js";
 import type { Form8995AScheduleCFilingInfo } from "./filingInfo.js";
+import {
+  adjustedQbi,
+  carryforwardFromPriorYears,
+  lossesNetted,
+  netLossCarryforward,
+  nettingShare,
+  totalIncome,
+  totalLosses,
+} from "./lines.js";
 import type { Form8995AScheduleC } from "./types.js";
 
 type Read = Record<string, unknown>;
@@ -44,31 +54,56 @@ function columnA(form: Read, info: Info): number[] | undefined {
 const rowAt = (form: Read, row: Row) => num(form[`0.line.1_col_a_qbi_${row}`]);
 
 /*
- * Column (b): line 5 apportioned among the trades with QBI, in proportion to it.
- * Each share is the rounded running total less the one before it, so the shares
- * add up to line 5 exactly.
+ * Line 2 (carryforward.ts): the stated carryforward and the K-1s' carried
+ * qualified losses; blank when there is none. It waits with the rows of
+ * column (a), so a K-1 that waits does not leave out its part.
  */
-function lossNetting(form: Read, info: Info, row: Row): number | undefined {
-  const amounts = columnA(form, info);
-  const line4 = num(form["0.line.4_total_income"]);
-  const line5 = num(form["0.line.5_losses_netted"]);
-  const index = ROWS.indexOf(row);
-  if (!amounts || line4 === undefined || line5 === undefined) return undefined;
-  if (!(amounts[index] > 0)) return undefined;
-  const runningShare = (count: number) => {
-    const income = sum(...amounts.slice(0, count).map((amount) => atLeast(0, amount)));
-    return roundDollars((line5 * income) / line4);
-  };
-  return runningShare(index + 1) - runningShare(index);
+function line2(form: Read, info: Info): number | Unsupported | undefined {
+  const gap = carryforwardGap(form, info);
+  if (gap) return gap;
+  if (!columnA(form, info)) return undefined;
+  return carryforwardFromPriorYears(
+    info.priorYearQbiLossCarryforward,
+    carriedQbiLosses(form, info),
+  );
+}
+
+/* Lines 3 to 6 and columns (b) and (c) add line 2: its gap is theirs. */
+function withCarryforward<T>(
+  form: Read,
+  info: Info,
+  line: () => T | undefined,
+): T | Unsupported | undefined {
+  return carryforwardGap(form, info) ?? line();
+}
+
+// Line 3: the negative rows of column (a), and line 2 (blank adds nothing).
+function line3(form: Read, info: Info): number | Unsupported | undefined {
+  return withCarryforward(form, info, () => {
+    const amounts = columnA(form, info);
+    return amounts && totalLosses(amounts, num(form["0.line.2_prior_year_carryforward"]));
+  });
+}
+
+// Column (b): line 5 apportioned among the trades with QBI (lines.ts nettingShare).
+function lossNetting(form: Read, info: Info, row: Row): number | Unsupported | undefined {
+  return withCarryforward(form, info, () => {
+    const amounts = columnA(form, info);
+    const line4 = num(form["0.line.4_total_income"]);
+    const line5 = num(form["0.line.5_losses_netted"]);
+    if (!amounts || line4 === undefined || line5 === undefined) return undefined;
+    return nettingShare(amounts, line4, line5, ROWS.indexOf(row));
+  });
 }
 
 // Column (c): (a) less the reduction in (b); zero or less enters -0-.
-function adjustedQbi(form: Read, row: Row): number | undefined {
-  const qbi = rowAt(form, row);
-  if (qbi === undefined) return undefined;
-  if (qbi <= 0) return 0;
-  const reduction = num(form[`0.line.1_col_b_loss_netting_${row}`]);
-  return reduction === undefined ? undefined : atLeast(0, qbi - reduction);
+function adjustedQbiIn(form: Read, info: Info, row: Row): number | Unsupported | undefined {
+  return withCarryforward(form, info, () => {
+    const qbi = rowAt(form, row);
+    return qbi === undefined
+      ? undefined
+      : adjustedQbi(qbi, num(form[`0.line.1_col_b_loss_netting_${row}`]));
+  });
 }
 
 function rowName(form: Read, info: Info, row: Row): string | undefined {
@@ -85,6 +120,25 @@ function qbiIn(form: Read, info: Info, row: Row): number | Unsupported | undefin
   return qbiBeforeNetting(form, info, business);
 }
 
+// Lines 3, 5 and 6 print in parentheses: positive amounts here.
+function line5(form: Read, info: Info): number | Unsupported | undefined {
+  return withCarryforward(form, info, () => {
+    const total = num(form["0.line.3_total_losses"]);
+    const income = num(form["0.line.4_total_income"]);
+    return total === undefined || income === undefined ? undefined : lossesNetted(total, income);
+  });
+}
+
+function line6(form: Read, info: Info): number | Unsupported | undefined {
+  return withCarryforward(form, info, () => {
+    const total = num(form["0.line.3_total_losses"]);
+    const netted = num(form["0.line.5_losses_netted"]);
+    return total === undefined || netted === undefined
+      ? undefined
+      : netLossCarryforward(total, netted);
+  });
+}
+
 export function register(): void {
   defineForm<Form8995AScheduleC, Form8995AScheduleCFilingInfo>("form-8995-a-schedule-c", {
     bindings: {
@@ -94,40 +148,23 @@ export function register(): void {
       "0.line.1_name_a": (form, info) => rowName(form, info, "a"),
       "0.line.1_col_a_qbi_a": (form, info) => qbiIn(form, info, "a"),
       "0.line.1_col_b_loss_netting_a": (form, info) => lossNetting(form, info, "a"),
-      "0.line.1_col_c_adjusted_qbi_a": (form) => adjustedQbi(form, "a"),
+      "0.line.1_col_c_adjusted_qbi_a": (form, info) => adjustedQbiIn(form, info, "a"),
       "0.line.1_name_b": (form, info) => rowName(form, info, "b"),
       "0.line.1_col_a_qbi_b": (form, info) => qbiIn(form, info, "b"),
       "0.line.1_col_b_loss_netting_b": (form, info) => lossNetting(form, info, "b"),
-      "0.line.1_col_c_adjusted_qbi_b": (form) => adjustedQbi(form, "b"),
+      "0.line.1_col_c_adjusted_qbi_b": (form, info) => adjustedQbiIn(form, info, "b"),
       "0.line.1_name_c": (form, info) => rowName(form, info, "c"),
       "0.line.1_col_a_qbi_c": (form, info) => qbiIn(form, info, "c"),
       "0.line.1_col_b_loss_netting_c": (form, info) => lossNetting(form, info, "c"),
-      "0.line.1_col_c_adjusted_qbi_c": (form) => adjustedQbi(form, "c"),
-      // Line 2 is unsupported (no carryforward fact), so it adds nothing to line 3.
-      "0.line.3_total_losses": (form, info) => {
-        const amounts = columnA(form, info);
-        return amounts && 0 - sum(0, ...amounts.filter((amount) => amount < 0));
-      },
+      "0.line.1_col_c_adjusted_qbi_c": (form, info) => adjustedQbiIn(form, info, "c"),
+      "0.line.2_prior_year_carryforward": (form, info) => line2(form, info),
+      "0.line.3_total_losses": (form, info) => line3(form, info),
       "0.line.4_total_income": (form, info) => {
         const amounts = columnA(form, info);
-        return amounts && sum(0, ...amounts.filter((amount) => amount > 0));
+        return amounts && totalIncome(amounts);
       },
-      // Lines 3, 5 and 6 print in parentheses: positive amounts here.
-      "0.line.5_losses_netted": (form) => {
-        const line3 = num(form["0.line.3_total_losses"]);
-        const line4 = num(form["0.line.4_total_income"]);
-        return line3 === undefined || line4 === undefined ? undefined : Math.min(line3, line4);
-      },
-      "0.line.6_net_loss_carryforward": (form) => {
-        const line3 = num(form["0.line.3_total_losses"]);
-        const line5 = num(form["0.line.5_losses_netted"]);
-        return line3 === undefined || line5 === undefined ? undefined : atLeast(0, line3 - line5);
-      },
-    },
-
-    unsupported: {
-      "0.line.2_prior_year_carryforward":
-        "No fact gives a qualified business net loss carryforward from prior years (last year's Schedule C (Form 8995-A) line 6 or Form 8995 line 16).",
+      "0.line.5_losses_netted": (form, info) => line5(form, info),
+      "0.line.6_net_loss_carryforward": (form, info) => line6(form, info),
     },
   });
 }
