@@ -4,6 +4,7 @@ import type {
   K1Form,
   K1HoldingFactValue,
   Section199AStatement,
+  StockBasisAnswers,
 } from "../../../../src/facts/index.js";
 import { rowFor, type BoxRow } from "../../../../src/federal/passThrough/boxTable.js";
 import { labelOf } from "../../../../src/federal/passThrough/itemTypes.js";
@@ -42,6 +43,11 @@ function entityFor(form: K1Form, row: BoxRow, amount: number): PassThroughEntity
     partnershipBasisAtStart: 50000,
     allInvestmentAtRisk: true,
   };
+  /* The Form 7203 answers: one loan at full basis, and no basis effect of a credit. */
+  const stockBasis: StockBasisAnswers = {
+    loans: [{ kind: "formal_note", balanceAtStart: 5000, debtBasisAtStart: 5000 }],
+    adjustments: { businessCreditReduction: 0, creditRecapture: 0 },
+  };
   const key = `k1.test.${row.box}${row.code ?? ""}`;
   return {
     key,
@@ -51,6 +57,7 @@ function entityFor(form: K1Form, row: BoxRow, amount: number): PassThroughEntity
     ein: k1.entityEin,
     k1,
     holding,
+    stockBasis,
     items: itemsOf(key, k1),
     priorYearItems: [],
   };
@@ -155,6 +162,7 @@ describe("the box tables", () => {
       "1120-S box 16 code B (other_tax_exempt_income)",
       "1120-S box 16 code C (nondeductible_expenses)",
       "1120-S box 16 code D (distribution)",
+      "1120-S box 16 code E (loan_repayment)",
       "1120-S box 16 code F (foreign_tax_paid)",
       "1120-S box 17 code E (low_income_housing_recapture_42j5)",
       "1120-S box 17 code F (low_income_housing_recapture)",

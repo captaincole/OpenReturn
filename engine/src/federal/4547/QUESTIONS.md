@@ -22,15 +22,18 @@ For docs/law-findings.md: the statute defines the eligible child as "a qualifyin
 7. **Who is authorized when both elections are made.** Done: opening only takes the priority list "legal guardian, parent, adult sibling, or grandparent" (`irs-4547-inst-2025::sec::authorized-individual::b01`); both elections take "an individual who anticipates that the child will be his or her qualifying child" (`::b03`). A checked line 7 also checks line 6, with no priority-list answer.
 8. **A foreign address for a child.** Done: lines 5d to 5f stay blank for a foreign address, and lines 5h and 5i print only when stated; some countries have no province or postal code ("Follow the country's practice", `irs-4547-inst-2025::sec::part-ii-child-s-information::b01`).
 9. **More than two children.** Done: each elector's children fill copies of two columns each ("attach as many copies of Form 4547 as are needed", `irs-4547-inst-2025::sec::part-ii-child-s-information::b01`), with the copies mechanism.
+10. **The paid preparer section.** Done with a stated answer: "If Form 4547 is filed by a paid preparer, the paid preparer may complete this section" (`irs-4547-inst-2025::sec::paid-preparer-section::b01`). The fact `trump_account.paid_preparer` holds the preparer's name, PTIN, self-employed box and firm lines; every copy prints it (`preparer.ts`). No fact means the filer prepares the form, so the section is blank. The engine never asks whether a preparer was paid, as for Form 8867. Changes dollars: no.
+11. **What a stated preparer must give.** Own reading, no text: the form asks the fact again while the name or the PTIN is missing, or while a stated firm EIN or phone is not readable. The firm's lines print only as stated. A PTIN is read as "P" and 8 digits. Changes dollars: no.
+12. **The self-employed box.** Own reading: "Check if self-employed" (the form face) is unchecked unless the fact says `selfEmployed: true`. Changes dollars: no.
 
 ## Pattern change
 
-1. **Preparer facts.** Before: no fact holds the paid preparer, so the preparer block (7 fields) is unsupported here and on Form 1040 ("the paid preparer may complete this section", `irs-4547-inst-2025::sec::paid-preparer-section::b01`). After: one fact kind for the preparer (name, PTIN, firm, EIN, address, phone, self-employed) fills this block and the same block on every form.
+1. **Preparer facts.** Before this change: no fact held the paid preparer, so the preparer block (7 fields) was unsupported here, and it still is on Form 1040. Now: a form-scoped stated fact (`trump_account.paid_preparer`) fills this block, as `form_8867.preparer` fills Form 8867's header. A shared fact kind for the preparer would fill the same block on every form.
 2. **A foreign home address.** Before: the identity facts hold a U.S. address only, so the Part I foreign address boxes (3 fields) are unsupported without a U.S. state and blank with one. After: identity keys for a foreign country, province and postal code fill Part I here and the same boxes on Form 1040.
 
 ## Proposals for a discussion
 
-- **Preparer facts.** One fact kind for the paid preparer would fill this block and the same block on Form 1040 and other forms. It changes how every form's signing block works, so it waits for a person.
+- **Preparer facts.** One shared fact kind for the paid preparer would fill this block and the same block on Form 1040 and other forms; `trump_account.paid_preparer` would then read from it. It changes how every form's signing block works, so it waits for a person.
 - **A foreign home address.** Identity keys for a foreign country, province and postal code would fill Part I here and the same boxes on Form 1040. It changes the identity facts, so it waits for a person.
 
 ## Second opinions
@@ -51,4 +54,4 @@ For docs/law-findings.md: the statute defines the eligible child as "a qualifyin
 | Line 6                                                 | stated rule, with one decision (4547-1)                             |
 | Line 7                                                 | stated rule, with one decision (4547-2); the year comes from item 1 |
 | Copies (two children, one elector)                     | stated rule                                                       |
-| Paid preparer block                                    | unsupported                                                       |
+| Paid preparer block                                    | stated rule (stated answers; blank with no preparer), items 10 to 12 |
