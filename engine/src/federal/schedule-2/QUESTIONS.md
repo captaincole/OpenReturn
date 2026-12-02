@@ -25,6 +25,20 @@ Each item: the source text, the default the engine applies, and whether it chang
 11. **Lines with no sending form.** Lines 17a, 17e, 17f, 17n, 17p, 17q, 17z and 20 were gaps with no sending form, so that no scenario's result changed while those forms had no rules. Now each sending form has rules, and a line with nothing to report is blank. Changes dollars: no.
 
 12. **Line 17z and Form 8978.** The Negative Form 8978 Adjustment Worksheet adds the chapter 1 taxes of Part II (`::line-19-2::b01`, `::b02`). Default: a stated other tax on line 17z is not added to the worksheet's line 1; only Form 8621's "1294DT" is. Changes dollars: yes, only with a negative Form 8978 adjustment next to a stated chapter 1 tax on line 17z.
+13. **Line 17m, the rate.** Source: "Enter any excise tax on insider stock compensation from an expatriated corporation. See section 4985" (`irs-1040-inst-2025::sec::line-17m::b01`); no rate is printed. The statute: "the rate of tax specified in section 1(h)(1)(D)" (`usc-26-2025::sec::s4985::a`), which is "20 percent" (`usc-26-2025::sec::s1::h-1-D`). Default: 20%. The blind fill used 15%, the rate of section 1(h)(1)(C), from memory. Changes dollars: yes, 5 points of the value (on $87,500, $17,500 against $13,125).
+
+14. **Line 15, the underpayment rate.** Source: "the underpayment rate in effect under section 6621(a)(2) for the month with or within which the taxable year ends" (`usc-26-2025::sec::s453a::c-2`). No Schedule 2 or Pub. 537 text prints the rate. Default: 7% for December 2025, from the committed table (`data/underpaymentRates.ts`, the same rate as `irs-2210-inst-2025::sec::tax-year-2025::b04`). Changes dollars: yes, if the table is wrong.
+
+15. **Line 15 and the net investment income tax.** Source: "the maximum rate of tax in effect under section 1 or 11" (`usc-26-2025::sec::s453a::c-3`). Default: 37% and 20%, without the 3.8% of section 1411, which is not section 1. Changes dollars: yes, 3.8 points of the deferred tax liability, if the 3.8% counts.
+
+16. **Line 15, rounding with several obligations.** Default: the interest of each obligation keeps its cents and the line's total is rounded once (1040 rule for sums). On two notes of $2,333.33 and $2,158.33, the line is $4,492; rounding each note first gives $4,491. Changes dollars: $1 at most per obligation.
+
+17. **Line 17h, code Z next to Form 1099-MISC box 15.** Default: the two amounts are added; the engine assumes no payer reports the same income on both. Changes dollars: yes, 20% of any amount reported twice.
+
+## Second opinions
+
+- **PolicyEngine-US 2.162.1 (commit 50af7fba69).** It models no line of Part II from 13 to 17z: `unreported_payroll_tax` (Forms 4137 and 8919) and `recapture_of_investment_credit` are bare inputs with no formula, and section 453A, 409A, 457A, 4985, 4999 and 4970 taxes are absent. It adds them, the net investment income tax and the additional tax on retirement plans to the tax before refundable credits, as Form 1040 line 17 and line 23 do here. No constant or formula to compare; no difference.
+- **Other projects.** The repository names no other reference implementation (no Direct File checkout); none compared.
 
 ## Confidence by field group
 
