@@ -2,10 +2,16 @@
 
 import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
-import { unsupported } from "../../types.js";
 import { exclusionTotal, files2555, housingDeductionTotal } from "../2555/results.js";
 import { form4563Line15Total, form4563Waits } from "../4563/results.js";
 import type { Schedule1AFilingInfo } from "./filingInfo.js";
+import {
+  anyPartWaits,
+  carLoanGap,
+  partIIBindings,
+  partIIIBindings,
+  partIVBindings,
+} from "./parts.js";
 import type { FormSchedule1A } from "./types.js";
 
 // Part V (irs-1040-inst-2025::sec::part-v::b02): $6,000 per person, reduced 6% above the MAGI threshold.
@@ -13,17 +19,6 @@ const SENIOR_AMOUNT = 6000;
 const SENIOR_PHASEOUT_RATE = 0.06;
 const SENIOR_THRESHOLD = 75000;
 const SENIOR_THRESHOLD_MFJ = 150000;
-
-const NO_FORM_2555_LINE_45 =
-  "No Form 2555 foreign earned income exclusion facts or scenario exist yet.";
-const NO_FORM_2555_LINE_50 = "No Form 2555 foreign housing deduction facts or scenario exist yet.";
-
-const NO_TIPS =
-  "No fact or decision says which tips are qualified tips (a listed tipped occupation), so Part II never applies.";
-const NO_OVERTIME =
-  "No fact records qualified overtime compensation (the FLSA premium over the regular rate), so Part III never applies.";
-const NO_CAR_LOAN =
-  "No fact records qualified passenger vehicle loan interest or the vehicle's VIN, so Part IV never applies.";
 
 interface SeniorClaims {
   you: boolean;
@@ -67,14 +62,25 @@ export function register(): void {
         return typeof agi === "number" ? agi : undefined;
       },
       /*
+       * Line 2a: "Enter any income from Puerto Rico that you excluded"
+       * (irs-1040s1a-face-2025::sec::face-part-i::b01), a stated answer of a bona
+       * fide resident (irs-1040-inst-2025::sec::part-i::b01); blank with none.
+       */
+      "0.line.2a_puerto_rico_excluded_income": (_, info) => {
+        const excluded = info.schedule1A?.puertoRicoExcludedIncome;
+        return excluded !== undefined && excluded > 0 ? roundDollars(excluded) : undefined;
+      },
+      /*
        * MANUAL EDIT: lines 2b and 2c, "Enter the amount from Form 2555, line 45"
        * and "line 50" (irs-1040s1a-face-2025::sec::face-part-i::b01), every
-       * person's form. Without Form 2555 each keeps the reason it had.
+       * person's form. Blank without Form 2555: "If you ... aren't filing Form
+       * 2555 or 4563, then enter the amount from ... line 11b, on Schedule 1-A,
+       * line 3" (irs-1040-inst-2025::sec::part-i::b01).
        */
       "0.line.2b_form_2555_line_45": (form, info) =>
-        files2555(info) ? exclusionTotal(form, info) : unsupported(NO_FORM_2555_LINE_45),
+        files2555(info) ? exclusionTotal(form, info) : undefined,
       "0.line.2c_form_2555_line_50": (_, info) =>
-        files2555(info) ? housingDeductionTotal(info) : unsupported(NO_FORM_2555_LINE_50),
+        files2555(info) ? housingDeductionTotal(info) : undefined,
       // MANUAL EDIT: line 2d, "Enter the amount from Form 4563, line 15", every person's form; blank without it.
       "0.line.2d_form_4563_line_15": (_, info) => form4563Line15Total(info),
       // Part I: complete lines 2a–2e only with Puerto Rico, Form 2555 or Form 4563 exclusions.
@@ -93,6 +99,9 @@ export function register(): void {
         if (typeof line1 !== "number" || form4563Waits(info)) return undefined;
         return sum(line1, form["0.line.2e_total_excluded_income"]);
       },
+      ...partIIBindings(),
+      ...partIIIBindings(),
+      ...partIVBindings(),
       "1.line.31_magi_from_line_3": (form, info) => {
         const line3 = form["0.line.3_modified_agi"];
         return partVApplies(info) && typeof line3 === "number" ? line3 : undefined;
@@ -134,8 +143,14 @@ export function register(): void {
         ];
         return lines.some((line) => typeof line === "number") ? sum(...lines) : undefined;
       },
-      // An unfilled part adds nothing; blank when no part is filled.
-      "1.line.38_total_additional_deductions": (form) => {
+      /*
+       * An unfilled part adds nothing; blank when no part is filled. A part that
+       * waits for an answer leaves line 38 blank, and a Part IV gap is its gap.
+       */
+      "1.line.38_total_additional_deductions": (form, info) => {
+        const gap = carLoanGap(info);
+        if (gap) return gap;
+        if (anyPartWaits(info)) return undefined;
         const parts = [
           form["0.line.13_qualified_tips_deduction"],
           form["0.line.21_qualified_overtime_deduction"],
@@ -144,48 +159,6 @@ export function register(): void {
         ];
         return parts.some((part) => typeof part === "number") ? sum(...parts) : undefined;
       },
-    },
-
-    unsupported: {
-      "0.line.2a_puerto_rico_excluded_income":
-        "No fact records Puerto Rico income that a bona fide resident excluded.",
-      // Parts II–IV: fill each part only if it applies (part-ii::b02, part-iii::b01, part-iv::b01).
-      "0.line.4a_tips_form_w2_box_7": NO_TIPS,
-      "0.line.4b_tips_form_4137": NO_TIPS,
-      "0.line.4c_employee_qualified_tips": NO_TIPS,
-      "0.line.5_business_qualified_tips": NO_TIPS,
-      "0.line.6_total_qualified_tips": NO_TIPS,
-      "0.line.7_tips_capped_25000": NO_TIPS,
-      "0.line.8_modified_agi_tips": NO_TIPS,
-      "0.line.9_tips_magi_threshold": NO_TIPS,
-      "0.line.10_tips_magi_excess": NO_TIPS,
-      "0.line.11_tips_excess_thousands": NO_TIPS,
-      "0.line.12_tips_phaseout_reduction": NO_TIPS,
-      "0.line.13_qualified_tips_deduction": NO_TIPS,
-      "0.line.14a_overtime_form_w2_box_1": NO_OVERTIME,
-      "0.line.14b_overtime_form_1099": NO_OVERTIME,
-      "0.line.14c_total_qualified_overtime": NO_OVERTIME,
-      "0.line.15_overtime_capped": NO_OVERTIME,
-      "0.line.16_modified_agi_overtime": NO_OVERTIME,
-      "0.line.17_overtime_magi_threshold": NO_OVERTIME,
-      "0.line.18_overtime_magi_excess": NO_OVERTIME,
-      "0.line.19_overtime_excess_thousands": NO_OVERTIME,
-      "0.line.20_overtime_phaseout_reduction": NO_OVERTIME,
-      "0.line.21_qualified_overtime_deduction": NO_OVERTIME,
-      "1.line.22a_vehicle_vin_col_i": NO_CAR_LOAN,
-      "1.line.22a_interest_deducted_elsewhere_col_ii": NO_CAR_LOAN,
-      "1.line.22a_interest_schedule_1a_col_iii": NO_CAR_LOAN,
-      "1.line.22b_vehicle_vin_col_i": NO_CAR_LOAN,
-      "1.line.22b_interest_deducted_elsewhere_col_ii": NO_CAR_LOAN,
-      "1.line.22b_interest_schedule_1a_col_iii": NO_CAR_LOAN,
-      "1.line.23_total_car_loan_interest": NO_CAR_LOAN,
-      "1.line.24_car_interest_capped": NO_CAR_LOAN,
-      "1.line.25_magi_from_line_3": NO_CAR_LOAN,
-      "1.line.26_car_interest_threshold": NO_CAR_LOAN,
-      "1.line.27_magi_over_threshold": NO_CAR_LOAN,
-      "1.line.28_thousands_over_threshold": NO_CAR_LOAN,
-      "1.line.29_car_interest_phaseout": NO_CAR_LOAN,
-      "1.line.30_car_loan_interest_deduction": NO_CAR_LOAN,
     },
   });
 }

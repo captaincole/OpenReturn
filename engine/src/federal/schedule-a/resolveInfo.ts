@@ -22,6 +22,7 @@ import { giftDeduction, noncashGiftsTotal } from "../8283/lines.js";
 import { mortgageCreditReduction, type MortgageCreditReduction } from "../8396/resolveInfo.js";
 import { receivedOnReturn } from "../passThrough/receipts.js";
 import type { ScheduleAFilingInfo } from "./filingInfo.js";
+import { line8Answers, line8bAnswers } from "./line8Inputs.js";
 
 /*
  * irs-1040sa-inst-2025::sec::line-8::b03: interest is deductible on up to
@@ -205,6 +206,7 @@ function itemizerAnswers(
       : {}),
     /* Form 8396 line 3 comes off line 8a: the certificate is needed with a credit to use. */
     ...(credit.waits ? { [MORTGAGE_CREDIT_KEYS.certificate]: undefined } : {}),
+    ...line8bAnswers(inputs),
     "charitable.cash": num(inputs, "charitable.cash"),
     ...giftsOtherThanCashAnswers(inputs),
     "charitable.carryover": num(inputs, "charitable.carryover"),
@@ -265,6 +267,7 @@ export function resolveScheduleAInfo(inputs: ResolverInputs): ScheduleAFilingInf
   const mortgage = mortgageInterestWithinLimit(inputs, interestForm1098, principalForm1098);
   const credit = mortgageCreditReduction(inputs);
   const credited = lessMortgageCredit(mortgage.interest, credit);
+  const line8 = line8Answers(inputs);
   return {
     mustFile: { "schedule-a": resolution },
     /* The increased standard deduction prints no itemized line, so it asks none of their answers. */
@@ -279,9 +282,13 @@ export function resolveScheduleAInfo(inputs: ResolverInputs): ScheduleAFilingInf
     realEstateTaxes: num(inputs, "state_local_tax.real_estate"),
     personalPropertyTaxes: num(inputs, "state_local_tax.personal_property"),
     mortgageInterestForm1098: credited.interest,
+    /* A loan the line 8 box names is for Pub. 936, like one over the limit: the comparison leaves it to the CPA. */
     mortgageInterestWaits:
-      (interestForm1098 !== undefined && mortgage.interest === undefined) || credited.waits,
+      (interestForm1098 !== undefined && mortgage.interest === undefined) ||
+      credited.waits ||
+      line8.mixedUseGap !== undefined,
     mortgageCreditGap: credited.gap,
+    ...line8,
     mortgageInterestNotForm1098: num(inputs, MORTGAGE_KEYS.interestNotForm1098),
     pointsNotForm1098: num(inputs, MORTGAGE_KEYS.pointsNotForm1098),
     giftsCashCheck: num(inputs, "charitable.cash"),

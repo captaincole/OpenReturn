@@ -1,6 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { selfEmploymentDeductionGap } from "../4563/receivers.js";
@@ -170,6 +171,9 @@ export function register(): void {
         if (hold !== undefined) return hold === "waiting" ? undefined : hold;
         // MANUAL EDIT: a farm's line 34 gap reaches line 10; a farm whose line 34 waits makes it wait.
         if (info.farmIncomeGap) return unsupported(info.farmIncomeGap);
+        // A Form 4797 gap on line 4 (a passive loss before Form 8582) reaches line 10: sum() would add it as 0.
+        const line4 = form4797Files(info) ? scheduleOneLine4(info) : undefined;
+        if (isUnsupported(line4)) return line4;
         return (info.hasBusiness === true && form["0.line.3"] === undefined) ||
           (info.hasFarm === true && form["0.line.6"] === undefined) ||
           // MANUAL EDIT: Schedule E filed or still open (an unreadable rental fact), line 41 blank: wait too.

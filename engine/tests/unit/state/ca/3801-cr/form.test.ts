@@ -72,7 +72,6 @@ function evaluate(base: Scenario, facts = base.facts, decisions = base.decisions
 
 const isGap = (result: unknown) =>
   (result as { unsupported?: boolean } | undefined)?.unsupported === true;
-const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason;
 
 const ACTIVITY = { name: "Test Partners LP", rentalRealEstate: false };
 
@@ -163,7 +162,9 @@ describe("FTB 3801-CR on the kiruna return (net passive income, Schedule P)", ()
     ]);
     expect([row(16, "credit_amount_col_a"), row(17, "credit_amount_col_a")]).toEqual([2133, 378]);
     expect([row(18, "credit_used_col_b"), row(18, "tax_balance_col_c")]).toEqual([5500, 764]);
-    expect(isGap(run.field("schedule-p", "3.part3.19_credit_code"))).toBe(true);
+    // Line 19 has no fourth credit: blank (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+    expect(isGap(run.field("schedule-p", "3.part3.19_credit_code"))).toBe(false);
+    expect(row(19, "credit_code")).toBeUndefined();
     expect(run.form540("45_schedule_p_credits")).toBe(8011);
     expect(run.form540("43_credit_amount")).toBeUndefined();
     expect(run.form540("48_tax_after_credits")).toBe(8775 - 8011);
@@ -372,15 +373,15 @@ describe("FTB 3801-CR gaps", () => {
 });
 
 describe("no credit facts, nothing changes", () => {
-  it("Form 540 lines 43 to 45 and Schedule P (540) lines 16 to 18 keep their reasons", () => {
+  it("Form 540 lines 43 to 45 keep their reasons, and Schedule P (540) line 16 is blank", () => {
     // Schedule P (540) by decision: without the credits, nothing else attaches it.
     const decisions = withDecision(kiruna, "decisions.scope.must_file_schedule_p", true);
     const run = evaluate(kiruna, withoutCredits(kiruna.facts), decisions);
     expect(isGap(run.field("form-540", "line.43_credit_amount"))).toBe(true);
     expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
     expect(run.form540("48_tax_after_credits")).toBe(8775);
-    expect(reasonOf(run.field("schedule-p", "3.part3.16_credit_used_col_b"))).toBe(
-      "Section B2 line 16, a credit with carryover provisions chosen from the Credit Table — no credit facts.",
-    );
+    // A line with no credit is blank (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+    expect(isGap(run.field("schedule-p", "3.part3.16_credit_used_col_b"))).toBe(false);
+    expect(run.value("schedule-p", "3.part3.16_credit_used_col_b")).toBeUndefined();
   });
 });

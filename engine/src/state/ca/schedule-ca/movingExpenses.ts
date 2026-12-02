@@ -10,9 +10,10 @@
  */
 
 import type { FormAccessor, FormSpec } from "../../../defineForm.js";
-import { sumOrBlank } from "../../../money.js";
+import { numberOrBlank, sumOrBlank } from "../../../money.js";
 import { unsupported } from "../../../types.js";
 import type { ScheduleCaFilingInfo } from "./filingInfo.js";
+import { statedAddition, statedSubtraction } from "./statedAdjustments.js";
 import type { ScheduleCa } from "./types.js";
 
 type Bindings = FormSpec<ScheduleCa, ScheduleCaFilingInfo>["bindings"];
@@ -45,7 +46,14 @@ function fromForm3913(info: ScheduleCaFilingInfo, amount: number | undefined) {
   return info.caMovingWaits ? undefined : amount;
 }
 
-/* Line 1h type: the federal type, then the FTB 3913 excess when there is one. */
+/* A stated line 1h amount in column B or C (partIStated.ts). */
+const stated1h = (info: ScheduleCaFilingInfo) =>
+  statedSubtraction(info, "1h") !== undefined || statedAddition(info, "1h") !== undefined;
+
+/*
+ * Line 1h type: the federal type, then the FTB 3913 excess when there is one.
+ * MANUAL EDIT: then the stated item's type, with a stated amount.
+ */
 function line1hIncomeType(form: FormAccessor<ScheduleCa>, info: ScheduleCaFilingInfo) {
   const federal = form["form-1040.line.1h_type"];
   const types = [
@@ -53,23 +61,28 @@ function line1hIncomeType(form: FormAccessor<ScheduleCa>, info: ScheduleCaFiling
     files3913(info) && info.caMovingReimbursementExcess !== undefined
       ? MOVING_EXCESS_TYPE
       : undefined,
+    stated1h(info) ? info.caLine1hDescription : undefined,
   ].filter((type) => type !== undefined);
   return types.length === 0 ? undefined : types.join(", ");
 }
 
+/*
+ * Line 1h column C: the excess reimbursement of a non-military FTB 3913, plus
+ * the other earned income California taxes as stated (statedAdjustments.ts).
+ * With neither, the line keeps its reason.
+ */
+function line1hColumnC(info: ScheduleCaFilingInfo) {
+  const stated = statedAddition(info, "1h");
+  if (!files3913(info)) return stated ?? unsupported(LINE_1H_ADDITIONS_GAP);
+  const excess = fromForm3913(info, info.caMovingReimbursementExcess);
+  if (typeof excess === "object" || info.caMovingWaits) return excess;
+  if (excess === undefined && stated === undefined) return unsupported(LINE_1H_ADDITIONS_GAP);
+  return sumOrBlank(excess, stated);
+}
+
 export const movingExpenseBindings: Bindings = {
   "0.line.1h_income_type": line1hIncomeType,
-  /*
-   * Line 1h column C: the excess reimbursement of a non-military FTB 3913. Other
-   * line 1h items have no facts, so with no excess the line keeps its reason.
-   */
-  "0.line.1h_additions": (_, info) => {
-    if (!files3913(info)) return unsupported(LINE_1H_ADDITIONS_GAP);
-    const excess = fromForm3913(info, info.caMovingReimbursementExcess);
-    return excess === undefined && !info.caMovingWaits
-      ? unsupported(LINE_1H_ADDITIONS_GAP)
-      : excess;
-  },
+  "0.line.1h_additions": (_, info) => line1hColumnC(info),
   // Line 14 column C holds only the FTB 3913 deduction: blank for a military move.
   "2.line.c14_additions": (_, info) =>
     files3913(info)
@@ -79,8 +92,9 @@ export const movingExpenseBindings: Bindings = {
    * Line 26 column C with an FTB 3913: the column C lines the engine figures
    * (line 14, line 21); the others have no facts and read as blank, as in column B.
    */
+  // MANUAL EDIT: also with an amount on another column C line (alimony.ts, partIStated.ts).
   "3.line.c26_additions": (form, info) =>
-    files3913(info)
+    files3913(info) || SECTION_C_ADDITIONS.some((id) => numberOrBlank(form[id]) !== undefined)
       ? sumOrBlank(...SECTION_C_ADDITIONS.map((id) => form[id]))
       : unsupported(LINE_26_ADDITIONS_GAP),
 };

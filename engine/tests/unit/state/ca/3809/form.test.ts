@@ -80,7 +80,8 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
   const scheduleZ = (id: string) => value("form-3809", `1.line.${id}`);
   const form540 = (id: string) => value("form-540", `line.${id}`);
   const missing = result.forms.get("form-3809")?.missingInputs ?? [];
-  return { files, field, value, side1, scheduleZ, form540, missing };
+  const missingOf = (formId: string) => result.forms.get(formId)?.missingInputs ?? [];
+  return { files, field, value, side1, scheduleZ, form540, missing, missingOf };
 }
 
 const isGap = (result: unknown) =>
@@ -262,13 +263,22 @@ describe("FTB 3809 gaps", () => {
     expect(run.side1("line.3b_nol_deduction_current_year")).toBe(23000);
   });
 
-  it("a TTA NOL on Schedule P line 16 makes AMTI a gap: line 20 is not refigured", () => {
-    const run = evaluate(base.facts, withDecision("decisions.scope.must_file_schedule_p", true));
+  it("a TTA NOL on Schedule P line 16 makes AMTI wait for the stated AMT NOL carryover (line 20)", () => {
+    const decisions = withDecision("decisions.scope.must_file_schedule_p", true);
+    const run = evaluate(base.facts, decisions);
     expect(run.value("schedule-p", "0.line.16_nol_deductions")).toBe(23000);
-    const line21 = run.field("schedule-p", "1.line.21_alternative_minimum_taxable_income");
-    expect(reasonOf(line21)).toMatch(/AMT NOL/);
+    expect(run.value("schedule-p", "1.line.21_alternative_minimum_taxable_income")).toBeUndefined();
+    expect(run.missingOf("schedule-p")).toContain("ca_amt.nol_carryover");
     expect(run.form540("61_alternative_minimum_tax")).toBeUndefined();
     expect(run.form540("64_total_tax")).toBeUndefined();
+    // Stated: line 20 is the carryover, at most 90% of line 19, and line 21 takes it off.
+    const stated = evaluate([...base.facts, row(base, "ca_amt.nol_carryover", 15000)], decisions);
+    const line19 = stated.value("schedule-p", "1.line.19_combine_lines_14_through_18") as number;
+    const line20 = stated.value("schedule-p", "1.line.20_amt_nol_deduction");
+    expect(line20).toBe(Math.min(15000, line19 * 0.9));
+    expect(stated.value("schedule-p", "1.line.21_alternative_minimum_taxable_income")).toBe(
+      line19 - (line20 as number),
+    );
     // With no TTA NOL, AMTI is figured as before.
     const noNol = evaluate(
       withTta({ [CA_TTA_KEYS.nolCarryovers]: { rows: [] } }),
@@ -278,10 +288,12 @@ describe("FTB 3809 gaps", () => {
     expect(typeof amti).toBe("number");
   });
 
-  it("more than three Section B2 credits is a gap", () => {
+  it("a fourth Section B2 credit takes line 19; FTB 3801-CR still reads lines 16 to 18 only", () => {
     const facts = [...kirunaScenario.facts, ...ttaFactsFor(kirunaScenario)];
     const run = evaluate(facts, kirunaScenario.decisions);
-    expect(isGap(run.field("schedule-p", "3.part3.16_credit_code"))).toBe(true);
+    expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("210");
+    expect(typeof run.value("schedule-p", "3.part3.19_credit_code")).toBe("string");
+    expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
   });
 });
 

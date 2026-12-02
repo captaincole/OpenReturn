@@ -870,7 +870,9 @@
     },
     {
       "name": "Form 8845",
-      "title": "(no title in IRS listing)",
+      "title": "Indian Employment Credit (no title in IRS listing)",
+      "kind": "ended",
+      "note": "The credit ended for tax years that start after 2021: a 2025 return cannot claim a new credit.",
       "maxPerReturn": "unbounded"
     },
     {
@@ -1092,6 +1094,8 @@
     },
     {
       "name": "Form 8917",
+      "kind": "ended",
+      "note": "The deduction ended after tax year 2020. The form is historical: a 2025 return cannot claim it.",
       "title": "Tuition and Fees Deduction",
       "maxPerReturn": "1"
     },

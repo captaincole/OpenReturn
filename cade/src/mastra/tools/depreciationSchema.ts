@@ -54,10 +54,78 @@ const asset: { [K in keyof DepreciableAsset]-?: z.ZodType<DepreciableAsset[K]> }
     .boolean()
     .optional()
     .describe("For property acquired after January 19, 2025: they elected 40% instead of 100%"),
+  ads: z
+    .enum(["required", "elected"])
+    .optional()
+    .describe(
+      "Depreciated under ADS (Form 4562 line 20, or line 27 for listed property used 50% or less), because a rule requires it or by election",
+    ),
+  adsRecoveryPeriod: z
+    .union([z.number().positive(), z.literal("no_class_life")])
+    .optional()
+    .describe(
+      "The ADS recovery period in years (Pub. 946 Appendix B, the ADS column), or no_class_life for property with no class life",
+    ),
+  section263aInterest: amount
+    .optional()
+    .describe(
+      "Form 4562 line 23a: the part of the basis that is interest capitalized under section 263A(f)",
+    ),
+  section263aOther: amount
+    .optional()
+    .describe(
+      "Form 4562 line 23b: the part of the basis that is other costs capitalized under section 263A",
+    ),
   listedProperty: z
     .boolean()
     .optional()
-    .describe("A car or other listed property (Part V; not supported yet: say so)"),
+    .describe("Listed property, such as a car (Form 4562 Part V)"),
+  listedPropertyType: z
+    .enum(["passenger_automobile", "truck_or_van", "heavy_suv", "other_vehicle", "other"])
+    .optional()
+    .describe(
+      "Part V: which kind of listed property it is (a passenger automobile of 6,000 pounds or less, a truck or van, an SUV over 6,000 pounds, another vehicle, or other listed property)",
+    ),
+  investmentUsePercent: amount
+    .max(100)
+    .optional()
+    .describe(
+      "Part V: the investment use in percent, the part of the business or investment use that is not qualified business use",
+    ),
+  vehicleUse: z
+    .object({
+      businessMiles: amount.describe("Line 30: business and investment miles, without commuting"),
+      commutingMiles: amount.describe("Line 31: commuting miles"),
+      personalMiles: amount.describe("Line 32: other personal miles"),
+      availableOffDuty: z
+        .boolean()
+        .describe("Line 34: available for personal use during off-duty hours"),
+      usedByOwnerOrRelated: z
+        .boolean()
+        .describe("Line 35: used primarily by a more than 5% owner or related person"),
+      anotherVehicleAvailable: z
+        .boolean()
+        .describe("Line 36: another vehicle is available for personal use"),
+    })
+    .optional()
+    .describe("Part V Section B (lines 30–36): one vehicle's use during 2025"),
+  providedToEmployees: z.boolean().optional().describe("The vehicle is provided to employees"),
+  priorSpecialAllowance: amount
+    .optional()
+    .describe(
+      "Listed property placed in service before 2025: the special allowance taken in its first year",
+    ),
+  priorDepreciation: amount
+    .optional()
+    .describe(
+      "Listed property placed in service before 2025: the depreciation taken before 2025, apart from section 179 and the special allowance",
+    ),
+  qualifiedUseOver50InEarlierYear: z
+    .boolean()
+    .optional()
+    .describe(
+      "Listed property placed in service before 2025 and used 50% or less in 2025: it was used more than 50% in an earlier year",
+    ),
   californiaBasis: amount
     .optional()
     .describe("California basis, only when it differs from federal"),
@@ -83,6 +151,77 @@ const depreciation: { [K in keyof ActivityDepreciation]-?: z.ZodType<ActivityDep
   section179Carryover: amount
     .optional()
     .describe("Section 179 deduction carried over from 2024 (2024 Form 4562 line 13)"),
+  section179BusinessIncome: z
+    .number()
+    .optional()
+    .describe(
+      "Form 4562 line 11: the taxable income from every trade or business the taxpayer (and, filing jointly, the spouse) actively conducted, figured without the section 179 deduction, the deduction for half of self-employment tax or a net operating loss, plus wages",
+    ),
+  spouseSection179Cost: amount
+    .optional()
+    .describe(
+      "Married filing separately: the cost of the spouse's section 179 property placed in service in 2025 (line 2)",
+    ),
+  section179LimitSharePercent: amount
+    .max(100)
+    .optional()
+    .describe(
+      "Married filing separately: this spouse's elected share of the line 5 limit, in percent; 50 when absent",
+    ),
+  section168f1Depreciation: amount
+    .optional()
+    .describe(
+      "Form 4562 line 15: depreciation of property under a section 168(f)(1) election (a method not based on years)",
+    ),
+  otherDepreciation: amount
+    .optional()
+    .describe(
+      "Form 4562 line 16: other depreciation (ACRS, property placed in service before 1981, income forecast, intangibles)",
+    ),
+  generalAssetAccountElection: z
+    .boolean()
+    .optional()
+    .describe("Form 4562 line 18: the election to group 2025 assets into general asset accounts"),
+  listedPropertyEvidence: z
+    .boolean()
+    .optional()
+    .describe(
+      "Form 4562 line 24a: evidence supports the business or investment use claimed for listed property",
+    ),
+  listedPropertyEvidenceWritten: z
+    .boolean()
+    .optional()
+    .describe("Form 4562 line 24b: the evidence is written"),
+  aircraft: z
+    .object({
+      own: z.boolean().optional(),
+      lease: z.boolean().optional(),
+      charter: z.boolean().optional(),
+    })
+    .optional()
+    .describe(
+      "Form 4562 line 24c: the aircraft owned, leased or chartered during the year, each box checked when true",
+    ),
+  employerVehicleAnswers: z
+    .object({
+      writtenPolicyNoPersonalUse: z
+        .boolean()
+        .describe("Line 37: a written policy that prohibits all personal use, commuting included"),
+      writtenPolicyCommutingOnly: z
+        .boolean()
+        .describe("Line 38: a written policy that prohibits personal use except commuting"),
+      allUseTreatedAsPersonal: z
+        .boolean()
+        .describe("Line 39: all use of the vehicles by employees is treated as personal use"),
+      moreThanFiveVehiclesWithRecords: z
+        .boolean()
+        .describe("Line 40: more than five vehicles, with the use information obtained and kept"),
+      qualifiedDemonstrationUse: z
+        .boolean()
+        .describe("Line 41: qualified automobile demonstration use"),
+    })
+    .optional()
+    .describe("Form 4562 lines 37–41, for an activity that provides vehicles to its employees"),
   amortizedCosts: z
     .array(z.object(amortizedCost))
     .optional()

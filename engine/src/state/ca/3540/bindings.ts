@@ -16,6 +16,7 @@ import {
   repealedCreditColumnC,
   repealedCreditsOffered,
   repealedCreditsUsed,
+  sectionCUsed,
   type RepealedCreditOffer,
 } from "./creditUsed.js";
 import type { Form3540FilingInfo } from "./filingInfo.js";
@@ -41,13 +42,19 @@ const read = (form: Form) => (fieldId: string) => form[fieldId];
 const creditOn = (line: PartILine, info: Form3540FilingInfo): RepealedCreditOffer | undefined =>
   repealedCreditColumnC(info)?.[PART_I_LINES.indexOf(line)];
 
-/* Column (d): Schedule P (540) column (b), or the tax-limited amount (creditUsed.ts). */
+/*
+ * Column (d): Schedule P (540) column (b), or the tax-limited amount
+ * (creditUsed.ts), plus the part of a solar energy credit that Schedule P
+ * (540) Section C uses against AMT (sectionCUsed).
+ */
 function columnD(line: PartILine, form: Form, info: Form3540FilingInfo): Cell {
   const credit = creditOn(line, info);
   if (credit === undefined) return undefined;
   const used = repealedCreditsUsed(read(form), info);
   if (used === undefined || isGap(used)) return used;
-  return used.find((each) => each.code === credit.code)?.used;
+  const regularTax = used.find((each) => each.code === credit.code)?.used;
+  if (regularTax === undefined) return undefined;
+  return regularTax + sectionCUsed(read(form), info, credit.code);
 }
 
 /*

@@ -7,6 +7,7 @@ This page lists each form that an individual income tax return can hold, and wha
 - **Rules:** the engine has the form and computes one or more of its fields. [Engine coverage](coverage.md) has the share for each form.
 - **No rules yet:** the engine has the form's field list and can fill the form, and computes no field.
 - **Not in the engine:** the engine does not have the form.
+- **Not a form of this year:** the law behind the form ended before this tax year, and the publisher's list still has the row. The note under the list says when. A return for this year cannot hold the form.
 - **Not a form:** our own mark, kept by hand. The last section lists the documents that Cade reads; most of them are not on a publisher's list, because a return attaches only a few documents.
 - **Tier 1:** a form that our target user needs. This is our own estimate, kept by hand in `engine/scripts/formLists`. The target user has high wages, stock compensation, K-1s, rental property, and income from other states or countries.
 - **Copies:** the most copies of the form on one return, as the publisher writes it.
@@ -15,7 +16,7 @@ This page lists each form that an individual income tax return can hold, and wha
 
 Source: [Tax year 2025 accepted forms and schedules for individual tax returns and extensions](https://www.irs.gov/pub/irs-efile/tax-year-2025-accepted-forms-schedules-individual-tax-returns-extensions.xlsx), IRS, dated 2025-11-18.
 
-The list has 225 rows, and 197 are forms and schedules to compute. The engine has 195 of them, and 195 have rules. Of the 43 tier 1 forms, the engine has 43, and 43 have rules.
+The list has 225 rows, and 195 are forms and schedules to compute. The engine has 195 of them, and 195 have rules. Of the 43 tier 1 forms, the engine has 43, and 43 have rules.
 
 | Form | Title | Tier 1 | Engine | Copies |
 | --- | --- | --- | --- | --- |
@@ -159,7 +160,7 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8840 | Closer Connection Exception Statement for Aliens |  | Rules |  |
 | Form 8843 | Statement for Exempt Individuals and Individuals With a Medical Condition |  | Rules |  |
 | Form 8844 | Empowerment Zone and Renewal Community Employment Credit |  | Rules | unbounded |
-| Form 8845 | (no title in IRS listing) |  | Not in the engine | unbounded |
+| Form 8845 | Indian Employment Credit (no title in IRS listing) |  | Not a form of this year: its law ended | unbounded |
 | Form 8846 | Credit for Employer Social Security and Medicare Taxes Paid on Certain Employee Tips |  | Rules | unbounded |
 | Form 8853 | Archer MSAs and Long-Term Care Insurance Contracts |  | Rules | 1 |
 | Form 8854 | Initial and Annual Expatriation Information Statement |  | Rules | 2 |
@@ -196,7 +197,7 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form 8911 Schedule A | Alternative Fuel Vehicle Refueling Property |  | Rules | unbounded |
 | Form 8912 | Credit to Holders of Tax Credit Bonds |  | Rules | unbounded |
 | Form 8915F | Qualified Disaster Retirement Plan Distributions and Repayments |  | Rules | 6 |
-| Form 8917 | Tuition and Fees Deduction |  | Not in the engine | 1 |
+| Form 8917 | Tuition and Fees Deduction |  | Not a form of this year: its law ended | 1 |
 | Form 8919 | Uncollected Social Security and Medicare Tax on Wages |  | Rules | 2 |
 | Form 8925 | Report of Employer-Owned Life Insurance Contracts |  | Rules | 8 |
 | Form 8932 | Credit for Employer Differential Wage Payments |  | Rules | 1 |
@@ -244,6 +245,11 @@ The list has 225 rows, and 197 are forms and schedules to compute. The engine ha
 | Form W2G | Certain Gambling Winnings (Info Copy Only) |  | Not a form: a document | unbounded |
 | Form W2GU | Guam Wage and Tax Statement (Info Copy Only) |  | Not a form: a document |  |
 | Form W2VI | U.S. Virgin Islands Wage and Tax Statement (Info Copy Only) |  | Not a form: a document |  |
+
+Forms on the list that are not forms of 2025:
+
+- **Form 8845:** The credit ended for tax years that start after 2021: a 2025 return cannot claim a new credit.
+- **Form 8917:** The deduction ended after tax year 2020. The form is historical: a 2025 return cannot claim it.
 
 ## California 2025
 

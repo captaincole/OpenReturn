@@ -125,6 +125,15 @@ function line11(info: ScheduleAFilingInfo) {
   return roundedWithReceived(info.giftsCashCheck, receipt);
 }
 
+/*
+ * Why line 8a cannot print the Form 1098 interest: the box is checked for that
+ * loan (Pub. 936, line8.ts), or Form 8396 line 3 cannot come off it. Lines 8e,
+ * 10 and 17 add line 8a, so they carry the same gap rather than print without it.
+ */
+function line8aGap(info: ScheduleAFilingInfo): string | undefined {
+  return info.mixedUseGap ?? info.mortgageCreditGap;
+}
+
 export function register(): void {
   defineForm<ScheduleA, ScheduleAFilingInfo>("schedule-a", {
     bindings: onlyWhenItemizing({
@@ -208,13 +217,30 @@ export function register(): void {
         if (line5e === undefined && six === undefined) return undefined;
         return sum(line5e, six);
       },
+      /*
+       * The box: "Check the box on line 8 if you had one or more home mortgages in 2025
+       * with an outstanding balance and you didn't use all of your home mortgage proceeds
+       * from those loans to buy, build, or substantially improve your home"
+       * (irs-1040sa-inst-2025::sec::line-8::b01). A stated answer for each loan (line8.ts).
+       */
+      "0.line.8_home_mortgage_partial_use_checkbox": (_, info) =>
+        info.proceedsNotAllForHome === true,
       // MANUAL EDIT: routed to a FilingInfo slot (less Form 8396 line 3). Only one 1098 is supported.
-      "0.line.8a_mortgage_interest_form1098": (_, info) =>
-        info.mortgageCreditGap
-          ? unsupported(info.mortgageCreditGap)
-          : info.mortgageInterestForm1098,
+      "0.line.8a_mortgage_interest_form1098": (_, info) => {
+        const gap = line8aGap(info);
+        return gap ? unsupported(gap) : info.mortgageInterestForm1098;
+      },
       // MANUAL EDIT: routed to FilingInfo slot.
       "0.line.8b_mortgage_interest_not_form1098": (_, info) => info.mortgageInterestNotForm1098,
+      /*
+       * "If you paid home mortgage interest to the person from whom you bought the home
+       * and that person didn't provide you a Form 1098, write that person's name,
+       * identifying number, and address on the dotted lines next to line 8b"
+       * (irs-1040sa-inst-2025::sec::line-8b::b02). Blank by rule for any other recipient.
+       * Interest on another borrower's Form 1098 needs an attached statement: a gap.
+       */
+      "0.line.8b_seller_name_address": (_, info) =>
+        info.sharedForm1098Gap ? unsupported(info.sharedForm1098Gap) : info.sellerIdentification,
       // MANUAL EDIT: routed to FilingInfo slot.
       "0.line.8c_points_not_form1098": (_, info) => info.pointsNotForm1098,
       /*
@@ -224,6 +250,8 @@ export function register(): void {
        * rather than add the other terms as if the interest were 0.
        */
       "0.line.8e_total_mortgage_interest_points": (form, info) => {
+        const gap = line8aGap(info);
+        if (gap) return unsupported(gap);
         if (info.mortgageInterestWaits) return undefined;
         const line8a = form["0.line.8a_mortgage_interest_form1098"];
         const line8b = form["0.line.8b_mortgage_interest_not_form1098"];
@@ -245,6 +273,8 @@ export function register(): void {
         return info.noFormException === true ? info.investmentInterestPaid : undefined;
       },
       "0.line.10_total_interest": (form, info) => {
+        const gap = line8aGap(info);
+        if (gap) return unsupported(gap);
         if (info.mortgageInterestWaits) return undefined;
         const line8e = form["0.line.8e_total_mortgage_interest_points"];
         const nine = form["0.line.9_investment_interest"];
@@ -290,6 +320,8 @@ export function register(): void {
         // MANUAL EDIT: with Form 4563 only a share of each deduction goes on Schedule A (federal/4563/receivers.ts).
         const shared = scheduleAGap(info);
         if (shared) return shared;
+        const mortgageGap = line8aGap(info);
+        if (mortgageGap) return unsupported(mortgageGap);
         if (info.mortgageInterestWaits || info.netQualifiedDisasterLoss === undefined) {
           return undefined;
         }
@@ -324,11 +356,6 @@ export function register(): void {
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
     },
 
-    unsupported: {
-      "0.line.8_home_mortgage_partial_use_checkbox":
-        "Checkbox indicating mixed personal/business use of home mortgage — no fact or decision key exists for this. Requires a scenario where taxpayer has a home loan used partly for non-home purposes.",
-      "0.line.8b_seller_name_address":
-        "Name/address of seller for non-1098 mortgage interest — text field with no corresponding fact key. Only populated in seller-financed loan scenarios not yet modeled.",
-    },
+    unsupported: {},
   });
 }
