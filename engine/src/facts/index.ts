@@ -223,6 +223,7 @@ export * from "./kinds/propertyDistribution.js";
 export * from "./kinds/qbiAggregation.js";
 export * from "./kinds/qofInvestment.js";
 export * from "./kinds/qualifiedElectricVehicleCredit.js";
+export * from "./kinds/railroadEmployeeRepresentative.js";
 export * from "./kinds/railroadTrackMaintenance.js";
 export * from "./kinds/refuelingProperty.js";
 export * from "./kinds/refundDeposit.js";
