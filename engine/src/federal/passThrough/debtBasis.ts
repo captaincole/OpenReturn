@@ -59,28 +59,43 @@ export type LoanFact = "holding" | "stockBasis";
 export type LoanAnswers = LoanAnswer[] | { waitingOn: LoanFact } | { gap: string } | undefined;
 
 /*
+ * An open account above this balance at the end of the prior year is a formal
+ * note for the gain on a repayment: "Any debt that exceeded $25,000 at the end
+ * of the prior year is treated as a formal note for purposes of calculating
+ * the gain on loan repayment" (irs-7203-inst-2025::sec::line-17::b01).
+ */
+export const OPEN_ACCOUNT_NOTE_ABOVE = 25000;
+
+/*
  * An open account's advances and repayments are netted at the end of the
  * year: a net advance is line 17, a net repayment line 19 (::line-17::b01,
- * ::line-19::b02, Regulations section 1.1367-2(d)(2)).
+ * ::line-19::b02, Regulations section 1.1367-2(d)(2)). Line 16 is the balance
+ * at the end of the prior year; above $25,000 the account is not netted, so
+ * each repayment is its own line 19 amount, as for a formal note.
  */
 function answerOf(loan: ShareholderLoan): LoanAnswer {
   const advanced = roundDollars(loan.newLoans ?? 0);
   const repaid = roundDollars(loan.principalRepaid ?? 0);
-  const netted = loan.kind === "open_account";
+  const line16 = roundDollars(loan.balanceAtStart);
+  const netted = loan.kind === "open_account" && line16 <= OPEN_ACCOUNT_NOTE_ABOVE;
   return {
     kind: loan.kind,
-    line16: roundDollars(loan.balanceAtStart),
+    line16,
     line17: netted ? atLeast(0, advanced - repaid) : advanced,
     line19: netted ? atLeast(0, repaid - advanced) : repaid,
     line21: roundDollars(loan.debtBasisAtStart),
   };
 }
 
-/* The loans of the answers' list; one loan takes the K-1's repayment when the list gives none. */
+/*
+ * The loans of the answers' list; one loan takes the K-1's repayment when the
+ * list states none. A stated repayment that an open account's netting turns
+ * into 0 is still stated: its line 19 stays 0.
+ */
 function listedLoans(loans: ShareholderLoan[], repaidOnK1: number): LoanAnswers {
   const answers = loans.map(answerOf);
-  const stated = sum(...answers.map((loan) => loan.line19));
-  if (repaidOnK1 <= 0 || stated > 0) return answers;
+  const stated = loans.some((loan) => (loan.principalRepaid ?? 0) > 0);
+  if (repaidOnK1 <= 0 || stated) return answers;
   if (answers.length !== 1) return { waitingOn: "stockBasis" };
   return [{ ...answers[0], line19: repaidOnK1 }];
 }

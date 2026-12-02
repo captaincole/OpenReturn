@@ -14,7 +14,15 @@ import { coirenDecisions } from "./decisions.js";
 import { coirenExpected } from "./expected.js";
 import { COIREN_TAX_YEAR, COIREN_USER_ID, coirenFacts } from "./facts.js";
 
-const FORM_IDS = ["form-7203", "schedule-e", "schedule-d", "form-8995", "schedule-1", "form-1040"];
+const FORM_IDS = [
+  "form-7203",
+  "schedule-e",
+  "schedule-d",
+  "form-8995",
+  "form-172",
+  "schedule-1",
+  "form-1040",
+];
 
 export const coirenScenario: Scenario = {
   name: "coiren",

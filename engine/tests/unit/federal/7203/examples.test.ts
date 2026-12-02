@@ -235,6 +235,67 @@ describe("26 CFR 1.1367-2(e): the basis of the loans", () => {
     });
     expect(outcome.kind === "figured" && outcome.gaps.join(" ")).toContain("$1500 gain");
   });
+
+  it("an open account above $25,000 at the end of the prior year is a formal note: no netting (::line-17::b01)", () => {
+    const outcome = figureBasis(
+      sCorp([{ box: "16", code: "E", amount: 10000 }], {
+        stockBasisAtStart: 0,
+        loans: [
+          {
+            kind: "open_account",
+            balanceAtStart: 30000,
+            debtBasisAtStart: 15000,
+            newLoans: 10000,
+            principalRepaid: 10000,
+          },
+        ],
+      }),
+    );
+    const figures = figuredOf(outcome);
+    expect(figures.loans[0]).toMatchObject({
+      line17: 10000,
+      line18: 40000,
+      line19: 10000,
+      line24: 25000,
+      line25: 0.625,
+      line26: 6250,
+      line34: 3750,
+    });
+    expect(outcome.kind === "figured" && outcome.gaps.join(" ")).toContain("$3750 gain");
+  });
+
+  it("Example 8: a net advance of $15,000 on a $13,000 open account is line 17 (::e-ex8)", () => {
+    // $13,000 open account at $8,000 of basis; $5,000 repaid, $20,000 advanced; no net increase.
+    const figures = figured([{ box: "16", code: "E", amount: 5000 }], {
+      stockBasisAtStart: 0,
+      loans: [
+        {
+          kind: "open_account",
+          balanceAtStart: 13000,
+          debtBasisAtStart: 8000,
+          newLoans: 20000,
+          principalRepaid: 5000,
+        },
+      ],
+    });
+    expect(figures.loans[0]).toMatchObject({ line17: 15000, line18: 28000, line19: 0, line34: 0 });
+  });
+
+  it("an open account of exactly $25,000 is still netted, and the K-1's repayment does not replace the netted 0", () => {
+    const figures = figured([{ box: "16", code: "E", amount: 10000 }], {
+      stockBasisAtStart: 0,
+      loans: [
+        {
+          kind: "open_account",
+          balanceAtStart: 25000,
+          debtBasisAtStart: 25000,
+          newLoans: 10000,
+          principalRepaid: 10000,
+        },
+      ],
+    });
+    expect(figures.loans[0]).toMatchObject({ line17: 0, line19: 0, line34: 0 });
+  });
 });
 
 describe("The section 1.1367-1(g) election (DECISIONS.md 7203-1)", () => {
