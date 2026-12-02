@@ -82,10 +82,12 @@ describe("californiaCompensation", () => {
     ).toBe(9_600 + 1_000 + 12_870);
   });
 
-  // Blind fill case 12: compensation of a sole proprietor is "net earnings ...
-  // reduced by the total of: The deduction for contributions made on your behalf
-  // to retirement plans, and The deduction allowed for the deductible part of
-  // your self-employment taxes" (irs-pub-590a-2025::sec::what-is-compensation::b03).
+  /*
+   * Blind fill case 12: compensation of a sole proprietor is "net earnings ...
+   * reduced by the total of: The deduction for contributions made on your behalf
+   * to retirement plans, and The deduction allowed for the deductible part of
+   * your self-employment taxes" (irs-pub-590a-2025::sec::what-is-compensation::b03).
+   */
   it("a sole proprietor with $8,000 of California income, line 15 $565 and line 16 $800 allows $6,635, not $7,000", () => {
     const compensation = californiaCompensation({
       wages: 0,
