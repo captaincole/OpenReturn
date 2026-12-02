@@ -35,8 +35,9 @@ answers (last year's Form 8582 is not read).
 - Not covered: Part II and Part VI. With a passive rental's Form 4797 amount,
   line 6 is a named gap (`8582/magiGap.ts`).
 - Form 4797 does not take the allowed loss yet. Its lines 7 to 18b are a named
-  gap (`8582/QUESTIONS.md`, Proposals). Schedule 1 line 10 and Form 1040 still
-  compute, as if line 4 were 0 (item 8 there), so they are not locked here.
+  gap (`8582/QUESTIONS.md`, Proposals). Schedule 1 lines 4 and 10 carry the
+  gap, so Form 1040 lines 8, 9 and 11a and Form 172 line 1 are blank: they
+  are locked blank. Form 172 files by its fallback (a rental loss).
 
 ## Hand check
 

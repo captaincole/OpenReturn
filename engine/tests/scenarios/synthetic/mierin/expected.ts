@@ -119,6 +119,29 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8582.2.part9.block_3_col_c": "0.05594",
     },
   },
+  // MANUAL EDIT: Schedule 1 line 4 is the Form 4797 gap (8582/QUESTIONS.md, Proposal A), so line 10 is too and AGI waits.
+  "form-1040": {
+    engineFields: {
+      "form-1040.line.1a": 142000,
+      "form-1040.line.1z": 142000,
+      "form-1040.line.12e": 15750,
+      "form-1040.line.14": 15750,
+      "form-1040.line.25a": 21500,
+      "form-1040.line.25d": 21500,
+    },
+    renderedBlank: ["form-1040.line.8", "form-1040.line.9", "form-1040.line.11a"],
+  },
+  "schedule-1": {
+    engineFields: {
+      // Line 5 — Schedule E line 41
+      "schedule-1.0.line.5": 785,
+    },
+    renderedBlank: ["schedule-1.0.line.4", "schedule-1.0.line.10"],
+  },
+  // MANUAL EDIT: files by its fallback (a rental loss); line 1 waits for AGI.
+  "form-172": {
+    renderedBlank: ["form-172.0.part1.1_agi_less_deductions"],
+  },
   "schedule-e": {
     engineFields: {
       // Line 2 — Fair Rental Days (Property A)
