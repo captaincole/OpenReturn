@@ -1,7 +1,7 @@
 /*
  * Schedule P (540NR) Section B1 arithmetic (state/ca/schedule-p-540nr/sectionB1Lines.ts):
  * the Form 540NR household credit worksheets, the credit percentage, the
- * prorated credit with its cap, and the renter's credit chart by months.
+ * prorated credit with its cap. The renter's chart is Form 540NR's (540nr/credits.test.ts).
  */
 
 import { describe, expect, it } from "vitest";
@@ -9,7 +9,6 @@ import {
   HOUSEHOLD_CREDIT_CAP,
   householdCreditPercentage,
   jointCustodyCredit540NR,
-  partYearRentersCredit,
   proratedHouseholdCredit,
   SENIOR_HOUSEHOLD_CREDIT_CAP,
   seniorHouseholdCredit540NR,
@@ -59,37 +58,4 @@ describe("the prorated credit is the lesser of the product and the cap (::part-i
       expect(proratedHouseholdCredit(400, ratio, HOUSEHOLD_CREDIT_CAP)).toBeLessThanOrEqual(400);
     }
   });
-});
-
-describe("the renter's credit chart by months (ca-540nr-booklet-2025::sec::nonrefundable-renter-s-credit-qualification-record::b01)", () => {
-  const single: Array<[number, number]> = [
-    [6, 30],
-    [7, 35],
-    [8, 40],
-    [9, 45],
-    [10, 50],
-    [11, 55],
-    [12, 60],
-  ];
-  const joint: Array<[number, number]> = [
-    [6, 60],
-    [7, 70],
-    [8, 80],
-    [9, 90],
-    [10, 100],
-    [11, 110],
-  ];
-  it.each(single)("single or married/RDP filing separately, %i months: $%i", (months, amount) =>
-    expect(partYearRentersCredit(60, months)).toBe(amount),
-  );
-  it.each(joint)("joint, head of household or surviving spouse, %i months: $%i", (months, amount) =>
-    expect(partYearRentersCredit(120, months)).toBe(amount),
-  );
-  it("half of the joint amount when one spouse claimed the homeowner's exemption: 9 months is $45", () =>
-    expect(partYearRentersCredit(60, 9)).toBe(45));
-  it("under six months: no credit (question 1)", () => {
-    expect(partYearRentersCredit(60, 5)).toBeNull();
-    expect(partYearRentersCredit(120, 0)).toBeNull();
-  });
-  it("more than 12 months counts as 12", () => expect(partYearRentersCredit(60, 13)).toBe(60));
 });

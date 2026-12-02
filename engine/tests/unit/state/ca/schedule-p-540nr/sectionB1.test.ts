@@ -6,17 +6,21 @@
  */
 
 import { describe, expect, it } from "vitest";
-import {
-  CA_HOUSEHOLD_CREDITS_KEY,
-  CA_RENTERS_CREDIT_KEY,
-  CA_RENTERS_CREDIT_MONTHS_KEY,
-} from "../../../../../src/facts/index.js";
+import { CA_HOUSEHOLD_CREDITS_KEY, CA_RENTERS_CREDIT_KEY } from "../../../../../src/facts/index.js";
 import { pevinScenario } from "../../../../scenarios/synthetic/pevin/index.js";
 import { pritalleScenario } from "../../../../scenarios/synthetic/pritalle/index.js";
 import { evaluateReturn, NR, SP } from "./evaluateReturn.js";
 
 const RESIDENCY = "decisions.scope.ca_residency";
-const MONTHS = CA_RENTERS_CREDIT_MONTHS_KEY;
+/* mayam's record (facts.ts), with the months of question 11 changed. */
+const RECORD = {
+  paidRentHalfYear: true,
+  exemptPropertyHalfYear: false,
+  homeownersExemption: "none",
+};
+const withMonths = (months: number | undefined) => ({
+  [CA_RENTERS_CREDIT_KEY]: { ...RECORD, californiaResidentRentalMonths: months },
+});
 
 describe("line 12, the joint custody head of household credit (mayam)", () => {
   const run = evaluateReturn();
@@ -45,37 +49,35 @@ describe("line 15, the renter's credit by months (mayam)", () => {
     expect(run.value(SP("2.part3.15_renters_credit_used_col_b"))).toBe(35);
     expect(run.value(SP("2.part3.15_renters_tax_balance_col_c"))).toBe(538);
   });
-  it("the months are asked while missing, and the line waits", () => {
-    const run = evaluateReturn({ [MONTHS]: undefined });
-    expect(run.pending.pendingFacts).toContain(MONTHS);
+  it("the record is asked while its months are missing, and the line waits", () => {
+    const run = evaluateReturn(withMonths(undefined));
+    expect(run.pending.pendingFacts).toContain(CA_RENTERS_CREDIT_KEY);
     expect(run.value(SP("2.part3.15_renters_credit_amount_col_a"))).toBeUndefined();
     expect(run.value(NR("2.line.61_renters_credit"))).toBeUndefined();
   });
   it("five months: no credit (question 1)", () => {
-    const run = evaluateReturn({ [MONTHS]: 5 });
+    const run = evaluateReturn(withMonths(5));
     expect(run.value(SP("2.part3.15_renters_credit_amount_col_a"))).toBeUndefined();
     expect(run.value(NR("2.line.61_renters_credit"))).toBeUndefined();
     expect(run.value(NR("2.line.62_total_credits"))).toBe(246);
   });
-  it("a nonresident all year: no credit, and the months are not asked", () => {
-    const run = evaluateReturn({ [MONTHS]: undefined }, { [RESIDENCY]: "non_resident" });
-    expect(run.pending.pendingFacts).not.toContain(MONTHS);
+  it("a nonresident all year: no credit", () => {
+    const run = evaluateReturn(withMonths(0), { [RESIDENCY]: "non_resident" });
     expect(run.value(SP("2.part3.15_renters_credit_amount_col_a"))).toBeUndefined();
   });
-  it("no rent paid for half the year: no credit, and the months are not asked", () => {
+  it("no rent paid for half the year: no credit", () => {
     const run = evaluateReturn({
-      [CA_RENTERS_CREDIT_KEY]: { paidRentHalfYear: false },
-      [MONTHS]: undefined,
+      [CA_RENTERS_CREDIT_KEY]: { paidRentHalfYear: false, californiaResidentRentalMonths: 7 },
     });
-    expect(run.pending.pendingFacts).not.toContain(MONTHS);
+    expect(run.pending.pendingFacts).not.toContain(CA_RENTERS_CREDIT_KEY);
     expect(run.value(SP("2.part3.15_renters_credit_amount_col_a"))).toBeUndefined();
   });
   it("no record within the income limit keeps Schedule P (540)'s reason", () => {
-    const run = evaluateReturn({ [CA_RENTERS_CREDIT_KEY]: undefined, [MONTHS]: undefined });
+    const run = evaluateReturn({ [CA_RENTERS_CREDIT_KEY]: undefined });
     expect(run.reason(SP("2.part3.15_renters_credit_amount_col_a"))).toContain("Renter's Credit");
   });
   it("that gap reaches Form 540NR line 61 and the lines that add it, not a credit of 0", () => {
-    const run = evaluateReturn({ [CA_RENTERS_CREDIT_KEY]: undefined, [MONTHS]: undefined });
+    const run = evaluateReturn({ [CA_RENTERS_CREDIT_KEY]: undefined });
     const reason = run.reason(SP("2.part3.15_renters_credit_used_col_b"));
     expect(reason).toContain("Renter's Credit");
     expect(run.reason(NR("2.line.61_renters_credit"))).toBe(reason);
@@ -146,11 +148,11 @@ describe("Form 540NR lines 51 to 55 and 61 take Section B1 (ca-540nr-booklet-202
     expect(run.value(NR("2.line.74_total_tax"))).toBe(27398);
   });
 
-  it("without Schedule P (540NR) the lines keep their reason (pritalle)", () => {
+  it("without Schedule P (540NR) Form 540NR figures its own worksheets: none claimed (pritalle)", () => {
     const run = evaluateReturn({}, {}, pritalleScenario);
     expect(run.files("schedule-p-540nr")).toBe(false);
-    expect(run.reason(NR("1.line.55_credit_amount"))).toContain("without Schedule P (540NR)");
-    expect(run.reason(NR("2.line.61_renters_credit"))).toContain("without Schedule P (540NR)");
+    expect(run.value(NR("1.line.55_credit_amount"))).toBeUndefined();
+    expect(run.reason(NR("1.line.55_credit_amount")) ?? "").not.toContain("Schedule P (540NR)");
     expect(run.value(NR("2.line.74_total_tax"))).toBe(4613);
   });
 });

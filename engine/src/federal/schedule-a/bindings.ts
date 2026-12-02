@@ -7,6 +7,7 @@ import { SSN } from "../../values.js";
 import { standardDeduction } from "../1040/deductions.js";
 import { files2555 } from "../2555/results.js";
 import { scheduleAGap } from "../4563/receivers.js";
+import { scheduleALine16FromForm4684 } from "../4684/receivers.js";
 import { describeItem, entityTitle } from "../passThrough/items.js";
 import { receivedAmounts, roundedWithReceived } from "../passThrough/receipts.js";
 import type { ScheduleAFilingInfo } from "./filingInfo.js";
@@ -19,6 +20,8 @@ const NET_QUALIFIED_DISASTER_LOSS = "Net Qualified Disaster Loss";
 const STANDARD_WITH_DISASTER_LOSS = "Standard Deduction Claimed With Qualified Disaster Loss";
 const GAMBLING_LOSSES = "Gambling Losses";
 const IMPAIRMENT_RELATED = "Impairment-Related Work Expenses";
+const FORM_4684_INCOME_PRODUCING = "Form 4684, lines 32 and 38b";
+const FORM_4797_LINE_18A = "Form 4797, line 18a";
 const SALT_MAGI_WITH_FORM_2555 =
   "State and local taxes with Form 2555: the 2025 SALT worksheet's modified AGI adds back the excluded foreign income, and the engine does not model that worksheet line.";
 
@@ -51,10 +54,36 @@ function line16Items(
   const winnings = numberOrBlank(form["schedule-1.0.line.8b"]) ?? 0;
   const gambling = Math.min(info.gamblingLosses ?? 0, winnings);
   const impairment = info.impairmentRelatedWorkExpenses ?? 0;
+  const casualty = incomeProducingCasualty(form, info);
+  if (casualty === undefined) return undefined;
   return [
     ...disaster,
     ...(impairment > 0 ? [{ description: IMPAIRMENT_RELATED, amount: impairment }] : []),
     ...(gambling > 0 ? [{ description: GAMBLING_LOSSES, amount: gambling }] : []),
+    ...casualty,
+  ];
+}
+
+/*
+ * MANUAL EDIT: "Casualty and theft losses of income-producing property
+ * (including losses from financial scams) from Form 4684, lines 32 and 38b, or
+ * Form 4797, line 18a" (other-itemized-deductions-2::b01). Undefined while Form
+ * 4684's Part II waits.
+ */
+function incomeProducingCasualty(
+  form: FormAccessor<ScheduleA>,
+  info: ScheduleAFilingInfo,
+): Line16Item[] | undefined {
+  const line18a = numberOrBlank(form["form-4797.0.line.18a_loss_form_4684_income_producing"]);
+  const sent = scheduleALine16FromForm4684(info, line18a);
+  if (sent.waits) return undefined;
+  return [
+    ...((sent.form4684 ?? 0) > 0
+      ? [{ description: FORM_4684_INCOME_PRODUCING, amount: sent.form4684 ?? 0 }]
+      : []),
+    ...((sent.form4797 ?? 0) > 0
+      ? [{ description: FORM_4797_LINE_18A, amount: sent.form4797 ?? 0 }]
+      : []),
   ];
 }
 
@@ -296,6 +325,8 @@ export function register(): void {
         if (info.mortgageInterestWaits || info.netQualifiedDisasterLoss === undefined) {
           return undefined;
         }
+        // MANUAL EDIT: line 16 waits while Form 4684's Part II does.
+        if (scheduleALine16FromForm4684(info, undefined).waits) return undefined;
         return sum(
           form["0.line.4_net_medical_dental"],
           form["0.line.7_total_taxes"],

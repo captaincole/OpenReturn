@@ -1,8 +1,8 @@
 /*
  * Schedule P (540NR) Part III, Section B1, 2025: the household credits a
- * nonresident or part-year resident prorates, and the renter's credit by
- * months. Pure functions on whole dollars; the bindings (sectionB1.ts) read
- * the lines and call them.
+ * nonresident or part-year resident prorates. Pure functions on whole
+ * dollars; the bindings (sectionB1.ts) read the lines and call them. The
+ * renter's credit by months is Form 540NR's rule (540nr/lines.ts).
  *
  * Lines 12 to 14 print "Credit from Form 540NR ___ X Credit Percentage ___ ="
  * (ca-540nr-sched-p-face-2025::sec::face-part-iii::b02), and "Enter the lesser of
@@ -11,8 +11,7 @@
  * (ca-540nr-sched-p-inst-2025::sec::section-b1-instructions::b01).
  */
 
-import { atLeast, roundDollars } from "../../../money.js";
-import { caShare, prorated } from "../540nr/lines.js";
+import { caShare, custodyWorksheetLine3, prorated } from "../540nr/lines.js";
 import {
   HOUSEHOLD_CREDIT_CAP,
   jointCustodyCredit,
@@ -37,7 +36,7 @@ export function jointCustodyCredit540NR(
   exemptionCredits: number,
   line41: number,
 ): number {
-  return jointCustodyCredit(atLeast(0, line31 - exemptionCredits) + line41);
+  return jointCustodyCredit(custodyWorksheetLine3(line31, exemptionCredits, line41));
 }
 
 /*
@@ -67,37 +66,4 @@ export function householdCreditPercentage(line35: number, line19: number): numbe
  */
 export function proratedHouseholdCredit(credit: number, percentage: number, cap: number): number {
   return Math.min(prorated(credit, percentage), cap);
-}
-
-/* Question 1: "Were you a resident of California for at least six full months" (::franchise-tax-board::b04). */
-export const RENTERS_MINIMUM_MONTHS = 6;
-export const MONTHS_IN_YEAR = 12;
-
-/*
- * Line 15, the Form 540NR record's question 11: the chart by "the number of
- * full months you were a resident of and rented property in California",
- * $30 to $60 for single or married/RDP filing separately and $60 to $110 for
- * the other statuses, from 6 to 12 (or 11) months; on a joint return where
- * one spouse claimed the homeowner's exemption, "half of the amount listed"
- * (ca-540nr-booklet-2025::sec::nonrefundable-renter-s-credit-qualification-record::b01).
- * Each chart amount is the full-year credit ($60, $120, or $60 for the half)
- * times the months over 12: the chart as a formula. Under six months: no
- * credit (null).
- *
- * DECISION (2026-12-02, by the author, schedule-p-540nr-1): the credit goes
- * by the months, not in full. Text A, the record: "Use the following chart to
- * find the amount of your credit based on the number of full months you were a
- * resident of and rented property in California in 2025"
- * (ca-540nr-booklet-2025::sec::nonrefundable-renter-s-credit-qualification-record::b01).
- * Text B, FTB Pub. 1100: the California percentage "does not apply to
- * renter's credit ... California allows these credits in full"
- * (ftb-pub-1100-2025::sec::credits::b01). The engine follows Text A: the
- * record is the credit's own instructions, and Pub. 1100 speaks of the line 38
- * percentage only (R&TC 17053.5(e), ca-rtc-2025::sec::s17053.5::e, says one
- * twelfth for each full month).
- */
-export function partYearRentersCredit(fullYearCredit: number, months: number): number | null {
-  if (months < RENTERS_MINIMUM_MONTHS) return null;
-  const counted = Math.min(months, MONTHS_IN_YEAR);
-  return roundDollars((fullYearCredit * counted) / MONTHS_IN_YEAR);
 }

@@ -11,9 +11,9 @@ import { farmRentalBindings } from "./farmRental.js";
 import type { PropertyColumn, ScheduleEFilingInfo } from "./filingInfo.js";
 import { otherExpenseDescription, partIColumnBindings } from "./lines.js";
 import { partIIBindings } from "./partII.js";
+import { partIVBindings } from "./partIV.js";
 import { totalBindings } from "./totals.js";
 import type { ScheduleE } from "./types.js";
-import { UNSUPPORTED } from "./unsupported.js";
 
 /* Line 1b, "Type of Property": the code printed on the form for each type. */
 const PROPERTY_TYPE_CODE: Record<RentalPropertyType, string> = {
@@ -116,6 +116,8 @@ export function register(): void {
       ...totalBindings(),
       // MANUAL EDIT: Parts II and III, lines 27–37, and line 41 (partII.ts, partIII.ts).
       ...partIIBindings(),
+      // MANUAL EDIT: Part IV, lines 38 and 39, REMICs (partIV.ts).
+      ...partIVBindings(),
       // MANUAL EDIT: lines 40 and 42, from Form 4835 (farmRental.ts).
       ...farmRentalBindings(),
       "1.header.name": (_, info) => namesOnReturn(info),
@@ -126,7 +128,5 @@ export function register(): void {
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
       "1.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
     },
-    // MANUAL EDIT: Part IV (unsupported.ts).
-    unsupported: UNSUPPORTED,
   });
 }

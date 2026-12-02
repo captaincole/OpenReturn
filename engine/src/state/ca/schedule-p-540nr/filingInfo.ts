@@ -21,6 +21,4 @@ export interface ScheduleP540NRFilingInfo
   caAmtNolCaliforniaCarryover?: number;
   /** The residency decision (decisions.scope.ca_residency): full_year, part_year or non_resident. */
   caResidency?: string;
-  /** Part III line 15: the record's full months as a California resident who rented (ca_renters_credit.months_resident_and_renting). */
-  caRentersCaliforniaMonths?: number;
 }

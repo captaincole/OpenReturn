@@ -93,7 +93,8 @@ function contributions(inputs: ResolverInputs): Form540Answers["contributions"] 
   );
 }
 
-function answers(inputs: ResolverInputs): Form540Answers {
+/* The stated answers; Form 540NR reads the same ones (state/ca/540nr/answers.ts). */
+export function statedForm540Answers(inputs: ResolverInputs): Form540Answers {
   return {
     header: headerAnswers(inputs),
     claimableTaxpayer: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
@@ -160,7 +161,7 @@ const TABLE_MAKES_OPTIONAL = new Set([
 export function resolve540ReturnInfo(inputs: ResolverInputs): Form540FilingInfo {
   const shared = resolve540Info(inputs);
   if (shared.mustFile?.["form-540"]?.value !== true) return shared;
-  const found = answers(inputs);
+  const found = statedForm540Answers(inputs);
   const sharedMissing = shared.missingInputs?.["form-540"] ?? [];
   const kept = found.useTaxLookupTable
     ? sharedMissing.filter((key) => !TABLE_MAKES_OPTIONAL.has(key))

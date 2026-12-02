@@ -24,17 +24,21 @@ import type { CreditRow } from "../3804-cr/lines.js";
 import {
   RENTERS_CREDIT_AGI_LIMIT_OTHER,
   RENTERS_CREDIT_AGI_LIMIT_SINGLE,
-  rentersCredit,
 } from "../540-2ez/rentersCredit.js";
-import { ratioDigits } from "../540nr/lines.js";
-import { NO_RENTERS_RECORD, sectionB1Rows, type SectionB1Line } from "../schedule-p/sectionB1.js";
+import { nonresidentRentersCredit, ratioDigits } from "../540nr/lines.js";
+import {
+  claimsDependentParent,
+  claimsJointCustody,
+  NO_RENTERS_RECORD,
+  sectionB1Rows,
+  type SectionB1Line,
+} from "../schedule-p/sectionB1.js";
 import type { ScheduleP540NRFilingInfo } from "./filingInfo.js";
 import type { Bind } from "./fromScheduleP.js";
 import {
   HOUSEHOLD_CREDIT_CAP,
   householdCreditPercentage,
   jointCustodyCredit540NR,
-  partYearRentersCredit,
   proratedHouseholdCredit,
   SENIOR_HOUSEHOLD_CREDIT_CAP,
   seniorHouseholdCredit540NR,
@@ -56,30 +60,12 @@ const statusOf = (info: Info): FilingStatus | undefined =>
   info.californiaFilingStatus ?? info.filingStatus;
 
 /*
- * Line 12: "You may not claim this credit if you used the head of household,
- * married/RDP filing jointly, or the qualifying surviving spouse/RDP filing
- * status" (ca-540nr-booklet-2025::sec::line-51-credit-for-joint-custody-head-of-household::b01).
- * Line 13: "You may not claim this credit if you used the single, head of
- * household, qualifying surviving spouse/RDP, or married/RDP filing jointly
- * filing status", and "you are only allowed to claim one or the other, not
- * both" (::line-52-credit-for-dependent-parent-code-173::b01): one worksheet
- * gives both the same amount, so the engine takes line 12, as Schedule P (540) does.
+ * Lines 12 and 13 run Schedule P (540)'s filing status tests
+ * (schedule-p/sectionB1.ts), the same texts as Form 540NR lines 51 and 52:
+ * line 12 not for head of household, joint or surviving spouse; line 13 only
+ * for married/RDP filing separately, and "you are only allowed to claim one or
+ * the other, not both" (ca-540nr-booklet-2025::sec::line-52-credit-for-dependent-parent-code-173::b01).
  */
-function claimsJointCustody(info: Info): boolean {
-  const status = statusOf(info);
-  return (
-    info.caHouseholdCredits?.jointCustodyHeadOfHousehold === true &&
-    (status === "single" || status === "married_filing_separately")
-  );
-}
-
-function claimsDependentParent(info: Info): boolean {
-  return (
-    info.caHouseholdCredits?.dependentParent === true &&
-    statusOf(info) === "married_filing_separately" &&
-    !claimsJointCustody(info)
-  );
-}
 
 /*
  * Worksheet line 1's line 11, or line n of the AGI Limitation Worksheet when
@@ -162,17 +148,28 @@ function proratedCredit(form: Form, info: Info, line: 12 | 13 | 14): LineCredit 
 }
 
 /*
- * Line 15: the Form 540NR record. Question 1: "Were you a resident of
- * California for at least six full months of the taxable year in 2025?"
- * (ca-540nr-booklet-2025::sec::franchise-tax-board::b04); question 2 reads
- * "your adjusted gross income from all sources on your Form 540NR, line 17"
- * (::franchise-tax-board::b05); questions 3 to 10 are Form 540 2EZ's
- * (540-2ez/rentersCredit.ts); question 11 takes the months
- * (::nonrefundable-renter-s-credit-qualification-record::b01). A nonresident
- * was not a resident for six months: no credit. With no record and AGI within
- * the limit the line keeps Schedule P (540)'s reason. It reads only Form 540NR
- * lines, so Form 540NR line 61 asks it for that gap (540nr/credits.ts): a
- * read of a gap field gives no value.
+ * Line 15: the Form 540NR record, by Form 540NR line 61's rule
+ * (540nr/lines.ts, nonresidentRentersCredit): question 1, "Were you a
+ * resident of California for at least six full months" (ca-540nr-booklet-2025::sec::franchise-tax-board::b04),
+ * and question 11, the chart by "the number of full months you were a
+ * resident of and rented property in California", both read the record's
+ * months; question 2 reads Form 540NR line 17; questions 3 to 10 are Form
+ * 540's. A nonresident was not a resident for six months: no credit. With no
+ * record and AGI within the limit the line keeps Schedule P (540)'s reason. It
+ * reads only Form 540NR lines, so Form 540NR line 61 asks it for that gap
+ * (540nr/schedulePCredits.ts): a read of a gap field gives no value.
+ *
+ * DECISION (2026-12-02, by the author, schedule-p-540nr-1): the credit goes
+ * by the months, not in full. Text A, the record: "Use the following chart to
+ * find the amount of your credit based on the number of full months you were a
+ * resident of and rented property in California in 2025"
+ * (ca-540nr-booklet-2025::sec::nonrefundable-renter-s-credit-qualification-record::b01).
+ * Text B, FTB Pub. 1100: the California percentage "does not apply to
+ * renter's credit ... California allows these credits in full"
+ * (ftb-pub-1100-2025::sec::credits::b01). The engine follows Text A: the
+ * record is the credit's own instructions, and Pub. 1100 speaks of the line 38
+ * percentage only (R&TC 17053.5(e), ca-rtc-2025::sec::s17053.5::e, says one
+ * twelfth for each full month).
  */
 export function rentersCredit540NR(
   form: { readonly [fieldId: string]: unknown },
@@ -180,26 +177,22 @@ export function rentersCredit540NR(
 ): LineCredit {
   if (info.caResidency === CA_RESIDENCY.nonresident) return null;
   const status = statusOf(info);
-  const agi = numberOrBlank(form[NR("1.line.17_agi_all_sources")]);
-  if (status === undefined || agi === undefined) return undefined;
-  const twoEzStatus = status === "married_filing_separately" ? "single" : status;
+  const line17 = numberOrBlank(form[NR("1.line.17_agi_all_sources")]);
+  if (status === undefined || line17 === undefined) return undefined;
   const record = info.caRentersCreditRecord;
   if (record === undefined) {
-    const limit =
-      twoEzStatus === "single" ? RENTERS_CREDIT_AGI_LIMIT_SINGLE : RENTERS_CREDIT_AGI_LIMIT_OTHER;
-    return agi > limit ? null : NO_RENTERS_RECORD;
+    const single = status === "single" || status === "married_filing_separately";
+    const limit = single ? RENTERS_CREDIT_AGI_LIMIT_SINGLE : RENTERS_CREDIT_AGI_LIMIT_OTHER;
+    return line17 > limit ? null : NO_RENTERS_RECORD;
   }
-  const fullYear = rentersCredit({
-    status: twoEzStatus,
-    fullYearResident: true,
-    line16: agi,
+  const outcome = nonresidentRentersCredit({
+    status,
+    line17,
     claimable: info.caRentersClaimable === true,
     record,
   });
-  if (fullYear === "waiting") return undefined;
-  if (fullYear === "none") return null;
-  const months = info.caRentersCaliforniaMonths;
-  return months === undefined ? undefined : partYearRentersCredit(fullYear, months);
+  if (outcome === "waiting") return undefined;
+  return outcome === "none" || outcome <= 0 ? null : outcome;
 }
 
 /* Column (a) of each line. */

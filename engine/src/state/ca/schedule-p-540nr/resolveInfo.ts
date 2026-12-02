@@ -3,13 +3,9 @@ import {
   CA_AMT_CALIFORNIA_ADJUSTMENT_KEYS,
   CA_AMT_CALIFORNIA_KEYS,
   CA_AMT_KEYS,
-  CA_RENTERS_CREDIT_KEY,
-  CA_RENTERS_CREDIT_MONTHS_KEY,
-  CA_RESIDENCY,
   CA_RESIDENCY_DECISION_KEY,
   isCaAmtiExclusion,
   type CaAmtCaliforniaAdjustmentName,
-  type CaRentersCreditFactValue,
 } from "../../../facts/index.js";
 import { resolveIsoSpread } from "../../../isoSpread.js";
 import {
@@ -68,17 +64,10 @@ function takesAmtiExclusion(inputs: ResolverInputs): boolean {
   );
 }
 
-/* A part-year resident whose record says rent was paid: question 11 needs the months. */
-function asksRentalMonths(inputs: ResolverInputs): boolean {
-  const record = inputs.factByKey.get(CA_RENTERS_CREDIT_KEY) as
-    CaRentersCreditFactValue | undefined;
-  const residency = inputs.decisionByKey.get(CA_RESIDENCY_DECISION_KEY);
-  return residency !== CA_RESIDENCY.nonresident && record?.paidRentHalfYear === true;
-}
-
 /*
- * The California answers lines 27 to 31 and line 15 read: each is asked only
- * when its Part I line (or the record) gives it something to split. Line 29d's
+ * The California answers lines 27 to 31 read: each is asked only when its
+ * Part I line gives it something to split. Line 15's months are the record's
+ * (Form 540NR's resolver asks them). Line 29d's
  * ISO part is asked while Part I line 10 holds a spread (never sold in the
  * year); line 27's when Part I line 17 holds an exclusion; line 31's when the
  * return carries a regular NOL (Part I line 20's test, schedule-p/statedInputs.ts).
@@ -98,9 +87,6 @@ function californiaAnswersRequired(inputs: ResolverInputs): Record<string, unkno
       ? { [keys.amtiExclusionBusinessIncome]: num(inputs, keys.amtiExclusionBusinessIncome) }
       : {}),
     ...(hasNolCarryover(inputs) ? { [keys.nolCarryover]: num(inputs, keys.nolCarryover) } : {}),
-    ...(asksRentalMonths(inputs)
-      ? { [CA_RENTERS_CREDIT_MONTHS_KEY]: num(inputs, CA_RENTERS_CREDIT_MONTHS_KEY) }
-      : {}),
   };
 }
 
@@ -116,7 +102,7 @@ function californiaAnswersRequired(inputs: ResolverInputs): Record<string, unkno
  * Section A1 or A2 credit, more than two credits, or a stated Part I
  * adjustment (schedule-p/resolveInfo.ts). The explicit decision decides first.
  *
- * Lines 27 to 31 and Part III line 15 need the California answers above: a
+ * Lines 27 to 31 need the California answers above: a
  * missing answer while its Part I line holds an amount, never 0.
  */
 export function resolveScheduleP540NRInfo(inputs: ResolverInputs): ScheduleP540NRFilingInfo {
@@ -157,6 +143,5 @@ export function resolveScheduleP540NRInfo(inputs: ResolverInputs): ScheduleP540N
     ),
     caAmtNolCaliforniaCarryover: num(inputs, CA_AMT_CALIFORNIA_KEYS.nolCarryover),
     caResidency: typeof residency === "string" ? residency : undefined,
-    caRentersCaliforniaMonths: num(inputs, CA_RENTERS_CREDIT_MONTHS_KEY),
   };
 }

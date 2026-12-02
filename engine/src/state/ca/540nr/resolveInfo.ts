@@ -7,7 +7,9 @@ import {
   text,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { statedForm540Answers } from "../540/answers.js";
 import { californiaWithholdingOtherForms } from "../540/withholding.js";
+import { askedAnswers } from "./answers.js";
 import { formsNeededOnly540 } from "./californiaForms.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import { form540NRMustFile } from "./mustFile.js";
@@ -59,10 +61,15 @@ export function resolve540NRInfo(inputs: ResolverInputs): Form540NRFilingInfo {
   const resolution = form540NRMustFile(inputs);
   const files = resolution.value === true;
   const w2s = californiaW2s(inputs);
+  const found = files ? statedForm540Answers(inputs) : undefined;
+  const asked = found === undefined ? {} : askedAnswers(inputs, found);
   return {
     mustFile: { "form-540nr": resolution },
-    missingInputs: { "form-540nr": files ? missingInputs(requiredAnswers(inputs)) : [] },
+    missingInputs: {
+      "form-540nr": files ? missingInputs({ ...requiredAnswers(inputs), ...asked }) : [],
+    },
     formsNeededOnly540: files ? formsNeededOnly540(inputs) : undefined,
+    form540NRAnswers: found,
     w2CaliforniaWages: sumOrBlank(...w2s.map((w2) => w2.box16)),
     californiaTaxWithheld: sumOrBlank(
       ...w2s.map((w2) => w2.box17),

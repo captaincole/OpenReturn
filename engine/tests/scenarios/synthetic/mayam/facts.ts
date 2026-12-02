@@ -19,7 +19,6 @@ import {
   CA_HOUSEHOLD_CREDITS_CATEGORY,
   CA_HOUSEHOLD_CREDITS_KEY,
   CA_RENTERS_CREDIT_KEY,
-  CA_RENTERS_CREDIT_MONTHS_KEY,
   CA_RESIDENCY_FACT_KEYS,
   caCaliforniaAmountKey,
   makeBusinessFactKey,
@@ -182,6 +181,8 @@ const renters: CaRentersCreditFactValue = {
   paidRentHalfYear: true,
   exemptPropertyHalfYear: false,
   homeownersExemption: "none",
+  // Question 11: she lived in her rented Sacramento apartment January to July.
+  californiaResidentRentalMonths: 7,
 };
 
 const idFact = (suffix: string, value: string) =>
@@ -275,12 +276,11 @@ const answers: TaxFactRow[] = [
     household,
     `${VERBAL}: divorced; her son lived with her 182 days under the custody decree, and she paid the household's costs.`,
   ),
-  fact("other", CA_RENTERS_CREDIT_KEY, renters, `${VERBAL}: the renter's credit record.`),
   fact(
     "other",
-    CA_RENTERS_CREDIT_MONTHS_KEY,
-    7,
-    `${VERBAL}: she lived in her rented Sacramento apartment January to July.`,
+    CA_RENTERS_CREDIT_KEY,
+    renters,
+    `${VERBAL}: the renter's credit record; she lived in her rented Sacramento apartment January to July.`,
   ),
   fact(
     "other",

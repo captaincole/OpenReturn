@@ -1,24 +1,17 @@
 /*
- * MANUAL EDIT: the Form 8960 lines for a PFIC (Form 8621). With no fund fact
- * each line keeps the reason it had before Form 8621 had rules.
+ * MANUAL EDIT: the Form 8960 lines for a PFIC (Form 8621) and a CFC (Forms
+ * 5471 and 8992). The election box is in elections.ts.
  */
 
 import type { FormAccessor } from "../../defineForm.js";
+import { sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import { cfcLine6, election1411gBox } from "./elections.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
 import type { Form8960 } from "./types.js";
 
-const NO_ELECTION = "No CFC/QEF (PFIC) scenario yet; Reg. 1.1411-10(g) election not modeled.";
 const LINE_5B =
   "Gains/losses excluded from NII (non-section 1411 trade or business, NUA, capital loss carryforward adjustments) — no scenario or facts modeled yet.";
-const LINE_6 = "CFC/PFIC adjustments — no CFC/PFIC ownership scenario yet.";
-
-/* The box above Part I: a section 1.1411-10(g) election in effect for a QEF. */
-function election1411g(_: unknown, info: Form8960FilingInfo): true | Unsupported | undefined {
-  const totals = info.form8621Totals;
-  if (totals === undefined) return unsupported(NO_ELECTION);
-  return totals.section1411gElection ? true : undefined;
-}
 
 const isNonZero = (value: unknown) => typeof value === "number" && value !== 0;
 const isAboveZero = (value: unknown) => typeof value === "number" && value > 0;
@@ -73,16 +66,20 @@ export function pficLine5b(
  * Line 6 (::b02–b03): a section 1296 inclusion or deduction, every excess
  * distribution and gain of a section 1291 fund, and a QEF's line 6c with a
  * section 1.1411-10(g) election: PFIC income no other Form 8960 line holds.
+ * Plus the CFC inclusions with the election (elections.ts). "If you own stock
+ * ... in a CFC or PFIC ..., use line 6 for adjustments" (::b01): with neither,
+ * or no adjustment, the line is blank.
  */
 function line6(_: unknown, info: Form8960FilingInfo): number | Unsupported | undefined {
   const totals = info.form8621Totals;
-  if (totals === undefined) return unsupported(LINE_6);
-  if (totals.gap !== undefined) return unsupported(totals.gap);
-  const addition = totals.amounts.netInvestmentIncomeAddition;
+  if (totals?.gap !== undefined) return unsupported(totals.gap);
+  const cfc = cfcLine6(info);
+  if (typeof cfc === "object") return cfc;
+  const addition = sum(totals?.amounts.netInvestmentIncomeAddition, cfc);
   return addition === 0 ? undefined : addition;
 }
 
 export const pficBindings = {
-  "0.header.election_1411_10g": election1411g,
+  "0.header.election_1411_10g": election1411gBox,
   "0.line.6": line6,
 };
