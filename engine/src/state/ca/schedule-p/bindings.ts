@@ -7,49 +7,49 @@ import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../
 import { unsupported } from "../../../types.js";
 import type { FilingStatus } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
+import { CALIFORNIA_PART_UNSUPPORTED } from "./californiaPart.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
+import {
+  amtNolDeduction,
+  childExemption,
+  exemptionAt,
+  TENTATIVE_MINIMUM_TAX_RATE,
+} from "./lines.js";
 import {
   childCareCreditRow,
   otherStateCreditRow,
-  partIIICreditRows,
   priorYearAmtCreditRow,
   pteCreditRowBindings,
 } from "./partIII.js";
 import { prisonLaborCreditRow } from "./prisonLaborRow.js";
 import { sectionA2FilmCreditRows } from "./sectionA2.js";
+import { sectionB1Bindings } from "./sectionB1Bindings.js";
 import { sectionB2PassiveCreditRows } from "./sectionB2.js";
+import { sectionCBindings } from "./sectionC.js";
+import { statedAdjustment, statedAdjustmentBindings } from "./statedAdjustments.js";
 import type { ScheduleP } from "./types.js";
 
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, SchedulePFilingInfo, K> }>;
 type Form = FormAccessor<ScheduleP>;
 
 /*
- * Part II line 22, Exemption Worksheet
- * (ca-540-sched-p-inst-2025::sec::exemption-worksheet::b01): `amount` is
- * worksheet line 1, `phaseOutStart` line 3 (25% of AMTI above it reduces the
- * exemption), and at `zeroAt` or more "your exemption amount is zero".
+ * Line 22 for an AMTI: the Exemption Worksheet, with lines 7 to 10 for
+ * certain children under age 24: "Enter the smaller of line 6 or line 9"
+ * (ca-540-sched-p-inst-2025::sec::exemption-worksheet::b02), line 9 being
+ * $9,750 plus "your earned income", which "includes wages, tips, and other
+ * payments received for personal services performed" (::exemption-worksheet::b03):
+ * federal Form 1040 line 1z. Undefined while the child's answers are missing.
  */
-interface ExemptionRow {
-  amount: number;
-  phaseOutStart: number;
-  zeroAt: number;
-}
-const EXEMPTION = {
-  single: { amount: 92749, phaseOutStart: 347808, zeroAt: 718804 },
-  head_of_household: { amount: 92749, phaseOutStart: 347808, zeroAt: 718804 },
-  married_filing_jointly: { amount: 123667, phaseOutStart: 463745, zeroAt: 958413 },
-  qualifying_surviving_spouse: { amount: 123667, phaseOutStart: 463745, zeroAt: 958413 },
-  married_filing_separately: { amount: 61830, phaseOutStart: 231868, zeroAt: 479188 },
-} as const satisfies Record<FilingStatus, ExemptionRow>;
-const EXEMPTION_PHASE_OUT_RATE = 0.25;
-
-/* Line 22 for an AMTI: the Exemption Worksheet (see line 22 below). */
-function exemptionAt(amti: number, status: FilingStatus): number {
-  const { amount, phaseOutStart, zeroAt } = EXEMPTION[status];
-  if (amti >= zeroAt) return 0;
-  if (amti <= phaseOutStart) return amount;
-  const reduction = roundDollars((amti - phaseOutStart) * EXEMPTION_PHASE_OUT_RATE);
-  return atLeast(0, amount - reduction);
+function exemptionFor(
+  form: Form,
+  info: SchedulePFilingInfo,
+  amti: number,
+  status: FilingStatus,
+): number | undefined {
+  const line6 = exemptionAt(amti, status);
+  if (info.childExemptionWaits === true) return undefined;
+  if (info.childExemptionLimited !== true) return line6;
+  return childExemption(line6, numberOrBlank(form["form-1040.line.1z"]) ?? 0);
 }
 
 /*
@@ -66,30 +66,29 @@ const MFS_LINE_21_CAP = 61830;
  * away the NOL "refigure[d] ... for AMT purposes" on another FTB 3805V, FTB
  * 3805Z, FTB 3807 or FTB 3809 "using your AMT income and expense amounts"
  * (ca-540-sched-p-inst-2025::sec::line-20-amt-net-operating-loss-nol-deduction::b01,
- * ::step-1-amt-nol-for-prior-year::b01). Line 20 has no facts, so with an
- * amount on line 16 the AMTI is a gap; read as 0, line 20 would leave the
- * whole NOL in AMTI and print an AMT that may not exist.
+ * ::step-1-amt-nol-for-prior-year::b01). The taxpayer states the AMT NOL
+ * carryover (ca_amt.nol_carryover), and the resolver asks for it on a return
+ * that carries a regular NOL. While it is missing, lines 20 and 21 wait: read
+ * as 0, line 20 would leave the whole NOL in AMTI and print an AMT that may
+ * not exist.
  */
-const AMT_NOL_NOT_FIGURED = unsupported(
-  "Line 16 adds back an NOL deduction, and line 20 takes away the AMT NOL refigured with AMT income and expense amounts (ca-540-sched-p-inst-2025::sec::step-1-amt-nol-for-prior-year::b01); the engine has no AMT NOL carryover facts, so it does not figure AMTI.",
-);
+const deductsRegularNol = (form: Form) => sum(form["0.line.16_nol_deductions"]) > 0;
 
 /*
- * Line 24 while line 21 is that gap: 0 when line 19 is at most its own line
- * 22 exemption, else blank. Line 20 only lowers AMTI, and a lower AMTI never
- * has a smaller exemption, so line 23 is 0 whatever line 20 holds.
+ * Line 24 while line 21 waits on line 20: 0 when line 19 is at most its own
+ * line 22 exemption, else blank. Line 20 only lowers AMTI, and a lower AMTI
+ * never has a smaller exemption, so line 23 is 0 whatever line 20 holds.
  */
 function tentativeMinimumTaxWithAnyLine20(form: Form, info: SchedulePFilingInfo): 0 | undefined {
-  if (sum(form["0.line.16_nol_deductions"]) <= 0 || !info.filingStatus) return undefined;
+  if (!deductsRegularNol(form) || !info.filingStatus) return undefined;
   const line19 = numberOrBlank(form["1.line.19_combine_lines_14_through_18"]);
   if (line19 === undefined) return undefined;
-  return line19 <= exemptionAt(line19, info.filingStatus) ? 0 : undefined;
+  const exemption = exemptionFor(form, info, line19, info.filingStatus);
+  return exemption !== undefined && line19 <= exemption ? 0 : undefined;
 }
 
 /* Part I line 2: "2½% (.025) of federal Form 1040 or 1040-SR, line 11b" (the form). */
 const MEDICAL_AMT_FLOOR_RATE = 0.025;
-/* Part II line 24: "Multiply line 23 by 7.0% (.07)" (the form). */
-const TENTATIVE_MINIMUM_TAX_RATE = 0.07;
 
 /*
  * Line 7 refigures FTB 3526 for AMT: line 1 plus last year's AMT carryover
@@ -197,6 +196,20 @@ const partI: Bindings = {
       roundDollars(taxes - sum(form["schedule-ca.4.page2.taxes_6_subtractions"])),
     );
   },
+  /*
+   * Line 4: home mortgage interest "in which the proceeds were used for
+   * purposes other than buying, building, or improving your principal
+   * residence or a qualified dwelling that is your second home", part of
+   * Schedule CA (540) Part II lines 8a to 8c, columns A plus C
+   * (ca-540-sched-p-inst-2025::sec::line-4-certain-interest-on-a-home-mortgage::b01).
+   * The use of the loan proceeds is the taxpayer's answer
+   * (ca_amt.adjustment.home_mortgage_interest). Line 1 sends a filer who did
+   * not itemize past line 5, so the line is blank then.
+   */
+  "0.line.4_home_mortgage_interest": (form, info) => {
+    if (itemizesForCalifornia(form, info) !== true) return undefined;
+    return positiveOrBlank(statedAdjustment(info, "homeMortgageInterest"));
+  },
   // Schedule CA Part II line 25 (ca-540-sched-p-inst-2025::sec::line-5-miscellaneous-itemized-deductions::b01).
   "0.line.5_miscellaneous_itemized_deductions": (form, info) => {
     if (itemizesForCalifornia(form, info) !== true) return undefined;
@@ -243,7 +256,7 @@ const partI: Bindings = {
       form["0.line.13k_tax_shelter_farm_activities"],
       form["0.line.13l_related_adjustments"],
     ),
-  // "Combine line 1 through line 13" (the form).
+  // "Combine line 1 through line 13" (the form); line 6 prints in parentheses, so it is taken away.
   "0.line.14_total_adjustments_preferences": (form, info) => {
     // Line 7 is unknown (not blank) while the return itemizes and FTB 3526 has a deduction.
     const line7Waits =
@@ -251,13 +264,14 @@ const partI: Bindings = {
       numberOrBlank(form["form-3526.0.line.8_investment_interest_deduction"]) !== undefined &&
       form["0.line.7_investment_interest_adjustment"] === undefined;
     if (line7Waits) return undefined;
+    const refund = numberOrBlank(form["0.line.6_property_tax_refund"]);
     return sumOrBlank(
       form["0.line.1_standard_deduction"],
       form["0.line.2_medical_dental_expenses"],
       form["0.line.3_personal_real_property_taxes"],
       form["0.line.4_home_mortgage_interest"],
       form["0.line.5_miscellaneous_itemized_deductions"],
-      form["0.line.6_property_tax_refund"],
+      refund === undefined ? undefined : -refund,
       form["0.line.7_investment_interest_adjustment"],
       form["0.line.8_post_1986_depreciation"],
       form["0.line.9_adjusted_gain_loss"],
@@ -333,11 +347,28 @@ const partI: Bindings = {
    * above $479,188: add 25% of the excess, at most $61,830
    * (ca-540-sched-p-inst-2025::sec::line-21-alternative-minimum-taxable-income-amti::b01).
    */
+  /*
+   * Line 20, Step 3: "the lesser of the NOL carryover from Step 2 or 90% of
+   * the amount on line 19"
+   * (ca-540-sched-p-inst-2025::sec::step-3-amt-nol-deduction-for-the-current-year::b01),
+   * with the stated Step 2 carryover. Only a return that deducts a regular NOL
+   * on line 16 this year takes one: with no deduction (none, or the 2024 to
+   * 2026 suspension, ::line-20-amt-net-operating-loss-nol-deduction::b01) the
+   * line is blank (QUESTIONS.md). Waits while the carryover is not stated.
+   */
+  "1.line.20_amt_nol_deduction": (form, info) => {
+    if (!deductsRegularNol(form)) return undefined;
+    const line19 = numberOrBlank(form["1.line.19_combine_lines_14_through_18"]);
+    const carryover = info.caAmtNolCarryover;
+    if (line19 === undefined || carryover === undefined) return undefined;
+    return amtNolDeduction(carryover, line19);
+  },
   "1.line.21_alternative_minimum_taxable_income": (form, info) => {
     const line19 = numberOrBlank(form["1.line.19_combine_lines_14_through_18"]);
     if (line19 === undefined) return undefined;
-    if (sum(form["0.line.16_nol_deductions"]) > 0) return AMT_NOL_NOT_FIGURED;
-    const amti = line19 - sum(form["1.line.20_amt_nol_deduction"]);
+    const line20 = numberOrBlank(form["1.line.20_amt_nol_deduction"]);
+    if (deductsRegularNol(form) && line20 === undefined) return undefined;
+    const amti = line19 - (line20 ?? 0);
     const separate = info.filingStatus === "married_filing_separately";
     if (!separate || amti <= MFS_LINE_21_THRESHOLD) return amti;
     const addition = roundDollars((amti - MFS_LINE_21_THRESHOLD) * MFS_LINE_21_RATE);
@@ -349,14 +380,14 @@ const partII: Bindings = {
   /*
    * The Exemption Worksheet (ca-540-sched-p-inst-2025::sec::exemption-worksheet::b01):
    * -0- at the zero point or above, else the exemption less 25% of AMTI over
-   * the phase-out start, not below zero. The limit for certain children under
-   * age 24 (earned income plus $9,750, …::sec::certain-children-under-age-24::b01)
-   * is not modeled: no age or support facts.
+   * the phase-out start, not below zero. For certain children under age 24,
+   * at most earned income plus $9,750
+   * (ca-540-sched-p-inst-2025::sec::certain-children-under-age-24::b01; exemptionFor).
    */
   "1.line.22_exemption_amount": (form, info) => {
     const amti = numberOrBlank(form["1.line.21_alternative_minimum_taxable_income"]);
     if (amti === undefined || !info.filingStatus) return undefined;
-    return exemptionAt(amti, info.filingStatus);
+    return exemptionFor(form, info, amti, info.filingStatus);
   },
   // "Subtract line 22 from line 21. If zero or less, enter -0-" (the form; ca-540-sched-p-inst-2025::sec::line-23::b01).
   "1.line.23_amti_less_exemption": (form) => {
@@ -438,71 +469,35 @@ const partIII: Bindings = {
   },
 };
 
-/* The Part I and Part II lines the engine does not figure, with the reason (Schedule P (540NR) reads them too). */
-export const PART_I_UNSUPPORTED: Partial<Record<keyof ScheduleP, string>> = {
-  "0.line.4_home_mortgage_interest":
-    "Home mortgage interest on proceeds not used to buy, build or improve the home (ca-540-sched-p-inst-2025::sec::line-4-certain-interest-on-a-home-mortgage::b01) — no fact on the use of home-equity loan proceeds.",
-  "0.line.6_property_tax_refund":
-    "Refund of personal or real property taxes deducted in a year after 1986 (ca-540-sched-p-inst-2025::sec::line-6-refund-of-personal-property-taxes-and-real-property-taxes::b01) — no property tax refund fact.",
-  "0.line.8_post_1986_depreciation":
-    "Regular less AMT (ADS) depreciation on Schedule C, E or F property (ca-540-sched-p-inst-2025::sec::property-placed-in-service-after-1998::b02) — no depreciation facts.",
-  "0.line.9_adjusted_gain_loss":
-    "Gain or loss refigured for property with a different AMT basis (ca-540-sched-p-inst-2025::sec::line-9-adjusted-gain-or-loss::b01) — no AMT basis facts.",
-  "0.line.11_passive_activities_adjustment":
-    "AMT passive activity income or loss less the regular amount, from a second FTB 3801 (ca-540-sched-p-inst-2025::sec::line-11-passive-activities-adjustment::b01) — no passive activity facts.",
-  "0.line.12_estate_trust_beneficiaries":
-    "Estate or trust beneficiary's AMT adjustment (the form; no line section) — no Schedule K-1 (541) facts.",
-  "0.line.13a_circulation_expenditures":
-    "Circulation expenditures amortized over three years for AMT (ca-540-sched-p-inst-2025::sec::line-13a-circulation-expenditures::b01) — no circulation expenditure facts.",
-  "0.line.13b_depletion":
-    "Depletion over the property's adjusted basis (ca-540-sched-p-inst-2025::sec::line-13b-depletion::b01) — no depletion facts.",
-  "0.line.13c_installment_sales":
-    "Installment-method income refigured for AMT, and QSBS installment payments (ca-540-sched-p-inst-2025::sec::line-13c-installment-sales::b01) — no installment sale facts.",
-  "0.line.13d_intangible_drilling_costs":
-    "Excess intangible drilling costs from geothermal wells (ca-540-sched-p-inst-2025::sec::line-13d-intangible-drilling-costs-idcs::b01) — no drilling cost facts.",
-  "0.line.13e_long_term_contracts":
-    "Long-term contract income under the percentage-of-completion method (ca-540-sched-p-inst-2025::sec::line-13e-long-term-contracts::b02) — no long-term contract facts.",
-  "0.line.13f_loss_limitations":
-    "At-risk and basis-limited losses refigured for AMT (ca-540-sched-p-inst-2025::sec::line-13f-loss-limitations::b01) — no loss limitation facts.",
-  "0.line.13g_mining_costs":
-    "Mining exploration and development costs amortized over 10 years for AMT (ca-540-sched-p-inst-2025::sec::line-13g-mining-costs::b01) — no mining cost facts.",
-  "0.line.13h_patrons_adjustment":
-    "AMT patronage dividend adjustment reported by a cooperative (ca-540-sched-p-inst-2025::sec::line-13h-patron-s-adjustment::b01) — no cooperative distribution facts.",
-  "0.line.13i_pollution_control_facilities":
-    "Pollution control facility amortization refigured for AMT (ca-540-sched-p-inst-2025::sec::line-13i-pollution-control-facilities::b01) — no pollution control facility facts.",
-  "0.line.13j_research_experimental":
-    "Research and experimental costs amortized over 10 years for AMT (ca-540-sched-p-inst-2025::sec::line-13j-research-and-experimental-costs::b01) — no research cost facts.",
-  "0.line.13k_tax_shelter_farm_activities":
-    "Nonpassive tax shelter farm activity gain or loss refigured for AMT (ca-540-sched-p-inst-2025::sec::line-13k-tax-shelter-farm-activities::b02) — no farm activity facts.",
-  "0.line.13l_related_adjustments":
-    "Income-limited items (IRC 179, SE health insurance, Keogh, …) refigured with AMT income (ca-540-sched-p-inst-2025::sec::line-13l-related-adjustments::b01) — no entry on lines 7 to 13k is modeled.",
-  "0.line.17_amti_exclusion":
-    "Trade or business income excluded by a qualified taxpayer with aggregate gross receipts under $1,000,000 (ca-540-sched-p-inst-2025::sec::g-alternative-minimum-taxable-income-amti-exclusion::b01) — no gross receipts fact.",
-  "1.line.20_amt_nol_deduction":
-    "AMT NOL deduction refigured on a second FTB 3805V, at most 90% of line 19 (ca-540-sched-p-inst-2025::sec::step-3-amt-nol-deduction-for-the-current-year::b01) — no AMT NOL carryover facts (the regular carryovers on FTB 3805V are not the AMT ones).",
-};
-
 /* Every line's method; Schedule P (540NR) runs them too (schedule-p-540nr/fromScheduleP.ts). */
 export const SCHEDULE_P_BINDINGS: Bindings = {
   ...partI,
+  ...statedAdjustmentBindings,
   ...partII,
   ...partIII,
   // The row reads FTB 3507's slots, which the runtime filing info holds.
   ...(prisonLaborCreditRow as Bindings),
   ...childCareCreditRow,
   ...priorYearAmtCreditRow,
+  ...sectionB1Bindings,
   ...otherStateCreditRow,
   ...pteCreditRowBindings,
-  // The rows read FTB 3801-CR's slots, which the runtime filing info holds.
+  // The rows read FTB 3801-CR's and FTB 3540's slots, which the runtime filing info holds.
   ...(sectionB2PassiveCreditRows as Bindings),
   ...(sectionA2FilmCreditRows as Bindings),
+  ...(sectionCBindings as Bindings),
 };
 
-export const SCHEDULE_P_UNSUPPORTED = { ...PART_I_UNSUPPORTED, ...partIIICreditRows };
+/*
+ * Schedule P (540) has no field without a rule. Schedule P (540NR) reads these
+ * reasons for the California part of the Part I lines it prorates
+ * (californiaPart.ts); the name is the one it imports.
+ */
+export const SCHEDULE_P_UNSUPPORTED = CALIFORNIA_PART_UNSUPPORTED;
 
 export function register(): void {
   defineForm<ScheduleP, SchedulePFilingInfo>("schedule-p", {
     bindings: withRdpPartnerGaps(SCHEDULE_P_BINDINGS),
-    unsupported: SCHEDULE_P_UNSUPPORTED,
+    unsupported: {},
   });
 }

@@ -8,6 +8,7 @@ import { formatDollars, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { files2555 } from "../2555/results.js";
 import { alimonyGap } from "../4563/receivers.js";
+import { iraAbsorbedPriorExcess } from "../5329/receivers.js";
 import { form5471OtherIncome } from "../5471/receivers.js";
 import { form8621Amount, withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
@@ -80,7 +81,9 @@ const monthYear = (date: string | undefined) => {
  * this schedule; line 9 is Schedule SE line 6 less lines 15 and 16.
  */
 function line20(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo) {
-  if (!info.iraContributions) return undefined;
+  // MANUAL EDIT: worksheet line 11 adds the prior-year excess Form 5329 line 10 absorbs (federal/5329/receivers.ts).
+  const contributions = sum(info.iraContributions, iraAbsorbedPriorExcess(form));
+  if (!contributions) return undefined;
   const covered = info.iraCoveredByPlan === true;
   const gap = iraWorksheetGap({
     status: info.filingStatus,
@@ -113,7 +116,7 @@ function line20(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo) {
   const deduction = roundDollars(
     iraDeduction({
       status: info.filingStatus,
-      contributions: info.iraContributions,
+      contributions,
       coveredByPlan: covered,
       age50OrOlder: info.iraAge50OrOlder,
       livedApartAllYear: info.livedApartAllYear,
@@ -127,7 +130,7 @@ function line20(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo) {
   const stated = info.iraNondeductibleContributions;
   if (deduction === undefined || stated === undefined) return deduction;
   const line10 = worksheetLine10(wagesAndAlimony, earnings);
-  const leftover = roundDollars(nondeductibleLeftover(line10, info.iraContributions, deduction));
+  const leftover = roundDollars(nondeductibleLeftover(line10, contributions, deduction));
   return leftover === roundDollars(stated) ? deduction : unsupported(NONDEDUCTIBLE_DISAGREES);
 }
 
