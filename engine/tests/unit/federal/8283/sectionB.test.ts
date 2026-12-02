@@ -362,6 +362,14 @@ describe("a member of a pass-through entity", () => {
     expect(form8283Plan(facts({ ...inA, fairMarketValue: 9000 })).rows).toHaveLength(1);
   });
 
+  it("checks the entity's art box, from its total appraised FMV, not the member's share (line-2::b03)", () => {
+    const painting = { ...share, propertyType: "art" as const, fairMarketValue: 8000 };
+    const entityArt = { ...entity, totalAppraisedValue: 100000 };
+    expect(pagesOf({ ...painting, passThrough: entityArt })[0].box).toBe("2a");
+    const smallArt = { ...entity, totalAppraisedValue: 15000 };
+    expect(pagesOf({ ...painting, passThrough: smallArt })[0].box).toBe("2c");
+  });
+
   it("enters the total appraised FMV in column (c) (line-3::b02), and needs no Part V", () => {
     const page = pagesOf(share)[0];
     expect(appraisedValueColumn(page.rows[0])).toBe(400000);

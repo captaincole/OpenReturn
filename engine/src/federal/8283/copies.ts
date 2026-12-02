@@ -45,10 +45,20 @@ export interface Form8283Copy {
  * Art is box a when the item's or group's deduction is $20,000 or more, else c.
  * A publicly traded security reaches Section B only as a partial interest;
  * it is a security, box f. Inventory and "other" property are box l.
+ *
+ * A member of a pass-through entity checks the entity's box: "Members of a
+ * pass-through entity should check the same box as indicated on the Form 8283
+ * received from the contributing entity" (::line-2::b03). The kind of property
+ * is the entity's; for art, the $20,000 test reads the entity's total appraised
+ * FMV (column (c), from the entity's form), not the member's share. Until the
+ * member states it, the member's form waits for column (c) (sectionBMissing.ts).
  */
+const artAmount = (row: Form8283Row): number =>
+  row.gift.passThrough?.totalAppraisedValue ?? row.groupDeduction;
+
 export function lineTwoBox(row: Form8283Row): SectionBBox {
   const byType: Record<NoncashGiftFactValue["propertyType"], SectionBBox> = {
-    art: row.groupDeduction >= ART_BOX_LIMIT ? "2a" : "2c",
+    art: artAmount(row) >= ART_BOX_LIMIT ? "2a" : "2c",
     conservation: "2b",
     real_estate: "2d",
     equipment: "2e",
