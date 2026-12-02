@@ -6,7 +6,10 @@
  */
 
 import {
+  FOREIGN_CORPORATION_TESTED_INCOME_PART,
+  makeCfcTestedItemFactKey,
   makeForeignCorporationFactKey,
+  makeForeignCorporationPartFactKey,
   makeForeignCorporationScheduleQFactKey,
   makeW2FactKey,
   type ForeignCorporationFactValue,
@@ -14,7 +17,12 @@ import {
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
-import { HARROWGATE_SCHEDULE_Q, HARROWGATE_SHAREHOLDER_INCOME } from "./corporation.js";
+import {
+  HARROWGATE_SCHEDULE_A_SHARES,
+  HARROWGATE_SCHEDULE_Q,
+  HARROWGATE_SHAREHOLDER_INCOME,
+  HARROWGATE_TESTED_INCOME,
+} from "./corporation.js";
 
 export const NAEAN_USER_ID = "naean-integration";
 export const NAEAN_TAX_YEAR = 2025;
@@ -116,5 +124,20 @@ export const naeanFacts: TaxFactRow[] = [
     makeForeignCorporationScheduleQFactKey("harrowgate-instruments"),
     HARROWGATE_SCHEDULE_Q,
     "Stated by Naean from the income group schedules Harrowgate's finance office sent its U.S. shareholders.",
+  ),
+  fact(
+    "foreign",
+    makeForeignCorporationPartFactKey(
+      "harrowgate-instruments",
+      FOREIGN_CORPORATION_TESTED_INCOME_PART,
+    ),
+    HARROWGATE_TESTED_INCOME,
+    "Stated by Naean from the GILTI schedule Harrowgate's finance office sent its U.S. shareholders.",
+  ),
+  fact(
+    "foreign",
+    makeCfcTestedItemFactKey("harrowgate-instruments"),
+    HARROWGATE_SCHEDULE_A_SHARES,
+    "Stated by Naean from her adviser's pro rata share computation for 2025.",
   ),
 ];
