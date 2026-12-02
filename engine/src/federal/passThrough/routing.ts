@@ -41,8 +41,8 @@ import { treatedAsPaidReason } from "./section163j.js";
  *   source (1116/sources.ts); an S corporation's needs Schedule K-3 (unsupported there);
  * - schedule_3_line_13a: the tax a RIC or REIT paid on undistributed capital
  *   gains (schedule-3/resolvePartTwo.ts);
- * - form_8960_line_7: the beneficiary's net investment income adjustment
- *   (not modeled when not 0: unsupported there);
+ * - form_8960_line_7: the beneficiary's net investment income adjustment, on
+ *   Form 8960 lines 7 and 13 (8960/modifications.ts);
  * - form_8611_line_8: a recapture of the low-income housing credit, one Form
  *   8611 for each K-1 code (federal/8611/resolveInfo.ts);
  * - form_3800: a general business credit, on its Form 3800 Part III line by the
