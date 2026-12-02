@@ -1,7 +1,6 @@
 /*
  * Form 540 2EZ: one entry per field, in the order of the paper form. Each
- * line's method lives in the file for its section of the form; the fields no
- * fact can fill are in unsupported.ts.
+ * line's method lives in the file for its section of the form.
  */
 
 import { defineForm } from "../../../defineForm.js";
@@ -11,11 +10,11 @@ import { gapsOnRdpFiling, RDP_ON_FORM_540_2EZ } from "../schedule-rdp/rdpFiling.
 import * as credits from "./credits.js";
 import type { Form540TwoEZFilingInfo } from "./filingInfo.js";
 import * as header from "./header.js";
+import * as answers from "./headerAnswerLines.js";
 import * as income from "./income.js";
 import * as refund from "./refund.js";
 import * as signing from "./signing.js";
 import type { Form540TwoEZ } from "./types.js";
-import { FORM_540_2EZ_UNSUPPORTED } from "./unsupported.js";
 
 const formatSsn = (value: unknown) => SSN.format(value as Parameters<typeof SSN.format>[0]);
 
@@ -50,33 +49,46 @@ export function register(): void {
     // An RDP filing is a named gap on every line (schedule-rdp/rdpFiling.ts).
     bindings: gapsOnRdpFiling(
       {
-        // Side 1: names, address, residence, filing status, line 6 (header.ts).
+        /*
+         * Side 1: names, address, residence, filing status, line 6 (header.ts; the
+         * AMENDED box and the stated header answers in headerAnswerLines.ts).
+         */
+        "0.header.is_amended_return": answers.isAmendedReturn,
         "0.header.first_name": header.firstName,
         "0.header.middle_initial": header.middleInitial,
         "0.header.last_name": header.lastName,
+        "0.header.suffix": answers.suffix,
         "0.header.ssn": header.taxpayerSsn,
         "0.header.spouse_first_name": header.spouseFirstName,
         "0.header.spouse_middle_initial": header.spouseMiddleInitial,
         "0.header.spouse_last_name": header.spouseLastName,
+        "0.header.spouse_suffix": answers.spouseSuffix,
         "0.header.spouse_ssn": header.spouseSsn,
+        "0.header.additional_information": answers.additionalInformation,
         "0.header.home_address": header.homeAddress,
         "0.header.apartment": header.apartment,
+        "0.header.private_mailbox": answers.privateMailbox,
         "0.header.city": header.city,
         "0.header.state": header.state,
         "0.header.zip": header.zip,
+        "0.header.foreign_country_name": answers.foreignCountryName,
+        "0.header.foreign_province_state_county": answers.foreignProvinceStateCounty,
+        "0.header.foreign_postal_code": answers.foreignPostalCode,
         "0.header.date_of_birth": header.dateOfBirth,
         "0.header.spouse_date_of_birth": header.spouseDateOfBirth,
+        "0.header.prior_name": answers.priorName,
+        "0.header.spouse_prior_name": answers.spousePriorName,
         "0.header.county_at_filing": header.countyAtFiling,
         "0.header.mailing_same_as_residence": header.mailingSameAsResidence,
-        "0.header.residence_street_address": header.residenceStreet,
-        "0.header.residence_apartment": header.residenceApartment,
-        "0.header.residence_city": header.residenceCity,
-        "0.header.residence_state": header.residenceState,
-        "0.header.residence_zip": header.residenceZip,
+        "0.header.residence_street_address": answers.residenceStreet,
+        "0.header.residence_apartment": answers.residenceApartment,
+        "0.header.residence_city": answers.residenceCity,
+        "0.header.residence_state": answers.residenceState,
+        "0.header.residence_zip": answers.residenceZip,
         "0.header.ca_filing_status_differs_from_federal": header.statusDiffersFromFederal,
         "0.header.filing_status": header.filingStatus,
         "0.header.spouse_rdp_year_of_death": header.spouseYearOfDeath,
-        "0.header.qualifying_surviving_spouse_instructions_ref": header.qssChildName,
+        "0.header.qualifying_surviving_spouse_instructions_ref": answers.qssChildName,
         "0.header.claimed_as_dependent": header.line6ClaimedAsDependent,
 
         // Side 2: name, exemptions and the Dependents table (header.ts).
@@ -146,13 +158,20 @@ export function register(): void {
         "3.line.38_secondary_account_number": refund.line38Account,
         "3.line.38_secondary_direct_deposit_amount": refund.line38Amount,
 
-        // Voter and health care information, organ donor, signing, designee (signing.ts).
+        // Voter and health care information, organ donor, signing, preparer, designee (signing.ts).
         "3.signing.voter_registration_info_request": signing.voterInformation,
         "3.signing.wants_health_care_coverage_info": signing.healthCoverageInformation,
         "4.signing.organ_donor_primary_taxpayer": signing.organDonorTaxpayer,
         "4.signing.organ_donor_spouse_rdp": signing.organDonorSpouse,
+        "4.signing.date_signed": signing.dateSigned,
         "4.signing.taxpayer_email": signing.taxpayerEmail,
         "4.signing.taxpayer_phone": signing.taxpayerPhone,
+        "4.signing.preparer_name": signing.preparerName,
+        "4.signing.preparer_phone": signing.preparerPhone,
+        "4.signing.preparer_firm_name": signing.preparerFirmName,
+        "4.signing.preparer_ptin": signing.preparerPtin,
+        "4.signing.preparer_firm_address": signing.preparerFirmAddress,
+        "4.signing.preparer_firm_ein": signing.preparerFirmEin,
         "4.signing.third_party_designee_authorized": signing.designeeAuthorized,
         "4.signing.third_party_designee_name": signing.designeeName,
         "4.signing.third_party_designee_phone": signing.designeePhone,
@@ -167,7 +186,5 @@ export function register(): void {
       "1.dependents.dep2_ssn": formatSsn,
       "1.dependents.dep3_ssn": formatSsn,
     },
-
-    unsupported: FORM_540_2EZ_UNSUPPORTED,
   });
 }

@@ -11,11 +11,12 @@ import type {
   CaRentersCreditFactValue,
   CaThirdPartyDesigneeFactValue,
   RefundDepositAccountFactValue,
+  ReturnPreparerFactValue,
 } from "../../../facts/index.js";
 import type { Schedule8812FilingInfo } from "../../../federal/schedule-8812/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { Form3514FilingInfo } from "../3514/filingInfo.js";
-import type { Form540FilingInfo } from "../540/filingInfo.js";
+import type { Form540FilingInfo, Form540HeaderAnswers } from "../540/filingInfo.js";
 
 /* The yes/no choices on Sides 4 and 5 (facts/kinds/caReturnElections.ts). */
 export interface Ca2EZElections {
@@ -48,6 +49,10 @@ export interface Ca2EZInputs {
   depositAccount1?: RefundDepositAccountFactValue;
   depositAccount2?: RefundDepositAccountFactValue;
   elections: Ca2EZElections;
+  /* The header answers, Form 540's facts (headerAnswers.ts). */
+  header: Form540HeaderAnswers;
+  /* The paid preparer block (facts/kinds/returnPreparer.ts); none on a self-prepared return. */
+  preparer?: ReturnPreparerFactValue;
   /*
    * Why the return cannot use Form 540 2EZ, from the facts and the other
    * forms' resolvers (qualification.ts); empty when nothing rules it out.
