@@ -13,6 +13,11 @@ import type {
 } from "../../facts/index.js";
 import { roundDollars, stepsOf } from "../../money.js";
 
+export const TAX_YEAR_PREFIX = "2025-";
+/* The asset was placed in service in 2025 (listed property of an earlier year is on Part V only). */
+export const placedIn2025 = (asset: DepreciableAsset) =>
+  asset.placedInService.startsWith(TAX_YEAR_PREFIX);
+
 /*
  * irs-4562-inst-2025::sec::recovery-period-for-most-property::b01: the recovery
  * period of each class.
@@ -70,16 +75,47 @@ export const SPECIAL_ALLOWANCE_FULL = 1;
 export const SPECIAL_ALLOWANCE_PHASED_DOWN = 0.4;
 /* The first day an asset can have been acquired after January 19, 2025. */
 const FULL_ALLOWANCE_FROM = "2025-01-20";
-const TAX_YEAR_PREFIX = "2025-";
 
 const monthOf = (date: string): number => Number(date.split("-")[1]);
 
+/*
+ * irs-4562-inst-2025::sec::section-c::b03: under ADS, residential rental
+ * property placed in service after 2017 is 30 years (line 20c), nonresidential
+ * real property 40 years (line 20d), and water utility property and railroad
+ * gradings 50 years (line 20e). Property with no class life is 12 years (line 20b).
+ */
+const ADS_FIXED_YEARS: Partial<Record<RecoveryClass, number>> = {
+  residential_rental: 30,
+  nonresidential_real: 40,
+  "25_year": 50,
+  "50_year": 50,
+};
+const NO_CLASS_LIFE_YEARS = 12;
+
+/* The asset is depreciated under ADS (line 20, or line 27 for listed property). */
+export const usesAds = (asset: DepreciableAsset) => asset.ads !== undefined;
+
+/*
+ * The recovery period the asset is depreciated over: its GDS class, or under
+ * ADS the fixed period or the stated ADS period (line 20a column (d), "enter
+ * the property's class life", section-c::b04). Undefined while an ADS period waits.
+ */
+export function recoveryYearsOf(asset: DepreciableAsset): number | undefined {
+  if (!usesAds(asset)) return RECOVERY_YEARS[asset.recoveryClass];
+  const fixed = ADS_FIXED_YEARS[asset.recoveryClass];
+  if (fixed !== undefined) return fixed;
+  if (asset.adsRecoveryPeriod === "no_class_life") return NO_CLASS_LIFE_YEARS;
+  return asset.adsRecoveryPeriod;
+}
+
 /* Why the engine does not figure this asset, or undefined when it does. */
 export function assetGap(asset: DepreciableAsset): string | undefined {
-  if (asset.listedProperty)
-    return "Listed property (Part V, line 26 or 27) is not modeled: no fact gives its use by year or the vehicle answers.";
-  if (!asset.placedInService.startsWith(TAX_YEAR_PREFIX))
+  // Listed property (Part V) has its own checks (listed.ts).
+  if (asset.listedProperty) return undefined;
+  if (!placedIn2025(asset))
     return "An asset in the assets list was not placed in service in 2025; older assets belong in the line 17 amount.";
+  if (usesAds(asset) && asset.method !== "SL")
+    return "ADS uses the straight line method only (Form 4562 line 20, column (f) prints S/L; irs-4562-inst-2025::sec::section-c::b04).";
   const midMonth = MID_MONTH_CLASSES.includes(asset.recoveryClass);
   if (midMonth !== (asset.convention === "MM"))
     return "The convention does not fit the class: mid-month is for real property and railroad gradings only (Form 4562 column (e)).";
@@ -102,6 +138,8 @@ export function businessBasis(asset: DepreciableAsset): number {
  */
 export function specialAllowanceRate(asset: DepreciableAsset): number | undefined {
   if (asset.electedOutOfSpecialAllowance) return 0;
+  // ::line-14::b09: property required to be depreciated under ADS is not qualified property; elected ADS is.
+  if (asset.ads === "required") return 0;
   if (RECOVERY_YEARS[asset.recoveryClass] > SPECIAL_ALLOWANCE_MAX_YEARS) return 0;
   if (asset.placedInService < FULL_ALLOWANCE_FROM) return SPECIAL_ALLOWANCE_PHASED_DOWN;
   if (asset.acquiredAfterJanuary19 === undefined) return undefined;
@@ -123,10 +161,14 @@ export function conventionDecimal(convention: DepreciationConvention, placedInSe
  * ::b06–b07: Step 1 rate (the declining balance factor, or 1.00, over the
  * recovery period; a first year has the whole period left), times the Step 3
  * decimal. In a first year the declining balance rate is always the larger.
+ * ADS takes the straight line method over the ADS period (section-c::b04:
+ * "use the straight line method over the ADS recovery period and use the
+ * applicable convention"). Undefined while an ADS period waits.
  */
-export function firstYearRate(asset: DepreciableAsset): number {
-  const years = RECOVERY_YEARS[asset.recoveryClass];
-  const factor = asset.method === "SL" ? 1 : DECLINING_BALANCE_FACTOR[asset.method];
+export function firstYearRate(asset: DepreciableAsset, years = recoveryYearsOf(asset)) {
+  if (years === undefined) return undefined;
+  const factor =
+    asset.method === "SL" || usesAds(asset) ? 1 : DECLINING_BALANCE_FACTOR[asset.method];
   return (factor / years) * conventionDecimal(asset.convention, asset.placedInService);
 }
 
@@ -172,6 +214,11 @@ export function federalAssetFigures(asset: DepreciableAsset): FederalAssetFigure
  * by the applicable rate", irs-4562-inst-2025::sec::recovery-period-for-most-property::b05).
  * Line 19's rows, their month cells and FTB 3885A's column (f) add these.
  */
-export function firstYearDepreciation(asset: DepreciableAsset, basis: number): number {
-  return roundDollars(roundDollars(basis) * firstYearRate(asset));
+export function firstYearDepreciation(
+  asset: DepreciableAsset,
+  basis: number,
+  years = recoveryYearsOf(asset),
+): number | undefined {
+  const rate = firstYearRate(asset, years);
+  return rate === undefined ? undefined : roundDollars(roundDollars(basis) * rate);
 }
