@@ -11,4 +11,12 @@ export interface Form8959FilingInfo
     Pick<Form8919FilingInfo, "form8919Filers"> {
   w2MedicareWagesTotal?: Money;
   w2MedicareTaxWithheld?: Money;
+  /* Line 14 before rounding: W-2 box 14 RRTA compensation and Form CT-2 line 2. Absent: no RRTA. */
+  railroadCompensationTotal?: Money;
+  /* Line 23 before rounding: W-2 box 14 Additional Medicare Tax and Form CT-2 line 3. */
+  railroadAdditionalMedicareWithheld?: Money;
+  /* Why line 14 (and Part III) cannot be read from a railroad W-2. */
+  railroadCompensationGap?: string;
+  /* Why line 23 cannot be read from a railroad W-2. */
+  railroadWithholdingGap?: string;
 }

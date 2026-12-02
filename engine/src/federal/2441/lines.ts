@@ -86,9 +86,9 @@ export interface EarnedIncome {
 
 /*
  * Lines 4 and 5 (irs-2441-inst-2025::sec::lines-4-and-5::b01): Form 1040 line 1z,
- * plus net earnings from self-employment. A statutory employee's Schedule C, an
- * optional SE method, church income and combat pay are unsupported on the lines
- * this reads. Form 2441 subtracts Form 2555 line 43 (lessForeignExclusion); FTB
+ * plus net earnings from self-employment (Schedule SE lines 3 and 4b, less
+ * Schedule 1 line 15). A statutory employee's Schedule C and combat pay are
+ * unsupported on the lines this reads. Form 2441 subtracts Form 2555 line 43 (lessForeignExclusion); FTB
  * 3506 reads this without it.
  */
 export function earnedIncome(
@@ -157,7 +157,15 @@ function selfEmploymentEarnings(
   info: Form2441FilingInfo,
 ): number | undefined {
   const scheduleSE = numberOrBlank(form["schedule-se.0.line.3"]);
-  if (scheduleSE !== undefined) return scheduleSE - sum(form["schedule-1.1.line.15"]);
+  /*
+   * MANUAL EDIT: "If you use either optional method ... the total of the amounts
+   * shown on Schedule SE (Form 1040), lines 3 and 4b"; church employee income,
+   * also in line 1z, is not added again (irs-2441-inst-2025::sec::lines-4-and-5::b01).
+   * Line 4c is a number whenever Part I is filled, line 3 blank or not.
+   */
+  if (scheduleSE !== undefined || numberOrBlank(form["schedule-se.0.line.4c"]) !== undefined) {
+    return sum(scheduleSE, form["schedule-se.0.line.4b"]) - sum(form["schedule-1.1.line.15"]);
+  }
   if (info.hasBusiness !== true && info.hasFarm !== true) return 0;
   if (info.qbiScheduleSEFiled !== false) return undefined;
   // MANUAL EDIT: a farm's Schedule F line 34 (Schedule 1 line 6) is self-employment earnings too.
