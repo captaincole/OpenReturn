@@ -1,3 +1,10 @@
+import type {
+  ForeignAddressFactValue,
+  OtherNotationFactValue,
+  RefundDepositAccountFactValue,
+  ReturnPreparerFactValue,
+  ThirdPartyDesigneeFactValue,
+} from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
 import type { Money } from "../../money.js";
 import type { Form1116FilingInfo } from "../1116/filingInfo.js";
@@ -125,6 +132,48 @@ export interface Form1040FilingInfo
   useItemizedDeductions?: boolean;
   /** HOH: the qualifying child released on Form 8332, who is not a dependent (federal/8332/headOfHousehold.ts). */
   hohChildNotDependentName?: string;
+  /** The stated answers of the header, the elections and the signing area (answers.ts). */
+  form1040Answers?: Form1040Answers;
+}
+
+/** Amounts stated for each person; the spouse's counts on a joint return only. */
+export interface PerPerson {
+  taxpayer?: number;
+  spouse?: number;
+}
+
+/** The stated answers Form 1040 reads (facts/kinds/federalReturnAnswers.ts and the shared kinds). */
+export interface Form1040Answers {
+  filedPursuant91002?: boolean;
+  combatZone?: string;
+  otherNotation?: OtherNotationFactValue;
+  foreignAddress?: ForeignAddressFactValue;
+  presidentialCampaignTaxpayer?: boolean;
+  presidentialCampaignSpouse?: boolean;
+  residentSpouseChoice?: string;
+  /** Line 12a: someone can claim the person as a dependent (facts/kinds/caDependentOfAnother.ts). */
+  claimableTaxpayer?: boolean;
+  claimableSpouse?: boolean;
+  dualStatusAlien?: boolean;
+  householdEmployeeWages?: number;
+  medicaidWaiverPayments?: number;
+  /** Line 1i: the election, and W-2 box 12 code Q (Schedule 8812's sum). */
+  combatPayElection?: boolean;
+  nontaxableCombatPay?: number;
+  qcd: PerPerson;
+  psoPremiums: PerPerson;
+  lumpSumElection?: boolean;
+  formerSpouseSsn?: string;
+  /** Line 16 box 3, "ECR". */
+  educationCreditRecapture?: number;
+  declineAdditionalChildTaxCredit?: boolean;
+  appliedTo2026EstimatedTax?: number;
+  /** Lines 35b–35d: the one stated refund account; two or more go on Form 8888. */
+  refundAccount?: RefundDepositAccountFactValue;
+  thirdPartyDesignee?: ThirdPartyDesigneeFactValue;
+  ipPinTaxpayer?: string;
+  ipPinSpouse?: string;
+  preparer?: ReturnPreparerFactValue;
 }
 
 /** `taxable` is undefined when a 1099-R needs the Simplified Method or Form 8606 (not modeled). */

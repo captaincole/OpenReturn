@@ -10,7 +10,10 @@ import {
   line10,
   line11a,
   line11b,
+  line12aSpouseAsDependent,
+  line12aYouAsDependent,
   line12bSpouseItemizesSeparate,
+  line12cDualStatusAlien,
   line12dSpouseBlind,
   line12dSpouseBornBeforeJan2_1961,
   line12dYouBlind,
@@ -62,6 +65,25 @@ import {
   moreThanFourDependents,
 } from "./header.js";
 import {
+  headerCombatZoneCheckbox,
+  headerCombatZoneText,
+  headerFiledPursuant91002,
+  headerForeignCountryName,
+  headerForeignPostalCode,
+  headerForeignProvinceStateCounty,
+  headerNonresidentAlienSpouseCheckbox,
+  headerNonresidentAlienSpouseName,
+  headerOtherAdditional,
+  headerOtherAmount,
+  headerOtherCheckbox,
+  headerOtherDescription,
+  headerPresidentialCampaignSpouse,
+  headerPresidentialCampaignYou,
+  headerTaxYearBeginning,
+  headerTaxYearEndingMonthDay,
+  headerTaxYearEndingYear,
+} from "./headerAnswers.js";
+import {
   line1a,
   line1c,
   line1e,
@@ -86,6 +108,19 @@ import {
   line9,
 } from "./income.js";
 import {
+  line1b,
+  line1d,
+  line1hType,
+  line1i,
+  line4cBox3,
+  line4cBox3Amount,
+  line4cQcd,
+  line5cBox3,
+  line5cBox3Amount,
+  line5cPso,
+  line6cLumpSumElection,
+} from "./incomeAnswers.js";
+import {
   line25a,
   line25b,
   line25c,
@@ -106,8 +141,32 @@ import {
   line38,
 } from "./payments.js";
 import {
+  line27bClergy,
+  line28NoActcClaim,
+  line35bRoutingNumber,
+  line35cChecking,
+  line35cSavings,
+  line35dAccountNumber,
+  line36,
+  lineFormerSpouseSsn,
+} from "./refund.js";
+import {
+  designeeName,
+  designeeNo,
+  designeePhone,
+  designeePin,
+  designeeYes,
+  preparerFirmAddress,
+  preparerFirmEin,
+  preparerFirmName,
+  preparerName,
+  preparerPhone,
+  preparerPtin,
+  preparerSelfEmployed,
+  signingSpouseIpPin,
   signingSpouseOccupation,
   signingTaxpayerEmail,
+  signingTaxpayerIpPin,
   signingTaxpayerOccupation,
   signingTaxpayerPhone,
 } from "./signing.js";
@@ -130,6 +189,12 @@ import type { Form1040 } from "./types.js";
 export function register(): void {
   defineForm<Form1040, Form1040FilingInfo>("form-1040", {
     bindings: {
+      "header.tax_year_beginning": headerTaxYearBeginning,
+      "header.tax_year_ending_md": headerTaxYearEndingMonthDay,
+      "header.tax_year_ending_year": headerTaxYearEndingYear,
+      "header.filed_pursuant_9100_2": headerFiledPursuant91002,
+      "header.combat_zone_checkbox": headerCombatZoneCheckbox,
+      "header.combat_zone_text": headerCombatZoneText,
       "header.taxpayer_deceased_checkbox": headerDeceased,
       "header.taxpayer_deceased_month": headerTaxpayerDeceasedMonth,
       "header.taxpayer_deceased_day": headerTaxpayerDeceasedDay,
@@ -137,6 +202,10 @@ export function register(): void {
       "header.spouse_deceased_month": headerSpouseDeceasedMonth,
       "header.spouse_deceased_day": headerSpouseDeceasedDay,
       "header.spouse_deceased_year": headerSpouseDeceasedYear,
+      "header.other_checkbox": headerOtherCheckbox,
+      "header.other_description": headerOtherDescription,
+      "header.other_amount": headerOtherAmount,
+      "header.other_additional": headerOtherAdditional,
       "header.first_name_mi": headerFirstNameMi,
       "header.last_name": headerLastName,
       "header.ssn": headerSsn,
@@ -149,6 +218,11 @@ export function register(): void {
       "header.city": headerCity,
       "header.state": headerState,
       "header.zip": headerZip,
+      "header.foreign_country_name": headerForeignCountryName,
+      "header.foreign_province_state_county": headerForeignProvinceStateCounty,
+      "header.foreign_postal_code": headerForeignPostalCode,
+      "header.presidential_campaign_you": headerPresidentialCampaignYou,
+      "header.presidential_campaign_spouse": headerPresidentialCampaignSpouse,
       "header.filing_status_single": filingStatusSingle,
       "header.filing_status_hoh": filingStatusHoh,
       "header.filing_status_mfj": filingStatusMfj,
@@ -156,17 +230,23 @@ export function register(): void {
       "header.hoh_qss_qualifying_child_name": hohQssQualifyingChildName,
       "header.filing_status_mfs": filingStatusMfs,
       "header.mfs_spouse_full_name": headerMfsSpouseFullName,
+      "header.nonresident_alien_spouse_checkbox": headerNonresidentAlienSpouseCheckbox,
+      "header.nonresident_alien_spouse_name": headerNonresidentAlienSpouseName,
       "header.digital_assets_yes": headerDigitalAssetsYes,
       "header.digital_assets_no": headerDigitalAssetsNo,
       ...dependentRowBindings(),
       "dependents.more_than_four_dependents": moreThanFourDependents,
       "header.lived_apart_mfs_hoh": headerLivedApartMfsHoh,
       "line.1a": line1a,
+      "line.1b": line1b,
       "line.1c": line1c,
+      "line.1d": line1d,
       "line.1e": line1e,
       "line.1f": line1f,
       "line.1g": line1g,
+      "line.1h_type": line1hType,
       "line.1h_amount": line1hAmount,
+      "line.1i": line1i,
       "line.1z": line1z,
       "line.2a": line2a,
       "line.2b": line2b,
@@ -177,11 +257,18 @@ export function register(): void {
       "line.4a": line4a,
       "line.4b": line4b,
       "line.4c_rollover": line4cRollover,
+      "line.4c_qcd": line4cQcd,
+      "line.4c_box3": line4cBox3,
+      "line.4c_box3_amount": line4cBox3Amount,
       "line.5a": line5a,
       "line.5b": line5b,
       "line.5c_rollover": line5cRollover,
+      "line.5c_pso": line5cPso,
+      "line.5c_box3": line5cBox3,
+      "line.5c_box3_amount": line5cBox3Amount,
       "line.6a": line6a,
       "line.6b": line6b,
+      "line.6c_lump_sum_election": line6cLumpSumElection,
       "line.6d_mfs_lived_apart": line6dMfsLivedApart,
       "line.7a": line7a,
       ...line7bBindings,
@@ -190,7 +277,10 @@ export function register(): void {
       "line.10": line10,
       "line.11a": line11a,
       "line.11b": line11b,
+      "line.12a_you_as_dependent": line12aYouAsDependent,
+      "line.12a_spouse_as_dependent": line12aSpouseAsDependent,
       "line.12b_spouse_itemizes_separate": line12bSpouseItemizesSeparate,
+      "line.12b_dual_status_alien": line12cDualStatusAlien,
       "line.12d_you_born_before_jan2_1961": line12dYouBornBeforeJan2_1961,
       "line.12d_you_blind": line12dYouBlind,
       "line.12d_spouse_born_before_jan2_1961": line12dSpouseBornBeforeJan2_1961,
@@ -218,8 +308,11 @@ export function register(): void {
       "line.25c": line25c,
       "line.25d": line25d,
       "line.26": line26,
+      "line.former_spouse_ssn": lineFormerSpouseSsn,
       "line.27a": line27a,
+      "line.27b_clergy_schedule_se": line27bClergy,
       "line.27c_no_eic_claim": line27cNoEicClaim,
+      "line.28_no_actc_claim": line28NoActcClaim,
       "line.28": line28,
       "line.29": line29,
       "line.30": line30,
@@ -227,124 +320,35 @@ export function register(): void {
       "line.32": line32,
       "line.33": line33,
       "line.34": line34,
-      "line.35a": line35a,
       "line.35a_form_8888_attached": line35aForm8888Attached,
+      "line.35a": line35a,
+      "line.35b_routing_number": line35bRoutingNumber,
+      "line.35c_checking": line35cChecking,
+      "line.35c_savings": line35cSavings,
+      "line.35d_account_number": line35dAccountNumber,
+      "line.36": line36,
       "line.37": line37,
       "line.38": line38,
+      "page2.third_party_designee_yes": designeeYes,
+      "page2.third_party_designee_no": designeeNo,
+      "page2.designee_name": designeeName,
+      "page2.designee_phone": designeePhone,
+      "page2.designee_pin": designeePin,
       "signing.taxpayer_occupation": signingTaxpayerOccupation,
+      "signing.taxpayer_ip_pin": signingTaxpayerIpPin,
       "signing.spouse_occupation": signingSpouseOccupation,
+      "signing.spouse_ip_pin": signingSpouseIpPin,
       "signing.taxpayer_phone": signingTaxpayerPhone,
       "signing.taxpayer_email": signingTaxpayerEmail,
+      "signing.preparer_self_employed": preparerSelfEmployed,
+      "signing.preparer_name": preparerName,
+      "signing.preparer_ptin": preparerPtin,
+      "signing.preparer_firm_name": preparerFirmName,
+      "signing.preparer_phone": preparerPhone,
+      "signing.preparer_firm_address": preparerFirmAddress,
+      "signing.preparer_firm_ein": preparerFirmEin,
     },
 
-    unsupported: {
-      // MANUAL EDIT: only fiscal-year filers fill these; calendar-year filers leave them blank.
-      "header.tax_year_beginning":
-        "Calendar-year filers leave this blank; only fiscal-year filers fill it. No fiscal-year scenario built yet.",
-      "header.tax_year_ending_md":
-        "Calendar-year filers leave this blank; only fiscal-year filers fill it. No fiscal-year scenario built yet.",
-      "header.tax_year_ending_year":
-        "Calendar-year filers leave this blank; only fiscal-year filers fill it. No fiscal-year scenario built yet.",
-      "header.filed_pursuant_9100_2":
-        "No scenario or fact ingested for section 301.9100-2 election (late election relief); this is a rare regulatory checkbox with no current data path.",
-      "header.combat_zone_checkbox":
-        "No combat zone fact or decision has been ingested; no military/combat zone scenario exists in the current MVP.",
-      "header.combat_zone_text":
-        "No combat zone fact or decision has been ingested; no military/combat zone scenario exists in the current MVP.",
-      "header.other_checkbox":
-        "This 'Other' header checkbox covers edge cases (fiscal year, combat zone extension, etc.) with no fact or decision key defined for it yet.",
-      "header.other_description":
-        "Free-text description for the 'Other' header checkbox; no fact/decision key defined for this edge-case scenario.",
-      "header.other_amount":
-        "Numeric amount for the 'Other' header block; no fact/decision key defined for this edge-case scenario.",
-      "header.other_additional":
-        "Additional text field for the 'Other' header block; no fact/decision key defined for this edge-case scenario.",
-      "header.foreign_country_name":
-        "No foreign address scenario modeled yet — no fact key exists for a foreign country name. Relevant only for taxpayers with a foreign address.",
-      "header.foreign_province_state_county":
-        "No foreign address scenario or fact key exists for foreign province/state/county; we only model U.S. domestic addresses.",
-      "header.foreign_postal_code":
-        "No foreign address scenario or fact key exists for foreign postal code; we only model U.S. domestic addresses.",
-      "header.presidential_campaign_you":
-        "No fact or decision models the taxpayer's voluntary Presidential Election Campaign Fund $3 designation; no intake question captures this.",
-      "header.presidential_campaign_spouse":
-        "No fact or decision models the spouse's voluntary Presidential Election Campaign Fund $3 designation; no MFJ/spouse scenario ingested.",
-      "header.nonresident_alien_spouse_checkbox":
-        "No nonresident/dual-status alien spouse scenario modeled yet — requires a specific MFJ+NRA-spouse fact we haven't ingested.",
-      "header.nonresident_alien_spouse_name":
-        "No nonresident/dual-status alien spouse scenario modeled yet — spouse name field only applies when the NRA-spouse checkbox is checked, which has no ingestion path.",
-      "line.1b":
-        "Household employee wages not reported on W-2 require a separate household-employer intake scenario not yet built; no fact key exists for this.",
-      "line.1d":
-        "No ingestion path for Medicaid waiver payments not reported on W-2 — no scenario built for this income type yet.",
-      "line.1h_type":
-        "Free-text label describing the type of other earned income on line 1h — no fact or decision maps to this descriptor field; no other-earned-income scenario built yet.",
-      "line.1i":
-        "Nontaxable combat pay election — no combat pay fact ingestion or military-taxpayer scenario built yet.",
-      "line.4c_qcd":
-        "IRA QCD checkbox (Exception 3) — requires 1099-R ingestion and qualified-charitable-distribution scenario. No QCD scenario built yet.",
-      "line.4c_box3":
-        "IRA exception box 3 checkbox (e.g. HFD or other special codes) — requires 1099-R ingestion and specific exception scenarios. No such scenario built yet.",
-      "line.4c_box3_amount":
-        "Amount associated with IRA line 4c box 3 exception — requires 1099-R ingestion and exception-specific amount tracking. No such scenario built yet.",
-      "line.5c_pso":
-        "No PSO (Public Safety Officer insurance premium exclusion) scenario or decision ingested; cannot determine whether this election applies.",
-      "line.5c_box3":
-        "No scenario requiring a special code/annotation next to line 5b; this checkbox is for edge cases referenced by other publications.",
-      "line.5c_box3_amount":
-        "Companion amount field to line 5c box 3; no scenario requiring this annotation amount has been modeled.",
-      "line.6c_lump_sum_election":
-        "No lump-sum social security benefit scenario or decision modeled; this checkbox requires knowing whether the taxpayer received a prior-year lump-sum SS payment and elected the special treatment.",
-      "line.12a_you_as_dependent":
-        "Whether the taxpayer can be claimed as a dependent on someone else's return requires a dependent-status decision not yet modeled in the decision set.",
-      "line.12a_spouse_as_dependent":
-        "No MFJ scenario ingested yet — spouse-as-dependent checkbox requires a joint-return scenario where the spouse can be claimed by a third party.",
-      "line.12b_dual_status_alien":
-        "No dual-status alien scenario ingested yet — this checkbox requires a residency/immigration-status fact we don't model.",
-      "line.former_spouse_ssn":
-        "Former spouse SSN for joint estimated tax split — no MFS/divorce scenario with prior joint estimated payments modeled yet; requires separate fact ingestion for former spouse identity.",
-      "line.27b_clergy_schedule_se":
-        "Clergy/minister checkbox for Schedule SE filing — no clergy occupation scenario or Schedule SE ingestion built yet.",
-      "line.28_no_actc_claim":
-        "Opt-out checkbox for ACTC claim — no ACTC eligibility or opt-out decision modeled yet; requires taxpayer election fact.",
-      "line.35b_routing_number":
-        "Bank routing number for direct deposit refund — no banking fact category ingested; taxpayer must enter this manually.",
-      "line.35c_checking":
-        "Account type (checking) checkbox for direct deposit — no bank account type fact ingested; taxpayer must select manually.",
-      "line.35c_savings":
-        "Account type (savings) checkbox for direct deposit — no bank account type fact ingested; taxpayer must select manually.",
-      "line.35d_account_number":
-        "Bank account number for direct deposit refund — no banking fact category ingested; taxpayer must enter this manually.",
-      "line.36":
-        "Amount of overpayment (line 34) to apply to 2026 estimated tax — a taxpayer election with no corresponding fact or decision in the ingestion model.",
-      "page2.third_party_designee_yes":
-        "No fact or decision models whether the taxpayer designates a third party — no third-party-designee scenario built yet.",
-      "page2.third_party_designee_no":
-        "No fact or decision models the third-party designee election — no scenario built yet.",
-      "page2.designee_name":
-        "Third-party designee name — no fact or decision models designee info; no scenario built yet.",
-      "page2.designee_phone":
-        "Third-party designee phone — no fact or decision models designee info; no scenario built yet.",
-      "page2.designee_pin":
-        "Third-party designee PIN — no fact or decision models designee info; no scenario built yet.",
-      "signing.taxpayer_ip_pin":
-        "IRS Identity Protection PIN is not part of current fact ingestion — no identity.ip_pin fact key exists yet.",
-      "signing.spouse_ip_pin":
-        "No MFJ scenario built yet — spouse IP PIN fact not ingested; also no identity.spouse_ip_pin fact key exists.",
-      "signing.preparer_self_employed":
-        "No paid-preparer ingestion path exists; this checkbox applies only when a paid preparer prepares the return, which is outside the current self-filing scenario.",
-      "signing.preparer_name":
-        "No paid-preparer ingestion path exists; preparer name is supplied by a third-party tax professional, not a taxpayer fact.",
-      "signing.preparer_ptin":
-        "No paid-preparer ingestion path exists; PTIN is the preparer's IRS-issued identifier, not a taxpayer fact.",
-      "signing.preparer_firm_name":
-        "No paid-preparer ingestion path exists; firm name belongs to the paid preparer's practice, not the taxpayer.",
-      "signing.preparer_phone":
-        "No paid-preparer ingestion path exists; this is the preparer's firm phone, distinct from the taxpayer's phone.",
-      "signing.preparer_firm_address":
-        "No paid-preparer ingestion path exists; firm address belongs to the paid preparer's practice, not the taxpayer.",
-      "signing.preparer_firm_ein":
-        "No paid-preparer ingestion path exists; firm EIN belongs to the paid preparer's practice, not the taxpayer.",
-    },
+    unsupported: {},
   });
 }

@@ -22,4 +22,6 @@ export interface ReturnPreparerFactValue {
   firmAddress?: string;
   /* "If the preparer has a federal employer identification number (FEIN), it should be entered only in the space provided." Nine digits. */
   firmEin?: string;
+  /* Form 1040: "If your paid preparer is self-employed, then they should check the “self-employed” checkbox" (irs-1040-inst-2025::sec::paid-preparer-must::b01). */
+  selfEmployed?: boolean;
 }

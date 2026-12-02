@@ -40,8 +40,17 @@ export function line16(form: Form, info: Form1040FilingInfo) {
   const fundTax = section1291Tax(info); // box 3, Form 8621
   const partnerTax = form8978Tax(info); // box 3, Form 8978
   const electionTax = section962Tax(info); // box 3, "962"
+  const recaptureTax = educationCreditRecapture(info); // box 3, "ECR"
 
-  return sumWhenAllKnown(taxOnIncome, childsTax, lumpSumTax, fundTax, partnerTax, electionTax);
+  return sumWhenAllKnown(
+    taxOnIncome,
+    childsTax,
+    lumpSumTax,
+    fundTax,
+    partnerTax,
+    electionTax,
+    recaptureTax,
+  );
 }
 
 /*
@@ -86,46 +95,56 @@ function section1291Tax(info: Form1040FilingInfo): LineAmount {
   return totals.amounts.section1291Tax;
 }
 
-const OTHER_FORM_BOX =
-  "Checkbox indicating tax includes amounts from a third special form (e.g. section 962 election, recapture). No ingestion scenario built for these edge cases.";
-const OTHER_FORM_TEXT =
-  "Free-text entry for the form number associated with the third checkbox on line 16. Tied to special-form tax scenarios not yet ingested.";
 const SECTION_1291_TAX = "1291TAX";
+const EDUCATION_CREDIT_RECAPTURE = "ECR";
 
 /*
- * The box 3 entries on line 16: the section 1291 tax (Form 8621) and the
- * Form 8978 tax, each with its amount; or why box 3 is not known: the
- * section 962 tax is a gap, and the other box 3 taxes are not modeled.
+ * MANUAL EDIT: line 16 also takes the "Recapture of an education credit ...
+ * Check box 3 and enter the amount and “ECR” in the space next to that box"
+ * (irs-1040-inst-2025::sec::line-16::b01): the stated amount
+ * (federal_return.education_credit_recapture). 0 with none.
  */
-function box3Entries(info: Form1040FilingInfo, without: string): string[] | Unsupported {
+const educationCreditRecapture = (info: Form1040FilingInfo): number =>
+  info.form1040Answers?.educationCreditRecapture ?? 0;
+
+/*
+ * The box 3 entries on line 16: the section 1291 tax (Form 8621), the Form
+ * 8978 tax and an education credit recapture, each with its amount; the
+ * section 962 tax is a gap. No entry: box 3 is blank.
+ */
+function box3Entries(info: Form1040FilingInfo): string[] | Unsupported {
   if (hasSection962Election(info)) return unsupported(SECTION_962_TAX_REASON);
   const gap = info.form8621Totals?.gap;
   if (gap !== undefined) return unsupported(gap);
   const fund = form8621Amount(info.form8621Totals, (amounts) => amounts.section1291Tax);
   const partner = line16BoxEntry(info);
   if (typeof partner === "object") return partner;
-  const entries = [
+  const recapture = educationCreditRecapture(info);
+  return [
     fund === undefined ? undefined : `${SECTION_1291_TAX} ${formatDollars(fund)}`,
     partner,
+    recapture > 0 ? `${EDUCATION_CREDIT_RECAPTURE} ${formatDollars(recapture)}` : undefined,
   ].filter((entry): entry is string => entry !== undefined);
-  return entries.length === 0 ? unsupported(without) : entries;
 }
 
 /*
  * MANUAL EDIT: line 16 box 3 for the Form 8621 tax: "Check box 3 and enter the
  * amount of the tax and '1291TAX' in the space next to that box"; for Form
  * 8978: "Check box 3 and enter the amount of the liability and 'Form 8978' in
- * the space next to that box" (irs-1040-inst-2025::sec::line-16::b02). Both
- * entries share the space.
+ * the space next to that box" (irs-1040-inst-2025::sec::line-16::b02); for an
+ * education credit, "ECR" (::b01). The entries share the space. Blank when the
+ * return has none of these taxes.
  */
 export const line16FromOtherForm = (_: unknown, info: Form1040FilingInfo) => {
-  const entries = box3Entries(info, OTHER_FORM_BOX);
-  return Array.isArray(entries) ? true : entries;
+  const entries = box3Entries(info);
+  if (!Array.isArray(entries)) return entries;
+  return entries.length > 0 ? true : undefined;
 };
 
 export const line16OtherFormNumber = (_: unknown, info: Form1040FilingInfo) => {
-  const entries = box3Entries(info, OTHER_FORM_TEXT);
-  return Array.isArray(entries) ? entries.join("; ") : entries;
+  const entries = box3Entries(info);
+  if (!Array.isArray(entries)) return entries;
+  return entries.length > 0 ? entries.join("; ") : undefined;
 };
 
 /*

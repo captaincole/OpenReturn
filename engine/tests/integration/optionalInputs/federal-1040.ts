@@ -6,4 +6,16 @@ export const OPTIONAL: Array<[RegExp, string]> = [
     "each fact is one 2025 estimated tax payment (Form 1040 line 26, Form 2210 line 11); " +
       "whether one was made is Cade's question",
   ],
+  [
+    /^federal_return\.(filed_pursuant_9100_2|combat_zone|other_notation|presidential_campaign\.(taxpayer|spouse)|resident_spouse_choice|third_party_designee|ip_pin\.(taxpayer|spouse))$/,
+    "a Form 1040 header or signing answer that only some filers have (the boxes at the top of page 1, the $3 fund, the resident spouse choice, the designee, an IP PIN); no fact leaves the box blank, which the form allows (federal/1040/answers.ts)",
+  ],
+  [
+    /^federal_return\.(household_employee_wages|medicaid_waiver_payments|qcd\.(taxpayer|spouse)|pso_premiums\.(taxpayer|spouse)|education_credit_recapture)$/,
+    "an amount Cade records only when the filer has it (lines 1b and 1d, a QCD, a retired public safety officer's premiums, an education credit recapture); none means none",
+  ],
+  [
+    /^federal_return\.(social_security_lump_sum_election|dual_status_alien|former_spouse_ssn|decline_additional_child_tax_credit)$/,
+    "an election or a status only some filers have (line 6c, line 12c, line 26's former spouse, line 28's opt-out); no fact means the filer does not make it (federal/1040/QUESTIONS.md)",
+  ],
 ];

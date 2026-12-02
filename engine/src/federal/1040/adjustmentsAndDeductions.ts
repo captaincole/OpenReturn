@@ -9,7 +9,7 @@ import {
   puertoRicoStandardDeduction,
 } from "../schedule-8812/puertoRico.js";
 import { excessInclusionFloor } from "../schedule-e/excessInclusion.js";
-import { awaitsSchedule1A, standardDeduction } from "./deductions.js";
+import { awaitsSchedule1A, dualStatusAlien, standardDeductionOnReturn } from "./deductions.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import type { Form1040 } from "./types.js";
 
@@ -29,6 +29,25 @@ export const line11a = (form: Form) =>
 
 // MANUAL EDIT: a copy of line 11a, blank while it is blank.
 export const line11b = (form: Form) => form["line.11a"];
+
+/*
+ * "If you or your spouse (if you are married and filing a joint return) can be
+ * claimed as a dependent on someone else’s return, check the appropriate
+ * box(es) on line 12a" (irs-1040-inst-2025::sec::tax-and-credits::b01). The
+ * stated answers are Form 540's (facts/kinds/caDependentOfAnother.ts): the
+ * question is the same. Blank when no answer is stated (QUESTIONS.md).
+ */
+export const line12aYouAsDependent = (_: unknown, info: Form1040FilingInfo) =>
+  info.form1040Answers?.claimableTaxpayer === true ? true : undefined;
+
+export const line12aSpouseAsDependent = (_: unknown, info: Form1040FilingInfo) =>
+  info.filingStatus === "married_filing_jointly" && info.form1040Answers?.claimableSpouse === true
+    ? true
+    : undefined;
+
+/* Line 12c (the catalog's line.12b_dual_status_alien): the stated answer (deductions.ts). */
+export const line12cDualStatusAlien = (_: unknown, info: Form1040FilingInfo) =>
+  dualStatusAlien(info) ? true : undefined;
 
 export const line12bSpouseItemizesSeparate = (_: unknown, info: Form1040FilingInfo) =>
   info.filingStatus === "married_filing_separately" && info.spouseItemizesSeparately === true
@@ -61,7 +80,7 @@ export const line12dSpouseBlind = (_: unknown, info: Form1040FilingInfo) =>
 /*
  * MANUAL EDIT: line 12e is the standard deduction, Schedule A line 17, or
  * the increased standard deduction on Schedule A line 16.
- * The worksheet for a filer someone can claim as a dependent is not modeled.
+ * A filer someone can claim as a dependent takes the dependents' worksheet (deductions.ts).
  */
 export function line12e(form: Form, info: Form1040FilingInfo) {
   // MANUAL EDIT: with Form 4563, a nonresident alien has no standard deduction (federal/4563/results.ts).
@@ -80,7 +99,8 @@ export function line12e(form: Form, info: Form1040FilingInfo) {
     return shareGap(false) ?? numberOrBlank(increased);
   }
   // MANUAL EDIT: with Form 4563 or Puerto Rico income excluded, the share of gross income subject to U.S. tax (Pub. 570, chapter 4).
-  const share = standardDeductionShare(form, info, standardDeduction(info));
+  // MANUAL EDIT: lines 12a and 12c pick the dependents' worksheet or zero (deductions.ts).
+  const share = standardDeductionShare(form, info, standardDeductionOnReturn(form, info));
   return puertoRicoStandardDeduction(form, info, share);
 }
 

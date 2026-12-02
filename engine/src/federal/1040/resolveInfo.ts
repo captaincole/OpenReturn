@@ -40,6 +40,7 @@ import { receivedAt, routedOnReturn } from "../passThrough/receipts.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
 import { resolveScheduleAInfo } from "../schedule-a/resolveInfo.js";
 import { eicQuestions, resolveEicLineInfo } from "../schedule-eic/eicAnswers.js";
+import { askedAnswers, form1040Answers } from "./answers.js";
 import {
   disabilityAnswersComplete,
   disabilityPensions,
@@ -293,6 +294,7 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
     boolean | undefined;
   const earnedIncomeCredit = resolveEicLineInfo(inputs);
   const hohChild = hohChildNotDependent(inputs);
+  const answers = form1040Answers(inputs);
   return {
     pub590aWorksheets: needsPub590AWorksheets(inputs),
     mustFile: { "form-1040": resolution },
@@ -348,8 +350,11 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
         ...eicQuestions(inputs, earnedIncomeCredit),
         // The head of household child's name: which child, when a released child is one choice.
         ...hohChild.question,
+        // Line 36 and line 1i (answers.ts).
+        ...askedAnswers(answers, refundFullOverpaymentFederal),
       }),
     },
+    form1040Answers: answers,
     hohChildNotDependentName: hohChild.name,
     hasDigitalAssets,
     w2WagesTotal: hasW2(inputs)

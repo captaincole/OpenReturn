@@ -16,8 +16,8 @@ import { PUB_590A_GAP } from "../schedule-1/pub590a.js";
 import { form1040Line7a } from "../schedule-d/lines.js";
 import type { Form1040FilingInfo, IraLine } from "./filingInfo.js";
 import { line3a, line7aWithoutScheduleD } from "./form8814Lines.js";
+import { LUMP_SUM_ELECTION_GAP, line4bLessQcd, line5bLessPso } from "./incomeAnswers.js";
 import type { Form1040 } from "./types.js";
-import { WITHOUT_8839 } from "./withoutForm8839.js";
 
 type Form = FormAccessor<Form1040>;
 
@@ -64,10 +64,14 @@ export function line1e(form: Form) {
   return line26 !== undefined && line26 > 0 ? line26 : undefined;
 }
 
-// MANUAL EDIT: Form 8839 line 31 (irs-1040-inst-2025::sec::line-1f::b01); negative on its Yes box.
+/*
+ * MANUAL EDIT: Form 8839 line 31 (irs-1040-inst-2025::sec::line-1f::b01); negative on its Yes box.
+ * Blank when Form 8839 does not file: "Employer-provided adoption benefits from
+ * Form 8839, line 31" (irs-1040-face-2025::sec::face-page-1::b01), and a return
+ * with no Form 8839 has none (its resolver files it for any adoption fact).
+ */
 export function line1f(form: Form, info: Form1040FilingInfo) {
-  const received = line1fFrom8839(form, info);
-  return received === undefined ? unsupported(WITHOUT_8839.line1f) : received.value;
+  return line1fFrom8839(form, info)?.value;
 }
 
 /*
@@ -135,8 +139,12 @@ export const line4a = (_: unknown, info: Form1040FilingInfo) =>
 export function line4b(form: Form, info: Form1040FilingInfo) {
   const rows = line4bWithFundingDistribution(line4bFromRows(form, info), info);
   const disaster = info.form8915FReturn;
-  if (!disaster) return rows;
-  return line4bWithForm8915F(rows, info.iraDistributions !== undefined, form, disaster);
+  // MANUAL EDIT: a stated QCD comes off line 4b, Exception 3 (incomeAnswers.ts).
+  if (!disaster) return line4bLessQcd(rows, info);
+  return line4bLessQcd(
+    line4bWithForm8915F(rows, info.iraDistributions !== undefined, form, disaster),
+    info,
+  );
 }
 
 function line4bFromRows(form: Form, info: Form1040FilingInfo) {
@@ -176,9 +184,10 @@ export function line5b(_: unknown, info: Form1040FilingInfo) {
   if (info.pensionDistributionsGap) return unsupported(info.pensionDistributionsGap);
   const rows = roundDollars(info.pensionDistributions?.taxable);
   const disaster = info.form8915FReturn;
-  if (!disaster) return rows;
+  // MANUAL EDIT: a retired public safety officer's premium exclusion comes off line 5b (incomeAnswers.ts).
+  if (!disaster) return line5bLessPso(rows, info);
   const waits = info.pensionDistributions !== undefined || info.line1hWaits === true;
-  return line5bWithForm8915F(rows, waits, disaster);
+  return line5bLessPso(line5bWithForm8915F(rows, waits, disaster), info);
 }
 
 export const line5cRollover = (_: unknown, info: Form1040FilingInfo) =>
@@ -200,6 +209,8 @@ export function line6b(form: Form, info: Form1040FilingInfo) {
     return unsupported(PUB_915_WITH_FORM_2555);
   const benefits = info.socialSecurityBenefits;
   if (benefits === undefined || !info.filingStatus) return undefined;
+  // MANUAL EDIT: the line 6c election takes Pub. 915's lump-sum worksheets (incomeAnswers.ts).
+  if (info.form1040Answers?.lumpSumElection === true) return LUMP_SUM_ELECTION_GAP;
   const mfs = info.filingStatus === "married_filing_separately";
   if (mfs && info.livedApartFromSpouseAllYear === undefined) return undefined;
   /*
