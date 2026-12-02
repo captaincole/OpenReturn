@@ -11,6 +11,7 @@ const dec = (key: string, decision: unknown, rationale: string) =>
 export const arinvarDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the single threshold."),
   dec("decisions.scope.filing_status", "single", "Never married."),
+  dec("decisions.scope.must_file_ca_540", false, "Washington resident."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
   dec(
     "decisions.scope.has_reportable_sales",

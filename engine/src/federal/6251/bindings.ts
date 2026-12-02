@@ -8,7 +8,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN, type FilingStatus } from "../../values.js";
 import { computeQdcg, type QdcgBreakdown } from "../../worksheets/qdcg.js";
 import { standardDeduction } from "../1040/deductions.js";
-import { qdcgInputsFromReturn } from "../1040/qdcgInputs.js";
+import { qdcgInputsFromReturn, scheduleDWorksheet } from "../1040/qdcgInputs.js";
 import { files2555 } from "../2555/results.js";
 import { withForm8814 } from "../8814/totals.js";
 import { amtSubtraction } from "../8864/receivers.js";
@@ -156,27 +156,57 @@ function completesPartIII(form: Form): boolean {
  * gain differs for the AMT (no fact holds an AMT basis or AMT loss carryover: see
  * line 2k), no Schedule K-1 (Form 1041) is ingested, and the AMT Form 4952 keeps
  * the regular line 4g (see line 2c), so the AMT worksheets match the regular ones.
- * A zero 1040 line 15 (statement 2) still figures lines 2–4. The QDCG worksheet
- * stands in for the Schedule D Tax Worksheet only while Schedule D lines 18 and
- * 19 are zero (its line 10 equals line 13 then, and line 21 equals line 14).
- * Form 2555 is not modeled.
+ * A zero 1040 line 15 (statement 2) still figures lines 2–4. Form 2555 is not
+ * modeled. The amounts are the worksheet lines that lines 13, 20 and 27 take
+ * (irs-6251-face-2025::sec::face-part-iii::b01, b03, b04).
  */
-function regularWorksheet(form: Form, status: FilingStatus | undefined): QdcgBreakdown | undefined {
+interface RegularWorksheetAmounts {
+  line13: number;
+  line20: number;
+  line27: number;
+}
+
+function regularWorksheet(
+  form: Form,
+  status: FilingStatus | undefined,
+): RegularWorksheetAmounts | undefined {
   if (status === undefined || !completesPartIII(form)) return undefined;
-  if (
-    isPositive(form["schedule-d.1.line.18_rate_gain_worksheet_amount"]) ||
-    isPositive(form["schedule-d.1.line.19_unrecaptured_sec1250_gain"])
-  ) {
-    return undefined;
-  }
+  if (isPositive(form["schedule-d.1.line.19_unrecaptured_sec1250_gain"])) return undefined;
   const taxable = numberOrBlank(form["form-1040.line.15"]);
   if (taxable === undefined) return undefined;
   const qualifiedDividends = numberOrBlank(form["form-1040.line.3a"]) ?? 0;
   try {
-    return computeQdcg(qdcgInputsFromReturn(form, taxable, qualifiedDividends, status)).breakdown;
+    return isPositive(form["schedule-d.1.line.18_rate_gain_worksheet_amount"])
+      ? scheduleDWorksheetAmounts(form, taxable, qualifiedDividends, status)
+      : qdcgWorksheetAmounts(
+          computeQdcg(qdcgInputsFromReturn(form, taxable, qualifiedDividends, status)).breakdown,
+        );
   } catch {
     return undefined;
   }
+}
+
+/* The QDCG worksheet: line 4 on line 13, line 5 on lines 20 and 27. */
+const qdcgWorksheetAmounts = (qdcg: QdcgBreakdown): RegularWorksheetAmounts => ({
+  line13: qdcg.line4,
+  line20: qdcg.line5,
+  line27: qdcg.line5,
+});
+
+/*
+ * MANUAL EDIT: with Schedule D line 18 above 0 and line 19 at 0, the Schedule D
+ * Tax Worksheet: line 13 on line 13, line 14 on line 20, line 21 on line 27. Its
+ * 28% gain is the same for the AMT under the assumptions above.
+ */
+function scheduleDWorksheetAmounts(
+  form: Form,
+  taxable: number,
+  qualifiedDividends: number,
+  status: FilingStatus,
+): RegularWorksheetAmounts | undefined {
+  const worksheet = scheduleDWorksheet(form, taxable, qualifiedDividends, status)?.breakdown;
+  if (worksheet === undefined) return undefined;
+  return { line13: worksheet.line13, line20: worksheet.line14, line27: worksheet.line21 };
 }
 
 /*
@@ -374,8 +404,8 @@ export function register(): void {
         completesPartIII(form) ? numberOrBlank(form["0.line.6_amti_less_exemption"]) : undefined,
       // MANUAL EDIT: QDCG worksheet line 4 (or Schedule D Tax Worksheet line 13); see regularWorksheet.
       "1.line.13_qualified_dividends_gain_amount": (form, info) =>
-        amtWorksheetGap(form) ?? regularWorksheet(form, info.filingStatus)?.line4,
-      // MANUAL EDIT: blank while Schedule D line 19 is (it is unsupported); the AMT amount matches.
+        amtWorksheetGap(form) ?? regularWorksheet(form, info.filingStatus)?.line13,
+      // MANUAL EDIT: blank while Schedule D line 19 is; with an amount, lines 13, 15, 20 and 27 are a gap (amtWorksheetGap).
       "1.line.14_schedule_d_line_19": (form) =>
         completesPartIII(form)
           ? nonZeroOrBlank(numberOrBlank(form["schedule-d.1.line.19_unrecaptured_sec1250_gain"]))
@@ -411,7 +441,7 @@ export function register(): void {
           : undefined,
       // MANUAL EDIT: QDCG worksheet line 5 (or Schedule D Tax Worksheet line 14); 0 when 1040 line 15 is.
       "1.line.20_regular_tax_taxable_income": (form, info) =>
-        amtWorksheetGap(form) ?? regularWorksheet(form, info.filingStatus)?.line5,
+        amtWorksheetGap(form) ?? regularWorksheet(form, info.filingStatus)?.line20,
       "1.line.21_line_19_minus_20": (form) => {
         const line19 = form["1.line.19_zero_rate_threshold"];
         const line20 = form["1.line.20_regular_tax_taxable_income"];
@@ -439,9 +469,9 @@ export function register(): void {
           ? lookupPreferentialBrackets(TAX_YEAR, info.filingStatus).fifteenRateCeiling
           : undefined,
       "1.line.26_amount_from_line_21": (form) => form["1.line.21_line_19_minus_20"],
-      // MANUAL EDIT: QDCG worksheet line 5 (Schedule D Tax Worksheet line 21 equals line 14 here).
+      // MANUAL EDIT: QDCG worksheet line 5 (or Schedule D Tax Worksheet line 21).
       "1.line.27_regular_tax_taxable_income": (form, info) =>
-        amtWorksheetGap(form) ?? regularWorksheet(form, info.filingStatus)?.line5,
+        amtWorksheetGap(form) ?? regularWorksheet(form, info.filingStatus)?.line27,
       "1.line.28_add_lines_26_27": (form) => {
         const line26 = form["1.line.26_amount_from_line_21"];
         const line27 = form["1.line.27_regular_tax_taxable_income"];
