@@ -6,7 +6,7 @@
  * is line 3 less column (b) (3507/lines.ts, scheduleARow;
  * ca-540-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01,
  * ::section-a1-instructions::b01). Section A1 has no column (d). With no FTB
- * 3507 the row keeps its reason; with line 5 at 0 it is blank.
+ * 3507, or with line 5 at 0, it is blank.
  *
  * With line 3 at 0 the row is blank too. "If the amount is zero or less than
  * zero, go to question 1": code 162 offsets tax only in Section A1, so "You may
@@ -19,7 +19,7 @@
 
 import type { BindingFn, FormAccessor } from "../../../defineForm.js";
 import { numberOrBlank } from "../../../money.js";
-import { unsupported, type Unsupported } from "../../../types.js";
+import type { Unsupported } from "../../../types.js";
 import {
   files3507,
   PRISON_LABOR_CREDIT_AVAILABLE,
@@ -33,11 +33,6 @@ import type { ScheduleP } from "./types.js";
 type Info = SchedulePFilingInfo & Form3507FilingInfo;
 type Bindings = Partial<{ [K in keyof ScheduleP]: BindingFn<ScheduleP, Info, K> }>;
 type Form = FormAccessor<ScheduleP>;
-
-/* The reason the row had before FTB 3507 had rules, word for word. */
-const NO_3507 = unsupported(
-  "Section A1 line 4, prison inmate labor credit (FTB 3507) — no credit facts.",
-);
 
 function row(form: Form): ScheduleARow | undefined {
   const available = numberOrBlank(form[PRISON_LABOR_CREDIT_AVAILABLE]);
@@ -54,7 +49,8 @@ function row(form: Form): ScheduleARow | undefined {
 const column =
   (pick: (credit: ScheduleARow) => number, limited = true) =>
   (form: Form, info: Info): number | Unsupported | undefined => {
-    if (!files3507(info)) return NO_3507;
+    // No FTB 3507, no credit taken: blank (::to-complete-part-iii::b01 above).
+    if (!files3507(info)) return undefined;
     const gap = limited ? prisonLaborReturnGap(info) : undefined;
     if (gap !== undefined) return gap;
     const credit = row(form);

@@ -4,6 +4,10 @@ import type { FormAccessor } from "../../defineForm.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
 import { deductionGap, standardDeductionShare } from "../4563/receivers.js";
 import { nonresidentAlienGap } from "../4563/results.js";
+import {
+  puertoRicoDeductionGap,
+  puertoRicoStandardDeduction,
+} from "../schedule-8812/puertoRico.js";
 import { awaitsSchedule1A, standardDeduction } from "./deductions.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import type { Form1040 } from "./types.js";
@@ -62,17 +66,21 @@ export function line12e(form: Form, info: Form1040FilingInfo) {
   // MANUAL EDIT: with Form 4563, a nonresident alien has no standard deduction (federal/4563/results.ts).
   const alien = nonresidentAlienGap(info);
   if (alien) return alien;
+  // MANUAL EDIT: with Puerto Rico income excluded, these are shared too (schedule-8812/puertoRico.ts).
+  const shareGap = (itemized: boolean) =>
+    deductionGap(info, itemized) ?? puertoRicoDeductionGap(info);
   if (info.useItemizedDeductions === true) {
     const itemized = form["schedule-a.0.line.17_total_itemized_deductions"];
-    return deductionGap(info, true) ?? (typeof itemized === "number" ? itemized : undefined);
+    return shareGap(true) ?? (typeof itemized === "number" ? itemized : undefined);
   }
   // MANUAL EDIT: Exception 5 (irs-1040-inst-2025::sec::line-12c-2::b01): Schedule A line 16.
   if (info.increasedStandardDeduction !== false) {
     const increased = form["schedule-a.0.line.16_other_itemized_deductions_amount"];
-    return deductionGap(info, false) ?? numberOrBlank(increased);
+    return shareGap(false) ?? numberOrBlank(increased);
   }
-  // MANUAL EDIT: with Form 4563, the share of gross income subject to U.S. tax (Pub. 570, chapter 4).
-  return standardDeductionShare(form, info, standardDeduction(info));
+  // MANUAL EDIT: with Form 4563 or Puerto Rico income excluded, the share of gross income subject to U.S. tax (Pub. 570, chapter 4).
+  const share = standardDeductionShare(form, info, standardDeduction(info));
+  return puertoRicoStandardDeduction(form, info, share);
 }
 
 // MANUAL EDIT: line 13a = Form 8995 line 15 or Form 8995-A line 39; at most one files (whichForm.ts).

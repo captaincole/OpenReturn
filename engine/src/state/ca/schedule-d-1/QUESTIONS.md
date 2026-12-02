@@ -65,10 +65,23 @@ the author, waiting for a person's review").
    the schedule asks for the federal answer. Changes dollars: yes, if the
    California amount differs and is not stated.
 
-9. **Lines 3, 4, 5, 14, 15, 16, 18a.** Not now: federal Form 4684 Section B,
-   FTB 3805E and federal Form 8824 have no rules, and each is its own form. The
-   lines are unsupported; FTB 3805E or Form 8824 filing (by decision) makes
-   lines 7–21 a gap. Changes dollars: no.
+9. **Lines 4, 5, 15, 16.** Done (2026-12-01). Lines 4, 10 and 15 take each
+   FTB 3805E that files this year, figured from the facts with California's
+   amounts (`received.ts`), routed as federal Form 6252 routes (the line
+   instructions say the same: `ca-3805e-inst-2025::sec::line-26-and-line-37::b01`).
+   FTB 3805E reads Schedule D (540), which reads this schedule, so this
+   schedule cannot read FTB 3805E's resolver. Lines 5 and 16 take federal
+   Form 8824 "using California amounts" (`b-special-rules::b01`): Form 8824's
+   own arithmetic on each business exchange with the California basis and
+   recapture of its FTB 3840 fact. Example (`kwamesa`): federal Form 4797
+   line 5 $23,000, Schedule D-1 line 5 $21,000. Changes dollars: yes, that is
+   the point.
+   **Lines 3, 14, 18a.** Blank by rule. Only Form 4684 Section B has lines
+   39, 31, 38a and 35 (b)(ii), and no fact holds a business or
+   income-producing casualty (the casualty fact is Section A). If federal
+   Form 4797 ever holds such an amount, its line 7 or 17 holds more than the
+   parts this schedule takes, and lines 3, 14 and 7–21 are a gap
+   (`lines.ts federalHasUntakenPart`). Changes dollars: no.
 
 10. **A passive loss.** Not now: it needs a change to FTB 3801 (see "Proposals
     for a discussion"). "Get form FTB 3801 ... to see how much of the loss is
@@ -113,6 +126,47 @@ the author, waiting for a person's review").
     depreciation (irs-pub-946-2025::sec::excepted-property::b01); the made-up
     taxpayers `tylin` and `beslan` follow it. Changes dollars: no.
 
+17. **Line 15, which old sales (schedule-d-1-1).** Decided by the author:
+    the line 15 date (June 7, 1984), not FTB 3805E's (January 1, 1985).
+    See `DECISIONS.md`. Changes dollars: no for any sale after 1984.
+
+18. **The like-kind exchange description.** "Write 'Like-Kind Exchange from
+    Form 8824' as the property description, and enter the gain or loss, if
+    any ... on line 5 or line 16" (`b-special-rules::b01`). Lines 5 and 16
+    have no description box on the 2025 form. Default: the amount only, and
+    blank when no gain or loss is recognized (the printed-zero rule). The
+    "Related Party Like-Kind Exchange" note in the top margin has no box
+    either. Changes dollars: no.
+
+19. **The California recapture of an exchange.** Form 8824 line 21 with
+    California amounts needs the California depreciation of the property
+    given up. A new optional answer on the FTB 3840 fact,
+    `givenUp.californiaRecapture` (`facts/kinds/caLikeKindExchange.ts`), holds
+    it. Absent: the federal recapture, unless the California basis differs
+    and the federal fact has recapture. Then lines 5, 7–12 and 15–21 wait, and
+    the schedule asks for the FTB 3840 fact again. Changes dollars: no (a wait).
+
+20. **Line 4 holding period before 1988.** "More than one year (more than six
+    months if acquired before January 1, 1988)" (`line-26-and-line-37::b01`).
+    Default: more than one year for every sale, as federal Form 6252 does.
+    Only an installment sale made in 1987 or before can differ. Changes
+    dollars: no in practice (the split between lines 4 and 10).
+
+21. **Who files, with lines 4, 5, 15 and 16.** Done. An installment sale whose
+    FTB 3805E amounts differ (`3805e/lines.ts californiaAmountsDiffer`) or a
+    business exchange whose FTB 3840 fact states a different basis or a
+    recapture counts like a sale with California amounts: the schedule files
+    when a line it sends on differs from federal Form 4797. Changes dollars: no.
+
+22. **Remaining section 1252 recapture on old farmland.** Not now: the
+    installment sale fact's `remainingRecapture` is a stated amount, read by
+    federal Form 6252 too, so a check belongs on the shared fact kind. "Skip
+    line 27 if you dispose of such farmland during the 10th or later year after
+    you acquired it" (`irs-4797-inst-2025::sec::line-27::b01`); the engine does
+    not check a stated recapture against that date. The `kwamesa` orchard was
+    moved to a 2017 purchase (7th year) so its $6,000 can arise. Changes
+    dollars: no, if the stated amount is right.
+
 ## Pattern change
 
 None. Before: a California form that mirrors a federal form already called the
@@ -156,8 +210,14 @@ California ones (`california.ts`).
 | Lines 30a–30c | published example (Pub. 225 logic) and a decision (item 1) |
 | Lines 33–35 | published example with numbers |
 | Lines 36–38 | published example with numbers (Pub. 946) |
-| Lines 3, 4, 5, 14, 15, 16, 18a | unsupported (Form 4684 Section B, FTB 3805E, Form 8824) |
+| Lines 4, 15 (FTB 3805E) and line 10 FTB 3805E rows | stated rule (FTB 3805E line instructions); amounts from Form 6252 arithmetic tested with its published examples |
+| Lines 5, 16 (Form 8824, California amounts) | stated rule; amounts from Form 8824 arithmetic tested with its published examples; California recapture own reading (item 19) |
+| Lines 3, 14, 18a | stated rule (blank: no Form 4684 Section B in the engine), gap guard own reading |
 | Line 29f | stated rule (corporations only: blank) |
+
+The Schedule D-1 instructions print no numeric example for lines 3–5 and
+14–16. `tests/unit/state/ca/schedule-d-1/received.test.ts` checks them on the
+`kwamesa` return and its variants.
 
 ## Proposals for a discussion
 
@@ -165,3 +225,16 @@ California ones (`california.ts`).
   also reach FTB 3801 to free other passive losses (b-special-rules::b07). The
   change would add a Schedule D-1 amount to FTB 3801's worksheets, as Form 8582
   would need for Form 4797. Not made here: it changes how FTB 3801 is evaluated.
+- **Form 4684 Section B with California amounts (lines 3, 14, 18a).** A
+  branch in progress (`fields-4684`) adds Form 4684 Section B and sends its
+  amounts to federal Form 4797 lines 3, 14 and 18a. Once it merges, this
+  schedule should pass the same casualty amounts to `form4797Lines` in
+  `resolveInfo.ts` (California amounts equal federal until a fact states one)
+  and bind lines 3, 14 and 18a to `lines.line3`, `line14`, `line18a`. Until
+  then, the gap guard (item 9) keeps a federal casualty amount from being
+  dropped here.
+- **The attached California Form 8824 and Form 4684.** "Complete and attach
+  federal Form 8824 ... using California amounts" (`b-special-rules::b01`), and
+  the same for Form 4684. The engine figures the California amounts but prints
+  no second copy of a federal form with them. It would be a new kind of copy
+  (a federal form filled from a state's amounts).

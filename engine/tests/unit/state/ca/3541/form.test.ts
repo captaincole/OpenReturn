@@ -229,10 +229,12 @@ describe("FTB 3541 gaps", () => {
     expect(isGap(run.field("form-3541", "1.line.12a_credit_claimed"))).toBe(true);
   });
 
-  it("a fourth Section B2 credit is a gap (kiruna's three passive credits and a film credit)", () => {
+  it("a fourth Section B2 credit fills line 19 on Schedule P (540), and Form 540 line 45 is a gap (kiruna's three passive credits and a film credit)", () => {
     const facts = withFilm(kirunaScenario, PROGRAM_30);
     const run = evaluate(facts, kirunaScenario.decisions);
-    expect(isGap(run.field("schedule-p", "3.part3.16_credit_code"))).toBe(true);
+    expect(run.value("schedule-p", "3.part3.16_credit_code")).toBe("239");
+    expect(run.value("schedule-p", "3.part3.19_credit_code")).toBe("172");
+    // FTB 3541 still names line 18 as the last Section B2 line (schedule-p/QUESTIONS.md).
     expect(isGap(run.field("form-540", "line.45_schedule_p_credits"))).toBe(true);
   });
 });
@@ -315,11 +317,14 @@ describe("no FTB 3541 facts, nothing changes", () => {
     expect(run.form540("48_tax_after_credits")).toBe(run.form540("35_total_tax_after_credits"));
   });
 
-  it("Schedule P (540) line 6 keeps its reason with no film credit", () => {
+  it("Schedule P (540) lines 6 and 16 are blank with no film credit", () => {
     const facts = withoutFilm(lyrelleScenario.facts);
     const decisions = withDecision(lyrelleScenario, "decisions.scope.must_file_schedule_p", true);
     const run = evaluate(facts, decisions);
-    expect(isGap(run.field("schedule-p", "2.part3.6_credit_code"))).toBe(true);
-    expect(isGap(run.field("schedule-p", "3.part3.16_credit_code"))).toBe(true);
+    // A line with no credit is blank (ca-540-sched-p-inst-2025::sec::to-complete-part-iii::b01).
+    expect(isGap(run.field("schedule-p", "2.part3.6_credit_code"))).toBe(false);
+    expect(isGap(run.field("schedule-p", "3.part3.16_credit_code"))).toBe(false);
+    expect(run.value("schedule-p", "2.part3.6_credit_code")).toBeUndefined();
+    expect(run.value("schedule-p", "3.part3.16_credit_code")).toBeUndefined();
   });
 });

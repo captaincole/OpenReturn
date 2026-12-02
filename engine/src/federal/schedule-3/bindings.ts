@@ -6,6 +6,7 @@ import { foreignTaxCredit } from "../1116/credit.js";
 import { blankForZero } from "../3800/cells.js";
 import { line6aFrom3800 } from "../3800/receivers.js";
 import { line12From4136 } from "../4136/receivers.js";
+import { line5aFrom5695 } from "../5695/receivers.js";
 import { mortgageCreditGap } from "../8396/creditGap.js";
 import { SCHEDULE_3_LINE_13Z_TEXT } from "../8689/results.js";
 import { line6bFrom8801 } from "../8801/credit.js";
@@ -174,6 +175,11 @@ export function register(): void {
         const credit = line14(form, info);
         return credit === "none" ? unsupported(LINE_14_NOT_MODELED) : credit;
       },
+      /*
+       * MANUAL EDIT: Form 5695 line 15 ("Also include this amount on Schedule 3
+       * (Form 1040), line 5a"). Blank with no Part I; a line 14 gap stays a gap here.
+       */
+      "0.line.5a": (form, info) => line5aFrom5695(form, info),
       "0.line.5b": (form) => {
         const value = form["form-5695.3.line.32"];
         return typeof value === "number" ? value : undefined;
@@ -215,7 +221,6 @@ export function register(): void {
     },
 
     unsupported: {
-      "0.line.5a": "Residential clean energy credit (Form 5695 Part I) is not modeled.",
       "0.line.6e": "Reserved for future use.",
       "0.line.6z_description": NO_SCENARIO,
       "0.line.6z_amount": NO_SCENARIO,
