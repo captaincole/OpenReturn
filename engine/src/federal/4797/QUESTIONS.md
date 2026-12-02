@@ -167,18 +167,36 @@ default the engine applies, and whether the default can change a dollar amount.
     when two or more sales name it, each states its own price, or the form is a
     gap. Changes dollars: no (a gap, not a guess).
 
-22. **A loss on an asset of a passive activity.** "If you have an overall loss
-    from passive activities and you report a loss on an asset used in a passive
-    activity, use Form 8582 ... before entering it on Form 4797"
-    (irs-4797-inst-2025::sec::passive-loss-limitations::b01). The sale names its
-    activity (item 10). Form 8582 reads a passive rental's Form 4797 amounts
-    and gives the allowed loss in Part IX (`8582/QUESTIONS.md`, Proposals), but
-    this form is figured before Form 8582 and does not take it. Default: a
-    loss on line 2 or 10 while Form 8582 files makes lines 7–18b and what they
-    send (Schedule 1 line 4, Schedule D lines 11 and 19) a gap; the rows still
-    print the whole loss. Without Form 8582 the loss stays. Changes dollars: no
-    (a gap); the gap is broader than the rule when the passive activities have
-    overall income, or the loss is from a nonpassive business.
+22. **A loss on an asset of a passive activity (done 2026-12-02, 8582
+    Proposal A).** "If you have an overall loss from passive activities and you
+    report a loss on an asset used in a passive activity, use Form 8582 ...
+    before entering it on Form 4797"
+    (irs-4797-inst-2025::sec::passive-loss-limitations::b01); "Enter any allowed
+    losses for Form 4797 ... on the appropriate line. ... On Form 4797, enter
+    'PAL' to the left of the entry space (for example, line 2 or line 10)"
+    (irs-8582-inst-2025::sec::how-to-report-allowed-losses::b05). Rule now: a
+    passive rental's loss on line 2 or 10 is entered as Form 8582 allows it,
+    Part VIII column (c) or Part IX column (e), with "PAL" before column (a)
+    (`passiveLimit.ts`). The form reads Form 8582's own allocation at
+    evaluation; its resolver keeps every loss in full, which Form 8582 Parts IV
+    and V read. Choices and gaps:
+    - Several loss rows of one activity on one line share the unallowed loss
+      by the size of each loss, the last row the remainder, as Parts VII and IX
+      share. Changes dollars: no (the line's total is the same).
+    - Columns (b) to (f) still print the sale, so column (g) differs from (d) +
+      (e) − (f) on a PAL row. "FPA" before a passive activity's gain
+      (how-to-report-allowed-losses::b05) is not printed. Changes dollars: no.
+    - Gap: the allowed loss could turn line 7 into a gain (another Part I gain
+      on the return). Schedule D line 11, the line 8 answer and the section
+      1250 worksheet read the resolver's lines, so lines 7–18b are a gap then.
+    - Gap: Form 8582 line 6 with a passive rental's Form 4797 amount
+      (`8582/magiGap.ts`) reaches lines 7–18b through Form 8582 line 9.
+    - Gap: a Schedule C business the owner did not materially participate in,
+      with a loss, while Form 8582 files: the engine does not put it on Form
+      8582 (8582 Proposal C).
+    - A loss of a nonpassive business, or of no activity, stays in full. QBI
+      (`qbi/form4797.ts`) is a gap for the sales while a loss is limited.
+    Changes dollars: yes (the allowed loss instead of a gap).
 
 23. **California Schedule D (540) with a Form 4797 gain.** Line 10 (federal
     1040 line 7a) holds the section 1231 gain that goes to federal Schedule D
@@ -217,6 +235,7 @@ default the engine applies, and whether the default can change a dollar amount.
 | Lines 5, 16 | stated rule (Form 8824 lines 21 and 22) |
 | Lines 6–9, 11–12 | published example with numbers (4797 line 8, Pub. 544) |
 | Lines 13, 17, 18b | stated rule |
+| Lines 2 and 10 (a), (g) with a passive loss | stated rule (8582 how-to-report-allowed-losses::b05); several rows of one activity own reading (item 22) |
 | Lines 19–24 | published example with numbers (Pub. 544 truck) |
 | Line 25 (section 1245) | published example with numbers (Pub. 544 truck) |
 | Line 26 (section 1250) | stated rule; 26b low-income percentage from Pub. 544's examples with numbers; 26c floor own reading |

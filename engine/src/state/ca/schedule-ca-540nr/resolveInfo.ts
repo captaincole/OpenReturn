@@ -5,6 +5,7 @@ import {
   isEmployerPlanDistribution,
   isInterestFactKey,
   isRetirementDistributionFactKey,
+  OTHER_INCOME_KEYS,
   readCaCaliforniaAmounts,
   readCaResidencyFact,
   type CaStatedAmountLine,
@@ -21,6 +22,7 @@ import {
   factsInCategory,
   filingStatusOf,
   missingInputs,
+  num,
   resolveMustFile,
   sumInvestmentBox,
   sumW2Box,
@@ -69,6 +71,8 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
     ["b4", files(resolve4797Info(inputs), "form-4797")],
     ["b5", files(resolveScheduleEInfo(inputs), "schedule-e")],
     ["b6", files(resolveScheduleFInfo(inputs), "schedule-f")],
+    // Section B line 8i: a stated prize or award (Schedule 1 line 8i).
+    ["b8i", (num(inputs, OTHER_INCOME_KEYS.prizesAndAwards) ?? 0) !== 0],
     ["c15", files(resolveScheduleSEInfo(inputs), "schedule-se")],
   ];
   return asked.filter(([, isAsked]) => isAsked).map(([line]) => line);
