@@ -181,7 +181,7 @@ const entityOnly: Bindings = Object.fromEntries(
 
 export function register(): void {
   defineForm<Form3808, Info>("form-3808", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3808", {
       ...header,
       ...partsIAndII,
       ...scheduleZPartI,

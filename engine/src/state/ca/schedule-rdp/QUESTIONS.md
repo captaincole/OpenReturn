@@ -19,6 +19,11 @@ Each is decided and recorded in `DECISIONS.md`, with a `DECISION` comment.
 4. **The line 21 phase-out ratio** (schedule-rdp-4): "at least three places".
    A blind fill rounded to 0.333 and got $1 more; the engine keeps the whole
    ratio, as Schedule 1 does. Dollars: $1 at most.
+5. **The partner's California amounts are stated** (schedule-rdp-5, the
+   owner's decision): one fact, no second computed return.
+6. **Part II column A for the couple** (schedule-rdp-6): both partners'
+   Schedule A lines combined, the limits on the couple's AGI (Pub. 737), not
+   one return's Schedule A (the Schedule CA instructions).
 
 ## Should we do this now
 
@@ -97,13 +102,42 @@ Doubts with no conflicting text. Each is done, or says why not.
     the federal one.
 16. **The pro forma Form 1040 (method 3).** Not now: the worksheet gives the
     same line 13 (schedule-rdp-3).
+17. **This filing's gap hides the partner's part of a line.** Done, by rule:
+    a Schedule CA line whose own rule is a gap on every return (line 1a
+    column B, line 7a) stays that gap on an RDP filing, and the partner's
+    part of it does not print, as a collector line takes its first gap
+    (`lineAmount.ts`). No dollars until the line's own rule exists.
+18. **Another California form files on an RDP filing.** Done: the engine
+    figures FTB 3514, Schedule P and the other 49 forms from this filing's
+    facts alone (`withRdpPartnerGaps`), so while one files, every Form 540
+    line after line 13 and every Schedule CA column B and C and Part II
+    field names it. Schedule P files whenever the federal return itemizes;
+    it changes only Form 540 line 40 and the lines after it, so Schedule CA
+    and lines 12 to 35 still compute. A couple whose own federal return
+    itemizes gets no line 64 until Schedule P computes for the couple.
+19. **Lines the partner states no part of.** Not now: line 4 column C (the
+    partner's HSA-paid medical expenses or self-employed health insurance as
+    a California employee), Part II line 27 (other adjustments), the type of
+    a partner-only line 6 amount, and the NOL lines 9b1 to 9b3. The line 4
+    rule figures the couple's floor; the partner's HSA expenses are not
+    asked. Dollars: the partner's California-only medical deduction.
+20. **Part II limits not figured for the couple.** Gaps: investment interest
+    (a joint Form 4952 and FTB 3526), a casualty loss (a joint Form 4684),
+    combined home debt over $750,000 (Pub. 936), and the Itemized Deductions
+    Worksheet above $504,411 with a partner line 16 (its gambling part).
 
 ## Pattern change
 
 Proposals for a discussion: each changes how facts or forms work, so a
 person decides.
 
-1. **The other partner's California amounts.** Before: on an RDP filing,
+1. **The other partner's California amounts.** Done (schedule-rdp-5): one
+   stated fact, `ca_rdp.partner_california_amounts`
+   (`facts/kinds/caRdpPartnerCalifornia.ts`), with the partner's W-2 state
+   wages, California withholding and payments, the partner's part of
+   Schedule CA columns B and C, and the partner's Schedule A. Form 540 and
+   Schedule CA compute a joint return with it (`partnerCalifornia.ts`,
+   `schedule-ca/rdpCouple.ts`). The proposal as written: before: on an RDP filing,
    every Form 540 line except the header, lines 7 to 11, 13 and 32 is a
    named gap, and so are Schedule CA columns B and C and Part II, because
    Form 540 needs both partners' W-2 box 16 wages (line 12), Schedule CA
@@ -130,11 +164,15 @@ person decides.
    of the gapped forms still decide who files with the federal status.
 3. **Form 540NR and Form 540 2EZ.** Before: every line is a named gap on an
    RDP filing. After: Form 540NR takes line 27 on line 13, once each
-   partner's California-source amounts have a fact (proposal 1).
+   partner's California-source amounts have a fact (proposal 1). Still
+   gaps: the partner fact holds California amounts, not California-source
+   amounts of a part-year couple.
 4. **The deductions comparison** (`deductions/evaluate.ts`). Before: it looks
    up the California standard deduction with the federal status. After: it
-   reads the California status. Done; on an RDP filing Schedule CA line 29 is
-   a named gap, so the comparison has no California side.
+   reads the California status. Done. With the partner's California amounts
+   stated, Schedule CA line 29 is the couple's, and the comparison shows the
+   couple's California side; without them line 29 waits and the comparison
+   has no California side.
 5. **The California filing status is a stated fact, `filing_status.california`.**
    Before: the federal status is the decision `decisions.scope.filing_status`;
    the California one follows `filing_status.ca_hoh_marital_status` (FTB

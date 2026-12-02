@@ -105,6 +105,6 @@ export function scheduleG1Bindings(): Bindings {
 
 export function register(): void {
   defineForm<ScheduleG1, ScheduleG1FilingInfo>("schedule-g-1", {
-    bindings: withRdpPartnerGaps(scheduleG1Bindings()),
+    bindings: withRdpPartnerGaps("schedule-g-1", scheduleG1Bindings()),
   });
 }

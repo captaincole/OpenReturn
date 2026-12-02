@@ -147,7 +147,7 @@ const partYearBindings: Bindings = {
 
 export function register(): void {
   defineForm<Form3514, Form3514FilingInfo>("form-3514", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3514", {
       ...headerAndPartIBindings,
       ...childRowBindings(),
       ...partIVBindings,

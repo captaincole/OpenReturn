@@ -267,18 +267,24 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-ca.0.line.6a_federal": 30000,
       // Line 6. Social security benefits. Line 6b. Column A. Federal Amounts.
       "schedule-ca.0.line.6b_federal": 25500,
+      // Line 6b column B: the couple's taxable benefits, all of column A (California excludes them).
+      "schedule-ca.0.line.6b_subtractions": 25500,
       // Line 7a. Capital gain or (loss). See instructions. Column A. Federal Amounts.
       "schedule-ca.0.line.7a_federal": -2500,
       // Line 3 . Business income or (loss). See instructions. Column A. Federal Amounts.
       "schedule-ca.0.line.b3_federal": 6000,
       // Line 7. Unemployment compensation. Column A. Federal Amounts.
       "schedule-ca.0.line.b7_federal": 2000,
+      // Line 7 column B: the unemployment compensation in column A.
+      "schedule-ca.0.line.b7_subtractions": 2000,
       // Line 8i. Prizes and awards. Column A. Federal Amounts.
       "schedule-ca.1.line.b8i_federal": 500,
       // Line 9 a. Total other income. Add line 8a through line 8z. Column A. Federal Amounts.
       "schedule-ca.2.line.b9a_federal": 500,
       // Line 10. Total. Add Section A, line 1z through line 7a, and Section B, line 1 through line
       "schedule-ca.2.line.b10_federal": 171100,
+      // Line 10 column B: lines 6b and 7.
+      "schedule-ca.2.line.b10_subtractions": 27500,
       // Line 15. Deductible part of self-employment tax. See instructions. Column A. Federal Amoun
       "schedule-ca.2.line.c15_federal": 424,
       // Line 20. IRA deduction. Column A. Federal Amounts.
@@ -289,6 +295,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-ca.3.line.c26_federal": 9424,
       // Line 27. Total. Subtract line 26 from line 10 in columns A, B, and C. See instructions. Co
       "schedule-ca.3.line.c27_federal": 161676,
+      // Line 27 column B: line 10 less line 26 (no Section C subtraction).
+      "schedule-ca.3.line.c27_subtractions": 27500,
+      // Part II line 30: no Part II (no Schedule A); the standard deduction for married/RDP filing jointly.
+      "schedule-ca.5.page2.total_itemized_30_standard_or_itemized": 11412,
     },
   },
   "form-540": {
@@ -303,10 +313,42 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-540.line.9_senior_exemption_amount": 153,
       // Line 11. Exemption amount: Add line 7 through line 10. Transfer this amount to line 32. Wh
       "form-540.line.11_total_exemption_amount": 459,
+      // Line 12: Annoura's W-2 box 16 ($90,200) and Alliandre's stated $38,000.
+      "form-540.line.12_state_wages": 128200,
       // Line 13. Enter federal adjusted gross income (A G I) from federal Form 1040 or 1040-SR, li
       "form-540.line.13_federal_agi": 161676,
+      // Line 14: Schedule CA line 27, column B.
+      "form-540.line.14_ca_adjustments_subtractions": 27500,
+      // Line 15: line 13 less line 14.
+      "form-540.line.15_ca_agi_before_additions": 134176,
+      // Line 16: Schedule CA line 27, column C, prints 0 (no California addition).
+      "form-540.line.16_ca_adjustments_additions": 0,
+      // Line 17: line 15 plus line 16.
+      "form-540.line.17_ca_agi": 134176,
+      // Line 18: the California standard deduction, married/RDP filing jointly.
+      "form-540.line.18_deductions": 11412,
+      // Line 19: line 17 less line 18.
+      "form-540.line.19_taxable_income": 122764,
+      // Line 31: Schedule Y, 3,974.82 + 8% of (122,764 − 115,084).
+      "form-540.line.31_tax_amount": 4589,
       // Line 32. Exemption credits. Enter the amount from line 11. If your federal adjusted gross
       "form-540.line.32_exemption_credits": 459,
+      // Lines 33, 35, 48 and 64: line 31 less line 32; no other tax or credit.
+      "form-540.line.33_tax_after_exemption_credits": 4130,
+      "form-540.line.35_total_tax_after_credits": 4130,
+      "form-540.line.48_tax_after_credits": 4130,
+      "form-540.line.64_total_tax": 4130,
+      // Line 71: Annoura's W-2 box 17 ($4,300) and Alliandre's stated $1,150.
+      "form-540.line.71_ca_income_tax_withheld": 5450,
+      // Line 72: Alliandre's stated estimated payments.
+      "form-540.line.72_ca_estimated_tax_payments": 600,
+      "form-540.line.78_total_payments": 6050,
+      "form-540.line.93_payments_balance": 6050,
+      "form-540.line.95_payments_after_isr_penalty": 6050,
+      // Lines 97, 99 and 115: line 95 less line 64.
+      "form-540.line.97_overpaid_tax": 1920,
+      "form-540.line.99_overpaid_tax_available": 1920,
+      "form-540.line.115_refund_or_no_amount_due": 1920,
     },
     // The California status (married/RDP filing jointly) and its box: it differs from the federal single.
     renderedChecked: [

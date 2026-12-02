@@ -109,7 +109,7 @@ export const form3801CRBindings = (): Record<string, Rule> => ({
 
 export function register(): void {
   defineForm<Form3801CR, Form3801CRInfo>("form-3801-cr", {
-    bindings: withRdpPartnerGaps(form3801CRBindings() as never),
+    bindings: withRdpPartnerGaps("form-3801-cr", form3801CRBindings() as never),
     formatters: {
       "0.header.taxpayer_id_number": (value) =>
         SSN.format(value as Parameters<typeof SSN.format>[0]),

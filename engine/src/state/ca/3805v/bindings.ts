@@ -213,7 +213,7 @@ const bracketed = (value: number) =>
 
 export function register(): void {
   defineForm<Form3805V, Info>("form-3805v", {
-    bindings: withRdpPartnerGaps(form3805VBindings()),
+    bindings: withRdpPartnerGaps("form-3805v", form3805VBindings()),
     formatters: {
       "0.part1.1_adjusted_gross_income": bracketed,
       "0.part1.3a_agi_less_deductions": bracketed,

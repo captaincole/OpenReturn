@@ -93,7 +93,7 @@ function specOf(): Pick<Spec, "bindings"> {
       bindings[field] = () => undefined;
     } else throw new Error(`Schedule R (California) ${field} has no rule.`);
   }
-  return { bindings: withRdpPartnerGaps(bindings) as Spec["bindings"] };
+  return { bindings: withRdpPartnerGaps("schedule-r-ca", bindings) as Spec["bindings"] };
 }
 
 export function register(): void {

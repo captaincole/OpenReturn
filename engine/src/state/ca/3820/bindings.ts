@@ -164,7 +164,7 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3820, Form3820FilingInfo>("form-3820", {
-    bindings: withRdpPartnerGaps({ ...header, ...partI, ...partII }),
+    bindings: withRdpPartnerGaps("form-3820", { ...header, ...partI, ...partII }),
     formatters: {
       "0.header.id_number": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
     },

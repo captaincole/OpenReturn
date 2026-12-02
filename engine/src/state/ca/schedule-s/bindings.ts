@@ -94,6 +94,6 @@ export function scheduleSBindings(): Bindings {
 
 export function register(): void {
   defineForm<ScheduleS, ScheduleSFilingInfo>("schedule-s", {
-    bindings: withRdpPartnerGaps(scheduleSBindings()),
+    bindings: withRdpPartnerGaps("schedule-s", scheduleSBindings()),
   });
 }

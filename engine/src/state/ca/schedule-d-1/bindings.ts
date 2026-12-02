@@ -266,7 +266,7 @@ const PART_I_AND_II: Bindings = {
 
 export function register(): void {
   defineForm<ScheduleD1, ScheduleD1FilingInfo>("schedule-d-1", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("schedule-d-1", {
       ...rowBindings(),
       ...partIIIBindings(),
       ...partIVBindings(),

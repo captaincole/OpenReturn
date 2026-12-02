@@ -67,7 +67,7 @@ function bindingsOf(): Spec["bindings"] {
     const field = fieldId.slice(FORM_PREFIX.length);
     bindings[field] = ruleOf(field);
   }
-  return withRdpPartnerGaps(bindings) as Spec["bindings"];
+  return withRdpPartnerGaps("schedule-p-540nr", bindings) as Spec["bindings"];
 }
 
 export function register(): void {

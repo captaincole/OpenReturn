@@ -92,7 +92,7 @@ const line9Rows = rowBindings<CaliforniaAmortizationRow>("9", (figures) => figur
 
 export function register(): void {
   defineForm<Form3885A, Form3885AFilingInfo>("form-3885a", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3885a", {
       "0.header.name": (_, info) =>
         info.taxpayerFirstName && info.taxpayerLastName
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`

@@ -1,7 +1,8 @@
 /*
  * Schedule RDP on a whole return: who files, the answers it waits for, Form
  * 540 line 13 and Schedule CA (540) column A that take its line 27 and column
- * D, and the named gaps on the California lines an RDP filing cannot fill yet.
+ * D, and the named gaps that stay (partnerCalifornia.test.ts has the lines the
+ * partner's California amounts complete).
  * The synthetic annoura scenario is the base.
  */
 
@@ -206,22 +207,18 @@ describe("Form 540 and Schedule CA (540) on an RDP filing", () => {
     expect(run.value("form-540", "line.9_senior_exemption_count")).toBe(1);
     expect(run.value("form-540", "line.32_exemption_credits")).toBe(459);
   });
-  it("names a gap on the lines that need the partner's California amounts", () => {
-    for (const line of [
-      "line.12_state_wages",
-      "line.14_ca_adjustments_subtractions",
-      "line.31_tax_amount",
-      "line.71_ca_income_tax_withheld",
-    ]) {
-      expect(run.gap("form-540", line)).toContain("other partner's California amounts");
-    }
+  it("computes the lines that need the partner's California amounts", () => {
+    expect(run.value("form-540", "line.12_state_wages")).toBe(128200);
+    expect(run.value("form-540", "line.14_ca_adjustments_subtractions")).toBe(27500);
+    expect(run.value("form-540", "line.31_tax_amount")).toBe(4589);
+    expect(run.value("form-540", "line.71_ca_income_tax_withheld")).toBe(5450);
   });
-  it("Schedule CA (540) column A is the worksheet's column D; columns B and C are gaps", () => {
+  it("Schedule CA (540) column A is the worksheet's column D; column B is the couple's", () => {
     expect(run.value("schedule-ca", "0.line.1a_federal")).toBe(133000);
     expect(run.value("schedule-ca", "0.line.1h_federal")).toBe(-4800);
     expect(run.value("schedule-ca", "0.line.2a_federal")).toBe(800);
     expect(run.value("schedule-ca", "3.line.c27_federal")).toBe(161676);
-    expect(run.gap("schedule-ca", "0.line.b7_subtractions")).toContain("RDP filing");
+    expect(run.value("schedule-ca", "0.line.b7_subtractions")).toBe(2000);
     expect(run.value("schedule-ca", "0.header.name")).toBe("Annoura Selwyn");
   });
   it("the partner's own dependents make line 10 a gap", () => {

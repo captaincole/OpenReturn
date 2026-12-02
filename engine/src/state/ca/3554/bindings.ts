@@ -178,7 +178,7 @@ const FOUR_PLACE_LINES = [
 
 export function register(): void {
   defineForm<Form3554, Form3554FilingInfo>("form-3554", {
-    bindings: withRdpPartnerGaps({ ...header, ...items, ...partI, ...partII }),
+    bindings: withRdpPartnerGaps("form-3554", { ...header, ...items, ...partI, ...partII }),
     formatters: Object.fromEntries(FOUR_PLACE_LINES.map((id) => [id, fourPlaces])),
   });
 }

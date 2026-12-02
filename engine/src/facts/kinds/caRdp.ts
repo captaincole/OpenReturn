@@ -21,6 +21,10 @@
  *   (ftb-pub-737-2025::sec::ftb-pub-737-2025-page-3::b01).
  * - The column C adjustments the engine does not figure, one fact per line, as
  *   the couple states them (ftb-pub-737-2025::sec::column-c::b01).
+ * - The other partner's California amounts on a joint California return
+ *   (RDP_PARTNER_CALIFORNIA_KEY below): state wages, California withholding
+ *   and payments, the partner's part of Schedule CA columns B and C, and the
+ *   partner's Schedule A.
  */
 
 type FactRow = { key: string; value: unknown; category: string };

@@ -92,7 +92,7 @@ const partIIIBindings: Bindings = {
 
 export function register(): void {
   defineForm<Form3800Ca, Form3800CaFilingInfo>("form-3800-ca", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3800-ca", {
       ...headerBindings,
       ...partIBindings,
       ...partIIBindings,

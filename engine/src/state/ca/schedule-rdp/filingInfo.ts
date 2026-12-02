@@ -1,4 +1,8 @@
-import type { RdpAdjustmentLine, RdpPartnerReturnValue } from "../../../facts/index.js";
+import type {
+  RdpAdjustmentLine,
+  RdpPartnerCaliforniaValue,
+  RdpPartnerReturnValue,
+} from "../../../facts/index.js";
 import type { Schedule1FilingInfo } from "../../../federal/schedule-1/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { RdpMode } from "./lines.js";
@@ -12,6 +16,12 @@ export interface ScheduleRdpScope {
   stated: Partial<Record<RdpAdjustmentLine, number>>;
   /* The stated lines this filing must answer; column D waits for each. */
   required: RdpAdjustmentLine[];
+  /*
+   * The other partner's California amounts (facts/kinds/caRdpPartnerCalifornia.ts);
+   * joint only, and only when complete. Form 540 and Schedule CA (540) wait
+   * without it.
+   */
+  partnerCalifornia?: RdpPartnerCaliforniaValue;
 }
 
 /*

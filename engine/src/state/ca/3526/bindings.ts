@@ -19,7 +19,7 @@ import type { Form3526 } from "./types.js";
  */
 export function register(): void {
   defineForm<Form3526, Form3526FilingInfo>("form-3526", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-3526", {
       // ca-3526-inst-2025::sec::face-page-1::b01: "Name(s) as shown on tax return". No combined-name fact; first + last.
       "0.header.taxpayer_name": (_, info) =>
         info.taxpayerFirstName && info.taxpayerLastName

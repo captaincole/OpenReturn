@@ -137,7 +137,7 @@ function totalBindings(): Bindings {
 
 export function register(): void {
   defineForm<Form5870A, Form5870AFilingInfo>("form-5870a", {
-    bindings: withRdpPartnerGaps({
+    bindings: withRdpPartnerGaps("form-5870a", {
       ...headerBindings(),
       ...sectionABindings(),
       ...sectionBColumnBindings(),

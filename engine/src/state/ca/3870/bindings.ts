@@ -84,7 +84,7 @@ const header: Bindings = {
 
 export function register(): void {
   defineForm<Form3870, Info>("form-3870", {
-    bindings: withRdpPartnerGaps({ ...header, ...line1, ...totals }),
+    bindings: withRdpPartnerGaps("form-3870", { ...header, ...line1, ...totals }),
     filesOnlyWithAmountOn: "form-3870.0.line.2_election_refundable_credit_amount",
   });
 }

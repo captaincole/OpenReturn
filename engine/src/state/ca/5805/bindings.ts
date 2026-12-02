@@ -148,7 +148,7 @@ const PART_II: Record<string, Binding> = {
 
 export function register(): void {
   defineForm<Form5805, Form5805Info>("form-5805", {
-    bindings: withRdpPartnerGaps<Bindings>({
+    bindings: withRdpPartnerGaps<Bindings>("form-5805", {
       "0.header.name": (_, info) => namesOnCaliforniaReturn(info),
       "0.header.ssn": (_, info) => info.taxpayerSSN,
       ...(PART_I as Bindings),

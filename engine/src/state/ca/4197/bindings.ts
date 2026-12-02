@@ -120,7 +120,7 @@ export function form4197Bindings(): Bindings {
 
 export function register(): void {
   defineForm<Form4197, Form4197FilingInfo>("form-4197", {
-    bindings: withRdpPartnerGaps(form4197Bindings()),
+    bindings: withRdpPartnerGaps("form-4197", form4197Bindings()),
     formatters: {
       "0.header.id_number": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
     },
