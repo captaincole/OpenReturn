@@ -182,7 +182,7 @@ describe("line 112, interest and penalties", () => {
 });
 
 describe("line 113's FTB 5805 box", () => {
-  it("is checked when FTB 5805 files (jordan)", () => {
+  it("is checked when FTB 5805 line 13 holds a penalty (jordan)", () => {
     const run = evaluate(jordanScenario.facts, [], jordanScenario);
     expect(run.line("line.112_ftb_5805_attached")).toBe(true);
     expect(run.line("line.113_underpayment_estimated_tax")).toBe(46);

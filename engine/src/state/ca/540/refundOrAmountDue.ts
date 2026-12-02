@@ -167,16 +167,6 @@ export const line112InterestAndPenalties: Form540Line<"line.112_interest_and_lat
 };
 
 /*
- * Line 113's FTB 5805 box: "If you complete one of these forms, attach it to
- * the back of your Form 540. Enter the amount of the penalty on line 113 and
- * check the correct box on line 113"
- * (ca-540-inst-2025::sec::line-113-underpayment-of-estimated-tax::b03).
- * Checked whenever FTB 5805 files.
- */
-export const line113Ftb5805Attached: Form540Line<"line.112_ftb_5805_attached"> = (_, info) =>
-  info.mustFile?.["form-5805"]?.value === true ? true : undefined;
-
-/*
  * FTB 5805F's penalty: line 16 with a waiver request (its box checked), else
  * line 15 (ca-5805f-face-2025::sec::face-part-ii::b01,
  * ca-5805f-inst-2025::sec::e-waiver-of-the-penalty::b01: "Enter the amount, if
@@ -206,6 +196,22 @@ export const line113UnderpaymentEstimatedTax: Form540Line<"line.113_underpayment
  */
 export const line113Ftb5805FAttached: Form540Line<"line.112_ftb_5805f_attached"> = (_, info) =>
   info.mustFile?.["form-5805f"]?.value === true ? true : undefined;
+
+/*
+ * Line 113's FTB 5805 box: "Enter the amount of the penalty on line 113 and
+ * check the correct box on line 113. Complete and attach the form if you
+ * claim a waiver, use the annualized income installment method ... even if
+ * you do not owe a penalty" (ca-540-inst-2025::sec::line-113-underpayment-of-estimated-tax::b03).
+ * Checked when FTB 5805 line 13 holds the penalty or a Part I answer is Yes.
+ */
+export const line113Ftb5805Attached: Form540Line<"line.112_ftb_5805_attached"> = (form) => {
+  const yes = [
+    "form-5805.0.part1.line_1_waiver_requested",
+    "form-5805.0.part1.line_2_annualized_income_method",
+    "form-5805.0.part1.line_3_uneven_withholding",
+  ].some((fieldId) => form[fieldId] === "yes");
+  return typeof form["form-5805.1.part2.line_13"] === "number" || yes ? true : undefined;
+};
 
 /*
  * Line 114: "Add line 111, line 112, and line 113"

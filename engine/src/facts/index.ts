@@ -41,6 +41,7 @@ export * from "./kinds/caEducationAbleDistribution.js";
 export * from "./kinds/caEitcDueDiligence.js";
 export * from "./kinds/caEmployeeClassification.js";
 export * from "./kinds/caEnterpriseZone.js";
+export * from "./kinds/caEstimatedTaxPenalty.js";
 export * from "./kinds/caExcessBusinessLoss.js";
 export * from "./kinds/caFarmerEstimatedTax.js";
 export * from "./kinds/caFilmCredit.js";
