@@ -12,6 +12,7 @@ import {
   AMT_ADJUSTMENT_KEYS,
   makeGovernmentPaymentsFactKey,
   makeTrustK1FactKey,
+  STATE_REFUND_KEYS,
   type TrustK1FactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
@@ -174,9 +175,16 @@ describe("Form 6251 Part I gaps reach line 4 and Schedule 2", () => {
       key: makeGovernmentPaymentsFactKey("washington-dor", "1"),
       value: { payerName: "Washington Department of Revenue", box2: 300 },
     };
-    const { line } = evaluate([...base.facts, form1099G]);
-    /* Schedule 1 line 1 has no rule (it reads as blank), so line 1b holds no refund and line 2b takes none out. */
-    expect(line("schedule-1.0.line.1")).toBe("gap");
+    /* The 2024 return took the standard deduction: "None of your refund is taxable" (irs-1040-inst-2025::sec::additional-income::b01). */
+    const noDeduction2024 = {
+      ...form1099G,
+      id: "f-state-refund-2024",
+      key: STATE_REFUND_KEYS.deductedIncomeTaxes2024,
+      value: false,
+    };
+    const { line } = evaluate([...base.facts, form1099G, noDeduction2024]);
+    /* Schedule 1 line 1 is blank, so line 1b holds no refund and line 2b takes none out. */
+    expect(line("schedule-1.0.line.1")).toBeUndefined();
     expect(line(partI("2b_tax_refund"))).toBe(-600);
     expect(line(partI("4_alternative_minimum_taxable_income"))).toBe(248550);
     expect(line(partI("11_amt"))).toBe(9486);
