@@ -31,6 +31,8 @@ left out. The W-2, the Form 1098 and the appraisal have no PDF.
 - Form 540 line 43 takes the credit; line 48 is 0.
 - Federal: the credit (55% of the value) is above 15% of the value, so it
   reduces the land's deduction on Form 8283 and Schedule A line 12 (Pub. 526).
+- Form 8283 Section B: line 2d, line 3 row A, Part IV (the appraiser) and
+  Part V (the district), from her answers on the gift fact.
 - California: the credit is "in lieu of" any deduction for the land, so
   Schedule CA (540) line 12 column B takes the land's federal deduction back
   out, and line 14 column B totals it.

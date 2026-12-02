@@ -38,8 +38,6 @@ import { californiaAdjustment, form3885AFigures } from "../3885a/lines.js";
 import type { Figure4197 } from "./filingInfo.js";
 import { californiaScheduleCDeductions, gapOf } from "./lines.js";
 
-export const COST_OF_GOODS_SOLD_GAP =
-  "The cannabis business sells goods, and Schedule C Part III (cost of goods sold) is not modeled, so line 28 is not known.";
 export const RETURN_WIDE_ADJUSTMENT_GAP =
   "Schedule CA (540) line 3 takes a federal credit's wage or research reduction, or a worker's California employee status, for all businesses at once, so one business's California deductions are not known.";
 export const FARM_CALIFORNIA_GAP =
@@ -61,9 +59,12 @@ function returnWideGap(inputs: ResolverInputs, joint: boolean): string | undefin
   return differs ? RETURN_WIDE_ADJUSTMENT_GAP : undefined;
 }
 
-/* A Schedule C or Form 8829 case the federal form does not handle; undefined otherwise. */
+/*
+ * A Schedule C or Form 8829 case the federal form does not handle; undefined
+ * otherwise. A business that sells goods has line 28 too: "Total deductions do
+ * not include cost of goods sold (COGS)" (ca-4197-inst-2025::sec::column-a::b02).
+ */
 function scheduleCGap(business: BusinessFactValue, onReturn: readonly BusinessFactValue[]) {
-  if (business.sellsGoods === true) return COST_OF_GOODS_SOLD_GAP;
   const line13 = line13Depreciation(business);
   if (line13.kind === "gap") return line13.reason;
   if (business.homeOfficeActual) {

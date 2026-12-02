@@ -50,13 +50,30 @@ const files = (info: Info) => info.form172 !== undefined;
 const joint = (info: Info) => info.filingStatus === "married_filing_jointly";
 
 /*
+ * MANUAL EDIT: blank by rule in every return the engine prepares. "If you are
+ * a fiscal year filer using a tax year other than January 1 through December
+ * 31, enter the beginning and ending months of your fiscal year", and "If you
+ * have a foreign address, enter the city name on the appropriate line ...
+ * but also complete the spaces below that line"
+ * (irs-172-inst-2025::sec::specific-instructions::b01). The engine prepares
+ * calendar-year returns with the U.S. home address of the identity facts;
+ * Form 1040 holds the fiscal-year and foreign-address gaps of a return that
+ * has them, so this attachment does not repeat them.
+ */
+const blankByRule = () => undefined;
+
+/*
  * MANUAL EDIT: the heading (irs-172-inst-2025::sec::specific-instructions::b01):
- * "enter the calendar year or other tax year you are using". The engine
- * prepares calendar-year returns, so the fiscal-year spaces are a gap. The
- * address and phone are the return's; the spouse's SSN prints on a joint return.
+ * "enter the calendar year or other tax year you are using". The address and
+ * phone are the return's; the spouse's SSN prints on a joint return.
  */
 const HEADER: Bindings = {
   "0.header.calendar_year": (_, info) => (files(info) ? "2025" : undefined),
+  "0.header.tax_year_beginning": blankByRule,
+  "0.header.tax_year_ending": blankByRule,
+  "0.header.foreign_country": blankByRule,
+  "0.header.foreign_province": blankByRule,
+  "0.header.foreign_postal_code": blankByRule,
   "0.header.taxpayer_name": (_, info) => namesOnReturn(info),
   "0.header.ssn_or_ein": (_, info) => info.taxpayerSSN,
   "0.header.address_street": (_, info) => info.homeAddressLine1,
@@ -68,10 +85,6 @@ const HEADER: Bindings = {
   "0.header.daytime_phone": (_, info) => info.taxpayerPhone,
 };
 
-const FISCAL_YEAR =
-  "Only a fiscal-year filer fills it; the engine prepares calendar-year returns, and no fact holds a fiscal year.";
-const FOREIGN_ADDRESS = "No fact holds a foreign address; the engine models U.S. addresses only.";
-
 export function register(): void {
   defineForm<Form172, Info>("form-172", {
     bindings: { ...HEADER, ...PART_I, ...partIIBindings() },
@@ -81,14 +94,6 @@ export function register(): void {
       "0.header.spouse_ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
       "0.header.daytime_phone": (value) =>
         Phone.format(value as Parameters<typeof Phone.format>[0]),
-    },
-
-    unsupported: {
-      "0.header.tax_year_beginning": FISCAL_YEAR,
-      "0.header.tax_year_ending": FISCAL_YEAR,
-      "0.header.foreign_country": FOREIGN_ADDRESS,
-      "0.header.foreign_province": FOREIGN_ADDRESS,
-      "0.header.foreign_postal_code": FOREIGN_ADDRESS,
     },
   });
 }
