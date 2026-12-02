@@ -13,6 +13,23 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  /* Form 8283 Section B (added 2026-11-29 with its rules): the land, line 2d, Parts IV and V. */
+  "form-8283": {
+    engineFields: {
+      "form-8283.0.line.3_row_a_col_c_appraised_value": 150000,
+      "form-8283.0.line.3_row_a_col_f_cost_basis": 60000,
+    },
+    renderedText: {
+      "form-8283.0.line.3_row_a_col_d_date_acquired": "06/2012",
+      "form-8283.1.part4.appraiser_name": "Teodora Vance",
+      "form-8283.1.part5.donee_name": "Deer Creek Open Space District",
+      "form-8283.1.part5.date_property_received": "08/19/2025",
+    },
+    renderedChecked: [
+      "form-8283.0.line.2d_other_real_estate",
+      "form-8283.1.part5.unrelated_use_no",
+    ],
+  },
   "form-8959": {
     engineFields: {
       // Line 1 — Medicare wages and tips from Form W-2, box 5
