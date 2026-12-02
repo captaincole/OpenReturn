@@ -22,6 +22,25 @@
 
 import { atLeast, sum } from "../../../money.js";
 import { caShare, caTaxRate, prorated } from "../540nr/lines.js";
+import { amtNolDeduction } from "../schedule-p/lines.js";
+
+/*
+ * Line 27: a qualified taxpayer's California trade or business income. "If
+ * zero or less, enter -0-" (ca-540nr-sched-p-inst-2025::sec::line-27-amti-exclusion::b01).
+ */
+export function californiaAmtiExclusion(californiaBusinessIncome: number): number {
+  return atLeast(0, californiaBusinessIncome);
+}
+
+/*
+ * Line 31: "Enter the AMT NOL from California sources on Part II, line 31, but
+ * not more than 90% of the amount on Part II, line 30"
+ * (ca-540nr-sched-p-inst-2025::sec::line-31-california-amt-net-operating-loss-nol-deduction::b01):
+ * Part I line 20's Step 3 (schedule-p/lines.ts, amtNolDeduction) on line 30.
+ */
+export function californiaAmtNolDeduction(californiaCarryover: number, line30: number): number {
+  return amtNolDeduction(californiaCarryover, line30);
+}
 
 /* Line 28: "Combine line 25 through line 27"; line 27 prints in parentheses (the form). */
 export function californiaAgiForAmt(caAgi: number, nolAdjustment: number, exclusion: number) {
@@ -87,6 +106,9 @@ export interface PartIIInputs {
   amtiExclusion?: number;
   californiaAdjustments?: number;
   californiaAmtNol?: number;
+  /* Line 27 from the stated California business income, line 31 from the stated California AMT NOL carryover. */
+  californiaBusinessIncome?: number;
+  californiaAmtNolCarryover?: number;
   /* Lines 33 and 34: present only when the return itemizes. */
   itemized?: { scheduleCaLine28: number; includedInPartI: number };
   /* Part I line 21, Part II lines 23 and 24 (Schedule P (540)'s rules). */
@@ -98,8 +120,10 @@ export interface PartIIInputs {
 }
 
 export interface PartIILines {
+  line27: number;
   line28: number;
   line30: number;
+  line31: number;
   line32: number;
   line35?: number;
   line37?: number;
@@ -113,17 +137,17 @@ export interface PartIILines {
 
 /* Lines 28 to 45 in the form's order; lines 33 to 39 only for a return that itemizes. */
 export function californiaPartII(inputs: PartIIInputs): PartIILines {
-  const line28 = californiaAgiForAmt(
-    inputs.californiaAgi,
-    sum(inputs.nolAdjustment),
-    sum(inputs.amtiExclusion),
-  );
+  const line27 =
+    inputs.californiaBusinessIncome === undefined
+      ? sum(inputs.amtiExclusion)
+      : californiaAmtiExclusion(inputs.californiaBusinessIncome);
+  const line28 = californiaAgiForAmt(inputs.californiaAgi, sum(inputs.nolAdjustment), line27);
   const line30 = line28 + sum(inputs.californiaAdjustments);
-  const line32 = californiaAmtAgi(
-    line28,
-    sum(inputs.californiaAdjustments),
-    sum(inputs.californiaAmtNol),
-  );
+  const line31 =
+    inputs.californiaAmtNolCarryover === undefined
+      ? sum(inputs.californiaAmtNol)
+      : californiaAmtNolDeduction(inputs.californiaAmtNolCarryover, line30);
+  const line32 = californiaAmtAgi(line28, sum(inputs.californiaAdjustments), line31);
   const itemized = inputs.itemized;
   const line35 = itemized
     ? totalAmtItemizedDeductions(itemized.scheduleCaLine28, itemized.includedInPartI)
@@ -136,5 +160,19 @@ export function californiaPartII(inputs: PartIIInputs): PartIILines {
   const line42 = californiaAmtRate(inputs.totalTmt, inputs.totalAmti);
   const line43 = californiaTmt(line40, line42, inputs.line23);
   const line45 = alternativeMinimumTax(line43, inputs.regularTax);
-  return { line28, line30, line32, line35, line37, line38, line39, line40, line42, line43, line45 };
+  return {
+    line27,
+    line28,
+    line30,
+    line31,
+    line32,
+    line35,
+    line37,
+    line38,
+    line39,
+    line40,
+    line42,
+    line43,
+    line45,
+  };
 }

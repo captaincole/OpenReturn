@@ -12,28 +12,25 @@
  */
 
 import { numberOrBlank } from "../../../money.js";
-import { unsupported } from "../../../types.js";
 import { claimableOnReturn } from "../540/lines.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import type { Form540NRForm, Form540NRLine } from "./form540NRBinding.js";
 import { filesSchedulePNR, type CreditOutcome } from "./householdCredits.js";
 import { nonresidentRentersCredit } from "./lines.js";
+import { scheduleP540NRRentersCredit } from "./schedulePCredits.js";
 
 /*
  * "If you are a Form 540NR filer and are claiming additional special credits
  * in addition to this credit, see the Special Credits and Nonrefundable
  * Credits section" (::nonrefundable-renter-s-credit-qualification-record::b01):
- * with Schedule P (540NR) completed, its Section B1 line 15 holds the credit.
+ * with Schedule P (540NR) completed, its Section B1 line 15 holds the credit
+ * (schedulePCredits.ts), as Schedule P (540)'s does for Form 540 line 46.
  */
-const SCHEDULE_P_540NR_RENTERS = unsupported(
-  "Schedule P (540NR) is completed: line 61 takes its Section B1 line 15, which the engine does not figure on Schedule P (540NR) yet.",
-);
-
 export function line61Outcome(form: Form540NRForm, info: Form540NRFilingInfo): CreditOutcome {
+  if (filesSchedulePNR(info)) return scheduleP540NRRentersCredit(form, info);
   const answers = info.form540NRAnswers;
   const record = answers?.rentersRecord;
   if (record === undefined) return null;
-  if (filesSchedulePNR(info)) return SCHEDULE_P_540NR_RENTERS;
   const status = info.californiaFilingStatus;
   const line17 = numberOrBlank(form["1.line.17_agi_all_sources"]);
   if (status === undefined || line17 === undefined) return undefined;
