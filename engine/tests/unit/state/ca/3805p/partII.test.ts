@@ -107,6 +107,7 @@ function evaluate(extra: TaxFactRow[]) {
     line4: value("form-3805p", "0.part1.line_4_early_distribution_tax_due"),
     line63: value("form-540", "line.63_other_taxes_credit_recapture"),
     line64: value("form-540", "line.64_total_tax"),
+    line63Result: field("form-540", "line.63_other_taxes_credit_recapture"),
   };
 }
 
@@ -149,5 +150,15 @@ describe("FTB 3805P Part II on a return", () => {
     const result = evaluate([earlyPlan, yes]);
     expect(result.line4).toBe(200);
     expect(result.partII.every(isGap)).toBe(true);
+  });
+
+  // Line 8: "include this amount in the total on Form 540, line 63"
+  // (ca-3805p-face-2025::sec::face-part-ii::b01). Line 4 alone ($200) would
+  // leave the Part II tax out of the total.
+  it("with an early distribution too: Form 540 line 63 is the Part II gap and line 64 has no total", () => {
+    const result = evaluate([earlyPlan, yes]);
+    expect(isGap(result.line63Result)).toBe(true);
+    expect(result.line63).toBeUndefined();
+    expect(result.line64).toBeUndefined();
   });
 });

@@ -33,7 +33,11 @@ export function educationAbleOwners(inputs: ResolverInputs): EarlyDistributionOw
 const PART_II_GAP =
   "An amount from a Coverdell ESA, a QTP or an ABLE account is in California income; line 5 takes it from Schedule CA (540) line 8z or 8q (ca-3805p-inst-2025::sec::part-ii-additional-tax-on-certain-distributions-from-education-accounts-and-able-accounts::b01), and the engine reads no Form 1099-Q or 1099-QA, so it does not figure that amount.";
 
-const partIIGap = (info: Form3805pFilingInfo) =>
+/*
+ * Also read by Form 540 line 63, which adds line 8: a form's accessor reads
+ * another form's gap as blank, so the receiving line asks this function.
+ */
+export const partIIGap = (info: Form3805pFilingInfo) =>
   (info.educationAbleOwners ?? []).length > 0 ? unsupported(PART_II_GAP) : undefined;
 
 /*

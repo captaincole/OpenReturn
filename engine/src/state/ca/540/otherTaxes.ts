@@ -5,6 +5,8 @@ import { unsupported, type Unsupported } from "../../../types.js";
 import { competesRecaptureWaits } from "../3531/creditUsed.js";
 import { creditRecaptureWaits } from "../3540/recapture.js";
 import type { Form3554FilingInfo } from "../3554/filingInfo.js";
+import type { Form3805pFilingInfo } from "../3805p/filingInfo.js";
+import { partIIGap as form3805pPartIIGap } from "../3805p/partII.js";
 import type { Form3835FilingInfo } from "../3835/filingInfo.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
 import type { Form540Form, Form540Line } from "./form540Binding.js";
@@ -82,8 +84,17 @@ export const line62BehavioralHealthServicesTax: Form540Line<
  */
 export const line63OtherTaxesCreditRecapture: Form540Line<
   "line.63_other_taxes_credit_recapture"
-> = (form) =>
-  sumOrBlank(
+> = (form, info) => {
+  /*
+   * MANUAL EDIT: FTB 3805P line 8 the engine cannot figure (a stated Coverdell
+   * ESA, QTP or ABLE amount) is a gap on line 63, not a 0: "include this
+   * amount in the total on Form 540, line 63"
+   * (ca-3805p-face-2025::sec::face-part-ii::b01). The accessor reads the gap
+   * on line 8 as blank, so line 63 asks FTB 3805P's rule.
+   */
+  const educationAbleGap = form3805pPartIIGap(info as Form3805pFilingInfo);
+  if (educationAbleGap !== undefined) return educationAbleGap;
+  return sumOrBlank(
     form["form-3805p.0.part1.line_4_early_distribution_tax_due"],
     form["form-3805p.0.part2.line_8_education_able_tax_due"],
     form["form-3805p.0.part3.line_10b_archer_msa_tax_due"],
@@ -94,6 +105,7 @@ export const line63OtherTaxesCreditRecapture: Form540Line<
     form["form-3540.0.line.2a_fwhc_recapture_amount_col_c"],
     form["form-3540.0.line.2b_environmental_recapture_amount_col_c"],
   );
+};
 
 /* FTB 3835 files with a recapture event whose answers are not complete: line 63 waits for it. */
 const historicRehabRecaptureWaits = (info: Form540FilingInfo) =>
@@ -105,6 +117,7 @@ export const line64TotalTax: Form540Line<"line.64_total_tax"> = (form, info) => 
    * MANUAL EDIT: FTB 3805P files but its tax is still unknown (an
    * undetermined taxable amount, or two spouses who need two forms):
    * the total waits, because sum() would read the blank line 63 as 0.
+   * A gap on line 63 reads as blank here, so it waits too.
    */
   const earlyTaxUnknown =
     info.mustFile?.["form-3805p"]?.value === true &&
