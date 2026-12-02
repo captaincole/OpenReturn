@@ -81,6 +81,9 @@ const CARRIED_1256_GAP = unsupported(
 const COLLECTIBLE_GAP = unsupported(
   "A long-term collectibles gain or loss from Part II goes on line 3 of the 28% Rate Gain Worksheet (irs-6781-form-2025::sec::line-13b::b01, b02), which the engine does not figure.",
 );
+const CARRIED_ON_GAIN_GAP = unsupported(
+  'A straddle position closed at a gain also states a loss carried from 2024; line 12 has no column for it, and line 10 column (f) takes "any loss not allowed in the prior year" (irs-6781-form-2025::sec::line-10-column-a::b01), so record the carried loss as its own Part II row.',
+);
 const SIXTY_FORTY_GAIN_GAP = unsupported(
   "A Part II gain row has the 60/40 character; the form splits only losses that way, in Part I (irs-6781-form-2025::sec::line-4::b02), so the gain needs its short-term or long-term part.",
 );
@@ -95,6 +98,7 @@ function line4Of(inputs: Form6781Inputs, straddles: PartIIResult): Line4 {
   const stated = sumOrBlank(...inputs.adjustments.map(({ value }) => roundDollars(value.amount)));
   if (!straddles.generalRuleRows) return { amount: stated, waits: false };
   if (straddles.carriedSection1256Loss) return { amount: CARRIED_1256_GAP, waits: false };
+  if (straddles.carriedLossOnGain) return { amount: CARRIED_ON_GAIN_GAP, waits: false };
   if (inputs.elections === undefined || straddles.incompleteKeys.length > 0) {
     return { amount: undefined, waits: true };
   }
@@ -124,10 +128,9 @@ function partILines(inputs: Form6781Inputs, line3: number, line4: Line4): PartIL
   const lines = partI(
     inputs.rows.map((row) => row.amount),
     line4.amount,
-    line6.amount ?? 0,
   );
   return {
-    boxD: line6.boxD,
+    boxD: false,
     line5: lines.line5,
     line6: lines.line6,
     line7: lines.line7,
@@ -142,11 +145,12 @@ const partIILine = (amount: number | undefined, gap: Unsupported | undefined, wa
 
 function partIILines(straddles: PartIIResult): PartIILines {
   const waits = straddles.incompleteKeys.length > 0;
-  const gainGap = straddles.sixtyFortyGain ? SIXTY_FORTY_GAIN_GAP : undefined;
+  const rowGap = straddles.carriedLossOnGain ? CARRIED_ON_GAIN_GAP : undefined;
+  const gainGap = rowGap ?? (straddles.sixtyFortyGain ? SIXTY_FORTY_GAIN_GAP : undefined);
   const longGainGap = gainGap ?? (straddles.collectibleGain ? COLLECTIBLE_GAP : undefined);
-  const longLossGap = straddles.collectibleLoss ? COLLECTIBLE_GAP : undefined;
+  const longLossGap = rowGap ?? (straddles.collectibleLoss ? COLLECTIBLE_GAP : undefined);
   return {
-    line11a: partIILine(straddles.line11a, undefined, waits),
+    line11a: partIILine(straddles.line11a, rowGap, waits),
     line11b: partIILine(straddles.line11b, longLossGap, waits),
     line13a: partIILine(straddles.line13a, gainGap, waits),
     line13b: partIILine(straddles.line13b, longGainGap, waits),

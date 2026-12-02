@@ -32,13 +32,13 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 5 — Combine lines 3 and 4
       "form-6781.0.line.5_combine_lines_3_and_4": -12480,
       // Line 6 — If you have a net section 1256 contracts loss and checked box D above, enter the
-      "form-6781.0.line.6_loss_carried_back": 5000,
+      "form-6781.0.line.6_loss_carried_back": 0,
       // Line 7 — Combine lines 5 and 6
-      "form-6781.0.line.7_combine_lines_5_and_6": -7480,
+      "form-6781.0.line.7_combine_lines_5_and_6": -12480,
       // Line 8 — Short-term capital gain or (loss). Multiply line 7 by 40% (0.40)
-      "form-6781.0.line.8_short_term_capital_gain_loss": -2992,
+      "form-6781.0.line.8_short_term_capital_gain_loss": -4992,
       // Line 9 — Long-term capital gain or (loss). Multiply line 7 by 60% (0.60)
-      "form-6781.0.line.9_long_term_capital_gain_loss": -4488,
+      "form-6781.0.line.9_long_term_capital_gain_loss": -7488,
       // Line 10, row 1 — (d) Gross sales price
       "form-6781.0.line.10_row1_col_d": 48300,
       // Line 10, row 1 — (e) Cost or other basis plus expense of sale
@@ -111,28 +111,31 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-6781.0.line.14_row1_col_a": "400 sh Tamsin Index Fund (long)",
       "form-6781.0.line.14_row3_col_b": "09/22/2025",
     },
-    // Box D: the $5,000 carryback; boxes A to C: no straddle election.
-    renderedChecked: ["form-6781.0.header.box_d_net_section_1256_loss_election"],
+    // Boxes A to C: no straddle election; box D: no carryback.
+    renderedChecked: [],
     // The section 1256 part of the straddle stays off line 11, so 11b is blank (no long-term loss row).
     renderedBlank: [
       "form-6781.0.header.box_a_mixed_straddle_election",
       "form-6781.0.header.box_b_straddle_by_straddle_identification_election",
       "form-6781.0.header.box_c_mixed_straddle_account_election",
+      "form-6781.0.header.box_d_net_section_1256_loss_election",
       "form-6781.0.line.11b_long_term_straddle_losses",
     ],
   },
   "schedule-d": {
     engineFields: {
       // Line 4 — Short-term gain from Form 6252 and short-term gain or (loss) from Forms 4684, 678
-      "schedule-d.0.line.4_short_term_gain_other_forms": -2192,
+      "schedule-d.0.line.4_short_term_gain_other_forms": -4192,
       // Line 7 — Net short-term capital gain or (loss). Combine lines 1a through 6 in column (h)
-      "schedule-d.0.line.7_net_short_term_gain_loss": -2192,
+      "schedule-d.0.line.7_net_short_term_gain_loss": -4192,
       // Line 11 — Gain from Form 4797, Part I; long-term gain from Forms 2439 and 6252; and long-t
-      "schedule-d.0.line.11_long_term_gain_other_forms": 2812,
+      "schedule-d.0.line.11_long_term_gain_other_forms": -188,
       // Line 15 — Net long-term capital gain or (loss). Combine lines 8a through 14 in column (h)
-      "schedule-d.0.line.15_net_long_term_gain_loss": 2812,
+      "schedule-d.0.line.15_net_long_term_gain_loss": -188,
       // Line 16 — Combine lines 7 and 15 and enter the result
-      "schedule-d.1.line.16_combined_gain_loss": 620,
+      "schedule-d.1.line.16_combined_gain_loss": -4380,
+      // Line 21 — the loss on line 16, limited to $3,000
+      "schedule-d.1.line.21_allowable_loss": 3000,
     },
   },
   "form-1040": {
@@ -142,27 +145,27 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 1z — Add lines 1a through 1h
       "form-1040.line.1z": 88000,
       // Line 7a — Capital gain or (loss). Attach Schedule D if required
-      "form-1040.line.7a": 620,
+      "form-1040.line.7a": -3000,
       // Line 9 — Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income
-      "form-1040.line.9": 88620,
+      "form-1040.line.9": 85000,
       // Line 11a — Subtract line 10 from line 9. This is your adjusted gross income
-      "form-1040.line.11a": 88620,
+      "form-1040.line.11a": 85000,
       // Line 11b — Amount from line 11a (adjusted gross income)
-      "form-1040.line.11b": 88620,
+      "form-1040.line.11b": 85000,
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,
       // Line 14 — Add lines 12e, 13a, and 13b
       "form-1040.line.14": 15750,
       // Line 15 — Subtract line 14 from line 11b. Taxable income
-      "form-1040.line.15": 72870,
+      "form-1040.line.15": 69250,
       // Line 16 — Tax (see instructions)
-      "form-1040.line.16": 10908,
+      "form-1040.line.16": 10155,
       // Line 18 — Add lines 16 and 17
-      "form-1040.line.18": 10908,
+      "form-1040.line.18": 10155,
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
-      "form-1040.line.22": 10908,
+      "form-1040.line.22": 10155,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 10908,
+      "form-1040.line.24": 10155,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 9800,
       // Line 25d — Add lines 25a through 25c
@@ -170,7 +173,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 9800,
       // Line 37 — Amount you owe
-      "form-1040.line.37": 1108,
+      "form-1040.line.37": 355,
     },
   },
 };

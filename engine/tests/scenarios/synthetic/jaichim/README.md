@@ -2,9 +2,9 @@
 
 Jaichim Ostrel is single and lives in Houston, Texas. Every name and amount here is made up. There is no outside source and no answer key: the expected values are the engine's output, checked by hand against the form instructions, then locked (`verification: "unverified"`).
 
-He has one W-2, two Form 1099-Bs that report section 1256 contracts (boxes 8–11), and a foreign currency forward with no 1099-B. He also held four straddle positions and three positions at the end of 2025. He made no mixed straddle election. He elects to carry $5,000 of his net section 1256 contracts loss back (box D); he figured the amount with his 2022 to 2024 returns. He takes the standard deduction. The return is federal only: Texas has no income tax.
+He has one W-2, two Form 1099-Bs that report section 1256 contracts (boxes 8–11), and a foreign currency forward with no 1099-B. He also held four straddle positions and three positions at the end of 2025. He made no mixed straddle election. He does not carry his net section 1256 contracts loss back (box D unchecked). He takes the standard deduction. The return is federal only: Texas has no income tax.
 
-The scenario fills all three parts of Form 6781: Part I with box D, Part II with a loss deferred by unrecognized gain on both kinds of row, and Part III. Its results reach Schedule D lines 4 and 11 and the tax on Form 1040. The published examples are unit tests (`tests/unit/federal/6781/`).
+The scenario fills all three parts of Form 6781: Part I with the box D question answered no, Part II with a loss deferred by unrecognized gain on both kinds of row, and Part III. Its results reach Schedule D lines 4 and 11 and the tax on Form 1040. The published examples are unit tests (`tests/unit/federal/6781/`).
 
 Forms that file: Form 1040, Schedule D, Form 6781.
 
@@ -22,7 +22,7 @@ Forms that file: Form 1040, Schedule D, Form 6781.
 | Straddle: Halvard Steel stock, long term (stated) | sold $18,900, cost $11,600 |
 | Year-end positions (stated) | Tamsin $21,600 / $18,500; Ostrander $9,400 / $8,750; Pellow $4,880 / $4,610 |
 | Elections A, B, C (stated) | none |
-| Box D (stated) | elects, $5,000 |
+| Box D (stated) | no carryback |
 
 ## Input documents
 
@@ -38,25 +38,24 @@ The two 1099-Bs are made documents in `docs/`: `01-1099-b-cedar-ridge-futures.pd
 | 6781 line 10 row 1 | (f) 52,700 − 48,300; (h) 4,400 − 3,100 | 4,400; 3,100; 1,300 |
 | 6781 line 4 | the deferred part of the section 1256 loss: smaller of (f) and (g) | 3,100 |
 | 6781 line 5 | (15,580) + 3,100 | (12,480) |
-| 6781 line 6 | box D: 5,000 is not more than 12,480 − 3,000 = 9,480 | 5,000 |
-| 6781 line 7 | (12,480) + 5,000 | (7,480) |
-| 6781 line 8 | 7,480 × 40% | (2,992) |
-| 6781 line 9 | 7,480 × 60% | (4,488) |
+| 6781 line 6 | box D not checked: "enter -0-" | 0 |
+| 6781 line 7 | (12,480) + 0 | (12,480) |
+| 6781 line 8 | 12,480 × 40% | (4,992) |
+| 6781 line 9 | 12,480 × 60% | (7,488) |
 | 6781 line 10 row 2 | (f) 9,950 − 7,800; (h) 2,150 − 650 | 2,150; 650; 1,500 |
 | 6781 line 11a, 11b | short-term row 2 only; row 1 goes in Part I | (1,500); blank |
 | 6781 line 12 | 12,400 − 10,100; 18,900 − 11,600 | 2,300; 7,300 |
 | 6781 line 13a, 13b | by term | 2,300; 7,300 |
 | 6781 line 14 | (c) − (d) of each position (a recognized loss exists) | 3,100; 650; 270 |
-| Schedule D line 4, line 7 | (2,992) − 1,500 + 2,300 | (2,192) |
-| Schedule D line 11, line 15 | (4,488) − 0 + 7,300 | 2,812 |
-| Schedule D line 16 | (2,192) + 2,812 | 620 |
-| 1040 line 7a | Schedule D line 16 | 620 |
-| 1040 line 9, 11a | 88,000 + 620 | 88,620 |
+| Schedule D line 4, line 7 | (4,992) − 1,500 + 2,300 | (4,192) |
+| Schedule D line 11, line 15 | (7,488) − 0 + 7,300 | (188) |
+| Schedule D line 16 | (4,192) + (188) | (4,380) |
+| Schedule D line 21 | the smaller of the loss and $3,000 | 3,000 |
+| 1040 line 7a | Schedule D line 21, as a loss | (3,000) |
+| 1040 line 9, 11a | 88,000 − 3,000 | 85,000 |
 | 1040 line 12e | single standard deduction | 15,750 |
-| 1040 line 15 | 88,620 − 15,750 | 72,870 |
-| 1040 line 16 | QDCG worksheet, below | 10,908 |
-| 1040 line 37 | 10,908 − 9,800 withheld | 1,108 |
+| 1040 line 15 | 85,000 − 15,750 | 69,250 |
+| 1040 line 16 | tax table, 69,250–69,300, single | 10,155 |
+| 1040 line 37 | 10,155 − 9,800 withheld | 355 |
 
-Line 16, the Qualified Dividends and Capital Gain Tax Worksheet: the net capital gain is the smaller of Schedule D lines 15 and 16 (620). Line 5 is 72,870 − 620 = 72,250. The 0% band (to $48,350) is full with ordinary income, so the 620 is taxed at 15%: 93. Tax on 72,250 from the tax table (72,250–72,300, single) is 10,815. The total is 10,908, less than the table tax on 72,870 (10,947), so line 16 is 10,908.
-
-Box D note: the carryback year limits (each year's Schedule D line 16, no net operating loss) need the earlier returns, which the scenario does not hold; the engine checks only the first limit (`federal/6781/QUESTIONS.md`, question 1).
+Box D note: a carryback is never figured. The net section 1256 contracts loss is also limited by the capital loss carryover with line 6 at zero, from a separate Schedule D the engine does not figure. Here that carryover is 1,380 (4,380 − 3,000), so a carryback of more than 1,380 would be wrong. The engine makes any box D election a gap (`federal/6781/QUESTIONS.md`, question 1).

@@ -229,7 +229,7 @@ export const jaichimFacts: TaxFactRow[] = [
   ),
   stated(
     SECTION_1256_CARRYBACK_KEY,
-    { elects: true, amount: 5000 },
-    "carry $5,000 of the net section 1256 contracts loss back to 2022, figured with the 2022 to 2024 returns.",
+    { elects: false },
+    "no carryback of the net section 1256 contracts loss (box D not checked).",
   ),
 ];

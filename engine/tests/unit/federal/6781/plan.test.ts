@@ -50,52 +50,62 @@ describe("Box D: the net section 1256 contracts loss", () => {
   });
 
   it("line 6 is skipped on a net gain, -0- with nothing to elect or no election", () => {
-    expect(line6Of(100, "single", { elects: true, amount: 50 })).toEqual({
-      kind: "amount",
-      boxD: false,
-    });
-    expect(line6Of(-2500, "single", undefined)).toEqual({ kind: "amount", amount: 0, boxD: false });
-    expect(line6Of(0, "single", undefined)).toEqual({ kind: "amount", amount: 0, boxD: false });
-    expect(line6Of(-9000, "single", { elects: false })).toEqual({
-      kind: "amount",
-      amount: 0,
-      boxD: false,
-    });
+    expect(line6Of(100, "single", { elects: true, amount: 50 })).toEqual({ kind: "amount" });
+    expect(line6Of(-2500, "single", undefined)).toEqual({ kind: "amount", amount: 0 });
+    expect(line6Of(0, "single", undefined)).toEqual({ kind: "amount", amount: 0 });
+    expect(line6Of(-9000, "single", { elects: false })).toEqual({ kind: "amount", amount: 0 });
   });
 
-  it("asks for the answer with a net loss; takes an amount up to the net loss; a larger one is a gap", () => {
+  it("asks for the answer with a net loss; an election is a gap (the second limit is not figured)", () => {
     expect(line6Of(-9000, "single", undefined)).toEqual({ kind: "waits", asks: true });
     expect(line6Of(-2500, "married_filing_separately", undefined)).toEqual({
       kind: "waits",
       asks: true,
     });
-    expect(line6Of(-9000, "single", { elects: true })).toEqual({ kind: "waits", asks: true });
-    expect(line6Of(-9000, "single", { elects: true, amount: 6000 })).toEqual({
-      kind: "amount",
-      amount: 6000,
-      boxD: true,
-    });
-    expect(line6Of(-9000, "single", { elects: true, amount: 6001 }).kind).toBe("gap");
+    const elects = line6Of(-9000, "single", { elects: true });
+    expect(elects).toMatchObject({ kind: "gap" });
+    expect(elects.kind === "gap" && elects.reason).toContain("carryovers to 2026");
+    const withinFirst = line6Of(-9000, "single", { elects: true, amount: 6000 });
+    expect(withinFirst.kind === "gap" && withinFirst.reason).toContain("carryovers to 2026");
+    const overFirst = line6Of(-9000, "single", { elects: true, amount: 6001 });
+    expect(overFirst.kind === "gap" && overFirst.reason).toContain("(6000:");
+  });
+
+  /*
+   * The review's case: line 5 (12,480), a stated 5,000 within the first limit
+   * (9,480). With line 6 at 0, $4,992 short term and $7,488 long term beside
+   * $800 of other short-term gain and $7,300 of long-term gain make Schedule D
+   * line 16 (4,380): the carryover is 1,380, so the second limit is 1,380, not 5,000.
+   */
+  it("does not take a stated carryback within the first limit but above the second", () => {
+    const line6 = line6Of(-12480, "single", { elects: true, amount: 5000 });
+    expect(line6.kind).toBe("gap");
   });
 
   it("waits on the filing status only when the $1,500 or $3,000 allowance decides", () => {
-    expect(line6Of(-1400, undefined, undefined)).toEqual({
-      kind: "amount",
-      amount: 0,
-      boxD: false,
-    });
+    expect(line6Of(-1400, undefined, undefined)).toEqual({ kind: "amount", amount: 0 });
     expect(line6Of(-2000, undefined, undefined)).toEqual({ kind: "waits", asks: false });
   });
 });
 
 describe("Form 6781 plan: Part I with box D", () => {
-  it("a carryback reduces the loss on line 7 and so on Schedule D", () => {
+  it("a carryback checks box D and makes lines 6 to 9 and Schedule D gaps", () => {
     const plan = form6781Plan(
       inputs({ rows: [row(-9000)], carryback: { elects: true, amount: 2000 } }),
     );
-    expect(plan).toMatchObject({ boxD: true, line5: -9000, line6: 2000, line7: -7000 });
-    expect([plan.line8, plan.line9]).toEqual([-2800, -4200]);
-    expect([plan.scheduleDLine4, plan.scheduleDLine11]).toEqual([-2800, -4200]);
+    expect(plan).toMatchObject({ boxD: true, line5: -9000 });
+    for (const line of [plan.line6, plan.line7, plan.line8, plan.line9]) {
+      expect(line).toMatchObject({ unsupported: true });
+    }
+    expect(plan.scheduleDLine4).toMatchObject({ unsupported: true });
+    expect(plan.scheduleDLine11).toMatchObject({ unsupported: true });
+    expect(plan.missing).toEqual([]);
+  });
+
+  it("no election: box D unchecked, line 6 is -0-, the whole loss reaches Schedule D", () => {
+    const plan = form6781Plan(inputs({ rows: [row(-9000)], carryback: { elects: false } }));
+    expect(plan).toMatchObject({ boxD: false, line5: -9000, line6: 0, line7: -9000 });
+    expect([plan.scheduleDLine4, plan.scheduleDLine11]).toEqual([-3600, -5400]);
     expect(plan.missing).toEqual([]);
   });
 
@@ -187,6 +197,22 @@ describe("Form 6781 plan: line 4 and Part II", () => {
       4000 - 1500 + 700,
       6000 - 1000 + 4000,
     ]);
+  });
+
+  it("a gain position that also states a 2024 loss is a gap, not a dropped gain", () => {
+    const both = position("both", { grossSalesPrice: 1700, priorYearDisallowedLoss: 400 });
+    const plan = form6781Plan(inputs({ elections: NO_ELECTIONS, positions: [both] }));
+    for (const line of [plan.line11a, plan.line11b, plan.line13a, plan.line13b]) {
+      expect(line).toMatchObject({ unsupported: true });
+    }
+    expect(plan.scheduleDLine4).toMatchObject({ unsupported: true });
+    const forward = position("forward", {
+      grossSalesPrice: 1700,
+      priorYearDisallowedLoss: 400,
+      character: "sixty_forty",
+    });
+    const general = form6781Plan(inputs({ elections: NO_ELECTIONS, positions: [forward] }));
+    expect(general.line4).toMatchObject({ unsupported: true });
   });
 
   it("a row that waits blanks lines 11a to 13b and Schedule D", () => {

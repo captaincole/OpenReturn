@@ -12,7 +12,8 @@ import type { Form6781 } from "./types.js";
  * builds while the form files. Boxes A to C are the stated elections
  * (irs-6781-form-2025::sec::box-a-mixed-straddle-election::b01,
  * box-b-straddle-by-straddle::b01, box-c-mixed-straddle-account::b01); box D is
- * checked with a loss to carry back on line 6 (box-c-mixed-straddle-account::b03).
+ * checked with a loss to carry back on line 6 (box-c-mixed-straddle-account::b03),
+ * and then lines 6 to 9 are gaps (QUESTIONS.md, question 1).
  * Lines 2 to 9: face-part-i::b01; lines 11a to 13b: face-part-ii::b01, b02.
  */
 export function register(): void {

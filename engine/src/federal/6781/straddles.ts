@@ -102,6 +102,8 @@ export interface PartIIResult {
   carriedSection1256Loss: boolean;
   /* A sixty_forty gain row: the form has no 60/40 split of a straddle gain. */
   sixtyFortyGain: boolean;
+  /* A position closed at a gain that also states a 2024 loss: one row cannot show both. */
+  carriedLossOnGain: boolean;
   /* A collectible held long term with a recognized amount: the 28% Rate Gain Worksheet. */
   collectibleLoss: boolean;
   collectibleGain: boolean;
@@ -111,6 +113,18 @@ const recognizedOf = (rows: LossRow[], character: StraddleCharacter) =>
   rows.filter((row) => row.character === character).map((row) => row.recognizedLoss);
 const gainsOf = (rows: GainRow[], character: StraddleCharacter) =>
   rows.filter((row) => row.character === character).map((row) => row.gain);
+
+/*
+ * Column (f) of line 10 takes "any loss not allowed in the prior year"
+ * (line-10-column-a::b01), and line 12 has no column for it. A position closed
+ * at a gain that also states a 2024 loss would print only one of them, so the
+ * carried loss must be its own row (QUESTIONS.md, question 7).
+ */
+function hasCarriedLossOnGain({ value }: KeyedFact<StraddlePositionFactValue>): boolean {
+  const pricedGain =
+    sum(roundDollars(value.grossSalesPrice)) - sum(roundDollars(value.costOrBasis));
+  return pricedGain > 0 && sum(roundDollars(value.priorYearDisallowedLoss)) > 0;
+}
 
 /*
  * Lines 11 and 13: "Separate recognized gains and losses into short term and
@@ -167,6 +181,7 @@ export function partII(facts: ReadonlyArray<KeyedFact<StraddlePositionFactValue>
       (row) => row.character === "section_1256" && row.carriedLoss > 0,
     ),
     sixtyFortyGain: gainRows.some((row) => row.character === "sixty_forty"),
+    carriedLossOnGain: facts.some(hasCarriedLossOnGain),
     collectibleLoss: lossRows.some((row) => isLongTermCollectible(row) && row.recognizedLoss > 0),
     collectibleGain: gainRows.some((row) => isLongTermCollectible(row) && row.gain > 0),
   };
