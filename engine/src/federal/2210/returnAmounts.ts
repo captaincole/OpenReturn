@@ -7,6 +7,7 @@
 import { atLeast, numberOrBlank, sum } from "../../money.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { netLongTermGain } from "../1040/qdcgInputs.js";
+import { NOT_DISTRIBUTION_TAX_FIELDS } from "../5329/taxTotals.js";
 import { FORM_8689_LINE_41_ID, FORM_8689_LINE_46_ID } from "../8689/results.js";
 import { figuredForm8814 } from "../8814/totals.js";
 import { householdEmploymentTaxesWait } from "../schedule-h/results.js";
@@ -16,7 +17,12 @@ export type ReturnAccessor = { readonly [fieldId: string]: unknown };
 /* Part I line 2: the Schedule 2 lines irs-2210-inst-2025::sec::line-2::b01 lists, except line 9. */
 export const LINE_2_SCHEDULE_2_LINES = [
   "schedule-2.0.line.4_self_employment_tax",
-  /* "Line 8 (additional tax on distributions only)": the engine's line 8 is Form 5329 Part I. */
+  /*
+   * "Line 8 (additional tax on distributions only)": line 8 less the Form 5329
+   * taxes on excess contributions and excess accumulation
+   * (NOT_DISTRIBUTION_TAX_FIELDS). They are read from the first Form 5329,
+   * so a joint return whose second form has one of them is overstated (5329 QUESTIONS.md).
+   */
   "schedule-2.0.line.8_additional_tax_iras_tax_favored_accounts",
   "schedule-2.0.line.11_additional_medicare_tax",
   "schedule-2.0.line.12_net_investment_income_tax",
@@ -101,7 +107,9 @@ export function partIReturnAmounts(form: ReturnAccessor): PartIReturnAmounts | u
   }
   return {
     taxAfterCredits: line22,
-    otherTaxesWithoutHousehold: sum(...LINE_2_SCHEDULE_2_LINES.map((id) => form[id])),
+    otherTaxesWithoutHousehold:
+      sum(...LINE_2_SCHEDULE_2_LINES.map((id) => form[id])) -
+      sum(...NOT_DISTRIBUTION_TAX_FIELDS.map((id) => form[id])),
     householdEmploymentTaxes: sum(form[HOUSEHOLD_EMPLOYMENT_TAXES]),
     refundableCredits: sum(...LINE_3_REFUNDABLE_CREDITS.map((id) => form[id])),
     incomeTaxWithheld: line25d,

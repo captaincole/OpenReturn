@@ -77,6 +77,11 @@ import {
   HISTORIC_REHAB_CREDIT_NAME,
   historicRehabCreditOnReturn,
 } from "../3835/creditUsed.js";
+import {
+  claimsHouseholdCredit,
+  householdCreditsOnReturn,
+  rentersCreditOnReturn,
+} from "../schedule-p/sectionB1.js";
 import { OTHER_STATE_CREDIT_CODE, OTHER_STATE_CREDIT_NAME } from "../schedule-s/lines.js";
 import { filesScheduleS, otherStateCreditTotal } from "../schedule-s/returnAmounts.js";
 import type { Form540FilingInfo } from "./filingInfo.js";
@@ -109,6 +114,17 @@ export const line40ChildDependentCareCredit: Form540Line<"line.40_child_dependen
   if (info.mustFile?.["schedule-p"]?.value !== true) return credit;
   return numberOrBlank(form["schedule-p.1.part3.5_child_dependent_care_credit_col_b"]);
 };
+
+/*
+ * Line 46, the nonrefundable renter's credit: the Nonrefundable Renter's
+ * Credit Qualification Record (ca-540-inst-2025::sec::line-46-nonrefundable-renter-s-credit::b01),
+ * and with Schedule P (540) completed its Section B1 line 15 column (b)
+ * (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01). The record
+ * and the limit are Schedule P's (schedule-p/sectionB1.ts). With no record
+ * the line keeps its reason, unless California AGI is over the limit: no credit.
+ */
+export const line46RentersCredit: Form540Line<"line.46_renters_credit"> = (form, info) =>
+  rentersCreditOnReturn((fieldId) => form[fieldId], info);
 
 type OtherCredit = { name: string; code: string; amount: number };
 
@@ -234,6 +250,9 @@ function otherCredits(
       .filter((credit) => credit.program.section === section)
       .map(({ program, used }) => ({ name: program.name, code: program.code, amount: used }));
   const priorYearAmt = files3510(info) ? (priorYearAmtCreditUsed(read) ?? 0) : 0;
+  // Schedule P (540) Section B1 lines 12 to 14, after line 10 and before Section B2 (schedule-p/sectionB1.ts).
+  const household = householdCreditsOnReturn(read, info);
+  if (household === undefined || isGap(household)) return household;
   return [
     { name: PRISON_LABOR_CREDIT_NAME, code: PRISON_LABOR_CREDIT_CODE, amount: prisonLabor },
     ...filmIn("A2"),
@@ -262,6 +281,7 @@ function otherCredits(
     { name: AG_TRANSPORT_CREDIT_NAME, code: AG_TRANSPORT_CREDIT_CODE, amount: agTransport },
     ...repealedIn("A2"),
     { name: PRIOR_YEAR_AMT_CREDIT_NAME, code: PRIOR_YEAR_AMT_CREDIT_CODE, amount: priorYearAmt },
+    ...household,
     ...filmIn("B2"),
     {
       name: ENTERPRISE_ZONE_CREDIT_NAME,
@@ -317,7 +337,8 @@ const filesOtherCreditForm = (info: Form540FilingInfo) =>
   files3821(info) ||
   files3820(info) ||
   files3835(info) ||
-  files3540(info);
+  files3540(info) ||
+  claimsHouseholdCredit(info);
 
 /*
  * "To claim only one or two credits, enter the credit name, code, and amount of
