@@ -1,3 +1,4 @@
+import { makeStockBasisFactKey } from "../../facts/index.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { figureBasis, needsForm7203 } from "../passThrough/basis.js";
 import { passThroughEntitiesOnReturn } from "../passThrough/items.js";
@@ -10,7 +11,8 @@ import type { Form7203FilingInfo } from "./filingInfo.js";
  * carried from last year included), or who received a non-dividend
  * distribution, disposed of stock, or received a loan repayment. One copy for
  * each such K-1 on this return (needsForm7203). The lines wait while the
- * holding lacks a basis answer (figureBasis).
+ * holding or the Form 7203 answers (stock_basis.<K-1 key>) lack an answer
+ * (figureBasis).
  */
 export function resolve7203Info(inputs: ResolverInputs): Form7203FilingInfo {
   const joint = spousePropertiesOnReturn(filingStatusOf(inputs));
@@ -19,6 +21,14 @@ export function resolve7203Info(inputs: ResolverInputs): Form7203FilingInfo {
     const outcome = figureBasis(entity);
     return outcome.kind === "waiting" ? outcome.factKeys : [];
   });
+  /* Item D(5): "check “Other” and enter the method" (irs-7203-inst-2025::sec::item-d::b01). */
+  const methodMissing = entities
+    .filter(
+      (entity) =>
+        entity.holding?.stockAcquiredAs === "other" &&
+        !entity.stockBasis?.stockAcquiredDescription?.trim(),
+    )
+    .map((entity) => makeStockBasisFactKey(entity.key));
   return {
     mustFile: {
       "form-7203": resolveMustFile(inputs.decisionByKey, {
@@ -32,7 +42,7 @@ export function resolve7203Info(inputs: ResolverInputs): Form7203FilingInfo {
         ],
       }),
     },
-    missingInputs: { "form-7203": [...new Set(waiting)] },
+    missingInputs: { "form-7203": [...new Set([...waiting, ...methodMissing])] },
     form7203Entities: entities.length > 0 ? entities : undefined,
   };
 }

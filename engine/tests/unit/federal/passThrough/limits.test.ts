@@ -161,14 +161,32 @@ describe("basis", () => {
     expect(outcome(basisLimit, ended)?.kind).toBe("unsupported");
   });
 
-  it("reports a loan repayment: the gain on it is not modeled", () => {
+  it("waits for the loans when the K-1 reports a loan repayment and the holding has none", () => {
     const repaid = sCorp([
       { box: "1", amount: 100 },
       { box: "16", code: "E", amount: 1000 },
     ]);
-    const result = outcome(basisLimit, repaid);
+    expect(outcome(basisLimit, repaid)?.kind).toBe("waiting");
+  });
+
+  it("passes a repayment of a loan with its full basis, and reports the gain of a reduced one", () => {
+    const boxes: K1Box[] = [
+      { box: "1", amount: 100 },
+      { box: "16", code: "E", amount: 1000 },
+    ];
+    const loan = { kind: "formal_note" as const, balanceAtStart: 4000 };
+    const full = {
+      ...sCorp(boxes),
+      stockBasis: { loans: [{ ...loan, debtBasisAtStart: 4000 }] },
+    };
+    expect(outcome(basisLimit, full)?.kind).toBe("applied");
+    const reduced = {
+      ...sCorp(boxes, { ...OWNER, stockBasisAtStart: 0 }),
+      stockBasis: { loans: [{ ...loan, debtBasisAtStart: 1000 }] },
+    };
+    const result = outcome(basisLimit, reduced);
     expect(result?.kind).toBe("unsupported");
-    if (result?.kind === "unsupported") expect(result.reason).toContain("Section C");
+    if (result?.kind === "unsupported") expect(result.reason).toContain("line 34");
   });
 
   it("reports a sale of part of the stock: fewer shares at the end than at the start", () => {
