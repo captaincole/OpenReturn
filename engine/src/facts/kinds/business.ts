@@ -6,6 +6,10 @@
  */
 
 import { isAtRiskAmounts, type AtRiskAmounts } from "./atRisk.js";
+import {
+  isBusinessCostOfGoodsSold,
+  type BusinessCostOfGoodsSold,
+} from "./businessCostOfGoodsSold.js";
 import { isActivityDepreciation, type ActivityDepreciation } from "./depreciation.js";
 import { isHomeOfficeActual, type HomeOfficeAnswers } from "./homeOffice.js";
 
@@ -96,14 +100,20 @@ export interface BusinessFactValue {
   address?: { street: string; city: string; state: string; zip: string };
   /* Line F. */
   accountingMethod?: "cash" | "accrual" | "other";
+  /* Line F (3): the method's name when accountingMethod is "other", such as "Hybrid". */
+  otherAccountingMethod?: string;
   /* Line G. */
   materiallyParticipated?: boolean;
   /* Line H. */
   startedThisYear?: boolean;
   /* Line I: made payments that would require Form 1099. */
   paymentsRequire1099?: boolean;
+  /* Line J: the required Forms 1099 were or will be filed. Asked only after line I "Yes". */
+  filedRequired1099?: boolean;
   /* Part III: the business sells goods or keeps inventory (cost of goods sold, line 4). */
   sellsGoods?: boolean;
+  /* Part III (lines 33 to 42), asked when sellsGoods is true. */
+  costOfGoodsSold?: BusinessCostOfGoodsSold;
   /* Line 1. */
   grossReceipts: number;
   /* Line 2. */
@@ -219,6 +229,9 @@ const isHomeOffice = (value: unknown) =>
     isOptionalBoolean(value.sameAreaAllYear) &&
     isOptionalBoolean(value.allGrossIncomeFromHome));
 
+const isOptionalText = (value: unknown): boolean =>
+  value === undefined || typeof value === "string";
+
 function isBusiness(value: unknown): value is BusinessFactValue {
   if (!isRecord(value)) return false;
   const fields = value;
@@ -241,7 +254,10 @@ function isBusiness(value: unknown): value is BusinessFactValue {
     (fields.homeOffice === undefined || fields.homeOfficeActual === undefined) &&
     isActivityDepreciation(fields.depreciation) &&
     isOptionalBoolean(fields.allInvestmentAtRisk) &&
-    isAtRiskAmounts(fields.atRisk)
+    isAtRiskAmounts(fields.atRisk) &&
+    isOptionalText(fields.otherAccountingMethod) &&
+    isOptionalBoolean(fields.filedRequired1099) &&
+    isBusinessCostOfGoodsSold(fields.costOfGoodsSold)
   );
 }
 

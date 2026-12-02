@@ -85,6 +85,35 @@ export interface TrumpAccountElectionFactValue {
   child?: TrumpAccountChild;
 }
 
+/*
+ * The paid preparer section of Form 4547: "If Form 4547 is filed by a paid
+ * preparer, the paid preparer may complete this section"
+ * (irs-4547-inst-2025::sec::paid-preparer-section::b01). One fact for the
+ * return, category other, keyed trump_account.paid_preparer; every copy of the
+ * form prints it. No fact means the filer prepares the form, and the section
+ * stays blank. The preparer gives these answers to the filer; no document
+ * holds them. A shared preparer fact for every form's signing block is a
+ * proposal for a person (federal/4547/QUESTIONS.md).
+ */
+export const TRUMP_ACCOUNT_PAID_PREPARER_KEY = "trump_account.paid_preparer";
+
+export interface TrumpAccountPaidPreparerFactValue {
+  /* "Print/Type preparer's name". */
+  name?: string;
+  /* "PTIN": the preparer tax identification number as issued ("P" and 8 digits). */
+  ptin?: string;
+  /* "Check if self-employed": absent means the preparer works for a firm. */
+  selfEmployed?: boolean;
+  /* "Firm's name". */
+  firmName?: string;
+  /* "Firm's EIN": 9 digits, with or without the dash. */
+  firmEin?: string;
+  /* "Firm's address", on one line. */
+  firmAddress?: string;
+  /* "Phone no.": 10 digits, with or without dashes. */
+  firmPhone?: string;
+}
+
 export interface TrumpAccountElectionFact {
   key: string;
   childSlug: string;

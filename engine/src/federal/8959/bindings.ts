@@ -2,15 +2,17 @@
 
 import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
+import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { withLaterCopies } from "../4137/laterCopies.js";
 import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import type { Form8959FilingInfo } from "./filingInfo.js";
-import { ADDITIONAL_MEDICARE_THRESHOLDS, excessMedicareWages } from "./lines.js";
+import {
+  ADDITIONAL_MEDICARE_THRESHOLDS,
+  additionalMedicareTax,
+  excessMedicareWages,
+} from "./lines.js";
 import type { Form8959 } from "./types.js";
-
-/* Lines 7, 13 and 17: the Additional Medicare Tax rate. */
-const ADDITIONAL_MEDICARE_TAX_RATE = 0.009;
 
 /* Line 21: the regular (non-Additional) Medicare tax rate on wages. */
 const REGULAR_MEDICARE_TAX_RATE = 0.0145;
@@ -60,12 +62,8 @@ export function register(): void {
           form["0.line.5_filing_status_threshold_wages"],
         ),
       // MANUAL EDIT: irs-8959-inst-2025::sec::line-7::b01: "Enter the result", so a line 6 of 0 enters 0.
-      "0.line.7_additional_medicare_tax_wages": (form) => {
-        const line6 = form["0.line.6_excess_medicare_wages"];
-        return typeof line6 === "number"
-          ? roundDollars(line6 * ADDITIONAL_MEDICARE_TAX_RATE)
-          : undefined;
-      },
+      "0.line.7_additional_medicare_tax_wages": (form) =>
+        additionalMedicareTax(form["0.line.6_excess_medicare_wages"]),
       /*
        * MANUAL EDIT: irs-8959-inst-2025::sec::line-8::b01. A loss is not considered
        * (who-must-file::b01-b02), so it enters 0. Blank when Schedule SE is not filed.
@@ -108,36 +106,41 @@ export function register(): void {
         );
       },
       // MANUAL EDIT: irs-8959-inst-2025::sec::line-13::b01, as line 7.
-      "0.line.13_additional_medicare_tax_se": (form) => {
-        const line12 = form["0.line.12_excess_se_income"];
-        return typeof line12 === "number"
-          ? roundDollars(line12 * ADDITIONAL_MEDICARE_TAX_RATE)
-          : undefined;
-      },
-      // MANUAL EDIT: Part III gates on line 14 (RRTA compensation).
+      "0.line.13_additional_medicare_tax_se": (form) =>
+        additionalMedicareTax(form["0.line.12_excess_se_income"]),
+      /*
+       * Part III. "If you (and your spouse if filing a joint return) didn't have
+       * RRTA compensation, skip Part III" (part-iii-additional-medicare-tax-on::b01),
+       * so line 14 is blank without a railroad W-2 or a Form CT-2. Line 14 is the
+       * box 14 RRTA compensation of every W-2, both spouses' on a joint return,
+       * plus Form CT-2 line 2 (irs-8959-inst-2025::sec::line-14::b01), rounded once.
+       */
+      "0.line.14_rrta_compensation_tips": (_, info) =>
+        info.railroadCompensationGap
+          ? unsupported(info.railroadCompensationGap)
+          : roundDollars(info.railroadCompensationTotal),
+      // MANUAL EDIT: Part III gates on line 14 (RRTA compensation); a line 14 gap is a gap here too.
       "0.line.15_filing_status_threshold_rrta": (form, info) => {
+        if (info.railroadCompensationGap) return unsupported(info.railroadCompensationGap);
         if (form["0.line.14_rrta_compensation_tips"] === undefined) return undefined;
         return info.filingStatus ? ADDITIONAL_MEDICARE_THRESHOLDS[info.filingStatus] : undefined;
       },
-      "0.line.16_excess_rrta_compensation": (form) => {
-        if (form["0.line.14_rrta_compensation_tips"] === undefined) return undefined;
-        return atLeast(
-          0,
-          sum(
-            form["0.line.14_rrta_compensation_tips"],
-            form["0.line.15_filing_status_threshold_rrta"] === undefined
-              ? 0
-              : -form["0.line.15_filing_status_threshold_rrta"],
-          ),
-        );
+      // Line 16: line 14 less line 15, not below 0. No reduced threshold (amounts-subject-to-additional::b02).
+      "0.line.16_excess_rrta_compensation": (form, info) => {
+        if (info.railroadCompensationGap) return unsupported(info.railroadCompensationGap);
+        const line14 = form["0.line.14_rrta_compensation_tips"];
+        return line14 === undefined
+          ? undefined
+          : excessMedicareWages(line14, form["0.line.15_filing_status_threshold_rrta"]);
       },
-      "0.line.17_additional_medicare_tax_rrta": (form) => {
-        const line16 = form["0.line.16_excess_rrta_compensation"];
-        if (typeof line16 !== "number" || line16 === 0) return undefined;
-        return roundDollars(line16 * 0.009);
-      },
-      // MANUAL EDIT: blank when no part applies.
-      "0.line.18_total_additional_medicare_tax": (form) => {
+      // irs-8959-inst-2025::sec::line-17::b01: "Enter the result", so a line 16 of 0 enters 0, as line 7.
+      "0.line.17_additional_medicare_tax_rrta": (form, info) =>
+        info.railroadCompensationGap
+          ? unsupported(info.railroadCompensationGap)
+          : additionalMedicareTax(form["0.line.16_excess_rrta_compensation"]),
+      // MANUAL EDIT: blank when no part applies; a Part III gap is a gap in the total.
+      "0.line.18_total_additional_medicare_tax": (form, info) => {
+        if (info.railroadCompensationGap) return unsupported(info.railroadCompensationGap);
         const seven = form["0.line.7_additional_medicare_tax_wages"];
         const thirteen = form["0.line.13_additional_medicare_tax_se"];
         const seventeen = form["0.line.17_additional_medicare_tax_rrta"];
@@ -162,8 +165,22 @@ export function register(): void {
         if (line19 === undefined || line21 === undefined) return undefined;
         return atLeast(0, line19 - line21);
       },
-      // MANUAL EDIT: blank when lines 22 and 23 are both blank.
-      "0.line.24_total_additional_medicare_tax_withholding": (form) => {
+      /*
+       * Line 23: "Enter the amount of Additional Medicare Tax withheld, if any,
+       * reported on Form W-2, box 14", every W-2, both spouses' on a joint return,
+       * plus Form CT-2 line 3 (irs-8959-inst-2025::sec::line-23::b01). With RRTA
+       * compensation and none withheld it enters 0. Without RRTA compensation it
+       * is blank, as Part V is without Medicare wages
+       * (part-v-withholding-reconciliation::b01).
+       */
+      "0.line.23_additional_medicare_tax_withholding_rrta": (_, info) => {
+        if (info.railroadWithholdingGap) return unsupported(info.railroadWithholdingGap);
+        if (info.railroadCompensationTotal === undefined) return undefined;
+        return roundDollars(sum(info.railroadAdditionalMedicareWithheld));
+      },
+      // MANUAL EDIT: blank when lines 22 and 23 are both blank; a line 23 gap is a gap here too.
+      "0.line.24_total_additional_medicare_tax_withholding": (form, info) => {
+        if (info.railroadWithholdingGap) return unsupported(info.railroadWithholdingGap);
         const twentyTwo = form["0.line.22_additional_medicare_tax_withholding_wages"];
         const twentyThree = form["0.line.23_additional_medicare_tax_withholding_rrta"];
         if (twentyTwo === undefined && twentyThree === undefined) return undefined;
@@ -174,13 +191,6 @@ export function register(): void {
     // MANUAL EDIT: the SSN renders with dashes; this form has no comb widget.
     formatters: {
       "0.header.ssn": (value) => SSN.format(value as Parameters<typeof SSN.format>[0]),
-    },
-
-    unsupported: {
-      "0.line.14_rrta_compensation_tips":
-        "Railroad retirement (RRTA) compensation from W-2 box 14 — no ingestion path for RRTA-specific box 14 data, and no railroad-worker scenario exists yet.",
-      "0.line.23_additional_medicare_tax_withholding_rrta":
-        "RRTA Additional Medicare Tax withholding from W-2 box 14 — same blocker as line 14.",
     },
   });
 }
