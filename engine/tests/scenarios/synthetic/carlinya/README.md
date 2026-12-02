@@ -8,7 +8,7 @@ Both have their own HSA under Carlinya's family HDHP. So the return has two Form
 - Lewin is 59. He joined the family plan on December 1, 2024, and contributed the full 2024 amount under the last-month rule. In September 2025 he moved $2,000 from his IRA to his HSA (a qualified HSA funding distribution). On December 15, 2025, he left the plan for his new employer's plan, so he failed both testing periods.
 - The couple put 60% of the family limit on Carlinya's HSA.
 
-There is no 1099-R for Lewin's IRA transfer: Form 1040 line 4b does not yet leave a funding distribution out (`federal/8889/QUESTIONS.md`, Proposals for a discussion).
+There is no 1099-R for Lewin's IRA transfer, so Form 1040 line 4a is blank. With one, line 4b would be a gap: it does not yet leave a funding distribution out (`federal/8889/QUESTIONS.md`, Pattern change).
 
 ## What it covers
 
