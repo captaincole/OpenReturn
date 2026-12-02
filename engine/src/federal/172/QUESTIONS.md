@@ -32,11 +32,18 @@ sentence of each item says "Done", or why the rest waits.
    not enter. Changes dollars: with a Schedule 1-A amount the NOL is smaller
    than with it subtracted. Done: the form follows its own line 1 text.
 2. **Who files.** Source: "If your deductions for the year are more than your
-   income for the year, you may have a net operating loss"
-   (`general-instructions::b01`). The resolver cannot see the lines. Default:
-   a business loss (Schedule C, F, E or a K-1) or a casualty files the form;
-   with line 1 at 0 or more only line 1 prints (Step 2 of `nol-steps::b01`:
-   "If you do not have an NOL, stop here"). No dollars. A carryover alone does
+   income for the year, you may have a net operating loss", and "To have an
+   NOL, your loss must generally be caused by deductions from your: Trade or
+   business, Work as an employee ..., Casualty and theft losses resulting
+   from a federally declared disaster, Moving expenses ..., or Rental
+   property" (`general-instructions::b01`). The resolver cannot see the
+   lines. Default: a business loss (Schedule C, F, E or a K-1) or a casualty
+   files the form; with line 1 at 0 or more only line 1 prints (Step 2 of
+   `nol-steps::b01`: "If you do not have an NOL, stop here"). No dollars.
+   Checked again on 2026-12-01: the rule follows the instructions' list of
+   the losses that can make an NOL, so it stays. Employee expenses and moving
+   expenses are left out: they are "not deductible for most taxpayers for
+   2018 through 2025". A carryover alone does
    not file the form; Schedule 1 line 8a still deducts it. The tax review
    found that 18 committed scenarios now attach a Form 172 with only line 1
    (tcb-us-005: line 1 $410,465), and only galina has an NOL. Not now: taking
@@ -89,11 +96,24 @@ sentence of each item says "Done", or why the rest waits.
     with a K-1 or a Form 4797 on the return it is a gap. Changes dollars when
     a farm's SE tax deduction or a farm sale would count. Not now for the
     gap: the text does not say how a K-1 farm item or a farm sale enters.
-12. **Part II asks before it knows.** The resolver cannot see line 24, so with
-    a farm loss it asks the waiver, then both carryback years, even when the
-    2023 column would absorb the loss. No dollars. Not now: the resolver
-    runs before the lines, and asking from a line is a change to how forms
-    are evaluated.
+12. **Part II asks before it knows.** The resolver cannot see line 24. It
+    asked the waiver on every return with a farm loss, also with no NOL
+    (edarra: line 1 is +$91,250). Fixed on 2026-12-01: it asks only while
+    an NOL can exist (`nolRuledOut` in `resolveInfo.ts`). Wages are business
+    income (`line-6-nonbusiness-deductions::b02`), nonbusiness deductions
+    count only up to nonbusiness income, and a capital loss only up to
+    $3,000. So with the W-2 wages at least the business losses (added
+    without any income, as Form 461's resolver adds them) and $3,000, and no
+    casualty, there is no NOL, and nothing is asked. Edarra now has nothing
+    pending. Other business deductions are outside the bound (educator
+    expenses, Schedule 1 lines 12 and 14, the self-employed health insurance
+    of an S corporation owner). When one of them still makes an NOL with a
+    farming loss, Part II is a gap (`NOL_BOUND_GAP`), never a blank with
+    nothing asked. Two over-asks remain: a return whose wages are below the
+    bound but has no NOL, and a 2023 column that would absorb the loss
+    before the 2024 return is asked. No dollars. Not now for the rest:
+    asking from a line is a change to how forms are evaluated (Proposals,
+    below).
 13. **Line 26, "for any preceding tax year".** Default: the test runs per
     column, and "had items based on AGI" is read as a line 6 amount other
     than 0. The other refigure is a gap; so are gifts other than cash to 60%
@@ -128,9 +148,26 @@ sentence of each item says "Done", or why the rest waits.
     `tests/unit/state/ca/schedule-ca/line8a.test.ts`). Schedule CA (540NR)
     has no rules yet, so its line 8a waits with the rest of that form.
 
-## Pattern change
+18. **The fiscal-year and foreign-address spaces.** Source: "If you are a
+    fiscal year filer ... enter the beginning and ending months of your
+    fiscal year", and "If you have a foreign address ... also complete the
+    spaces below that line" (`specific-instructions::b01`). Default: blank by
+    rule. The engine prepares calendar-year returns with the U.S. home
+    address of the identity facts; Form 1040 lists its own fiscal-year and
+    foreign-address fields as gaps, so this attachment does not repeat them.
+    No dollars. Done.
 
-These are the proposals for a discussion.
+## Proposals for a discussion
+
+These are pattern changes.
+
+- **Asking from a line.** Before: a form's missing inputs come only from its
+  resolver, which runs before any line, so Part II's answers are asked from
+  a bound on the wages (doubt 12). After: a form could name an answer it
+  needs once its lines settle (a rule like `filesOnlyWithAmountOn`, for
+  example "ask `nol.waive_farming_carryback` when line 24 holds an NOL with a
+  farming loss"), and the engine would add it to the pending inputs after the
+  fixpoint. The bound and its gap would go.
 
 - **A form that files only with a loss.** Before: `filesOnlyWithAmountOn`
   keeps a form only for an amount above 0, and a blank field of its own keeps
@@ -170,7 +207,8 @@ there is no NOL (doubts 2 and 10). Line 24 is blank in both.
 | Fields | Confidence |
 | --- | --- |
 | Header (name, SSN, address, phone, calendar year) | stated rule |
-| Header fiscal year and foreign address (5) | unsupported: no fact |
+| Header fiscal year and foreign address (5) | stated rule (blank by rule, doubt 18) |
+| When Part II is asked (the wages bound) | own reading of a stated rule (doubt 12) |
 | Part I lines 1, 4, 5, 8–10, 13–15, 18–24 | published example with numbers (Pub. 536 (2022)) |
 | Part I lines 2, 3, 6, 7, 11, 12 (the sorting) | own reading of the named lists; gaps where unnamed |
 | Part I lines 16, 17 | stated rule |
