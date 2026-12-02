@@ -11,8 +11,8 @@
  * Lines 7, 8 and 10 are the same amounts as Schedule 8812 lines 21, 22 and 24:
  * both read the helpers here. Lines are read by full field id, so any form's
  * accessor works. A caller skips this worksheet when Form 2555 files
- * (irs-1040s8-inst-2025::sec::line-21::b03). Puerto Rico residence has no
- * fact: the engine reads it as absent.
+ * (irs-1040s8-inst-2025::sec::line-21::b03). Puerto Rico residence is the
+ * puerto_rico.residence fact (puertoRico.ts).
  */
 
 import type { FormAccessor } from "../../defineForm.js";
@@ -21,11 +21,15 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { eicOutcome, type EicOutcomeInfo } from "../schedule-eic/outcome.js";
 import { SELF_EMPLOYED_EARNED_INCOME, selfEmployedForLine18a } from "./earnedIncomeGap.js";
 import type { Schedule8812FilingInfo } from "./filingInfo.js";
+import { bonaFidePuertoRicoResident, puertoRicoWithheldTaxes } from "./puertoRico.js";
 
 type Lines = FormAccessor<object>;
 
 export type WorksheetBInfo = EicOutcomeInfo &
-  Pick<Schedule8812FilingInfo, "w2SocialSecurityTaxWithheld" | "w2MedicareTaxWithheld">;
+  Pick<
+    Schedule8812FilingInfo,
+    "w2SocialSecurityTaxWithheld" | "w2MedicareTaxWithheld" | "puertoRicoResidence"
+  >;
 
 // Line 2 and Schedule 8812 line 16b: "× $1,700" for each qualifying child.
 export const ADDITIONAL_CREDIT_PER_CHILD = 1_700;
@@ -60,14 +64,21 @@ export const earnedIncomeCredit15Percent = (earned: number): number =>
  * Line 7 and Schedule 8812 line 21, the Additional Medicare Tax and RRTA Tax
  * Worksheet: W-2 boxes 4 and 6, plus Form 8959 line 7, less Form 8959 line 22,
  * plus half of Form 8959 line 13. Without Form 8959 it is boxes 4 and 6.
- * Tier 1 RRTA has no fact.
+ * Tier 1 RRTA has no fact. A bona fide resident of Puerto Rico adds Forms
+ * 499R-2/W-2PR boxes 21 and 23 (line-21::b01); undefined while they are missing.
  */
-export function withheldSocialSecurityAndMedicare(form: Lines, info: WorksheetBInfo): number {
+export function withheldSocialSecurityAndMedicare(
+  form: Lines,
+  info: WorksheetBInfo,
+): number | undefined {
+  const puertoRico = puertoRicoWithheldTaxes(info);
+  if (puertoRico === undefined) return undefined;
   const line22Of8959 = sum(form["form-8959.0.line.22_additional_medicare_tax_withholding_wages"]);
   return roundDollars(
     sum(
       info.w2SocialSecurityTaxWithheld,
       info.w2MedicareTaxWithheld,
+      puertoRico,
       form["form-8959.0.line.7_additional_medicare_tax_wages"],
       sum(form["form-8959.0.line.13_additional_medicare_tax_se"]) / 2,
     ) - line22Of8959,
@@ -101,8 +112,10 @@ export function eicAndScheduleThreeLine11(
 }
 
 /*
- * Lines 6 to 11. Line 6 "No" (line 2 under $5,100, no Puerto Rico residence)
- * and "Yes" with line 5 at least line 1 both enter -0- on line 11.
+ * Lines 6 to 11. Line 6: "No. If you are a bona fide resident of Puerto Rico
+ * and line 5 above is less than line 1 above, go to line 7. Otherwise ...
+ * enter -0- on line 11"; "Yes. If line 5 above is equal to or more than line 1
+ * above ... enter -0- on line 11" (credit-limit-worksheet-b-keep-for-your-records::b02).
  */
 function line11Of(
   form: Lines,
@@ -111,8 +124,11 @@ function line11Of(
   line2: number,
   line5: number,
 ): number | Unsupported | undefined {
-  if (line2 < PART_II_B_MINIMUM || line5 >= line1) return 0;
-  const line9 = sum(withheldSocialSecurityAndMedicare(form, info), scheduleOneAndTwoTaxes(form));
+  const toLine7 = line2 >= PART_II_B_MINIMUM || bonaFidePuertoRicoResident(info);
+  if (!toLine7 || line5 >= line1) return 0;
+  const line7 = withheldSocialSecurityAndMedicare(form, info);
+  if (line7 === undefined) return undefined;
+  const line9 = sum(line7, scheduleOneAndTwoTaxes(form));
   const line10 = eicAndScheduleThreeLine11(form, info);
   if (typeof line10 !== "number") return line10;
   return atLeast(0, line9 - line10);

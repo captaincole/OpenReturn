@@ -2,10 +2,12 @@ import {
   FORM_8862_KEYS,
   dependentCredit,
   getClaimedDependentFacts,
+  getPuertoRicoResidence,
   isW2FactKey,
   livedWithTaxpayerOverHalfYear,
   type DependentCredit,
   type DependentFactValue,
+  type PuertoRicoResidence,
   type W2FactValue,
 } from "../../facts/index.js";
 import { sum, type Money } from "../../money.js";
@@ -85,15 +87,33 @@ export function resolveSchedule8812Info(inputs: ResolverInputs): Schedule8812Fil
           },
     ],
   });
+  const puertoRico = getPuertoRicoResidence(inputs.facts);
   return {
     mustFile: { "schedule-8812": resolution },
-    /* A dependent with an answer missing (date of birth, months, citizenship, Form 8332) is asked again. */
-    missingInputs: { "schedule-8812": undecided.map((row) => row.factKey) },
+    missingInputs: { "schedule-8812": missingKeys(undecided, puertoRico) },
+    puertoRicoResidence: puertoRico,
     dependents,
     childTaxCreditCount: undecided.length > 0 ? undefined : childTaxCreditCount,
     otherDependentCount: undecided.length > 0 ? undefined : otherDependentCount,
     ...w2Amounts(inputs),
   };
+}
+
+// Every amount of the fact is stated (0 counts): line 2a, the standard deduction's share and line 21.
+const puertoRicoAmountsStated = (residence: PuertoRicoResidence): boolean =>
+  residence.excludedIncome !== undefined &&
+  residence.excludedGrossIncome !== undefined &&
+  residence.socialSecurityTaxWithheld !== undefined &&
+  residence.medicareTaxWithheld !== undefined;
+
+/*
+ * A dependent with an answer missing (date of birth, months, citizenship, Form
+ * 8332) is asked again, and so is a Puerto Rico residence fact with an amount
+ * missing (lines 2a and 21).
+ */
+function missingKeys(undecided: DependentRow[], puertoRico: PuertoRicoResidence | undefined) {
+  const residenceOpen = puertoRico !== undefined && !puertoRicoAmountsStated(puertoRico);
+  return [...undecided.map((row) => row.factKey), ...(residenceOpen ? [puertoRico.key] : [])];
 }
 
 // Every W-2 counts, a spouse's too: lines 18b and 21 include a joint filer's spouse.

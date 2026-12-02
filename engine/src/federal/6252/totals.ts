@@ -130,8 +130,8 @@ function worksheetDestination(form: SaleForm): DestinationKey | undefined {
 
 const empty = (): Destination => ({ amounts: [], waits: false });
 
-/* The amounts the figured forms send on. */
-function routed(forms: SaleForm[]): Partial<Record<DestinationKey, Destination>> {
+/* The amounts the figured forms send on. FTB 3805E routes its forms the same way (state/ca/schedule-d-1/received.ts). */
+export function routed(forms: SaleForm[]): Partial<Record<DestinationKey, Destination>> {
   const out: Partial<Record<DestinationKey, Destination>> = {};
   const at = (key: DestinationKey): Destination => (out[key] ??= empty());
   for (const form of forms) {

@@ -218,6 +218,7 @@ describe("the box tables", () => {
       "1041 box 6 (ordinary_business_income)",
       "1041 box 7 (net_rental_real_estate_income)",
       "1041 box 8 (other_net_rental_income)",
+      ..."ABCDEFGHIJ".split("").map((code) => `1041 box 12 code ${code} (amt_item)`),
       "1041 box 14 code B (foreign_tax_paid)",
       "1041 box 14 code H (net_investment_income)",
       "1041 box 14 code I (section_199a_information)",
