@@ -191,12 +191,17 @@ function basisEffectKnown(item: PassThroughItem): boolean {
  * "Certain credits require the reduction of both an S corporation's assets as
  * well as the shareholder's stock basis" (::line-8c::b01), and a recapture of
  * the investment credit restores it (line 3l). The owner gives the amount
- * (0 for a credit that needs none); a K-1 with a credit waits for it.
+ * (0 for a credit that needs none); a K-1 with a credit waits for it. Code H,
+ * the undistributed capital gains credit, is one: "Reduce the basis of your
+ * stock by this tax" (irs-1120sk1-inst-2025::sec::box-13-credits::b05).
  */
 function creditAnswersMissing(entity: PassThroughEntity): boolean {
   const stated = entity.stockBasis?.adjustments;
   const credit = entity.items.some(
-    (item) => item.type === "business_credit" || item.type === "credit",
+    (item) =>
+      item.type === "business_credit" ||
+      item.type === "credit" ||
+      item.type === "undistributed_capital_gains_credit",
   );
   const recapture = entity.items.some(
     (item) => item.type === "credit_recapture" && item.detail === "investment_credit",
