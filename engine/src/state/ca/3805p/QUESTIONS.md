@@ -39,7 +39,7 @@ DECISIONS.md has no row.
    the Part II reason and line 64 is blank. With no stated yes the values do
    not change (file: `engine/src/state/ca/540/otherTaxes.ts`). A Part I line 2
    gap or a Part III gap with another amount still reads as blank on line 63
-   (pattern change 3 below).
+   (pattern change 2 below).
 4. **The signature date is blank also when the form is filed by itself.**
    Source: ca-3805p-face-2025::sec::face-part-iii::b01, "Signature. Complete
    only if you are filing this form by itself and not with your tax return";
@@ -48,10 +48,12 @@ DECISIONS.md has no row.
    must-file decision with no California return would file it alone; then the
    date is written by hand with the signature. FTB 3840 and FTB 3872 make that
    date a gap instead. Not now: no scenario files the form alone. No dollars.
-5. **The paid preparer's PTIN, firm and FEIN are blank.** The engine prepares
-   the person's own form, as federal Forms 8697, 8866 and 5329 do; no fact
-   holds a preparer's firm, address or FEIN. Done (pattern change 2 is the
-   general fix). No dollars.
+5. **The paid preparer's PTIN, firm and FEIN.** With Form 540 or Form 540NR
+   they are blank with the rest of the signature area. Filed by itself, they
+   come from the stated paid preparer, `return_preparer.paid_preparer`, the
+   fact Form 540 reads (`facts/kinds/returnPreparer.ts`); the firm's name is
+   the preparer's own when no firm is stated, as on Form 540. Blank on a
+   self-prepared form. Done. No dollars.
 6. **The header names the Part II person** when no early distribution and no
    MSA name another. With two people (Part I for one, Part II for the other),
    the header follows Part I and Part II is a gap anyway. Done. No dollars.
@@ -68,10 +70,7 @@ DECISIONS.md has no row.
    reads Schedule CA as its instruction says. Line 6 would take the amount the
    person states under the four exceptions of ::part-ii-…::b02. Lines 7 and 8
    already have rules (lines.ts) and need no change.
-2. **A shared paid-preparer fact.** Before: each form leaves the preparer
-   block blank or a gap. After: one fact with the preparer's name, PTIN, firm,
-   address and FEIN, read by every form that prints the block.
-3. **A receiving line sees another form's gap.** Before: a binding's accessor
+2. **A receiving line sees another form's gap.** Before: a binding's accessor
    reads another form's unsupported line as blank, so a collector line with
    `sumOrBlank` adds the other parts and prints a total (Form 540 line 63 now
    asks FTB 3805P's Part II rule by hand). After: the accessor, or a second

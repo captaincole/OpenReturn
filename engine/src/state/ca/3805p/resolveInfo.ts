@@ -3,7 +3,9 @@ import {
   parseRetirementDistributionFact,
   readRothIraFact,
   readTraditionalIraFact,
+  RETURN_PREPARER_KEY,
   type RetirementDistributionFactValue,
+  type ReturnPreparerFactValue,
 } from "../../../facts/index.js";
 import type { TaxFactRow } from "../../../facts/rows.js";
 import { traditionalTaxable } from "../../../federal/1040/resolveInfo.js";
@@ -237,5 +239,14 @@ export function resolve3805pInfo(inputs: ResolverInputs): Form3805pFilingInfo {
     earlyDistributionExclusion: exclusion,
     earlyDistributionOwner: owner,
     educationAbleOwners: educationOwners,
+    paidPreparer: paidPreparer(inputs),
   };
+}
+
+/* The stated paid preparer; undefined on a self-prepared return. */
+function paidPreparer(inputs: ResolverInputs): ReturnPreparerFactValue | undefined {
+  const value = inputs.factByKey.get(RETURN_PREPARER_KEY);
+  return typeof value === "object" && value !== null
+    ? (value as ReturnPreparerFactValue)
+    : undefined;
 }

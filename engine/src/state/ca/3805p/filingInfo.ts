@@ -1,3 +1,4 @@
+import type { ReturnPreparerFactValue } from "../../../facts/index.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import type { CaliforniaExclusion } from "./exceptions.js";
 
@@ -28,4 +29,6 @@ export interface Form3805pFilingInfo extends BaseFilingInfo {
    * Empty when no one did.
    */
   educationAbleOwners?: EarlyDistributionOwner[];
+  /** The stated paid preparer (return_preparer.paid_preparer); the signature area reads it when the form is filed by itself. */
+  paidPreparer?: ReturnPreparerFactValue;
 }

@@ -54,13 +54,37 @@ const lineFromSchedule = (_: unknown, info: Form3805pFilingInfo) => partIIGap(in
  * itself and not with your tax return" (ca-3805p-face-2025::sec::face-part-iii::b01;
  * ca-3805p-inst-2025::sec::c-when-and-where-to-file::b01: "If you are filing
  * form FTB 3805P separately from Form 540 or Form 540NR, you must sign form FTB
- * 3805P"). The form files with Form 540 (resolveInfo.ts), so the area is blank.
- * Filed by itself (a must-file decision with no California return), the date
- * is written by hand with the signature, and the paid preparer's PTIN, firm
- * and FEIN are for a paid preparer, while the engine prepares the person's
- * own form: blank as well (QUESTIONS.md).
+ * 3805P"). Filed with Form 540 or Form 540NR (each fallback needs one,
+ * resolveInfo.ts), the whole area is blank. Filed by itself (a must-file
+ * decision with no California return), the date is written by hand with the
+ * signature, and the paid preparer's PTIN, "Firm's name (or yours if
+ * self-employed) and address" and "Firm's FEIN"
+ * (ca-3805p-face-2025::sec::face-part-iii::b02) come from the stated paid
+ * preparer, the fact Form 540 reads (facts/kinds/returnPreparer.ts); blank on
+ * a self-prepared form.
  */
-const signatureArea = (): undefined => undefined;
+const dateSigned = (): undefined => undefined;
+
+const filedAlone = (info: Form3805pFilingInfo) =>
+  info.mustFile?.["form-540"]?.value !== true && info.mustFile?.["form-540nr"]?.value !== true;
+
+const preparerFiledAlone = (info: Form3805pFilingInfo) =>
+  filedAlone(info) ? info.paidPreparer : undefined;
+
+const isDigit = (character: string) => character >= "0" && character <= "9";
+const digits = (value: string | undefined) => value?.split("").filter(isDigit).join("");
+
+const preparerPtin = (_: unknown, info: Form3805pFilingInfo) => preparerFiledAlone(info)?.ptin;
+
+const preparerFirmNameAndAddress = (_: unknown, info: Form3805pFilingInfo) => {
+  const preparer = preparerFiledAlone(info);
+  if (preparer === undefined) return undefined;
+  const firm = preparer.firmName ?? preparer.name;
+  return preparer.firmAddress === undefined ? firm : `${firm}, ${preparer.firmAddress}`;
+};
+
+const preparerFirmEin = (_: unknown, info: Form3805pFilingInfo) =>
+  digits(preparerFiledAlone(info)?.firmEin);
 
 export const partIIBindings: Bindings = {
   "0.part2.line_5_education_able_distributions_in_income": lineFromSchedule,
@@ -80,8 +104,8 @@ export const partIIBindings: Bindings = {
     const line7 = form["0.part2.line_7_amount_subject_to_additional_tax"];
     return line7 === undefined ? undefined : partIILine8(line7);
   },
-  "0.signing.date_signed": signatureArea,
-  "0.signing.preparer_ptin": signatureArea,
-  "0.signing.preparer_firm_name_and_address": signatureArea,
-  "0.signing.preparer_firm_ein": signatureArea,
+  "0.signing.date_signed": dateSigned,
+  "0.signing.preparer_ptin": preparerPtin,
+  "0.signing.preparer_firm_name_and_address": preparerFirmNameAndAddress,
+  "0.signing.preparer_firm_ein": preparerFirmEin,
 };

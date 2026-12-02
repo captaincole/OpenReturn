@@ -11,14 +11,16 @@ import { describe, expect, it } from "vitest";
 import {
   CA_EDUCATION_ABLE_DISTRIBUTION_KEYS,
   makeRetirementDistributionFactKey,
+  RETURN_PREPARER_KEY,
 } from "../../../../../src/facts/index.js";
-import type { TaxFactRow } from "../../../../../src/facts/rows.js";
+import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import {
   CA_EDUCATION_ABLE_TAX_RATE,
   partIILine7,
   partIILine8,
 } from "../../../../../src/state/ca/3805p/lines.js";
+import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
 import { alexScenario as base } from "../../../../scenarios/alex/index.js";
 
 describe("FTB 3805P Part II arithmetic (lines.ts)", () => {
@@ -33,8 +35,10 @@ describe("FTB 3805P Part II arithmetic (lines.ts)", () => {
     expect(partIILine8(line7)).toBe(1);
   });
 
-  // Pub. 970, coordination with the AOTC: the $75 is in income only because the
-  // expenses figured the credit, an exception of ::b02, so line 6 takes all of it.
+  /*
+   * Pub. 970, coordination with the AOTC: the $75 is in income only because the
+   * expenses figured the credit, an exception of ::b02, so line 6 takes all of it.
+   */
   it("Pub. 970 AOTC example: $75 in income, all excepted: line 7 0, line 8 0", () => {
     const line7 = partIILine7(75, 75);
     expect(line7).toBe(0);
@@ -152,13 +156,76 @@ describe("FTB 3805P Part II on a return", () => {
     expect(result.partII.every(isGap)).toBe(true);
   });
 
-  // Line 8: "include this amount in the total on Form 540, line 63"
-  // (ca-3805p-face-2025::sec::face-part-ii::b01). Line 4 alone ($200) would
-  // leave the Part II tax out of the total.
+  /*
+   * Line 8: "include this amount in the total on Form 540, line 63"
+   * (ca-3805p-face-2025::sec::face-part-ii::b01). Line 4 alone ($200) would
+   * leave the Part II tax out of the total.
+   */
   it("with an early distribution too: Form 540 line 63 is the Part II gap and line 64 has no total", () => {
     const result = evaluate([earlyPlan, yes]);
     expect(isGap(result.line63Result)).toBe(true);
     expect(result.line63).toBeUndefined();
     expect(result.line64).toBeUndefined();
+  });
+});
+
+/*
+ * "Signature. Complete only if you are filing this form by itself and not with
+ * your tax return" (ca-3805p-face-2025::sec::face-part-iii::b01); the preparer
+ * block asks for the PTIN, "Firm's name (or yours if self-employed) and
+ * address" and "Firm's FEIN" (::b02), from the stated paid preparer.
+ */
+describe("FTB 3805P signature area and the stated paid preparer", () => {
+  const preparer = fact("other", RETURN_PREPARER_KEY, {
+    name: "Rand Tax Services",
+    ptin: "P01234567",
+    firmName: "Two Rivers Tax LLC",
+    firmAddress: "12 Emond Way, Sacramento CA 95814",
+    firmEin: "12-3456789",
+  });
+  const signing = (decisions: AIDecisionRow[]) => {
+    const result = evaluateScenario({
+      filing: { id: "form-3805p-signing-test", taxYear: base.taxYear },
+      facts: [...base.facts, earlyPlan, no, preparer],
+      decisions: [
+        ...base.decisions.filter(
+          (each) => !decisions.some((one) => one.decisionKey === each.decisionKey),
+        ),
+        ...decisions,
+      ],
+      authEmail: null,
+    });
+    const value = (id: string) => {
+      const found = result.forms
+        .get("form-3805p")
+        ?.fields.find((each) => each.fieldId === `form-3805p.${id}`)?.result;
+      return found?.ok ? found.value : undefined;
+    };
+    return SIGNING.map(value);
+  };
+  const decision = (key: string, value: unknown) =>
+    decisionRow({
+      userId: base.userId,
+      taxYear: base.taxYear,
+      key,
+      decision: value,
+      rationale: "t",
+    });
+
+  it("filed with Form 540: the area stays blank, preparer and all", () => {
+    expect(signing([])).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it("filed by itself: the preparer's PTIN, firm and address, and FEIN; the date stays blank", () => {
+    const alone = signing([
+      decision("decisions.scope.must_file_ca_540", false),
+      decision("decisions.scope.must_file_3805p", true),
+    ]);
+    expect(alone).toEqual([
+      undefined,
+      "P01234567",
+      "Two Rivers Tax LLC, 12 Emond Way, Sacramento CA 95814",
+      "123456789",
+    ]);
   });
 });
