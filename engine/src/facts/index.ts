@@ -231,6 +231,7 @@ export * from "./kinds/propertyDistribution.js";
 export * from "./kinds/puertoRicoResidence.js";
 export * from "./kinds/qbiAggregation.js";
 export * from "./kinds/qbiCarryforward.js";
+export * from "./kinds/qbiLossCarryforward.js";
 export * from "./kinds/qofInvestment.js";
 export * from "./kinds/qualifiedElectricVehicleCredit.js";
 export * from "./kinds/railroadEmployeeRepresentative.js";

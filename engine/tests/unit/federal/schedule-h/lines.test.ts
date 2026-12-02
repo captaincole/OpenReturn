@@ -6,6 +6,7 @@ import type {
   ScheduleHFilingInfo,
 } from "../../../../src/federal/schedule-h/filingInfo.js";
 import {
+  line1Wages,
   line9,
   lineA,
   lineAEmployees,
@@ -49,6 +50,15 @@ describe("Schedule H lines A–C", () => {
   it("puts only the employees paid $2,800 or more on lines 1, 3, and 5", () => {
     const i = info([employee(3100), employee(1200, 50)]);
     expect(lineAEmployees(i).map((paid) => paid.socialSecurityWages)).toEqual([3100]);
+  });
+
+  // line-1::b01: "include on line 1 only the first $176,100 of that employee's cash wages".
+  it.each([
+    ["box 3 below the base", 175000, 175000],
+    ["box 3 at the base", 176100, 176100],
+    ["box 3 stated above the base", 230000, 176100],
+  ] as const)("line 1 counts %s", (_, wages, expected) => {
+    expect(line1Wages(employee(wages))).toBe(expected);
   });
 
   it("counts Medicare wages toward the $2,800 when they are higher", () => {

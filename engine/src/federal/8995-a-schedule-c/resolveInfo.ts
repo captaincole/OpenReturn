@@ -1,4 +1,6 @@
+import { QBI_LOSS_CARRYFORWARD_KEY } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import type { QbiBusiness } from "../qbi/filingInfo.js";
 import { qbiBusinesses } from "../qbi/resolveInfo.js";
 import { qbiMustFile } from "../qbi/whichForm.js";
 import { netIncomeOrLoss } from "../schedule-e/lines.js";
@@ -10,9 +12,9 @@ const MUST_FILE_KEY = "decisions.scope.must_file_8995_a_schedule_c";
 /*
  * irs-8995a-inst-2025::sec::schedule-c-form-8995-a-loss-netting-and::b01: complete
  * Schedule C (Form 8995-A) when a trade or business has a qualified business loss,
- * or there is a carryforward from prior years. No fact gives a prior-year
- * carryforward, so only this year's losses decide: a Schedule C net loss, or a QBI
- * rental's loss. A passive rental's loss is QBI only as far as Form 8582 allows it
+ * or there is a carryforward from prior years: a Schedule C net loss, a QBI
+ * rental's loss, a K-1's QBI loss, the stated carryforward, or a K-1's carried
+ * qualified loss allowed this year (carryforwardKeys). A passive rental's loss is QBI only as far as Form 8582 allows it
  * (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b16), which the
  * resolver cannot see; MANUAL EDIT: it files anyway. b01 does not require the
  * schedule when Form 8582 suspends the whole loss, but column (a) is then the
@@ -48,21 +50,47 @@ export function resolve8995AScheduleCInfo(inputs: ResolverInputs): Form8995ASche
   });
   const open = losses.some((entry) => entry.loss === undefined);
   const withLoss = losses.filter((entry) => entry.loss === true);
+  const stated = statedCarryforward(inputs);
+  const carriedKeys = form8995A === false ? [] : carryforwardKeys(inputs, qbi, stated);
+  const triggers = [...withLoss.map((entry) => entry.business.factKey), ...carriedKeys];
   return {
+    priorYearQbiLossCarryforward: stated,
     mustFile: {
       "form-8995-a-schedule-c": resolveMustFile(inputs.decisionByKey, {
         explicitKey: MUST_FILE_KEY,
         fallbacks:
-          (open && withLoss.length === 0) || (form8995A === undefined && withLoss.length > 0)
+          (open && triggers.length === 0) || (form8995A === undefined && triggers.length > 0)
             ? []
             : [
                 {
-                  rule: "fallback: a Schedule C business or QBI rental with a loss",
-                  value: withLoss.length > 0,
-                  triggeredByFactKeys: withLoss.map((entry) => entry.business.factKey),
+                  rule: "fallback: a business or QBI rental with a loss, or a qualified loss carryforward",
+                  value: triggers.length > 0,
+                  triggeredByFactKeys: triggers,
                 },
               ],
       }),
     },
   };
+}
+
+// The stated carryforward (facts/kinds/qbiLossCarryforward.ts) when above 0.
+function statedCarryforward(inputs: ResolverInputs): number | undefined {
+  const value = inputs.factByKey.get(QBI_LOSS_CARRYFORWARD_KEY);
+  return typeof value === "number" && value > 0 ? value : undefined;
+}
+
+/*
+ * b01: "or you have a qualified business net loss carryforward from prior
+ * years". Line 2 takes the stated amount and a K-1's carried qualified loss
+ * allowed this year (line-2::b01). The fact keys that bring one.
+ */
+function carryforwardKeys(
+  inputs: ResolverInputs,
+  businesses: QbiBusiness[],
+  stated: number | undefined,
+): string[] {
+  const k1Keys = businesses
+    .filter((business) => (business.priorYearQbiLoss ?? 0) > 0)
+    .map((business) => business.factKey);
+  return stated === undefined ? k1Keys : [QBI_LOSS_CARRYFORWARD_KEY, ...k1Keys];
 }
