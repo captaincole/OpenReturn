@@ -39,7 +39,7 @@ export const QOF_QUESTION_KEY = "decisions.scope.must_file_8997";
 export function scheduleDMissingInputs(inputs: ResolverInputs, files: boolean): string[] {
   const qof = resolve8997Info(inputs);
   const unanswered = qof.qofDisposal === undefined && qof.form8997Gap === undefined;
-  // The shareholder's answer for a liquidation distribution (saleDocuments.ts).
+  // The shareholder's answer for a liquidation or nondividend distribution (saleDocuments.ts).
   const liquidations = files ? saleDocuments(inputs.facts).waitingFor : [];
   return [...(files && unanswered ? [QOF_QUESTION_KEY] : []), ...liquidations];
 }
