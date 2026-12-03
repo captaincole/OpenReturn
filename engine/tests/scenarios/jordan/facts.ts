@@ -6,6 +6,7 @@
 import {
   HSA_COVERAGE_KEYS,
   PRIOR_YEAR_KEYS,
+  STATE_INCOME_TAX_KEYS,
   makeDividendFactKey,
   makeHsaDistributionFactKey,
   makeInterestFactKey,
@@ -726,8 +727,8 @@ export const jordanFacts: TaxFactRow[] = [
   ),
   fact("estimated_payments", PRIOR_YEAR_KEYS.caTax, 58502, "Verbal: 2024 Form 540 total tax."),
   fact(
-    "estimated_payments",
-    PRIOR_YEAR_KEYS.caBalancePaidThisYear,
+    "state_local_tax",
+    STATE_INCOME_TAX_KEYS.priorYearBalancePaid,
     2606,
     "Verbal: 2024 CA balance due, paid in 2025.",
   ),

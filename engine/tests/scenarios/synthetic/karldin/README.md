@@ -40,6 +40,7 @@ amounts of Part III, the waiver) have no official document.
 
 | Line | Value | How |
 | --- | --- | --- |
+| Sch A line 5a, 5d | 146,320, 158,320 | 113,820 withheld + 21,000 SDI + 10,000 540-ES paid June 20 + 1,500 overpayment credited to 2025; + 12,000 property tax (line 5e stays 10,000) |
 | 540 line 19, 31 | 1,738,000, 194,611 | 1,750,000 − 12,000 (Schedule CA line 29); rate schedule |
 | 540 lines 47, 48, 62 | 5,200, 189,411, 7,380 | Schedule S; 194,611 − 5,200; 1% of 738,000 |
 | 5805 line 1, 2 | 196,791, 177,112 | 189,411 + 7,380; 90% |

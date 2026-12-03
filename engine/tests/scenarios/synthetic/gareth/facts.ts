@@ -170,4 +170,16 @@ export const garethFacts: TaxFactRow[] = [
   fact("charitable", "charitable.cash", 2000, "Receipts from the county food bank."),
   fact("charitable", "charitable.noncash", 0, `${VERBAL}: none.`),
   fact("charitable", "charitable.carryover", 0, `${VERBAL}: none.`),
+  fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    0,
+    "Verbal: no state or local estimated tax paid in 2025.",
+  ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.prior_year_balance_paid",
+    0,
+    "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
 ];

@@ -214,6 +214,18 @@ export const ulinFacts: TaxFactRow[] = [
   fact("charitable", "charitable.noncash", 0, `${VERBAL}: none.`),
   fact("charitable", "charitable.carryover", 0, `${VERBAL}: none.`),
   fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    0,
+    "Verbal: no state or local estimated tax paid in 2025.",
+  ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.prior_year_balance_paid",
+    0,
+    "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
+  fact(
     "other",
     OTHER_INCOME_KEYS.otherItems,
     [{ description: "Refund of 2024 watercraft excise tax", amount: 600 }],

@@ -135,6 +135,18 @@ export const morgaseFacts: TaxFactRow[] = [
   fact("charitable", "charitable.cash", 6000, "Food bank giving statement."),
   fact("charitable", "charitable.noncash", 0, "Verbal: none."),
   fact("charitable", "charitable.carryover", 0, "Verbal: none."),
+  fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    0,
+    "Verbal: no state or local estimated tax paid in 2025.",
+  ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.prior_year_balance_paid",
+    0,
+    "Verbal: no earlier year's state or local tax paid in 2025.",
+  ),
   fact("other", CA_MISC_DEDUCTION_KEYS.investmentFees, 0, "Verbal: no investment fees."),
   fact("health_coverage", "health_coverage.full_year_mec", true, "Verbal: employer plan all year."),
   fact("other", "use_tax.owed_amount", 0, "Verbal: no out-of-state purchases."),

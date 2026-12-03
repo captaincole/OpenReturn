@@ -20,8 +20,10 @@ export interface ScheduleAFilingInfo
   medicalDentalExpenses?: number;
 
   /**
-   * Line 5a, cash basis: W-2 box 17 + CA SDI (box 14) + state estimates +
-   * prior-year balance paid this year − last year's itemized refunds.
+   * Line 5a, cash basis (stateIncomeTax.ts): state and local income tax
+   * withheld (Forms W-2, W-2G and 1099), mandatory state disability fund
+   * contributions, estimated payments made in 2025 and a prior year's tax paid
+   * in 2025. A refund received is not subtracted.
    */
   stateLocalIncomeTaxPaid?: number;
 
