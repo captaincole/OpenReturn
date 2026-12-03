@@ -52,17 +52,17 @@ Each is decided by the author, with a `DECISION` comment and a row in `docs/rule
 ### 6. Line 10 for an RDP
 
 - Source: "For RDPs, enter your federal modified adjusted gross income from your refigured federal Form 8582-CR, line 10" (`ca-3801cr-inst-2025::sec::line-10::b01`).
-- Not now: the engine has no fact that says a spouse is an RDP, so line 10 is federal Form 8582-CR line 10 as built for the return. A military servicemember domiciled outside California files Form 540NR, which is a gap. Dollars change only for an RDP whose refigured amount differs.
+- Done as a gap: on a registered domestic partner filing (Schedule RDP, `californiaFilingStatus`), `withRdpPartnerGaps` in `bindings.ts` makes every field but the header a named gap, line 10 included, so no line takes a federal amount figured for the wrong return (law audit 3801-cr-F5). Otherwise line 10 is federal Form 8582-CR line 10 as built for the return. A military servicemember domiciled outside California files Form 540NR, which is a gap.
 
 ### 7. Part IV lowers the carried credit
 
 - Source: the California instructions say only that the taxpayer "may elect to increase the basis of the credit property" (`ca-3801cr-inst-2025::sec::dispositions::b01`). Federal Form 8582-CR: "The amount of the unallowed credit that may be applied against tax is reduced by the amount of the basis adjustment" (`irs-8582cr-inst-2025::sec::line-38::b01`), and the California text says "Get federal Form 8582-CR for definitions" (`::b-special-note::b01`). No text conflicts.
-- Done: the federal rule. Column (b) of that credit is its carryover less line 21. Part IV has room for one election; a second election is a named gap, because the form files once per return and the engine writes no statements.
+- Done: the federal rule. Column (b) of that credit is its carryover less line 21, and line 21 is no more than the carryover: the basis goes up "to the extent that the credit has not been allowed" (`::dispositions::b01`; law audit 3801-cr-F4). An election on a carryover of 0 is not made. Part IV has room for one election; a second election is a named gap, because the form files once per return and the engine writes no statements. Not now: the increase does not reach the California basis of the property's sale on Schedule D-1; the sale's California basis is a stated answer.
 
 ### 8. The business credit limitation and FTB 3870
 
 - Source: business credits "may not reduce the 'net tax' by more than $5,000,000"; column (d) subtracts any credit elected refundable on FTB 3870 (`ca-540-sched-p-inst-2025::sec::part-iii-credits-that-reduce-tax::b01`, `::column-a-through-column-d-instructions::b01`).
-- Not now: the cap binds only above $5,000,000 of credits, and no fact records an FTB 3870 election.
+- Done for the cap: with Schedule P (540), its Section B2 rows apply it (`schedule-p/businessCreditLimit.ts`); with no Schedule P, each passive credit but the low-income housing credit (code 172, `ca-rtc-2025::sec::s17039.4::c-11`) stops at what $5,000,000 less the Section B2 credits before it leaves (`creditUsed.ts`, law audit 3801-cr-F3). Not now: no fact records an FTB 3870 election.
 
 ### 9. The publicly traded partnership steps
 
