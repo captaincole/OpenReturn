@@ -12,16 +12,21 @@ import { describe, expect, it } from "vitest";
 import type { RentalFactValue } from "../../../../../src/facts/index.js";
 import { allocateLosses } from "../../../../../src/federal/8582/allocation.js";
 import type { RentalProperty } from "../../../../../src/federal/schedule-e/filingInfo.js";
-import { californiaAfterLimits, partsOf } from "../../../../../src/state/ca/3801/afterLimits.js";
 import {
-  californiaPassive,
+  californiaAfterLimits,
+  federalAfterLimits,
+  partsOf,
+} from "../../../../../src/state/ca/3801/afterLimits.js";
+import {
   CALIFORNIA_AT_RISK_GAP,
+  californiaPassive,
   californiaProperty,
   FORMER_PASSIVE_GAP,
   UNMODELED_GAP,
   type CaScheduleEActivity,
   type PlacementAnswers,
 } from "../../../../../src/state/ca/3801/californiaRentals.js";
+import type { Form3801FilingInfo } from "../../../../../src/state/ca/3801/filingInfo.js";
 import { form3801Lines } from "../../../../../src/state/ca/3801/lines.js";
 
 const house = (overrides: Partial<RentalFactValue> = {}): RentalFactValue => ({
@@ -283,5 +288,42 @@ describe("Pub. 925, Terry, through Parts VII and VIII and the Schedule E workshe
     expect(afterLimits.reduce((total, amount) => total + amount, 0)).toBe(
       (lines.line10 ?? 0) - (lines.line11 ?? 0),
     );
+  });
+});
+
+/*
+ * 3801-F5: column (d) of the Schedule E worksheet for a federally passive
+ * royalty with $5,000 of income and no federal carryover. Form 8582 does not
+ * file (its line 3 is blank), and the royalty has no loss for it to allow, so
+ * column (d) is its line 21 (ca-3801-inst-2025::sec::step-4-figuring-the-california-adjustment::b03).
+ */
+describe("federalAfterLimits for a passive royalty with income (3801-F5)", () => {
+  const royalty: RentalFactValue = {
+    propertyType: "royalties",
+    royaltiesReceived: 5000,
+    royaltyActivity: "passive",
+  };
+  const info = {
+    rentalProperties: [
+      { factKey: "rental.property.oil", column: "a", value: royalty, passive: true },
+    ],
+    mustFile: { "form-8582": { value: false } },
+  } as unknown as Form3801FilingInfo;
+  const activity = {
+    factKey: "rental.property.oil",
+    column: "a",
+    royalty: true,
+  } as CaScheduleEActivity;
+  const read = (fieldId: string) =>
+    fieldId === "schedule-e.0.line.21_income_or_loss_a" ? 5000 : undefined;
+
+  it("is its line 21 income when Form 8582 does not file", () => {
+    expect(federalAfterLimits(read, info, activity)).toBe(5000);
+  });
+
+  it("still waits for Form 8582 when the royalty has a federal loss", () => {
+    const loss = (fieldId: string) =>
+      fieldId === "schedule-e.0.line.21_income_or_loss_a" ? -2000 : undefined;
+    expect(federalAfterLimits(loss, info, activity)).toBeUndefined();
   });
 });
