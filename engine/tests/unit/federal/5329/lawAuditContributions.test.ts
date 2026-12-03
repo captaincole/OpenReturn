@@ -94,3 +94,13 @@ describe("5329-F19: ABLE contributions stated for the saver's credit", () => {
     expect(run.line8).toBe(120);
   });
 });
+
+describe("no excess and no early distribution: no Form 5329", () => {
+  // ::who-must-file::b02: only contributions that "exceed your maximum contribution limit".
+  it("$1,000 to a Roth IRA, stated for the saver's credit: no Form 5329 and no Schedule 2 line 8", () => {
+    const run = evaluate([saversCredit({ rothIraContributions: 1_000, ableContributions: 500 })]);
+    expect(run.files).toBe(false);
+    expect(run.line8).toBeUndefined();
+    expect(run.value("form-1040", "line.23")).toBeUndefined();
+  });
+});

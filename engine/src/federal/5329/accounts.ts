@@ -16,7 +16,7 @@ import {
 } from "../../facts/index.js";
 import { isUnsupported } from "../../lineAmount.js";
 import { atLeast } from "../../money.js";
-import { num, type ResolverInputs } from "../../resolverInputs.js";
+import { filingStatusOf, num, type ResolverInputs } from "../../resolverInputs.js";
 import type { Unsupported } from "../../types.js";
 import { resolve8853Info } from "../8853/resolveInfo.js";
 import { files8853 } from "../8853/results.js";
@@ -24,7 +24,8 @@ import { resolve8889Info } from "../8889/resolveInfo.js";
 import { ablePartLines, absorbedIntoDeduction, excessPartLines } from "./excessParts.js";
 import type { Form5329Accounts, PartRead } from "./filingInfo.js";
 import { form8853PartALines, form8889Lines } from "./healthAccounts.js";
-import { partIII, partIV } from "./iraParts.js";
+import { withinEveryLimit } from "./iraCompensation.js";
+import { partIII, partIV, traditionalContributionsOf } from "./iraParts.js";
 import { hasShortfall, partIXLines } from "./partIX.js";
 
 /* irs-5329-inst-2025::sec::line-27::b01: "the smaller of $2,000 or the sum of the maximum amounts". */
@@ -177,13 +178,29 @@ function partIX(answers: TaxFavoredAccountsFactValue | undefined) {
 }
 
 /*
+ * Roth IRA contributions stated only for the saver's credit can pass a limit:
+ * with the traditional ones, more than the smallest age or compensation limit;
+ * or on a separate return, where the limit phases out from $0 of modified AGI
+ * (irs-5329-inst-2025::sec::line-19::b01). On any other return the phase-out
+ * starts at $150,000 ($236,000 joint), above every Form 8880 income limit, so
+ * such contributions within the limits do not file Form 5329 ("exceed your
+ * maximum contribution limit", ::who-must-file::b02).
+ */
+function saverRothMayExceed(inputs: ResolverInputs, owner: IraOwner, roth: number): boolean {
+  if (roth <= 0) return false;
+  if (filingStatusOf(inputs) === "married_filing_separately") return true;
+  return !withinEveryLimit(inputs, owner, roth + traditionalContributionsOf(inputs, owner));
+}
+
+/*
  * The person's Form 5329 answers, with the Roth IRA and ABLE contributions
  * stated for the saver's credit when these answers state none (law audit
  * 5329-F16, 5329-F19). Form 8880 line 1 takes "Roth IRA contributions for
  * 2025, not rollovers or conversions" and the person's own ABLE contributions;
  * Form 5329 lines 23 and 50 take the same Roth amount and every contribution to
  * the ABLE account. A part over the limit then asks for these answers (its
- * year-end value), where the whole ABLE amount is stated.
+ * year-end value), where the whole ABLE amount is stated. Part VIII prints only
+ * an ABLE excess; the Roth amount counts only when it may pass a limit.
  */
 export function accountAnswersOf(
   inputs: ResolverInputs,
@@ -191,7 +208,9 @@ export function accountAnswersOf(
 ): TaxFavoredAccountsFactValue | undefined {
   const answers = readTaxFavoredAccountsFact(inputs.factByKey, owner);
   const saver = readSaversCreditFact(inputs.factByKey, owner);
-  const roth = answers?.rothIraContributions ?? saver?.rothIraContributions;
+  const saverRoth = saver?.rothIraContributions ?? 0;
+  const fromSaver = saverRothMayExceed(inputs, owner, saverRoth) ? saverRoth : undefined;
+  const roth = answers?.rothIraContributions ?? fromSaver;
   const able = answers?.ableContributions ?? saver?.ableContributions;
   if (answers === undefined && roth === undefined && able === undefined) return undefined;
   return { ...answers, rothIraContributions: roth, ableContributions: able };
