@@ -27,6 +27,7 @@ import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 import { withForm4797 } from "./form4797.js";
 import { withHealthPlanGaps } from "./healthInsurance.js";
 import { withSelfEmploymentShares } from "./selfEmploymentShares.js";
+import { qbiStatutoryEmployees } from "./statutoryEmployees.js";
 
 /* 1099-DIV box 5, cents kept. Undefined with no 1099-DIV. */
 function form1099ReitDividends(inputs: ResolverInputs): number | undefined {
@@ -316,33 +317,37 @@ export function qbiBusinesses(inputs: ResolverInputs): {
     farmQbiBusiness(farm, { activities, planDeduction, planGap }),
   );
   return {
-    businesses: withForm4797(inputs, [
-      ...qbiRentals(inputs),
-      ...qbiFarmRentals(inputs),
-      // MANUAL EDIT: a business whose health insurance deduction is a gap (healthInsurance.ts).
-      ...withHealthPlanGaps(
-        inputs,
-        withSelfEmploymentShares(inputs, [
-          ...withForeignBusinessGap(inputs, [
-            ...onReturn.map(({ key, value, owner }): QbiBusiness => ({
-              factKey: key,
-              kind: "business",
-              owner,
-              name: value.name ?? value.activity,
-              ein: value.ein,
-              specifiedService: value.specifiedService,
-              netProfit: netProfit(value, onReturnValues),
-              retirementPlanDeduction: activities === 1 ? planDeduction : undefined,
-              qbiGap: planGap,
-              w2WagesPaid: value.w2WagesPaid,
-              qualifiedPropertyUbia: value.qualifiedPropertyUbia,
-            })),
-            ...farmQbi,
-            ...qbiPassThroughs(inputs),
+    businesses: [
+      ...withForm4797(inputs, [
+        ...qbiRentals(inputs),
+        ...qbiFarmRentals(inputs),
+        // MANUAL EDIT: a business whose health insurance deduction is a gap (healthInsurance.ts).
+        ...withHealthPlanGaps(
+          inputs,
+          withSelfEmploymentShares(inputs, [
+            ...withForeignBusinessGap(inputs, [
+              ...onReturn.map(({ key, value, owner }): QbiBusiness => ({
+                factKey: key,
+                kind: "business",
+                owner,
+                name: value.name ?? value.activity,
+                ein: value.ein,
+                specifiedService: value.specifiedService,
+                netProfit: netProfit(value, onReturnValues),
+                retirementPlanDeduction: activities === 1 ? planDeduction : undefined,
+                qbiGap: planGap,
+                w2WagesPaid: value.w2WagesPaid,
+                qualifiedPropertyUbia: value.qualifiedPropertyUbia,
+              })),
+              ...farmQbi,
+              ...qbiPassThroughs(inputs),
+            ]),
           ]),
-        ]),
-      ),
-    ]),
+        ),
+      ]),
+      // MANUAL EDIT: a statutory employee's W-2 is a row whose QBI is a gap (statutoryEmployees.ts).
+      ...qbiStatutoryEmployees(inputs),
+    ],
     malformedKeys,
   };
 }
