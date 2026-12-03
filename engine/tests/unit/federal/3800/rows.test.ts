@@ -246,3 +246,25 @@ describe("Part V column (i)(1) with an elective payment (3800-F39, part-v-3::b03
     expect(row.i1).toBe(6_000);
   });
 });
+
+describe("Part V column (k) after a payroll tax election (3800-F12, carryback-and-carryforward-of::b03, ::b04)", () => {
+  /*
+   * A qualified small business's own $20,000 research credit on line 4i, $15,000
+   * of it elected as a payroll tax credit on Form 6765 line 36, none of it used
+   * against tax: "No amount elected as a payroll tax credit can be ... included
+   * in the carryforward", so column (k) carries $5,000, not $20,000.
+   */
+  const credit: CurrentCredit = { line: "4i", key: "research", amount: 20_000, passive: false };
+
+  it("subtracts Form 6765 line 36 from the row's carryforward", () => {
+    expect(partVRow(credit, 0, 15_000).k).toBe(5_000);
+  });
+
+  it("waits while line 36 waits", () => {
+    expect(partVRow(credit, 0, "waiting").k).toBeUndefined();
+  });
+
+  it("no election: the carryforward is column (h)(2) less the used credit", () => {
+    expect(partVRow(credit, 0).k).toBe(20_000);
+  });
+});

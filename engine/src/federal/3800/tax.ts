@@ -11,6 +11,7 @@ import { claimsByElection, foreignTaxCredit } from "../1116/credit.js";
 import { isGap } from "../1116/lines.js";
 import { dependentCareCreditGap } from "../2441/creditGap.js";
 import { amtGap } from "../6251/foreignTaxCredit.js";
+import type { Form6765FilingInfo } from "../6765/filingInfo.js";
 import { mortgageCreditGap } from "../8396/creditGap.js";
 import type { PassiveLimitInfo } from "../8582-cr/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
@@ -33,6 +34,7 @@ export type Accessor = { readonly [fieldId: string]: unknown };
 
 /* Every slot Form 3800 reads; the passive credits read Form 8582-CR's (federal/8582-cr/form.ts). */
 export type Form3800Info = Form3800FilingInfo &
+  Form6765FilingInfo &
   Form8911CreditInfo &
   Form8936FilingInfo &
   Pick<Form8621FilingInfo, "form8621Totals"> &

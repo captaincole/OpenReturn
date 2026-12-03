@@ -69,9 +69,17 @@ const transferred = (credit: CurrentCredit, direction: "sold" | "purchased") =>
  * or the non-passive (e), (f)(1), (f)(2); column (g) adds (d)(4), (e) and
  * (f)(2) and subtracts (f)(1). Column (d)(4) is what Form 8582-CR allows. Columns
  * (h)(1), (i)(2) and (j) are the elective payment's. `used` is the credit's
- * share of the allowed credit (allocation.ts).
+ * share of the allowed credit (allocation.ts). `payroll` is the part of the
+ * row's research credit elected as a payroll tax credit (Form 6765 line 36),
+ * "waiting" while that line waits: "No amount elected as a payroll tax credit
+ * can be ... included in the carryforward" (carryback-and-carryforward-of::b04),
+ * so column (k) leaves it out (3800-F12).
  */
-export function partVRow(credit: CurrentCredit, used: Cell): Record<PartVColumn, Cell | string> {
+export function partVRow(
+  credit: CurrentCredit,
+  used: Cell,
+  payroll: Cell | "waiting" = undefined,
+): Record<PartVColumn, Cell | string> {
   const passive = credit.passive;
   const own = (cell: Cell) => (passive ? undefined : cell);
   const elective = credit.electivePayment !== undefined ? gap(ELECTIVE_PAYMENT_GAP) : undefined;
@@ -105,7 +113,10 @@ export function partVRow(credit: CurrentCredit, used: Cell): Record<PartVColumn,
     i1: elective ?? used,
     i2: elective,
     j: elective,
-    k: figure((left, applied) => left - applied, h2, used),
+    k:
+      payroll === "waiting"
+        ? undefined
+        : figure((left, applied, elected) => left - applied - elected, h2, used, payroll),
   };
 }
 
