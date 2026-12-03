@@ -207,7 +207,10 @@ describe("lines by rule", () => {
     ]);
     const { value } = run(facts);
     expect(value("schedule-ca.0.line.1h_subtractions")).toBe(900);
-    expect(value("schedule-ca.0.line.1h_income_type")).toBe("Ridesharing benefits");
+    // jisao's employer HSA contribution is line 1h's other item (column C).
+    expect(value("schedule-ca.0.line.1h_income_type")).toBe(
+      "Employer HSA contribution, Ridesharing benefits",
+    );
     expect(value("schedule-ca.0.line.1z_subtractions")).toBe(900);
   });
 

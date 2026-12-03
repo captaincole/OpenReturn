@@ -147,8 +147,8 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     engineFields: {
       // Part One. Income Adjustment Schedule. Section A. Income from federal Form 1040 or 1040-SR.
       "schedule-ca.0.line.1a_federal": 168000,
-      // Line 1a. Column C. Additions. See instructions.
-      "schedule-ca.0.line.1a_additions": 1500,
+      // Line 1h. Column C. Additions: the employer HSA contribution (W-2 box 12 code W).
+      "schedule-ca.0.line.1h_additions": 1500,
       // Line 1z. Add line 1a through line 1i. Column A. Federal Amounts.
       "schedule-ca.0.line.1z_federal": 168000,
       // Line 1z. Column C. Additions.

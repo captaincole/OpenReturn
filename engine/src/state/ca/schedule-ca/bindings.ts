@@ -178,10 +178,6 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   ...naturalHeritageBindings,
   // MANUAL EDIT: line 11 column B for a College Access contribution, and line 14's total (collegeAccessGift.ts).
   ...collegeAccessGiftBindings,
-  /*
-   * MANUAL EDIT: CA does not conform to HSAs. Employer contributions
-   * (W-2 box 12 code W) are CA wages: line 1a col C, carried to line 27.
-   */
   "0.line.2b_federal": (form) => {
     const value = form["form-1040.line.2b"];
     return typeof value === "number" ? value : undefined;
@@ -243,14 +239,15 @@ const BINDINGS_BEFORE_FTB_3504: Bindings = waitsWithIncreasedStandard({
   "3.line.c26_federal": (form) => adjustmentsTotalFederal(form),
   "3.line.c26_subtractions": (form) => sumOrBlank(...ADJUSTMENT_SUBTRACTIONS.map((id) => form[id])),
   /*
-   * MANUAL EDIT: plus a contractor's gross income when an employee for California:
+   * MANUAL EDIT: a contractor's gross income when an employee for California:
    * "enter the amount reported as gross income of the business ... as wages on
    * line 1a, column C" (ca-540-sched-ca-inst-2025::sec::a-total-amount-from-federal-form-s-w-2-box-1::b01).
+   * The employer HSA contribution goes on line 1h, column C (movingExpenses.ts).
    */
-  "0.line.1a_additions": (_, info) =>
-    roundDollars(
-      sumOrBlank(info.hsaEmployerContributions, info.caEmployeeAmounts?.grossIncome || undefined),
-    ),
+  "0.line.1a_additions": (_, info) => {
+    const grossIncome = info.caEmployeeAmounts?.grossIncome;
+    return grossIncome ? roundDollars(grossIncome) : undefined;
+  },
   // MANUAL EDIT: Sections B and C from the Schedule 1 answers and activities (answerLines.ts).
   ...answerLines(),
   "0.line.1z_additions": (form) =>
