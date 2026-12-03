@@ -129,8 +129,12 @@ function scheduleGaps(change: AccountingMethodChangeFactValue): string[] {
   const inventory263A =
     inventories?.subjectToSection263A === true &&
     isMissing(inventories.presentMethodCompliesWith263A);
+  // "Applicants requesting to change their accounting method for any property ... subject to section 263A or any long-term contracts as described in section 460 must complete this schedule" (part-iii-method-of-cost-allocation::b01; line-3-4::b01).
+  const partThree =
+    longTermContracts?.areLongTermContracts === true || inventories?.subjectToSection263A === true;
   return [
     ...(contracts.some(isMissing) ? ["Schedule D lines 2b, 2d or 2e"] : []),
+    ...(partThree && !change.costAllocation ? ["Schedule D, Part III"] : []),
     ...(inventory263A ? ["Schedule D line 3b"] : []),
     ...(changesWithinLifo(change.inventories)
       ? [

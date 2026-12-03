@@ -275,3 +275,30 @@ describe("3115-F27: a change within the LIFO method does not use Schedule D, Par
     expect(printed(adjustmentBindings, "3.line.26_section_481a_adjustment", change)).toBe(20000);
   });
 });
+
+describe("3115-F28: Schedule D, Part III is asked for section 263A property and long-term contracts", () => {
+  it("long-term contracts with no Part III: asked", () => {
+    expect(missingAnswers({ ...contractCosts, costAllocation: undefined })).toContain(
+      "Schedule D, Part III",
+    );
+    expect(missingAnswers(contractCosts)).toEqual([]);
+  });
+
+  it("inventories subject to section 263A with no Part III: asked", () => {
+    const change = {
+      ...contractCosts,
+      longTermContracts: undefined,
+      costAllocation: undefined,
+      inventories: {
+        subjectToSection263A: true,
+        presentMethodCompliesWith263A: false,
+        present: { identification: "fifo" as const, valuation: "cost" as const },
+        proposed: { identification: "fifo" as const, valuation: "cost" as const },
+        endingValuePresent: 100000,
+        endingValueProposed: 115000,
+        costOffsetMethod: false,
+      },
+    };
+    expect(missingAnswers(change)).toContain("Schedule D, Part III");
+  });
+});
