@@ -1,5 +1,5 @@
 import type { SavingsBondCashedFactValue } from "../../facts/index.js";
-import { roundDollars, sum, sumOrBlank } from "../../money.js";
+import { atLeast, roundDollars, roundToPlaces, sum, sumOrBlank } from "../../money.js";
 
 /*
  * Line 10 and the line 12 divisor (irs-8815-form-2025::sec::face-page-1::b02):
@@ -50,14 +50,17 @@ export interface Line6Worksheet {
   line6: number;
   line7?: number;
   line8?: number;
-  /* Form 8815 line 6: worksheet line 8, or line 6 when no interest was reported before. */
+  /* Form 8815 line 6: worksheet line 8, or line 6 when no interest was reported before; never below 0. */
   formLine6: number;
 }
 
 /*
  * The Line 6 Worksheet (irs-8815-form-2025::sec::line-6::b01, b02), whole
  * dollars. Line 1 is Form 8815 line 5. Lines 7 and 8 only when interest on
- * these bonds was reported in earlier years ("stop here" otherwise).
+ * these bonds was reported in earlier years ("stop here" otherwise). Line 8
+ * is not below zero: the exclusion is "reduced (but not below zero)"
+ * (usc-26-2025::sec::s135::b-2-A), and a negative line 6 would add interest
+ * on Schedule B.
  */
 export function line6Worksheet(bonds: ReadonlyArray<SavingsBondCashedFactValue>): Line6Worksheet {
   const line1 = roundDollars(sum(...bonds.map((bond) => bond.proceeds)));
@@ -69,16 +72,22 @@ export function line6Worksheet(bonds: ReadonlyArray<SavingsBondCashedFactValue>)
   const line5 = sum(line3, line4);
   const line6 = line1 - line5;
   const reported = sum(...bonds.map((bond) => bond.interestReportedInPriorYears));
-  if (!(reported > 0)) return { line1, line2, line3, line4, line5, line6, formLine6: line6 };
+  if (!(reported > 0)) {
+    return { line1, line2, line3, line4, line5, line6, formLine6: atLeast(0, line6) };
+  }
   const line7 = roundDollars(reported);
-  const line8 = line6 - line7;
+  const line8 = atLeast(0, line6 - line7);
   return { line1, line2, line3, line4, line5, line6, line7, line8, formLine6: line8 };
 }
 
-/* A ratio rounded to three places, times 1,000: 650 is 0.650. "1.000" when the part is at least the whole. */
+/*
+ * A ratio rounded to three places, times 1,000: 650 is 0.650. "1.000" when the
+ * part is at least the whole. Rounded once (roundToPlaces), not to cents first:
+ * 4,774 / 9,998 = 0.4774955 is .477, not .478 (8815-F1).
+ */
 export function scaledRatio(part: number, whole: number): number {
   if (part >= whole) return RATIO_SCALE;
-  return roundDollars((part / whole) * RATIO_SCALE);
+  return roundToPlaces((part / whole) * RATIO_SCALE, 0);
 }
 
 /*
