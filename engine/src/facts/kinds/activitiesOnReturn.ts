@@ -548,17 +548,18 @@ function withBuildingDeductions<V extends BusinessFactValue | RentalFactValue>(
   onSchedule: (value: V, amount: number) => V,
 ): Array<{ key: string; value: V }> {
   const byActivity = buildingDeductionsByActivity(facts, joint);
-  if (byActivity.size === 0) return activities;
   return activities.map((activity) => {
     const placed = byActivity.get(activity.key);
-    if (placed === undefined) return activity;
-    if (placed.gap !== undefined) {
+    // A line 27a amount stated with no building fact is a gap too (statedWithoutForm7205).
+    const gap = placed === undefined ? statedWithoutForm7205(activity) : placed.gap;
+    if (gap !== undefined) {
       const depreciation = {
         ...activity.value.depreciation,
-        section179dGap: placed.gap,
+        section179dGap: gap,
       } satisfies ScopedDepreciation;
       return { ...activity, value: { ...activity.value, depreciation } };
     }
+    if (placed === undefined) return activity;
     const lowered = placed.assets.reduce(
       (value, reduction) => lessOnAsset(value, reduction).value,
       activity.value,
@@ -566,6 +567,23 @@ function withBuildingDeductions<V extends BusinessFactValue | RentalFactValue>(
     const value = placed.deduction > 0 ? onSchedule(lowered, placed.deduction) : lowered;
     return { ...activity, value };
   });
+}
+
+/*
+ * A Schedule C line 27a amount stated with no building fact: the taxpayer "must
+ * file Form 7205 to claim the deduction" (irs-7205-inst-2025::sec::who-must-file::b01;
+ * irs-1040sc-inst-2025::sec::line-27a::b01: "Attach Form 7205"), and Form 7205
+ * figures it from the building facts, which also lower the property's basis.
+ */
+function statedWithoutForm7205(activity: {
+  key: string;
+  value: { expenses?: unknown };
+}): string | undefined {
+  const stated = (activity.value.expenses as { energyEfficientBuildings?: number } | undefined)
+    ?.energyEfficientBuildings;
+  return stated !== undefined && stated > 0
+    ? `${activity.key} states a line 27a amount, and no building fact gives the Form 7205 that claims it: the taxpayer "must file Form 7205 to claim the deduction" (irs-7205-inst-2025::sec::who-must-file::b01), and the deduction lowers the property's basis. Record the building (energy_efficient_building) instead of the amount.`
+    : undefined;
 }
 
 /* businessesBeforeInterestLimit, with lines 16a and 16b after Form 8990's limit (federal/8990/reduction.ts). */
