@@ -153,12 +153,20 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.15": 371500,
       // Line 16 — Tax (see instructions)
       "form-1040.line.16": 74854,
+      // Line 17 — Schedule 2 line 3: Form 6251 files, and its line 11 is 0 (form-6251 below).
+      "form-1040.line.17": 0,
+      // Line 18 — Add lines 16 and 17
+      "form-1040.line.18": 74854,
       // Line 20 — Amount from Schedule 3, line 8
       "form-1040.line.20": 17276,
       // Line 21 — Add lines 19 and 20
       "form-1040.line.21": 17276,
+      // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
+      "form-1040.line.22": 57578,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
       "form-1040.line.23": 1377,
+      // Line 24 — Add lines 22 and 23. Total tax
+      "form-1040.line.24": 58955,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 70300,
       // Line 25c — Federal income tax withheld from other forms (see instructions)
@@ -167,35 +175,23 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.25d": 70858,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 70858,
+      // Line 34 — If line 33 is more than line 24, the amount you overpaid
+      "form-1040.line.34": 11903,
+      // Line 35a — Amount of line 34 you want refunded to you
+      "form-1040.line.35a": 11903,
     },
-    /*
-     * Form 6251 files: line 7 is more than line 10 (who must file, statement 1), and its
-     * line 11 is a gap because the foreign tax credit under the minimum tax needs a second
-     * set of Forms 1116 with AMT amounts (line 8). Line 17 shows that gap, and line 18 and
-     * the lines that add it stay blank. Before Form 6251 filed: line 18 74,854, line 22
-     * 57,578, line 24 58,955, line 34 11,903, line 35a 11,903.
-     */
-    renderedBlank: [
-      "form-1040.line.17",
-      "form-1040.line.18",
-      "form-1040.line.22",
-      "form-1040.line.24",
-      "form-1040.line.34",
-      "form-1040.line.35a",
-    ],
   },
   "schedule-2": {
     engineFields: {
+      // Lines 2 and 3: Form 6251 line 11 (form-6251 below).
+      "schedule-2.0.line.2_alternative_minimum_tax": 0,
+      "schedule-2.0.line.3_total_lines_1z_and_2": 0,
+
       // Line 11 — Additional Medicare Tax. Attach Form 8959
       "schedule-2.0.line.11_additional_medicare_tax": 1377,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
       "schedule-2.1.line.21_total_other_taxes": 1377,
     },
-    // Lines 2 and 3: the gap of Form 6251 line 11.
-    renderedBlank: [
-      "schedule-2.0.line.2_alternative_minimum_tax",
-      "schedule-2.0.line.3_total_lines_1z_and_2",
-    ],
   },
   // Added by hand: Form 8959 carries the Additional Medicare Tax and its withholding (README.md).
   "form-8959": {
@@ -214,9 +210,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     },
   },
   /*
-   * Added by hand: Form 6251 files by its own lines (line 7 more than line 10).
-   * Checked against the form: line 4 adds lines 1b to 3, line 6 less the exemption,
-   * line 7 at the AMT rates (or Part III); the gap lines are blank.
+   * Added by hand: Form 6251 files by its own lines (line 7 is more than line 10,
+   * who must file statement 1). Line 8, the AMT foreign tax credit, is line 35 of
+   * the AMT Forms 1116: 16,086 (93,000 / 403,000 × 69,698).
+   * Line 9 is less than line 10, so line 11 is 0 (README.md).
    */
   "form-6251": {
     engineFields: {
@@ -227,13 +224,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-6251.0.line.5_exemption": 137000,
       "form-6251.0.line.6_amti_less_exemption": 266000,
       "form-6251.0.line.7_tax_on_line_6": 69698,
+      "form-6251.0.line.8_amt_foreign_tax_credit": 16086,
+      "form-6251.0.line.9_tentative_minimum_tax": 53612,
       "form-6251.0.line.10_regular_tax_less_credits": 57578,
+      "form-6251.0.line.11_amt": 0,
     },
-    renderedBlank: [
-      "form-6251.0.line.8_amt_foreign_tax_credit",
-      "form-6251.0.line.9_tentative_minimum_tax",
-      "form-6251.0.line.11_amt",
-    ],
   },
 };
 

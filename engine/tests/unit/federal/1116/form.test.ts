@@ -264,7 +264,13 @@ describe("the gaps", () => {
 });
 
 describe("Form 6251 with Form 1116", () => {
-  it("the AMT foreign tax credit needs AMT Forms 1116: lines 8 and 11 are gaps when AMT may apply", () => {
+  /*
+   * galad with a $9,000 ISO spread: line 7 is more than line 10, and line 8 is
+   * line 35 of the AMT Forms 1116 (federal/6251/amtForeignTaxCredit.ts): the
+   * spread adds to line 3e and to line 18 (the AMT Worksheet for Line 18,
+   * 215,105 − 13,142), and line 9 ends below line 10.
+   */
+  it("the AMT foreign tax credit comes from the AMT Forms 1116 and brings line 9 below line 10", () => {
     const iso = row("amt", "amt.iso_exercise_spread", 9000);
     const run = evaluate(
       [...base.facts, iso],
@@ -273,16 +279,19 @@ describe("Form 6251 with Form 1116", () => {
     expect(run.value("form-6251", "0.line.10_regular_tax_less_credits")).toBe(37472 - 11103);
     const line7 = run.value("form-6251", "0.line.7_tax_on_line_6") as number;
     expect(line7).toBeGreaterThan(37472 - 11103);
-    expect(run.field("form-6251", "0.line.8_amt_foreign_tax_credit")).toMatchObject(UNSUPPORTED);
-    expect(run.field("form-6251", "0.line.11_amt")).toMatchObject(UNSUPPORTED);
+    expect(line7).toBe(29908);
+    expect(run.value("form-6251", "0.line.8_amt_foreign_tax_credit")).toBe(8877);
+    expect(run.value("form-6251", "0.line.9_tentative_minimum_tax")).toBe(29908 - 8877);
+    expect(run.value("form-6251", "0.line.11_amt")).toBe(0);
   });
 
   /*
    * faile with $431 of foreign tax (Form 1116 files) and a $100,000 ISO spread:
-   * line 10 is below line 7, so the AMT is owed but line 8 is a gap. The gap
-   * must reach Schedule 2 and Form 1040; a total tax without the AMT is wrong.
+   * line 10 is below line 7, so the AMT is owed. The AMT foreign tax credit is
+   * the whole $431 (its AMT limit is higher), and the AMT reaches Schedule 2 and
+   * Form 1040.
    */
-  it("a gap in the AMT reaches Schedule 2 lines 2 and 3 and Form 1040 lines 17 to 24", () => {
+  it("the AMT after the AMT foreign tax credit reaches Schedule 2 lines 2 and 3 and Form 1040 lines 17 and 18", () => {
     const pecos = makeDividendFactKey("pecos-global-equity");
     const loneStar = makeInterestFactKey("lone-star");
     const facts = [
@@ -309,13 +318,16 @@ describe("Form 6251 with Form 1116", () => {
     const line7 = run.value("form-6251", "0.line.7_tax_on_line_6") as number;
     const line10 = run.value("form-6251", "0.line.10_regular_tax_less_credits") as number;
     expect(line10).toBeLessThan(line7);
-    expect(run.field("form-6251", "0.line.11_amt")).toMatchObject(UNSUPPORTED);
-    expect(run.field("schedule-2", "0.line.2_alternative_minimum_tax")).toMatchObject(UNSUPPORTED);
-    expect(run.field("schedule-2", "0.line.3_total_lines_1z_and_2")).toMatchObject(UNSUPPORTED);
-    expect(run.field("form-1040", "line.17")).toMatchObject(UNSUPPORTED);
-    expect(run.field("form-1040", "line.18")).toMatchObject(UNSUPPORTED);
-    expect(run.value("form-1040", "line.22")).toBeUndefined();
-    expect(run.value("form-1040", "line.24")).toBeUndefined();
+    expect(run.value("form-6251", "0.line.8_amt_foreign_tax_credit")).toBe(431);
+    const amt = line7 - 431 - line10;
+    expect(amt).toBe(14601);
+    expect(run.value("form-6251", "0.line.11_amt")).toBe(amt);
+    expect(run.value("schedule-2", "0.line.2_alternative_minimum_tax")).toBe(amt);
+    expect(run.value("schedule-2", "0.line.3_total_lines_1z_and_2")).toBe(amt);
+    expect(run.value("form-1040", "line.17")).toBe(amt);
+    expect(run.value("form-1040", "line.18")).toBe(
+      (run.value("form-1040", "line.16") as number) + amt,
+    );
   });
 });
 

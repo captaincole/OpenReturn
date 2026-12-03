@@ -205,6 +205,8 @@ export const galadFacts: TaxFactRow[] = [
     "2024 Schedule B (Form 1116), line 4.",
   ),
   fact("other", PRIOR_YEAR_KEYS.foreignTaxCarryoverGeneral, 0, "Verbal, 2026-11-22: none."),
+  /* Form 6251 line 8 (README.md): no AMT foreign tax credit carryover from earlier years. */
+  fact("other", PRIOR_YEAR_KEYS.amtForeignTaxCarryoverPassive, 0, "Verbal, 2026-12-02: none."),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, "Verbal, 2026-11-22: none."),
   fact(
     "mortgage",

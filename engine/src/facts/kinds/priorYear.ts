@@ -54,6 +54,14 @@ export const PRIOR_YEAR_KEYS = {
   foreignTaxCarryoverPassive: "prior_year.foreign_tax_carryover_passive",
   foreignTaxCarryoverGeneral: "prior_year.foreign_tax_carryover_general",
   /*
+   * Form 6251 line 8: the AMT foreign tax credit carryover to 2025 in the
+   * category, line 10 of the AMT Form 1116 ("Use your AMTFTC carryover, if any,
+   * on line 10", irs-6251-inst-2025::sec::foreign-earned-income-tax-worksheet-line-7::b10).
+   * Asked only when the regular carryover of the category is above 0.
+   */
+  amtForeignTaxCarryoverPassive: "prior_year.amt_foreign_tax_carryover_passive",
+  amtForeignTaxCarryoverGeneral: "prior_year.amt_foreign_tax_carryover_general",
+  /*
    * Form 1116 line 16: true when an earlier year left an overall foreign loss, a
    * separate limitation loss or an overall domestic loss account with a balance
    * (irs-1116-inst-2025::sec::line-16::b06–b13). The engine cannot recapture one.

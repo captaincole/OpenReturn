@@ -85,7 +85,7 @@ describe("Form 6251 files when its line 7 is more than line 10 (statement 1)", (
   });
 });
 
-describe("Form 6251 by its lines when the comparison is not settled", () => {
+describe("Form 6251 by its lines with a foreign tax credit or an unstated answer", () => {
   const run = (scenario: typeof weilinScenario, facts = scenario.facts) =>
     evaluateScenario({
       filing: { id: scenario.name, taxYear: scenario.taxYear },
@@ -93,15 +93,10 @@ describe("Form 6251 by its lines when the comparison is not settled", () => {
       decisions: scenario.decisions,
     });
 
-  it("files with a gap when line 7 is more than line 10 and Form 1116 needs its AMT copy", () => {
+  it("files when line 7 is more than line 10 before the AMT foreign tax credit", () => {
+    // Line 8 then brings line 9 below line 10 (amtForeignTaxCredit.test.ts).
     const result = run(weilinScenario);
     expect(result.forms.get("form-6251")?.mustFile).toMatchObject({ ok: true, value: true });
-    const line2 = result.forms
-      .get("schedule-2")
-      ?.fields.find(
-        (candidate) => candidate.fieldId === "schedule-2.0.line.2_alternative_minimum_tax",
-      );
-    expect(line2?.result).toMatchObject({ ok: false, unsupported: true });
   });
 
   it("asks for last year's AMT investment interest carryover, then files by the answer", () => {

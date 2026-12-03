@@ -158,4 +158,7 @@ export const ilyenaFacts: TaxFactRow[] = [
     `${VERBAL}: none; the older carryovers used up 2024's general excess limitation.`,
   ),
   fact("other", PRIOR_YEAR_KEYS.foreignLossAccounts, false, `${VERBAL}: none.`),
+  /* Form 6251 line 8 (README.md): no AMT foreign tax credit carryover from earlier years. */
+  fact("other", PRIOR_YEAR_KEYS.amtForeignTaxCarryoverPassive, 0, `${VERBAL}: none.`),
+  fact("other", PRIOR_YEAR_KEYS.amtForeignTaxCarryoverGeneral, 0, `${VERBAL}: none.`),
 ];

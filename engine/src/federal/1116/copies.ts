@@ -26,6 +26,7 @@ import {
 } from "./lines.js";
 import {
   INTEREST_ALLOCATION_LIMIT,
+  TOP_INDIVIDUAL_RATE_2025,
   groupByCountry,
   isHighTaxed,
   partIColumn,
@@ -128,6 +129,7 @@ function draftCopy(
   each: Form1116CategoryInfo,
   foreignTax: ForeignTaxInfo,
   limitation: Limitation | Unsupported | undefined,
+  carryover: number | undefined,
 ): CopyLines {
   const columns = groupByCountry(each.sources).map((sources) => ({
     country: sources[0]?.country,
@@ -136,7 +138,7 @@ function draftCopy(
   }));
   const partI = partIOf(each, columns, foreignTax, limitation);
   const line8 = sum(...columns.map((column) => column.partII.total));
-  const line10 = each.carryover === undefined ? undefined : each.carryover > 0 ? each.carryover : 0;
+  const line10 = carryover === undefined ? undefined : carryover > 0 ? carryover : 0;
   const line15 = Array.isArray(partI)
     ? sum(...partI.map((column) => column.line1a)) - sum(...partI.map((column) => column.line6))
     : partI;
@@ -171,12 +173,14 @@ function draftCopy(
 }
 
 /* Line 13: blank, or a gap for every copy when a passive column is high-taxed. */
-function highTaxLine(drafts: CopyLines[]): Value {
+function highTaxLine(drafts: CopyLines[], rate: number): Value {
   const passive = drafts.find((draft) => draft.category === "passive");
   if (passive === undefined) return 0;
   const { partI } = passive;
   if (!Array.isArray(partI)) return partI;
-  const high = partI.some((column, index) => isHighTaxed(column, passive.columns[index].partII));
+  const high = partI.some((column, index) =>
+    isHighTaxed(column, passive.columns[index].partII, rate),
+  );
   return high ? unsupported(HIGH_TAX_GAP) : 0;
 }
 
@@ -250,9 +254,38 @@ function summaryFirst(copies: CopyLines[]): CopyLines[] {
   return [...copies].sort((first, second) => amount(second) - amount(first));
 }
 
+/*
+ * The amounts a set of Forms 1116 is figured with. The regular tax's are the
+ * return's (regularAmounts); Form 6251 line 8 figures the AMT Forms 1116 with
+ * the same functions and its own amounts (federal/6251/amtForeignTaxCredit.ts).
+ */
+export interface SetAmounts {
+  limitation: Limitation | Unsupported | undefined;
+  /* Line 20 before the floor at 0. */
+  line20: Value;
+  /* Line 10 of the category's copy; undefined while its answer is missing. */
+  carryoverOf: (each: Form1116CategoryInfo) => number | undefined;
+  /* The rate of the high-taxed test (partI.ts isHighTaxed). */
+  highTaxRate: number;
+}
+
+export type AmountsOf = (
+  form: Accessor,
+  info: Form1116FilingInfo,
+  foreignTax: ForeignTaxInfo,
+) => SetAmounts;
+
+const regularAmounts: AmountsOf = (form, info, foreignTax) => ({
+  limitation: limitationOf(form, info, foreignTax.sources),
+  line20: regularTaxForCredit(form, info),
+  carryoverOf: (each) => each.carryover,
+  highTaxRate: TOP_INDIVIDUAL_RATE_2025,
+});
+
 export function form1116Set(
   form: Accessor,
   info: Form1116FilingInfo,
+  amountsOf: AmountsOf = regularAmounts,
 ): Form1116Set | Unsupported | undefined {
   const foreignTax = info.foreignTax;
   if (foreignTax?.formGap) return unsupported(foreignTax.formGap);
@@ -261,11 +294,12 @@ export function form1116Set(
   if (foreignTax.k1Gap) return unsupported(foreignTax.k1Gap);
   if (foreignTax.currencyGap) return unsupported(foreignTax.currencyGap);
   if (foreignTax.taxesWaiting === true) return undefined;
-  const limitation = limitationOf(form, info, foreignTax.sources);
-  const drafts = foreignTax.categories.map((each) => draftCopy(each, foreignTax, limitation));
-  const line13 = highTaxLine(drafts);
+  const { limitation, line20, carryoverOf, highTaxRate } = amountsOf(form, info, foreignTax);
+  const drafts = foreignTax.categories.map((each) =>
+    draftCopy(each, foreignTax, limitation, carryoverOf(each)),
+  );
+  const line13 = highTaxLine(drafts, highTaxRate);
   const line16 = line16Of(drafts, foreignTax, limitation, form461Line16(form, info));
-  const line20 = regularTaxForCredit(form, info);
   const floored = typeof line20 === "number" ? Math.max(0, line20) : line20;
   const copies = drafts.map((draft) =>
     finishCopy(draft, line13, line16.get(draft.category), floored, limitation),

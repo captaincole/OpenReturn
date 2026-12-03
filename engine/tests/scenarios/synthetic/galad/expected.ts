@@ -117,34 +117,31 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-1040.line.15": 196550,
       // Line 16 — Tax (see instructions)
       "form-1040.line.16": 37472,
+      // Line 17 — Schedule 2 line 3: Form 6251 files, and its line 11 is 0 (form-6251 below).
+      "form-1040.line.17": 0,
+      // Line 18 — Add lines 16 and 17
+      "form-1040.line.18": 37472,
       // Line 20 — Amount from Schedule 3, line 8
       "form-1040.line.20": 11103,
       // Line 21 — Add lines 19 and 20
       "form-1040.line.21": 11103,
+      // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
+      "form-1040.line.22": 26369,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
       "form-1040.line.23": 915,
+      // Line 24 — Add lines 22 and 23. Total tax
+      "form-1040.line.24": 27284,
       // Line 25a — Federal income tax withheld from Form(s) W-2
       "form-1040.line.25a": 33600,
       // Line 25d — Add lines 25a through 25c
       "form-1040.line.25d": 33600,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 33600,
+      // Line 34 — If line 33 is more than line 24, the amount you overpaid
+      "form-1040.line.34": 6316,
+      // Line 35a — Amount of line 34 you want refunded to you
+      "form-1040.line.35a": 6316,
     },
-    /*
-     * Form 6251 files: line 7 is more than line 10 (who must file, statement 1), and its
-     * line 11 is a gap because the foreign tax credit under the minimum tax needs a second
-     * set of Forms 1116 with AMT amounts (line 8). Line 17 shows that gap, and line 18 and
-     * the lines that add it stay blank. Before Form 6251 filed: line 18 37,472, line 22
-     * 26,369, line 24 27,284, line 34 6,316, line 35a 6,316.
-     */
-    renderedBlank: [
-      "form-1040.line.17",
-      "form-1040.line.18",
-      "form-1040.line.22",
-      "form-1040.line.24",
-      "form-1040.line.34",
-      "form-1040.line.35a",
-    ],
   },
   "schedule-1": {
     engineFields: {
@@ -156,16 +153,15 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   },
   "schedule-2": {
     engineFields: {
+      // Lines 2 and 3: Form 6251 line 11 (form-6251 below).
+      "schedule-2.0.line.2_alternative_minimum_tax": 0,
+      "schedule-2.0.line.3_total_lines_1z_and_2": 0,
+
       // Line 12 — Net investment income tax. Attach Form 8960
       "schedule-2.0.line.12_net_investment_income_tax": 915,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
       "schedule-2.1.line.21_total_other_taxes": 915,
     },
-    // Lines 2 and 3: the gap of Form 6251 line 11.
-    renderedBlank: [
-      "schedule-2.0.line.2_alternative_minimum_tax",
-      "schedule-2.0.line.3_total_lines_1z_and_2",
-    ],
   },
   "schedule-a": {
     engineFields: {
@@ -242,9 +238,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     },
   },
   /*
-   * Added by hand: Form 6251 files by its own lines (line 7 more than line 10).
-   * Checked against the form: line 4 adds lines 1b to 3, line 6 less the exemption,
-   * line 7 at the AMT rates (or Part III); the gap lines are blank.
+   * Added by hand: Form 6251 files by its own lines (line 7 is more than line 10,
+   * who must file statement 1). Line 8, the AMT foreign tax credit, is line 35 of
+   * the AMT Forms 1116: 8,535: general 5,624 (39,359 / 192,963 × 27,568) and passive 2,911 (20,369 / 192,963 × 27,568; its AMT carryover is 0).
+   * Line 9 is less than line 10, so line 11 is 0 (README.md).
    */
   "form-6251": {
     engineFields: {
@@ -255,7 +252,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-6251.0.line.5_exemption": 88100,
       "form-6251.0.line.6_amti_less_exemption": 118005,
       "form-6251.0.line.7_tax_on_line_6": 27568,
+      "form-6251.0.line.8_amt_foreign_tax_credit": 8535,
+      "form-6251.0.line.9_tentative_minimum_tax": 19033,
       "form-6251.0.line.10_regular_tax_less_credits": 26369,
+      "form-6251.0.line.11_amt": 0,
       "form-6251.1.line.12_amount_from_line_6": 118005,
       "form-6251.1.line.13_qualified_dividends_gain_amount": 28305,
       "form-6251.1.line.15_adjusted_net_capital_gain": 28305,
@@ -282,11 +282,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-6251.1.line.39_tax_on_line_12": 30681,
       "form-6251.1.line.40_smaller_line_38_or_39": 27568,
     },
-    renderedBlank: [
-      "form-6251.0.line.8_amt_foreign_tax_credit",
-      "form-6251.0.line.9_tentative_minimum_tax",
-      "form-6251.0.line.11_amt",
-    ],
   },
 };
 
