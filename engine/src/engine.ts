@@ -251,6 +251,7 @@ export function evaluateAllForms(
 
   const forms = new Map<string, EvaluatedForm<AnyFormField>>();
   const resolvedPerPass: number[] = [];
+  const takenOff = new Set<string>();
 
   for (let pass = 1; pass <= MAX_FIXPOINT_PASSES; pass++) {
     const okBefore = countOk(shared.fieldResults) + countOk(shared.formMustFiles);
@@ -265,7 +266,9 @@ export function evaluateAllForms(
     // A settle-pass value can change with no new ok result: wait until values are stable.
     if (delta === 0 && okValues(shared.fieldResults) === valuesBefore) {
       if (shared.settling || !hasPending(shared)) {
-        dropFormsWithNoAmount(forms, shared.fieldResults);
+        // A form taken off the return: the lines that read it run again without it.
+        if (takeOffFormsWithNoAmount(forms, shared, takenOff)) continue;
+        clearMissingInputs(forms, takenOff);
         return { forms, passes: pass, resolvedPerPass };
       }
       shared.settling = true;
@@ -275,26 +278,43 @@ export function evaluateAllForms(
   throw nonConvergenceError(shared);
 }
 
-function dropFormsWithNoAmount(
+/*
+ * Takes each form with no amount on its lines off the return: it does not
+ * file, and its lines leave the shared results, so a line that read one (a
+ * gap, gapsOnRead.ts) is figured again. True when a form was taken off.
+ */
+function takeOffFormsWithNoAmount(
   forms: Map<string, EvaluatedForm<AnyFormField>>,
-  fieldResults: Map<string, DerivationResult<unknown>>,
-): void {
-  for (const [formId, fieldIds] of amountLineByForm) {
+  shared: EvaluateFormSharedState,
+  takenOff: Set<string>,
+): boolean {
+  const fieldResults = shared.fieldResults;
+  const noAmount = [...amountLineByForm].filter(([formId, fieldIds]) => {
     const form = forms.get(formId);
-    if (!form || !form.mustFile.ok || !form.mustFile.value) continue;
+    if (!form || !form.mustFile.ok || !form.mustFile.value) return false;
     const keeps = (fieldId: string) =>
       keepsFormOnReturn(fieldResults.get(fieldId), fieldId.startsWith(`${formId}.`));
-    if (fieldIds.some(keeps)) continue;
-    forms.set(formId, {
-      ...form,
-      mustFile: ok(
-        false,
-        `${formId} does not file: no amount or checked box on ${fieldIds.join(", ")}.`,
-        [],
-      ),
-      missingInputs: [],
-      fields: [],
-    });
+    return !fieldIds.some(keeps);
+  });
+  for (const [formId, fieldIds] of noAmount) {
+    const reason = `${formId} does not file: no amount or checked box on ${fieldIds.join(", ")}.`;
+    shared.formMustFiles.set(formId, ok(false, reason, []));
+    for (const fieldId of [...fieldResults.keys()]) {
+      if (fieldId.startsWith(`${formId}.`)) fieldResults.delete(fieldId);
+    }
+    takenOff.add(formId);
+  }
+  return noAmount.length > 0;
+}
+
+/* A form taken off the return asks for nothing. */
+function clearMissingInputs(
+  forms: Map<string, EvaluatedForm<AnyFormField>>,
+  takenOff: Set<string>,
+): void {
+  for (const formId of takenOff) {
+    const form = forms.get(formId);
+    if (form) forms.set(formId, { ...form, missingInputs: [], fields: [] });
   }
 }
 

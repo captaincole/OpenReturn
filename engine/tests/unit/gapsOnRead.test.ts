@@ -130,3 +130,52 @@ describe("readPastGap outside the engine", () => {
     expect(readPastGap({ "0.line.1": 4 }, "0.line.1", "a plain object has no gaps")).toBe(4);
   });
 });
+
+/*
+ * A form that filesOnlyWithAmountOn takes off the return after the pass: its
+ * lines are not on the return, so a line that read one of its gaps is figured
+ * again without it.
+ */
+const DROPPED = "form-test-gap-dropped";
+const DROP_READER = "form-test-gap-drop-reader";
+
+defineForm<Lines, never>(DROPPED, {
+  bindings: {
+    "0.line.1": () => 0,
+    "0.line.2": () => unsupported(GAP),
+  },
+  filesOnlyWithAmountOn: `${DROPPED}.0.line.1`,
+});
+
+defineForm<Lines, never>(DROP_READER, {
+  bindings: { "0.line.1": (form) => sum(form[`${DROPPED}.0.line.2`], 5) },
+});
+
+const dropCatalog = buildCatalogFromFixtures(
+  [DROPPED, DROP_READER].map((formId) => ({
+    form: { formId, taxYear: 2025, jurisdiction: "federal" as const, title: formId },
+    fields: (formId === DROPPED ? ["1", "2"] : ["1"]).map((line) => ({
+      fieldId: `${formId}.0.line.${line}`,
+      label: line,
+      category: "other" as const,
+      valueType: "numeric" as const,
+    })),
+  })),
+);
+
+describe("a line that read a form taken off the return", () => {
+  const dropCtx = {
+    taxYear: 2025,
+    filingInfo: { mustFile: { [DROPPED]: filed(true), [DROP_READER]: filed(true) } },
+  } as unknown as DerivationContext;
+  const run = evaluateAllForms([DROPPED, DROP_READER], dropCtx, dropCatalog);
+
+  it("takes the form off: no amount on its line", () => {
+    expect(run.forms.get(DROPPED)?.mustFile).toMatchObject({ ok: true, value: false });
+  });
+
+  it("is not left a gap by the form that does not file", () => {
+    const reader = run.forms.get(DROP_READER)?.fields[0]?.result;
+    expect(reader).toMatchObject({ ok: true, value: 5 });
+  });
+});
