@@ -194,10 +194,14 @@ describe("what the release moves", () => {
     const tobin = withRelease.info.dependents?.find((each) => each.factKey === TOBIN_KEY);
     expect(tobin?.credit).toBe("child_tax_credit");
     const noRelease = evaluate(
-      withDependent(ellorienFacts, TOBIN_KEY, { ...TOBIN, form8332Release: false }),
+      withDependent(ellorienFacts, TOBIN_KEY, {
+        ...TOBIN,
+        form8332Release: false,
+        qualifyingChildOfAnotherTaxpayer: true,
+      }),
     );
     expect(noRelease.value("schedule-8812", "0.line.4_qualifying_children_under_17")).toBe(1);
-    // Without the release Tobin is the other parent's qualifying child: no dependent here, no ODC.
+    // Without the release Tobin is the qualifying child of the other parent, who files: no dependent here, no ODC.
     expect(noRelease.info.dependents?.some((each) => each.factKey === TOBIN_KEY)).toBe(false);
     expect(noRelease.value("schedule-8812", "0.line.6_other_dependents")).toBe(0);
     expect(noRelease.info.form8332Copies?.map((copy) => copy.kind)).toEqual(["revocation"]);
@@ -238,7 +242,11 @@ describe("what the release moves", () => {
     expect(run.value("form-540", "line.10_dependent_exemption_count")).toBe(2);
     expect(run.value("form-540", "line.10_dependent_exemption_amount")).toBe(950);
     const noRelease = evaluate(
-      withDependent(ellorienFacts, TOBIN_KEY, { ...TOBIN, form8332Release: false }),
+      withDependent(ellorienFacts, TOBIN_KEY, {
+        ...TOBIN,
+        form8332Release: false,
+        qualifyingChildOfAnotherTaxpayer: true,
+      }),
       california,
     );
     expect(noRelease.value("form-540", "line.10_dependent_exemption_count")).toBe(1);

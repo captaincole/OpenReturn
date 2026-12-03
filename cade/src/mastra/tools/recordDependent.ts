@@ -60,7 +60,16 @@ export const recordDependent = createTool({
       .number()
       .min(0)
       .optional()
-      .describe("The person's own gross income for 2025 (FTB 3532 line 4); 0 for none"),
+      .describe(
+        "The person's own gross income for 2025 (FTB 3532 line 4); 0 for none. Needed for anyone who is not the user's qualifying child (a parent, an adult child, a child who lived elsewhere): such a person is a dependent only with gross income under $5,200",
+      ),
+    shelteredWorkshopIncome: z
+      .number()
+      .min(0)
+      .optional()
+      .describe(
+        "Only for a permanently and totally disabled person with gross income of $5,200 or more: the part of that income earned for services at a sheltered workshop, where medical care is the main reason the person is there. That part does not count toward the $5,200 limit",
+      ),
     daysLivedWithYou: z
       .number()
       .int()
@@ -88,6 +97,12 @@ export const recordDependent = createTool({
       .optional()
       .describe(
         "For a child who lived with the user half the year or less: the other parent released the claim on Form 8332",
+      ),
+    qualifyingChildOfAnotherTaxpayer: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only for a child who lived with the user half the year or less and has no Form 8332 release: true when the person the child lived with must file a 2025 return or files one for more than a refund of withholding (the child is that person's qualifying child); false when that person does not have to file and files no return, or files only for a refund",
       ),
     sourceNote: z.string().default("Dependent answers stated by the user"),
   }),

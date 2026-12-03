@@ -1,6 +1,7 @@
 import {
   MARKETPLACE_MONTHS,
   PREMIUM_TAX_CREDIT_KEYS,
+  claimantOf,
   getClaimedDependentFacts,
   getMarketplaceCoverageFacts,
   rowShowsCoverage,
@@ -87,6 +88,6 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
     marketplaceMonthlyStatementCounts: statements.length > 0 ? monthlyCounts : undefined,
     marketplaceSameEveryMonth: statements.length > 0 ? statements.every(sameEveryMonth) : undefined,
     // Line 1, the tax family: a child released to the other parent on Form 8332 is not claimed.
-    dependentCount: getClaimedDependentFacts(inputs.facts, TAX_YEAR).length,
+    dependentCount: getClaimedDependentFacts(inputs.facts, TAX_YEAR, claimantOf(inputs)).length,
   };
 }

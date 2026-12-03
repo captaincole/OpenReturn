@@ -105,6 +105,20 @@ export function birthMonthIn(dob: string | undefined, year: number): number | un
 const dateNumber = (year: number, month: number, day: number) => year * 10000 + month * 100 + day;
 
 /*
+ * True when the first date is earlier than the second (MM/DD/YYYY or
+ * YYYY-MM-DD); undefined when either is missing or unreadable.
+ */
+export function bornEarlier(
+  first: string | undefined,
+  second: string | undefined,
+): boolean | undefined {
+  const firstParts = birthDateParts(first);
+  const secondParts = birthDateParts(second);
+  if (!firstParts || !secondParts) return undefined;
+  return dateNumber(...firstParts) < dateNumber(...secondParts);
+}
+
+/*
  * Age 59½ in 2025, read as 6 calendar months after the 59th birthday (no
  * corpus block gives the day; the boundary dates may be one day off). Born on
  * or before July 1, 1965: 59½ by January 1, 2025, so all of
