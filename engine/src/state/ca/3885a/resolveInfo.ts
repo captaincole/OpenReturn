@@ -41,6 +41,8 @@ export function resolve3885AInfo(inputs: ResolverInputs): Form3885AFilingInfo {
     ? caDepreciationActivities(inputs).filter(
         (activity) =>
           mustFile3885A(activity.depreciation) ||
+          // A research cost asks its California period (amortization.ts); its difference is not known yet.
+          form3885AFigures(activity.depreciation).amortizationWaits ||
           (form3885AFigures(activity.depreciation).gap !== undefined &&
             (activity.depreciation.assets?.length ?? 0) > 0),
       )
@@ -56,8 +58,14 @@ export function resolve3885AInfo(inputs: ResolverInputs): Form3885AFilingInfo {
       },
     ],
   });
-  // Line 1 of a self-rental waits for its California carryover (rentalPassive.ts).
-  const waiting = activities.flatMap((activity) => activity.passiveWaitingKeys ?? []);
+  /*
+   * Line 1 of a self-rental waits for its California carryover (rentalPassive.ts);
+   * a research cost for its California period, on the activity's fact.
+   */
+  const waiting = activities.flatMap((activity) => [
+    ...(activity.passiveWaitingKeys ?? []),
+    ...(form3885AFigures(activity.depreciation).amortizationWaits ? [activity.factKey] : []),
+  ]);
   return {
     mustFile: { "form-3885a": resolution },
     missingInputs: { "form-3885a": resolution.value === true ? waiting : [] },

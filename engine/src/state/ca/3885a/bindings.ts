@@ -8,6 +8,7 @@ import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
 import type { Form3885AFilingInfo } from "./filingInfo.js";
 import {
   CA_SECTION_179_GAP,
+  californiaSection179Applies,
   form3885AFigures,
   TABLE_ROWS,
   type CaliforniaAmortizationRow,
@@ -101,9 +102,17 @@ export const line9Rows = rowBindings<CaliforniaAmortizationRow>("9", (figures) =
   date_amortization_begins: (row) => ISODate.usSlash(isoDate(row.cost.beginsOn)),
   california_basis: (row) => row.basis,
   code_section: (row) => row.cost.codeSection,
-  period_or_percentage: (row) => `${row.cost.periodMonths} months`,
+  // MANUAL EDIT: the California period (amortization.ts); blank while a research cost's is asked.
+  period_or_percentage: (row) =>
+    row.periodMonths === undefined ? undefined : `${row.periodMonths} months`,
   california_amortization: (row) => row.amortization,
 });
+
+/* Line 2: the Tangible Property Expense Worksheet line 12; its lines 10 and 11 are not modeled. */
+export const line2 = (_: unknown, info: Form3885AFilingInfo) =>
+  californiaSection179Applies(activityOf(info)?.depreciation)
+    ? unsupported(CA_SECTION_179_GAP)
+    : undefined;
 
 export function register(): void {
   defineForm<Form3885A, Form3885AFilingInfo>("form-3885a", {
@@ -121,13 +130,7 @@ export function register(): void {
         const passive = activity?.passive;
         return passive === undefined ? undefined : passive ? "passive" : "nonpassive";
       },
-      // Line 2: the Tangible Property Expense Worksheet line 12; its line 11 is not modeled.
-      "0.line.2_section_179_expense": (_, info) =>
-        (activityOf(info)?.depreciation.assets ?? []).some(
-          (asset) => (asset.californiaSection179Elected ?? 0) > 0,
-        )
-          ? unsupported(CA_SECTION_179_GAP)
-          : undefined,
+      "0.line.2_section_179_expense": line2,
       ...line3Rows,
       "0.line.4_total_line_3": total((figures) => figures.line4),
       "0.line.5_prior_year_depreciation": total((figures) => figures.line5),

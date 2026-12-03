@@ -7,11 +7,7 @@
  * rounded; a total adds the rounded lines.
  */
 
-import type {
-  ActivityDepreciation,
-  AmortizedCost,
-  DepreciableAsset,
-} from "../../../facts/index.js";
+import type { ActivityDepreciation, DepreciableAsset } from "../../../facts/index.js";
 import {
   businessBasis,
   firstYearDepreciation,
@@ -19,17 +15,33 @@ import {
 } from "../../../federal/4562/assets.js";
 import {
   activityDepreciation,
-  amortizationExact,
-  amortizationThisYear,
   form4562Figures,
   line44,
   midQuarterApplies,
 } from "../../../federal/4562/lines.js";
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
+import { californiaAmortization, type CaliforniaAmortizationRow } from "./amortization.js";
 
-/* ca-3885a-inst-2025::sec::tangible-property-expense-worksheet::b01: line 11, the business income limitation. */
+export type { CaliforniaAmortizationRow } from "./amortization.js";
+
+/*
+ * ca-3885a-inst-2025::sec::tangible-property-expense-worksheet::b01: line 12 adds
+ * the 2025 election (line 9) and the carryover from 2024 (line 10), limited by
+ * line 11, the business income limitation. Line 10 and line 11 are not modeled.
+ */
 export const CA_SECTION_179_GAP =
-  "The California section 179 expense (Tangible Property Expense Worksheet line 11, the business income limitation) is not modeled.";
+  "The California section 179 expense (Tangible Property Expense Worksheet line 10, the California carryover from 2024, and line 11, the business income limitation) is not modeled.";
+
+/*
+ * Line 2 has an amount: a California section 179 election in 2025, or a
+ * carryover from 2024 (worksheet line 10). The federal carryover
+ * (section179Carryover) shows one: no fact states California's apart from it.
+ * Line 6 adds line 2 ("Add the amounts on line 2, line 4, and line 5",
+ * ca-3885a-face-2025::sec::face-part-iii::b01), so lines 6 to 8b need it too.
+ */
+export const californiaSection179Applies = (depreciation: ActivityDepreciation | undefined) =>
+  (depreciation?.section179Carryover ?? 0) > 0 ||
+  (depreciation?.assets ?? []).some((asset) => (asset.californiaSection179Elected ?? 0) > 0);
 
 /* The form has four rows on line 3 and on line 9; more need an attached statement. */
 export const TABLE_ROWS = 4;
@@ -45,12 +57,6 @@ export interface CaliforniaAssetRow {
 /* Federal listed property (Form 4562 Part V) has its own limits; California's are not modeled. */
 export const CA_LISTED_PROPERTY_GAP =
   "Listed property (federal Form 4562 Part V) is not modeled for California: FTB 3885A takes no federal Part V amount.";
-
-export interface CaliforniaAmortizationRow {
-  cost: AmortizedCost;
-  basis: number;
-  amortization: number;
-}
 
 export interface Form3885AFigures {
   gap?: string;
@@ -69,6 +75,8 @@ export interface Form3885AFigures {
   line13: number | undefined;
   line14a: number | undefined;
   line14b: number | undefined;
+  /* A research cost waits for its California period (amortization.ts): lines 10, 12 and 14 wait. */
+  amortizationWaits: boolean;
 }
 
 /*
@@ -122,20 +130,6 @@ function californiaAssetRow(
   return { asset, basis, depreciation: firstYearDepreciation(figured, basis) };
 }
 
-/*
- * ::line-9::b01: the California basis and recovery period. No fact gives a
- * California period apart from the federal one, so a cost whose California
- * period differs is recorded with its California amount only for the year.
- */
-function californiaAmortizationRow(cost: AmortizedCost): CaliforniaAmortizationRow {
-  const amount = californiaAmortizable(cost);
-  // Column (c) prints rounded; column (f) takes the year's share of the amount with its cents.
-  return { cost, basis: roundDollars(amount), amortization: amortizationThisYear(cost, amount) };
-}
-
-/* The California amortizable amount, cents kept: the stated California amount, else the federal one. */
-const californiaAmortizable = (cost: AmortizedCost) => cost.californiaAmount ?? cost.amount;
-
 function gapOf(depreciation: ActivityDepreciation): string | undefined {
   // Line 7 and line 13 read Form 4562; its gap is this form's too.
   const federal = form4562Figures(depreciation).gap;
@@ -143,9 +137,7 @@ function gapOf(depreciation: ActivityDepreciation): string | undefined {
   const assets = depreciation.assets ?? [];
   // MANUAL EDIT: federal Part V listed property is a California gap (federal/4562/listed.ts).
   if (assets.some((asset) => asset.listedProperty)) return CA_LISTED_PROPERTY_GAP;
-  return assets.some((asset) => (asset.californiaSection179Elected ?? 0) > 0)
-    ? CA_SECTION_179_GAP
-    : undefined;
+  return californiaSection179Applies(depreciation) ? CA_SECTION_179_GAP : undefined;
 }
 
 /* Line 8a or 8b (14a or 14b): the difference, by which side is larger. */
@@ -160,7 +152,8 @@ function difference(california: number | undefined, federal: number | undefined)
 
 /* Parts II–IV for one activity. Part II (line 2) is blank: a California section 179 expense is a gap. */
 export function form3885AFigures(depreciation: ActivityDepreciation): Form3885AFigures {
-  const gap = gapOf(depreciation);
+  const amortization = californiaAmortization(depreciation);
+  const gap = gapOf(depreciation) ?? amortization.gap;
   // Listed property is a gap above; line 3 lists the other 2025 assets.
   const convention = californiaConvention(depreciation.assets ?? []);
   const line3 = (depreciation.assets ?? [])
@@ -178,21 +171,8 @@ export function form3885AFigures(depreciation: ActivityDepreciation): Form3885AF
       ? undefined
       : (federal.amount ?? (line6 === undefined ? undefined : 0));
   const depreciationDifference = difference(line6, line7);
-  const line9 = (depreciation.amortizedCosts ?? []).map(californiaAmortizationRow);
-  /*
-   * Lines 10 and 12 add with cents and round once, as Form 4562 line 44 does
-   * (irs-1040-inst-2025::sec::rounding-off-to-whole::b01), so equal federal and
-   * California amounts give equal totals.
-   */
-  const exact = line9.map((row) => amortizationExact(row.cost, californiaAmortizable(row.cost)));
-  const priorAmortization =
-    depreciation.californiaPriorYearAmortization ?? depreciation.priorYearAmortization;
-  const line10 = line9.length === 0 ? undefined : roundDollars(sum(...exact));
-  const line11 = roundDollars(priorAmortization);
-  const line12 =
-    line10 === undefined && line11 === undefined
-      ? undefined
-      : roundDollars(sum(...exact, priorAmortization));
+  // Part IV (amortization.ts): the California amount over the California period.
+  const { line9, line10, line11, line12, waits: amortizationWaits } = amortization;
   // With no federal amortization, line 13 is 0 against California's.
   const line13 = line44(depreciation) ?? (line12 === undefined ? undefined : 0);
   const amortizationDifference = difference(line12, line13);
@@ -212,6 +192,7 @@ export function form3885AFigures(depreciation: ActivityDepreciation): Form3885AF
     line13,
     line14a: amortizationDifference.more,
     line14b: amortizationDifference.less,
+    amortizationWaits,
   };
 }
 
@@ -227,6 +208,7 @@ export function californiaAdjustment(depreciation: ActivityDepreciation | undefi
   if (figures.gap) return undefined;
   // A line that has a California amount but waits for the federal one waits too.
   const waits =
+    figures.amortizationWaits ||
     (figures.line6 !== undefined && figures.line7 === undefined) ||
     (figures.line12 !== undefined && figures.line13 === undefined);
   if (waits) return undefined;
