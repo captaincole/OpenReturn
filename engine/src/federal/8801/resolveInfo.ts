@@ -13,7 +13,7 @@ import { lines11To15, lines16To21, lines1To10, taxAtAmtRates } from "./lines.js"
 import { partIIILines } from "./partIII.js";
 
 export const FORM_2555_GAP =
-  "A 2024 Form 2555 sends line 11 to the Foreign Earned Income Tax Worksheet (irs-8801-inst-2025::sec::line-11::b01), which needs the 2024 Form 2555 lines 45 and 50 and the items it excluded; the engine has no Form 2555 rules.";
+  "A 2024 Form 2555 sends line 11 to the Foreign Earned Income Tax Worksheet (irs-8801-inst-2025::sec::line-11::b01), which needs the 2024 Form 2555 lines 45 and 50 and the items it excluded; no answer holds those 2024 amounts.";
 export const FORM_1116_GAP =
   "The 2024 foreign tax credit used Form 1116, so line 12 is the AMT foreign tax credit refigured on a second set of 2024 Forms 1116 with only exclusion items (irs-8801-inst-2025::sec::line-12::b01), which the engine does not figure.";
 
@@ -64,11 +64,22 @@ function line11Of(answers: PriorYearMinimumTax, status: FilingStatus, line10: nu
   return { line11: partIII.line55, partIII };
 }
 
-/* Line 12: blank with no 2024 AMT foreign tax credit; the election's Schedule 3 line 1; else a gap. */
+const NONE_WITH_LINE_8 =
+  "2024 Form 6251 line 8 holds an AMT foreign tax credit, but the answer says the 2024 return claimed no foreign tax credit (prior_year.foreign_tax_credit): one of them is wrong.";
+
+/*
+ * Line 12 (irs-8801-inst-2025::sec::line-12::b01): the election's 2024 Schedule
+ * 3 line 1 amount; with Form 1116, the AMT credit refigured with only exclusion
+ * items, a gap; blank with no 2024 foreign tax credit. 2024 Form 6251 line 8
+ * does not decide it: that line is blank when no 2024 AMT was owed.
+ */
 function line12Of(answers: PriorYearMinimumTax, form6251: PriorYearForm6251): Line12 {
-  if ((form6251.line8 ?? 0) <= 0) return {};
   const credit = answers.foreignTaxCredit;
-  if (credit?.method === "election_without_form_1116") {
+  if (credit === undefined) return {};
+  if (credit.method === "none") {
+    return (form6251.line8 ?? 0) > 0 ? { line12Gap: NONE_WITH_LINE_8 } : {};
+  }
+  if (credit.method === "election_without_form_1116") {
     return { line12: nonZeroOrBlank(credit.scheduleThreeLine1) };
   }
   return { line12Gap: FORM_1116_GAP };
@@ -103,8 +114,9 @@ type Figured = { priorYear?: Form8801PriorYear; missing: string[] };
  * (irs-8801-inst-2025::sec::line-3::b01), and one can exist with no 2024 regular
  * net operating loss deduction (Form 6251 line 2e), so 0 is the answer when no
  * loss was carried to 2024. The worksheet and Form 2555 are asked only when
- * line 10 is above 0; the foreign tax credit only when 2024 Form 6251 line 8
- * is too (QUESTIONS.md).
+ * line 10 is above 0, and so is the 2024 foreign tax credit (8801-F1: line 12
+ * does not depend on 2024 Form 6251 line 8). A 2024 Form 1040-NR net gain on
+ * U.S. real property is recorded only when there is one (line 10's floor).
  */
 function figurePriorYear(answers: PriorYearMinimumTax): Figured {
   const { filingStatus: status, form6251 } = answers;
@@ -118,7 +130,7 @@ function figurePriorYear(answers: PriorYearMinimumTax): Figured {
   if (first.length > 0 || status === undefined || form6251 === undefined) return { missing: first };
   const { line1, line2 } = line1And2(form6251, answers.otherExclusionItems ?? 0);
   const line3 = nonZeroOrBlank(answers.minimumTaxCreditNolDeduction);
-  const upTo10 = lines1To10(status, line1, line2, line3);
+  const upTo10 = lines1To10(status, line1, line2, line3, answers.form1040NrRealPropertyGain);
   const line10 = upTo10.line10 ?? 0;
   if (line10 === 0) {
     return {
@@ -129,7 +141,7 @@ function figurePriorYear(answers: PriorYearMinimumTax): Figured {
   const second = missingInputs({
     [KEYS.capitalGainWorksheet]: answers.capitalGainWorksheet,
     [KEYS.filedForm2555]: answers.filedForm2555,
-    ...((form6251.line8 ?? 0) > 0 ? { [KEYS.foreignTaxCredit]: answers.foreignTaxCredit } : {}),
+    [KEYS.foreignTaxCredit]: answers.foreignTaxCredit,
   });
   if (second.length > 0) return { priorYear: { upTo10 }, missing: second };
   return { priorYear: fromLine11(answers, form6251, status, { upTo10, line10 }), missing: [] };
