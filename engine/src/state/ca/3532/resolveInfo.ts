@@ -30,8 +30,10 @@ import {
  * married/RDP, facts/kinds/caRdp.ts).
  */
 export function resolve3532Info(inputs: ResolverInputs): Form3532FilingInfo {
-  // Form 540 2EZ too: "California requires taxpayers who use head of household filing status to file form FTB 3532" (ca-540-2ez-booklet-2025::sec::head-of-household::b02).
-  // Form 540NR too: "Attach the completed form FTB 3532 to your Form 540 ... Form 540NR ... or Form 540 2EZ" (::b02).
+  /*
+   * Form 540 2EZ too: "California requires taxpayers who use head of household filing status to file form FTB 3532" (ca-540-2ez-booklet-2025::sec::head-of-household::b02).
+   * Form 540NR too: "Attach the completed form FTB 3532 to your Form 540 ... Form 540NR ... or Form 540 2EZ" (::b02).
+   */
   const files540 =
     inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true ||
     files540TwoEZ(inputs) ||
