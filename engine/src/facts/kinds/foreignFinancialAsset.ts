@@ -166,6 +166,14 @@ export const FOREIGN_ASSET_KEYS = {
   spouseIsSpecifiedIndividual: "foreign_assets.spouse_is_specified_individual",
   /* Part IV counts (ExceptedFormsFactValue). */
   exceptedForms: "foreign_assets.excepted_forms",
+  /*
+   * false: the person is not required to file an income tax return for the
+   * year (a Form 1040 filed only to claim a refund), so no Form 8938 files
+   * (irs-8938-inst-2025::sec::who-must-file::b01, 26 CFR 1.6038D-2(a)(7)).
+   * Asked only when the assets reach the threshold and the facts do not show
+   * gross income at the filing threshold (federal/8938/returnRequired.ts).
+   */
+  incomeTaxReturnRequired: "foreign_assets.income_tax_return_required",
 } as const;
 
 export function makeForeignFinancialAssetFactKey(accountSlug: string): string {

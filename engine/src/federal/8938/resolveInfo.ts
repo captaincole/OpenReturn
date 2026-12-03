@@ -10,6 +10,7 @@ import { assetsCounted } from "./assetsCounted.js";
 import type { ForeignAccountOnReturn, Form8938Figured, Form8938FilingInfo } from "./filingInfo.js";
 import { dollarsOf } from "./lines.js";
 import { assetTaxItems, categoryItems } from "./partIII.js";
+import { incomeTaxReturnRequired } from "./returnRequired.js";
 import { partIILines, partILines, partVIRows, partVRows, type ReportedAsset } from "./rows.js";
 import { thresholdTest } from "./threshold.js";
 
@@ -124,7 +125,8 @@ function figure(
 /*
  * Who files (who-must-file::b01): the threshold test (threshold.ts), unless no
  * income tax return is required ("Exception if no income tax return
- * required"). The explicit decision still wins.
+ * required", returnRequired.ts; asked when the facts do not settle it). The
+ * explicit decision still wins.
  */
 export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   const jointReturn = filingStatusOf(inputs) === "married_filing_jointly";
@@ -135,7 +137,8 @@ export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   const test = currencyGap
     ? { files: true, waitsFor: [], rule: "an asset's value cannot be converted to dollars" }
     : thresholdTest(inputs, thresholdAssets, jointReturn);
-  const noReturnRequired = inputs.decisionByKey.get("decisions.scope.must_file_federal") === false;
+  const returnRequired = incomeTaxReturnRequired(inputs);
+  const noReturnRequired = returnRequired === "not_required";
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_8938",
     fallbacks: [
@@ -155,6 +158,9 @@ export function resolve8938Info(inputs: ResolverInputs): Form8938FilingInfo {
   // An open asset's answer decides whether it is reported, so it waits whenever the form files.
   const waits = [
     ...(decided ? [] : test.waitsFor),
+    ...(decided || returnRequired !== "unknown"
+      ? []
+      : [FOREIGN_ASSET_KEYS.incomeTaxReturnRequired]),
     ...sorted.waitsFor,
     ...(excepted.waits ? [FOREIGN_ASSET_KEYS.exceptedForms] : []),
   ];
