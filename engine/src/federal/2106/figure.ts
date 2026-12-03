@@ -84,6 +84,7 @@ function marriageOf(fact: EmployeeBusinessExpensesFactValue, inputs: ResolverInp
 export interface VehiclesScope {
   section179: ReadonlyMap<number, number>;
   convention?: Convention;
+  classElectedOut?: boolean;
 }
 
 /* Part II's columns, or why they cannot be figured. */
@@ -91,10 +92,7 @@ function vehicleColumns(fact: EmployeeBusinessExpensesFactValue, scope: Vehicles
   const vehicles = fact.vehicles ?? [];
   if (vehicles.length > VEHICLES_PER_PAGE) return MORE_VEHICLES;
   const columns = vehicles.map((vehicle, index) =>
-    vehicleLines(vehicle, {
-      section179: scope.section179.get(index),
-      convention: scope.convention,
-    }),
+    vehicleLines(vehicle, { ...scope, section179: scope.section179.get(index) }),
   );
   return (
     columns.find((column): column is string => typeof column === "string") ??

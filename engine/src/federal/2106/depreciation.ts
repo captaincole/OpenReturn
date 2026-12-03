@@ -111,6 +111,8 @@ export interface SectionDInputs {
    * vehicle (midQuarter.ts). Absent: the test on this vehicle alone.
    */
   convention?: Convention;
+  /* The taxpayer elected out of the special allowance for 2025 5-year property (electionOut.ts). */
+  classElectedOut?: boolean;
   /*
    * The section 179 deduction after the taxpayer's limits (section179.ts: the
    * dollar limit, the $4,000,000 phase-out and the income limit, line-31::b02).
@@ -140,6 +142,8 @@ function specialAllowanceRate(inputs: SectionDInputs): number | string | undefin
   // "The special depreciation allowance applies only for the first year a vehicle is placed in service" (line-31::b04).
   if (yearOf(inputs.placedInService) !== TAX_YEAR || businessUse <= MORE_THAN_HALF)
     return undefined;
+  // The election out covers the class: every 2025 vehicle (k-7; electionOut.ts).
+  if (inputs.classElectedOut) return undefined;
   const choice = depreciation.specialAllowance;
   if (choice === undefined) {
     return "A 2025 vehicle does not say whether it takes the special depreciation allowance.";

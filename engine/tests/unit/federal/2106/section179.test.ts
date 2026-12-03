@@ -163,3 +163,30 @@ describe("2106-F15: the mid-quarter test covers every 2025 vehicle", () => {
     expect(run.value("form-2106", LINE_34_B)).toBe(1500);
   });
 });
+
+describe("2106-F16: the election out of the special allowance covers the class", () => {
+  const LINE_38_B = "1.line.38_allowed_depreciation_col_b";
+  const claimed = car({
+    section179Cost: undefined,
+    specialAllowance: "claimed",
+    acquiredDate: "2025-02-01",
+  });
+  const electedOut = car({ section179Cost: undefined });
+
+  it("one car elects out: the other 2025 car takes no allowance either", () => {
+    const run = federal.evaluate([official([electedOut, claimed])], undefined, withWages(64000));
+    expect(run.value("form-2106", LINE_38_A)).toBe(6000);
+    expect(run.value("form-2106", LINE_38_B)).toBe(6000);
+  });
+
+  it("5-year Schedule C property elected out: the car takes no allowance", () => {
+    const business = shop({ assets: [equipment(5000, 0)] });
+    const run = federal.evaluate([official([claimed])], undefined, [...withWages(64000), business]);
+    expect(run.value("form-2106", LINE_38_A)).toBe(6000);
+  });
+
+  it("no election out anywhere: the car takes the allowance up to the limit", () => {
+    const run = federal.evaluate([official([claimed])], undefined, withWages(64000));
+    expect(run.value("form-2106", LINE_38_A)).toBe(20200);
+  });
+});

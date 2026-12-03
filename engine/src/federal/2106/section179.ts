@@ -80,7 +80,10 @@ function asAsset(
 }
 
 /* The 2025 vehicles over 50% business use whose expenses count, each with its own election. */
-function claimsOf(facts: readonly EmployeeBusinessExpensesFact[]): Claim[] {
+function claimsOf(
+  facts: readonly EmployeeBusinessExpensesFact[],
+  classElectedOut: boolean,
+): Claim[] {
   return facts.flatMap((fact) =>
     !vehicleExpensesDeductible(fact.value)
       ? []
@@ -92,7 +95,12 @@ function claimsOf(facts: readonly EmployeeBusinessExpensesFact[]): Claim[] {
           const businessUse = businessUseRatio(vehicle);
           if (businessUse <= MORE_THAN_HALF) return [];
           const placedInService = vehicle.placedInService;
-          const elected = tentativeSection179({ depreciation, placedInService, businessUse });
+          const elected = tentativeSection179({
+            depreciation,
+            placedInService,
+            businessUse,
+            classElectedOut,
+          });
           if (typeof elected === "string") return [];
           const asset = asAsset(depreciation, placedInService, businessUse, elected);
           const key = `${fact.key}#${index}`;
@@ -191,8 +199,9 @@ function allocate(claims: Claim[], part: number, factKeys: string[]): VehicleSec
 export function vehicleSection179(
   facts: readonly EmployeeBusinessExpensesFact[],
   inputs: ResolverInputs,
+  classElectedOut = false,
 ): VehicleSection179 {
-  const claims = claimsOf(facts).filter((claim) => electionOf(claim) > 0);
+  const claims = claimsOf(facts, classElectedOut).filter((claim) => electionOf(claim) > 0);
   if (claims.length === 0) return NONE;
   const factKeys = [...new Set(claims.map((claim) => claim.fact.key))];
   const others = depreciationActivities(inputs).filter((activity) =>

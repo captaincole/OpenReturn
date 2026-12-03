@@ -130,6 +130,8 @@ export function sectionCLines(
 export interface VehicleScope {
   section179?: number;
   convention?: Convention;
+  /* The election out of the special allowance for the class (electionOut.ts). */
+  classElectedOut?: boolean;
 }
 
 /* One vehicle's column, or why it cannot be figured. */

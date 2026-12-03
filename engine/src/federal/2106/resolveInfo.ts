@@ -5,6 +5,7 @@ import {
 import { sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Convention } from "./depreciation.js";
+import { fiveYearClassElectedOut } from "./electionOut.js";
 import { figure, isWaiting, type Figured, type Waiting } from "./figure.js";
 import type { Form2106FilingInfo, Form2106Totals } from "./filingInfo.js";
 import { depreciatedIn2025, vehicleConvention } from "./midQuarter.js";
@@ -31,20 +32,22 @@ type Outcome = Figured | Waiting | string;
 interface ReturnScope {
   section179: VehicleSection179;
   convention: Convention | { gap: string } | undefined;
+  classElectedOut: boolean;
 }
 
 function returnScope(facts: EmployeeBusinessExpensesFact[], inputs: ResolverInputs): ReturnScope {
-  const section179 = vehicleSection179(facts, inputs);
+  const classElectedOut = fiveYearClassElectedOut(facts, inputs);
+  const section179 = vehicleSection179(facts, inputs, classElectedOut);
   const allowed = (factKey: string, index: number) =>
     section179.kind === "amounts" ? (section179.amounts.get(factKey)?.get(index) ?? 0) : 0;
-  return { section179, convention: vehicleConvention(facts, inputs, allowed) };
+  return { section179, convention: vehicleConvention(facts, inputs, allowed), classElectedOut };
 }
 
 /* One fact's outcome with what the return decides for its vehicles. */
 function outcomeOf(
   fact: EmployeeBusinessExpensesFact,
   inputs: ResolverInputs,
-  { section179, convention }: ReturnScope,
+  { section179, convention, classElectedOut }: ReturnScope,
 ): Outcome {
   if (section179.kind === "gap" && section179.factKeys.includes(fact.key)) return section179.reason;
   if (section179.kind === "waits" && section179.factKeys.includes(fact.key)) {
@@ -56,6 +59,7 @@ function outcomeOf(
   return figure(fact.value, inputs, {
     section179: amounts ?? new Map(),
     convention: typeof convention === "string" ? convention : undefined,
+    classElectedOut,
   });
 }
 
