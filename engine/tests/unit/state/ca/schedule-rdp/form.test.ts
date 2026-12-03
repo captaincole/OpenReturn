@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import { bindingKind } from "../../../../../src/engine.js";
 import {
   CA_FILING_STATUS_KEY,
+  RDP_COMMUNITY_INCOME_SPLIT_KEY,
   RDP_PARTNER_RETURN_KEY,
   SPOUSE_KEYS,
   makeTraditionalIraFactKey,
@@ -75,6 +76,15 @@ function evaluate(facts: TaxFactRow[] = base.facts, decisions: AIDecisionRow[] =
 
 const LINE_27_D = "1.part1_section_c.27_federal_agi_col_d";
 
+/* A separate return whose federal return already reports half of the community income (no Form 8958). */
+const communitySplit: TaxFactRow = {
+  ...base.facts[0]!,
+  id: "f-community-split",
+  key: RDP_COMMUNITY_INCOME_SPLIT_KEY,
+  category: "other",
+  value: true,
+};
+
 describe("Schedule RDP: who files", () => {
   it("files when the California status is married/RDP and the federal one single", () => {
     expect(evaluate().files("schedule-rdp")).toBe(true);
@@ -100,7 +110,7 @@ describe("Schedule RDP: who files", () => {
         RDP_PARTNER_RETURN_KEY,
         rdpAdjustmentKey("b5"),
         rdpAdjustmentKey("c20"),
-      ),
+      ).concat(communitySplit),
       withDecisions({ "decisions.scope.must_file_schedule_rdp": true }),
     );
     expect(run.files("schedule-rdp")).toBe(true);
@@ -122,6 +132,7 @@ describe("Schedule RDP: who files", () => {
         category: "other",
         value: -1253,
       },
+      communitySplit,
     ]);
     expect(run.value("schedule-rdp", "0.part1_section_a.7a_capital_gain_or_loss_col_d")).toBe(
       -1500,

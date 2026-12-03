@@ -6,18 +6,25 @@
  * the engine cannot sort it, or undefined while a line waits.
  */
 
-import { atLeast, numberOrBlank, sum } from "../../money.js";
+import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
+import type { Form4684FilingInfo } from "../4684/filingInfo.js";
+import { scheduleALine16FromForm4684 } from "../4684/receivers.js";
 import type { Form4797FilingInfo } from "../4797/filingInfo.js";
 import { scheduleDGainFromForm4797 } from "../4797/receivers.js";
 import { line8aHold, type Info as NolDeductionInfo } from "../schedule-1/nolDeduction.js";
+import type { ScheduleAFilingInfo } from "../schedule-a/filingInfo.js";
+import type { FarmingInfo } from "./farming.js";
 import type { Form172FilingInfo } from "./filingInfo.js";
 import { isGap, type Amount, type PartIInputs } from "./lines.js";
 
 export type Info = Form172FilingInfo &
+  FarmingInfo &
   NolDeductionInfo &
   Form4797FilingInfo &
+  Pick<Form4684FilingInfo, "form4684SectionB"> &
+  Pick<ScheduleAFilingInfo, "netQualifiedDisasterLoss" | "impairmentRelatedWorkExpenses"> &
   Pick<Form1040FilingInfo, "useItemizedDeductions" | "increasedStandardDeduction">;
 export type Read = Record<string, unknown>;
 
@@ -88,6 +95,8 @@ export const CAPITAL_OTHER_FORMS_GAP =
   "Schedule D holds a gain or loss from another form or a K-1 (lines 4, 5, 12, or line 11 beyond Form 4797) that the instructions do not sort into business and nonbusiness capital gains and losses.";
 export const CAPITAL_NETTED_GAP =
   "The stated business capital gain or loss is more than the Schedule D lines on its side hold, so lines 2, 3, 11 and 12 cannot be sorted.";
+export const CARRYOVER_PART_GAP =
+  "The stated business part of the capital loss carryover is more than the carryover on Schedule D lines 6 and 14.";
 export const CAPITAL_TOTAL_GAP =
   "The Schedule D lines the engine sorts do not add up to Schedule D line 16, so lines 2, 3, 11 and 12 cannot be sorted.";
 export const STATE_INCOME_TAX_GAP =
@@ -123,14 +132,16 @@ function withoutScheduleD(form: Read): CapitalInputs {
 }
 
 /*
- * Lines 2, 3, 11, 12 and 16 from Schedule D. Sales of investments, capital
- * gain distributions (line 13) and the carryovers (lines 6 and 14) are
- * nonbusiness; Form 4797's section 1231 gain on line 11 is a business capital
- * gain; the stated business capital gain or loss (the Form 461 answer) moves
- * from the sales to lines 11 and 12. A Schedule D line is a net of its rows,
- * so line 2 adds the lines below 0 and line 3 the lines above 0 (QUESTIONS.md).
+ * Lines 2, 3, 11, 12 and 16 from Schedule D. Sales of investments and capital
+ * gain distributions (line 13) are nonbusiness; Form 4797's section 1231 gain
+ * on line 11 is a business capital gain; the stated business capital gain or
+ * loss (the Form 461 answer) moves from the sales to lines 11 and 12. The
+ * carryovers (lines 6 and 14) are nonbusiness but for their stated business
+ * part, which moves to line 11 (cfr-26-2025::sec::s1.172-3::b). A Schedule D
+ * line is a net of its rows, so line 2 adds the lines below 0 and line 3 the
+ * lines above 0 (QUESTIONS.md). Undefined while the business part waits.
  */
-function scheduleDInputs(form: Read, info: Info, line16: number): CapitalInputs {
+function scheduleDInputs(form: Read, info: Info, line16: number): CapitalInputs | undefined {
   const read = (line: string) => sum(form[`${SCHEDULE_D}${line}`]);
   const from4797 = scheduleDGainFromForm4797(info);
   if (isGap(from4797)) return everyCapitalLine(from4797);
@@ -139,15 +150,17 @@ function scheduleDInputs(form: Read, info: Info, line16: number): CapitalInputs 
     return everyCapitalLine(unsupported(CAPITAL_OTHER_FORMS_GAP));
   }
   const sales = SALE_LINES.map(read);
-  const losses =
-    sum(...sales.map((net) => atLeast(0, -net))) +
-    read("0.line.6_short_term_loss_carryover") +
-    read("0.line.14_long_term_loss_carryover");
+  const carryovers =
+    read("0.line.6_short_term_loss_carryover") + read("0.line.14_long_term_loss_carryover");
+  const carriedBusiness = carryovers > 0 ? info.form172?.businessCapitalLossCarryover : 0;
+  if (carriedBusiness === undefined) return undefined;
+  if (carriedBusiness > carryovers) return everyCapitalLine(unsupported(CARRYOVER_PART_GAP));
+  const losses = sum(...sales.map((net) => atLeast(0, -net))) + carryovers;
   const gains =
     sum(...sales.map((net) => atLeast(0, net))) + read("0.line.13_capital_gain_distributions");
   const business = info.form172?.businessCapitalNet ?? 0;
   const businessGain = atLeast(0, business);
-  const businessLoss = atLeast(0, -business);
+  const businessLoss = atLeast(0, -business) + roundDollars(carriedBusiness);
   if (businessGain > gains || businessLoss > losses) {
     return everyCapitalLine(unsupported(CAPITAL_NETTED_GAP));
   }
@@ -170,9 +183,32 @@ export function capitalInputs(form: Read, info: Info): CapitalInputs | undefined
 }
 
 /*
+ * The business deductions on Schedule A line 16: the net qualified disaster
+ * loss, impairment-related work expenses (work as an employee), and casualty
+ * losses of income-producing property (Form 4684 lines 32 and 38b, Form 4797
+ * line 18a). Section 172(d)(4)(C): "any deduction for casualty or theft losses
+ * allowable under paragraph (2) or (3) of section 165(c) shall be treated as
+ * attributable to the trade or business" (usc-26-2025::sec::s172::d-4-C).
+ * Gambling losses, the line's other entry, stay nonbusiness.
+ */
+function businessLine16(form: Read, info: Info): number {
+  const line18a = numberOrBlank(form["form-4797.0.line.18a_loss_form_4684_income_producing"]);
+  const casualty = scheduleALine16FromForm4684(info, line18a);
+  return roundDollars(
+    sum(
+      info.netQualifiedDisasterLoss,
+      info.impairmentRelatedWorkExpenses,
+      casualty.form4684,
+      casualty.form4797,
+    ),
+  );
+}
+
+/*
  * Line 6: the standard deduction, or the itemized deductions less the
- * casualty and theft loss (a federally declared disaster loss is a business
- * deduction), plus the nonbusiness adjustments (::line-6-nonbusiness-deductions::b01).
+ * casualty and theft losses (a federally declared disaster loss is a business
+ * deduction, and so are the business parts of line 16), plus the nonbusiness
+ * adjustments (::line-6-nonbusiness-deductions::b01, ::b02).
  */
 export function nonbusinessDeductions(form: Read, info: Info, deduction: number): Amount {
   const adjustments = sum(...NONBUSINESS_ADJUSTMENTS.map((id) => form[id]));
@@ -185,7 +221,8 @@ export function nonbusinessDeductions(form: Read, info: Info, deduction: number)
   if (!salesTax && sum(form["schedule-a.0.line.5a_state_local_income_or_sales_tax"]) > 0) {
     return unsupported(STATE_INCOME_TAX_GAP);
   }
-  return deduction - sum(form["schedule-a.0.line.15_casualty_theft_loss"]) + adjustments;
+  const casualty = sum(form["schedule-a.0.line.15_casualty_theft_loss"]);
+  return deduction - casualty - businessLine16(form, info) + adjustments;
 }
 
 /* Line 7; the gap when the return holds income the instructions do not sort. */

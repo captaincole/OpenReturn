@@ -67,7 +67,8 @@ describe("the resolver asks Part II's answers only while an NOL can exist", () =
   it("edarra: a farm loss below her salary asks nothing", () => {
     const facts = without(edarra, NOL_KEYS.waiveFarmingCarryback);
     const info = resolve172Info(inputsOf(edarra, facts));
-    expect(info.mustFile?.["form-172"]?.value).toBe(true);
+    // The resolver does not file the form: its lines do (whoFilesByLines.ts).
+    expect(info.mustFile?.["form-172"]?.value).toBe(false);
     expect(info.form172?.farmLoss).toBe(true);
     expect(info.form172?.nolRuledOut).toBe(true);
     expect(info.missingInputs?.["form-172"]).toEqual([]);
@@ -103,6 +104,7 @@ const MISSED: Record<string, unknown> = {
 
 const figures = (changes: Partial<Form172Figures>): Form172Figures => ({
   farmLoss: true,
+  farmKeys: [],
   nolRuledOut: false,
   passThroughOnReturn: false,
   businessCapitalNet: 0,

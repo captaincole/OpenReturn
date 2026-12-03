@@ -30,8 +30,9 @@ const bool = (inputs: ResolverInputs, key: string): boolean | undefined => {
 };
 
 /*
- * Every asset counts toward the threshold, those reported on Form 3520, 3520-A,
- * 5471, 8621 or 8865 too (irs-8938-inst-2025::sec::special-rules::b01).
+ * Every asset passed in counts toward the threshold, those reported on Form
+ * 3520, 3520-A, 5471, 8621 or 8865 too (irs-8938-inst-2025::sec::special-rules::b01).
+ * A possession resident's own assets are left out before (assetsCounted.ts).
  */
 function outcomeFor(
   assets: ReadonlyArray<ForeignFinancialAssetFact>,

@@ -1,4 +1,5 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { AdoptionAddBack } from "./line9Gaps.js";
 import type { Line6Worksheet, PhaseOutLimits } from "./lines.js";
 
 /* One row of line 1: column (a) and the two lines of column (b). */
@@ -28,6 +29,13 @@ export interface SavingsBondExclusion {
    * (irs-8815-form-2025::sec::step-action::b02). Undefined with none stated.
    */
   line9EducatorExpenses?: number;
+  /* Form 8839 Part III's excluded benefits, added back on line 9 (line9Gaps.ts). */
+  adoption?: AdoptionAddBack;
+  /*
+   * A bona fide resident of Puerto Rico: the income excluded (section 933), whole
+   * dollars, added on line 9; "waits" while the residence fact has no amount.
+   */
+  puertoRicoExcluded?: number | "waits";
 }
 
 export interface Form8815FilingInfo extends BaseFilingInfo {

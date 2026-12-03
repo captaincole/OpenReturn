@@ -7,13 +7,15 @@
 import { describe, expect, it } from "vitest";
 import {
   makeRetirementDistributionFactKey,
+  makeRothContributionFor2020OrEarlierKey,
+  makeRothIraFactKey,
   makeTraditionalIraFactKey,
   type TraditionalIraFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import type { IraHolder } from "../../../../src/federal/8606/filingInfo.js";
 import { partIFigures, partIIFigures, statedLine1 } from "../../../../src/federal/8606/lines.js";
-import { partIIIFigures } from "../../../../src/federal/8606/partIII.js";
+import { line16Of, partIIIFigures } from "../../../../src/federal/8606/partIII.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { aeronScenario as base } from "../../../scenarios/synthetic/aeron/index.js";
 
@@ -164,5 +166,147 @@ describe("Form 8606 answers", () => {
     const result = run.field("form-8606", "1.line.15b_qualified_disaster_distributions");
     expect(result?.ok).toBe(false);
     expect(isGap(result)).toBe(false);
+  });
+});
+
+describe("8606-F1: what line 7 leaves out (irs-8606-inst-2025::sec::line-7::b01)", () => {
+  const LINE_7 = "0.line.7_traditional_ira_distributions";
+  /* A $6,000 2025 contribution returned by the due date with $120 of earnings: code 8, IRA box checked. */
+  const returned = {
+    key: makeRetirementDistributionFactKey("lake-mead-trust", "returned"),
+    value: {
+      payerName: "Lake Mead Trust Company",
+      owner: "taxpayer",
+      box1: 6120,
+      box2a: 120,
+      box7: "8",
+      box7IraSepSimple: true,
+    },
+  };
+  const template = base.facts.find((fact) => fact.key === TAXPAYER)!;
+  const extra = (key: string, value: unknown, category = "retirement"): TaxFactRow => ({
+    ...template,
+    id: `f-${key}`,
+    key,
+    category,
+    value,
+  });
+
+  it("a returned contribution (code 8) is not on line 7; its earnings stay on line 4b", () => {
+    const run = evaluate([...base.facts, extra(returned.key, returned.value)]);
+    expect(run.value("form-8606", LINE_7)).toBe(17000);
+    expect(run.value("form-1040", "line.4a")).toBe(48050 + 6120);
+    expect(run.value("form-1040", "line.4b")).toBe(30499 + 120);
+  });
+
+  it("a returned contribution with one Form 8606 filer: line 4b is line 15c plus the earnings", () => {
+    const isSpouse = (fact: TaxFactRow) =>
+      fact.key === SPOUSE ||
+      fact.key.startsWith("roth_ira.spouse") ||
+      (fact.value as { owner?: string } | null)?.owner === "spouse" ||
+      fact.key.includes("roth_contribution_2020_or_earlier.spouse");
+    const alone = base.facts.filter((fact) => !isSpouse(fact));
+    const plain = evaluate(alone);
+    const run = evaluate([...alone, extra(returned.key, returned.value)]);
+    expect(run.filers.map((holder) => holder.owner)).toEqual(["taxpayer"]);
+    expect(run.value("form-8606", LINE_7)).toBe(plain.value("form-8606", LINE_7));
+    expect(run.value("form-1040", "line.4b")).toBe(
+      (plain.value("form-1040", "line.4b") as number) + 120,
+    );
+  });
+
+  it("a qualified HSA funding distribution is not on line 7", () => {
+    const funding = extra("hsa.qualified_funding_distribution", 1000, "hsa");
+    const run = evaluate([...base.facts, funding]);
+    expect(run.value("form-8606", LINE_7)).toBe(16000);
+  });
+});
+
+describe("8606-F2: an inherited IRA does not share the person's own basis", () => {
+  /* $20,000 from a parent's traditional IRA, no basis: code 4, IRA box checked. */
+  const inherited: TaxFactRow = {
+    ...base.facts.find((fact) => fact.key === TAXPAYER)!,
+    id: "f-inherited",
+    key: makeRetirementDistributionFactKey("granite-trust", "inherited"),
+    value: {
+      payerName: "Granite Trust Company",
+      owner: "taxpayer",
+      box1: 20000,
+      box2a: 20000,
+      box7: "4",
+      box7IraSepSimple: true,
+    },
+  };
+
+  it("the code 4 row is not on line 7, and all of it stays on line 4b (Pub. 590-B)", () => {
+    const run = evaluate([...base.facts, inherited]);
+    expect(run.value("form-8606", "0.line.7_traditional_ira_distributions")).toBe(17000);
+    expect(run.value("form-1040", "line.4b")).toBe(30499 + 20000);
+  });
+});
+
+describe("8606-F5: line 20 needs a Roth IRA contribution for 1998 through 2020 (line-20::b01)", () => {
+  const rothKey = makeRetirementDistributionFactKey("black-mountain", "roth");
+  const by2020 = makeRothContributionFor2020OrEarlierKey("spouse");
+  /* Ilvane takes $30,000 (code J) and states $10,000 of first-time homebuyer expenses. */
+  const homebuyer = (answer: boolean | undefined) =>
+    factsWith({
+      [rothKey]: {
+        ...(base.facts.find((fact) => fact.key === rothKey)!.value as object),
+        box1: 30000,
+        box7: "J",
+      },
+      [makeRothIraFactKey("spouse")]: {
+        ...(base.facts.find((fact) => fact.key === makeRothIraFactKey("spouse"))!.value as object),
+        firstTimeHomebuyerExpenses: 10000,
+      },
+      [by2020]: answer,
+    });
+
+  /* Ilvane's copy is the second; only the first copy is evaluated, so read her figures. */
+  const ilvaneFigures = (run: ReturnType<typeof evaluate>) => {
+    const ilvane = run.filers[1]!;
+    return partIIIFigures(ilvane.rothRows, ilvane.roth!, undefined, line16Of(ilvane.ira));
+  };
+
+  it("no contribution for 2020 or earlier: line 20 is 0, line 25c 12,450", () => {
+    const run = evaluate(homebuyer(false));
+    // 30,000 − 4,500 = 25,500; 25,500 − (6,000 + 7,050) = 12,450.
+    const figures = ilvaneFigures(run);
+    expect([figures.line20, figures.line21, figures.line25c]).toEqual([0, 30000, 12450]);
+    expect(run.value("form-1040", "line.4b")).toBe(30499 + 12450);
+  });
+
+  it("with one: line 20 is 10,000 and line 25c 2,450", () => {
+    const run = evaluate(homebuyer(true));
+    const figures = ilvaneFigures(run);
+    expect([figures.line20, figures.line25c]).toEqual([10000, 2450]);
+    expect(run.value("form-1040", "line.4b")).toBe(30499 + 2450);
+  });
+
+  it("without the answer: the form asks for it and line 4b waits", () => {
+    const run = evaluate(homebuyer(undefined));
+    expect(run.missing).toContain(by2020);
+    expect(run.value("form-1040", "line.4b")).toBeUndefined();
+    expect(ilvaneFigures(run).line25c).toBeUndefined();
+  });
+});
+
+describe("8606-F4: a Roth IRA distribution that is all rolled over", () => {
+  const rothAnswersKey = makeRothIraFactKey("spouse");
+  /* Ilvane rolled her $4,000 code T distribution over within 60 days and states no basis. */
+  const rolledOver = factsWith({
+    [rothAnswersKey]: { notOnLine19: 4000 },
+  });
+
+  it("is not taxable, and nothing is asked: line 4b keeps 12,909 + 17,540 + 50", () => {
+    const run = evaluate(rolledOver);
+    expect(run.missing).toEqual([]);
+    expect(run.value("form-1040", "line.4b")).toBe(30499);
+  });
+
+  it("does not make the person a filer for Part III (who-must-file::b02)", () => {
+    const run = evaluate(rolledOver);
+    expect(run.filers[1]?.rothDistribution).toBe(false);
   });
 });

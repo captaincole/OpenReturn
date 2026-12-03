@@ -153,12 +153,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
     },
     renderedChecked: ["schedule-1.0.line.4_form_4797"],
   },
-  // MANUAL EDIT: files by its fallback (a rental loss); line 1 is AGI less the standard deduction.
-  "form-172": {
-    engineFields: {
-      "form-172.0.part1.1_agi_less_deductions": 126250,
-    },
-  },
   "schedule-e": {
     engineFields: {
       // Line 2 — Fair Rental Days (Property A)

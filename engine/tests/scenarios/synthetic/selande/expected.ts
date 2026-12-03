@@ -156,12 +156,6 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "schedule-se.0.line.13": 11728,
     },
   },
-  "form-172": {
-    engineFields: {
-      // Line 1 — AGI less the standard deduction: above 0, so no net operating loss
-      "form-172.0.part1.1_agi_less_deductions": 120132,
-    },
-  },
   "form-8995": {
     engineFields: {
       // Line 1i — (c) Qualified business income or (loss)

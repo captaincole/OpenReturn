@@ -7,6 +7,8 @@ import { unsupported } from "../../types.js";
 import { socialSecurityTaxable } from "../../worksheets/socialSecurityBenefits.js";
 import { files2555 } from "../2555/results.js";
 import { files4563, form4563Line15Total, incomeNotExcludedGap } from "../4563/results.js";
+import type { Form8606FilingInfo } from "../8606/filingInfo.js";
+import { offLine7TaxableOfPartIFilers } from "../8606/lines.js";
 import { line1fFrom8839, socialSecurityGapFrom8839 } from "../8839/receivers.js";
 import { expatriationIncomeGap } from "../8854/gaps.js";
 import { line4bWithFundingDistribution } from "../8889/receivers.js";
@@ -184,12 +186,21 @@ export function line4b(form: Form, info: Form1040FilingInfo) {
   );
 }
 
+/*
+ * A Part I filer's returned 2025 contributions and inherited IRA distributions
+ * are not on Form 8606 line 7; their taxable part goes on line 4b (8606
+ * lines.ts). The full filing info carries Form 8606's filers.
+ */
+const offForm8606 = (info: Form1040FilingInfo) =>
+  offLine7TaxableOfPartIFilers((info as Form1040FilingInfo & Form8606FilingInfo).form8606Filers);
+
 function line4bFromRows(form: Form, info: Form1040FilingInfo) {
   const ira = info.iraDistributions;
   if (ira?.taxable === undefined) return undefined;
   if (ira.form8606Filers === 0) return roundDollars(ira.taxable);
+  const taxable = ira.taxable + offForm8606(info);
   // Only the first Form 8606 copy is evaluated, so two filers read both forms' figures.
-  if (ira.form8606Filers > 1) return line4bOfTwoFilers(ira.taxable, ira.form8606BothFilers);
+  if (ira.form8606Filers > 1) return line4bOfTwoFilers(taxable, ira.form8606BothFilers);
   if (ira.form8606PartI && ira.form8606Line1Gap) return unsupported(ira.form8606Line1Gap);
   const line15c = form["form-8606.1.line.15c_taxable_traditional_distributions"];
   const line16 = form["form-8606.1.line.16_net_amount_converted"];
@@ -198,7 +209,7 @@ function line4bFromRows(form: Form, info: Form1040FilingInfo) {
   if (typeof line16 === "number" && typeof line18 !== "number") return undefined;
   // 8606 inst. line 18: zero or less is not included on line 4b.
   const fromPartI = ira.form8606PartI ? line15c : 0;
-  return roundDollars(sum(ira.taxable, fromPartI, atLeast(0, line18 ?? 0)));
+  return roundDollars(sum(taxable, fromPartI, atLeast(0, line18 ?? 0)));
 }
 
 function line4bOfTwoFilers(taxable: number, both: IraLine["form8606BothFilers"]) {

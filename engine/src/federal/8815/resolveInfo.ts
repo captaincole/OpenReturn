@@ -1,6 +1,8 @@
 import {
+  getPuertoRicoResidence,
   getSavingsBondCashedFacts,
   getSavingsBondExpenseFacts,
+  PUERTO_RICO_RESIDENCE_KEY,
   type SavingsBondCashedFact,
 } from "../../facts/index.js";
 import type { MustFileResolution } from "../../filingInfo.js";
@@ -8,7 +10,7 @@ import { atLeast, roundDollars, sum } from "../../money.js";
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { educatorExpenseDeduction } from "../schedule-1/adjustments.js";
 import type { Form8815FilingInfo, SavingsBondExclusion } from "./filingInfo.js";
-import { line9Gap, readsIraDeduction } from "./line9Gaps.js";
+import { adoptionAddBack, line9Gap, readsIraDeduction } from "./line9Gaps.js";
 import {
   bondQualifies,
   expenseLines,
@@ -22,6 +24,17 @@ function limitsFor(status: string | undefined): PhaseOutLimits | undefined {
   if (status === "single" || status === "head_of_household") return PHASE_OUT_2025.single;
   if (status === "qualifying_surviving_spouse") return PHASE_OUT_2025.single;
   return undefined;
+}
+
+/*
+ * Line 9 adds "Any exclusion of income from Puerto Rico"
+ * (irs-8815-form-2025::sec::step-action::b03): the excluded income of the
+ * puerto_rico.residence fact, the Schedule 8812 line 2a amount.
+ */
+function puertoRicoExcluded(inputs: ResolverInputs): number | "waits" | undefined {
+  const residence = getPuertoRicoResidence(inputs.facts);
+  if (residence === undefined) return undefined;
+  return residence.excludedIncome === undefined ? "waits" : roundDollars(residence.excludedIncome);
 }
 
 export interface SavingsBondExclusionScope {
@@ -65,6 +78,8 @@ export function savingsBondExclusionScope(inputs: ResolverInputs): SavingsBondEx
     line9EducatorExpenses: roundDollars(
       educatorExpenseDeduction(inputs, status === "married_filing_jointly"),
     ),
+    adoption: adoptionAddBack(inputs),
+    puertoRicoExcluded: puertoRicoExcluded(inputs),
   };
   const line4 = expenseLines(exclusion.line2, exclusion.line3, exclusion.worksheet).line4;
   const resolution = resolveMustFile(inputs.decisionByKey, {
@@ -96,8 +111,13 @@ export function largestSavingsBondExclusion(scope: SavingsBondExclusionScope): n
 
 export function resolve8815Info(inputs: ResolverInputs): Form8815FilingInfo {
   const scope = savingsBondExclusionScope(inputs);
+  const files = filesForm8815(scope);
+  const puertoRicoAnswer =
+    files && scope.exclusion.puertoRicoExcluded === "waits" ? [PUERTO_RICO_RESIDENCE_KEY] : [];
   return {
     mustFile: { "form-8815": scope.resolution },
+    // Line 9's Puerto Rico income (the residence fact's amount).
+    missingInputs: { "form-8815": puertoRicoAnswer },
     savingsBondExclusion: scope.exclusion,
   };
 }
