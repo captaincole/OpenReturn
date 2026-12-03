@@ -1,9 +1,9 @@
 # Law audit: findings
 
-This document lists where the engine's form rules and the official texts do not agree, across **68 audited forms** so far (44 federal, 24 California — **100% of all 43 Federal Tier 1 forms and 100% of all 22 California Tier 1 forms**, plus Schedule RDP, Form 8863, and FTB 3514). Nothing in the engine was changed. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
+This document lists where the engine's form rules and the official texts do not agree, across **92 audited forms** so far (68 federal, 24 California — **100% of all 65 Tier 1 forms** plus 27 additional Federal & California forms). Nothing in the engine was changed. The list of all 257 forms and their audit state is in [tracking.md](tracking.md). The method and its test run are in [pilot.md](pilot.md).
 
-- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Chunks 2–4 (Waves 1–7, 52 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587, 100% form-rule coverage).
-- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (1,308 law sections read so far).
+- Audit dates: Chunk 1 on 2026-11-27 (`main` after PR #408); Chunks 2–5 (Waves 1–10, 76 forms) on 2026-11-30 to 2026-12-02 (`main` after PR #587, 100% form-rule coverage).
+- Texts: the 2025 form faces, instructions and publications in the corpus, the Internal Revenue Code, 26 CFR Parts 1 and 301, and California's Revenue and Taxation Code in the law library (1,505 law sections read so far).
 
 ## How a finding was made
 
@@ -95,13 +95,22 @@ The instructions of these forms hold worked examples with their results. The mat
 
 | Form | Class 1 | Class 2 | Class 3 | Class 4 | Worked examples in the instructions |
 | --- | --- | --- | --- | --- | --- |
+| Form 172 | 12 | 5 | 4 | 0 | 3 |
 | Form 461 | 5 | 1 | 2 | 1 | 0 |
 | FTB 540 | 17 | 6 | 2 | 0 | 4 |
 | FTB 540NR | 16 | 3 | 3 | 0 | 1 |
+| Form 970 | 2 | 1 | 2 | 0 | 0 |
+| Form 982 | 2 | 3 | 3 | 0 | 4 |
 | Form 1040 | 34 | 11 | 8 | 0 | 9 |
+| Form 1065-SCHEDULE-D | 0 | 6 | 3 | 0 | 7 |
 | Form 1116 | 8 | 2 | 4 | 1 | 6 |
+| Form 1310 | 5 | 1 | 0 | 0 | 2 |
+| Form 2106 | 11 | 4 | 6 | 0 | 2 |
+| Form 2120 | 4 | 0 | 3 | 1 | 5 |
 | Form 2210 | 13 | 4 | 6 | 0 | 8 |
+| Form 2210-F | 2 | 2 | 2 | 0 | 0 |
 | Form 2441 | 3 | 1 | 1 | 0 | 7 |
+| Form 3115 | 14 | 3 | 9 | 2 | 8 |
 | FTB 3461 | 7 | 0 | 2 | 0 | 0 |
 | FTB 3510 | 4 | 1 | 5 | 0 | 0 |
 | FTB 3514 | 4 | 1 | 3 | 0 | 1 |
@@ -115,9 +124,16 @@ The instructions of these forms hold worked examples with their results. The mat
 | FTB 3805P | 13 | 3 | 6 | 0 | 0 |
 | FTB 3840 | 3 | 2 | 5 | 0 | 2 |
 | FTB 3885A | 7 | 0 | 0 | 0 | 0 |
+| Form 3903 | 2 | 5 | 3 | 0 | 0 |
+| Form 4137 | 4 | 0 | 2 | 1 | 2 |
+| Form 4547 | 5 | 1 | 5 | 1 | 3 |
 | Form 4562 | 18 | 8 | 15 | 0 | 2 |
+| Form 4684 | 3 | 1 | 3 | 1 | 4 |
 | Form 4797 | 7 | 1 | 8 | 1 | 2 |
+| Form 4835 | 1 | 0 | 3 | 2 | 0 |
 | Form 4952 | 5 | 1 | 0 | 0 | 3 |
+| Form 4970 | 3 | 8 | 6 | 0 | 0 |
+| Form 4972 | 4 | 1 | 5 | 0 | 1 |
 | Form 5329 | 11 | 1 | 8 | 0 | 2 |
 | Form 5695 | 8 | 7 | 9 | 0 | 2 |
 | FTB 5805 | 9 | 1 | 1 | 0 | 1 |
@@ -126,7 +142,15 @@ The instructions of these forms hold worked examples with their results. The mat
 | Form 6252 | 1 | 6 | 4 | 0 | 0 |
 | Form 6781 | 1 | 0 | 0 | 0 | 0 |
 | Form 7203 | 6 | 3 | 6 | 0 | 0 |
+| Form 7206 | 2 | 3 | 5 | 1 | 0 |
+| Form 7217 | 3 | 2 | 3 | 0 | 2 |
+| Form 8082 | 6 | 2 | 1 | 0 | 1 |
+| Form 8275 | 1 | 1 | 1 | 0 | 1 |
+| Form 8275-R | 2 | 1 | 0 | 0 | 0 |
 | Form 8283 | 11 | 2 | 1 | 0 | 7 |
+| Form 8332 | 5 | 0 | 0 | 0 | 1 |
+| Form 8379 | 5 | 2 | 4 | 1 | 0 |
+| Form 8396 | 2 | 2 | 4 | 0 | 4 |
 | Form 8582 | 4 | 1 | 1 | 1 | 13 |
 | Form 8582-CR | 6 | 6 | 8 | 0 | 2 |
 | Form 8606 | 6 | 2 | 3 | 1 | 6 |
@@ -163,7 +187,241 @@ The instructions of these forms hold worked examples with their results. The mat
 | Schedule RDP (California) | 11 | 3 | 5 | 0 | 4 |
 | Schedule S (California) | 3 | 0 | 4 | 2 | 0 |
 | Schedule SE | 3 | 2 | 1 | 1 | 0 |
-| **All** | **517** | **170** | **282** | **24** | |
+| **All** | **617** | **224** | **359** | **34** | |
+
+## Form 172
+
+### Class 1: the texts agree and the engine does something else or less
+
+**172-F1** (high confidence). Form 172 must-file trigger omits modeled Form 4797, Form 4835, Form 2106, and Form 3903 loss/deduction sources.
+
+- Text, `irs-172-inst-2025::sec::general-instructions::b01`: "To have an NOL, your loss must generally be caused by deductions from your: • Trade or business, • Work as an employee (although not deductible for most taxpayers for 2018 through 2025), • Casualty and theft losses resulting from a federally declared disaster,"
+- Text, `irs-172-inst-2025::sec::general-instructions::b01`: "• Moving expenses (although not deductible for most taxpayers for 2018 through 2025), or • Rental property."
+- Text, `cfr-26-2025::sec::s1.172-3::a-3-i`: "Wages and salary constitute income attributable to the taxpayer's trade or business for such purposes."
+- Engine: mustFileOf triggers Form 172 only on businessLossesWithoutIncome (Schedule C, Schedule E Part I rentals, Schedule F, K-1 business losses, and stated other business loss) or any casualty event fact. It omits modeled NOL-generating sources: Form 4797 ordinary business losses (Schedule 1 line 4), Form 4835 farm rental losses (Schedule E line 40), Form 2106 employee business expenses (Schedule 1 line 12 and Schedule A line 16), and Form 3903 Armed Forces moving expenses (Schedule 1 line 14).
+- Effect: A single taxpayer with $10,000 wages, $15,750 standard deduction, and a $50,000 Form 4797 ordinary business loss (or $20,000 Form 3903 Armed Forces moving expenses, or a $30,000 Form 4835 farm rental loss, or $15,000 Form 2106 performing-artist expenses) has no Schedule C/E-Part-I/F/K-1 loss or casualty event fact, so Form 172 does not file and a $40,000 NOL (Form 4797 case) is omitted.
+- Who meets this: rare
+- Code: `engine/src/federal/172/resolveInfo.ts:28`
+- Note from the check: Confirmed in 172/resolveInfo.ts:28-47, 461/resolveInfo.ts:108-119, and passThrough/receipts.ts:124-146: mustFileOf checks only Schedule C, Schedule E Part I rentals, Schedule F, K-1 business losses, stated line 8 loss, and casualty events, omitting modeled Form 4797, Form 4835, Form 2106, and Form 3903 loss/deduction sources.
+
+**172-F2** (high confidence). Part I line 6 fails to exclude itemizers' net qualified disaster losses and impairment-related work expenses on Schedule A line 16.
+
+- Text, `usc-26-2025::sec::s172::d-4-C`: "(C) any deduction for casualty or theft losses allowable under paragraph (2) or (3) of section 165(c) shall be treated as attributable to the trade or business; and"
+- Text, `cfr-26-2025::sec::s1.172-3::a-3-iii`: "Any deduction allowable under section 165(c)(3) for losses of property not connected with a trade or business shall not be considered, for purposes of section 172(d)(4), to be a nonbusiness deduction but shall be treated as a deduction attributable to the taxpayer's trade or business."
+- Text, `cfr-26-2025::sec::s1.172-3::a-3-i`: "Wages and salary constitute income attributable to the taxpayer's trade or business for such purposes."
+- Text, `irs-172-face-2025::sec::face-part-i::b01`: "6 Nonbusiness deductions (see instructions). Enter as a positive number"
+- Engine: For itemizers without state income tax on Schedule A line 5a, nonbusinessDeductions computes `deduction - sum(form["schedule-a.0.line.15_casualty_theft_loss"]) + adjustments`. However, engine/src/federal/schedule-a/bindings.ts:43-58 places an itemizer's net qualified disaster loss (from Form 4684 line 15) and impairment-related work expenses (from Form 2106) on Schedule A line 16, not line 15, so both business deductions remain in Part I line 6 as nonbusiness deductions with no guard.
+- Effect: An itemizer with $20,000 wages, $0 nonbusiness income, $25,000 nonbusiness itemized deductions, and a $30,000 net qualified disaster loss on Schedule A line 16 (total Schedule A = $55,000; Form 172 line 1 = -$35,000): line 6 should be $25,000 (line 9 = $25,000, line 24 NOL = -$10,000), but the engine enters $55,000 on line 6 and line 9, eliminating the entire $10,000 NOL.
+- Who meets this: rare
+- Code: `engine/src/federal/172/reads.ts:188`
+- Note from the check: Confirmed in 172/reads.ts:188 and schedule-a/bindings.ts:39-59: nonbusinessDeductions subtracts only Schedule A line 15, leaving itemizers' net qualified disaster losses and impairment-related work expenses on Schedule A line 16 inside Part I line 6 as nonbusiness deductions.
+
+**172-F4** (medium confidence). Farming loss carryback omits farming-attributable Schedule 1 line 17 and line 15 deductions.
+
+- Text, `irs-172-inst-2025::sec::when-to-use-an-nol::b02`: "• The amount that would be the NOL for the tax year if only income and deductions from farming businesses (as defined in section 263A(e)(4)) were taken into account, or • The NOL for the tax year."
+- Text, `usc-26-2025::sec::s172::b-1-B-ii`: "(I) the amount which would be the net operating loss for the taxable year if only income and deductions attributable to farming businesses (as defined in section 263A(e)(4)) are taken into account, or (II) the amount of the net operating loss for such taxable year."
+- Engine: After guarding Schedule K-1 and Form 4797 (figures.ts:71), farmingLossOf sets the farming loss solely to `Math.min(atLeast(0, -line6), nol)` from Schedule 1 line 6 (net Schedule F profit/loss), without adding farming-attributable Schedule 1 line 17 (Form 7206 self-employed health insurance established under a Schedule F farm) or line 15 (deductible SE tax on farming SE income).
+- Effect: A taxpayer with two Schedule F farms — Farm A profit +$30,000 with a $6,000 Form 7206 self-employed health insurance deduction on Schedule 1 line 17, and Farm B loss -$50,000 (plus a -$20,000 Schedule C loss so total NOL exceeds $26,000) — has Schedule 1 line 6 = -$20,000; the engine caps Part II line 1 at $20,000 instead of the $26,000 farming-only NOL ($6,000 understated).
+- Who meets this: rare
+- Code: `engine/src/federal/172/figures.ts:70`
+- Note from the check: Confirmed in 172/figures.ts:70-76 and 7206/plans.ts:79-83: farmingLossOf computes min(max(0, -schedule-1.0.line.6), nol) without including or guarding farming-attributable Schedule 1 line 17 (Form 7206) or line 15 (deductible SE tax) deductions.
+
+**172-F5** (high confidence). NOL carryover computation does not enforce the 20-year expiration period for pre-2018 NOLs.
+
+- Text, `usc-26-2025::sec::s172::b-1-A`: "(ii) except as provided in subparagraph (C)(ii), shall be a net operating loss carryover— (I) in the case of a net operating loss arising in a taxable year beginning before January 1, 2018, to each of the 20 taxable years following the taxable year of the loss, and (II) in the case of a net operating loss arising in a taxable year beginning after December 31, 2017, to each taxable year following the taxable year of the loss."
+- Engine: carryoverTotals rejects rows with yearOfLoss > 2024 and splits remaining rows at yearOfLoss < 2018 vs >= 2018, deducting all pre-2018 rows in full with no check that losses from 2004 or earlier expired after 20 taxable years.
+- Effect: A taxpayer with $100,000 taxable income and an expired $20,000 NOL carryover row from 2004 (last carryover year was 2024) has $20,000 deducted on 2025 Schedule 1 line 8a (reducing 2025 tax by $4,400 at 22%) and $20,000 added back on Form 172 Part I line 23.
+- Who meets this: rare
+- Code: `engine/src/federal/172/carryforward.ts:35`
+- Note from the check: Confirmed in 172/carryforward.ts:35-44: carryoverTotals rejects yearOfLoss > 2024 but imposes no 20-year expiration bound under IRC § 172(b)(1)(A)(ii)(I) (losses from 2004 or earlier expired before 2025).
+
+**172-F8** (high confidence). Schedule 1 line 8a taxable-income-before-NOL ignores upstream unsupported Schedule 1 lines and Form 2106 performing-artist AGI dependency.
+
+- Text, `irs-172-inst-2025::sec::how-to-carry-an-nol-back-or-forward::b02`: "b. 80% of the excess (if any) of taxable income computed without regard to deductions for NOLs, or Qualified Business Income (QBI), or section 250 deductions, over the NOLs carried to the year from tax years beginning before January 1, 2018."
+- Text, `usc-26-2025::sec::s172::a`: "(i) the aggregate amount of net operating losses arising in taxable years beginning after December 31, 2017, carried to such taxable year, or (ii) 80 percent of the excess (if any) of— (I) taxable income computed without regard to the deductions under this section and sections 199A and 250, over"
+- Engine: taxableIncomeBeforeNol (nolDeduction.ts:60-69) checks only that form-1040.line.12e is defined (which commits on pass 1 for any non-itemizer) and then calls sum(...) over Form 1040 and Schedule 1 lines without checking upstream Schedule 1 gaps/waits (such as info.farmIncomeGap, canceledDebtHold, line8pHold, foreignExclusionHold, form8992Line9Hold, or form4797SummaryGap), silently treating unsupported lines as $0. Also, agiItemsGap (nolDeduction.ts:44-53) omits form-2106 even though a qualified performing artist's Schedule 1 line 12 deduction depends on AGI via form-1040.line.9 (schedule-1/employeeBusinessExpenses.ts:39).
+- Effect: A non-itemizer with $100,000 wages, $15,750 standard deduction, a $50,000 post-2017 NOL carryover, and a -$90,000 Schedule F farm loss that triggers farmIncomeGap on Schedule 1 line 6: taxable income before NOL is -$5,750 (80% cap = $0, or line 8a should return unsupported), but taxableIncomeBeforeNol treats unsupported line 6 as $0 ($84,250 taxable income, 80% cap = $67,400) and commits a $50,000 deduction on Schedule 1 line 8a ($50,000 overstated).
+- Who meets this: rare
+- Code: `engine/src/federal/schedule-1/nolDeduction.ts:60`
+- Note from the check: Confirmed in schedule-1/nolDeduction.ts:28, 44-69, money.ts:13-19, and schedule-1/employeeBusinessExpenses.ts:39: taxableIncomeBeforeNol gates only on form-1040.line.12e and sums upstream Form 1040/Schedule 1 lines without checking upstream holds/gaps (silently coercing Unsupported and waiting fields to $0), and agiItemsGap omits form-2106 despite the performing-artist AGI dependency.
+
+**172-F10** (high confidence). No check or limit when marital status changed between the NOL year and the carryforward or carryback year.
+
+- Text, `irs-172-inst-2025::sec::change-in-marital-status::b01`: "If you and your spouse were not married to each other in all years involved in figuring NOL carrybacks and carryovers, only the spouse who had the loss can take the NOL deduction. If you file a joint return, the NOL deduction is limited to the income of that spouse."
+- Text, `irs-172-inst-2025::sec::change-in-marital-status::b01`: "you can carry back that loss only to the part of the income reported on the joint return (filed with your former spouse) that was related to your taxable income. After you deduct the NOL in the carryback year, the joint rates apply to the resulting taxable income."
+- Engine: The engine accepts nol.carryovers on MFJ returns and nol.carryback_year.2023/2024 on any return without asking whether the spouses were married to each other in all years involved or which spouse sustained the loss, applying the full NOL against combined joint income with no guard. (Note: this rule is stated in the IRS instructions; underlying revenue rulings/case law are outside the corpus.)
+- Effect: Newlyweds filing MFJ in 2025 where Spouse A has a $50,000 2022 pre-marriage NOL carryover and $20,000 of 2025 wages while Spouse B has $100,000 of 2025 wages ($31,500 standard deduction): the engine deducts all $50,000 against combined taxable income ($88,500 × 80% = $70,800), whereas the instructions limit the NOL deduction to Spouse A's separate income (overstating the NOL deduction by over $34,000).
+- Who meets this: rare
+- Code: `engine/src/federal/172/carryforward.ts:51`
+- Note from the check: Confirmed in facts/kinds/netOperatingLoss.ts, 172/carryforward.ts:51-55, and 172/partII.ts:223-235: no fact or guard checks whether spouses were married to each other in all years involved or limits a pre-marriage/post-divorce NOL to the loss spouse's income.
+
+**172-F11** (high confidence). No separate-spouse NOL allocation or guard when carrying a joint farming NOL back to a separate return.
+
+- Text, `irs-172-inst-2025::sec::change-in-filing-status::b02`: "1. Figure each spouse's NOL as if he or she filed a separate return. See How To Figure an NOL, earlier. If only one spouse has an NOL, stop here. All of the joint NOL is that spouse's NOL."
+- Text, `irs-172-inst-2025::sec::change-in-filing-status::b02`: "2. If both spouses have an NOL, multiply the joint NOL by a fraction, the numerator of which is spouse A's NOL figured in (1) and the denominator of which is the total of the spouses' NOLs figured in (1). The result is spouse A's share of the joint NOL. The rest of the joint NOL is spouse B's share."
+- Text, `cfr-26-2025::sec::s1.172-7::d-1`: "The net operating loss of each spouse for a taxable year for which a joint return was made shall be deemed to be that portion of the joint net operating loss (computed in accordance with paragraph (d) of § 1.172-3) which is attributable to the gross income and deductions of such spouse,"
+- Engine: When an MFJ 2025 return has a farming loss, nol.carryback_year.2023/2024 does not ask the carryback year's filing status, and partII.ts:223-235 enters 100% of the joint farming loss on Part II line 1 without allocating between spouses or returning unsupported.
+- Effect: Using instructions Example 2: spouses filing MFJ in 2025 with a $5,000 joint farming NOL (separate NOLs $1,800 for Mark and $3,000 for Nancy, total $4,800) who filed MFS in 2023 should allocate $1,875 to Mark and $3,125 to Nancy, but the engine enters the full $5,000 on Part II line 1 ($3,125 overstated for Mark or $1,875 overstated for Nancy).
+- Who meets this: rare
+- Code: `engine/src/federal/172/partII.ts:223`
+- Note from the check: Confirmed in facts/kinds/netOperatingLoss.ts:53-96 and 172/partII.ts:223-235: carryback years never record filing status, and 100% of a joint 2025 farming NOL is entered on Part II line 1 with no separate-spouse allocation or guard under 26 CFR § 1.172-7(d)(1).
+
+**172-F14** (high confidence). Part I lines 2 and 11 classify all Schedule D capital loss carryovers as nonbusiness instead of allocating business carryovers under Treas. Reg. section 1.172-3(b).
+
+- Text, `irs-172-face-2025::sec::face-part-i::b01`: "2 Nonbusiness capital losses before limitation. Enter as a positive number"
+- Text, `cfr-26-2025::sec::s1.172-3::b`: "(b) Treatment of capital loss carryovers. Because of the distinction between business and nonbusiness capital gains and losses, a taxpayer who has a capital loss carryover from a preceding taxable year, includible by virtue of section 1212 among the capital losses for the taxable year in issue, is required to determine how much of such capital loss carryover is a business capital loss and how much is a nonbusiness capital loss. In order to make this determination, the taxpayer shall first ascertain what proportion of the net capital loss for such preceding taxable year was attributable to an excess of business capital losses over business capital gains for such year, and what proportion was attributable to an excess of nonbusiness capital losses over nonbusiness capital gains. The same proportion of the capital loss carryover from such preceding taxable year shall be treated as a business capital loss and a nonbusiness capital loss, respectively."
+- Text, `cfr-26-2025::sec::s1.172-3::a-2`: "(i) The amount deductible on account of business capital losses shall not exceed the sum of the amount includible on account of business capital gains and that portion of nonbusiness capital gains which is computed in accordance with paragraph (c) of this section."
+- Engine: scheduleDInputs (reads.ts:142-158) adds Schedule D lines 6 and 14 (capital loss carryovers) into total losses and places them on line 2 (nonbusiness capital losses) unless offset by the current-year Form 461 businessCapitalNet fact, never determining or guarding the prior-year business vs. nonbusiness carryover proportion required by Treas. Reg. section 1.172-3(b).
+- Effect: A taxpayer with a -$30,000 Schedule C loss, $15,750 standard deduction, $10,000 Form 4797 section 1231 business capital gain (line 12 = $10,000), and a $10,000 capital loss carryover on Schedule D line 14 that is 100% business under Treas. Reg. section 1.172-3(b) (Schedule D line 16 = $0): under the regulation, line 2 = $0, line 11 = $10,000, line 14 = $0, line 22 = $0, and line 24 NOL = -$30,000; the engine puts $10,000 on line 2 (line 4 = $10,000, line 15 = $10,000, line 22 = $10,000), reducing the NOL to -$20,000 ($10,000 understated).
+- Who meets this: rare
+- Code: `engine/src/federal/172/reads.ts:142`
+- Note from the check: Confirmed in 172/reads.ts:142-160 (and 172/QUESTIONS.md:45-50): Schedule D lines 6 and 14 capital loss carryovers are routed to nonbusiness capital losses (Part I line 2) without allocating or guarding prior-year business capital loss carryovers under 26 CFR § 1.172-3(b).
+
+**172-F19** (high confidence). Part II line 11 input validator rejects negative carryback-year AGI.
+
+- Text, `irs-172-face-2025::sec::face-part-ii::b02`: "11 AGI before the current year NOL carryback"
+- Text, `usc-26-2025::sec::s62::a`: "(a) General rule.—For purposes of this subtitle, the term "adjusted gross income" means, in the case of an individual, gross income minus the following deductions:"
+- Engine: Places 'agi' in CARRYBACK_AMOUNTS validated by isOptionalAmount (value >= 0) at netOperatingLoss.ts:100, 117, 133, so getNolCarrybackYear returns undefined for any carryback year with negative AGI—silently dropping the fact and leaving all of Part II blank and waiting rather than computing line 11 or reporting unsupported.
+- Effect: If a farmer carrying back a 2025 farming loss to 2023 itemized in 2023 with -$10,000 AGI (e.g., from a business loss or earlier-year NOL deduction), a $50,000 section 1202 exclusion on line 4, and $10,000 of medical expenses ($10,000 deducted on 2023 Schedule A), Modified AGI on line 13 should be $40,000 (7.5% floor $3,000, line 18/7 adjustment $3,000), but the engine drops the entire 2023 carryback fact and outputs no Part II amounts.
+- Who meets this: rare
+- Code: `engine/src/facts/kinds/netOperatingLoss.ts:117`
+- Note from the check: Confirmed in facts/kinds/netOperatingLoss.ts:100, 117, 133, 157-163: 'agi' is validated by isOptionalAmount (value >= 0), causing getNolCarrybackYear to return undefined and silently drop any carryback year with negative AGI.
+
+**172-F20** (high confidence). Part II line 23 fact (nolDeducted) captures any prior-year NOL instead of NOL carrybacks only, adding back NOL carryforwards.
+
+- Text, `irs-172-face-2025::sec::face-part-ii-2::b01`: "23 Enter as a positive number any NOL carryback from a prior year that was deducted to figure line 11"
+- Text, `irs-172-inst-2025::sec::how-to-figure-an-nol-carryover::b02`: "To figure a charitable contribution deduction, do not include deductions for NOL carrybacks in the change in (1) but do include deductions for NOL carryforwards from tax years before the NOL year."
+- Text, `usc-26-2025::sec::s170::b-1-H`: "(H) Contribution base defined.—For purposes of this section, the term "contribution base" means adjusted gross income (computed without regard to any net operating loss carryback to the taxable year under section 172)."
+- Engine: Defines NolCarrybackYearValue.nolDeducted as 'an NOL from another year deducted to figure line 11' (netOperatingLoss.ts:81-82) without restricting to NOL carrybacks, and copies it directly to line 23 (partII.ts:108); the engine's own galina scenario (facts.ts:149-180) enters 2016 NOL carryforwards ($25,000 and $10,000) in nolDeducted.
+- Effect: If a taxpayer carrying back a 2025 farming loss to 2023 deducted a $25,000 prior-year NOL carryforward in 2023, had $57,000 Modified AGI on line 22, and made $45,000 of cash charitable gifts ($30,000 deducted on line 25), adding back the $25,000 carryforward on line 23 inflates line 24 from $57,000 to $82,000, raising line 26 from $34,200 (60% of $57,000) to $45,000, which lowers line 27/line 7/line 9 by $10,800 and overstates the line 10 NOL carryover by $10,800.
+- Who meets this: rare
+- Code: `engine/src/facts/kinds/netOperatingLoss.ts:81`
+- Note from the check: Confirmed in facts/kinds/netOperatingLoss.ts:81-82, 172/partII.ts:27, 108, and tests/scenarios/synthetic/galina/facts.ts:149-182: nolDeducted accepts any prior-year NOL (including 2016 NOL carryforwards in galina) instead of restricting Part II line 23 to prior-year NOL carrybacks per Form 172 face, instructions, and IRC § 170(b)(1)(H).
+
+**172-F21** (high confidence). Part II line 26 (refiguredGifts) misses alternate-AGI guard when line 6 is zero/unasked, lacks $0 floor when line 24 is negative, and skips gifts when line 25 is zero.
+
+- Text, `irs-172-face-2025::sec::face-part-ii-2::b01`: "26 Refigured charitable contributions (see instructions)"
+- Text, `irs-172-inst-2025::sec::line-26-refigured-charitable-contributions::b01`: "Refigure your charitable contributions using line 24 as your AGI unless, for any preceding tax year: • You entered an amount other than zero on line 23; and • You had any items of income or deductions based on AGI, which are listed in the instructions for line 6 of Part II."
+- Text, `usc-26-2025::sec::s170::b-1-G-i`: "any contribution of cash to an organization described in subparagraph (A) shall be allowed as a deduction under subsection (a) to the extent that the aggregate of such contributions does not exceed the excess of— (I) 60 percent of the taxpayer's contribution base for the taxable year, over"
+- Engine: refiguredGifts (partII.ts:77-86) gates ALTERNATE_AGI_GAP on whole(year.agiAdjustment) !== 0 (failing to guard when a taxpayer with a line 23 NOL carryback had AGI-based items whose line 6 was $0 or unasked because only line 5 > 0), applies no $0 floor to roundDollars(0.6 * line24) (returning a negative line 26 when line 24 < 0 via negative agiAdjustment), and short-circuits 'if (deducted === 0) return 0;' (skipping refiguration when gifts were disallowed on Schedule A by $0 AGI).
+- Effect: With $0 AGI on line 11, a $50,000 section 1202 exclusion on line 4 (line 24 = $50,000), and $10,000 of cash charitable gifts disallowed on 2023 Schedule A (line 25 = $0), the engine enters $0 on line 26 instead of $10,000, overstating line 27/line 7/line 9 by $10,000 and reducing the line 10 NOL carryover by $10,000; similarly, if line 24 = -$10,000 and line 25 = $1,000, line 26 computes -$6,000 instead of $0, inflating line 27 and line 9 by $6,000.
+- Who meets this: rare
+- Code: `engine/src/federal/172/partII.ts:77`
+- Note from the check: Confirmed in 172/partII.ts:77-86 and 172/resolveInfo.ts:71-77: all three refiguredGifts defects hold—(1) ALTERNATE_AGI_GAP checks agiAdjustment !== 0 and misses line 23 > 0 with zero/unasked line 6, (2) 0.6 * line24 has no $0 floor (negative when line 24 < 0 via negative agiAdjustment), and (3) deducted === 0 short-circuits to $0 even when gifts were disallowed by $0 AGI.
+
+**172-F34** (medium confidence). No code or guard reduces charitable contribution carryovers when Part II line 26 increases line 10 NOL carryover.
+
+- Text, `irs-172-inst-2025::sec::line-26-refigured-charitable-contributions::b01`: "For NOL carryover purposes, you must reduce any charitable contributions carryover to the extent that the NOL carryover on line 10 is increased by any adjustment to charitable contributions."
+- Text, `usc-26-2025::sec::s170::d-1-B`: "(B) Special rule for net operating loss carryovers.—In applying subparagraph (A), the excess determined under subparagraph (A) for the contribution year shall be reduced to the extent that such excess reduces taxable income (as computed for purposes of the second sentence of section 172(b)(2)) and"
+- Text, `cfr-26-2025::sec::s1.170a-10::d-1`: "the excess charitable contributions described in paragraph (b)(1) or (c)(1) of this section must be reduced by the amount by which such excess reduces taxable income (for purposes of determining the portion of a net operating loss which shall be carried to taxable years succeeding the contribution"
+- Engine: When Part II line 26 exceeds line 25 (making line 27 negative in partII.ts:112 and increasing line 10 NOL carryover), neither Form 172 nor Schedule A (schedule-a/bindings.ts:230, which copies charitable.carryover directly to Schedule A line 13) reduces or guards the taxpayer's charitable contribution carryover.
+- Effect: If a 2023 charitable excess of $10,000 increases 2023 Part II line 10 NOL carryover by $10,000 (line 27 = -$10,000), IRC § 170(d)(1)(B) reduces that charitable carryover to $0; if the taxpayer also enters that $10,000 in 2025 charitable.carryover on Schedule A line 13 (e.g., with $80,000 nonbusiness income, -$60,000 farm loss, $20,000 AGI, and $25,000 other itemized deductions), the engine deducts the $10,000 again on 2025 Schedule A and overstates the 2025 NOL on Form 172 Part I line 24 by $10,000 (from -$5,000 to -$15,000), and also fails to record the carryover reduction for future years.
+- Who meets this: Rare: requires a 2025 farming loss carryback to a year with AGI-limited charitable contributions where line 26 exceeds line 25, especially when the unused charitable carryover is also claimed on 2025 Schedule A line 13.
+- Code: `engine/src/federal/172/partII.ts:112`
+- Note from the check: Confirmed in 172/partII.ts:111-112 and schedule-a/bindings.ts:230: when Part II line 26 exceeds line 25 (increasing line 10 NOL carryover), neither Form 172 nor Schedule A reduces or guards charitable.carryover under IRC § 170(d)(1)(B) and 26 CFR § 1.170A-10(d)(1), allowing double deduction on 2025 Schedule A line 13.
+
+### Class 2: two texts disagree and the engine follows one
+
+**172-F6** (high confidence). Part II line 10 omits the statutory 80% taxable-income limit and 20% modified-taxable-income reduction on 2025 farming carrybacks to 2023-2024.
+
+- Text, `irs-172-inst-2025::sec::how-to-carry-an-nol-back-or-forward::b02`: "Only NOLs arising after 2017 and carried forward to a year after 2020 are subject to the 80%-of-taxable-income limit. The total amount of any NOL deduction for 2021 or thereafter that is attributable to NOLs from tax years after 2017 can't exceed 80% of taxable income without regard"
+- Text, `irs-172-inst-2025::sec::how-to-figure-an-nol-carryover::b01`: "Your carryover is the excess of your NOL deduction over your modified taxable income for the carryback or carryforward year."
+- Text, `usc-26-2025::sec::s172::a`: "(i) the aggregate amount of net operating losses arising in taxable years beginning after December 31, 2017, carried to such taxable year, or (ii) 80 percent of the excess (if any) of— (I) taxable income computed without regard to the deductions under this section and sections 199A and 250, over"
+- Text, `usc-26-2025::sec::s172::b-2`: "(C) for taxable years beginning after December 31, 2020, be reduced by 20 percent of the excess (if any) described in subsection (a)(2)(B)(ii) for such taxable year."
+- Engine: Per an explicit DECISION in partII.ts:157-167, carrybackColumn computes Part II line 10 as `atLeast(0, deduction - modified)` (line 1 minus line 9) with no 80% taxable-income cap or 20% modified-taxable-income reduction, following the Form 172 face and the carryforward-only sentence in the instructions rather than IRC sections 172(a)(2)(B) and 172(b)(2)(C). (On the separate 172-R32 disagreement where instructions prose omits QBI from modified taxable income, partII.ts:182 follows Form 172 line 5 and IRC section 172(b)(2)(A) by adding back QBI.)
+- Effect: Carrying a $100,000 2025 farming NOL back to 2023 when 2023 modified taxable income (Part II line 9) is $100,000: the engine computes Part II line 10 = $0 (absorbing all $100,000 in 2023), whereas IRC sections 172(a)(2)(B) and 172(b)(2)(C) reduce 2023 modified taxable income by 20% to $80,000 and leave a $20,000 carryover on line 10 to 2024.
+- Who meets this: rare
+- Code: `engine/src/federal/172/partII.ts:157`
+- Note from the check: Confirmed in 172/partII.ts:157-167, 192-193 (explicit DECISION): Part II lines 9–10 follow Form 172 face and the 'carried forward' wording in the instructions rather than IRC §§ 172(a)(2)(B) and 172(b)(2)(C) (which apply the 80% taxable-income cap / 20% modified-taxable-income reduction to post-2020 carryback years 2023 and 2024).
+
+**172-F7** (high confidence). Instructions summary sentence omits subtracting pre-2018 NOLs from the 80% taxable-income base; engine follows statute and numbered formula.
+
+- Text, `irs-172-inst-2025::sec::how-to-carry-an-nol-back-or-forward::b02`: "b. 80% of the excess (if any) of taxable income computed without regard to deductions for NOLs, or Qualified Business Income (QBI), or section 250 deductions, over the NOLs carried to the year from tax years beginning before January 1, 2018."
+- Text, `irs-172-inst-2025::sec::how-to-carry-an-nol-back-or-forward::b02`: "Only NOLs arising after 2017 and carried forward to a year after 2020 are subject to the 80%-of-taxable-income limit. The total amount of any NOL deduction for 2021 or thereafter that is attributable to NOLs from tax years after 2017 can't exceed 80% of taxable income without regard"
+- Text, `usc-26-2025::sec::s172::a`: "(ii) 80 percent of the excess (if any) of— (I) taxable income computed without regard to the deductions under this section and sections 199A and 250, over (II) the amount determined under subparagraph (A)."
+- Engine: nolDeduction in carryforward.ts:51-55 follows IRC section 172(a)(2)(B)(ii) and the numbered formula in the instructions: `room = atLeast(0, taxableIncome - totals.before2018)` and `limited = Math.min(totals.from2018, roundDollars(0.8 * room))`, rather than the summary sentence that omits subtracting pre-2018 NOLs.
+- Effect: With $100,000 unmodified taxable income, $50,000 pre-2018 NOL, and $60,000 post-2017 NOL: the engine and IRC section 172(a)(2)(B)(ii) allow $50,000 + 80% × ($100,000 − $50,000) = $90,000, whereas the summary sentence (80% × $100,000 = $80,000 cap on post-2017 NOLs without subtracting pre-2018 NOLs) would allow all $60,000 ($110,000 total, $20,000 more).
+- Who meets this: rare
+- Code: `engine/src/federal/172/carryforward.ts:51`
+- Note from the check: Confirmed in 172/carryforward.ts:51-55: nolDeduction follows IRC § 172(a)(2)(B)(ii)(II) and the numbered formula in how-to-carry-an-nol-back-or-forward::b02 (subtracting pre-2018 NOLs before applying 80%) over the conflicting summary sentence and Part II line 10 caution that omit subtracting pre-2018 NOLs.
+
+**172-F13** (high confidence). Part I line 1 follows Form 172 (Rev. Dec. 2024) and omits 2025 Schedule 1-A deductions allowed under IRC sections 172(c) and 63(b)(4)-(7).
+
+- Text, `irs-172-face-2025::sec::face-part-i::b01`: "1 For individuals, subtract your standard deduction or itemized deductions from your adjusted gross income (AGI) and enter it here."
+- Text, `usc-26-2025::sec::s172::c`: "the term "net operating loss" means the excess of the deductions allowed by this chapter over the gross income. Such excess shall be computed with the modifications specified in subsection (d)."
+- Text, `usc-26-2025::sec::s63::b`: "the term "taxable income" means adjusted gross income, minus— (1) the standard deduction, (2) the deduction for personal exemptions provided in section 151, (3) any deduction provided in section 199A, (4) the deduction provided in section 170(p), (5) the deduction provided in section 224,"
+- Engine: partILinesOf (figures.ts:44-47) subtracts Form 1040 line 12e from Form 1040 line 11a and excludes Form 1040 line 13b (Schedule 1-A deductions). This follows Form 172 (Rev. Dec. 2024) line 1, which predates 2025 IRC section 63(b)(4)-(7) deductions (sections 170(p), 224 qualified tips, 225 qualified overtime, and 163(h)(4)(A) car loan interest) that are not disallowed by IRC section 172(d).
+- Effect: A non-itemizing individual with $30,000 overtime wages, -$40,000 Schedule C business loss, $15,000 taxable interest (AGI = $5,000), $15,750 standard deduction, and $10,000 IRC section 225 qualified overtime deduction (Form 1040 line 13b): the engine computes line 1 = -$10,750 and line 24 NOL = -$10,000, whereas subtracting the $10,000 section 225 deduction under IRC sections 172(c) and 63(b) yields a -$20,000 NOL ($10,000 larger).
+- Who meets this: common
+- Code: `engine/src/federal/172/figures.ts:44`
+- Note from the check: Confirmed in 172/figures.ts:44-47 (and 172/QUESTIONS.md:28-33): Form 172 (Rev. Dec. 2024) line 1 subtracts only Form 1040 line 12e from line 11a and omits 2025 IRC § 63(b)(5)–(7) Schedule 1-A deductions (§§ 224 tips, 225 overtime, 163(h)(4)(A) car loan interest, all effective for 2025 and not disallowed by § 172(d); note § 170(p) takes effect after 2025 and § 151(d)(5)(C) senior deduction is disallowed by § 172(d)(3); Schedule 1-A Parts II–IV are also currently unsupported in schedule-1-a/bindings.ts:153-188).
+
+**172-F16** (high confidence). Part II line 3 instructions say net long-term capital loss while form face and statute require net capital loss deduction.
+
+- Text, `irs-172-face-2025::sec::face-part-ii::b01`: "3 Net capital loss deduction (see instructions)"
+- Text, `irs-172-inst-2025::sec::how-to-figure-an-nol-carryover::b01`: "2. You cannot claim a deduction for capital losses in excess of your capital gains."
+- Text, `usc-26-2025::sec::s172::d-2`: "(A) the amount deductible on account of losses from sales or exchanges of capital assets shall not exceed the amount includable on account of gains from sales or exchanges of capital assets; and"
+- Text, `irs-172-inst-2025::sec::line-3-net-capital-loss-deduction::b01`: "Individuals. Enter as a positive number the net long-term capital loss, if any, shown (or as previously adjusted) on Schedule D (Form 1040)."
+- Engine: Follows the form face, general carryover instructions, and IRC § 172(d)(2)(A) (DECISION at partII.ts:144-155, 180): enters the carryback year's allowed capital loss deduction (Schedule D line 21, capped at $3,000 / $1,500 MFS) rather than the net long-term capital loss.
+- Effect: For a 2025 farming loss carried back to 2023 where the taxpayer had a $10,000 net long-term capital loss on 2023 Schedule D line 15 and a $3,000 capital loss deduction on Schedule D line 21, the engine enters $3,000 on Part II line 3, whereas the line 3 specific instruction literally enters $10,000—raising modified taxable income on line 9 by $7,000 and reducing the line 10 NOL carryover by $7,000 (and for a $3,000 net short-term loss with $0 net long-term loss, the literal instruction enters $0 instead of $3,000).
+- Who meets this: rare
+- Code: `engine/src/federal/172/partII.ts:180`
+- Note from the check: Confirmed in 172/partII.ts:144-155, 180 (explicit DECISION): engine enters the carryback year's allowed net capital loss deduction per Form 172 face, IRC §§ 172(d)(2)(A) and 1211(b), and 26 CFR § 1.172-5(a)(1)(ii), rather than the Part II line 3 instruction ('net long-term capital loss').
+
+**172-F18** (high confidence). Part II lines 11–13 trigger on and add back line 5 (section 199A QBI deduction) into Modified AGI, conflicting with IRC § 62(a).
+
+- Text, `irs-172-face-2025::sec::face-part-ii::b02`: "(Individuals Only). Complete lines 11 through 33 for the carryback year(s) for which you itemized deductions only if line 3, 4, or 5 above is more than zero."
+- Text, `irs-172-face-2025::sec::face-part-ii::b02`: "12 Add lines 3 through 6 above"
+- Text, `usc-26-2025::sec::s62::a-cont`: "Nothing in this section shall permit the same item to be deducted more than once. Any deduction allowed by section 199A shall not be treated as a deduction described in any of the preceding paragraphs of this subsection."
+- Text, `cfr-26-2025::sec::s1.172-5::a-2-ii`: "any deduction which is limited in amount to a percentage of the taxpayer's taxable income or adjusted gross income shall be recomputed upon the basis of the taxable income or adjusted gross income, as the case may be, determined with the modifications prescribed in this paragraph."
+- Engine: Follows the form face (partII.ts:185-189, 100-101): triggers lines 11–33 when line 5 > 0 and computes line 12 = line3 + line4 + line5 + (line6 ?? 0), adding the below-the-line section 199A QBI deduction into Modified AGI on line 13 (and lines 22 and 24).
+- Effect: For an individual who itemized in 2023 with $100,000 AGI, a $20,000 QBI deduction on line 5, $0 on lines 3, 4, and 6, and $15,000 of gross medical expenses ($7,500 Schedule A medical deduction), the engine computes Modified AGI = $120,000, raising the 7.5% medical floor on line 16 by $1,500 (to $9,000), adding $1,500 on line 7 and line 9, and reducing the line 10 NOL carryover by $1,500, whereas under IRC § 62(a) and Treas. Reg. § 1.172-5(a)(2)(ii) Modified AGI stays $100,000 and the adjustment is $0.
+- Who meets this: rare
+- Code: `engine/src/federal/172/partII.ts:185`
+- Note from the check: Confirmed in 172/partII.ts:100-118, 185-189: following Form 172 face and line 26 instructions, Part II triggers lines 11–33 on line 5 (§ 199A QBI deduction) and adds line 5 into Modified AGI on lines 12, 13, 22, and 24 (affecting line 16 medical, line 26 charitable under § 170(b)(1)(H), and line 30 casualty limits), conflicting with IRC §§ 62(a) and 63(b)(3).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**172-F9** (high confidence). Form 172 instructions state Form 1045 weekend/holiday rule using last day of NOL year instead of last day of 1-year filing period.
+
+- Text, `irs-172-inst-2025::sec::deducting-a-carryback::b03`: "file Form 1045 on or after the date you file your tax return for the NOL year, but not later than 1 year after the end of the NOL year. If the last day of the NOL year falls on a Saturday, Sunday, or holiday, the form will be considered timely filed if postmarked on the next business day."
+- Text, `usc-26-2025::sec::s7503::text`: "When the last day prescribed under authority of the internal revenue laws for performing any act falls on Saturday, Sunday, or a legal holiday, the performance of such act shall be considered timely if it is performed on the next succeeding day which is not a Saturday, Sunday, or a legal holiday."
+- Engine: The engine does not model Form 1045 or return filing deadlines.
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/172/resolveInfo.ts:28`
+- Note from the check: Verified drafting error in irs-172-inst-2025::sec::deducting-a-carryback::b03: applies the IRC § 7503 weekend/holiday rule to the 'last day of the NOL year' rather than the last day of the 1-year Form 1045 filing period.
+
+**172-F15** (high confidence). Part II line 2 form face wording omits estate and trust income distribution deductions disallowed by Treas. Reg. section 1.642(d)-1(b).
+
+- Text, `irs-172-face-2025::sec::face-part-ii::b01`: "2 Taxable income before the current year NOL carryback. For estates and trusts, increase this amount by the sum of the charitable deduction (see instructions)"
+- Text, `cfr-26-2025::sec::s1.642(d)-1::b`: "(b) An estate or trust shall not, for the purposes of section 172, avail itself of the deductions allowed by section 642(c) (relating to charitable contributions deductions) and sections 651 and 661 (relating to deductions for distributions)."
+- Engine: The engine models individual Form 1040 returns only (not Form 1041 estates and trusts); partII.ts:179 enters the individual carryback year's taxable income.
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/172/partII.ts:179`
+- Note from the check: Verified form face drafting error in irs-172-face-2025::sec::face-part-ii::b01 ('increase this amount by the sum of the charitable deduction'), omitting estate/trust income distribution deductions under 26 CFR § 1.642(d)-1(b).
+
+**172-F23** (high confidence). NOL Carryover with an Excess Business Loss Worksheet line 1 erroneously cross-references 'Form 172, line 33' instead of Part I, line 24.
+
+- Text, `irs-172-inst-2025::sec::nol-carryover-with-an-excess-business-loss::b01`: "1. Enter the amount from Form 172, line 33, if less than zero. Enter as a negative number."
+- Text, `irs-172-inst-2025::sec::line-7-adjustment-to-itemized-deductions::b01`: "Otherwise, complete lines 11 through 33 and enter on line 7 the amount from line 33."
+- Engine: Does not implement the keep-for-records NOL Carryover with an Excess Business Loss Worksheet (figures.ts:88; QUESTIONS.md:115-119), as no 2025 form field reports the 2026 NOL carryforward.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/172/figures.ts:88`
+- Note from the check: Verified instruction drafting error in irs-172-inst-2025::sec::nol-carryover-with-an-excess-business-loss::b01 (also noted in 172/QUESTIONS.md:115-117): line 1 cross-references 'Form 172, line 33' (Part II itemized-deductions adjustment) instead of Part I, line 24.
+
+**172-F28** (high confidence). Library lacks statutory effective-date note and prior-year text for § 68 overall itemized deduction suspension.
+
+- Text, `irs-172-inst-2025::sec::line-7-adjustment-to-itemized-deductions::b01`: "Note. Overall limitation on itemized deductions is suspended for tax years beginning after 2017 and before 2026. See section 68."
+- Text, `usc-26-2025::sec::s68::a`: "(a) In general.—In the case of an individual, the amount of the itemized deductions otherwise allowable for the taxable year (determined without regard to this section) shall be reduced by 2⁄37 of the lesser of— (1) such amount of itemized deductions, or"
+- Text, `usc-26-2025::sec::s172::e`: "(e) Law applicable to computations.—In determining the amount of any net operating loss carryback or carryover to any taxable year, the necessary computations involving any other taxable year shall be made under the law applicable to such other taxable year."
+- Engine: Follows the Form 172 instructions and applies no IRC § 68 overall limitation on itemized deductions in Part II lines 11 through 33 for the 2023 and 2024 carryback years.
+- Effect: The 2025 codified text of IRC § 68(a) in the library prints a 2/37 reduction above the 37% bracket without the statutory effective-date note or the 2023-2024 prior-year law applicable under IRC § 172(e). If printed § 68(a) applied to a carryback year with $37,000 of itemized deductions in the 37% bracket, deductions would be reduced by $2,000 vs. $0 under the instructions' 2018-2025 suspension.
+- Who meets this: Rare: high-income farmers carrying back a 2025 farming loss who itemized in 2023 or 2024 above the 37% bracket threshold.
+- Code: `engine/src/federal/172/partII.ts:95`
+- Note from the check: Library limit distinct to Form 172 Part II 2023–2024 carryback years under IRC § 172(e): usc-26-2025 prints post-P.L. 119-21 § 68(a) (2/37 reduction) without its post-2025 effective-date note or the 2023–2024 § 68(f) suspension text (cross-ref schedule-a-F8, schedule-ca-540nr-F48).
 
 ## Form 461
 
@@ -775,6 +1033,158 @@ The instructions of these forms hold worked examples with their results. The mat
 - Who meets this: common
 - Code: `engine/src/state/ca/540nr/refundOrAmountDue.ts:74`
 
+## Form 970
+
+### Class 1: the texts agree and the engine does something else or less
+
+**970-F1** (high confidence). Line 19 allows non-retailers to pick CPI Table 3.
+
+- Text, `irs-970-form-2025::sec::line-19::b01`: "Manufacturers, processors, wholesalers, jobbers, and distributors must select BLS price indexes from Table 6 of the PPI Detailed Report, unless the taxpayer can demonstrate that selecting BLS price indexes from another table of the PPI Detailed Report is more appropriate."
+- Text, `cfr-26-2025::sec::s1.472-8::e-3-iii-B-2`: "Manufacturers, processors, wholesalers, jobbers, and distributors must select BLS price indexes from Table 6 (Producer price indexes and percent changes for commodity groupings and individual items, not seasonally adjusted) of the "PPI Detailed Report", unless the taxpayer can demonstrate that"
+- Engine: Accepts ipic.blsTable = "cpi_table_3" for any IPIC election and checks "Table 3 of the Consumer Price Index (CPI) Report" on line 19 without collecting or checking whether the applicant is a retailer vs. manufacturer, processor, wholesaler, jobber, or distributor, and with no unsupported guard.
+- Effect: no dollars (Form 970 computes no dollar amounts; a non-retailer selecting CPI Table 3 files an invalid BLS price index table election under Treas. Reg. § 1.472-8(e)(3)(iii)(B)(2)).
+- Who meets this: rare: sole-proprietor manufacturers, processors, wholesalers, jobbers, or distributors electing IPIC LIFO who select CPI Table 3 (any IPIC filer can reach this unguarded).
+- Code: `engine/src/federal/970/bindings.ts:217`
+
+**970-F2** (high confidence). Line 21 skips retail-method and month validation.
+
+- Text, `irs-970-form-2025::sec::face-part-v::b01`: "21 If the applicant elects to use a representative month for selecting BLS price indexes from the applicable report, enter the representative month elected for each dollar-value pool. See instructions and attach a statement if necessary."
+- Text, `irs-970-form-2025::sec::line-21::b01`: "See Regulations section 1.472-8(e)(3)(iii)(B)(3) before completing line 21."
+- Text, `cfr-26-2025::sec::s1.472-8::e-3-iii-B-3`: "In the case of a retailer using the retail method, the appropriate month is the last month of the retailer's taxable year."
+- Text, `cfr-26-2025::sec::s1.472-8::e-3-iii-B-3`: "A taxpayer not using the retail method may annually select an appropriate month for each dollar-value pool or make an election on Form 970, "Application to Use LIFO Inventory Method," to use a representative appropriate month (representative month)."
+- Engine: Prints any non-empty ipic.representativeMonth string up to 61 characters on line 21 without checking whether the applicant uses the retail inventory method (which requires using the last month of the tax year rather than electing another representative month) and without validating that the text is a valid month.
+- Effect: no dollars (Form 970 computes no dollar amounts; a retailer using the retail method or an IPIC filer supplying non-month text can file an invalid line 21 election unguarded).
+- Who meets this: rare: IPIC LIFO filers who use the retail inventory method and enter a representative month, or enter invalid month text.
+- Code: `engine/src/federal/970/bindings.ts:221`
+- Note from the check: Core Class 1 gap is omitting the Treas. Reg. § 1.472-8(e)(3)(iii)(B)(3) bar on retail-inventory-method taxpayers electing a representative month; strict single-month text validation is secondary because line 21 permits multi-pool entries.
+
+### Class 2: two texts disagree and the engine follows one
+
+**970-F3** (high confidence). Lines 6b–6c and § 472(d) conflict with § 1.472-2(f).
+
+- Text, `irs-970-form-2025::sec::face-part-ii::b01`: "b If "No" to line 6a, did the applicant value the beginning inventories of goods covered by this election at cost for the tax year specified on line 1 as required by section 472(d)? If "No" to line 6b, attach an explanation."
+- Text, `irs-970-form-2025::sec::face-part-ii::b01`: "c If "Yes" to line 6b, will the applicant account for the adjustment required by section 472(d) over a 3-year period? If "No" to line 6c, attach an explanation."
+- Text, `usc-26-2025::sec::s472::d`: "The beginning inventory for the first taxable year for which the method described in subsection (b) is used shall be valued at cost."
+- Text, `usc-26-2025::sec::s472::d`: "Any change in the inventory amount resulting from the application of the preceding sentence shall be taken into account ratably in each of the 3 taxable years beginning with the first taxable year for which the method described in subsection (b) is first used."
+- Text, `cfr-26-2025::sec::s1.472-2::f`: "Goods of the specified type on hand as of the close of the taxable year preceding the taxable year for which this inventory method is first used shall be included in the taxpayer's closing inventory for such preceding taxable year at cost determined in the manner prescribed in paragraph (c)"
+- Engine: Follows IRC § 472(d) and Form 970 lines 6b–6c: when priorClosingAtCost (line 6a) is false, requires and prints beginningAtCost (line 6b) for the first LIFO year and, when line 6b is true, requires and prints adjustmentOverThreeYears (line 6c) for the 3-year ratable spread. Form 970 computes no dollars (Schedule C Part III COGS is separately guarded as unsupported).
+- Effect: no dollars on Form 970 itself; substantively, for $100,000 cost inventory written down to $70,000 market ($30,000 writedown), IRC § 472(d) and Form 970 lines 6b–6c (followed by the engine) leave prior-year closing inventory at $70,000 and include $10,000 per year over the first 3 LIFO tax years, whereas outdated Treas. Reg. § 1.472-2(f) would restate the preceding year's closing inventory to $100,000 and include the full $30,000 in the preceding tax year.
+- Who meets this: rare: taxpayers adopting LIFO whose immediately preceding tax year closing inventory was valued below cost (e.g., lower of cost or market).
+- Code: `engine/src/federal/970/lines.ts:107`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**970-F4** (high confidence). Line 12 face says 'cost' instead of units.
+
+- Text, `irs-970-form-2025::sec::face-part-iii-2::b01`: "12 Check the box corresponding to the method that the applicant will use to determine the cost of the goods in the closing inventories in excess of the cost of the goods in the opening inventories. See instructions. Actual cost of goods most recently purchased or produced Average cost of goods"
+- Text, `cfr-26-2025::sec::s1.472-2::d`: "(d) Goods of the specified type on hand as of the close of the taxable year in excess of what were on hand as of the beginning of the taxable year shall be included in the closing inventory"
+- Engine: Computes no inventory quantities or increments; checks whichever of the four line 12 boxes (most_recent, average, order_of_acquisition, other) the taxpayer states in specificGoods.incrementCost.
+- Effect: no dollars (Form 970 computes no dollar amounts; the drafting error on the form face compares dollar costs rather than physical units on hand under the specific goods method).
+- Who meets this: rare: taxpayers electing the specific goods (unit) LIFO method in Part III.
+- Code: `engine/src/federal/970/bindings.ts:170`
+
+**970-F5** (high confidence). Vehicle alternative LIFO Rev. Procs. absent from library.
+
+- Text, `irs-970-form-2025::sec::line-16::b01`: "Automobile dealers engaged in the trade or business of retail sales of new automobiles or new light-duty trucks can adopt or use the New Vehicle Alternative LIFO Inventory Method under Rev. Proc. 97-36, 1997-2 C.B. 450, as modified by Rev. Proc. 2008-23, 2008-12 I.R.B. 664, or any succesor."
+- Text, `irs-970-form-2025::sec::line-16::b02`: "Automobile dealers engaged in the trade or business of retail sales of used automobiles or used light-duty trucks can adopt or use the Used Vehicle Alternative LIFO Inventory Method as described in Rev. Proc. 2001-23, 2001-10 I.R.B. 784, as modified by Announcement 2004-16, 2004-1 I.R.B. 668, and"
+- Engine: Prints any taxpayer-stated dollarValue.poolValueMethodDescription verbatim on line 16 when poolValueMethod is "other" (returning unsupported only if it exceeds the [20, 111] character boxes), without verifying auto-dealer eligibility or any Rev. Proc. requirements.
+- Effect: no dollars (Form 970 computes no dollar amounts; Rev. Proc. 97-36, 92-79, 2001-23, 2008-23, 2019-43, and Announcement 2004-16 are not in the IRC/CFR library, so their rules cannot be verified).
+- Who meets this: rare: sole-proprietor retail auto dealers electing the New or Used Vehicle Alternative LIFO Inventory Method.
+- Code: `engine/src/federal/970/lines.ts:72`
+
+## Form 982
+
+### Class 1: the texts agree and the engine does something else or less
+
+**982-F1** (high confidence). Line 10a does not exclude exempt bankruptcy property under section 1017(c)(1) in a title 11 case.
+
+- Text, `usc-26-2025::sec::s1017::c`: "In the case of an amount excluded from gross income under section 108(a)(1)(A), no reduction in basis shall be made under this section in the basis of property which the debtor treats as exempt property under section 522 of title 11 of the United States Code."
+- Text, `irs-982-inst-2025::sec::part-ii::b02`: "section 1017(b)(2) and (c) for limitations of reductions in basis on line 10a."
+- Engine: Sums depreciableBasis, realPropertyForSaleBasis, and otherPropertyBasis (documented in engine/src/facts/kinds/canceledDebt.ts:153-160 as including personal-use property such as the home) and passes the full sum minus line10b to generalPass for line 10a reduction without excluding exempt bankruptcy property under 11 U.S.C. section 522 or guarding title 11 discharges with property basis.
+- Effect: A Chapter 7 title 11 debtor with $50,000 of discharged credit card debt, no NOL or credit carryovers, $0 remaining liabilities, and $30,000 basis in exempt personal-use property under 11 U.S.C. section 522: the engine enters $30,000 on line 10a instead of $0 (blank), overstating basis reduction by $30,000.
+- Who meets this: common
+- Code: `engine/src/federal/982/form.ts:119`
+
+**982-F2** (high confidence). Line 10a cap uses beginning-of-next-year property basis instead of immediately-after-discharge property basis.
+
+- Text, `usc-26-2025::sec::s1017::b-2`: "the reduction in basis under subsection (a) of this section shall not exceed the excess of— (A) the aggregate of the bases of the property held by the taxpayer immediately after the discharge, over (B) the aggregate of the liabilities of the taxpayer immediately after the discharge."
+- Text, `cfr-26-2025::sec::s1.1017-1::b-3`: "shall not exceed the excess of— (i) The aggregate of the adjusted bases of property and the amount of money held by the taxpayer immediately after the discharge; over (ii) The aggregate of the liabilities of the taxpayer immediately after the discharge."
+- Text, `irs-982-inst-2025::sec::line-10a::b01`: "In the case of a title 11 case or insolvency, the reduction in basis is limited to the aggregate of the basis of your property immediately after the discharge over the aggregate of your liabilities immediately after the discharge."
+- Text, `usc-26-2025::sec::s1017::a`: "then such portion shall be applied in reduction of the basis of any property held by the taxpayer at the beginning of the taxable year following the taxable year in which the discharge occurs."
+- Engine: Reads only one property basis set (depreciableBasis, realPropertyForSaleBasis, and otherPropertyBasis, defined in engine/src/facts/kinds/canceledDebt.ts:153-160 as basis of property held at the beginning of 2026) and reuses that same propertyBasis sum inside basisLimitOf() as the immediately-after-discharge property basis, with no separate input or guard when property holdings or depreciation change between the discharge date and January 1, 2026.
+- Effect: An insolvent taxpayer with $10,000 excluded debt in March 2025 (no other attributes) holds property with $20,000 basis, $0 cash, and $15,000 remaining liabilities immediately after discharge (true cap = $5,000). If the taxpayer sells a $5,000-basis asset later in 2025 (Jan 1, 2026 basis = $15,000), the engine computes the cap as $15,000 - $15,000 = $0 and leaves line 10a blank instead of $5,000 ($5,000 too low); if they buy a $5,000 asset later in 2025 (Jan 1, 2026 basis = $25,000), the engine puts $10,000 on line 10a instead of $5,000 ($5,000 too high).
+- Who meets this: common
+- Code: `engine/src/federal/982/form.ts:110`
+
+### Class 2: two texts disagree and the engine follows one
+
+**982-F3** (high confidence). Line 10a basis cap: statute and Line 10a instruction omit money, while regulation, chart, and Pub. 4681 include money.
+
+- Text, `usc-26-2025::sec::s1017::b-2`: "the reduction in basis under subsection (a) of this section shall not exceed the excess of— (A) the aggregate of the bases of the property held by the taxpayer immediately after the discharge, over (B) the aggregate of the liabilities of the taxpayer immediately after the discharge."
+- Text, `irs-982-inst-2025::sec::line-10a::b01`: "In the case of a title 11 case or insolvency, the reduction in basis is limited to the aggregate of the basis of your property immediately after the discharge over the aggregate of your liabilities immediately after the discharge."
+- Text, `cfr-26-2025::sec::s1.1017-1::b-3`: "shall not exceed the excess of— (i) The aggregate of the adjusted bases of property and the amount of money held by the taxpayer immediately after the discharge; over (ii) The aggregate of the liabilities of the taxpayer immediately after the discharge."
+- Text, `irs-982-inst-2025::sec::how-to-complete-the-form::b03`: "(c) the excess of the aggregate bases of the property and the amount of money you held immediately after the discharge over your aggregate liabilities immediately after the discharge."
+- Text, `irs-pub-4681-2025::sec::bankruptcy-and-insolvency::b08`: "However, the reduction can't be more than the excess of the total basis of the prop- erty and the amount of money you held im- mediately after the debt cancellation over your total liabilities immediately after the cancellation."
+- Engine: Follows Treas. Reg. section 1.1017-1(b)(3), the Form 982 'How To Complete the Form' chart, and Pub. 4681 by adding attributes.moneyAfterDischarge to propertyBasis - line5 before subtracting attributes.liabilitiesAfterDischarge.
+- Effect: In the Pub. 4681 car-repossession example ($1,500 excluded debt, $5,500 property basis, $600 cash, and $6,000 remaining student loan immediately after discharge), the engine puts $100 on line 10a ($5,500 + $600 - $6,000), whereas literal IRC section 1017(b)(2) and the Line 10a specific instruction give $0 ($5,500 - $6,000, floored at 0) — a $100 difference in basis reduction.
+- Who meets this: common
+- Code: `engine/src/federal/982/form.ts:113`
+
+**982-F4** (high confidence). Line 1e vs. line 1b order: statute and Form 982 instructions apply QPRI first, while Pub. 4681 states other exclusions apply first.
+
+- Text, `usc-26-2025::sec::s108::a-2`: "(C) Principal residence exclusion takes precedence over insolvency exclusion unless elected otherwise.—Paragraph (1)(B) shall not apply to a discharge to which paragraph (1)(E) applies unless the taxpayer elects to apply paragraph (1)(B) in lieu of paragraph (1)(E)."
+- Text, `irs-982-inst-2025::sec::line-1b::b01`: "It also doesn't apply to a discharge of qualified principal residence indebtedness (see Line 1e, later) unless you elect to have the insolvency exclusion apply instead of the exclusion for qualified principal residence indebtedness."
+- Text, `irs-pub-4681-2025::sec::qualified-principal::b04`: "Other exclusions must be applied before the qualified principal residence indebted- ness exclusion."
+- Engine: Follows IRC section 108(a)(2)(C) and Form 982 Line 1b instructions: applies line 1e (QPRI) before line 1b (insolvency) unless electsInsolvencyInstead is true, and routes only the unexcluded remainder to line 1b.
+- Effect: An insolvent taxpayer ($50,000 insolvent, $50,000 NOL, $200,000 kept home basis) has $40,000 of QPRI and $50,000 of credit card debt discharged on the same date without electing insolvency for the home loan: the engine excludes $40,000 on line 1e (line 10b = $40,000) and $50,000 on line 1b (line 6 = $50,000), leaving $0 taxable; applying Pub. 4681's literal sentence (insolvency first) would consume $40,000 of insolvency on the home loan, leaving only $10,000 of insolvency for the credit card debt and $40,000 taxable on Schedule 1 line 8c.
+- Who meets this: rare
+- Code: `engine/src/federal/982/partOne.ts:111`
+
+**982-F6** (high confidence). Line 1d first limit: statute, instructions, and Pub. 4681 test other QRPBI immediately before discharge, while Treas. Reg. 1.108-6(a) requires security immediately before and after discharge.
+
+- Text, `usc-26-2025::sec::s108::c-2`: "(i) the outstanding principal amount of such indebtedness (immediately before the discharge), over (ii) the fair market value of the real property described in paragraph (3)(A) (as of such time), reduced by the outstanding principal amount of any other qualified real property business indebtedness"
+- Text, `irs-982-inst-2025::sec::line-1d::b02`: "You can't exclude more than the excess of the outstanding principal amount of the debt (immediately before the discharge) over the net FMV (as of that time) of the property securing the debt reduced by the outstanding principal amount of other qualified real property business indebtedness secured by that property (as of that time)."
+- Text, `irs-pub-4681-2025::sec::qualified-real-property::b04`: "When figuring the first limit in (1) above, reduce the FMV of the business real property securing the debt (immediately before the cancellation) by the outstanding principal amount of any other qualified real property busi- ness debt secured by that property (immedi- ately before the cancellation)."
+- Text, `cfr-26-2025::sec::s1.108-6::a`: "For purposes of this section, net fair market value means the fair market value of the qualifying real property (notwithstanding section 7701(g)), reduced by the outstanding principal amount of any qualified real property business indebtedness (other than the discharged indebtedness) that is secured by such property immediately before and after the discharge."
+- Engine: Follows IRC section 108(c)(2)(A)(ii), Form 982 Line 1d instructions, and Pub. 4681 by subtracting otherQualifiedDebt (defined in engine/src/facts/kinds/canceledDebt.ts:79-80 as other QRPBI secured by the property immediately before discharge) once from propertyValue, without requiring the other QRPBI to remain secured immediately after the discharge.
+- Effect: Business real property with $130,000 FMV secures two QRPBI loans before a simultaneous workout: Loan 1 ($100,000 principal, $20,000 canceled) and Loan 2 ($60,000 principal, fully discharged/released). Under the statute/instructions/engine ('immediately before'), Loan 2 reduces FMV to $70,000, giving a $30,000 first limit so all $20,000 of Loan 1 is excluded on line 1d/line 4; under Treas. Reg. section 1.108-6(a) ('immediately before and after'), Loan 2 is not subtracted, giving a $0 first limit ($100,000 - $130,000 floored at 0) and $20,000 taxable income.
+- Who meets this: rare
+- Code: `engine/src/federal/982/partOne.ts:68`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**982-F5** (high confidence). Line 1e ordering-rule example uses outdated $800,000 QPRI amount contradicting the $750,000 statutory cap.
+
+- Text, `usc-26-2025::sec::s108::h-2`: "applied by substituting "$750,000 ($375,000" for "$1,000,000 ($500,000" in clause (ii) thereof and determined without regard to the substitution described in section 163(h)(3)(F)(i)(II))"
+- Text, `usc-26-2025::sec::s108::h-4`: "If any loan is discharged, in whole or in part, and only a portion of such loan is qualified principal residence indebtedness, subsection (a)(1)(E) shall apply only to so much of the amount discharged as exceeds the amount of the loan (as determined immediately before such discharge) which is not qualified principal residence indebtedness."
+- Text, `irs-982-inst-2025::sec::line-1e::b02`: "The maximum amount you can treat as qualified principal residence indebtedness is $750,000 ($375,000 if married filing separately) after 2020 and before 2026."
+- Text, `irs-982-inst-2025::sec::line-1e::b03`: "main home is secured by a debt of $1 million, of which $800,000 is qualified principal residence indebtedness. If your main home is sold for $700,000 and $300,000 of debt is discharged, only $100,000 of the debt discharged can be excluded (the $300,000 that was discharged minus the $200,000 of nonqualified debt)."
+- Text, `irs-pub-4681-2025::sec::qualified-principal::b06`: "On line 2 of Form 982, include the amount of canceled qualified principal resi- dence indebtedness, but not more than the amount of the exclusion limit (explained earlier)."
+- Engine: Follows IRC section 108(h)(2) and (h)(4) and line-1e::b02: caps treated QPRI at $750,000 ($375,000 MFS) first (treated = Math.min(qualifiedPart, capLeft, loanBalance)), so any excess above the cap is treated as nonqualified and absorbed first by the ordering rule.
+- Effect: On the Form 982 Line 1e instruction's own example ($1,000,000 mortgage, $800,000 acquisition debt, $300,000 discharged, non-MFS), the engine treats at most $750,000 as QPRI ($250,000 nonqualified) and excludes $50,000 on line 2 ($250,000 taxable on Schedule 1 line 8c), whereas the outdated instruction example treats $800,000 as QPRI ($200,000 nonqualified) and excludes $100,000 ($200,000 taxable) — a $50,000 difference in excluded income.
+- Who meets this: rare
+- Code: `engine/src/federal/982/partOne.ts:56`
+- Note from the check: Reclassified from Class 2 to Class 3: line-1e::b03 contains an un-updated worked example ($800,000 QPRI from the pre-2021 $2M cap) that contradicts the instructions' own preceding paragraph (line-1e::b02, $750,000 cap) and IRC § 108(h)(2), which is an instruction-text error rather than a substantive disagreement between legal rules; the engine correctly follows the statutory $750,000/$375,000 cap.
+
+**982-F7** (high confidence). Texts are silent on allocating a binding single-date insolvency limit across multiple debts discharged on the same date.
+
+- Text, `usc-26-2025::sec::s108::a-3`: "In the case of a discharge to which paragraph (1)(B) applies, the amount excluded under paragraph (1)(B) shall not exceed the amount by which the taxpayer is insolvent."
+- Text, `irs-982-inst-2025::sec::line-1b::b01`: "Check the box on line 1b if the discharge of indebtedness occurred while you were insolvent. You were insolvent to the extent that your liabilities exceeded the fair market value (FMV) of your assets immediately before the discharge."
+- Engine: Allocates the single insolvency pool sequentially across all insolvent non-title-11 debts in the arbitrary order the canceled_debt.* facts are recorded (partOne.ts:92-124).
+- Effect: A taxpayer insolvent by $20,000 on June 1, 2025 has both a $20,000 qualified farm debt (with $20,000 of remaining farm attributes) and a $20,000 personal credit card debt discharged on that date: recording the farm debt first consumes all $20,000 of insolvency on the farm debt and leaves $20,000 of personal debt taxable on Schedule 1 line 8c, whereas recording the personal debt first excludes both ($20,000 insolvency on personal plus $20,000 farm exclusion on farm, $0 taxable) — a $20,000 difference in taxable income.
+- Who meets this: rare
+- Code: `engine/src/federal/982/partOne.ts:122`
+
+**982-F8** (medium confidence). Texts are silent on whether a same-year line 10b principal residence basis reduction lowers aggregate property basis for the line 10a limit.
+
+- Text, `usc-26-2025::sec::s108::h-1`: "The amount excluded from gross income by reason of subsection (a)(1)(E) shall be applied to reduce (but not below zero) the basis of the principal residence of the taxpayer."
+- Text, `cfr-26-2025::sec::s1.1017-1::c-3`: "After reducing the adjusted bases of depreciable property under section 108(b)(5), a taxpayer must compute the limitation on basis reductions under section 1017(b)(2) using the aggregate of the remaining adjusted bases of property."
+- Text, `usc-26-2025::sec::s1017::b-2`: "the reduction in basis under subsection (a) of this section shall not exceed the excess of— (A) the aggregate of the bases of the property held by the taxpayer immediately after the discharge, over (B) the aggregate of the liabilities of the taxpayer immediately after the discharge."
+- Engine: Subtracts line10b from the property basis available for reduction on line 10a (propertyBasis - line10b), and subtracts line5 from propertyBasis inside basisLimitOf(), but does not subtract line10b from propertyBasis when computing the line 10a limit.
+- Effect: A taxpayer who keeps a main home (basis $200,000), excludes $40,000 of QPRI on line 1e (line 10b = $40,000), and also excludes $30,000 of personal debt under insolvency on line 1b (no other attributes, $0 cash, $170,000 remaining liabilities immediately after discharge): the engine computes the line 10a cap as $200,000 - $170,000 = $30,000 and enters $30,000 on line 10a, whereas subtracting line 10b first (analogously to Treas. Reg. section 1.1017-1(c)(3) for line 5) yields ($200,000 - $40,000) - $170,000 = $0 on line 10a — a $30,000 difference in basis reduction.
+- Who meets this: rare
+- Code: `engine/src/federal/982/form.ts:127`
+
 ## Form 1040
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -1313,6 +1723,110 @@ The instructions of these forms hold worked examples with their results. The mat
 - Who meets this: only with an input the engine lacks
 - Code: `engine/src/federal/schedule-se/bindings.ts:152`
 
+## Form 1065-SCHEDULE-D
+
+### Class 2: two texts disagree and the engine follows one
+
+**1065-schedule-d-F2** (high confidence). Applicable partnership interests held 3 years or less: 2025 instructions treat both gains and losses as short-term, contradicting IRC § 1061(a) and 26 CFR § 1.1061-4(b)(1).
+
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b01`: "The long-term holding period for gains and losses with respect to applicable partnership interests is more than 3 years. If the holding period is 3 years or less, gains and losses with respect to applicable partnership interests are treated as short term."
+- Text, `usc-26-2025::sec::s1061::a`: "net long-term capital gain with respect to such interests for such taxable year computed by applying paragraphs (3) and (4) of sections 1222 by substituting "3 years" for "1 year", shall be treated as short-term capital gain"
+- Text, `cfr-26-2025::sec::s1.1061-4::b-1`: "If an Owner Taxpayer's One Year Gain Amount is zero or results in a loss, the Recharacterization Amount for the taxable year is zero and section 1061(a) does not apply."
+- Engine: Does not track holding periods or applicable partnership interests; prints pre-aggregated shortTerm totals in Part I and longTerm totals in Part II as supplied.
+- Effect: For a partnership whose only API disposition is a $10,000 loss on an applicable partnership interest held 2 years, following the 2025 instructions puts -$10,000 on line 7 (Part I short-term) and $0 on line 15, whereas IRC § 1061(a) and 26 CFR § 1.1061-4(b)(1) yield a $0 recharacterization amount so line 7 is $0 and line 15 (Part II long-term) is -$10,000.
+- Who meets this: only with an input the engine lacks (engine accepts pre-classified short-term and long-term totals without holding-period or API inputs)
+- Code: `engine/src/federal/1065-schedule-d/lines.ts:82`
+- Note from the check: Verified in irs-1065-schd-inst-2025::sec::items-for-special-treatment::b01 vs usc-26-2025::sec::s1061::a and cfr-26-2025::sec::s1.1061-4::b-1: 2025 instructions treat both gains and losses on applicable partnership interests held 3 years or less as short-term, whereas IRC § 1061(a) and 26 CFR § 1.1061-4(b)(1) recharacterize only positive net long-term capital gain (a net loss yields $0 recharacterization and stays long-term). Engine takes pre-classified totals (lines.ts:82, 107).
+
+**1065-schedule-d-F3** (high confidence). Wash sale exception for non-corporate traders: IRC § 1091(a) and instructions limit the exception to dealers while outdated 26 CFR § 1.1091-1(a) exempts any non-corporate trade or business.
+
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b05`: "Any loss from a wash sale of stock or securities (including contracts or options to acquire or sell stock or securities) cannot be deducted unless the partnership is a dealer in stock or securities and the loss was sustained in a transaction made in the ordinary course of the"
+- Text, `usc-26-2025::sec::s1091::a`: "no deduction shall be allowed under section 165 unless the taxpayer is a dealer in stock or securities and the loss is sustained in a transaction made in the ordinary course of such business."
+- Text, `cfr-26-2025::sec::s1.1091-1::a`: "However, this prohibition does not apply (1) in the case of a taxpayer, not a corporation, if the sale or other disposition of stock or securities is made in connection with the taxpayer's trade or business, or (2) in the case of a corporation, a dealer in stock or securities"
+- Engine: Does not evaluate wash sales or dealer versus trader status; reads pre-aggregated Form 8949 proceeds, basis, and column (g) adjustments from partnership_capital_gains facts.
+- Effect: For a non-dealer securities-trading partnership (without a section 475(f) election) with a $5,000 wash sale loss, IRC § 1091(a) and the instructions disallow the $5,000 loss (+$5,000 column (g) adjustment, net $0 on Schedule D), whereas unamended 26 CFR § 1.1091-1(a)(1) would allow the -$5,000 capital loss on Schedule D.
+- Who meets this: only with an input the engine lacks (engine accepts pre-aggregated Form 8949 totals without wash-sale or dealer/trader inputs)
+- Code: `engine/src/federal/1065-schedule-d/lines.ts:40`
+- Note from the check: Verified in irs-1065-schd-inst-2025::sec::items-for-special-treatment::b05-b06, usc-26-2025::sec::s1091::a, and cfr-26-2025::sec::s1.1091-1::a: IRC § 1091(a) and instructions limit the wash-sale exception to dealers in stock or securities, whereas outdated 26 CFR § 1.1091-1(a)(1) exempts any non-corporate trade or business (including non-dealer traders). Engine reads pre-aggregated totals (lines.ts:40).
+
+**1065-schedule-d-F4** (high confidence). Section 751(a) hot-asset inventory rule: IRC § 751(a)(2) and instructions cover all inventory items while outdated 26 CFR § 1.751-1(a)(1) covers only substantially appreciated inventory.
+
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b08`: "A sale or other disposition of an interest in a partnership owning unrealized receivables or inventory items may result in ordinary gain or loss."
+- Text, `usc-26-2025::sec::s751::a`: "attributable to— (1) unrealized receivables of the partnership, or (2) inventory items of the partnership, shall be considered as an amount realized from the sale or exchange of property other than a capital asset."
+- Text, `cfr-26-2025::sec::s1.751-1::a-1`: "To the extent that money or property received by a partner in exchange for all or part of his partnership interest is attributable to his share of the value of partnership unrealized receivables or substantially appreciated inventory items"
+- Engine: Does not compute section 751 hot-asset recharacterization; reads pre-aggregated partnership_capital_gains totals and prints them as stated.
+- Effect: If a partnership sells an interest in a lower-tier partnership holding inventory with $100,000 basis and $110,000 FMV (not >120% substantially appreciated), IRC § 751(a) and the instructions treat the $10,000 gain as ordinary income ($0 capital gain on Schedule D), whereas unamended 26 CFR § 1.751-1(a)(1) leaves the $10,000 as capital gain on Schedule D.
+- Who meets this: only with an input the engine lacks (engine accepts pre-aggregated totals without lower-tier partnership inventory inputs)
+- Code: `engine/src/federal/1065-schedule-d/resolveInfo.ts:33`
+- Note from the check: Verified in irs-1065-schd-inst-2025::sec::items-for-special-treatment::b08, usc-26-2025::sec::s751::a, and cfr-26-2025::sec::s1.751-1::a-1 (and ::a-2): IRC § 751(a)(2) and instructions apply ordinary-income recharacterization to all inventory items, whereas outdated 26 CFR § 1.751-1(a)(1) restricts 'section 751 property' to unrealized receivables and substantially appreciated inventory items. Engine reads pre-aggregated totals (resolveInfo.ts:33).
+
+**1065-schedule-d-F7** (high confidence). Column (h) and lines 7/15 round inputs before arithmetic.
+
+- Text, `irs-1065-schd-inst-2025::sec::rounding-off-to-whole-dollars::b01`: "If two or more amounts must be added to figure the amount to enter on a line, include cents when adding the amounts and round only the total."
+- Text, `usc-26-2025::sec::s6102::c`: "The provisions of subsections (a) and (b) shall not be applicable to items which must be taken into account in making the computations necessary to determine the amount required to be shown on a form, but shall be applicable only to such final amount."
+- Text, `cfr-26-2025::sec::s301.6102-1::c`: "They do not apply to items which must be taken into account in making the computations necessary to determine such amounts. For example, each item of receipt must be taken into account at its exact amount, including cents"
+- Text, `irs-1065-schd-inst-2025::sec::rounding-off-to-whole-dollars::b05`: "Figure gain or loss on each line. First, subtract cost or other basis (column (e)) from proceeds/sales price (column (d)). Then, combine the result with any adjustments in column (g). Enter the gain or loss in column (h)."
+- Text, `irs-1065-schd-face-2025::sec::face-part-i::b02`: "7 Net short-term capital gain or (loss). Combine lines 1a through 6 in column (h)."
+- Engine: totalsRow (lines.ts:42-46) rounds proceeds, cost, and adjustments to whole dollars before computing gainOrLoss = proceeds - cost + (adjustments ?? 0), and partILines/partIILines (lines.ts:90-98, 116-125) sum the already-rounded line amounts for lines 7 and 15, following the form face's printed-column arithmetic per DECISION 1065-schedule-d-2 rather than IRC 6102(c) and instructions b01.
+- Effect: For a totals row with proceeds $100.50 and cost $50.40, exact gain is $50.10 (rounds to $50), whereas the engine computes $101 - $50 = $51 (+$1 on column (h) and line 7 or 15). Across multiple lines, three short-term lines of $10.40 each sum to $31.20 (rounds to $31), whereas the engine sums rounded lines $10 + $10 + $10 = $30 (-$1 on line 7; up to $3 across Part I or $4 across Part II).
+- Who meets this: common
+- Code: `engine/src/federal/1065-schedule-d/lines.ts:46`
+- Note from the check: Verified in lines.ts:42-48, 82-127, DECISIONS.md (1065-schedule-d-2), and QUESTIONS.md item 2: totalsRow rounds columns (d), (e), and (g) before computing column (h) and lines 7/15 sum already-rounded line values, following the printed form-face column/line arithmetic (face-part-i::b01-b02) rather than combining exact cent amounts and rounding only the total per instructions rounding-off-to-whole-dollars::b01, IRC § 6102(c), and 26 CFR § 301.6102-1(c) (difference up to $1/row or $3-$4/part).
+
+**1065-schedule-d-F8** (high confidence). Column (h) formula drops column-(h)-only Form 2439 and NAV gains.
+
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b23`: "Report the partnership's share of long-term gains from Form 2439, Notice to Shareholder of Undistributed Long-Term Capital Gains, on Form 8949, Part II (with box F checked). Enter "From Form 2439" in column (a). Enter the gain in column (h). Leave all other columns blank."
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b24`: "(NAV) method with respect to shares in a NAV money market fund on Form 8949, Part I, with box C or box 1 checked. Enter the name of each fund followed by "(NAV)" in column (a). Enter the net gain or loss in column (h). Leave all other columns blank."
+- Text, `irs-8949-face-2025::sec::face-part-ii::b02`: "2 Totals. Add the amounts in columns (d), (e), (g), and (h) (subtract negative amounts). Enter each total here and include on your Schedule D, line 8b (if Box D or Box J above is checked), line 9 (if Box E or Box K above is checked), or line 10 (if Box F or Box L above is checked)"
+- Text, `irs-1065-schd-inst-2025::sec::rounding-off-to-whole-dollars::b05`: "Figure gain or loss on each line. First, subtract cost or other basis (column (e)) from proceeds/sales price (column (d)). Then, combine the result with any adjustments in column (g). Enter the gain or loss in column (h)."
+- Engine: totalsRow (lines.ts:40-48) always derives column (h) as proceeds - cost + (adjustments ?? 0) from PartnershipSalesTotals (engine/src/facts/kinds/partnershipCapitalGains.ts:24-31), which has no gainOrLoss input field; following Schedule D's d - e + g rule drops any column-(h)-only Form 8949 line 2 total from Form 2439 (line 10) or NAV money market fund shares (line 3).
+- Effect: A partnership with $5,000 of undistributed long-term capital gain from Form 2439 on Form 8949 Part II Box F (columns (d), (e), and (g) blank; column (h) = $5,000) gets $0 on Schedule D line 10 column (h) and line 15 ($5,000 too low) when Form 8949's columns (d), (e), and (g) are entered as 0. Similarly, a $1,000 NAV method short-term gain on Form 8949 Part I Box C gets $0 on line 3 column (h) and line 7 ($1,000 too low).
+- Who meets this: rare
+- Code: `engine/src/federal/1065-schedule-d/lines.ts:46`
+- Note from the check: Verified in lines.ts:40-48 and facts/kinds/partnershipCapitalGains.ts:24-31: Schedule D instructions (items-for-special-treatment::b23-b24) and Form 8949 line 2 (irs-8949-face-2025::sec::face-part-ii::b02) direct column-(h)-only entries (blank columns d/e/g) for Form 2439 gains (Box F -> line 10) and NAV money market fund gains/losses (Box C/I -> line 3), conflicting with Schedule D face and rounding-off-to-whole-dollars::b05's unconditional d - e + g formula; the engine follows d - e + g with no gainOrLoss field on PartnershipSalesTotals, dropping column-(h)-only Form 2439 and NAV totals to $0.
+
+**1065-schedule-d-F9** (high confidence). Instructions omit partner allocation from section 1045 statement.
+
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b14`: "Attach a statement to Form 1065 that (a) identifies the replacement QSB stock, (b) shows the computation of the adjustment to the partnership's basis in the replacement stock for the amount of any postponed gain under section 1045, and (c) shows the dates on which the replacement stock"
+- Text, `cfr-26-2025::sec::s1.1045-1::b-3-ii-C`: "setting forth the computation of the adjustment, the replacement QSB stock to which the adjustment has been made, the date(s) on which such QSB stock was acquired by the partnership, and the amount of the adjustment that is allocated to each partner."
+- Engine: The engine follows neither text because it takes only pre-aggregated partnership capital gains totals (resolveInfo.ts:33) and does not prepare Form 1065 attached statements or section 1045 rollover elections.
+- Effect: no dollars (omits a required partner-level basis adjustment disclosure on the Form 1065 attached statement; e.g., for a 50/50 two-partner partnership deferring $20,000 of QSB gain, 26 CFR 1.1045-1(b)(3)(ii)(C) requires stating $10,000 allocated to each partner)
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/1065-schedule-d/resolveInfo.ts:33`
+- Note from the check: Verified in irs-1065-schd-inst-2025::sec::items-for-special-treatment::b14 vs cfr-26-2025::sec::s1.1045-1::b-3-ii-C: instructions enumerate three required items for the Form 1065 § 1045 rollover statement and omit the fourth required item ('the amount of the adjustment that is allocated to each partner'). Engine takes pre-aggregated totals and does not prepare Form 1065 attached statements.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**1065-schedule-d-F5** (high confidence). Partnership incorporation rules under Rev. Rul. 84-111 are not held in the law library.
+
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b04`: "Transfer of partnership assets and liabilities to a newly formed corporation in exchange for all of its stock. See Rev. Rul. 84-111, 1984-2 C.B. 88."
+- Engine: Does not model partnership incorporations or asset transfers to corporations; reads only pre-aggregated partnership_capital_gains totals.
+- Effect: no dollars (Rev. Rul. 84-111 is an IRS revenue ruling absent from the USC/CFR library, so its transaction-form rules cannot be verified against the library)
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/1065-schedule-d/resolveInfo.ts:33`
+- Note from the check: Verified library limit: irs-1065-schd-inst-2025::sec::items-for-special-treatment::b04 cites Rev. Rul. 84-111, 1984-2 C.B. 88 for partnership-to-corporation transfers, which is absent from the USC/CFR library.
+
+**1065-schedule-d-F6** (high confidence). Trader in securities three-part qualification test is judicial precedent not codified in the IRC or 26 CFR.
+
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b09`: "To be engaged in business as a trader in securities: • The partnership must seek to profit from daily market movements in the prices of securities and not from dividends, interest, or capital appreciation; • The partnership's trading activity must be substantial; and • The partnership must carry on"
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b10`: "The frequency and dollar amount of the partnership's trades during the year. • The extent to which the partners pursue the activity to produce income for a livelihood. • The amount of time devoted to the activity."
+- Engine: Does not evaluate trading activity or classify a partnership as a trader versus investor; reads only pre-aggregated partnership_capital_gains totals.
+- Effect: no dollars on Schedule D itself unless combined with a section 475(f) mark-to-market election (moving gains and losses to Form 4797 Part II) or trading-expense classification on Form 1065; the judicial test is absent from the USC/CFR library
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/1065-schedule-d/resolveInfo.ts:33`
+- Note from the check: Verified via corpus search: the three-part qualification test and facts-and-circumstances criteria for a trader in securities in irs-1065-schd-inst-2025::sec::items-for-special-treatment::b09-b10 derive from judicial precedent and are not codified in the IRC or 26 CFR.
+
+**1065-schedule-d-F10** (high confidence). Instructions misprint 'box 1' instead of 'box I' for NAV funds.
+
+- Text, `irs-1065-schd-inst-2025::sec::items-for-special-treatment::b24`: "(NAV) method with respect to shares in a NAV money market fund on Form 8949, Part I, with box C or box 1 checked."
+- Text, `irs-1065-schd-face-2025::sec::face-part-i::b01`: "3 Totals for all transactions reported on Form(s) 8949 with Box C or Box I checked"
+- Text, `irs-8949-inst-2025::sec::part-ii::b13`: "enter the name of the fund followed by "(NAV)" in column (a) on Part I with box C or box I checked."
+- Engine: partILines (lines.ts:86) and bindings.ts:92 map shortTerm.boxCOrI to Schedule D line 3 (Box C or Box I); the engine does not prepare Form 8949 and has no 'box 1'.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/1065-schedule-d/lines.ts:86`
+- Note from the check: Verified official-text error in irs-1065-schd-inst-2025::sec::items-for-special-treatment::b24: instructions misprint 'box C or box 1' instead of 'box C or box I' (Form 8949 Part I has no box 1); engine maps shortTerm.boxCOrI to line 3 (lines.ts:86, bindings.ts:92) with no dollar impact.
+
 ## Form 1116
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -1472,6 +1986,411 @@ The instructions of these forms hold worked examples with their results. The mat
 - Effect: A tax of 1,000 euros stated as $1,300 when the day's rate gives $1,080: Part II and line 14 are $220 too high, and the credit too when the limit allows. A stated $50,000 of foreign wages with no Form W-2 on the return: line 15 is $50,000 higher than the return's income supports, and the limit rises with it.
 - Who meets this: Every stated foreign tax (wages taxed abroad, a foreign rental). The 1099 path converts with the engine's tables; this path does not.
 - Code: `engine/src/federal/1116/sources.ts:125`
+
+## Form 1310
+
+### Class 1: the texts agree and the engine does something else or less
+
+**1310-F1** (high confidence). Refund gate drops 1310 on blocked/unsupported 1040 line 35a.
+
+- Text, `irs-1310-form-2025::sec::purpose-of-form::b01`: "Use Form 1310 to claim a refund on behalf of a deceased taxpayer."
+- Text, `irs-1310-form-2025::sec::who-must-file::b01`: "You must file Form 1310 if the description in line A, line B, or line C on the form above applies to you."
+- Engine: bindings.ts:106 registers filesOnlyWithAmountOn: [REFUND_FIELD, LINE_B_FIELD]. In engine.ts:263-299, dropFormsWithNoAmount calls keepsFormOnReturn(fieldResults.get("form-1040.line.35a"), false), which returns false whenever Form 1040 line 35a is missing, blocked (waiting on an input), or unsupported. For any Line A or Line C claim, copy 0's Line B box is ok(false), so dropFormsWithNoAmount overrides mustFile to ok(false) and wipes missingInputs and fields, silently treating an unknown/waiting/unsupported Form 1040 refund as $0 (and overriding an explicit decisions.scope.must_file_1310 = true, contrary to resolveInfo.ts:75).
+- Effect: no dollars on Form 1040 lines, but for a decedent entitled to a $1,000 refund whose Form 1040 line 35a is waiting on a missing input or blocked by an unsupported Form 1040 line, Form 1310 and its own missing-input prompts are silently dropped instead of propagating the wait or gap.
+- Who meets this: common
+- Code: `engine/src/federal/1310/bindings.ts:106`
+- Note from the check: Verified in bindings.ts:106 and engine.ts:263-299: keepsFormOnReturn(fieldResults.get('form-1040.line.35a'), false) returns false when Form 1040 line 35a is blocked, unsupported, or missing, silently wiping mustFile, missingInputs, and fields on Line A/C claims (and overriding decisions.scope.must_file_1310 = true when a Line A/C claim is present).
+
+**1310-F2** (high confidence). Line A dropped when 1040 line 35a is $0/absent.
+
+- Text, `irs-1310-form-2025::sec::face-part-i::b01`: "A Surviving spouse requesting reissuance of a refund check received in the name of both the decedent and the surviving spouse."
+- Text, `irs-1310-form-2025::sec::line-a::b01`: "Check the box on line A only if you received a refund check in your name and your deceased spouse's name. You can return the joint-name check marked "VOID" along with Form 1310 to your local IRS office or the Internal Revenue Service Center where you filed your return, along with a written request for reissuance of the refund check. A new check will be issued in your name and mailed to you."
+- Engine: bindings.ts:106 includes only form-1040.line.35a and form-1310.0.part1.line_b_personal_representative in filesOnlyWithAmountOn, omitting form-1310.0.part1.line_a_surviving_spouse_reissue. Because Line A requests reissuance of a previously received joint-name check rather than a refund from the current Form 1040 line 35a, dropFormsWithNoAmount silently removes Form 1310 whenever Form 1040 line 35a is $0 or absent (even with an explicit decisions.scope.must_file_1310 = true, contrary to resolveInfo.ts:75).
+- Effect: no dollars on Form 1040 lines; a surviving spouse seeking reissuance of an already-received $1,200 joint refund check when Form 1040 line 35a is $0 (or absent/balance due) has Form 1310 silently dropped.
+- Who meets this: rare
+- Code: `engine/src/federal/1310/bindings.ts:106`
+- Note from the check: Verified in bindings.ts:106: filesOnlyWithAmountOn omits form-1310.0.part1.line_a_surviving_spouse_reissue, dropping Line A joint-check reissuance claims whenever Form 1040 line 35a is $0 or absent.
+
+**1310-F3** (high confidence). Non-joint surviving spouse check-reissuance routed to Line C.
+
+- Text, `irs-1310-form-2025::sec::line-a::b01`: "Check the box on line A only if you received a refund check in your name and your deceased spouse's name."
+- Text, `irs-1310-form-2025::sec::line-c::b01`: "Check the box on line C if you are not a surviving spouse requesting reissuance of a refund check received in your name and your deceased spouse's name and if there is not a court- appointed or certified personal representative."
+- Engine: partOneLineOf (lines.ts:63-66) checks `if (!jointReturn) return "C"` before checking `claim.jointNameCheckReceived === true`. When a surviving spouse whose current return is not married filing jointly sets jointNameCheckReceived: true, the engine checks Part I line C (and requires Part II answers) instead of Part I line A.
+- Effect: no dollars (wrong Part I box checked and Part II erroneously required on Form 1310).
+- Who meets this: rare
+- Code: `engine/src/federal/1310/lines.ts:64`
+- Note from the check: Verified in lines.ts:63-66: partOneLineOf checks !jointReturn before jointNameCheckReceived === true, misrouting a non-joint surviving spouse requesting joint-name check reissuance to Line C (and requiring Part II) instead of Line A.
+
+**1310-F4** (high confidence). Two-copy gate checks only copy 0 Line B.
+
+- Text, `irs-1310-form-2025::sec::specific-instructions::b01`: "If you are filing a joint return for spouses who are both deceased and you are required to file Form 1310 (see Who Must File, earlier), you must do the following. • Complete a separate Form 1310 for each spouse. • Attach both of these completed Forms 1310 to the return."
+- Text, `irs-1310-form-2025::sec::line-b::b01`: "Check the box on line B only if you are the decedent's court- appointed or certified personal representative claiming a refund for the decedent on Form 1040-X, Amended U.S. Individual Income Tax Return; or Form 843, Claim for Refund and Request for Abatement."
+- Engine: bindings.ts:14 and :106 gate Form 1310 on [REFUND_FIELD, "form-1310.0.part1.line_b_personal_representative"], which evaluates only copy 0 (the primary taxpayer). On a joint return where both spouses are deceased, if copy 0 is Line A or C and copy 1 (the spouse) is Line B (claiming on Form 1040-X or Form 843) while Form 1040 line 35a is $0 or absent, dropFormsWithNoAmount sets mustFile to false and silently drops both copies—including the spouse's Line B claim, with no guard.
+- Effect: no dollars on Form 1040 lines; silently drops Form 1310 for the deceased spouse's Line B claim on Form 1040-X or Form 843 when copy 0 is Line A or C and Form 1040 line 35a is $0 or absent.
+- Who meets this: rare
+- Code: `engine/src/federal/1310/bindings.ts:14`
+- Note from the check: Verified in bindings.ts:14,106 and spec.ts:15-18: filesOnlyWithAmountOn checks only copy 0's Line B box, silently dropping both copies (including copy 1's valid Line B claim on Form 1040-X/843) when copy 0 is Line A or C and Form 1040 line 35a is $0 or absent.
+
+**1310-F5** (high confidence). Line C filed unguarded when Part II 2a/2b is Yes.
+
+- Text, `irs-1310-form-2025::sec::face-part-ii::b01`: "If you answered "Yes" to 2a or 2b, the personal representative must file for the refund."
+- Text, `usc-26-2025::sec::s6012::b-1`: "If an individual is deceased, the return of such individual required under subsection (a) shall be made by his executor, administrator, or other person charged with the property of such decedent."
+- Text, `cfr-26-2025::sec::s301.6402-2::e`: "If a return is filed by an individual and, after his death, a refund claim is filed by his legal representative, certified copies of the letters testamentary, letters of administration, or other similar evidence must be annexed to the claim, to show the authority of the legal representative to file"
+- Engine: partTwoOf (lines.ts:91-104) and resolve1310Info (resolveInfo.ts:45-64) accept courtAppointedRepresentative: true (line 2a = Yes) or representativeWillBeAppointed: true (line 2b = Yes) and still produce a complete, unguarded Form 1310 with Part I line C checked (mustFile: true, missingInputs: []), rather than blocking, guarding, or suppressing the Line C claimant's filing because the personal representative must file for the refund.
+- Effect: no dollars on Form 1040 lines, but for a decedent owed a $1,000 refund where a court has appointed or will appoint a personal representative, the engine files an invalid Line C Form 1310 for the non-representative claimant instead of stopping or guarding so the personal representative files.
+- Who meets this: rare
+- Code: `engine/src/federal/1310/lines.ts:100`
+- Note from the check: Verified in lines.ts:91-104 and resolveInfo.ts:45-64: when Part II line 2a or 2b is Yes, the engine outputs a complete, unguarded Line C Form 1310 (and still requires line 3) instead of stopping or guarding so the personal representative files for the refund.
+
+### Class 2: two texts disagree and the engine follows one
+
+**1310-F6** (high confidence). Line B certificate re-attachment vs. Reg. 301.6402-2(e)/Pub. 559.
+
+- Text, `irs-1310-form-2025::sec::line-b::b01`: "You must attach, to the Form 1310, a copy of the court certificate showing your appointment, even if you have already sent the court certificate to the IRS."
+- Text, `irs-1310-form-2025::sec::what-s-new::b01`: "If you checked the box on line B in Part I, you must attach your court certificate to the Form 1310, even if you have already filed that certificate with the IRS."
+- Text, `cfr-26-2025::sec::s301.6402-2::e`: "If an executor, administrator, guardian, trustee, receiver, or other fiduciary files a return and thereafter a refund claim is filed by the same fiduciary, documentary evidence to establish the legal authority of the fiduciary need not accompany the claim, provided a statement is made in the claim"
+- Text, `irs-pub-559-2025::sec::filing-reminders::b02`: "If you are filing an amended return, attach Form 1310 and a copy of the certificate of appointment (or, if you have already sent the certificate of appoint- ment to the IRS, write "Certificate Previously Filed" at the bottom of Form 1310)."
+- Engine: Following Form 1310 (Rev. Dec. 2025) instructions (and Pub. 559 p. 6) over 26 CFR § 301.6402-2(e) and Pub. 559 p. 12 (filing-reminders::b02), the engine (lines.ts:22-32) assumes the court certificate must always be attached with Line B and writes no 'Certificate Previously Filed' notation or § 301.6402-2(e) same-fiduciary statement on Form 1310. (Where evidence is required, § 301.6402-2(e) also specifies 'certified copies' whereas Form 1310 says 'a copy'.)
+- Effect: no dollars (documentation and notation difference only; both readings give the same refund amount).
+- Who meets this: rare
+- Code: `engine/src/federal/1310/lines.ts:22`
+- Note from the check: Verified in lines.ts:22-32 (decision A179): genuine conflict between Form 1310 (Rev. Dec. 2025) face/What's New/Line B instructions (always attach a copy of the court certificate even if previously filed) versus 26 CFR § 301.6402-2(e) (same fiduciary need not re-attach with a statement; certified copies where required) and Pub. 559 p. 12 ('Certificate Previously Filed' notation).
+
+## Form 2106
+
+### Class 1: the texts agree and the engine does something else or less
+
+**2106-F1** (high confidence). Filing check drops Column A excess reimbursements (and single-column net deductions) when total expenses do not exceed total reimbursements.
+
+- Text, `irs-2106-face-2025::sec::face-part-i::b02`: "However, if line 7 is greater than line 6 in Column A, report the excess as income on Form 1040, 1040-SR, or 1040-NR, line 1a"
+- Text, `cfr-26-2025::sec::s1.274-5::g-1`: "If the total allowance received exceeds the deductible expenses paid or incurred by the employee, such excess must be reported as income on the employee's return."
+- Text, `cfr-26-2025::sec::s1.62-2::c-3`: "the amounts paid under the arrangement that are in excess of the substantiated expenses are treated as paid under a nonaccountable plan."
+- Engine: lines.ts:109, 122 computes excessReimbursement = line7a - line6a when positive and 1040/income.ts:32-39 adds form2106Totals.excessReimbursement to Form 1040 line 1a. However, resolveInfo.ts:81-88 sets files = false unless total expenses across both columns (line6a + line6b) exceed total reimbursements across both columns (line7a + line7b) (and also returns false for a reservist with only line 4 or a performing artist failing tests 1-3), and totalsOf (resolveInfo.ts:175) only aggregates facts where files is true. Consequently, Column A excess reimbursement is silently dropped unless Column B has enough unreimbursed meals to make total expenses exceed total reimbursements; similarly, if one column has positive net unreimbursed expenses (line 8 > 0) while the other has an equal or larger excess reimbursement, both the deduction and the excess income are dropped. Comments in lines.ts:47 and filingInfo.ts:28 also state unconditionally that Column A excess goes to Form 1040 line 1a.
+- Effect: A fee-basis official with $600 of Column A travel expenses, $0 meals, and $800 of non-W-2-box-1 Column A reimbursement has $200 of excess reimbursement required on Form 1040 line 1a; the engine sets files = false and reports $0, understating Form 1040 line 1a gross income by $200. (With $600 Column A expenses, $800 Column A reimbursement, $200 Column B meals, and $0 Column B reimbursement, total expenses $800 <= total reimbursements $800, so the engine drops both the $200 income on Form 1040 line 1a and the $100 deduction on Schedule 1 line 12.)
+- Who meets this: common
+- Code: `engine/src/federal/2106/resolveInfo.ts:81`
+- Note from the check: Verified at resolveInfo.ts:81-88, 170, 175 and 1040/income.ts:32-39: filesForm requires combined expenses > combined reimbursements, silently dropping Column A excess reimbursement income on Form 1040 line 1a (and single-column net deductions offset by excess in the other column).
+
+**2106-F3** (high confidence). Heavy SUV $31,300 section 179 cost limit is applied before multiplying by business-use percentage instead of after.
+
+- Text, `irs-2106-inst-2025::sec::what-s-new::b01`: "The cost of any sport utility vehicle (SUV) that may be taken into account under section 179 cannot exceed $31,300. (See Rev. Proc. 2024-40.)"
+- Text, `usc-26-2025::sec::s179::b-5-A`: "(A) In general.—The cost of any sport utility vehicle for any taxable year which may be taken into account under this section shall not exceed $25,000."
+- Text, `cfr-26-2025::sec::s1.179-1::d-1`: "(1) In general. If a taxpayer uses section 179 property for trade or business as well as other purposes, the portion of the cost of the property attributable to the trade or business use is eligible for expensing under section 179 provided that more than 50 percent of the property's use in the taxable year is for trade or business purposes. The limitations of section179(b) and § 1.179-2 are applied to the portion of the cost attributable to the trade or business use."
+- Text, `irs-pub-463-2025::sec::section-179-deduction::b02`: "If you used the property more than 50% for business, multiply the cost of the property by the percentage of business use. The result is the cost of the property that can qualify for the section 179 deduction."
+- Engine: section179Deduction (depreciation.ts:178-182) caps cost at HEAVY_SUV_SECTION_179_COST_LIMIT ($31,300) before multiplying by businessUse, erroneously prorating the section 179(b)(5) SUV cap by the business-use percentage instead of applying the $31,300 limit to business-use cost (basis * businessUse) as required by 26 CFR section 1.179-1(d)(1).
+- Effect: For an $80,000 heavy SUV (not subject to section 280F) placed in service in Jan-Sept 2025 at 75% business use, electing section179Cost = $80,000, electing out of bonus depreciation, and using 200% DB (20%): law allows min($80,000 * 75%, $31,300) = $31,300 section 179 plus 20% * ($60,000 - $31,300) = $5,740 MACRS = $37,040 on line 38; the engine computes min($80,000, $31,300) * 75% = $23,475 section 179 ($7,825 too low) plus 20% * ($60,000 - $23,475) = $7,305 MACRS = $30,780 on line 38, understating line 38 and Schedule 1 line 12 by $6,260 (or by $3,756 if the 40% special allowance applies).
+- Who meets this: common
+- Code: `engine/src/federal/2106/depreciation.ts:179`
+- Note from the check: Verified at depreciation.ts:178-182: caps cost at $31,300 before multiplying by businessUse, erroneously prorating the IRC § 179(b)(5) heavy SUV limit instead of applying it to business-use cost per 26 CFR § 1.179-1(d)(1). Subsumes duplicate 2106-F11.
+
+**2106-F5** (high confidence). Armed Forces reservist deduction limit fails to subtract employer reimbursements on line 7.
+
+- Text, `irs-2106-inst-2025::sec::line-10::b01`: "The amount of expenses you can deduct on Schedule 1 (Form 1040), line 12, is limited to the regular federal per diem rate (for lodging, meals, and incidental expenses) and the standard mileage rate (for car expenses), plus any parking fees, ferry fees, and"
+- Text, `irs-2106-inst-2025::sec::line-10::b02`: "tolls."
+- Text, `usc-26-2025::sec::s62::a-2-E`: "determined at a rate not in excess of the rates for travel expenses (including per diem in lieu of subsistence) authorized for employees of agencies under subchapter I of chapter 57 of title 5, United States Code,"
+- Engine: reservistLimit (lines.ts:180-194) caps gross pre-reimbursement lodging, meals, and actual vehicle expenses against the federal per diem and standard mileage rates without subtracting line 7 employer reimbursements, and resolveInfo.ts:112 returns Math.min(rest, limit). When a reservist's actual expenses exceed the federal rate and the employer reimburses up to the federal rate tax-free on line 7, the remaining excess on line 10 is still allowed up to the full federal rate.
+- Effect: An Armed Forces reservist with $2,000 of reserve-travel lodging (federal lodging per diem $1,000) and a $1,000 tax-free employer reimbursement on line 7a has line 10 = $1,000 (entirely above the federal per diem rate) and an allowable above-the-line deduction of $0; the engine computes limit = $1,000 and min($1,000, $1,000) = $1,000, overstating Schedule 1 line 12 by $1,000.
+- Who meets this: common
+- Code: `engine/src/federal/2106/lines.ts:180`
+- Note from the check: Verified at lines.ts:180-194 and resolveInfo.ts:112: reservistLimit caps gross pre-reimbursement lodging, meals, and actual vehicle expenses without subtracting line 7 tax-free reimbursements, allowing reimbursed reservists to deduct above-per-diem/above-mileage costs up to the full federal limit again.
+
+**2106-F6** (high confidence). Vehicle expenses are allowed when line 20 (hasEvidence) is explicitly answered No.
+
+- Text, `irs-2106-inst-2025::sec::general-instructions::b04`: "You can't deduct expenses for travel (including meals unless you used the standard meal allowance), gifts, or use of a car or other listed property unless you keep records to prove the time, place, business purpose, business relationship (for gifts), and amounts of these expenses."
+- Text, `usc-26-2025::sec::s274::d`: "unless the taxpayer substantiates by adequate records or by sufficient evidence corroborating the taxpayer's own statement (A) the amount of such expense or other item, (B) the time and place of the travel or the date and description of the gift, (C) the business purpose of the expense or other item"
+- Text, `cfr-26-2025::sec::s1.274-5t::b-1`: "(1) In general. Section 274(d) and this section contemplate that no deduction or credit shall be allowed for travel, entertainment, a gift, or with respect to listed property unless the taxpayer substantiates the requisite elements of each expenditure or use as set forth in this paragraph (b)."
+- Engine: bindings.ts:137-138 checks the Line 20 No box when fact.hasEvidence is false, but vehicle.ts:126-166 and resolveInfo.ts:146-171 do not check hasEvidence and still allow the full vehicle expense deduction on lines 22, 29, 1, 10, and Schedule 1 line 12 without disallowing or guarding it.
+- Effect: A fee-basis official reporting 1,000 business miles at $0.70/mile ($700) who explicitly sets hasEvidence: false (line 20 = No) is barred from deducting listed-property vehicle expenses under IRC section 274(d)(3) ($0 allowable); the engine still deducts $700 on line 22, line 1, line 10, and Schedule 1 line 12, overstating the deduction by $700.
+- Who meets this: rare
+- Code: `engine/src/federal/2106/bindings.ts:137`
+- Note from the check: Verified at bindings.ts:137-138, vehicle.ts:126-159, and resolveInfo.ts:146-171: hasEvidence: false checks Line 20 No but still deducts full vehicle expenses in violation of IRC § 274(d)(3). Distinct Form 2106 bug parallel to schedule-c-F29.
+
+**2106-F7** (high confidence). Qualified performing artist married-couple rule allows married Head of Household filers who did not live apart all year.
+
+- Text, `irs-2106-inst-2025::sec::line-10::b03`: "In addition, if you are married, you must file a joint return unless you lived apart from your spouse for all of 2025."
+- Text, `usc-26-2025::sec::s62::b-3`: "(A) In general.—Except in the case of a husband and wife who lived apart at all times during the taxable year, if the taxpayer is married at the close of the taxable year, subsection (a)(2)(B) shall apply only if the taxpayer and his spouse file a joint return for the taxable year."
+- Text, `usc-26-2025::sec::s62::b-3`: "(C) Determination of marital status.—For purposes of this subsection, marital status shall be determined under section 7703(a)."
+- Engine: performingArtist.ts:36-38 enforces livedApartFromSpouseAllYear only when filingStatus === 'married_filing_separately'. It passes head_of_household unconditionally even when the taxpayer is married under section 7703(a) and qualified for Head of Household under section 7703(b) by living apart only for the last 6 months (a case modeled by filing_status.lived_apart_from_spouse_last_6_months in spouse.ts:15).
+- Effect: A married performing artist (2+ employers >= $200, $14,000 AGI, $3,000 performing-arts expenses) who lived with their spouse Jan-May 2025 and apart June-Dec 2025 and files Head of Household under section 7703(b) is disqualified under IRC section 62(b)(3)(A) and (C) ($0 deduction); the engine allows the full $3,000 deduction on Schedule 1 line 12 ($3,000 overstatement).
+- Who meets this: rare
+- Code: `engine/src/federal/2106/performingArtist.ts:36`
+- Note from the check: Verified at performingArtist.ts:36-38 and spouse.ts:15: enforces livedApartFromSpouseAllYear only for married_filing_separately, allowing married Head of Household filers under § 7703(b) (lived apart only last 6 months) despite IRC § 62(b)(3)(A) and (C) determining marital status strictly under § 7703(a).
+
+**2106-F12** (high confidence). §179 income limit ignores aggregation/losses.
+
+- Text, `irs-2106-inst-2025::sec::line-31::b02`: "Your section 179 deduction for the year can't be more than the income from your job and any other active trade or business on your Form 1040 or 1040-SR."
+- Text, `usc-26-2025::sec::s179::b-3-A`: "The amount allowed as a deduction under subsection (a) for any taxable year (determined after the application of paragraphs (1) and (2)) shall not exceed the aggregate amount of taxable income of the taxpayer for such taxable year which is derived from the active conduct by the taxpayer of any trade"
+- Text, `cfr-26-2025::sec::s1.179-2::c-1`: "The aggregate cost of section 179 property elected to be expensed under section 179 that may be deducted for any taxable year may not exceed the aggregate amount of taxable income of the taxpayer for such taxable year that is derived from the active conduct by the taxpayer of any trade or business during the taxable year. For purposes of section 179(b)(3) and this paragraph (c), the aggregate amount of taxable income derived from the active conduct by an individual, a partnership, or an S corporation of any trade or business is computed by aggregating the net income (or loss) from all of the trades or businesses actively conducted by the individual, partnership, or S corporation during the taxable year."
+- Engine: firstYearDeductions (depreciation.ts:266) compares each vehicle's section179 individually against inputs.ownerWages (the owner's W-2 box 1 total). It neither aggregates section 179 across multiple vehicles (or forms) nor offsets ownerWages by net losses from other actively conducted trades or businesses (such as a Schedule C net loss), silently allowing excess section 179 whenever each individual vehicle's section 179 does not exceed W-2 wages.
+- Effect: A taxpayer with $15,000 in W-2 wages, no other business income, and two 2025 passenger vehicles each electing $12,000 section 179 (electing out of bonus, 200% DB) gets $24,000 total section 179 instead of $15,000—an unguarded $9,000 excess section 179 deduction that overstates combined line 38 depreciation by $7,200. Likewise, a taxpayer with $20,000 W-2 wages and a -$15,000 active Schedule C loss ($5,000 aggregate active taxable income) electing $12,000 section 179 on one 2025 vehicle gets $12,000 instead of $5,000, overstating line 38 by $5,600.
+- Who meets this: rare
+- Code: `engine/src/federal/2106/depreciation.ts:266`
+- Note from the check: Verified at depreciation.ts:266 and resolveInfo.ts:66: compares each vehicle's section 179 individually against ownerWages alone without aggregating multiple vehicles/forms or offsetting net losses from other active trades or businesses (e.g., Schedule C loss) per IRC § 179(b)(3)(A) and 26 CFR § 1.179-2(c)(1).
+
+**2106-F13** (high confidence). §179 ignores Form 4562/$4M phaseout.
+
+- Text, `irs-2106-inst-2025::sec::line-31::b02`: "If you are claiming a section 179 deduction on other property, or you placed more than $4,000,000 of section 179 property in service during the year, use Form 4562 to figure your section 179 deduction. Enter the amount of the section 179 deduction allocable to your vehicle from Form 4562, line 12"
+- Text, `irs-2106-inst-2025::sec::line-28::b01`: "If you completed Section D, enter the amount from line 38. If you used Form 4562 to figure your depreciation deduction, enter the total of the following amounts. • Depreciation allocable to your vehicle(s) (from Form 4562, line 28). • Any section 179 deduction allocable to your vehicle(s) (from Form"
+- Text, `usc-26-2025::sec::s179::b-2`: "(2) Reduction in limitation.—The limitation under paragraph (1) for any taxable year shall be reduced (but not below zero) by the amount by which the cost of section 179 property placed in service during such taxable year exceeds $4,000,000."
+- Engine: section179Deduction (depreciation.ts:172-183) and resolve2106Info (resolveInfo.ts) do not inspect or guard against section 179 property reported on Form 4562 (engine/src/federal/4562/resolveInfo.ts), provide no Form 4562 line 12 or lines 28-29 handoff onto Form 2106 lines 31 or 28, and enforce neither the $2,500,000 overall section 179 dollar limit nor the $4,000,000 investment phaseout.
+- Effect: A taxpayer who places $6,500,000 of Schedule C section 179 property in service in 2025 (phasing the section 179 limit to $0 on Form 4562) and also elects section 179 on a $30,000 2025 Form 2106 passenger automobile (100% business use, electing out of bonus, 200% DB) receives $12,200 of section 179 on line 31 and $12,200 on line 38 instead of $0 section 179 and $6,000 regular MACRS—overstating line 38 and line 10 by $6,200 unguarded.
+- Who meets this: rare
+- Code: `engine/src/federal/2106/depreciation.ts:178`
+- Note from the check: Verified at depreciation.ts:172-183, resolveInfo.ts, and engine/src/federal/4562/: zero Form 4562 coordination (line 12 / lines 28-29 handoff or guard) and no $2,500,000 overall cap or $4,000,000 investment phaseout. Subsumes 2106-F4.
+
+**2106-F14** (high confidence). Recapture guard skips straight-line vehicles.
+
+- Text, `irs-2106-inst-2025::sec::line-33::b02`: "If your vehicle was used more than 50% for business in the year it was placed in service and used 50% or less in a later year, part of the depreciation, section 179 deduction, and special depreciation allowance previously claimed may have to be added back to your income in the later year."
+- Text, `usc-26-2025::sec::s280f::b-2`: "If— (i) property is predominantly used in a qualified business use in a taxable year in which it is placed in service, and (ii) such property is not predominantly used in a qualified business use for any subsequent taxable year, then any excess depreciation shall be included in gross income"
+- Text, `usc-26-2025::sec::s168::k-2-F`: "(ii) Listed property.—The deduction allowable under paragraph (1) shall be taken into account in computing any recapture amount under section 280F(b)(2)."
+- Text, `usc-26-2025::sec::s280f::d-1`: "Any deduction allowable under section 179 with respect to any listed property shall be subject to the limitations of subsections (a) and (b)"
+- Engine: chartRate (depreciation.ts:225-228) triggers the Form 4797 recapture unsupported guard only when businessUse <= 0.5 && method !== 'straight_line'. If a 2020-2024 vehicle elected optional straight line in year 1 alongside section 179 or special depreciation allowance (priorSection179AndSpecialAllowance > 0), dropping to <=50% business use in 2025 bypasses the guard completely.
+- Effect: For a $30,000 car placed in service July 2024 at 100% business use using straight line with $18,000 of 2024 bonus depreciation plus $1,200 SL ($19,200 total vs. $3,000 ADS SL), dropping to 40% business use in 2025 requires $16,200 of Form 4797 Part IV recapture income (and $2,400 of 2025 ADS SL depreciation); the engine omits the $16,200 recapture income entirely and outputs $0 on Form 2106 line 38—understating net taxable income by $13,800.
+- Who meets this: rare
+- Code: `engine/src/federal/2106/depreciation.ts:225`
+- Note from the check: Verified at depreciation.ts:225-228: Form 4797 recapture guard only triggers when method !== 'straight_line', skipping 2020-2024 vehicles that used optional straight line alongside prior section 179 or special depreciation allowance (priorSection179AndSpecialAllowance > 0) when business use drops to <=50%.
+
+**2106-F15** (high confidence). Line 33 ignores 40% mid-quarter test.
+
+- Text, `irs-2106-inst-2025::sec::line-33::b03`: "If you placed other business property in service in the same year you placed your vehicle in service or you used your vehicle mainly within an Indian reservation, you may not be able to use the chart. See Pub. 946 to figure your depreciation."
+- Text, `usc-26-2025::sec::s168::d-3`: "if during any taxable year— (i) the aggregate bases of property to which this section applies placed in service during the last 3 months of the taxable year, exceed (ii) 40 percent of the aggregate bases of property to which this section applies placed in service during such taxable year"
+- Text, `cfr-26-2025::sec::s1.168(d)-1::b-4`: "For purposes of the 40-percent test, the term "aggregate basis of property" means the sum of the depreciable bases of all items of depreciable property that are taken into account in applying the 40-percent test."
+- Engine: chartRate (depreciation.ts:232-233) picks octToDec (Q4 mid-quarter) vs. janToSept (half-year) solely from each vehicle's own placed-in-service month, with no check or guard when two vehicles on the same Form 2106 are placed in service in the same year or when other MACRS property is placed in service on Schedule C/E (engine/src/federal/4562). Likewise, disposalShare (depreciation.ts:252) applies 50% half-year disposal to every Jan-Sept vehicle even if mid-quarter governed its placed-in-service year.
+- Effect: For two 2025 Form 2106 vehicles (100% business use, electing out of bonus, $0 section 179, 200% DB)—Vehicle 1 costing $30,000 placed in service March 2025 and Vehicle 2 costing $10,000 placed in service November 2025—Q4 basis is 25% ($10,000 / $40,000 <= 40%), so half-year (20%) applies to both and Vehicle 2 gets $2,000; the engine uses octToDec (5%) for Vehicle 2 and outputs $500, understating line 34, line 38, line 1, and line 10 by $1,500.
+- Who meets this: common
+- Code: `engine/src/federal/2106/depreciation.ts:232`
+- Note from the check: Verified at depreciation.ts:232-233, 252 and QUESTIONS.md #11: selects half-year vs. Q4 mid-quarter solely from each vehicle's own placed-in-service month, ignoring IRC § 168(d)(3)'s 40% aggregate basis test across multiple Form 2106 vehicles or Schedule C/E MACRS property.
+
+**2106-F16** (medium confidence). Bonus election out not class-wide.
+
+- Text, `irs-2106-inst-2025::sec::worksheet-for-the-special-depreciation-allowance::b02`: "You can elect not to claim the special depreciation allowance for your vehicle. If you make this election, it applies to all property in the same class placed in service during the year."
+- Text, `usc-26-2025::sec::s168::k-7`: "If a taxpayer makes an election under this paragraph with respect to any class of property for any taxable year, paragraphs (1) and (2)(F) shall not apply to any qualified property in such class placed in service during such taxable year."
+- Text, `cfr-26-2025::sec::s1.168(k)-2::f-1-i`: "If this election is made, the election applies to all qualified property that is in the same class of property and placed in service in the same taxable year"
+- Engine: specialAllowanceRate (depreciation.ts:131-148) and vehicleColumns (resolveInfo.ts:63-71) evaluate depreciation.specialAllowance independently for each vehicle without checking or guarding when one 2025 vehicle (5-year MACRS property) has elected_out while another 2025 vehicle (or 5-year Schedule C/E asset on Form 4562) has claimed.
+- Effect: If a taxpayer places two $30,000 passenger automobiles (both 5-year MACRS property, 100% business use, acquired Feb. 2025, $0 section 179, 200% DB) in service in 2025 with Vehicle 1 elected_out ($6,000) and Vehicle 2 claimed ($20,200), the engine computes $26,200 combined on line 1 instead of applying the class-wide election out to both ($12,000 combined—a $14,200 overstatement) or flagging an invalid mixed election.
+- Who meets this: rare
+- Code: `engine/src/federal/2106/depreciation.ts:140`
+- Note from the check: Verified at depreciation.ts:131-148 and resolveInfo.ts:63-71: evaluates specialAllowance elections independently per vehicle instead of enforcing IRC § 168(k)(7) class-wide scope across all 5-year property placed in service in 2025 (and § 168(k)(10) year-wide scope). Distinct Form 2106 bug parallel to 4562-F21 and 4562-F15.
+
+**2106-F17** (medium confidence). Standard mileage omits prior-year eligibility.
+
+- Text, `irs-2106-inst-2025::sec::section-b-standard-mileage-rate::b01`: "If you want to use the standard mileage rate for a vehicle you own, you must do so in the first year you place your vehicle in service."
+- Text, `irs-2106-inst-2025::sec::section-b-standard-mileage-rate::b01`: "If you lease your vehicle, you can use the standard mileage rate, but only if you use the rate for the entire lease period (except for the period, if any, before January 1, 1998)."
+- Text, `usc-26-2025::sec::s168::f-1`: "Any property if— (A) the taxpayer elects to exclude such property from the application of this section, and (B) for the 1st taxable year for which a depreciation deduction would be allowable with respect to such property in the hands of the taxpayer, the property is properly depreciated under the"
+- Engine: vehicleGap (vehicle.ts:77-90) only restricts standard_mileage for employer_provided vehicles. For owned or leased vehicles with placedInService before 2025, vehicleLines (vehicle.ts:143-145) computes businessMiles * $0.70 without checking or guarding whether standard mileage was used in year 1 (or throughout the lease period), and ignores depreciation.standardMileageInFirstYear === false if set.
+- Effect: An owned vehicle placed in service in 2023 using MACRS actual expenses that sets method: 'standard_mileage' in 2025 for 10,000 business miles receives an unallowed $7,000 deduction on line 22 (instead of actual expenses, e.g., $4,500—a $2,500 overstatement) with no guard.
+- Who meets this: common
+- Code: `engine/src/federal/2106/vehicle.ts:79`
+- Note from the check: Verified at vehicle.ts:77-90, 143-145: allows standard_mileage for pre-2025 owned and leased vehicles without checking or guarding first-year standard-mileage election (IRC § 168(f)(1)) or entire-lease-period lock-in, and ignores depreciation.standardMileageInFirstYear === false.
+
+### Class 2: two texts disagree and the engine follows one
+
+**2106-F2** (high confidence). Form 2106 line 8 omits Column B (meals) excess reimbursements from income, conflicting with regulations requiring all excess reimbursements in gross income.
+
+- Text, `irs-2106-face-2025::sec::face-part-i::b02`: "However, if line 7 is greater than line 6 in Column A, report the excess as income on Form 1040, 1040-SR, or 1040-NR, line 1a"
+- Text, `cfr-26-2025::sec::s1.62-2::c-3`: "the amounts paid under the arrangement that are in excess of the substantiated expenses are treated as paid under a nonaccountable plan."
+- Text, `cfr-26-2025::sec::s1.274-5::g-1`: "If the total allowance received exceeds the deductible expenses paid or incurred by the employee, such excess must be reported as income on the employee's return."
+- Text, `cfr-26-2025::sec::s1.274-5t::f-2-ii`: "In case the total of the amounts charged directly or indirectly to the employer or received from the employer as advances, reimbursements, or otherwise, exceeds the business expenses paid or incurred by the employee and the employee is required to, and does, make an adequate accounting to his"
+- Engine: Follows the Form 2106 line 8 face text literally: lines.ts:109, 122 computes excessReimbursement solely from Column A ((line7a ?? 0) - line6a) and never reports Column B (meals) excess reimbursements (line7b > line6b) as income on Form 1040 line 1a.
+- Effect: A fee-basis official with $1,000 Column A travel expenses ($0 Column A reimbursement), $400 Column B meal expenses, and $600 clearly identified Column B meal reimbursement files Form 2106 ($1,400 > $600); following Form 2106 line 8 reports $0 excess reimbursement income on Form 1040 line 1a, whereas 26 CFR sections 1.62-2(c)(3)(ii), (c)(5) and 1.274-5(g)(1) require including the $200 Column B excess in gross income ($200 understatement).
+- Who meets this: rare
+- Code: `engine/src/federal/2106/lines.ts:109`
+- Note from the check: Verified at lines.ts:109, 122: engine follows Form 2106 line 8 face (Column A excess only), disagreeing with 26 CFR §§ 1.62-2(c)(3)/(5) and 1.274-5(g)(1) requiring Column B excess meal reimbursements in gross income.
+
+**2106-F18** (high confidence). Bonus worksheet omits 40% rate.
+
+- Text, `irs-2106-inst-2025::sec::worksheet-for-the-special-depreciation-allowance::b01`: "5. Multiply the applicable limit explained in the line 36 instructions by the percentage on Form 2106, line 14, and enter the result . . 6. Subtract line 3 from line 5 . . . . . . . . . . . . 7. Enter the smaller of line 4 or line 6. Add the result to any section 179 deduction"
+- Text, `cfr-26-2025::sec::s1.168(k)-2::e-1-ii`: "the allowable additional first year depreciation deduction for qualified property is determined by multiplying the unadjusted depreciable basis, as defined in § 1.168(b)-1(a)(3), of the qualified property by the applicable percentage."
+- Text, `usc-26-2025::sec::s168::k-10`: "In the case of qualified property placed in service by the taxpayer during the first taxable year ending after January 19, 2025, if the taxpayer elects to have this paragraph apply for such taxable year, paragraph (1)(A) shall be applied—"
+- Engine: specialAllowanceWorksheet (depreciation.ts:192-208) follows Reg. § 1.168(k)-2(e)(1)(ii), IRC § 168(k)(10), and the Note below the worksheet by multiplying line 4 by opts.rate (40% for pre-Jan. 20, 2025 acquisitions or elected_40_percent; 100% otherwise) before comparing to line 6, and uses Infinity when limit is undefined for >6,000-lb vehicles.
+- Effect: For a $30,000 passenger automobile acquired Jan. 10, 2025 and placed in service March 2025 (100% business use, $0 section 179, 200% DB): the engine (following the regulation and Note) computes 40% * $30,000 = $12,000 on line 31, $18,000 on line 32, $3,600 on line 34, and $15,600 on line 38; the Form 2106 worksheet as printed omits the 40% multiplication and yields $20,200 on line 31 and line 38—$4,600 higher.
+- Who meets this: common
+- Code: `engine/src/federal/2106/depreciation.ts:206`
+- Note from the check: Verified at depreciation.ts:192-208 and Form 2106 instructions: Worksheet for the Special Depreciation Allowance omits multiplying line 4 by 40% for pre-Jan. 20, 2025 acquisitions / § 168(k)(10) elections, disagreeing with IRC § 168(k)(10), 26 CFR § 1.168(k)-2(e)(1)(ii), and the Note below the worksheet; engine follows the statute/regulation/Note.
+
+**2106-F19** (high confidence). Line 34 conflicts on 2025 disposals.
+
+- Text, `irs-2106-inst-2025::sec::line-34::b01`: "2. After 2019, from January 1 through September 30, enter the amount figured by multiplying the result in (1) by 50%;"
+- Text, `irs-2106-inst-2025::sec::line-34::b01`: "3. After 2019, from October 1 through December 31, enter the amount figured by multiplying the result in (1) by the percentage shown below for the month you disposed of the vehicle."
+- Text, `cfr-26-2025::sec::s1.168(d)-1::b-3-ii`: "No depreciation deduction is allowed for property placed in service and disposed of during the same taxable year."
+- Engine: disposalShare (depreciation.ts:249-251) follows Reg. § 1.168(d)-1(b)(3)(ii) and Pub. 463 (irs-pub-463-2025::sec::depreciation-deduction::b02) that a vehicle placed in service and sold in 2025 gets no depreciation, and guards that case by returning unsupported. (Note: the disposal-month table referenced in item 3 is present on page 8 of the Form 2106 instructions, though ingested into the heading of section month-of-disposal-percentage in the corpus.)
+- Effect: For a $20,000 car placed in service March 2025 and sold October 2025 (100% business use, electing out of bonus, $0 section 179, 200% DB): literal Form 2106 line 34 instructions ('After 2019') give 50% * 20% * $20,000 = $2,000, whereas Reg. § 1.168(d)-1(b)(3)(ii) allows $0 (a $2,000 difference); the engine guards this case as unsupported.
+- Who meets this: rare
+- Code: `engine/src/federal/2106/depreciation.ts:249`
+- Note from the check: Verified at depreciation.ts:249-251: Form 2106 line 34 instructions ('After 2019') allow partial-year depreciation on vehicles placed in service and disposed of in 2025, disagreeing with 26 CFR § 1.168(d)-1(b)(3)(ii) and Pub. 463 ($0 depreciation); engine follows the Reg./Pub. 463 view while guarding recapture as unsupported.
+
+**2106-F24** (high confidence). Passenger automobile weight test: IRC § 280F(d)(5) and instructions use unloaded GVW, whereas Reg. § 1.280F-6(c) uses loaded GVW.
+
+- Text, `irs-2106-inst-2025::sec::line-36::b01`: "• A passenger automobile is a 4-wheeled vehicle manufactured primarily for use on public roads that is rated at 6,000 pounds unloaded gross vehicle weight or less. Certain vehicles, such as ambulances, hearses, and taxicabs, aren't considered passenger automobiles and aren't subject to the line 36"
+- Text, `usc-26-2025::sec::s280f::d-5`: "the term "passenger automobile" means any 4-wheeled vehicle— (i) which is manufactured primarily for use on public streets, roads, and highways, and (ii) which is rated at 6,000 pounds unloaded gross vehicle weight or less."
+- Text, `cfr-26-2025::sec::s1.280f-6::c`: "the term passenger automobile means any 4-wheeled vehicle which is: (i) Manufactured primarily for use on public streets, roads, and highways, and (ii) Rated at 6,000 pounds gross vehicle weight or less."
+- Engine: The engine does not evaluate vehicle weight or type directly; it reads the required boolean depreciation.subjectToPassengerAutomobileLimits (whose schema comment in engine/src/facts/kinds/employeeBusinessExpenses.ts:31-34 cites irs-2106-inst-2025::sec::line-36::b01 while summarizing it as '6,000 pounds or less' without specifying unloaded vs. loaded GVW) and passes it to applicableLimit() in depreciation.ts:151,293-294. If the caller classifies a non-truck vehicle under the statute and instructions (true), line 36 caps depreciation; if under outdated Reg. § 1.280F-6(c)(1)(ii) (false), lines 36–37 are skipped.
+- Effect: For a $40,000 non-truck passenger vehicle (5,500 lbs unloaded GVW, 6,500 lbs loaded GVWR) acquired on or after Jan. 20, 2025, placed in service in 2025, and used 100% for business with 100% special depreciation allowance: following IRC § 280F(d)(5) and the Form 2106 instructions caps line 38 at $20,200, whereas following outdated Reg. § 1.280F-6(c)(1)(ii) skips line 36 and allows $40,000 on line 38 (a $19,800 difference).
+- Who meets this: rare
+- Code: `engine/src/federal/2106/depreciation.ts:151`
+- Note from the check: Verified at depreciation.ts:151 and employeeBusinessExpenses.ts:31-34: IRC § 280F(d)(5)(A)(ii) and Form 2106 line 36 instructions use 6,000 lbs unloaded GVW for non-truck passenger automobiles, disagreeing with outdated 26 CFR § 1.280F-6(c)(1)(ii) (loaded GVW); engine delegates via boolean subjectToPassengerAutomobileLimits.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**2106-F8** (high confidence). Texts are silent on reservist per diem cap ordering with 50% meals limit, separate vs. combined per diem caps, and airfare/fares treatment.
+
+- Text, `irs-2106-inst-2025::sec::line-10::b01`: "The amount of expenses you can deduct on Schedule 1 (Form 1040), line 12, is limited to the regular federal per diem rate (for lodging, meals, and incidental expenses) and the standard mileage rate (for car expenses), plus any parking fees, ferry fees, and"
+- Text, `usc-26-2025::sec::s62::a-2-E`: "determined at a rate not in excess of the rates for travel expenses (including per diem in lieu of subsistence) authorized for employees of agencies under subchapter I of chapter 57 of title 5, United States Code,"
+- Engine: reservistLimit (lines.ts:180-194) caps lodging separately against federalPerDiemLodging, caps meals separately against federalPerDiemMeals before applying the 50% (or 80%) meals rate, and allows non-lodging line 3 fares (line 3 minus lodging) and all of line 2 uncapped. IRC section 62(a)(2)(E) delegates travel-rate details to 5 U.S.C. ch. 57 subch. I (outside the library), and neither the Form 2106 instructions nor Pub. 463 specifies the ordering of the 50% meals limit versus the M&IE cap, separate versus combined lodging and M&IE caps, or airfare treatment.
+- Effect: For an unreimbursed reservist with $1,800 lodging ($1,500 lodging per diem), $1,500 meals ($1,000 M&IE per diem), and $1,680 mileage: the engine allows $1,500 + ($1,000 * 50%) + $1,680 = $3,680 on Schedule 1 line 12; applying 50% before the M&IE cap gives $3,930 ($250 higher), and a combined $2,500 lodging+M&IE cap gives $4,180 ($500 higher).
+- Who meets this: common
+- Code: `engine/src/federal/2106/lines.ts:180`
+- Note from the check: Verified at lines.ts:180-194 and QUESTIONS.md #3: IRC § 62(a)(2)(E) delegates to 5 U.S.C. ch. 57 subch. I (outside library), and Form 2106 instructions / Pub. 463 are silent on 50% meals vs. M&IE cap ordering, separate vs. combined caps, and airfare treatment.
+
+**2106-F9** (high confidence). Instructions are silent on allocating Column A reimbursements between impairment-related work expenses and other Column A expenses.
+
+- Text, `irs-2106-inst-2025::sec::line-10::b04`: "If you qualify, enter the part of the line 10 amount attributable to impairment-related work expenses on Schedule A (Form 1040), line 16 (or Schedule A (Form 1040-NR), line 7)."
+- Text, `irs-2106-inst-2025::sec::line-10::b02`: "include the part of the line 10 amount attributable to the expenses you paid or incurred for services performed in that job in the total on Schedule 1 (Form 1040), line 12, and attach Form 2106 to your return."
+- Engine: impairmentShare (lines.ts:146-158) treats impairment-related work expenses as sitting exclusively inside line 4 and prorates Column A reimbursements proportionally across all of Column A (roundDollars(line9a * expenses / line6a)), sending the prorated share to Schedule A line 16 and the remainder to Schedule 1 line 12 (or dropping it for impairment-only filers). The instructions do not specify how Column A reimbursements allocate when both impairment-related and other Column A expenses are present.
+- Effect: For a fee-basis official with $6,000 travel (line 3), a $4,000 interpreter (line 4, impairment-related), and a $2,000 Column A reimbursement: pro rata allocation puts $2,400 on Schedule A line 16 and $5,600 on Schedule 1 line 12; if the $2,000 reimbursement covered travel only, Schedule A line 16 would be $4,000 and Schedule 1 line 12 would be $4,000 (shifting $1,600 between AGI and itemized deductions).
+- Who meets this: rare
+- Code: `engine/src/federal/2106/lines.ts:146`
+- Note from the check: Verified at lines.ts:146-158 and QUESTIONS.md #1: instructions do not specify how Column A reimbursements allocate between impairment-related work expenses (Schedule A line 16) and other Column A expenses (Schedule 1 line 12).
+
+**2106-F10** (high confidence). Who Must File flowchart conflicts with Form 2106 line 8 Note on zero-deduction attachment and still references disallowed entertainment expenses.
+
+- Text, `irs-2106-inst-2025::sec::general-instructions::b03`: "Are your deductible expenses more than your reimbursements (count only reimbursements your employer didn't include in box 1 of your Form W-2)?"
+- Text, `irs-2106-inst-2025::sec::general-instructions::b02`: "Is either (1) or (2) true? 1. You owned this vehicle and used the actual expense method in the first year you used the vehicle for business. 2. You used a depreciation method other than straight line for this vehicle in a prior year."
+- Text, `irs-2106-inst-2025::sec::general-instructions::b03`: "Are you claiming job-related vehicle, travel, transportation, meals, or entertainment expenses?"
+- Text, `irs-2106-face-2025::sec::face-part-i::b02`: "Note: If both columns of line 8 are zero, you can't deduct employee business expenses. Stop here and attach Form 2106 to your return."
+- Text, `usc-26-2025::sec::s274::a`: "(1) In general.—No deduction otherwise allowable under this chapter shall be allowed for any item— (A) Activity.—With respect to an activity which is of a type generally considered to constitute entertainment, amusement, or recreation,"
+- Engine: resolveInfo.ts:81-88 follows Flowchart Box C (does not file Form 2106 when total expenses <= total reimbursements, unless overridden by decisions.scope.must_file_2106), omits the Flowchart Box E/G prior-year vehicle branch, does not attach Form 2106 when both columns of line 8 are zero, and has no input for disallowed entertainment expenses.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/2106/resolveInfo.ts:81`
+- Note from the check: Verified in IRS Form 2106 instructions and face: Who Must File flowchart Box C conflicts with Form 2106 line 8 Note on zero-deduction attachment, and Box D still references disallowed entertainment expenses (IRC § 274(a)(1)(A)).
+
+**2106-F21** (high confidence). Line 34 pre-2020 formula unworkable.
+
+- Text, `irs-2106-inst-2025::sec::line-34::b01`: "If your vehicle was placed in service: 1. Before 2020, enter the result of multiplying line 32 by the percentage on line 33;"
+- Text, `irs-2106-inst-2025::sec::depreciation-method-and-percentage-chart-line-33::b01`: "Prior to 20202 1 You can use this column only if the business use of your car is more than 50%. 2 If your car was subject to the maximum limits for depreciation and you have unrecovered basis in the car, you can continue to claim depreciation. See Pub. 463 for more information."
+- Text, `cfr-26-2025::sec::s1.167(a)-10::b`: "The period for depreciation of an asset shall begin when the asset is placed in service and shall end when the asset is retired from service. A proportionate part of one year's depreciation is allowable for that part of the first and last year during which the asset was in service."
+- Engine: chartRate (depreciation.ts:218-223) guards all vehicles placed in service before 2020 (and all vehicles that used standard mileage in year 1) as unsupported.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/2106/depreciation.ts:221`
+- Note from the check: Verified in Form 2106 instructions and depreciation.ts:221-223: line 34 item 1 instructs multiplying line 32 by the line 33 percentage for pre-2020 disposed vehicles, but the line 33 chart gives no percentage for 'Prior to 2020' (engine guards pre-2020 vehicles as unsupported).
+
+**2106-F22** (high confidence). Missing lease inclusion tables.
+
+- Text, `irs-2106-inst-2025::sec::passenger-automobiles-including-trucks-and-vans::b01`: "2025 . . . . . . . . . . . . . . . $ 62,000 (See Rev. Proc. 2025-16) 2024 . . . . . . . . . . . . . . . $ 62,000 (See Rev.Proc. 2024-13) 2023 . . . . . . . . . . . . . . . $ 60,000 (See Rev. Proc. 2023-14) 2022 . . . . . . . . . . . . . . . $ 56,000 (See Rev. Proc. 2022-17) 2021 . . . . . . . . . ."
+- Text, `cfr-26-2025::sec::s1.280f-7::a-2-v`: "(v) The applicable table in the case of a passenger automobile first leased after December 31, 1988, will be contained in a revenue ruling or revenue procedure published in the Internal Revenue Bulletin."
+- Engine: Because neither the revenue procedures nor Pub. 463 Appendices A-1 through A-8 are in the library, the engine does not compute lease inclusion amounts from FMV or lease term and instead takes inclusionAmount as a pre-computed stated input (vehicle.ts:104).
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/2106/vehicle.ts:104`
+- Note from the check: Verified at vehicle.ts:104 and QUESTIONS.md #11: IRC § 280F lease inclusion tables (Rev. Proc. 2025-16, prior Rev. Procs., and Pub. 463 Appendices A-1 to A-8) are outside the IRC/CFR library (26 CFR § 1.280F-7(a)(2)(v)).
+
+**2106-F23** (high confidence). Missing Rev. Rul. 99-7.
+
+- Text, `irs-2106-inst-2025::sec::line-15::b01`: "• You have at least one regular work location away from your home and the travel is to a temporary work location in the same trade or business, regardless of the distance. Generally, a temporary work location is one where your employment is expected to last 1 year or less."
+- Text, `irs-2106-inst-2025::sec::line-15::b01`: "• The travel is to a temporary work location outside the metropolitan area where you live and normally work."
+- Text, `irs-2106-inst-2025::sec::line-15::b02`: "to another work location in the same trade or business, regardless of whether that location is regular or temporary and regardless of distance."
+- Engine: The engine does not classify individual trips or evaluate temporary work locations or home-office principal place of business; it accepts pre-classified aggregate businessMiles and commutingMiles directly (vehicle.ts:135, 139).
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/2106/vehicle.ts:135`
+- Note from the check: Verified at vehicle.ts:135, 139: line 15 commuting-exception rules rest on Rev. Rul. 99-7, which is absent from the IRC/CFR library.
+
+## Form 2120
+
+### Class 1: the texts agree and the engine does something else or less
+
+**2120-F1** (high confidence). Failed 2120 leaves dependent claimed on 1040/8812.
+
+- Text, `irs-2120-form-2025::sec::claiming-a-qualifying-relative::b01`: "Generally, to claim a person as a qualifying relative, you must pay over half of that person's support. However, even if you didn't meet this support test, you may be able to claim him or her as a dependent if all five of the following apply."
+- Text, `usc-26-2025::sec::s152::d-3`: "For purposes of paragraph (1)(C), over one-half of the support of an individual for a calendar year shall be treated as received from the taxpayer if—"
+- Engine: When a dependent with multipleSupportAgreement === true fails a Form 2120 condition (group paid <= 50%, taxpayer paid <= 10%, another eligible person paid > 50%, Condition 4 failure or unsettled sheltered-workshop exception, refused signed waiver, or Form 8332 conflict), resolve2120Info sets copy.gap so Form 2120 returns unsupported(copy.gap) on its own fields (engine/src/federal/2120/bindings.ts:28), but no other form reads Form 2120 or multipleSupportAgreement. Schedule 8812 (engine/src/federal/schedule-8812/resolveInfo.ts:65) and dependentCredit (engine/src/facts/kinds/dependents.ts:312-343) still treat the dependent as claimed, listing them on Form 1040's Dependents table, awarding the $500 Credit for Other Dependents on Schedule 8812 / Form 1040 line 19, and counting them in Form 8962 household size. (Only when Form 2120 fails solely because the taxpayer alone paid > 50% does the dependent remain valid under the usual support test.)
+- Effect: A taxpayer claiming a parent under a multiple support agreement who paid only 10% (or whose sibling paying 35% refused to sign, or whose parent had $6,000 gross income) gets unsupported on Form 2120, but Form 1040 line 19 / Schedule 8812 still awards a $500 Credit for Other Dependents, understating tax by $500.
+- Who meets this: Common whenever any multiple support agreement fails a condition.
+- Code: `engine/src/federal/2120/bindings.ts:24`
+- Note from the check: Cross-reference 1040-F17 (which covers Form 1040/Schedule 8812 ignoring grossIncome >= $5,200 and non-relative partial-year residency); kept here for the distinct Form 2120 failure-propagation bug where failed or unsettled multiple-support conditions (support share failures, refused signed waiver, Form 8332 conflict, sheltered-workshop gap) mark Form 2120 unsupported while leaving the dependent claimed on Form 1040, Schedule 8812 ($500 ODC), and Form 8962.
+
+**2120-F2** (high confidence). Relationship test errs on grandnieces, spouses, distant kin.
+
+- Text, `usc-26-2025::sec::s152::d-2`: "(2) Relationship.—For purposes of paragraph (1)(A), an individual bears a relationship to the taxpayer described in this paragraph if the individual is any of the following with respect to the taxpayer: (A) A child or a descendant of a child. (B) A brother, sister, stepbrother, or stepsister. (C) The father or mother, or an ancestor of either. (D) A stepfather or stepmother. (E) A son or daughter of a brother or sister of the taxpayer. (F) A brother or sister of the father or mother of the taxpayer. (G) A son-in-law, daughter-in-law, father-in-law, mother-in-law, brother-in-law, or sister-in-law. (H) An individual (other than an individual who at any time during the taxable year was the spouse, determined without regard to section 7703, of the taxpayer) who, for the taxable year of the taxpayer, has the same principal place of abode as the taxpayer and is a member of the taxpayer's household."
+- Text, `irs-1040-inst-2025::sec::is-your-qualifying-relative::b01`: "Brother, sister, half brother, half sister, or a son or daughter of any of them (for example, your niece or nephew)"
+- Text, `irs-pub-501-2025::sec::member-of-household-or::b01`: "If at any time during the year the person was your spouse, that person can't be your qualify- ing relative."
+- Engine: isQualifyingRelativeRelationship (engine/src/federal/2120/relativeTests.ts:61-63) reuses isQualifyingChildRelationship (engine/src/facts/kinds/dependents.ts:203-232), which contains 'grandniece', 'grandnephew', 'great niece', and 'great nephew'. Unlike IRC § 152(c)(2)(B) for qualifying children, § 152(d)(2)(E) covers only a son or daughter of a brother or sister, so those more remote descendants of a sibling must live with the taxpayer all year under § 152(d)(2)(H); the engine exempts them from livedWithTaxpayerAllYear. In addition, relationshipTest (relativeTests.ts:114-124) passes a dependent with relationship 'Spouse' if monthsLivedWithYou >= monthsAlive despite § 152(d)(2)(H)'s spouse bar, and OTHER_RELATIVE_RELATIONSHIPS / QUALIFYING_CHILD_RELATIONSHIPS stop at great-grandparent / great-grandchild, failing non-resident great-great-grandparents or great-great-grandchildren.
+- Effect: A taxpayer claiming a non-resident grandniece or great-nephew (0 months in household) under a multiple support agreement passes Condition 4 unguardedly, printing Form 2120 and claiming a $500 Credit for Other Dependents on Form 1040 / Schedule 8812 despite failing § 152(d)(2) ($500 overstated credit on Form 1040; no dollars on Form 2120 itself). Conversely, a non-resident great-great-grandparent wrongly fails Condition 4.
+- Who meets this: Rare (non-resident grandniece/grandnephew/great-niece/great-nephew, spouse entered as dependent, or non-resident great-great-grandparent/grandchild).
+- Code: `engine/src/federal/2120/relativeTests.ts:61`
+
+**2120-F4** (high confidence). Condition 4 omits citizenship, joint-return, local-law, other-QC tests.
+
+- Text, `irs-2120-form-2025::sec::claiming-a-qualifying-relative::b01`: "4. The other dependency tests are met. See Step 4, Is Your Qualifying Relative Your Dependent, under Who Qualifies as Your Dependent, in the Instructions for Form 1040."
+- Text, `usc-26-2025::sec::s152::d-1`: "(D) who is not a qualifying child of such taxpayer or of any other taxpayer for any taxable year beginning in the calendar year in which such taxable year begins."
+- Text, `usc-26-2025::sec::s152::b-1`: "If an individual is a dependent of a taxpayer for any taxable year of such taxpayer beginning in a calendar year, such individual shall be treated as having no dependents for any taxable year of such individual beginning in such calendar year."
+- Text, `usc-26-2025::sec::s152::b-2`: "An individual shall not be treated as a dependent of a taxpayer under subsection (a) if such individual has made a joint return with the individual's spouse under section 6013 for the taxable year beginning in the calendar year in which the taxable year of the taxpayer begins."
+- Text, `usc-26-2025::sec::s152::b-3`: "The term "dependent" does not include an individual who is not a citizen or national of the United States unless such individual is a resident of the United States or a country contiguous to the United States."
+- Text, `usc-26-2025::sec::s152::f-3`: "An individual shall not be treated as a member of the taxpayer's household if at any time during the taxable year of the taxpayer the relationship between such individual and the taxpayer is in violation of local law."
+- Engine: otherDependencyTests (engine/src/federal/2120/relativeTests.ts:150-162) evaluates only three tests: not the taxpayer's qualifying child, listed relative or all-year household member, and gross income < $5,200. It does not check or guard: (1) citizenship/residency (even when dependent.usCitizenOrResident === false is recorded on the dependent fact, Form 2120 prints without verifying Canada/Mexico residency or returning unsupported), (2) whether the dependent filed a joint return (not solely for a refund), (3) whether the claiming taxpayer can be claimed as a dependent on another return, (4) whether a non-relative household relationship violates local law, or (5) whether the person is another taxpayer's qualifying child (beyond isOtherParentsQualifyingChild when form8332Release === false).
+- Effect: A taxpayer claiming a married parent who filed a joint return with tax due (or claiming a relative who is another taxpayer's qualifying child) under a multiple support agreement gets a valid Form 2120 and a $500 Credit for Other Dependents on Form 1040 / Schedule 8812 despite failing Condition 4 ($500 overstated credit on Form 1040). When usCitizenOrResident is false for a parent residing outside the U.S., Canada, and Mexico, Form 2120 prints unguardedly (no dollars on Form 1040 since Schedule 8812 denies ODC, though the dependent still appears on Form 1040).
+- Who meets this: Common (married parent filing jointly or non-U.S. parent living outside Canada/Mexico; less common for other-taxpayer's qualifying child or local-law violation).
+- Code: `engine/src/federal/2120/relativeTests.ts:150`
+
+**2120-F5** (high confidence). Head of Household bar for 2120 dependents unguarded.
+
+- Text, `usc-26-2025::sec::s2::b-3`: "(3) Limitations.—Notwithstanding paragraph (1), for purposes of this subtitle a taxpayer shall not be considered to be a head of a household— (A) if at any time during the taxable year he is a nonresident alien; or (B) by reason of an individual who would not be a dependent for the taxable year but for— (i) subparagraph (H) of section 152(d)(2), or (ii) paragraph (3) of section 152(d)."
+- Text, `irs-1040-inst-2025::sec::head-of-household::b02`: "You paid over half the cost of keeping up a home that was the main home for all of 2025 of your parent whom you can claim as a dependent, ex- cept under a multiple support agreement (see Who Qualifies as Your Dependent, later)."
+- Text, `irs-1040-inst-2025::sec::head-of-household::b02`: "c. Any person you claimed as a de- pendent under a multiple support agree- ment. See Who Qualifies as Your De- pendent, later."
+- Engine: Form 1040 (engine/src/federal/1040/header.ts:98-99) sets Head of Household solely from info.filingStatus === 'head_of_household' without checking multipleSupportAgreement, and Form 2120 (engine/src/federal/2120/resolveInfo.ts:85) does not guard against Head of Household filing status when the taxpayer's only dependent(s) are claimed under a multiple support agreement.
+- Effect: An unmarried taxpayer whose only dependent is a parent claimed under a multiple support agreement and who selects Head of Household receives the 2025 HOH standard deduction ($23,625 vs. $15,750 Single — $7,875 higher) and wider tax brackets, understating tax by at least $945 in the 12% bracket ($1,732+ in the 22% bracket).
+- Who meets this: Common among unmarried taxpayers supporting a parent under a multiple support agreement.
+- Code: `engine/src/federal/2120/resolveInfo.ts:85`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**2120-F6** (high confidence). Pub. 501 Example 3 misstates attachment return.
+
+- Text, `irs-pub-501-2025::sec::multiple-support-agreement::b03`: "The one who claims your parent as a dependent must attach Form 2120, or a similar declaration, to your pa- rent's return and must keep for your parent's re- cords the signed statement from the one agree- ing not to claim your parent as a dependent."
+- Text, `irs-2120-form-2025::sec::form-2120-rev-december-2025::b01`: "Attach to Form 1040 or 1040-SR."
+- Text, `irs-pub-501-2025::sec::multiple-support-agreement::b01`: "A multiple support declara- tion identifying each of the others who agreed not to claim the person as a dependent must be attached to the return of the person claiming the person as a dependent."
+- Text, `cfr-26-2025::sec::s1.152-3::c-2`: "The taxpayer claiming an individual as a dependent for a taxable year beginning after December 31, 2001, under the multiple support agreement provisions of section 152(c) must provide with the income tax return for the year of the deduction—"
+- Text, `cfr-26-2025::sec::s1.152-3::c-3`: "The taxpayer claiming the individual as a dependent for a taxable year beginning after December 31, 2001, must retain the waiver declarations"
+- Engine: Follows Form 2120, Pub. 501's general rule and Example 1, and 26 CFR § 1.152-3(c)(2)-(3): attaches Form 2120 to the claiming taxpayer's Form 1040 or 1040-SR (documented decision at engine/src/federal/2120/resolveInfo.ts:68-76), treating Pub. 501 Example 3's 'your parent's return' and 'your parent's records' as a pronoun-replacement error.
+- Effect: No dollars; following Pub. 501 Example 3 literally would attach Form 2120 to the dependent parent's return rather than the claiming taxpayer's return.
+- Who meets this: Common (applies to every Form 2120 filer if Example 3 were read literally, though clearly a publication typo).
+- Code: `engine/src/federal/2120/resolveInfo.ts:68`
+- Note from the check: Reclassified from Class 2 to Class 3: Pub. 501 Example 3's 'your parent's return' and 'your parent's records' is an obvious pronoun-replacement text error contradicting Pub. 501's own general rule, Form 2120, and 26 CFR § 1.152-3(c)(2)-(3), rather than a substantive disagreement between official authorities.
+
+**2120-F7** (high confidence). Reg. 1.152-3(c)(2)(ii) wrong cross-reference and missing >10% filter.
+
+- Text, `cfr-26-2025::sec::s1.152-3::c-2`: "(ii) A statement indicating that the taxpayer obtained a written declaration from each of the persons described in section 152(c)(2) waiving the right to claim the individual as a dependent."
+- Text, `usc-26-2025::sec::s152::d-3`: "each person described in subparagraph (B) (other than the taxpayer) who contributed over 10 percent of such support files a written declaration (in such manner and form as the Secretary may by regulations prescribe) that such person will not claim such individual as a dependent for any taxable year beginning in such calendar year."
+- Text, `cfr-26-2025::sec::s1.152-3::a`: "(4) Each other person in the group who contributed more than 10 percent of such support furnishes to the taxpayer claiming the dependent a written declaration that such other person will not claim the individual as a dependent for any taxable year beginning in such calendar year."
+- Text, `irs-2120-form-2025::sec::claiming-a-qualifying-relative::b01`: "5. Each other eligible person who paid over 10% of the support agrees not to claim that person as a dependent by giving you a signed statement. See Signed Statement on this page."
+- Engine: Follows 26 U.S.C. § 152(d)(3)(D), 26 CFR § 1.152-3(a)(4), Form 2120, and Pub. 501 Example 1: checks signedStatement only for other eligible persons who paid strictly over 10% of total support (engine/src/federal/2120/lines.ts:76, 164-166) and does not require signed waivers from eligible contributors paying 10% or less. (26 CFR § 1.152-3 cites pre-2004 section 152(c)/(c)(2), whereas current § 152(c)(2) is the qualifying-child relationship test and multiple support is § 152(d)(3).)
+- Effect: No dollars; applying 26 CFR § 1.152-3(c)(2)(ii) literally without the >10% filter would require signed waivers from eligible contributors paying 10% or less (such as 10% siblings in Pub. 501 Example 1).
+- Who meets this: Common when a multiple support group includes eligible contributors paying 10% or less.
+- Code: `engine/src/federal/2120/lines.ts:164`
+
+**2120-F8** (medium confidence). Texts silent on MFJ spousal support pooling.
+
+- Text, `usc-26-2025::sec::s152::d-3`: "(A) no one person contributed over one-half of such support, (B) over one-half of such support was received from 2 or more persons each of whom, but for the fact that any such person alone did not contribute over one-half of such support, would have been entitled to claim such individual as a dependent for a taxable year beginning in such calendar year, (C) the taxpayer contributed over 10 percent of such support"
+- Text, `cfr-26-2025::sec::s1.152-2::d`: "In the case of a joint return it is not necessary that the prescribed relationship exist between the person claimed as a dependent and the spouse who furnishes the support; it is sufficient if the prescribed relationship exists with respect to either spouse."
+- Text, `irs-pub-501-2025::sec::member-of-household-or::b02`: "Joint return. If you file a joint return, the per- son can be related to either you or your spouse. Also, the person doesn't need to be related to the spouse who provides support."
+- Engine: Treats a married filing jointly return as a single contributor whose supportYouPaid (engine/src/facts/kinds/multipleSupport.ts:50; engine/src/federal/2120/lines.ts:52-75) is the combined support paid by both spouses, testing that combined amount against both the >10% minimum (Condition 2) and the <=50% single-person limit (Condition 3). None of 26 U.S.C. § 152(d)(3), 26 CFR § 1.152-3, Form 2120, or Pub. 501 expressly states whether MFJ spouses' contributions are combined as one contributor for multiple support thresholds.
+- Effect: If MFJ spouses each paid 8% of a parent's support (16% combined) alongside a sibling paying 40%, treating MFJ as one contributor allows Form 2120 and the $500 Credit for Other Dependents on Form 1040, whereas testing each spouse separately at 8% <= 10% would disallow it ($500 difference on Form 1040; no dollars on Form 2120 itself).
+- Who meets this: Rare (MFJ filers under a multiple support agreement whose individual spousal contributions cross the 10% or 50% boundary when combined).
+- Code: `engine/src/federal/2120/lines.ts:52`
+
+### Class 4: a possible loophole
+
+**2120-F9** (medium confidence). Unchecked eligibility of stated otherEligiblePersons.
+
+- Text, `irs-2120-form-2025::sec::omb-no-1545-0074::b02`: "An eligible person is someone who could have claimed a person as a dependent except that he or she didn't pay over half of that person's support."
+- Text, `usc-26-2025::sec::s152::d-3`: "2 or more persons each of whom, but for the fact that any such person alone did not contribute over one-half of such support, would have been entitled to claim such individual as a dependent for a taxable year beginning in such calendar year"
+- Text, `cfr-26-2025::sec::s1.152-3::b-ex2-p2`: "N contributed over 10 percent of the support of E, but, since he is an unrelated neighbor, he does not qualify as a member of the group for the purpose of the multiple support agreement under section 152(c)."
+- Engine: MultipleSupportFactValue (engine/src/facts/kinds/multipleSupport.ts:28-53) and multipleSupportTest (engine/src/federal/2120/lines.ts:52-78) accept otherEligiblePersons as stated without collecting or checking each other supporter's relationship to the dependent, household residency, or dependent-taxpayer status. Any contributor placed in otherEligiblePersons is counted toward Condition 1 (>50% combined eligible support) and listed if over 10%.
+- Effect: In a Pub. 501 Example 2 scenario (taxpayer 20%, sibling 20%, two unrelated non-resident contributors 30% each), if one unrelated contributor is entered in otherEligiblePersons, the engine computes 70% > 50%, prints Form 2120, and allows a $500 Credit for Other Dependents on Form 1040 / Schedule 8812 even though no one may claim the dependent ($500 overstated credit on Form 1040; no dollars on Form 2120 itself).
+- Who meets this: Common risk whenever users enter all contributors into otherEligiblePersons without screening out unrelated non-household contributors.
+- Code: `engine/src/federal/2120/lines.ts:52`
 
 ## Form 2210
 
@@ -1728,6 +2647,81 @@ The instructions of these forms hold worked examples with their results. The mat
 - Code: `engine/src/federal/2210/scheduleAIPartII.ts:38`
 - Note from the check: Verified in scheduleAIPartII.ts:36-39 and outcome.ts:81: Schedule AI line 28 instruction wording ('for the applicable periods is less than $400') is unclear between per-period unannualized net earnings (engine) and full-year net earnings under IRC § 1402(b)(2) and 26 CFR § 1.6654-2(a)(2).
 
+## Form 2210-F
+
+### Class 1: the texts agree and the engine does something else or less
+
+**2210-f-F1** (high confidence). Prior-year zero-tax exception fails when no 2024 return was filed and citizenship/residency is unchecked.
+
+- Text, `irs-2210f-inst-2025::sec::exceptions-to-the-penalty::b01`: "You had no tax liability for 2024, you were a U.S. citizen or resident alien for the entire year (or an estate of a domestic decedent or a domestic trust), and your 2024 return was (or would have been had you been required to file) for a full 12 months."
+- Text, `usc-26-2025::sec::s6654::e-2`: "No addition to tax shall be imposed under subsection (a) for any taxable year if— (A) the preceding taxable year was a taxable year of 12 months, (B) the individual did not have any liability for tax for the preceding taxable year, and (C) the individual was a citizen or resident"
+- Engine: In resolveInfo.ts:93, whenever prior_year.no_twelve_month_return is true (defined in priorYear.ts:22 as no 2024 return or a short 2024 year), priorYearTax is forced to undefined even if prior_year.federal_tax is 0, leaving line 10 blank and setting line 11 equal to line 7. The engine also has no check for full-year 2024 U.S. citizenship/residency, and when priorYearTax is 0 with a joint-return status change, lines.ts:284-290 still checks Box B and files Form 2210-F even though the exception says not to file.
+- Effect: A full-year U.S. citizen farmer with $9,000 line 6 tax, $0 withholding, $0 2024 tax liability, and no 2024 return filed (noTwelveMonthReturn = true), paying April 15, 2026: the engine computes line 11 = $6,003, line 13 = $6,003, line 15 = 90 days, and line 16 = $104 (added to Form 1040 line 38), instead of $0 penalty and no Form 2210-F filed.
+- Who meets this: common
+- Code: `engine/src/federal/2210-f/resolveInfo.ts:93`
+- Note from the check: Verified in 2210-f/resolveInfo.ts:93 and 2210-f/lines.ts:150-151,180-182,284-290: Form 2210-F's own resolver forces priorYearTax to undefined whenever prior_year.no_twelve_month_return is true (overriding IRC § 6654(e)(2)'s zero-2024-tax exception for non-filers), omits any full-year 2024 U.S. citizenship/residency check, and still checks Box B (filing Form 2210-F) when line 10 is $0 with a joint-status change. Separate module from Form 2210; cross-ref 2210-F2.
+
+**2210-f-F4** (medium confidence). No federally declared disaster postponement or Form 2210-F suppression under IRC § 7508A.
+
+- Text, `irs-2210f-inst-2025::sec::waiver-of-penalty::b03`: "Certain estimated tax payment deadlines for taxpayers who reside or have a business in a federally declared disaster area are postponed for a period during and after the disaster. During the processing of your tax return, the IRS automatically identifies taxpayers located in a covered disaster area (by county or parish) and applies the appropriate penalty relief. Don't file Form 2210-F if your underpayment was due to a federally declared disaster."
+- Text, `usc-26-2025::sec::s7508a::a`: "In the case of a taxpayer determined by the Secretary to be affected by a federally declared disaster (as defined by section 165(i)(5)(A)), a significant fire, or a terroristic or military action (as defined in section 692(c)(2)), the Secretary may specify a period of up to 1 year that may be"
+- Text, `cfr-26-2025::sec::s301.7508a-1::b-2`: "When an affected taxpayer is required to perform a tax-related act by a due date that falls within the postponement period, the affected taxpayer is eligible for postponement of time to perform the act until the last day of the period. The affected taxpayer is eligible for relief from interest,"
+- Engine: The engine hardcodes DUE_DATE = 2026-01-15 (lines.ts:55) and has no fact, postponement rule, or Form 2210-F suppression for a federally declared disaster. If an affected farmer triggers Box B (joint return status change with line 10 < line 7) and pays after January 15, 2026 within a postponed period, the engine files Form 2210-F and assesses a penalty on line 16 and Form 1040 line 38; if a waiver request is recorded for a federally declared disaster, it files Form 2210-F with Box A contrary to the instruction not to file.
+- Effect: A farmer in a federally declared disaster area whose January 15, 2026 deadline was postponed under IRC § 7508A, with Box B applicable (2024 single tax $6,000, 2025 joint line 7 $10,000) and $0 withholding, paying $6,000 on March 15, 2026 (59 days after Jan 15): the engine files Form 2210-F and assesses a $68 penalty on Form 1040 line 38 instead of $0 and not filing Form 2210-F.
+- Who meets this: rare
+- Code: `engine/src/federal/2210-f/lines.ts:55`
+- Note from the check: Verified in 2210-f/lines.ts:55, 2210-f/resolveInfo.ts:34-104, and 2210-f/QUESTIONS.md:140-146: DUE_DATE is hardcoded to 2026-01-15 with no federally declared disaster postponement or Form 2210-F suppression under IRC § 7508A and 26 CFR § 301.7508A-1(b)(2), causing a disaster-affected farmer triggering Box B (or recording a waiver request) to file Form 2210-F and have a penalty carried to Form 1040 line 38.
+
+### Class 2: two texts disagree and the engine follows one
+
+**2210-f-F5** (high confidence). Line 7 uses Form 2210-F face's rounded 0.667 instead of exact 66⅔% (statute/instructions/regulation) or Pub. 225's 0.6667.
+
+- Text, `irs-2210f-face-2025::sec::face-part-ii::b01`: "7 Multiply line 6 by 66 /3% (0.667)"
+- Text, `irs-2210f-inst-2025::sec::who-must-pay-the-underpayment::b01`: "1. Two-thirds of the tax shown on your 2025 return,"
+- Text, `irs-pub-225-2025::sec::required-annual-payment::b01`: "• On line 12a, multiply line 11c by 662/3% (0.6667)."
+- Text, `usc-26-2025::sec::s6654::i-1`: "the amount of such installment shall be equal to the required annual payment determined under subsection (d)(1)(B) by substituting "66⅔ percent" for "90 percent" and without regard to subparagraph (C) of subsection (d)(1),"
+- Text, `cfr-26-2025::sec::s1.6654-1::a-1-i`: "(C) 66 2/3 percent in the case of individuals referred to in section 6073(b); over"
+- Engine: Follows the Form 2210-F face's rounded decimal by setting CURRENT_YEAR_SHARE = 0.667 (lines.ts:30, 145), rather than exact 2/3 (IRC § 6654(i)(1)(C), Treas. Reg. § 1.6654-1(a)(1)(i)(C), Form 2210-F instructions) or 0.6667 (Pub. 225).
+- Effect: On $60,000 line 6 tax with $0 withholding and no prior-year safe harbor, paid April 15, 2026 (90 days): 0.667 gives line 7 = $40,020 and line 16 penalty = $691, whereas exact 66⅔% gives line 7 = $40,000 ($20 lower) and line 16 = $690 ($1 lower), and Pub. 225's 0.6667 gives line 7 = $40,002 ($18 lower) and line 16 = $690.
+- Who meets this: common
+- Code: `engine/src/federal/2210-f/lines.ts:30`
+- Note from the check: Verified in 2210-f/lines.ts:30,145 (CURRENT_YEAR_SHARE = 0.667): engine follows Form 2210-F face's rounded decimal 0.667, disagreeing with exact 66 2/3% in IRC § 6654(i)(1)(C), 26 CFR § 1.6654-1(a)(1)(i)(C), and Form 2210-F instructions, and with 0.6667 in Pub. 225.
+
+**2210-f-F6** (high confidence). Line 14/16 uses a single full-payment date per Form 2210-F face rather than separate periods for partial payments under IRC § 6654(b)(2)(B).
+
+- Text, `irs-2210f-face-2025::sec::face-part-iii::b01`: "14 Enter the date the amount on line 13 was paid or April 15, 2026, whichever is earlier"
+- Text, `usc-26-2025::sec::s6654::b`: "period of the underpayment shall run from the due date for the installment to whichever of the following dates is the earlier— (A) the 15th day of the 4th month following the close of the taxable year, or (B) with respect to any portion of the underpayment, the date on which such portion is paid."
+- Text, `irs-2210-inst-2025::sec::line-4::b01`: "Make the computation requested on line 4 and enter the result. If more than one payment was required to fully satisfy an underpayment amount, make a separate computation for each payment."
+- Engine: Follows the Form 2210-F face's single date entry (line14Day, lines.ts:222-238): performs one penalty computation on the entire line 13 underpayment using the single date on which cumulative post-January 15 payments reach line 13 (capped at April 15, 2026), without shortening the day count for earlier partial payments.
+- Effect: With a $9,000 line 13 underpayment paid as $3,000 on February 5, 2026 (21 days) and $6,000 on April 10, 2026 (85 days): the engine computes one 85-day period on all $9,000 = $147, whereas IRC § 6654(b)(2)(B)'s per-portion computation yields $3,000 × 21/365 × 0.07 ($12.08) + $6,000 × 85/365 × 0.07 ($97.81) = $110 ($37 lower).
+- Who meets this: rare
+- Code: `engine/src/federal/2210-f/lines.ts:222`
+- Note from the check: Verified in 2210-f/lines.ts:222-238,251: engine follows Form 2210-F face's single payment date and single penalty calculation on all of line 13, disagreeing with IRC § 6654(b)(2)(B) (and Form 2210 instructions) requiring separate period computations for each paid portion of an underpayment.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**2210-f-F9** (high confidence). Line 12 is silent on Form 8689 USVI credit and 2024 overpayments applied (and engine does not verify 2024 return timeliness).
+
+- Text, `irs-2210f-face-2025::sec::face-part-ii::b02`: "12 Enter the estimated tax payments you made by January 15, 2026, and any federal income tax and excess social security or tier 1 railroad retirement tax withheld during 2025"
+- Text, `cfr-26-2025::sec::s1.932-1::b-2-ii`: "Such taxes will be considered creditable in the same manner as taxes paid to the United States (for example, under section 31) and not as taxes paid to a foreign government (for example, under sections 27 and 901)."
+- Text, `irs-pub-505-2025::sec::credit-an-overpayment::b01`: "If you timely file your 2024 return, treat the credit as a payment made on April 15, 2025."
+- Engine: Form 2210-F has no line 12 instructions and the form face omits both the Form 8689 USVI credit (allowed on line 8) and 2024 overpayments applied to 2025 estimated tax. The engine (lines.ts:156, resolveInfo.ts:76-78) includes all of line 8 (including Form 8689 lines 41 and 46) plus estimated_tax.prior_year_overpayment_applied on line 12, without checking whether the 2024 return was timely filed.
+- Effect: For a farmer with $10,000 line 11 required annual payment, $2,000 Form 8689 USVI credit on line 8, and $1,000 2024 overpayment applied, paid April 15, 2026: including both lowers line 13 from $10,000 to $7,000 and line 16 penalty from $173 to $121 ($52 lower than a literal line 12 reading excluding both).
+- Who meets this: rare
+- Code: `engine/src/federal/2210-f/lines.ts:156`
+- Note from the check: Verified in 2210-f/lines.ts:156, 2210-f/resolveInfo.ts:76-78, and 2210-f/QUESTIONS.md:148-155: Form 2210-F has no line 12 instructions and its face omits both the Form 8689 USVI credit (allowed on line 8 and 26 CFR § 1.932-1(b)(2)(ii)) and 2024 overpayments applied to 2025 estimated tax (IRC § 6513(d) / Pub. 505); engine includes both on line 12 without verifying 2024 return timeliness (cross-ref 2210-F4 for Form 2210's overpayment-date rule).
+
+**2210-f-F10** (high confidence). Line 10 joint-to-separate allocation instructions are ambiguous on hypothetical 2024 filing status and omit QSS.
+
+- Text, `irs-2210f-inst-2025::sec::line-10::b01`: "If you file a separate return for 2025, but you filed a joint return with your spouse for 2024, your 2024 tax is your share of the tax on the joint return. You are filing a separate return if you file as single, head of household, or married filing separately."
+- Text, `irs-2210f-inst-2025::sec::line-10::b02`: "To figure your share of the taxes on a joint return, first figure the tax both you and your spouse would have paid had you filed separate returns for 2024 using the same filing status as for 2025. Then multiply the tax on the joint return by the following fraction and enter the result on line 10."
+- Text, `cfr-26-2025::sec::s1.6654-2::e-1`: "shall be that portion of the tax which bears the same ratio to the whole of the tax as the amount of the tax for which the taxpayer would have been liable bears to the sum of the taxes for which the taxpayer and his spouse would have been liable had each spouse filed a separate return for the"
+- Engine: The engine (lines.ts:180, resolveInfo.ts:87, 93) does not compute the joint-to-separate allocation fraction; it reads prior_year.federal_tax directly as the taxpayer's stated allocated share, leaving the ambiguous instruction ('using the same filing status as for 2025' vs Treas. Reg. § 1.6654-2(e)(1)'s MFS ratio for 2024, and the omission of qualifying surviving spouse) to the caller.
+- Effect: For a divorced farmer who filed MFJ in 2024 ($12,000 joint tax) and files Head of Household in 2025 while the former spouse files Single, shifting the allocated 2024 share on line 10 from 55% ($6,600 under MFS) to 50% ($6,000 under HOH/Single) lowers a 90-day 7% penalty from $114 to $104 ($10 difference when line 10 < line 7).
+- Who meets this: rare
+- Code: `engine/src/federal/2210-f/lines.ts:180`
+- Note from the check: Verified in 2210-f/lines.ts:180 and 2210-f/resolveInfo.ts:87,93: Form 2210-F line 10 joint-to-separate allocation instructions are ambiguous on 'using the same filing status as for 2025' versus 26 CFR § 1.6654-2(e)(1)'s 2024 MFS recomputation and omit Qualifying Surviving Spouse; engine reads pre-computed prior_year.federal_tax directly. Distinct from 2210-F10 (which concerns 2024 AGI for the 110% threshold).
+
 ## Form 2441
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -1790,6 +2784,317 @@ The instructions of these forms hold worked examples with their results. The mat
 - Effect: If the statute text applied to 2025: AGI $60,000 and $6,000 on line 6 gives about 35 percent ($2,100) instead of 20 percent ($1,200); $7,500 in box 10 would exclude $7,500 instead of $5,000. The 2025 form and instructions give the engine's amounts.
 - Who meets this: Every Form 2441, if the amendment applied to 2025; none if it starts in 2026. The statutory notes (effective dates) would settle it.
 - Code: `engine/src/federal/2441/lines.ts:47`
+
+## Form 3115
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3115-F1** (high confidence). Section 481(a) adjustment is still placed on Schedule C/F/E when must_file_3115 is explicitly false.
+
+- Text, `usc-26-2025::sec::s446::e`: "Except as otherwise expressly provided in this chapter, a taxpayer who changes the method of accounting on the basis of which he regularly computes his income in keeping his books shall, before computing his taxable income under the new method, secure the consent of the Secretary."
+- Text, `cfr-26-2025::sec::s1.446-1::e-3-i`: "to secure the Commissioner's consent to a taxpayer's change in method of accounting the taxpayer generally must file an application on Form 3115, "Application for Change in Accounting Method," with the Commissioner"
+- Engine: resolve3115Info (resolveInfo.ts:53-83) honors an explicit decisions.scope.must_file_3115 = false by setting form3115Copies to undefined so Form 3115 is not filed. However, methodChangeAmountsByActivity (placement.ts:48-63), called by activitiesOnReturn.ts:478,578 and farm.ts:439, reads accounting_method_change.* facts directly without checking decisions.scope.must_file_3115, so the 2025 section 481(a) adjustment is still added to Schedule C/F/E income or expenses without filing Form 3115.
+- Effect: A Schedule C business with a +$40,000 positive section 481(a) adjustment (4-year spread) and decisions.scope.must_file_3115 = false files no Form 3115, yet Schedule C line 6 still includes +$10,000 in 2025 income (overstating Schedule C net profit by $10,000).
+- Who meets this: rare (only when an accounting_method_change fact exists alongside an explicit false decisions.scope.must_file_3115 decision)
+- Code: `engine/src/federal/3115/placement.ts:48`
+- Note from the check: Verified in resolveInfo.ts:53-83, placement.ts:48-63, activitiesOnReturn.ts:478,578, and farm.ts:439 (also noted in QUESTIONS.md:32): methodChangeAmountsByActivity ignores decisions.scope.must_file_3115 = false and still places the 2025 section 481(a) adjustment onto Schedule C, F, or E.
+
+**3115-F6** (high confidence). placement.ts places section 481(a) adjustments onto Schedule C/F/E using silent defaults when required Form 3115 answers (lines 27, 28, etc.) are missing.
+
+- Text, `irs-3115-face-2025::sec::face-header::b03`: "To be eligible for approval of the requested change in method of accounting, the taxpayer must provide all information that is relevant to the taxpayer or to the taxpayer's requested change in method of accounting. This includes (1) all relevant information requested on this Form 3115"
+- Text, `cfr-26-2025::sec::s1.446-1::e-3-i`: "To the extent applicable, the taxpayer must furnish all information requested on the Form 3115. This information includes all classes of items that will be treated differently under the new method of accounting, any amounts that will be duplicated or omitted as a result of the proposed change"
+- Engine: answers.ts:110-118 and resolveInfo.ts:74-76 list changes lacking required answers (such as line 27 priorAdjustmentRemaining, line 28 fullAdjustmentElection, lines 1-3, 6b-6d, 8b-8d, 19a-b, 20, 24a, 29, or Schedule E) in missingInputs['form-3115']—and comments in answers.ts:3-4 and resolveInfo.ts:41-42 state that 'its adjustment waits'—yet placement.ts:52-55 never calls missingAnswers and skips a change only when yearOfChangeAmounts returns kind === 'open' (missing line 26 or de minimis >= $50,000). When priorAdjustmentRemaining is missing, lines.ts:182 substitutes 0; when fullAdjustmentElection is missing, lines.ts:137-151 applies a 4-year (or 2-year) spread and places the adjustment onto Schedule C/F/E anyway.
+- Effect: A Schedule C business with a +$40,000 positive section 481(a) adjustment where line 27 ($10,000 remaining prior adjustment) and line 28 (de minimis 1-year election) are not yet answered has +$10,000 silently added to Schedule C line 6 (assuming $0 line 27 and 4-year spread) instead of waiting—understating 2025 income by $40,000 compared to the completed answers ($50,000).
+- Who meets this: common whenever a Form 3115 fact is partially complete (missing line 27, line 28, or other required answers)
+- Code: `engine/src/federal/3115/placement.ts:52`
+- Note from the check: Verified in placement.ts:52-61, lines.ts:137-151,182, answers.ts:3-4,62-63, and resolveInfo.ts:41-42,74-76: despite comments stating the adjustment waits when required Form 3115 answers are missing, placement.ts never checks missingAnswers, silently defaulting omitted line 27 to $0 and omitted line 28 to a 4- or 2-year spread and placing them onto Schedule C/F/E immediately. Supersedes duplicate 3115-F14.
+
+**3115-F9** (high confidence). Line 7b checks "Audit protection at end of exam" when an applicant under examination selects only "Other".
+
+- Text, `irs-3115-inst-2025::sec::line-7b::b01`: "If Form 3115 is being filed on behalf of multiple applicants or if multiple items are being changed on one Form 3115, check all that apply and attach a statement identifying which category applies to which applicant or item."
+- Text, `irs-3115-inst-2025::sec::line-7b::b04`: "• Other. The List of Automatic Changes or other guidance published in the I.R.B. may provide applicants with audit protection. For example, specific guidance may provide a filer under exam with audit protection. If this box is checked, attach a statement citing the guidance providing audit protection. • Audit protection at end of exam. If the applicant does not fall into one of the categories listed above for line 7b, this box should generally be checked."
+- Engine: requests.ts:56-61 defines EXAM_CATEGORIES with only three_month_window, 120_day_window, method_not_before_director, and negative_adjustment, omitting 'other'. Consequently, endOfExamBox (requests.ts:71-74) returns true whenever an applicant is under examination, has audit protection, and states only 'other', checking both 'Other' and 'Audit protection at end of exam'.
+- Effect: no dollars
+- Who meets this: rare (applicant under examination qualifying for audit protection solely under I.R.B. guidance via 'Other')
+- Code: `engine/src/federal/3115/requests.ts:71`
+- Note from the check: Verified in requests.ts:56-61,71-74,170-171: EXAM_CATEGORIES omits 'other', causing endOfExamBox to check 'Audit protection at end of exam' alongside 'Other' for an under-exam applicant stating only 'other', contrary to line-7b::b04. Supersedes exact duplicate 3115-F12.
+
+**3115-F10** (medium confidence). Line 7b 3-month window and 4-year spread do not check line 6b (whether the item is an issue under consideration).
+
+- Text, `irs-3115-inst-2025::sec::line-7b::b02`: "An applicant qualifies under the 3-month window period when (A) it has been under examination for at least 12 consecutive months as of the 1st day of the 3-month window, and (B) the accounting method for the same item the applicant is requesting to change is not an issue under consideration."
+- Text, `irs-3115-face-2025::sec::face-part-ii-2::b01`: "b Is the method of accounting the applicant is requesting to change an issue under consideration (with respect to either the applicant or any present or former consolidated group in which the applicant was a member during the applicable tax year(s))? See instructions"
+- Engine: requests.ts:68-69,158 checks 1.line.7b_3_month_window whenever protects(change) && underExam(change) && statesCategory(change, 'three_month_window'), and lines.ts:119-122 (keepsFourYearPeriod) preserves the 4-year positive section 481(a) spread whenever three_month_window is stated, without checking !change.issueUnderConsideration (line 6b). For a single-item Form 3115 with line 6b = Yes, the applicant cannot qualify for the 3-month window (note: on a multi-item Form 3115, one item could be under consideration while another is not).
+- Effect: A single-item taxpayer under examination with issueUnderConsideration = true and a +$40,000 positive section 481(a) adjustment who states three_month_window receives a 4-year spread ($10,000 in 2025) instead of a 2-year under-examination spread ($20,000 in 2025), understating 2025 income by $10,000.
+- Who meets this: rare (taxpayer under IRS examination whose requested method is already an issue under consideration)
+- Code: `engine/src/federal/3115/lines.ts:119`
+- Note from the check: Verified in requests.ts:68-69,158-159 and lines.ts:119-122: neither examBox nor keepsFourYearPeriod checks !change.issueUnderConsideration (line 6b), allowing a single-item under-exam applicant whose item is an issue under consideration to claim the 3-month or 120-day window and keep a 4-year spread instead of 2 years. Supersedes duplicate 3115-F22 (which covers the same bug for 120_day_window).
+
+**3115-F13** (high confidence). Line 7a No keeps 4-year spread.
+
+- Text, `irs-3115-inst-2025::sec::line-25::b01`: "when an applicant is under examination, the section 481(a) adjustment period is 2 tax years (year of change and next tax year) for a positive section 481(a) adjustment for a requested accounting method change unless one of the following categories described on line 7b applies"
+- Text, `irs-3115-face-2025::sec::face-part-ii-2::b01`: "7a Does audit protection apply to the applicant's requested change in method of accounting? See instructions"
+- Text, `irs-3115-face-2025::sec::face-part-ii-2::b01`: "b If "Yes," check the applicable box and attach the required statement."
+- Engine: keepsFourYearPeriod (lines.ts:119-122) checks only change.underExamination and auditProtectionCategories against KEEPS_FOUR_YEARS, without checking change.auditProtection !== "no" (unlike requests.ts:68-69, which gates all line 7b boxes on protects(change)). When auditProtection is "no" (line 7a No, all line 7b boxes blank) but auditProtectionCategories contains three_month_window, 120_day_window, or method_not_before_director, the engine still applies a 4-year spread instead of 2 years.
+- Effect: A Schedule C taxpayer under examination with a +$100,000 positive section 481(a) adjustment, auditProtection: "no" (line 7b blank), and auditProtectionCategories: ["three_month_window"] reports $25,000 (1/4) on 2025 Schedule C line 6 instead of $50,000 (1/2), understating 2025 Schedule C income by $25,000.
+- Who meets this: rare
+- Code: `engine/src/federal/3115/lines.ts:119`
+- Note from the check: Verified in lines.ts:119-122 vs. requests.ts:30,68-69: keepsFourYearPeriod omits change.auditProtection !== 'no', so an under-exam taxpayer with line 7a = No (all line 7b boxes blank) who still lists a qualifying category in auditProtectionCategories receives a 4-year spread instead of 2 years.
+
+**3115-F15** (high confidence). Schedule A line 5 ignores DCNs.
+
+- Text, `irs-3115-inst-2025::sec::line-5-2::b01`: "Check "Yes" if the applicant is requesting a change to the overall cash method or to a method in which a taxpayer uses an accrual method for purchases and sales of inventories and uses the cash method for computing all other items of income and expense under section 15.17 of Rev. Proc. 2022-14 (DCNs"
+- Text, `irs-3115-face-2025::sec::face-part-i-2::b03`: "5 Is the applicant making a change to the overall cash method or to a method in which a taxpayer uses an accrual method for purchases and sales of inventory and uses the cash method for computing all other items of income and expense (see instructions)? Yes No"
+- Engine: line5 (adjustment.ts:94-99) returns true (checks Yes) whenever overallMethod.proposedMethod === "cash" and returns overallMethod.inventoryAccrualOtherwiseCash when proposedMethod === "hybrid", without checking change.automatic, whether dcns contains 233 or 259, or small business taxpayer qualification under section 15.17 of Rev. Proc. 2022-14. Non-automatic changes to the overall cash method (and automatic cash/hybrid changes outside DCNs 233 and 259) therefore erroneously check Yes on line 5.
+- Effect: no dollars
+- Who meets this: common
+- Code: `engine/src/federal/3115/adjustment.ts:94`
+- Note from the check: Verified in adjustment.ts:94-99 against irs-3115-inst-2025::sec::line-5-2::b01: line5 checks Yes for any proposedMethod === 'cash' (or hybrid with inventoryAccrualOtherwiseCash) without checking change.automatic or DCNs 233/259 under section 15.17 of Rev. Proc. 2022-14.
+
+**3115-F16** (medium confidence). Line 28 acquisition election per-form.
+
+- Text, `irs-3115-inst-2025::sec::line-28::b01`: "An applicant may also elect a 1-year section 481(a) adjustment period for all positive section 481(a) adjustments for the year of change if an eligible acquisition transaction occurs during the year of change or in the subsequent tax year on or before the due date"
+- Engine: adjustmentPeriod (lines.ts:132-152) and methodChangeAmountsByActivity (placement.ts:52-61) evaluate fullAdjustmentElection independently per accounting method change fact. When the same activity/applicant files two Forms 3115 with positive adjustments in 2025, the engine allows eligible_acquisition (1-year spread) on one change and none (4- or 2-year spread) on the other, instead of enforcing the election across all positive section 481(a) adjustments for the year of change.
+- Effect: A Schedule C business filing two Forms 3115 in 2025 with +$80,000 (eligible_acquisition) and +$60,000 (none) positive adjustments reports $80,000 + $15,000 = $95,000 on 2025 Schedule C line 6 instead of $140,000, understating 2025 income by $45,000.
+- Who meets this: rare
+- Code: `engine/src/federal/3115/lines.ts:145`
+- Note from the check: Verified in lines.ts:145 and placement.ts:52-61: eligible_acquisition 1-year election is evaluated independently per accounting method change fact rather than enforced across all positive section 481(a) adjustments for the year of change per line-28::b01.
+
+**3115-F17** (high confidence). Line 25 cannot check both.
+
+- Text, `irs-3115-inst-2025::sec::line-25::b03`: "If multiple items are being changed on one Form 3115 and at least one item is changed on a cut-off basis or modified cut-off basis and another item is changed with a section 481(a) adjustment, check both "Yes" and "No" and attach a statement identifying which item(s)"
+- Engine: Although a single Form 3115 fact accepts up to 12 DCNs on line 1a (requests.ts:33-45) and supports "both" on line 7a (requests.ts:154-156), cutOffBasis is a plain boolean (accountingMethodChange.ts:188) and adjustment.ts:27-31 binds line 25 via yesNo, making it impossible to check both Yes and No on line 25.
+- Effect: no dollars when cutOffBasis is set to false (the line 25 Yes box is omitted); if cutOffBasis is set to true instead, a co-filed $40,000 positive section 481(a) adjustment is zeroed out, omitting $10,000 from 2025 income.
+- Who meets this: rare
+- Code: `engine/src/federal/3115/adjustment.ts:27`
+- Note from the check: Verified in accountingMethodChange.ts:188, adjustment.ts:27-31, and lines.ts:104: despite supporting multi-item Forms 3115 (up to 12 DCNs on line 1a and 'both' on line 7a), cutOffBasis is a single boolean bound via yesNo, preventing checking both Yes and No on line 25 per line-25::b03 (and zeroing out any co-filed section 481(a) adjustment if true).
+
+**3115-F26** (high confidence). Engine does not enforce section 448(c) gross receipts limit for cash-method inventory changes or small-business DCNs.
+
+- Text, `irs-3115-inst-2025::sec::part-ii-change-to-the-cash-method-for::b02`: "However, see sections 448(c) and 471(c), and sections 15, 17 (DCNs 233 and 259), and 22.18 of Rev. Proc. 2022-14 (DCN 235) for an exception to this requirement for small business taxpayers with average annual gross receipts that meet the gross receipts test."
+- Text, `usc-26-2025::sec::s471::c-1`: "(1) In general.—In the case of any taxpayer (other than a tax shelter prohibited from using the cash receipts and disbursements method of accounting under section 448(a)(3)) which meets the gross receipts test of section 448(c) for any taxable year— (A) subsection (a) shall not apply with"
+- Text, `cfr-26-2025::sec::s1.446-1::c-2-i`: "(i) In any case in which it is necessary to use an inventory, the accrual method of accounting must be used with regard to purchases and sales unless: (A) The taxpayer qualifies as a small business taxpayer for the taxable year under section 471(c), or"
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b90`: "233 Overall cash method for a small business taxpayer (section 446)—for a qualifying applicant with average annual gross receipts of $25 million or less (adjusted for inflation) changing to the overall cash method. Complete certain lines of Schedule A, Part I, of Form 3115."
+- Text, `usc-26-2025::sec::s448::c-1`: "(1) In general.—A corporation or partnership meets the gross receipts test of this subsection for any taxable year if the average annual gross receipts of such entity for the 3-taxable-year period ending with the taxable year which precedes such taxable year does not exceed $25,000,000."
+- Engine: answers.ts:73-81 and requests.ts:84-107 collect 3 (or 4) preceding years of grossReceipts and print them on lines 19a-19b, but never average them or compare them against the section 448(c) inflation-adjusted gross receipts limit (and take no tax-shelter indicator). adjustment.ts:94-131, lines.ts:65-116, and placement.ts:71-90 compute and place the resulting section 481(a) adjustment on Schedule C or F even when an individual with inventory (overallMethod.inventoryOnHand or inventories) changes to the cash method or files small-business DCNs (233, 259, 234, 260, 261, 262, 236) with gross receipts exceeding the section 448(c) limit. (Note: the 2025 inflation-adjusted section 448(c) dollar amount is also not held in the library, which holds only the $25,000,000 statutory base and section 448(c)(4) adjustment rule.)
+- Effect: A Schedule C merchant with inventory and $100,000,000 in 3-year average annual gross receipts who submits DCN 233 changing from accrual to cash with a -$40,000 section 481(a) adjustment gets Form 3115 generated and a $40,000 deduction placed in Schedule C Part V, reducing 2025 net profit by $40,000 despite being ineligible under sections 448(c) and 471(c).
+- Who meets this: rare
+- Code: `engine/src/federal/3115/answers.ts:73`
+- Note from the check: Verified in answers.ts:73-81, requests.ts:84-107, adjustment.ts:94-131, and placement.ts:71-90: engine collects 3-year grossReceipts on line 19a (and already holds GROSS_RECEIPTS_TEST_2025 = 31_000_000 in 8990/lines.ts:19), yet never averages or enforces the section 448(c) gross receipts limit or section 448(a)(3) tax-shelter bar for cash-method inventory changes or small-business DCNs (233, 259, 234, 260, 261, 262, 236).
+
+**3115-F27** (high confidence). Schedule D, Part II accepts LIFO-to-LIFO inventory changes instead of excluding them to Schedule C.
+
+- Text, `irs-3115-inst-2025::sec::part-ii-change-in-valuing-inventories-including::b01`: "If the applicant is currently using a LIFO inventory method or submethod and is changing to another LIFO inventory method or submethod, Schedule D, Part II, is not applicable. Use Schedule C, Changes Within the LIFO Inventory Method."
+- Engine: schedules.ts:148-216 allows identification: 'lifo' in both inventories.present and inventories.proposed with no guard or rejection for within-LIFO changes, fills Schedule D, Part II (checking LIFO in both column A and column B of line 4a), and lines.ts:84-88, 114 computes Part IV, line 26 from line 4b (endingValueProposed minus endingValuePresent) when cutOffBasis is false and neither overallMethod nor adjustmentComponents is provided.
+- Effect: A Schedule C business changing within LIFO (which must use Schedule C and is generally on a cut-off basis) that supplies inventories with LIFO present ($100,000) and LIFO proposed ($120,000) and cutOffBasis: false gets Schedule D, Part II populated and a +$20,000 section 481(a) adjustment ($5,000 added to 2025 Schedule C line 6 income) instead of an error or exclusion.
+- Who meets this: rare
+- Code: `engine/src/federal/3115/schedules.ts:168`
+- Note from the check: Verified in schedules.ts:151,168-183 and lines.ts:84-88,114: Schedule D, Part II accepts identification: 'lifo' in both present and proposed columns without excluding within-LIFO changes to Schedule C per part-ii-change-in-valuing-inventories-including::b01, and computes/places a section 481(a) adjustment from line 4b when cutOffBasis is false.
+
+**3115-F28** (high confidence). Schedule D, Part III is never required for section 263A or section 460 changes, and section 263A-first ordering is unguarded.
+
+- Text, `irs-3115-inst-2025::sec::line-3-4::b01`: "If an applicant is subject to, but not in compliance with, section 263A, generally on the same Form 3115 the applicant must first comply with section 263A before changing an inventory valuation method. The applicant must complete Schedule D, Part III, Method of Cost Allocation. For exceptions,"
+- Text, `cfr-26-2025::sec::s1.263a-7::b-2-i-A`: "(A) In general. A change in method of accounting for costs subject to section 263A is generally deemed to occur (including the computation of the adjustment under section 481(a)) before any other change in method of accounting is deemed to occur for that same taxable year."
+- Text, `irs-3115-inst-2025::sec::part-iii-method-of-cost-allocation::b01`: "Applicants requesting to change their accounting method for any property (produced or acquired for resale) subject to section 263A or any long-term contracts as described in section 460 must complete this schedule. If the change is for noninventory property that is subject to"
+- Engine: Despite comments in schedules.ts:90 ('long-term contracts (also Part III)') and schedules.ts:185 ('valuing inventories (also Part III)'), answers.ts:84-107 never checks !change.costAllocation when longTermContracts.areLongTermContracts is true or inventories.subjectToSection263A is true (including when presentMethodCompliesWith263A is false on line 3b). Schedule D, Part III is left blank with no missing-input flag, and lines.ts:84-88, 114 computes line 26 directly from Schedule D, Part II, line 4b without enforcing or guarding the section 263A-first ordering rule of Regulations section 1.263A-7(b)(2).
+- Effect: If a taxpayer subject to but not in compliance with section 263A (line 3a Yes, line 3b No) submits an inventory valuation change with line 4b values $100,000 present and $115,000 proposed without first complying with section 263A (which would add $10,000 of section 263A costs), Schedule D, Part III is omitted and line 26 reports +$15,000 instead of +$25,000 (+$3,750 vs. +$6,250 in 2025 Schedule C income, understating 2025 income by $2,500); for compliant section 263A or section 460 filers omitting costAllocation, no dollars change, only mandatory Schedule D, Part III is left blank.
+- Who meets this: common
+- Code: `engine/src/federal/3115/answers.ts:84`
+- Note from the check: Verified in answers.ts:84-107, schedules.ts:90,185,258-260, and lines.ts:84-88,114: scheduleGaps never requires costAllocation (Schedule D, Part III) for section 460 long-term contract or section 263A inventory changes (including line 3b = No), and lines.ts computes line 26 directly from line 4b without guarding the section 263A-first ordering rule of 26 CFR § 1.263A-7(b)(2)(i)(A). Supersedes subset 3115-F7.
+
+**3115-F29** (high confidence). Part I, line 1a accepts obsolete and expired DCNs for tax year 2025.
+
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b02`: "In the event the underlying authority for any of the DCNs becomes obsolete or is superseded, then a change can no longer be made under such DCN."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b93`: "Note. This change does not apply to tax years beginning on or after January 5, 2021. See, however, DCN 260 or 261 for tax years beginning on or after January 5, 2021."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b102`: "This change is effective for a Form 3115 filed on or after May 11, 2021, for a tax year of a CFC ending before January 1, 2024."
+- Engine: requests.ts:33-40 and accountingMethodChange.ts:243 accept any array of up to 12 strings in change.dcns without rejecting DCNs whose effective tax-year windows expired before 2025 (such as DCNs 34, 83, 84, 123, 231, 235, 242, 243, 248, 250, 256, and 264) or obsolete DCNs, printing them on line 1a and placing any section 481(a) adjustment onto Schedule C, F, or E.
+- Effect: An automatic change filed for 2025 under an expired DCN (e.g., DCN 235 with a -$10,000 section 481(a) adjustment) is printed on Form 3115 without error and places a $10,000 deduction in Schedule C Part V even though DCN 235 does not apply to tax years beginning on or after January 5, 2021.
+- Who meets this: rare
+- Code: `engine/src/federal/3115/requests.ts:33`
+- Note from the check: Verified in requests.ts:33-40 and accountingMethodChange.ts:243: change.dcns accepts any string array without rejecting DCNs whose effective tax-year windows expired before 2025 (e.g., DCN 235 expired for tax years beginning on or after Jan. 5, 2021; DCN 248 expired for tax years ending on or after Jan. 1, 2024), printing them on line 1a and placing their section 481(a) adjustments onto Schedule C/F/E.
+
+**3115-F30** (high confidence). Automatic depreciation, overall-method, and long-term-contract DCNs do not require Schedule E, Schedule A Part I, or Schedule D Part I.
+
+- Text, `irs-3115-inst-2025::sec::schedule-e-change-in-depreciation::b01`: "All applicants requesting to change their accounting method for depreciation or amortization must complete Schedule E of Form 3115. Attach a statement describing the property subject to the change. Include the property description, type, placed-in-service year, and use in the applicant's trade"
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b04`: "from an impermissible method to a permissible method for changes allowed under Regulations section 1.446-1(e)(2)(ii)(d), and for depreciable property owned at the beginning of the year of change. Complete Schedule E of Form 3115."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b90`: "233 Overall cash method for a small business taxpayer (section 446)—for a qualifying applicant with average annual gross receipts of $25 million or less (adjusted for inflation) changing to the overall cash method. Complete certain lines of Schedule A, Part I, of Form 3115."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b94`: "236 Long-term contract exception for small business taxpayer (section 460)—for a qualifying applicant with average annual gross receipts of $25 million or less (adjusted for inflation) (a) changing from the percentage-of-completion accounting method"
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b44`: "122 Overall accrual method change that is made other than (1) for the applicant's first section 448 year, (2) mandatory section 448 year, or (3) because taxpayer is subject to section 447 (section 446)—"
+- Engine: answers.ts:18-25 does not require changeType for automatic changes, and answers.ts:105 flags Schedule E as missing only when change.changeType === 'depreciation', never when change.dcns contains a depreciation/amortization DCN (e.g., DCNs 7, 8, 18, 20, 25, 47, 78, 87-89, 107, 109, 121, 198-200, 205-207). Likewise, answers.ts:84-107 never inspects change.dcns to require Schedule A, Part I (overallMethod) for overall-method DCNs (122, 233, 257, 258, 259 — omitting overallMethod causes requests.ts:232 to check Part II, line 13 No and leave Schedule A blank) or Schedule D, Part I (longTermContracts) for DCN 236.
+- Effect: no dollars (when line 26 is supplied via adjustmentComponents, the 2025 adjustment is unchanged, but required Schedule E, Schedule A Part I, or Schedule D Part I is left blank and the header Depreciation box or Part II line 13 is unchecked).
+- Who meets this: common
+- Code: `engine/src/federal/3115/answers.ts:105`
+- Note from the check: Verified in answers.ts:18-25,84-107 and requests.ts:232-236: answers.ts never inspects change.dcns to require Schedule E for automatic depreciation DCNs (only checking changeType === 'depreciation', which is omitted for automatic changes), Schedule A Part I for overall-method DCNs (122, 126, 127, 128, 233, 257, 258, 259 — also causing line 13 to be checked No), or Schedule D Part I for DCN 236. Supersedes subset 3115-F25.
+
+**3115-F31** (high confidence). Engine does not enforce cut-off basis or no-audit-protection restrictions for automatic DCNs.
+
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b03`: "See section 2.01 of Rev. Proc. 2022-14. Note. This change is implemented on a cut-off basis."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b05`: "Complete Schedule E of Form 3115. Change is implemented on a modified cut-off basis."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b113`: "Note. This change does not receive audit protection. Additionally, reduced Form 3115 filing requirements apply to this change."
+- Text, `usc-26-2025::sec::s460::e-2`: "Such change shall be effected on a cut-off basis for all similarly classified contracts entered into on or after the year of change."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b83`: "218 Change from the mark-to-market method of accounting to a realization method (section 475)—for a taxpayer changing its method of accounting for securities or commodities from the mark-to-market method described in section 475 to a realization method of accounting"
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b58`: "to deduct under section 179D amounts paid or incurred for the installation of energy efficient commercial building property, subject to the limits of section 179D(b), in the year the property is placed in service."
+- Engine: lines.ts:104 and adjustment.ts:17 rely solely on the taxpayer-stated boolean change.cutOffBasis, and requests.ts:155-156 relies solely on taxpayer-stated change.auditProtection, without cross-checking change.dcns. The engine does not enforce mandatory cut-off basis (e.g., DCNs 1, 6, 10, 16, 17, 47, 57-63, 65, 72, 73, 96, 112, 131, 132, 140, 141, 183, 217, 218, 227, 236, 247), modified cut-off basis (DCNs 8, 87, certain DCN 200 changes), or no-audit-protection restrictions (DCNs 17, 72, 152, 153, 219, 262).
+- Effect: A Schedule C contractor filing DCN 236 (mandatory cut-off basis under IRC section 460(e)(2)) or a trader filing DCN 218 who states cutOffBasis: false with a -$20,000 adjustment component gets line 25 checked No, -$20,000 on line 26, and a $20,000 deduction placed in Schedule C Part V instead of $0; a filer entering DCN 152 or 262 with auditProtection: 'yes' gets Part II line 7a checked Yes despite receiving no audit protection.
+- Who meets this: common
+- Code: `engine/src/federal/3115/lines.ts:104`
+- Note from the check: Verified in lines.ts:104, adjustment.ts:17, and requests.ts:155-156: engine relies solely on taxpayer-stated cutOffBasis and auditProtection without enforcing mandatory cut-off/modified cut-off basis (e.g., IRC § 460(e)(2) for DCN 236, DCN 1, DCN 8, DCN 218) or no-audit-protection restrictions (e.g., DCNs 152, 262) tied to change.dcns.
+
+### Class 2: two texts disagree and the engine follows one
+
+**3115-F2** (high confidence). Form 3115 (Rev. Dec. 2022) instructions require 5-year domestic R&E amortization, conflicting with 2025 IRC section 174A immediate deduction.
+
+- Text, `irs-3115-inst-2025::sec::what-s-new::b01`: "Effective for specified research or experimental expenditures paid or incurred in tax years beginning after 2021, no deduction is allowed for such expenditures. Instead, you must capitalize and amortize these amounts over a 5-year period for amounts attributable to domestic research"
+- Text, `usc-26-2025::sec::s174a::a`: "Notwithstanding section 263, there shall be allowed as a deduction any domestic research or experimental expenditures which are paid or incurred by the taxpayer during the taxable year."
+- Text, `usc-26-2025::sec::s174::a`: "In the case of a taxpayer's foreign research or experimental expenditures for any taxable year— (1) except as provided in paragraph (2), no deduction shall be allowed for such expenditures"
+- Engine: engine/src/federal/3115 has no code or guard implementing R&E capitalization or amortization rules (lines.ts:103-116 and requests.ts:33-40 accept user-stated DCNs and adjustmentComponents verbatim); elsewhere in the engine, Form 6765 (engine/src/federal/6765/figures.ts:133) follows 2025 IRC section 174A immediate deduction for domestic R&E expenditures.
+- Effect: For $100,000 of 2025 domestic R&E expenditures, Form 3115 instructions disallow an immediate deduction and mandate 5-year amortization ($10,000 year-1 deduction using midpoint convention), whereas 2025 IRC section 174A(a) allows an immediate $100,000 deduction—a $90,000 difference in 2025 taxable income.
+- Who meets this: common for businesses with domestic R&E expenditures
+- Code: `engine/src/federal/3115/lines.ts:103`
+- Note from the check: Verified in irs-3115-inst-2025::sec::what-s-new::b01 (Rev. Dec. 2022) vs. active 2025 IRC §§ 174(a) and 174A(a) (effective for tax years beginning after Dec. 31, 2024, as also reflected in 2025 Form 6765 at 6765/figures.ts:133). Supersedes duplicate 3115-F34, which notes the same outdated Rev. Dec. 2022 rule in DCNs 17, 18, and 265 including domestic software development under § 174A(d)(3).
+
+**3115-F33** (high confidence). Schedule D, Part I, line 2b instructions omit the statutory and regulatory tax shelter disqualification under section 460(e)(1)(B).
+
+- Text, `irs-3115-inst-2025::sec::line-2b-2::b01`: "2. Any other construction contract entered into by the applicant if, at the time the contract is entered into, it is expected to be completed within 2 years and the applicant's average annual gross receipts for the 3-year period preceding the tax year the contract was entered into do not exceed the"
+- Text, `usc-26-2025::sec::s460::e-1`: "(B) any other construction contract entered into by a taxpayer (other than a tax shelter prohibited from using the cash receipts and disbursements method of accounting under section 448(a)(3))— (i) who estimates (at the time such contract is entered into) that such contract will be completed"
+- Text, `cfr-26-2025::sec::s1.460-3::b-1`: "(ii) Other construction contract, entered into after December 31, 2017, in a taxable year ending after December 31, 2017, by a taxpayer, other than a tax shelter prohibited from using the cash receipts and disbursements method of accounting (cash method) under section 448(a)(3),"
+- Engine: schedules.ts:100-107 passes through the taxpayer-stated boolean longTermContracts.allQualifyForExemption to line 2b without taking tax-shelter status, contract commencement date, or completion-estimate inputs, and without checking the 4-year grossReceipts collected in answers.ts:73-81 against the section 448(c) threshold.
+- Effect: A tax shelter prohibited from using the cash method under section 448(a)(3) with $5,000,000 average annual gross receipts entering a $1,000,000 1-year commercial construction contract (50% complete at year-end, $200,000 profit) meets the instructions' stated criteria for line 2b Yes (deferring $100,000 of year-1 income under an exempt contract method), whereas IRC section 460(e)(1)(B) and 26 CFR section 1.460-3(b)(1)(ii) disqualify tax shelters and require PCM ($100,000 year-1 income).
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/3115/schedules.ts:100`
+- Note from the check: Verified in irs-3115-inst-2025::sec::line-2b-2::b01 vs. usc-26-2025::sec::s460::e-1 and cfr-26-2025::sec::s1.460-3::b-1: Schedule D, Part I, line 2b instructions omit the longstanding statutory and regulatory tax-shelter disqualification under IRC § 448(a)(3) (engine passes through taxpayer-stated allQualifyForExemption at schedules.ts:100-107).
+
+**3115-F35** (high confidence). DCN 129 treats section 118(c) utility CIAC exclusion as repealed after 2017, conflicting with active 2025 IRC section 118(c).
+
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b48`: "This change also applies to a regulated public utility described in former section 118(c) that changes from including in gross income under section 61 payments or the fair market value of property received that are contributions in aid of construction under former section 118(c)"
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b49`: "2022-14 does not apply to contributions made after December 22, 2017."
+- Text, `usc-26-2025::sec::s118::b`: "(b) Exceptions.—For purposes of subsection (a), except as provided in subsection (c), the term "contribution to the capital of the taxpayer" does not include— (1) any contribution in aid of construction or any other contribution as a customer or potential customer,"
+- Text, `usc-26-2025::sec::s118::c-1`: "(1) General rule.—For purposes of this section, the term "contribution to the capital of the taxpayer" includes any amount of money or other property received from any person (whether or not a shareholder) by a regulated public utility which provides water or sewerage disposal services if—"
+- Engine: The engine supports only individual Form 1040 filers (header.ts:109, 3115-C07), whereas IRC section 118 applies to corporate regulated public utilities; requests.ts:33-40 passes through any taxpayer-stated DCN string (including '129') without entity or statutory validation.
+- Effect: For a $1,000,000 qualifying contribution in aid of construction received in 2025 by a regulated water or sewerage disposal utility, 2025 IRC section 118(a) and (c)(1) excludes $1,000,000 from gross income, whereas DCN 129 treats section 118(c) as repealed and states the exclusion change does not apply to contributions made after December 22, 2017.
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/3115/requests.ts:33`
+- Note from the check: Verified in irs-3115-inst-2025::sec::list-of-dcns::b48-b49 vs. active 2025 usc-26-2025::sec::s118::b and s118::c-1: DCN 129 treats section 118(c) regulated water/sewerage utility CIAC exclusion as repealed after Dec. 22, 2017, conflicting with active § 118(c) (restored by P.L. 117-58 effective after Dec. 31, 2020).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3115-F3** (medium confidence). 2025 section 448(c) gross receipts threshold is absent from 2022-revised Form 3115 instructions and unvalidated against line 19a.
+
+- Text, `irs-3115-inst-2025::sec::ogden-ut-84201::b02`: "applicant's average annual gross receipts for the 3 preceding tax years be at or less than the "inflation-adjusted amount" (set forth in an annual revenue procedure) See, for example, DCN 22. For years beginning in 2022, the inflation adjusted amount is $27,000,000."
+- Text, `usc-26-2025::sec::s448::c-1`: "A corporation or partnership meets the gross receipts test of this subsection for any taxable year if the average annual gross receipts of such entity for the 3-taxable-year period ending with the taxable year which precedes such taxable year does not exceed $25,000,000."
+- Engine: requests.ts:84-107 and answers.ts:73-81 collect and print 3 preceding years of gross receipts on line 19a, but federal/3115 has no section 448(c) threshold constant and never checks whether the 3-year average exceeds the 2025 inflation-adjusted threshold (annual revenue procedures are not held in the library, and Form 3115 instructions print only 2022's $27,000,000; note federal/8990/lines.ts:19 uses $31,000,000 for 2025).
+- Effect: no dollars directly on Form 3115 (a taxpayer entering >$31,000,000 average annual gross receipts on line 19a is not blocked or flagged when filing a small-business automatic DCN such as DCN 22 or 233).
+- Who meets this: rare for individual Form 1040 filers (requires >$31,000,000 average annual gross receipts)
+- Code: `engine/src/federal/3115/answers.ts:73`
+- Note from the check: Verified library limit: the 2025 inflation-adjusted section 448(c) gross receipts threshold ($31M) is published in an annual revenue procedure absent from the library, while Rev. Dec. 2022 Form 3115 instructions (ogden-ut-84201::b02) print only 2022's $27,000,000 and usc-26-2025::sec::s448::c-1 holds the $25M base. Supersedes duplicate 3115-F19 (the Class 1 failure to enforce § 448(c) on line 19a is kept in 3115-F26).
+
+**3115-F8** (high confidence). Library lacks Rev. Proc. 2015-13 cessation rules; engine still spreads positive section 481(a) adjustment over 4 or 2 years when line 4 is Yes.
+
+- Text, `irs-3115-face-2025::sec::face-part-ii::b01`: "4 During the tax year of change, did or will the applicant (a) cease to engage in the trade or business to which the requested change relates, or (b) terminate its existence? See instructions"
+- Text, `irs-3115-inst-2025::sec::line-4::b01`: "If no, check "No." If yes, check "Yes" and attach a statement explaining why the applicant is eligible to change its accounting method. For example, specific guidance may permit an applicant to change its method of accounting in its final tax year."
+- Engine: requests.ts:202-206 checks line 4 Yes/No from ceasesTradeOrBusiness, and lines.ts:132-152 ignores ceasesTradeOrBusiness when computing adjustmentPeriod, so a positive section 481(a) adjustment is still spread over 4 tax years (or 2 years under examination) even when the trade or business ceases during 2025. The governing final-year cessation and acceleration rules in Rev. Proc. 2015-13 are not held in the library.
+- Effect: For a business ceasing operations in 2025 (line 4 = Yes) with a +$40,000 positive section 481(a) adjustment and no line 28 election, the engine includes only $10,000 in 2025 income rather than accelerating the full $40,000 ($30,000 understated in 2025 if Rev. Proc. 2015-13 requires full acceleration upon cessation).
+- Who meets this: rare (business ceasing operations or incorporating in 2025 with a permitted final-year method change and a positive section 481(a) adjustment)
+- Code: `engine/src/federal/3115/lines.ts:132`
+- Note from the check: Verified in lines.ts:132-152 and requests.ts:202-206: adjustmentPeriod ignores ceasesTradeOrBusiness (line 4 = Yes), continuing to spread positive section 481(a) adjustments over 4 or 2 years, while the governing final-year cessation and acceleration rules in Rev. Proc. 2015-13 are absent from the library.
+
+**3115-F11** (high confidence). Schedules F and E instructions are silent on section 481(a) adjustment lines; engine extends Pub. 946 depreciation rule to all farm and rental method changes.
+
+- Text, `irs-1040sc-inst-2025::sec::line-f::b02`: "Include any net positive section 481(a) adjustments on line 6. If the net section 481(a) adjustment is negative, report it in Part V."
+- Text, `irs-pub-946-2025::sec::changing-your-accounting-method::b05`: "A negative section 481(a) adjustment results in a decrease in taxable income. It is taken into account in the year of change and is reported on your business tax returns as "other expenses." A positive section 481(a) adjustment results in an increase in taxable income. It is generally taken into account over 4 tax years and is reported on your business tax returns as "other income.""
+- Engine: Per Decision 3115-1 (DECISIONS.md and placement.ts:11-20,71-125), because Form 3115, Schedule F, and Schedule E instructions (and IRC section 481(a)/(c)) do not name Schedule F or Schedule E lines for section 481(a) adjustments, the engine applies Pub. 946's depreciation rule to all farm and rental method changes: positive farm adjustments go to Schedule F line 8 (cash) or line 43 (accrual), negative farm adjustments to Schedule F line 32, negative rental adjustments to Schedule E line 19, and positive rental adjustments are guarded as unsupported because Schedule E has no other income line.
+- Effect: Places 2025 section 481(a) adjustments onto Schedule F and Schedule E—for example, a farm with a +$38,000 positive 2025 adjustment and a -$6,500 negative adjustment adds $38,000 to Schedule F line 8/43 and $6,500 to line 32, and a rental with a -$5,200 negative adjustment adds $5,200 to Schedule E line 19 (positive rental adjustments are guarded as unsupported).
+- Who meets this: common for any Schedule F farm or Schedule E rental filing Form 3115
+- Code: `engine/src/federal/3115/placement.ts:71`
+- Note from the check: Verified documented Decision 3115-1 (DECISIONS.md, placement.ts:11-20,71-125): Schedule F and Schedule E instructions (and IRC § 481) are silent on placement lines for section 481(a) adjustments; engine extends Pub. 946's depreciation rule to all farm and rental method changes (guarding positive rental adjustments as unsupported).
+
+**3115-F18** (high confidence). Lines 19a-b cite nonexistent regulations.
+
+- Text, `irs-3115-inst-2025::sec::lines-19a-and-19b::b01`: "whether an applicant qualifies as a small business taxpayer for purposes of applying sections 263A and 471, or whether an applicant qualifies as an eligible small business under section 474(c), see section 448(c) and Regulations section 1.448-2(c)"
+- Text, `irs-3115-inst-2025::sec::lines-19a-and-19b::b01`: "see section 448(c) and Regulations section 1.448-2(c), and, as applicable, Regulations section 1.263A-1(b)(1)(j) or Regulations section 1.471-1(a)(2)."
+- Text, `cfr-26-2025::sec::s1.263a-1::j-1`: "A taxpayer, other than a tax shelter prohibited from using the cash receipts and disbursements method of accounting under section 448(a)(3), that meets the gross receipts test under section 448(c) and § 1.448-2(c) (section 448(c) gross receipts test) for any taxable year"
+- Text, `cfr-26-2025::sec::s1.471-1::b-2-i`: "A taxpayer, other than a tax shelter prohibited from using the cash method under section 448(a)(3), meets the gross receipts test of this paragraph (b)(2) if it meets the gross receipts test of section 448(c) and § 1.448-2(c)."
+- Text, `usc-26-2025::sec::s474::c`: "a taxpayer is an eligible small business for any taxable year if the average annual gross receipts of the taxpayer for the 3 preceding taxable years do not exceed $5,000,000. For purposes of the preceding sentence, rules similar to the rules of section 448(c)(3) shall apply."
+- Engine: In requests.ts:83-107 and answers.ts:73-81, the engine only collects and prints the taxpayer-stated gross receipts for the 3 (or 4) preceding years on lines 19a-b and does not compute or enforce either the section 448(c) or section 474(c) ($5,000,000) gross receipts threshold. The IRS instructions erroneously cite nonexistent Reg. 1.263A-1(b)(1)(j) (should be 1.263A-1(j)) and Reg. 1.471-1(a)(2) (should be 1.471-1(b)(2)).
+- Effect: no dollars
+- Who meets this: common
+- Code: `engine/src/federal/3115/answers.ts:73`
+- Note from the check: Verified in irs-3115-inst-2025::sec::lines-19a-and-19b::b01 vs. cfr-26-2025: instructions cite nonexistent Regulations section 1.263A-1(b)(1)(j) (should be 1.263A-1(j)) and nonexistent Regulations section 1.471-1(a)(2) (should be 1.471-1(b)(2)).
+
+**3115-F20** (high confidence). 2022-14 spread/netting rules unmodeled.
+
+- Text, `irs-3115-inst-2025::sec::line-25::b01`: "For some accounting method changes, there may be special rules relating to the section 481(a) adjustment period. See, for example, section 16.10(4)(b)(iv)(D) of Rev. Proc. 2022-14 pertaining to certain section 451 cost offset accounting method changes resulting from concurrent cost-offset related inventory method changes."
+- Text, `irs-3115-inst-2025::sec::line-26::b01`: "If there is more than one method change requested, the section 481(a) adjustment is generally separately stated for each method change. However, some changes may require the netting of section 481(a) adjustments with those for certain other method changes made during the same year of change."
+- Engine: Revenue Procedures (Rev. Proc. 2015-13 and Rev. Proc. 2022-14) are not held in the law library. As noted in QUESTIONS.md item 4, lines.ts:132-152 applies only the general 1-, 2-, and 4-year spread periods with no DCN-specific or section 451 cost-offset special period rules or guards (even when Schedule D, Part II, line 6 costOffsetMethod is true), and placement.ts:48-90 processes each Form 3115 independently without netting across concurrent changes.
+- Effect: If two concurrent changes required to be netted under Rev. Proc. 2022-14 sec. 16.10 have +$40,000 (4-year = +$10,000 in 2025) and -$30,000 (1-year = -$30,000 in 2025), treating them separately yields -$20,000 in 2025 instead of +$2,500 (1/4 of +$10,000 net), a $22,500 difference in 2025 income.
+- Who meets this: rare
+- Code: `engine/src/federal/3115/lines.ts:132`
+- Note from the check: Verified in lines.ts:132-152, placement.ts:48-90, QUESTIONS.md item 4, and line-25::b01 / line-26::b01: Rev. Proc. 2015-13 and Rev. Proc. 2022-14 are absent from the library, so the engine applies only general 1/2/4-year periods with no DCN-specific special periods or concurrent adjustment netting (even when Schedule D, Part II, line 6 costOffsetMethod is true).
+
+**3115-F21** (high confidence). Line 12 cites outdated 2022-1.
+
+- Text, `irs-3115-inst-2025::sec::line-12::b01`: "For further details, see section 9.03(6)(b) of Rev. Proc. 2022-1."
+- Engine: In requests.ts:226-230, the engine copies change.pendingRequest to line 12 Yes/No checkboxes and prints no attached statement. Adjacent Form 3115 instruction lines (11a-c, 16a-c, 18, 21, 22, 24a-b) cite the updated Rev. Proc. 2023-1, whereas line 12 still cites Rev. Proc. 2022-1 (neither Revenue Procedure is held in the law library).
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/3115/requests.ts:226`
+- Note from the check: Verified in irs-3115-inst-2025::sec::line-12::b01: line 12 cites outdated Rev. Proc. 2022-1 while adjacent lines (e.g., line 18) cite Rev. Proc. 2023-1 (and neither Revenue Procedure is in the library).
+
+**3115-F32** (high confidence). Form 3115 instructions and 26 CFR 1.460-3 limit section 460(e)(1)(A) to home construction contracts, conflicting with 2025 IRC section 460(e)(1)(A).
+
+- Text, `irs-3115-inst-2025::sec::line-2b-2::b01`: "To qualify for the exceptions under section 460(e), the contract must be: 1. A home construction contract as defined in section 460(e) (5)(A), or"
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b94`: "or (b) with long-term home construction contracts defined in section 460(e)(1)(A) changing its accounting method to stop capitalizing costs under 263A."
+- Text, `usc-26-2025::sec::s460::e-1`: "(1) In general.—Subsections (a), (b), and (c)(1) and (2) shall not apply to— (A) any residential construction contract, or"
+- Text, `usc-26-2025::sec::s460::e-4`: "(4) Definitions relating to residential construction contracts.—For purposes of this subsection— (A) Home construction contract.—The term "home construction contract" means any construction contract if 80 percent or more of the estimated total contract costs"
+- Text, `cfr-26-2025::sec::s1.460-3::b-1`: "Exempt construction contract means any— (i) Home construction contract; and"
+- Engine: schedules.ts:100-107 passes through the taxpayer-stated boolean longTermContracts.allQualifyForExemption to Schedule D, Part I, line 2b, and requests.ts:33-40 passes through stated DCNs (including DCN 236) to Part I, line 1a, without taking contract-level dwelling-unit inputs or resolving the conflict between the Rev. Dec. 2022 instructions / 26 CFR 1.460-3(b)(1)(i) and 2025 IRC section 460(e)(1)(A). (The instructions also contain two wrong statutory cross-references: line 2b cites nonexistent section 460(e)(5)(A) and DCN 236 cites section 460(e)(1)(A), whereas the definitions are in section 460(e)(4)(A)-(B).)
+- Effect: For a $1,000,000 multi-year contract to build a 10-unit apartment building (50% complete at year-end, $200,000 profit) by a large contractor, the instructions and 26 CFR section 1.460-3(b)(1)(i) limit exception 1 to home construction contracts (4 or fewer dwelling units) and require PCM ($100,000 year-1 income), whereas 2025 IRC section 460(e)(1)(A) exempts any residential construction contract (allowing $100,000 deferral until completion under an exempt contract method, and exempting qualifying small businesses from section 263A under DCN 236).
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/3115/schedules.ts:100`
+- Note from the check: Reclassified from Class 2 to Class 3: effective-date statutory library limit. Codified usc-26-2025::sec::s460::e-1 reflects P.L. 119-21's expansion from 'home construction contract' to 'residential construction contract' and redesignation of § 460(e)(5) to (e)(4) without its effective-date note (contracts entered into in taxable years beginning after July 4, 2025 — i.e., 2026 for calendar-year individuals); DCN 236 (list-of-dcns::b94) also mis-cites § 460(e)(1)(A) instead of the definition paragraph.
+
+**3115-F36** (high confidence). Schedule A, Part II instructions contain wrong section citation and obsolete DCN 235 cross-reference.
+
+- Text, `irs-3115-inst-2025::sec::part-ii-change-to-the-cash-method-for::b02`: "However, see sections 448(c) and 471(c), and sections 15, 17 (DCNs 233 and 259), and 22.18 of Rev. Proc. 2022-14 (DCN 235) for an exception to this requirement for small business taxpayers with average annual gross receipts that meet the gross receipts test."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b93`: "Note. This change does not apply to tax years beginning on or after January 5, 2021. See, however, DCN 260 or 261 for tax years beginning on or after January 5, 2021."
+- Engine: Schedule A, Part II has no fill-in fields in the engine (bindings.ts:6, types.ts); requests.ts:33-40 prints any taxpayer-stated DCN string on line 1a including obsolete DCN '235' without flagging it (see also 3115-S3F4).
+- Effect: no dollars (two instruction cross-reference errors on page 11: 'sections 15, 17' uses a comma instead of a period for section 15.17 of Rev. Proc. 2022-14, and 'DCN 235' points to a DCN that does not apply to tax years beginning on or after January 5, 2021, where DCN 260 or 261 applies instead).
+- Who meets this: rare
+- Code: `engine/src/federal/3115/requests.ts:33`
+- Note from the check: Verified in irs-3115-inst-2025::sec::part-ii-change-to-the-cash-method-for::b02 and list-of-dcns::b93: Schedule A, Part II instructions print 'sections 15, 17' (comma instead of period for section 15.17) and cross-reference obsolete DCN 235 (inapplicable to tax years beginning on or after Jan. 5, 2021; should cite DCN 260 or 261).
+
+**3115-F37** (high confidence). List of DCNs has wrong or incomplete citations in DCNs 127, 253, and 261.
+
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b46`: "127 Change to overall cash/hybrid method for certain banks (section 446)—for an eligible bank, as defined in section 15.11(2)(a) of Rev. Proc. 2022-14, to an overall cash/hybrid method described in section 15.12(2)(b) of Rev. Proc. 2022-14. See section 15.11 of Rev. Proc. 2022-14."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b47`: "128 Change to overall cash method for farmers (section 446)—for a qualifying applicant engaged in the trade or business of farming to the overall cash method. See section 15.12 of Rev. Proc. 2022-14."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b112`: "(a) the AFS section 471(c) inventory method provided in Regulations section 1.471-1(b)(5), for taxpayers with an AFS, as defined in Regulations section 1.471(b)(5)(ii); or (b) the non-AFS section 471(c) inventory method provided in Regulations section 1.471-1(b)(6),"
+- Text, `cfr-26-2025::sec::s1.471-1::b-5-ii`: "(ii) Definition of Applicable Financial Statement (AFS). The term applicable financial statement (AFS) is defined in section 451(b)(3) and the accompanying regulations. See § 1.451-3(a)(5)."
+- Text, `irs-3115-inst-2025::sec::list-of-dcns::b107`: "under either the full inclusion method in Regulations section 1.451-8(b) or the deferral method in Regulations section 1.451-8(c), as applicable."
+- Text, `cfr-26-2025::sec::s1.451-8::e-7`: "regardless of whether the taxpayer uses such method in connection with the full inclusion method under paragraph (b) of this section, or the deferral method under paragraph (c) or (d) of this section."
+- Engine: requests.ts:33-40 passes through any taxpayer-stated DCN string on line 1a without inspecting DCN citations or authority; the engine supports only individual Form 1040 filers (making bank DCN 127 out of scope) and takes no AFS or advance-payment inputs for DCN 253 or 261.
+- Effect: no dollars (three instruction citation errors: DCN 127 cites Rev. Proc. 2022-14 section 15.12(2)(b) [farmers] instead of section 15.11 [banks]; DCN 261 cites nonexistent Regulations section 1.471(b)(5)(ii) instead of 1.471-1(b)(5)(ii); and DCN 253 applies to applicants 'with or without an AFS' but cites only 1.451-8(b) and (c), omitting non-AFS deferral method 1.451-8(d)).
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/3115/requests.ts:33`
+- Note from the check: Verified in irs-3115-inst-2025::sec::list-of-dcns::b46,b107,b112 vs. cfr-26-2025: List of DCNs has three citation errors — DCN 127 cites section 15.12(2)(b) (farmers) instead of section 15.11 (banks), DCN 261 cites nonexistent Reg. 1.471(b)(5)(ii) instead of 1.471-1(b)(5)(ii), and DCN 253 cites only 1.451-8(b) and (c) while omitting non-AFS deferral 1.451-8(d).
+
+### Class 4: a possible loophole
+
+**3115-F23** (high confidence). 7b negative ignores line 26.
+
+- Text, `irs-3115-inst-2025::sec::line-7b::b03`: "A negative adjustment occurs where an item (A) results in a negative section 481(a) adjustment for that item for the year of change, and (B) would have resulted in a negative section 481(a) adjustment in each tax year under examination if the change in accounting method for that item had been made"
+- Engine: requests.ts:166 checks 1.line.7b_negative_adjustment via examBox("negative_adjustment") whenever the taxpayer states negative_adjustment under examination with audit protection, without verifying that line26(change) is negative (or that cutOffBasis is false). A taxpayer with a positive line 26 adjustment (or cut-off change) can still have the line 7b Negative adjustment box checked (and suppress 'Audit protection at end of exam').
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/3115/requests.ts:166`
+- Note from the check: Verified in requests.ts:166,71-74: examBox('negative_adjustment') checks line 7b 'Change resulting in a negative adjustment' (and suppresses 'Audit protection at end of exam') without verifying !cutOffBasis or a negative line 26 on a single-item form (no 2025 dollar impact since KEEPS_FOUR_YEARS excludes negative_adjustment; on a multi-item form one item may be negative even when net line 26 is positive, though cutOffBasis: true is always contradictory).
+
+**3115-F24** (medium confidence). Final-year non-automatic bar unguarded.
+
+- Text, `irs-3115-inst-2025::sec::part-iii-information-for::b01`: "2. The requested year of change is the final year of the trade or business, unless (a) the change is a result of a transaction to which section 381(a) applies; or (b) the applicant demonstrates to the satisfaction of the IRS National Office compelling circumstances"
+- Engine: requests.ts:202-206 and 252-270 (and answers.ts:26-34) accept automatic: false together with ceasesTradeOrBusiness: true (line 4 = Yes) without flagging an eligibility guard or asking whether the taxpayer is demonstrating compelling circumstances / sound tax administration to the IRS National Office (exception (a), section 381(a), cannot apply to individuals).
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/3115/requests.ts:252`
+- Note from the check: Verified in requests.ts:202-206,252-270, answers.ts:26-34, and placement.ts:48-63: accepts automatic: false together with ceasesTradeOrBusiness: true (line 4 = Yes) without guarding the final-year non-automatic bar in part-iii-information-for::b01 or prompting for compelling circumstances / sound tax administration (IRC § 381(a) cannot apply to individuals).
 
 ## FTB 3461
 
@@ -3454,6 +4759,352 @@ The instructions of these forms hold worked examples with their results. The mat
 - Who meets this: rare (businesses with a 2024 section 179 carryover and a 2025 depreciable asset but no 2025 California section 179 election)
 - Code: `engine/src/state/ca/3885a/bindings.ts:104`
 
+## Form 3903
+
+### Class 1: the texts agree and the engine does something else or less
+
+**3903-F1** (high confidence). Uncertified move reimbursements and W-2 box 12 code P without a certified move silently produce $0 on Form 1040 line 1h.
+
+- Text, `usc-26-2025::sec::s82::text`: "Except as provided in section 132(a)(6), there shall be included in gross income (as compensation for services) any amount received or accrued, directly or indirectly, by an individual as a payment for or reimbursement of expenses of moving from one residence to another residence"
+- Text, `cfr-26-2025::sec::s1.82-1::a-1`: "Any amount received or accrued, directly or indirectly, by an individual as a payment for or reimbursement of expenses of moving from one residence to another residence attributable to employment or self-employment is includible in gross income under section 82 as compensation for services"
+- Text, `irs-3903-inst-2025::sec::purpose-of-form::b02`: "if any reimbursements or allowances (other than dislocation allowances, temporary lodging expenses, temporary lodging allowances, or move-in housing allowances) exceed the cost of moving and the excess isn't included in your wages on Form W-2, the excess still must be included in gross income"
+- Text, `cfr-26-2025::sec::s1.217-2::g-2-ii`: "If the reimbursement or allowance exceeds the actual expenses paid or incurred, the excess is includible in the gross income of the member, and the Secretary of Defense or Secretary of Transportation must report the excess as payment of wages and withhold income taxes under section 3402"
+- Engine: resolve3903Info filters out every armed_forces_move fact where certifiesRequirements !== true (lines 64-66) and returns early whenever no certified move remains (line 78) before checking codePTotal(inputs) or any non-box-1 governmentReimbursements. Neither resolve3903Info nor Form 1040's line1hGap (engine/src/federal/1040/line1hGaps.ts:80-91) inspects W-2 box 12 code P or uncertified move reimbursements, so both cases silently send $0 to Form 1040 line 1h with no unsupported or missingInputs guard.
+- Effect: A taxpayer who records an uncertified move (certifiesRequirements: false) with $3,000 of non-box-1 governmentReimbursements—or a taxpayer whose W-2 reports $3,000 in box 12 code P with $0 moving expenses and no armed_forces_move fact—has Form 1040 line 1h $3,000 too low ($660 less tax in the 22% bracket).
+- Who meets this: common when a W-2 with box 12 code P is imported without a move fact, and rare for an explicitly recorded uncertified move with reimbursements; both use inputs the engine already accepts
+- Code: `engine/src/federal/3903/resolveInfo.ts:64`
+- Note from the check: Verified in 3903/resolveInfo.ts:64-66,78 and 1040/line1hGaps.ts:80-91: uncertified moves (certifiesRequirements: false) with non-box-1 governmentReimbursements and W-2 box 12 code P with no certified move both silently produce $0 on Form 1040 line 1h with no unsupported or missingInputs guard.
+
+**3903-F2** (high confidence). Filing Form 3903 and Form 2555 together omits moving expenses from Form 2555 line 44 with no guard.
+
+- Text, `irs-3903-inst-2025::sec::filers-of-form-2555::b01`: "If you file Form 2555, Foreign Earned Income, to exclude any of your income or housing costs, report the full amount of your deductible moving expenses on Form 3903 and on Schedule 1 (Form 1040), line 14. Report the part of your moving expenses that is not allowed as a deduction because it is allocable to the excluded income on the appropriate line of Form 2555."
+- Text, `irs-pub-54-2025::sec::how-to-report-deductions::b01`: "Enter the amount of the de- duction(s) related to excluded income on line 44 of Form 2555."
+- Text, `cfr-26-2025::sec::s1.911-6::b-1`: "No deduction shall be allowed for moving expenses under section 217 to the extent the deduction is properly allocable to or chargeable against amounts of foreign earned income excluded from gross income under section 911(a)."
+- Engine: Form 3903 (resolveInfo.ts:63) and Schedule 1 (schedule-1/movingExpenses.ts:20) report the full moving expense deduction on Schedule 1 line 14, but neither Form 3903 nor Form 2555 (2555/person.ts:189-193, 2555/results.ts:56-77) reads Form 3903 or Schedule 1 line 14 into Form 2555 line 44 or raises an unsupported/missingInputs guard when both forms file on the same return. Form 2555 line 44 automatically pulls Schedule 1 line 15 (self-employment tax deduction) but relies solely on a manual otherRelatedDeductions field (facts/kinds/foreignEarnedIncome.ts:186).
+- Effect: A return filing Form 3903 with a $5,000 moving expense deduction allocable to $100,000 of 100%-excluded foreign earned income on Form 2555, without manually duplicating $5,000 into otherRelatedDeductions, gets $0 on Form 2555 line 44 instead of $5,000, making Schedule 1 line 8d exclusion $5,000 too large and AGI $5,000 too low ($1,100 less tax in the 22% bracket).
+- Who meets this: rare (requires an Armed Forces PCS move abroad alongside non-U.S.-government foreign earned income on Form 2555, such as a civilian spouse's foreign wages on a joint return), reachable with inputs the engine already accepts
+- Code: `engine/src/federal/2555/person.ts:189`
+- Note from the check: Verified in 2555/person.ts:189-193, 2555/results.ts:56-77, and 3903/resolveInfo.ts: unlike Schedule 1 line 15 (SE tax deduction), Form 2555 line 44 neither reads Form 3903 / Schedule 1 line 14 nor guards when both forms file on the same return.
+
+### Class 2: two texts disagree and the engine follows one
+
+**3903-F4** (high confidence). Excluded military allowances offsetting nondeductible costs: Pub. 3 vs. 26 CFR § 1.61-2(b)(2), § 1.217-2(g)(6), and Form 3903 instructions.
+
+- Text, `irs-pub-3-2025::sec::how-to-report-moving-expenses::b01`: "The Form 3903 instructions provide information on how to fig- ure your deduction for qualified expenses that exceed your reimbursements and allowances (including disloca- tion allowances, temporary lodging expenses, temporary lodging allowances, or move-in housing allowances that are excluded from gross income)."
+- Text, `cfr-26-2025::sec::s1.61-2::b-2`: "No deduction is allowed under this chapter for any expenses reimbursed by such excluded allowances."
+- Text, `cfr-26-2025::sec::s1.217-2::g-6`: "(6) Disallowance of deduction. No deduction is allowed under this section for any moving or storage expense reimbursed by an allowance that is excluded from gross income."
+- Text, `irs-3903-inst-2025::sec::line-1::b02`: "Also, don't include any expenses that were reimbursed by an allowance you don't have to include in your income."
+- Text, `irs-3903-inst-2025::sec::line-2::b01`: "Also, don't include any expenses that were reimbursed by an allowance you don't have to include in your income."
+- Engine: Follows Pub. 3 (lines.ts:59-68): lessExcludedAllowances subtracts the entire excludedAllowances amount (up to unreimbursed householdGoods + travel - governmentReimbursements) from lines 1 and 2, rather than excluding only deductible moving expenses actually reimbursed by the allowance (which under the regulations and Form 3903 instructions would not reduce the deduction for allowance dollars spent on nondeductible costs such as meals or security deposits).
+- Effect: A service member with $5,000 of deductible line 1-2 expenses, $0 code P reimbursement, and a $2,000 dislocation allowance spent on nondeductible costs (meals, deposits) gets a $3,000 deduction under Pub. 3 and the engine vs. $5,000 under 26 CFR § 1.61-2(b)(2), § 1.217-2(g)(6), and Form 3903 lines 1-2 instructions ($2,000 difference in deduction).
+- Who meets this: common among Armed Forces PCS movers who receive DLA, TLA, TLE, or MIHA alongside unreimbursed deductible moving expenses
+- Code: `engine/src/federal/3903/lines.ts:59`
+- Note from the check: Verified in 3903/lines.ts:59-68 and QUESTIONS.md item 2: engine follows Pub. 3 by subtracting all excludedAllowances from lines 1-2, conflicting with 26 CFR § 1.61-2(b)(2), § 1.217-2(g)(6), and Form 3903 lines 1-2 instructions when allowances cover nondeductible costs such as meals or deposits.
+
+**3903-F5** (high confidence). Form 2555 moving-expense disallowance fraction and 120-day attribution: Pub. 54 vs. 26 CFR § 1.911-6(b)(2)-(3).
+
+- Text, `irs-pub-54-2025::sec::how-to-report-deductions::b01`: "Generally, you figure the amount of a deduction related to the excluded income by multiplying the deduc- tion by a fraction, the numerator of which is your foreign earned income exclusion and the denominator of which is your foreign earned income."
+- Text, `cfr-26-2025::sec::s1.911-6::b-2`: "If a moving expense deduction is properly allocable to foreign earned income, the deduction shall be considered attributable to services performed in the year of the move as long as the individual is a qualified individual under § 1.911-2(a) for a period that includes 120 days in the year of the move. If the individual is not a qualified individual for such period, then the individual shall treat the deduction as attributable to services performed in both the year of the move and the succeeding taxable year, if the move is from the United States to the foreign country, or the prior taxable year, if the move is from a foreign country to the United States."
+- Text, `cfr-26-2025::sec::s1.911-6::b-3`: "multiplying the moving expense deduction by a fraction the numerator of which is all amounts excluded under section 911(a) for the year or years to which the deduction is attributable (under paragraph (b)(2) of this section) and the denominator of which is foreign earned income"
+- Engine: Form 2555 (engine/src/federal/2555/lines.ts:233-236) follows 26 CFR § 1.911-6(b)(3) and Form 2555 instructions for the numerator by using line43 / line27 (both foreign earned income and housing exclusions) rather than Pub. 54's foreign-earned-income-exclusion-only numerator (line42 / line27), but follows Pub. 54's single-year formula and has no code or guard for the 120-day / two-year attribution rule of 26 CFR § 1.911-6(b)(2) (in addition to not automatically reading Form 3903 into line 44; see 3903-F2).
+- Effect: With $10,000 moving expenses (entered in otherRelatedDeductions), $150,000 foreign earned income, $120,000 foreign earned income exclusion, and $15,000 housing exclusion, 26 CFR § 1.911-6(b)(3) and the engine disallow $9,000 ($10,000 × $135,000/$150,000) vs. $8,000 ($10,000 × $120,000/$150,000) under Pub. 54 ($1,000 difference). If the taxpayer has fewer than 120 qualifying days in the move year (50% excluded in year 1 and 100% excluded on equal foreign earned income in year 2), single-year calculation disallows $5,000 vs. $7,500 under 26 CFR § 1.911-6(b)(2)-(3) ($2,500 difference).
+- Who meets this: rare (requires Form 3903 moving expenses allocable to Form 2555 excluded income with a housing exclusion or fewer than 120 qualifying days in the move year)
+- Code: `engine/src/federal/2555/lines.ts:233`
+- Note from the check: Verified in 2555/lines.ts:221-236: Form 3903 instructions defer to Pub. 54 (foreign-earned-income-exclusion-only numerator and single-year rule), conflicting with 26 CFR § 1.911-6(b)(2)-(3) (all § 911(a) exclusions including housing, plus 120-day / two-year moving-expense attribution). Engine follows the regulation for the numerator (line43 / line27) and Pub. 54's single-year formula.
+
+**3903-F6** (high confidence). Moves within a single foreign country: Form 3903 instructions vs. 26 U.S.C. § 217(h)(2) and 26 CFR § 1.217-2(h)(3).
+
+- Text, `irs-3903-inst-2025::sec::foreign-moves::b01`: "A foreign move is a move from the United States or its territories to a foreign country or from one foreign country to another foreign country. A move from a foreign country to the United States or its territories isn't a foreign move."
+- Text, `usc-26-2025::sec::s217::h`: "(2) Foreign move.—For purposes of this subsection, the term "foreign move" means the commencement of work by the taxpayer at a new principal place of work located outside the United States. (3) United States defined.—For purposes of this subsection and subsection (i), the term "United States""
+- Text, `cfr-26-2025::sec::s1.217-2::h-3`: "Thus, a move from the United States to a foreign country or from one foreign country to another foreign country qualifies as a foreign move. A move within a foreign country also qualifies as a foreign move. A move from a foreign country to the United States does not qualify as a foreign move."
+- Engine: Takes a single stated householdGoods amount (lines.ts:92, armedForcesMove.ts:47) with no move origin/destination or storage-duration inputs, so it neither enforces nor distinguishes between the two definitions.
+- Effect: An active-duty member moving from one base in Germany to another base in Germany who pays $2,000 for tour-length storage gets a $2,000 deduction under 26 U.S.C. § 217(h)(2) and 26 CFR § 1.217-2(h)(3) vs. $0 under the Foreign Moves definition in the Form 3903 instructions.
+- Who meets this: rare; only with an input the engine lacks (move geography and storage duration)
+- Code: `engine/src/federal/3903/lines.ts:92`
+- Note from the check: Verified: Form 3903 Foreign Moves instructions omit moves within a single foreign country, conflicting with 26 U.S.C. § 217(h)(2) and 26 CFR § 1.217-2(h)(3) (affects tour-length vs. 30-day storage deductibility).
+
+**3903-F7** (high confidence). Deductible household members: Form 3903 Specific Instructions vs. p. 1 instructions, 26 U.S.C. § 217(b)(2), and 26 CFR § 1.217-2(b)(10)(i).
+
+- Text, `irs-3903-inst-2025::sec::which-moving-expenses-are-deductible-and::b01`: "A member of your household is anyone who has both your former home and your new home as their main home. It doesn't include a tenant or employee unless you can claim that person as a dependent on your tax return."
+- Text, `irs-3903-inst-2025::sec::specific-instructions::b01`: "You can deduct the following expenses you paid to move your family and dependent household members. Do not deduct expenses for employees such as a maid, nanny, or nurse."
+- Text, `usc-26-2025::sec::s217::b`: "In the case of any individual other than the taxpayer, expenses referred to in paragraph (1) shall be taken into account only if such individual has both the former residence and the new residence as his principal place of abode and is a member of the taxpayer's household."
+- Text, `cfr-26-2025::sec::s1.217-2::b-10-i`: "A member of the taxpayer's household includes any individual residing at the taxpayer's residence who is neither a tenant nor an employee of the taxpayer."
+- Engine: Takes aggregate stated householdGoods and travel amounts (lines.ts:24-37, 92) with no per-person or household-member relationship inputs, so it neither enforces nor distinguishes between the two definitions.
+- Effect: $500 of travel costs for a non-dependent unmarried partner (neither tenant nor employee) sharing both main homes is $500 deductible under 26 U.S.C. § 217(b)(2), 26 CFR § 1.217-2(b)(10)(i), and p. 1 of the instructions vs. $0 under Specific Instructions on p. 2.
+- Who meets this: rare; only with an input the engine lacks (per-person relationship and dependency)
+- Code: `engine/src/federal/3903/lines.ts:24`
+- Note from the check: Verified: Form 3903 Specific Instructions (p. 2) narrow deductible household members to 'your family and dependent household members' and flatly exclude employees, conflicting with p. 1 instructions, 26 U.S.C. § 217(b)(2), and 26 CFR § 1.217-2(b)(10)(i).
+
+**3903-F8** (high confidence). Outdated 26 CFR § 1.217-2 still permits pre-2017 civilian moves and pre-1993 meals, house-hunting, and residence sale/purchase/lease expenses.
+
+- Text, `cfr-26-2025::sec::s1.217-2::g-1`: "However, if the moving expenses are not paid or incurred incident to a permanent change of station, this paragraph (g) does not apply, but all other paragraphs of this section do apply."
+- Text, `cfr-26-2025::sec::s1.217-2::b-4`: "Expenses of traveling from the former residence to the new place of residence include the cost of transportation and of meals and lodging en route (including the date of arrival)"
+- Text, `cfr-26-2025::sec::s1.217-2::b-5`: "(5) Expenses of traveling for the principal purpose of looking for a new residence. Expenses of traveling, after obtaining employment, from the former residence to the general location of the new principal place of work and return, for the principal purpose of searching for a new residence include"
+- Text, `cfr-26-2025::sec::s1.217-2::b-1`: "or (v) of a nature constituting qualified residence sale, purchase, or lease expenses."
+- Text, `usc-26-2025::sec::s217::b`: "the term "moving expenses" means only the reasonable expenses— (A) of moving household goods and personal effects from the former residence to the new residence, and (B) of traveling (including lodging) from the former residence to the new place of residence."
+- Text, `usc-26-2025::sec::s217::b`: "Such term shall not include any expenses for meals."
+- Text, `irs-3903-face-2025::sec::face-page-1::b01`: "Do not include the cost of meals"
+- Engine: Follows current 26 U.S.C. § 217(b)(1) and § 217(k)(1) and the 2025 Form 3903 face and instructions (resolveInfo.ts:64, lines.ts:24-37, armedForcesMove.ts:18-29): limits Form 3903 to certified active-duty Armed Forces PCS moves and excludes meals, house-hunting travel, and real-estate/lease expenses.
+- Effect: Under the engine, 26 U.S.C. § 217, and Form 3903 instructions, a non-military move ($3,000), en-route meals ($150), house-hunting travel ($800), and home closing/lease-break costs ($2,000) each yield $0 deduction vs. $3,000, $150, $800, and $2,000 respectively under unamended 26 CFR § 1.217-2 (subject to paragraph (b)(9) caps).
+- Who meets this: common for civilian moves and en-route meals (though statute supersedes outdated regulation); engine has no inputs for meals, house-hunting, or residence sale/lease expenses
+- Code: `engine/src/federal/3903/lines.ts:24`
+- Note from the check: Verified: unamended 26 CFR § 1.217-2 still permits pre-2017 civilian moves and pre-1993 meals, house-hunting, and residence sale/purchase/lease expenses, conflicting with 26 U.S.C. § 217(b)(1), § 217(k)(1), and 2025 Form 3903; engine follows current statute and 2025 form.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**3903-F3** (high confidence). Intelligence community relocations: 26 U.S.C. § 217(k)(2) vs. 2025 Form 3903 face and instructions (effective-date note absent from corpus).
+
+- Text, `irs-3903-face-2025::sec::face-page-1::b01`: "Before you begin: You can deduct moving expenses only if you are a Member of the Armed Forces on active duty and, due to a military order, you, your spouse, or your dependents move because of a permanent change of station."
+- Text, `irs-3903-inst-2025::sec::what-s-new::b01`: "For tax years beginning after 2017, you can no longer deduct moving expenses unless you are a member of the Armed Forces on active duty and, due to a military order, you move because of a permanent change of station."
+- Text, `usc-26-2025::sec::s217::k`: "(1) In general.—Except in the case of an individual to whom subsection (g) applies, this section shall not apply to any taxable year beginning after December 31, 2017. (2) Members of the intelligence community.—An employee or new appointee of the intelligence community (as defined in section 3 of the National Security Act of 1947 (50 U.S.C. 3003)) (other than a member of the Armed Forces of the United States) who moves pursuant to a change in assignment which requires relocation shall be treated for purposes of this section in the same manner as an individual to whom subsection (g) applies."
+- Engine: Follows the 2025 Form 3903 face and instructions (resolveInfo.ts:64-66, armedForcesMove.ts:39): restricts Form 3903 exclusively to active-duty Armed Forces members certifying a military order and PCS move, and does not accept intelligence community relocations. Because usc-26-2025 omits statutory effective-date notes for § 217(k)(2), the library alone cannot confirm whether paragraph (k)(2) takes effect for tax year 2025 or a later year.
+- Effect: An intelligence community employee with $3,000 of unreimbursed relocation expenses gets a $0 deduction under 2025 Form 3903 face/instructions and the engine vs. a $3,000 deduction under the codified text of 26 U.S.C. § 217(k)(2) (if effective for 2025).
+- Who meets this: rare; only with an input the engine lacks (no intelligence-community move fact)
+- Code: `engine/src/federal/3903/resolveInfo.ts:64`
+- Note from the check: Reclassified from Class 2 to Class 3: effective-date statutory library limit. P.L. 119-21 enacted IRC § 217(k)(2) for intelligence community relocations effective for tax years beginning after 2025, but usc-26-2025 omits uncodified effective-date notes, so the apparent conflict with 2025 Form 3903 is not checkable from the corpus (same pattern as 2441-F5, 6251-F5, 8889-F16, 8995-F4, 3800-F26).
+
+**3903-F9** (high confidence). Form 3903 lines 1-2 instructions are ambiguous on excluded allowances vs. code P and silent on line 1 vs. line 2 subtraction order.
+
+- Text, `irs-3903-inst-2025::sec::line-1::b02`: "Also, don't include any expenses that were reimbursed by an allowance you don't have to include in your income."
+- Text, `irs-3903-inst-2025::sec::line-2::b01`: "Also, don't include any expenses that were reimbursed by an allowance you don't have to include in your income."
+- Text, `irs-3903-face-2025::sec::face-page-1::b01`: "4 Enter the total amount the government paid you for the expenses listed on lines 1 and 2 that is not included in box 1 of your Form W-2 (wages). This amount should be shown in box 12 of your Form W-2 with code P"
+- Engine: lessExcludedAllowances (lines.ts:59-68) keeps box 12 code P reimbursed expenses in lines 1 and 2 (to be offset by line 4, avoiding double subtraction) and reduces lines 1-2 only by non-line-4 excludedAllowances (DLA/TLA/TLE/MIHA) capped at unreimbursed costs. Because the instructions are silent on how to split an unallocated allowance between lines 1 and 2, the engine subtracts it from line 1 first (floored at zero) and only any remainder from line 2 (floored at zero).
+- Effect: Reading lines 1-2 literally to also exclude code P reimbursed expenses while entering code P on line 4 would double-subtract code P: with $5,000 expenses and $3,000 code P, lines 1-2 would be $2,000 and line 4 $3,000, turning a $2,000 deduction into $1,000 of line 1h income ($3,000 AGI swing). Subtracting an unallocated excluded allowance from line 1 first vs. line 2 first changes only the printed line 1/line 2 split, no dollars on line 3, line 5, or line 1h (apart from at most $1 rounding when both lines carry cents).
+- Who meets this: common for Armed Forces PCS movers with box 12 code P reimbursements or DLA/TLA/TLE/MIHA allowances
+- Code: `engine/src/federal/3903/lines.ts:65`
+- Note from the check: Verified in 3903/lines.ts:59-68: lines 1-2 instructions fail to distinguish DLA/TLA/TLE/MIHA from excludable W-2 box 12 code P reimbursements entered on line 4 (literal reading double-subtracts code P and creates bogus line 1h income). The unstated line 1 vs. line 2 allowance subtraction order affects only the printed split (and at most $1 rounding).
+
+**3903-F10** (high confidence). Form 3903 line 4 instructions omit the W-2 box 1 exclusion qualifier and misplace the box 12 code P reference.
+
+- Text, `irs-3903-face-2025::sec::face-page-1::b01`: "4 Enter the total amount the government paid you for the expenses listed on lines 1 and 2 that is not included in box 1 of your Form W-2 (wages). This amount should be shown in box 12 of your Form W-2 with code P"
+- Text, `irs-3903-inst-2025::sec::line-4::b01`: "Enter the total reimbursements and allowances you received from the government for the expenses you claimed on lines 1 and 2."
+- Text, `irs-3903-inst-2025::sec::line-4::b01`: "Also, don't include any part of a dislocation allowance, a temporary lodging allowance, a temporary lodging expense, or a move-in housing allowance. This excluded amount should be identified on Form W-2, box 12, with code P."
+- Engine: Follows the form face (resolveInfo.ts:30-36, 47; armedForcesMove.ts:61-67): line 4 includes only government reimbursements not included in W-2 box 1 (excluding in-kind services and DLA/TLA/TLE/MIHA), defaulting to W-2 box 12 code P on single-move returns when governmentReimbursements is omitted.
+- Effect: Following the line 4 instructions literally without the form face's W-2 box 1 qualifier would put a $2,000 reimbursement already taxed in W-2 box 1 onto line 4, reducing line 5 (or increasing line 1h) by $2,000 and double-taxing it; reading 'This excluded amount' as excluding box 12 code P from line 4 would instead overstate line 5 (or understate line 1h) by the code P amount (e.g., $2,000).
+- Who meets this: common for Armed Forces PCS movers with W-2 box 12 code P or taxable box 1 moving reimbursements
+- Code: `engine/src/federal/3903/resolveInfo.ts:47`
+- Note from the check: Verified in 3903/resolveInfo.ts:47: line 4 instructions omit the form face's W-2 box 1 exclusion qualifier and misplace 'This excluded amount should be identified on Form W-2, box 12, with code P' immediately after excluding DLA/TLA/TLE/MIHA; engine follows the form face.
+
+## Form 4137
+
+### Class 1: the texts agree and the engine does something else or less
+
+**4137-F1** (high confidence). Line 8 silently omits Railroad Retirement (RRTA) compensation without a guard.
+
+- Text, `irs-4137-form-2025::sec::face-page-1::b02`: "8 Total social security wages and social security tips (total of your Form(s) W-2, boxes 3 and 7) and railroad retirement (RRTA) compensation (subject to 6.2% rate) (see instructions)"
+- Text, `irs-4137-form-2025::sec::line-8::b01`: "For railroad retirement (RRTA) compensation, don't include an amount greater than $176,100, which is the amount subject to the 6.2% rate for 2025."
+- Text, `usc-26-2025::sec::s6413::c-1`: "The term "wages" as used in this paragraph shall, for purposes of this paragraph, include "compensation" as defined in section 3231(e)."
+- Engine: socialSecurityWagesAndTips sums only w2.box3 and w2.box7 across the person's Forms W-2. Even though W2FactValue accepts box14 entries (which Schedule 3's excessSocialSecurity.ts:53-58 already inspects for RRTA labels to guard with unsupported, and Form 8959 marks line 14 unsupported), Form 4137 neither adds RRTA compensation (capped at $176,100) to line 8 nor returns unsupported when a filer's W-2 has RRTA entries in box 14.
+- Effect: A taxpayer with $176,100 of Tier 1 RRTA compensation in Form W-2 box 14 from a railroad job (boxes 3 and 7 = $0) and $10,000 of unreported tips from a second restaurant job gets line 8 = $0 instead of $176,100, line 9 = $176,100 instead of $0, line 10 = $10,000 instead of $0, and line 11 (and line 13) = $620 of social security tax instead of $0 — overstating tax by $620.
+- Who meets this: rare (taxpayers holding both an RRTA-covered railroad job with W-2 box 14 RRTA entries and a separate non-railroad tipped job)
+- Code: `engine/src/federal/4137/resolveInfo.ts:78`
+- Note from the check: Verified at engine/src/federal/4137/resolveInfo.ts:78-81: socialSecurityWagesAndTips sums only w2.box3 and w2.box7 without reading or guarding W-2 box14 RRTA entries (accepted by W2FactValue in engine/src/facts/kinds/wages.ts:53 and already checked in schedule-3/excessSocialSecurity.ts:53-58). Distinct Form 4137 line 8 bug (related to schedule-se-F1 and 8959-F2).
+
+**4137-F2** (high confidence). Form 4137 does not exclude or guard tips from RRTA-covered employment.
+
+- Text, `irs-4137-form-2025::sec::what-s-new::b04`: "Employees subject to the Railroad Retirement Tax Act. Don't use Form 4137 to report tips received for work covered by the Railroad Retirement Tax Act. To get railroad retirement credit, you must report these tips to your employer."
+- Text, `usc-26-2025::sec::s3121::b-9`: "(9) service performed by an individual as an employee or employee representative as defined in section 3231;"
+- Engine: tipSources includes every TipsFact record and every Form W-2 with box 8 allocated tips > 0 (when no tip record exists for that employer slug) without checking whether the employer's Form W-2 has RRTA entries in box 14 and without any unsupported guard.
+- Effect: A railroad employee with a railroad Form W-2 (box 14 RRTA compensation) and $2,000 of unreported or box 8 allocated tips from that railroad employer is required to file Form 4137 and assessed $153 ($124 social security + $29 Medicare) of FICA tax instead of $0 on Form 4137.
+- Who meets this: rare (railroad employees with unreported or allocated tips from RRTA-covered service)
+- Code: `engine/src/federal/4137/resolveInfo.ts:59`
+- Note from the check: Verified at engine/src/federal/4137/resolveInfo.ts:59-72: tipSources includes all TipsFact records and W-2 box8 allocated tips without checking whether the employer's W-2 carries RRTA box14 entries or guarding RRTA-covered tips. Distinct statutory violation (IRC § 3121(b)(9), Form 4137 exclusion of RRTA tips) from 4137-F1 (line 8 wage-base coordination).
+
+**4137-F3** (high confidence). Line 10 Medicare-only government tips fact defines column (c) instead of line 6 and is not capped per employer.
+
+- Text, `irs-4137-form-2025::sec::line-10::b01`: "If line 6 includes tips you received for work you did as a federal, state, or local government employee and your pay was subject only to the 1.45% Medicare tax, subtract the amount of those tips from the line 6 amount only for the purpose of comparing lines 6 and 9."
+- Text, `usc-26-2025::sec::s3121::u-3`: "the term "medicare qualified government employment" means service which— (A) is employment (as defined in subsection (b)) with the application of paragraphs (1) and (2), but (B) would not be employment (as so defined) without the application of such paragraphs."
+- Engine: TipsFactValue.medicareOnlyGovernmentTips (engine/src/facts/kinds/tips.ts:30-31) specifies 'the part of column (c) earned as a government employee whose pay owed only the 1.45% Medicare tax' (column (c) includes tips already reported to the employer in column (d) and under-$20/month tips on line 5), and line10Of subtracts the raw sum of row.medicareOnly directly from line 6 without capping each employer's subtraction at that employer's own unreported Medicare-taxable tips (max(0, received - reported - under20)).
+- Effect: A filer with a Medicare-only government job ($3,000 tips received, $2,500 reported, $500 unreported) and a private restaurant job ($4,000 unreported tips) has line 6 = $4,500 and should subtract only $500 (line 10 = $4,000, line 11 = $248). Recording medicareOnlyGovernmentTips = $3,000 per the tips.ts:30 column (c) contract causes line10Of to subtract $3,000 from $4,500, yielding line 10 = $1,500 and line 11 = $93 — understating social security tax by $155.
+- Who meets this: rare (Medicare-only government employees who reported some government tips and also have unreported tips from a second OASDI-covered employer)
+- Code: `engine/src/federal/4137/lines.ts:107`
+- Note from the check: Verified at engine/src/facts/kinds/tips.ts:30-31 (comment defines medicareOnlyGovernmentTips as 'the part of column (c)') and engine/src/federal/4137/lines.ts:107-110 (line10Of subtracts the raw sum of row.medicareOnly from total line 6 without capping per employer at that employer's unreported Medicare-taxable tips).
+
+**4137-F4** (medium confidence). MFJ must-file, Form 1040 line 1c, and Form 8959 threshold pool both spouses' rows instead of computing per spouse.
+
+- Text, `irs-4137-form-2025::sec::face-page-1::b01`: "Name of person who received tips. If married, complete a separate Form 4137 for each spouse with unreported tips. Social security number"
+- Text, `usc-26-2025::sec::s3101::a`: "there is hereby imposed on the income of every individual a tax equal to 6.2 percent of the wages (as defined in section 3121(a)) received by the individual with respect to employment (as defined in section 3121(b))."
+- Engine: Although filersOf (resolveInfo.ts:84-94) creates a separate Form 4137 copy per spouse whose own line 6 > 0, resolve4137Info computes medicareTips = tipsSubjectToMedicare(rows) (used for mustFile['form-4137'] and tipsSubjectToMedicareTotal for Form 8959's Who Must File) and tipIncomeNotOnLine1a(rows) across all employer rows of both spouses combined before rounding and flooring at 0, contradicting its own comments at resolveInfo.ts:100 and filingInfo.ts:25.
+- Effect: On a joint return where each spouse has $100.40 received and $100.00 reported (each spouse's own line 6 = $0), combined medicareTips = $1 triggers mustFile['form-4137'] = true while form4137Filers is empty (rendering a completely blank Form 4137 and adding $1 to Form 1040 line 1c and Form 8959's must-file total). Conversely, if one spouse has an erroneous record with $5,000 of excess tipsReported or tipsUnder20InAMonth and the other spouse has $5,000 of unreported tips, cross-spouse netting sets combined medicareTips = $0, suppressing Form 4137 and omitting $383 ($310 SS + $73 Medicare) of FICA tax and $5,000 of Form 1040 line 1c income.
+- Who meets this: rare (MFJ returns where both spouses have tip records with cents near $0.50 or one spouse has an overstated reported/under-20 entry)
+- Code: `engine/src/federal/4137/resolveInfo.ts:109`
+- Note from the check: Verified at engine/src/federal/4137/resolveInfo.ts:108-109, 134, 137: medicareTips, tipIncomeNotOnLine1a, and tipsSubjectToMedicareTotal pool both spouses' rows before medicareLines, contradicting filersOf (lines 84-94) and comments at resolveInfo.ts:100 and filingInfo.ts:25. Can trigger mustFile['form-4137']=true with empty form4137Filers (rendering a blank form), diverge Form 1040 line 1c and Form 8959 threshold from filed Forms 4137, or net one spouse's overstated reported/under-20 entry against the other spouse's unreported tips.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**4137-F5** (high confidence). Instructions example for late-reported December 2025 tips directs entering them in both columns (c) and (d), netting them to $0 on line 4.
+
+- Text, `irs-4137-form-2025::sec::line-1::b02`: "Total tips you reported to your employer late. Tips reported late are included in gross income of the employee for the month and year earned and received. Example. You earn and receive tips during December 2025 and report them to your employer after January 12, 2026."
+- Text, `irs-4137-form-2025::sec::line-1::b02`: "(January 10-11, 2026 is a Saturday-Sunday.) You include the tips on your 2025 Form 4137, line 1, columns (c) and (d)."
+- Text, `usc-26-2025::sec::s3102::c-1`: "In the case of tips which constitute wages, subsection (a) shall be applicable only to such tips as are included in a written statement furnished to the employer pursuant to section 6053(a)"
+- Text, `usc-26-2025::sec::s6051::a-cont`: "In the case of tips received by an employee in the course of his employment, the amounts required to be shown by paragraphs (3) and (5) shall include only such tips as are included in statements furnished to the employer pursuant to section 6053(a)."
+- Engine: The engine does not collect tip-report dates or distinguish timely vs. late-reported tips; medicareLines (lines.ts:92-100) takes annual tipsReceived in column (c) and tipsReported in column (d) as stated and computes line 4 = max(0, line 2 - line 3). Because late reports after January 12, 2026 are not furnished pursuant to IRC § 6053(a), §§ 3102(c)(1) and 6051(a) exclude them from employer withholding and the 2025 Form W-2, making the instruction example's directive to enter them in both columns (c) and (d) ambiguous or in error unless the employer voluntarily included them on the 2025 Form W-2.
+- Effect: For $1,000 of December 2025 tips reported on February 1, 2026 and omitted from the 2025 Form W-2, entering $1,000 in both columns (c) and (d) per the instruction example yields $0 on line 4, $0 on Form 1040 line 1c, and $0 FICA tax on Form 4137 instead of $1,000 of tip income and $77 ($62 SS + $15 Medicare) of FICA tax.
+- Who meets this: rare (employees who report December 2025 tips to their employer after January 12, 2026)
+- Code: `engine/src/federal/4137/lines.ts:95`
+- Note from the check: Verified in quote-checked block irs-4137-form-2025::sec::line-1::b02 against IRC §§ 451(a), 451(e), 3102(c)(1), 3121(q), and 6051(a): the instructions example directs entering late-reported December 2025 tips in both columns (c) and (d), netting them to $0 on line 4 despite late reports not being furnished pursuant to § 6053(a).
+
+**4137-F6** (high confidence). Regulation 26 CFR § 301.6652-1(h) cites outdated IRC § 6652(c) instead of § 6652(b) and cross-references Part 31 regulations absent from the library.
+
+- Text, `irs-4137-form-2025::sec::what-s-new::b06`: "Penalty for not reporting tips. If you didn't report tips to your employer as required, you may be charged a penalty equal to 50% of the social security, Medicare, and Additional Medicare Taxes due on those tips."
+- Text, `cfr-26-2025::sec::s301.6652-1::h`: "(h) Tips. For regulations under section 6652(c) in respect of failure to report tips, see § 31.6652-1 of this chapter (Employment Tax Regulations)."
+- Text, `usc-26-2025::sec::s6652::b`: "unless it is shown that such failure is due to reasonable cause and not due to willful neglect, there shall be paid by the employee, in addition to the tax imposed by section 3101 or section 3201 (as the case may be) with respect to the amount of tips which he so failed to report, an amount equal to"
+- Engine: The engine computes only the underlying social security and Medicare taxes in form4137Lines (lines.ts:118-131) and does not compute the IRS-assessed IRC § 6652(b) 50% penalty or attach a reasonable-cause statement. In the official texts, 26 CFR § 301.6652-1(h) erroneously points to 'section 6652(c)' (now exempt organizations/trusts) rather than current § 6652(b), and all employment-tax regulations in 26 CFR Part 31 referenced across Form 4137 (§§ 31.3102-3, 31.3121(a)(12)-1, 31.6053-1, 31.6053-4, 31.6652-1) are absent from the library.
+- Effect: no dollars
+- Who meets this: rare (audit/authority verification of the 50% tip-reporting penalty and Part 31 employment-tax rules)
+- Code: `engine/src/federal/4137/lines.ts:118`
+- Note from the check: Verified in quote-checked block cfr-26-2025::sec::s301.6652-1::h: cites outdated 'section 6652(c)' instead of current IRC § 6652(b) and cross-references 26 CFR Part 31 employment-tax regulations absent from the library.
+
+### Class 4: a possible loophole
+
+**4137-F7** (high confidence). Line 5 accepts any stated tipsUnder20InAMonth without enforcing the $239.88 annual per-employer ceiling or per-employer unreported tips cap.
+
+- Text, `irs-4137-form-2025::sec::line-5::b01`: "Enter only the tips you weren't required to report to your employer because the total received was less than $20 in a calendar month. These tips aren't subject to social security and Medicare tax."
+- Text, `usc-26-2025::sec::s3121::a-12`: "(B) cash tips received by an employee in any calendar month in the course of his employment by an employer unless the amount of such cash tips is $20 or more;"
+- Engine: medicareLines (lines.ts:96-98) sums each employer's stated tipsUnder20InAMonth directly into line 5 and subtracts line 5 from line 4 without checking either (a) that 12 calendar months under $20 per employer mathematically cannot exceed $239.88 per employer in a year, or (b) that a row's under20 does not exceed that employer's own unreported tips (received - reported).
+- Effect: A single-employer filer with $5,000 of unreported tips who enters tipsUnder20InAMonth = $5,000 (impossible under a <$20/month ceiling of $239.88/year) gets line 5 = $5,000, line 6 = $0, no Form 4137 filed, and $383 ($310 SS + $73 Medicare) of FICA tax silently eliminated; similarly, an overstated under20 on one employer offsets another employer's FICA-taxable tips.
+- Who meets this: common (any tipped filer who enters an overstated tipsUnder20InAMonth value, as neither intake nor the engine validates the statutory monthly ceiling or per-employer cap)
+- Code: `engine/src/federal/4137/lines.ts:96`
+- Note from the check: Verified at engine/src/federal/4137/lines.ts:96-98 (and confirmed no validator elsewhere in engine/src): line 5 sums stated tipsUnder20InAMonth directly with no $239.88/employer annual ceiling (12 × $19.99 under IRC § 3121(a)(12)(B)) and no cap at each employer's unreported tips.
+
+## Form 4547
+
+### Class 1: the texts agree and the engine does something else or less
+
+**4547-F1** (high confidence). Line 6 omits the 'no prior Trump account election filed' eligibility check.
+
+- Text, `irs-4547-inst-2025::sec::account-beneficiary::b01`: "• Has not had a Trump account election filed on their behalf."
+- Text, `irs-4547-inst-2025::sec::authorized-individual::b01`: "and no prior Trump account election has been made for the child, then any of the authorized individuals can make the election."
+- Engine: accountEligible() checks only whether the child has a 9-digit SSN and is under age 18 at the end of 2026, and line6() checks only openAccount, accountEligible(), and authorization (line7() or authorizedToOpen). TrumpAccountElectionFactValue has no prior-account-election field (unlike priorPilotElection for line 7), so line 6 is checked even if a prior Trump account election was already filed for the child.
+- Effect: no dollars; files a duplicate initial Trump account election (line 6 checked) for a child who already had a Trump account election filed on their behalf.
+- Who meets this: rare — occurs when a filer sets openAccount to true for a child who already had a Trump account election filed (for example, by another authorized individual or earlier filing).
+- Code: `engine/src/federal/4547/lines.ts:87`
+- Note from the check: Confirmed in lines.ts:87-94,129-140 and trumpAccountElection.ts:48-86: unlike priorPilotElection for line 7, no prior-account-election field or check exists for line 6.
+
+**4547-F2** (high confidence). Part II line 5 treats empty foreignCountry string as a complete foreign address and drops lines 5d–5f.
+
+- Text, `irs-4547-face-2025::sec::face-part-ii::b01`: "5 Home Address Check here if address is same as Part I. Otherwise, complete lines 5a through 5f. If you have a foreign address, complete lines 5g, 5h, and 5i."
+- Text, `irs-4547-inst-2025::sec::part-ii-child-s-information::b01`: "Address. If the child lives with you at the address provided in Part I, check the box. Otherwise, print or type the information in the spaces provided for the child on lines 5a–i."
+- Engine: childAddressLines() takes the foreign-address branch whenever address.foreignCountry !== undefined (including an empty string ""), omitting lines 5d (county), 5e (state), and 5f (ZIP), and addressComplete() checks only street and city when lines.foreignCountry !== undefined. Thus an empty foreignCountry string marks the address complete without waiting for line 5g and silently drops lines 5d–5f for a U.S. address.
+- Effect: no dollars; leaves line 5g blank for a foreign address (or erases lines 5d–5f for a U.S. address) while reporting no missing inputs.
+- Who meets this: rare — occurs when a child lives at a different address and foreignCountry is passed as an empty string.
+- Code: `engine/src/federal/4547/lines.ts:227`
+- Note from the check: Confirmed in lines.ts:227,244-245: foreignCountry !== undefined treats empty string "" as a complete foreign address, dropping lines 5d-5f without flagging a missing input.
+
+**4547-F3** (high confidence). Part I enters only a middle initial instead of the elector's full middle name.
+
+- Text, `irs-4547-face-2025::sec::face-part-i::b01`: "First name Middle name Last name Social security number"
+- Text, `irs-4547-inst-2025::sec::specific-instructions::b01`: "Check that both the name and SSN on your Form 4547 match your social security card."
+- Engine: Binds 0.header.parent_middle_name to info.taxpayerMiddleInitial or info.spouseMiddleInitial with no guard, even though the form face asks for Middle name matching the social security card (and Part II line 1b stores a full middleName for children).
+- Effect: no dollars; prints only a middle initial in the Part I Middle name box instead of the elector's full middle name.
+- Who meets this: common — affects any electing taxpayer or spouse who has a middle name on their social security card.
+- Code: `engine/src/federal/4547/bindings.ts:68`
+- Note from the check: Confirmed in bindings.ts:67-71: unguardedly prints middle initial (taxpayerMiddleInitial/spouseMiddleInitial) in Part I Middle name box despite Social Security card match requirement.
+
+**4547-F4** (high confidence). Part I prints primary taxpayer's phone and email when the spouse is the electing individual on a joint return.
+
+- Text, `irs-4547-face-2025::sec::face-part-i::b01`: "Note: The parent/guardian or other authorized individual listed in Part I will be the responsible party for the Trump account."
+- Text, `irs-4547-inst-2025::sec::authorized-individual::b01`: "The authorized individual who is making the election must enter their information in Form 4547, Part I, and then complete Parts II and IV."
+- Engine: partIBindings uses household() rather than elector() for 0.header.parent_phone (info.taxpayerPhone) and 0.header.parent_email (info.taxpayerEmail), so on a married filing jointly return where copy.elector === "spouse", Part I silently enters the primary taxpayer's phone and email with no guard.
+- Effect: no dollars; prints the primary taxpayer's phone number and email address on a spouse-elected copy instead of the spouse's contact details for Treasury's May 2026 responsible-party activation.
+- Who meets this: common among joint filers where the spouse is designated as the electing individual and has a separate phone number or email address.
+- Code: `engine/src/federal/4547/bindings.ts:91`
+- Note from the check: Confirmed in bindings.ts:91,95 and resolveInfo.ts:54: spouse-elected copies use household() primary taxpayer phone and email for the Part I responsible party.
+
+**4547-F5** (medium confidence). Under-18 age test hardcodes election year to 2026 rather than the actual year the election is made.
+
+- Text, `irs-4547-inst-2025::sec::account-beneficiary::b01`: "• Is under age 18 at the end of the year in which the election was made (for an election in 2026, the child must have been born after December 31, 2008);"
+- Text, `usc-26-2025::sec::s530a::b-2`: "(A) who has not attained the age of 18 before the close of the calendar year in which the election under subparagraph (C) is made,"
+- Engine: Hardcodes ELECTION_YEAR = TAX_YEAR + 1 (2026) and tests ageAtYearEnd(child.dob, ELECTION_YEAR) >= 18 without reading a filing/election year or guarding late-filed returns submitted in 2027 or later.
+- Effect: no dollars on Form 1040; if a 2025 return with Form 4547 is filed late in 2027, a child born in 2009 turns 18 in 2027 and is ineligible under IRC § 530A(b)(2)(A), but the engine still checks line 6.
+- Who meets this: rare — only when a 2025 return is filed late in 2027 or later for a child born in 2009 (or turning 18 in the late-filing year).
+- Code: `engine/src/federal/4547/lines.ts:26`
+- Note from the check: Confirmed in lines.ts:26,90: ELECTION_YEAR is hardcoded to 2026 (TAX_YEAR + 1) with no filing-year input or guard for late-filed returns in 2027 or later.
+
+### Class 2: two texts disagree and the engine follows one
+
+**4547-F6** (high confidence). Pilot program qualifying-child test: instructions ('anticipated') disagree with form face and IRC §§ 6434(a)/(c), 6659(a) (actual qualifying child).
+
+- Text, `irs-4547-inst-2025::sec::authorized-individual::b03`: "an authorized individual is an individual who anticipates that the child will be his or her qualifying child for the tax year in which the election is made."
+- Text, `irs-4547-inst-2025::sec::authorized-individual::b03`: "If it is later determined that the child is not the individual's qualifying child for the year in which the election is made, these elections may still be effective as long as the child has satisfied the other requirements for receiving the pilot program contribution."
+- Text, `irs-4547-face-2025::sec::face-part-iii::b01`: "For a child to qualify to receive the $1,000 Pilot Program Contribution to their Trump account, the child must have been born in 2025–2028, must be a qualifying child of the individual opening the Trump account, must be a U.S. citizen, and must have a valid social security number."
+- Text, `usc-26-2025::sec::s6434::c`: "(c) Eligible child.—For purposes of this section, the term "eligible child" means a qualifying child (as defined in section 152(c))—"
+- Text, `usc-26-2025::sec::s6659::a`: "In the case of any individual who makes an election under section 6434 with respect to an individual who is not an eligible child of the taxpayer— (1) if such election was made due to negligence or disregard of the rules or regulations, there shall be imposed a penalty of $500,"
+- Engine: Follows the Form 4547 instructions (DECISION 4547-2): statedPilotTests() checks the filer's self-stated anticipatedQualifyingChild boolean without verifying actual IRC § 152(c) qualifying-child status, and a checked line 7 also authorizes line 6.
+- Effect: No dollars on Form 1040, but changes the $1,000 Treasury pilot contribution and penalty exposure: if an uncle anticipates a child born in 2026 will be his qualifying child and checks line 7, yet the child actually lives with and is the parents' qualifying child for 2026, following the instructions requests the $1,000 contribution to the child's Trump account, whereas under the form face and IRC §§ 6434(a)/(c) and 6659(a) the child is ineligible ($0 under the uncle's election, plus a potential $500 negligence or $1,000 fraud penalty under § 6659(a)).
+- Who meets this: rare — occurs when a filer anticipates a 2025–2028 child will be their qualifying child for the election year, or elects for a child who does not actually meet IRC § 152(c) with respect to the filer.
+- Code: `engine/src/federal/4547/lines.ts:170`
+- Note from the check: Confirmed in lines.ts:156-173 (DECISION 4547-2), corpus.db, and federal.db: instructions ('anticipated' and 'may still be effective') conflict with form face and IRC §§ 6434(a)/(c), 6659(a) (actual § 152(c) qualifying child).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**4547-F7** (high confidence). Instructions conflict internally on whether line 6 is checked when electing only the pilot contribution for an already-open Trump account.
+
+- Text, `irs-4547-inst-2025::sec::line-6::b01`: "If your child already has an open Trump account and you are only filing Form 4547 to elect the pilot program contribution, all of Part II must be completed with your child's information (except for line 6)"
+- Text, `irs-4547-inst-2025::sec::authorized-individual::b04`: "being made for the child to receive a pilot program contribution, an authorized individual is one who anticipates that the child will be his or her qualifying child for the tax year in which the election is made. The authorized individual must check the boxes on Form 4547, lines 6 and 7."
+- Text, `usc-26-2025::sec::s6434::d`: "(d) Election.—An election under this section shall be made at such time and in such manner as the Secretary shall provide."
+- Engine: Follows line-6::b01 (DECISION 4547-1): when openAccount is false (account already open and electing only line 7), line6() returns false (unchecked) while Part II lines 1–5 and Part III line 7 are still completed.
+- Effect: no dollars; determines only whether line 6 is left unchecked (per the Line 6 instruction) or checked (per the blanket Authorized Individual CAUTION) when only the $1,000 pilot contribution is elected for an already-open account.
+- Who meets this: rare — occurs when a child already has an open Trump account and Form 4547 is filed solely for the line 7 pilot program contribution.
+- Code: `engine/src/federal/4547/lines.ts:131`
+- Note from the check: Confirmed in lines.ts:122-131 (DECISION 4547-1) and corpus.db: internal instruction conflict between line-6::b01 (omit line 6 if account already open) and authorized-individual::b04 (must check lines 6 and 7).
+
+**4547-F8** (high confidence). IRC § 530A(b)(2)(B) contains a statutory cross-reference error ('subsection (C)' instead of 'subparagraph (C)') and omits § 24(h)(7) due-date substitution.
+
+- Text, `usc-26-2025::sec::s530a::b-2`: "(B) for whom a social security number (within the meaning of section 24(h)(7)) has been issued before the date on which an election under subsection (C) is made, and"
+- Text, `irs-4547-inst-2025::sec::account-beneficiary::b01`: "A valid SSN for purposes of Form 4547 is one that is valid for employment and that is issued by the Social Security Administration (SSA) before the Trump account election is made."
+- Engine: hasSsn() follows the instructions' intended reading (subparagraph (C)), requiring a 9-digit employment-valid SSN in the child's ssn field (rejecting ITIN/ATIN in tin) and not checking an SSN issue date.
+- Effect: no dollars; drafting error in IRC § 530A(b)(2)(B) cites 'subsection (C)' (contributions) instead of 'subparagraph (C)' (elections) and omits the explicit § 24(h)(7)(B)(ii) due-date substitution included in IRC § 6434(e)(2).
+- Who meets this: common — applies to every child establishing an initial Trump account under IRC § 530A(b)(2).
+- Code: `engine/src/federal/4547/lines.ts:101`
+- Note from the check: Confirmed verbatim in usc-26-2025::sec::s530a::b-2 and s24::h-7: cites nonexistent 'subsection (C)' instead of 'subparagraph (C)' and omits § 24(h)(7)(B)(ii) due-date substitution.
+
+**4547-F9** (high confidence). IRC § 530A(b)(2)(C)(ii) expressly bars a private election only after a prior Secretary election ('under clause (i)'), while instructions bar any prior election.
+
+- Text, `usc-26-2025::sec::s530a::b-2`: "(ii) an election is made under this subparagraph by a person other than the Secretary (at such time and in such manner as the Secretary may prescribe) for the establishment of a Trump account if no prior election has been made for such individual under clause (i)."
+- Text, `irs-4547-inst-2025::sec::account-beneficiary::b01`: "• Has not had a Trump account election filed on their behalf."
+- Engine: Neither accountEligible() nor line6() checks for any prior Trump account election (whether made by the Secretary under clause (i) or by a private person under clause (ii)); see 4547-F1.
+- Effect: no dollars; statutory text literally omits 'or this clause' in IRC § 530A(b)(2)(C)(ii), leaving unclear whether barring a second private election rests on the statute or on the Secretary's delegated election rules.
+- Who meets this: rare — relevant only when a second private Trump account election is attempted for a child.
+- Code: `engine/src/federal/4547/lines.ts:87`
+- Note from the check: Confirmed verbatim in usc-26-2025::sec::s530a::b-2: statutory drafting omission bars private election only after a Secretary election ('under clause (i)'), distinct from engine omission in 4547-F1.
+
+**4547-F10** (medium confidence). Form 4547 Part IV embedded disclosure consent is in tension with 26 CFR § 301.6103(c)-1(b)(1) separate-document requirements.
+
+- Text, `irs-4547-face-2025::sec::face-part-iv::b01`: "You also authorize the IRS, Treasury, and their agent(s) to disclose the fact that a Trump account has been established for the eligible child(ren) listed above to any parent, guardian, or authorized individual of the eligible child who is permitted to make an election to request creation of the"
+- Text, `cfr-26-2025::sec::s301.6103(c)-1::b-1`: "A request for or consent to disclosure under this paragraph (b) must be in the form of a separate written document pertaining solely to the authorized disclosure."
+- Text, `cfr-26-2025::sec::s301.6103(c)-1::e-1-ii`: "A provision included in a taxpayer's application for a loan or other benefit authorizing the grantor of the loan or other benefit to obtain any financial information, including returns or return information, from any source as the grantor may request for purposes of verifying information supplied on"
+- Engine: Generates Form 4547 with its pre-printed Part IV text (no fillable disclosure fields) and does not generate a separate written § 6103(c) consent document.
+- Effect: no dollars; unclear whether Part IV's embedded class-wide disclosure consent relies on § 530A authority outside § 6103(c) or fails the separate-document and named-designee rules of pre-§ 530A Treas. Reg. § 301.6103(c)-1(b)(1).
+- Who meets this: common — applies to every Form 4547 filed.
+- Code: `engine/src/federal/4547/bindings.ts:152`
+- Note from the check: Confirmed in irs-4547-face-2025::sec::face-part-iv::b01, usc-26-2025::sec::s6103::c (no § 6103(l) carveout), and cfr-26-2025::sec::s301.6103(c)-1::b-1,e-1-ii.
+
+**4547-F11** (medium confidence). Paid Preparer section: instructions say a paid preparer 'may' complete it, while IRC § 6109(a)(4) and 26 CFR § 1.6109-2(a)(1) mandate PTIN/EIN on returns or claims for refund.
+
+- Text, `irs-4547-inst-2025::sec::paid-preparer-section::b01`: "If Form 4547 is filed by a paid preparer, the paid preparer may complete this section."
+- Text, `usc-26-2025::sec::s6109::a-4`: "(4) Furnishing identifying number of tax return preparer.—Any return or claim for refund prepared by a tax return preparer shall bear such identifying number for securing proper identification of such preparer, his employer, or both, as may be prescribed."
+- Text, `cfr-26-2025::sec::s1.6109-2::a-1`: "(1) Each filed return of tax or claim for refund of tax under the Internal Revenue Code prepared by one or more tax return preparers must include the identifying number of the tax return preparer required by § 1.6695-1(b) to sign the return or claim for refund."
+- Engine: Marks all seven Paid Preparer Use Only fields (0.signing.preparer_* and 0.signing.firm_*) as unsupported (guarded gap; the engine does not model paid preparer facts).
+- Effect: no dollars on the taxpayer's return; unclear whether Form 4547 prepared by a paid preparer (especially with a § 6434 $1,000 payment/refund election or attached to Form 1040) is optional per instructions ('may') or mandatory under § 6109(a)(4) and § 1.6109-2(a)(1).
+- Who meets this: only with an input the engine lacks (paid preparer facts are unsupported).
+- Code: `engine/src/federal/4547/bindings.ts:159`
+- Note from the check: Legal-text ambiguity confirmed in irs-4547-inst-2025::sec::paid-preparer-section::b01 ('may') vs. IRC §§ 6109(a)(4), 6696(e), 6434(a)-(b), and 26 CFR § 1.6109-2(a)(1); engine guards all 7 preparer fields as unsupported.
+
+### Class 4: a possible loophole
+
+**4547-F12** (medium confidence). Unchecked 'anticipated qualifying child' election bypasses the authorized-individual priority hierarchy and confers responsible-party control.
+
+- Text, `irs-4547-inst-2025::sec::authorized-individual::b01`: "If the only election being made is to open an initial Trump account (and no election for a pilot program contribution is being made), an authorized individual is a legal guardian, parent, adult sibling, or grandparent of the child, in that order of priority."
+- Text, `irs-4547-inst-2025::sec::authorized-individual::b03`: "an authorized individual is an individual who anticipates that the child will be his or her qualifying child for the tax year in which the election is made."
+- Text, `irs-4547-inst-2025::sec::authorized-individual::b03`: "If it is later determined that the child is not the individual's qualifying child for the year in which the election is made, these elections may still be effective as long as the child has satisfied the other requirements for receiving the pilot program contribution."
+- Text, `irs-4547-face-2025::sec::face-part-i::b01`: "Note: The parent/guardian or other authorized individual listed in Part I will be the responsible party for the Trump account."
+- Engine: line6() automatically treats the filer as authorized whenever line7() is checked (pilot === true ? true : authorizedToOpen), and line7() accepts the filer's self-stated anticipatedQualifyingChild boolean without checking even whether child.relationship can be a qualifying child under IRC § 152(c)(2). Likewise authorizedToOpen is an unchecked boolean not validated against child.relationship.
+- Effect: no dollars on Form 1040, but a lower-priority relative (or noncustodial parent) who files first stating they 'anticipate' a 2025–2028 child will be their qualifying child bypasses the legal guardian > parent > adult sibling > grandparent priority order and becomes the account's responsible party while the child is a minor—and under the instructions, the election may stay effective even if the child turns out not to be their qualifying child.
+- Who meets this: rare — occurs when multiple relatives compete to open a 2025–2028 child's Trump account or when a filer states anticipatedQualifyingChild or authorizedToOpen despite an ineligible relationship.
+- Code: `engine/src/federal/4547/lines.ts:135`
+- Note from the check: Confirmed in lines.ts:134-135,166-189: neither anticipatedQualifyingChild nor authorizedToOpen is validated against child.relationship, and line7() === true unconditionally authorizes line6(), bypassing the priority hierarchy.
+
 ## Form 4562
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -3892,6 +5543,109 @@ The instructions of these forms hold worked examples with their results. The mat
 - Who meets this: Rare; only affects grandfathered nonresidential real property placed in service before May 13, 1993 (or before 1994 under binding-contract transition rules), which the engine does not accept as per-asset inputs.
 - Code: `engine/src/federal/4562/assets.ts:29`
 
+## Form 4684
+
+### Class 1: the texts agree and the engine does something else or less
+
+**4684-F1** (high confidence). Negative AGI makes line 17 negative and inflates line 18 deductible loss above actual loss sustained.
+
+- Text, `usc-26-2025::sec::s165::a`: "There shall be allowed as a deduction any loss sustained during the taxable year and not compensated for by insurance or otherwise."
+- Text, `usc-26-2025::sec::s165::h-2`: "such losses shall be allowed for the taxable year only to the extent of the sum of— (i) the amount of the personal casualty gains for the taxable year, plus (ii) so much of such excess as exceeds 10 percent of the adjusted gross income of the individual."
+- Text, `irs-4684-face-2025::sec::face-header::b04`: "17 Enter 10% of your adjusted gross income from Form 1040, 1040-SR, or 1040-NR, line 11b. Estates and trusts, see instructions"
+- Text, `irs-4684-face-2025::sec::face-header::b04`: "18 Subtract line 17 from line 16. If zero or less, enter -0-."
+- Engine: line17() multiplies Form 1040 line 11b by 0.1 and rounds to whole dollars with no floor at 0 (lines.ts:235-237), and line 18 computes atLeast(0, loss - floor) with no cap at line 16 (bindings.ts:182-188). When AGI is negative, subtracting a negative line 17 adds 10% of |AGI| to line 16, allowing a deduction greater than the loss sustained.
+- Effect: An individual with -$20,000 AGI on Form 1040 line 11b and a $10,000 non-qualified federally declared disaster loss on Form 4684 line 16 gets -$2,000 on line 17 and $12,000 on line 18 ($2,000 more than the $10,000 loss sustained), overstating Schedule A line 15 by $2,000.
+- Who meets this: Rare (individuals with negative AGI who also sustain a non-qualified federally declared disaster loss and itemize), reachable with supported inputs such as a Schedule C loss plus Form 4684 loss.
+- Code: `engine/src/federal/4684/lines.ts:235`
+- Note from the check: Verified in engine/src/federal/4684/lines.ts:235-237 and bindings.ts:182-188: line17() has no zero floor for negative AGI on Form 1040 line 11b, so subtracting negative line 17 inflates line 18 (and Schedule A line 15) above the actual loss sustained on line 16.
+
+**4684-F3** (high confidence). Lines 3 and 4 compute taxable gain without modeling or guarding § 1033(h)(1) unscheduled-contents nonrecognition, § 121 main-home exclusion, or § 1033 replacement postponement.
+
+- Text, `usc-26-2025::sec::s1033::h-1`: "(i) Exclusion for unscheduled personal property.—No gain shall be recognized by reason of the receipt of any insurance proceeds for personal property which was part of such contents and which was not scheduled property for purposes of such insurance."
+- Text, `usc-26-2025::sec::s1033::h-1`: "(ii) Other proceeds treated as common fund.—In the case of any insurance proceeds (not described in clause (i)) for such residence or contents— (I) such proceeds shall be treated as received for the conversion of a single item of property,"
+- Text, `usc-26-2025::sec::s121::d-5`: "(A) In general.—For purposes of this section, the destruction, theft, seizure, requisition, or condemnation of property shall be treated as the sale of such property."
+- Text, `usc-26-2025::sec::s1033::a-2-A`: "at the election of the taxpayer the gain shall be recognized only to the extent that the amount realized upon such conversion (regardless of whether such amount is received in one or more taxable years) exceeds the cost of such other property or such stock."
+- Text, `irs-4684-inst-2025::sec::gains-realized-on-homes-in-disaster::b01`: "These rules also apply to renters who receive insurance proceeds for damaged or destroyed property in a rented home that is their main home. 1. No gain is recognized on any insurance proceeds received for unscheduled personal property that was part of the contents of the home."
+- Engine: hasGain() and propertyLines() (lines.ts:48-81) acknowledge in a comment that the main-home exclusion and replacement-property gain postponement are not modeled, yet emit no unsupported() guard on line 3, line 4, or lines 13–15. Whenever reimbursementReceived exceeds costBasis, line 4 enters the full unreduced gain, which feeds line 11 (potentially disqualifying a concurrent qualified disaster loss from the $500 floor), line 13, and line 15 (silently reducing a concurrent net qualified disaster loss on Schedule A line 16).
+- Effect: A disaster victim with $35,000 insurance proceeds for unscheduled home contents ($10,000 basis, mandatorily nonrecognized under § 1033(h)(1)(A)(i))—or $225,000 insurance proceeds on a destroyed main home ($200,000 basis, excludable under § 121 or postponable under § 1033)—plus a $40,000 qualified disaster loss on another property gets $25,000 on lines 4 and 13, cutting Form 4684 line 15 and Schedule A line 16 / Form 1040 line 12e from $39,500 to $14,500 (overstating taxable income by $25,000).
+- Who meets this: Common for homeowners or renters in federally declared disasters who receive replacement-cost insurance proceeds exceeding basis alongside uninsured casualty losses.
+- Code: `engine/src/federal/4684/lines.ts:53`
+- Note from the check: Verified in engine/src/federal/4684/lines.ts:48-81: lines 3 and 4 compute full gain without modeling or guarding mandatory IRC § 1033(h)(1) unscheduled-contents nonrecognition/common-fund rules, § 121 main-home gain exclusion, or § 1033(a)(2) replacement postponement. Also encompasses 4684-F8 (4684-R71/R72), including unnecessary filing of Form 4684 when a destroyed main home's entire gain is excludable under § 121.
+
+**4684-F9** (high confidence). Line 15 net gain omits Schedule D trigger and 1040 line 7a.
+
+- Text, `irs-4684-inst-2025::sec::line-15::b01`: "Combine your short-term gains with your short-term losses and include the net short-term gain or (loss) on Schedule D (Form 1040), line 4. Estates and trusts include this amount on Schedule D (Form 1041), line 4."
+- Text, `irs-4684-inst-2025::sec::line-15::b01`: "• Combine your long-term gains with your long-term losses and include the net long-term gain or (loss) on Schedule D (Form 1040), line 11. Estates and trusts include this amount on Schedule D (Form 1041), line 11."
+- Text, `irs-4684-inst-2025::sec::line-15::b01`: "The holding period for long-term gains and losses is more than 1 year. For short-term gains and losses, it is 1 year or less. To figure the holding period, begin counting on the day after you received the property and include the day the casualty or theft occurred."
+- Text, `usc-26-2025::sec::s165::h-2`: "If the personal casualty gains for any taxable year exceed the personal casualty losses for such taxable year— (i) all such gains shall be treated as gains from sales or exchanges of capital assets, and (ii) all such losses shall be treated as losses from sales or exchanges of capital assets."
+- Engine: Form 4684 line 15 outputs the net gain as a plain number (with only a comment at bindings.ts:173 that Schedule D does not read it yet), and no code splits gains/losses by holding period (dateAcquired vs event.date). In engine/src/filingInfoResolvers.ts:272-303, resolveScheduleDInfo() has no fallback for Form 4684, so when a taxpayer has no other capital transactions, Schedule D does not file at all, Schedule D lines 4 and 11 unsupported guards never run, and Form 1040 line 7a stays blank. Even when Schedule D files for another sale, Schedule D lines 7, 15, and 16 call sum(...) over lines 4 and 11 (schedule-d/bindings.ts:441-464), which ignores Unsupported objects and treats them as $0.
+- Effect: A single taxpayer with no other capital transactions and a $10,000 net personal casualty gain (Form 4684 line 13 = $10,000, line 14 = blank, line 15 = $10,000) does not file Schedule D, triggers no unsupported flag on Form 4684 or Form 1040, and reports $0 (blank) on Form 1040 line 7a instead of $10,000—understating AGI and taxable income by $10,000 (understating tax by $1,500 at 15% long-term or $2,200 at 22% short-term).
+- Who meets this: common
+- Code: `engine/src/federal/4684/bindings.ts:173`
+- Note from the check: Cross-ref schedule-d-F3 (which covered only the missing Schedule D fallback trigger): 4684-F9 adds two distinct verified bugs—Form 4684 line 15 omits the required short-term vs. long-term holding-period split using dateAcquired and event.date (4684-R87; bindings.ts:173-175), and even when Schedule D files for another transaction, Schedule D lines 7, 15, and 16 call sum() (schedule-d/bindings.ts:441-464), silently treating unsupported lines 4 and 11 as $0.
+
+### Class 2: two texts disagree and the engine follows one
+
+**4684-F10** (high confidence). Line 4 cash-receipt timing conflicts with Reg. § 1.451-1(a) accrual method.
+
+- Text, `irs-4684-inst-2025::sec::line-4::b01`: "If you filed a claim for reimbursement but didn't receive it until after the year of the casualty or theft, include the gain in your income in the year you received the reimbursement."
+- Text, `cfr-26-2025::sec::s1.451-1::a`: "Gains, profits, and income are to be included in gross income for the taxable year in which they are actually or constructively received by the taxpayer unless includible for a different year in accordance with the taxpayer's method of accounting."
+- Engine: line4Gain() in lines.ts:61-64 follows the Line 4 instructions strictly, computing line 4 from property.reimbursementReceived (actual 2025 cash receipts) minus line 2 floored at 0, without regard to whether the taxpayer uses the accrual method of accounting.
+- Effect: An accrual-method individual with a $50,000 basis who settles an insurance claim for $70,000 in 2025 ($20,000 gain) and receives payment in 2026 reports $0 gain on 2025 Form 4684 line 4 under the engine and Line 4 instructions (deferring $20,000 to 2026), whereas Reg. § 1.451-1(a) includes $20,000 in 2025 gross income.
+- Who meets this: rare
+- Code: `engine/src/federal/4684/lines.ts:61`
+- Note from the check: Verified in lines.ts:61-64: engine strictly follows Form 4684 Line 4 instructions (unconditional receipt-year inclusion), which conflicts with 26 CFR § 1.451-1(a) for rare accrual-method individuals whose insurance claim fixes in an earlier year.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**4684-F5** (high confidence). Statutory authority for qualified disaster loss rules ($500 floor, 10% AGI waiver, increased standard deduction, AMT exception, and disaster windows) is in uncodified acts absent from Title 26.
+
+- Text, `irs-4684-inst-2025::sec::what-s-new::b01`: "P.L. 119-21, commonly known as the One Big Beautiful Bill Act, extended the special rules and return procedures for personal casualty losses attributable to certain major federal disasters declared between January 1, 2020, and September 2, 2025."
+- Text, `irs-4684-inst-2025::sec::what-s-new::b04`: "Personal casualty and theft losses attributable to a qualified disaster loss are not subject to the 10% of the AGI reduction and the $100 reduction is increased to $500."
+- Text, `usc-26-2025::sec::s165::h-1`: "exceeds $500 ($100 for taxable years beginning after December 31, 2009)."
+- Text, `usc-26-2025::sec::s165::h-2`: "so much of such excess as exceeds 10 percent of the adjusted gross income of the individual."
+- Text, `usc-26-2025::sec::s63::c-1`: "Except as otherwise provided in this subsection, the term "standard deduction" means the sum of— (A) the basic standard deduction, and (B) the additional standard deduction."
+- Engine: Implements the 2025 Form 4684 face and instructions: $500 per-casualty floor (lines.ts:15,108-121), waiver of the 10% AGI floor via line 15 (lines.ts:211-224), increased standard deduction on Schedule A line 16 / Form 1040 line 12e (schedule-a/bindings.ts:43-50,243-256; 1040/adjustmentsAndDeductions.ts:74-77), and AMT standard-deduction exception on Form 6251 lines 2a and 3 (6251/bindings.ts:241-244,292-303). Because the enacted disaster relief provisions (TCDTRA 2019, TCDTRA 2020, FDTRA 2023, P.L. 119-21) are uncodified and not held in Title 26 of the library, they cannot be verified against statutory text.
+- Effect: no dollars
+- Who meets this: Common for taxpayers claiming qualified disaster losses.
+- Code: `engine/src/federal/4684/lines.ts:15`
+- Note from the check: Cross-ref 1040-F48 (which covers only Form 1040 line 12e's increased standard deduction): 4684-F5 adds the distinct Form 4684 uncodified statutory library limits for the $500 per-event floor (vs. codified § 165(h)(1)), 10% AGI floor waiver (vs. § 165(h)(2)), P.L. 119-21/FDTRA 2023/TCDTRA 2019-2020 disaster windows, and Form 6251 AMT carve-out (vs. § 56(b)(1)(D)).
+
+**4684-F6** (medium confidence). Instructions add a state-level geographic condition for federal casualty losses not expressed in 26 U.S.C. § 165(h)(5)(A).
+
+- Text, `irs-4684-inst-2025::sec::general-instructions::b01`: "A federal casualty loss is an individual's casualty or theft loss of personal-use property that is attributable to a federally declared disaster. The casualty loss must occur in a state receiving a federal disaster declaration."
+- Text, `usc-26-2025::sec::s165::h-5-A`: "shall be allowed as a deduction under subsection (a) only to the extent it is attributable to a Federally declared disaster (as defined in subsection (i)(5)) or a State declared disaster."
+- Text, `usc-26-2025::sec::s165::i-5`: "(B) Disaster area.—The term "disaster area" means the area so determined to warrant such assistance."
+- Engine: eventLosses() (lines.ts:166) does not check property.state against any FEMA disaster-state table and relies solely on the taxpayer's stated federallyDeclaredDisaster (or qualifiedDisasterLoss) boolean.
+- Effect: For a $10,000 personal loss attributable to a federally declared storm occurring in a neighboring state without a federal declaration ($50,000 AGI, $0 casualty gains), the instructions disallow the loss ($0) while § 165(h)(5)(A) states no state-boundary requirement ($4,900 after $100 and 10% AGI); the engine follows whichever boolean the taxpayer supplies.
+- Who meets this: Rare (casualty damage attributable to a federally declared storm occurring outside a declared state).
+- Code: `engine/src/federal/4684/lines.ts:166`
+- Note from the check: Verified: instructions (general-instructions::b01) add a state-level geographic condition ('must occur in a state receiving a federal disaster declaration') not expressed in IRC § 165(h)(5)(A), which requires only attribution to a federally declared disaster as defined in § 165(i)(5); no § 165(h)(5) regulation resolves the boundary, and lines.ts:166 delegates to the taxpayer's boolean.
+
+**4684-F12** (high confidence). Line 11 instructions silent on equality and multi-event qualified losses.
+
+- Text, `irs-4684-inst-2025::sec::line-11::b01`: "If you sustained a qualified disaster loss, including those sustained in 2025, add the amounts on line 4 of all Forms 4684. Compare the sum with the amount on line 10. If the amount on line 10 is larger, enter $500 on line 11 of the Form 4684 reporting the qualified disaster losses."
+- Text, `irs-4684-inst-2025::sec::line-11::b01`: "If the amount on line 10 is smaller, or if you are reporting a disaster loss, enter $100 and complete the remainder of the form without applying the special rules for qualified disaster losses."
+- Engine: line11() in lines.ts:108-121 compares each single event's line 10 against the sum of line 4 across all Forms 4684 using strict inequality (loss <= known returns $100; loss > known returns $500). It therefore (1) resolves equality (line 10 == sum of line 4) to $100, and (2) tests each qualified disaster event's line 10 individually rather than summing line 10 across multiple qualified disaster events.
+- Effect: On equality (qualified disaster line 10 = $10,000 and total line 4 = $10,000), entering $100 gives line 12 = $9,900 and line 15 net gain = $100, whereas $500 would give line 12 = $9,500 and line 15 net gain = $500 ($400 difference). With two qualified disaster events each having line 10 = $8,000 ($16,000 combined) and total line 4 = $10,000, comparing each event individually ($8,000 <= $10,000) assigns $100 to both, producing $0 net qualified disaster loss on line 15 (instead of $5,000 under a combined comparison with $500 floors) and subjecting the $5,800 net loss to the 10% AGI floor.
+- Who meets this: rare
+- Code: `engine/src/federal/4684/lines.ts:108`
+- Note from the check: Verified in lines.ts:108-121: Line 11 instructions (line-11::b01) are silent on equality (line 10 == sum of line 4, where $100 vs. $500 shifts line 15 by $400) and ambiguous on multiple qualified disaster events (engine tests each event's line 10 individually against aggregate line 4 gains, which can disqualify both events from the $500 floor and 10% AGI waiver when their combined line 10 exceeds total line 4).
+
+### Class 4: a possible loophole
+
+**4684-F7** (high confidence). Unchecked qualifiedDisasterLoss flag grants $500 floor, 10% AGI waiver, and increased standard deduction even when federallyDeclaredDisaster is false, FEMA number is EM-, or event date is after August 3, 2025.
+
+- Text, `irs-4684-inst-2025::sec::general-instructions::b03`: "A major disaster that was declared by the President during the period between January 1, 2020, and September 2, 2025."
+- Text, `irs-4684-inst-2025::sec::general-instructions::b04`: "incident period that began on or after December 28, 2019, and on or before July 4, 2025, and must have ended no later than August 3, 2025. Note: The definition of a qualified disaster loss does not extend to any major disaster that has been declared only by reason of COVID-19."
+- Text, `irs-4684-inst-2025::sec::disaster-losses::b06`: "A qualified disaster loss includes an individual's casualty or theft loss of personal-use property that is attributable to: • A major disaster declared by the President under section 401 of the Stafford Act in 2016;"
+- Text, `cfr-26-2025::sec::s1.165-11::b`: "A federally declared disaster includes both a major disaster declared under section 401 of the Stafford Act and an emergency declared under section 501 of the Stafford Act."
+- Engine: line11() checks only event.qualifiedDisasterLoss (lines.ts:115) and eventLosses() computes declared as event.federallyDeclaredDisaster || event.qualifiedDisasterLoss (lines.ts:166). Nothing validates event.qualifiedDisasterLoss against the other fields already on CasualtyEventFactValue (facts/kinds/casualty.ts:33-52): the engine grants qualified disaster loss treatment even when federallyDeclaredDisaster is false (leaving the header checkbox unchecked per bindings.ts:112), when femaDeclarationNumber starts with EM- (Stafford Act § 501 emergency declaration rather than § 401 major disaster), or when event.date is after August 3, 2025 (outside P.L. 119-21's incident period cutoff).
+- Effect: A standard-deduction filer with $100,000 AGI and a $10,500 casualty loss from an October 2025 disaster (or an EM- emergency declaration, or a non-federally-declared event) who sets qualifiedDisasterLoss: true gets a $10,000 net qualified disaster loss on line 15 and a $10,000 increased standard deduction on Schedule A line 16 / Form 1040 line 12e instead of $0 (or for an itemizer with an October 2025 DR- disaster, $10,000 instead of $400 after $100 and 10% AGI floors, a $9,600 overstatement).
+- Who meets this: Common for any 2025 disaster occurring after August 3, 2025, any EM- emergency declaration, or inconsistent boolean facts (federallyDeclaredDisaster: false with qualifiedDisasterLoss: true).
+- Code: `engine/src/federal/4684/lines.ts:115`
+- Note from the check: Verified in lines.ts:115, 166 and facts/kinds/casualty.ts:33-52: qualifiedDisasterLoss is trusted unchecked even when contradicted by other fields already on CasualtyEventFactValue (federallyDeclaredDisaster: false, EM- Stafford Act § 501 emergency declaration, or event.date after August 3, 2025).
+
 ## Form 4797
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -4078,6 +5832,81 @@ The instructions of these forms hold worked examples with their results. The mat
 - Code: `engine/src/federal/4797/resolveInfo.ts:120`
 - Note from the check: Verified in resolveInfo.ts:120-150; stated grossSalesPrice values on shared Form 1099-S sales are neither checked for FMV proportionality nor tied to Form 1099-S box 2 (which line 1a prints).
 
+## Form 4835
+
+### Class 1: the texts agree and the engine does something else or less
+
+**4835-F2** (high confidence). Lines 19a and 19b omit the section 163(j) business interest expense limitation (Form 8990) without a guard.
+
+- Text, `irs-4835-inst-2025::sec::lines-19a-and-19b::b01`: "Your interest expense could be limited. See the Instructions for Form 8990 for more information."
+- Text, `usc-26-2025::sec::s163::j-1`: "The amount allowed as a deduction under this chapter for any taxable year for business interest shall not exceed the sum of— (A) the business interest income of such taxpayer for such taxable year, (B) 30 percent of the adjusted taxable income"
+- Text, `cfr-26-2025::sec::s1.163(j)-2::b-1`: "the amount allowed as a deduction for business interest expense for the taxable year cannot exceed the sum of— (i) The taxpayer's business interest income for the taxable year; (ii) 30 percent of the taxpayer's ATI for the taxable year"
+- Engine: partII copies expenses.mortgageInterest and expenses.otherInterest directly to lines 19a and 19b with no section 163(j) limit and no unsupported guard when business_interest.limit marks the taxpayer subject to section 163(j). Form 8990 (engine/src/federal/8990/figures.ts:141-146) checks statedRentalsOnReturn (Schedule E) and statedFarmsOnReturn (Schedule F) for rentalsAndFarmsOutsideLimit, but omits getFarmRentalFacts (Form 4835) entirely.
+- Effect: A taxpayer subject to section 163(j) (average annual gross receipts over $31,000,000 or a tax shelter) with a non-electing trade-or-business farm rental having $100,000 production income and $50,000 mortgage interest on line 19a (30% of $100,000 ATI = $30,000 limit) deducts the full $50,000 instead of $30,000, understating Form 4835 line 32 and Schedule E line 40 net income by $20,000.
+- Who meets this: rare
+- Code: `engine/src/federal/4835/lines.ts:255`
+- Note from the check: Confirmed in 4835/lines.ts:255-256, 289-292 and 8990/figures.ts:141-146: Form 4835 deducts mortgage and other interest without applying or guarding IRC § 163(j), and Form 8990's answersGap checks statedRentalsOnReturn and statedFarmsOnReturn while omitting getFarmRentalFacts (distinct from schedule-e-F2).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**4835-F4** (high confidence). Texts are silent on whether Form 4835 line 6 items (such as fuel tax refunds or machinery rent) belong in gross income from farming for the line 10 25% limit.
+
+- Text, `irs-4835-inst-2025::sec::line-10::b01`: "Your deduction, however, cannot exceed 25% of your gross income from farming. See the instructions for Schedule F (Form 1040), line 12."
+- Text, `irs-1040sf-inst-2025::sec::line-12::b02`: "Your deduction can't exceed 25% of your gross income from farming (excluding certain gains from selling assets such as farm machinery and land)."
+- Text, `cfr-26-2025::sec::s1.175-5::a-2`: "For the purpose of section 175, the term gross income from farming means the gross income of the taxpayer, derived in "the business of farming" as defined in § 1.175-3, from the production of crops, fruits, or other agricultural products, including fish, or from livestock (including livestock held for draft, breeding, or dairy purposes). It includes such income from land used in farming other than that upon which expenditures are made for soil or water conservation or for the prevention of erosion of land. It does not include gains from sales of assets such as farm machinery or gains from the disposition of land."
+- Text, `irs-pub-225-2025::sec::assessment-for-depreciable::b07`: "Gross income from farming is the income you derive in the business of farming from the production of crops, fish, fruits, other agricultural products, or livestock. Gains from sales of draft, breeding, or dairy livestock are included. Gains from sales of assets such as farm machinery, or from the disposition of land, are not included."
+- Engine: Per an explicit author decision recorded at engine/src/federal/4835/lines.ts:160-172, grossIncomeFromFarming includes all of Form 4835 line 7 (including all of line 6, without excluding items such as federal/state fuel tax credits or refunds or machinery rented with crop-share land) plus breedingLivestockGains.
+- Effect: If a taxpayer's conservation expenses exceed 25% of line 7 and line 6 includes $4,000 (e.g., fuel tax refund or machinery rented with crop-share land), including line 6 raises the line 10 deduction by $1,000 (25% of $4,000) compared to excluding line 6, reducing line 32 net income (or increasing line 34c loss) by $1,000.
+- Who meets this: rare
+- Code: `engine/src/federal/4835/lines.ts:173`
+- Note from the check: Confirmed in 4835/lines.ts:160-175 and docs/rule-decisions.md row A41: texts do not sort line 6 items (fuel tax refunds, machinery rent) in or out of gross income from farming for the § 175 25% conservation limit.
+
+**4835-F5** (high confidence). Form 4835 instructions inaccurately state that a qualified joint venture (QJV) election gives each spouse social security and Medicare earnings credit.
+
+- Text, `irs-4835-inst-2025::sec::purpose-of-form::b03`: "This election in most cases will not increase the total tax owed on the joint return, but it does give each of you credit for social security earnings on which retirement benefits are based and for Medicare coverage without filing a partnership return."
+- Text, `irs-4835-inst-2025::sec::purpose-of-form::b03`: "If you and your spouse make the election and you didn't materially participate (for self-employment tax purposes) in the operation or management of the farm, but maintained the farm as a rental business, you each can file a separate Form 4835 to report your share of farm rental income"
+- Text, `usc-26-2025::sec::s1402::a-1`: "there shall be excluded rentals from real estate and from personal property leased with the real estate (including such rentals paid in crop shares"
+- Text, `usc-26-2025::sec::s1402::a-17`: "notwithstanding the preceding provisions of this subsection, each spouse's share of income or loss from a qualified joint venture shall be taken into account as provided in section 761(f) in determining net earnings from self-employment of such spouse."
+- Engine: The engine does not model a QJV election or split a jointly owned farm rental onto separate spouse Forms 4835 (farmsOnReturn includes a jointly owned farm on a joint return as one copy under the primary taxpayer's SSN), and Schedule SE excludes Form 4835 income from net earnings from self-employment.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/4835/resolveInfo.ts:35`
+- Note from the check: Confirmed in irs-4835-inst-2025::sec::purpose-of-form::b03: boilerplate QJV text inaccurately claims each spouse receives social security and Medicare earnings credit, even though Form 4835 crop-share rental income without § 1402(a)(1) material participation is excluded from net earnings from self-employment.
+
+**4835-F6** (high confidence). Form 4835 face line 34 erroneously says 'If line 32 is a loss' even though line 32 instructions bar entering a loss on line 32.
+
+- Text, `irs-4835-inst-2025::sec::face-part-ii::b02`: "34 If line 32 is a loss, check the box that describes your investment in this activity."
+- Text, `irs-4835-inst-2025::sec::line-32::b01`: "If line 31 is more than line 7, don't enter your loss on line 32."
+- Engine: farmRentalResult computes net = (line7 ?? 0) - (line31 ?? 0), leaves line 32 blank when net < 0, and routes directly to lossResult to check box 34a or 34b and determine line 34c.
+- Effect: no dollars
+- Who meets this: common
+- Code: `engine/src/federal/4835/result.ts:139`
+- Note from the check: Confirmed in irs-4835-inst-2025::sec::face-part-ii::b02 vs. line-32::b01: form face line 34 says 'If line 32 is a loss' even though line 32 instructions bar entering a loss on line 32; engine properly routes tentative losses to line 34.
+
+### Class 4: a possible loophole
+
+**4835-F1** (high confidence). Line 34c allows the Schedule E Form 8582 exception without checking the $25,000/$12,500 loss cap, MAGI limit, or MFS living-apart rule.
+
+- Text, `irs-4835-inst-2025::sec::line-34::b01`: "Do not complete Form 8582 if either of the following applies. • You meet all of the conditions listed under Exception for Certain Rental Real Estate Activities in the Instructions for Schedule E (Form 1040). Instead, enter your deductible loss on line 34c and on Schedule E (Form 1040), line 40."
+- Text, `irs-1040se-inst-2025::sec::exception-for-certain-rental-real-estate-activities::b01`: "3. All of the following apply if you have an overall net loss from these activities. a. You actively participated (defined later) in all of the rental real estate activities. b. If married filing separately, you lived apart from your spouse all year. c. Your overall net loss from these activities is $25,000 or less ($12,500 or less if married filing separately). d. You have no current or prior-year unallowed credits from passive activities. e. Your modified adjusted gross income (MAGI) is $100,000 or less ($50,000 or less if married filing separately)."
+- Text, `usc-26-2025::sec::s469::i-2`: "The aggregate amount to which paragraph (1) applies for any taxable year shall not exceed $25,000."
+- Text, `usc-26-2025::sec::s469::i-3-A`: "the $25,000 amount under paragraph (2) shall be reduced (but not below zero) by 50 percent of the amount by which the adjusted gross income of the taxpayer for the taxable year exceeds $100,000."
+- Engine: When decisions.scope.must_file_8582 is false (context.form8582 === 'exception'), deductibleLoss checks only activelyParticipated === true (alongside priorYearUnallowedLoss === 0 for this farm at line 138) and returns 100% of net on line 34c and Schedule E line 40 without testing the $25,000 ($12,500 MFS) loss cap, $100,000 ($50,000 MFS) MAGI limit, MFS lived-apart requirement, or other-passive-activity and passive-credit conditions.
+- Effect: A single taxpayer with $80,000 MAGI and a $35,000 actively participated passive farm rental loss (with decisions.scope.must_file_8582 = false) is capped at $25,000 under IRC § 469(i)(2) and must file Form 8582, but the engine deducts the full $35,000 on line 34c and Schedule E line 40, overstating the deductible loss by $10,000.
+- Who meets this: common
+- Code: `engine/src/federal/4835/result.ts:101`
+- Note from the check: Reclassified from Class 1 to Class 4 (parallel to 8582-F3, distinct code path on Form 4835 line 34c in 4835/result.ts:101 and 4835/resolveInfo.ts:56): when decisions.scope.must_file_8582 is unset, Form 4835 waits via missingInputs and prints no wrong number; the unchecked $25,000/$12,500 loss cap, $100,000/$50,000 MAGI limit, and MFS lived-apart rule arise only when an explicit decisions.scope.must_file_8582 = false decision is recorded.
+
+**4835-F3** (medium confidence). Lines 5b and 5c permit arbitrary partial deferral of crop insurance proceeds without enforcing the all-or-nothing rule for eligible proceeds.
+
+- Text, `irs-4835-inst-2025::sec::lines-5a-through-5d::b01`: "Generally, if you elect to defer any eligible crop insurance proceeds, you must defer all such crop insurance proceeds (including federal crop disaster payments)."
+- Text, `cfr-26-2025::sec::s1.451-6::a-2`: "if such taxpayer makes an election under section 451(d) and this section with respect to any portion of such proceeds, then such election will be deemed to cover all of such proceeds which are attributable to crops representing a single trade or business under section 446(d)."
+- Engine: cropInsuranceLines computes line 5b as roundDollars(atLeast(0, received - deferred)) and checks box 5c whenever deferred > 0, accepting any partial cropInsuranceDeferredTo2026 < cropInsuranceReceived without distinguishing ineligible proceeds (such as price-decline revenue insurance or rainfall-based weather insurance under Pub. 225 Ch. 3) from eligible proceeds or enforcing all-or-nothing deferral of eligible proceeds.
+- Effect: A cash-method landowner who receives $10,000 of eligible physical-damage crop insurance proceeds on one farm and enters cropInsuranceDeferredTo2026 of $4,000 reports $6,000 on line 5b with box 5c checked, whereas Treas. Reg. § 1.451-6(a)(2) deems the election to cover all $10,000 (line 5b must be $0), overstating 2025 gross farm rental income on lines 5b and 7 by $6,000.
+- Who meets this: rare
+- Code: `engine/src/federal/4835/lines.ts:120`
+- Note from the check: Reclassified from Class 1 to Class 4: a non-zero line 5b with box 5c checked is lawful when part of line 5a is ineligible for § 451(f) deferral (e.g., price-decline revenue insurance), so roundDollars(atLeast(0, received - deferred)) is not wrong arithmetic; rather, 4835/lines.ts:120-129 accepts any stated cropInsuranceDeferredTo2026 dollar amount without checking eligibility or enforcing Treas. Reg. § 1.451-6(a)(2)'s all-or-nothing deferral rule for eligible proceeds.
+
 ## Form 4952
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -4140,6 +5969,307 @@ The instructions of these forms hold worked examples with their results. The mat
 - Who meets this: Common among filers of the form: any election of qualified dividends.
 - Code: `engine/src/federal/4952/bindings.ts:73`
 - Note from the check: The regulation is older than the statute.
+
+## Form 4970
+
+### Class 1: the texts agree and the engine does something else or less
+
+**4970-F1** (high confidence). Multiple trust rule omits $1,000 de minimis test for the current trust.
+
+- Text, `usc-26-2025::sec::s667::c`: "(2) Accumulation distributions from trust not taken into account unless they equal or exceed $1,000.—For purposes of paragraph (1), an accumulation distribution from a trust to a beneficiary shall be taken into account only if such distribution, when added to any prior accumulation distributions from such trust which are deemed under section 666(a) to have been distributed to such beneficiary for the same prior taxable year of the beneficiary, equals or exceeds $1,000."
+- Text, `irs-4970-form-2025::sec::line-4::b01`: "For this special rule, only count as trusts those trusts for which the sum of this accumulation distribution and any earlier accumulation distributions from the trust, which are considered under section 666(a) to have been distributed in the same earlier tax year(s), is $1,000 or more."
+- Engine: copies.ts:43 sets multipleTrustRule whenever (row.otherTrustsCounted ?? 0) >= 2 without testing whether the current trust's own accumulation distribution (row.amount, plus any prior accumulation distributions from the same trust for that throwback year) equals or exceeds $1,000.
+- Effect: For a single beneficiary in the 24% bracket across all 3 computation years receiving $800 UNI and $300 trust taxes for 1 throwback year from a third trust (no prior distributions from this trust for that year; 2 other trusts >= $1,000), IRC § 667(c)(2) exempts the $800 distribution so line 4 = $300, line 26 = $264, line 27 = $300, and line 28 = $0; the engine omits $300 from lines 4 and 27 and computes line 28 = $192 ($192 overstated tax).
+- Who meets this: rare
+- Code: `engine/src/federal/4970/copies.ts:43`
+- Note from the check: Verified in copies.ts:43 and QUESTIONS.md item 9: multipleTrustRule checks only (row.otherTrustsCounted ?? 0) >= 2 and never tests whether the current third trust's own cumulative throwback-year distribution equals or exceeds $1,000 per IRC § 667(c)(2) and Form 4970 line 4 instructions.
+
+**4970-F2** (medium confidence). Filing rule omits section 643(f) non-aggregation exception for pre-March 1, 1984 domestic trusts.
+
+- Text, `usc-26-2025::sec::s665::c`: "(B) a trust created before March 1, 1984, unless it is established that the trust would not be aggregated with other trusts under section 643(f) if such section applied to such trust."
+- Text, `irs-4970-form-2025::sec::who-must-file::b01`: "Beneficiaries who received an accumulation distribution from certain domestic trusts that were created before March 1, 1984, must file Form 4970. For details, see section 665(c)."
+- Engine: filesForm4970 (copies.ts:69-73) requires Form 4970 for every domestic trust with createdBeforeMarch1984 = true and at least one throwback year, with no fact field or guard testing whether the trust is a qualified trust under section 665(c)(2)(B) (not aggregated under section 643(f)).
+- Effect: If a standalone pre-March 1, 1984 domestic trust not aggregated under section 643(f) is entered with $10,000 UNI and $0 trust tax for a beneficiary in the 24% bracket, section 665(c)(1) imposes $0 partial tax (no Form 4970 required), whereas the engine files Form 4970 and assesses $2,400 partial tax on line 28 and Schedule 2 line 17l unless manually overridden by decisions.scope.must_file_4970 = false.
+- Who meets this: rare
+- Code: `engine/src/federal/4970/copies.ts:69`
+- Note from the check: Verified in copies.ts:69-73: filesForm4970 implements the § 665(c)(2) domestic/pre-March 1, 1984/formerly-foreign tests but omits the § 665(c)(2)(B) qualified-trust exception for pre-March 1, 1984 domestic trusts established not to be aggregated under § 643(f), with no fact field or guard.
+
+**4970-F3** (high confidence). Same-year foreign trust distribution omitted from header item G and unguarded on single domestic trust Form 4970.
+
+- Text, `irs-4970-form-2025::sec::face-header::b01`: "A Name(s) as shown on return B Social security number C Name and address of trust D Employer identification number E Type of trust (see instructions) F Beneficiary's date of birth G Enter the number of trusts from which you received Domestic Foreign accumulation distributions in this tax year"
+- Text, `irs-4970-form-2025::sec::line-13::b01`: "Include in the taxable income amounts considered distributed in that year as a result of prior accumulation distributions, whether from the same or another trust, and whether made in an earlier year or the current year."
+- Text, `usc-26-2025::sec::s667::b-5`: "In the case of accumulation distributions made from more than one trust which are includible in the income of a beneficiary in the same taxable year, the distributions shall be deemed to have been made consecutively in whichever order the beneficiary shall determine."
+- Engine: resolve4970Info (resolveInfo.ts:59-61) sets form4970TrustCount to copies.length (qualifying domestic trusts only) and sets form4970Gap only when copies.length > 1. When 1 qualifying domestic trust and 1 foreign trust both have throwback years, Schedule 2 line 17l is guarded by FOREIGN_TRUST, but Form 4970 prints item G as 1 instead of 2 and computes lines 13–28 without guarding for same-year foreign-trust consecutive ordering on line 13.
+- Effect: If a beneficiary receives both a foreign trust distribution (ordered first, adding $20,000 to each computation year) and a domestic trust distribution ($10,000 average, 1 throwback year) in 2025 and the foreign distribution pushes the computation years from the 12% into the 22% bracket, Form 4970 line 28 is understated by $1,000 and item G prints 1 instead of 2 (though Schedule 2 line 17l is blocked by FOREIGN_TRUST).
+- Who meets this: rare
+- Code: `engine/src/federal/4970/resolveInfo.ts:59`
+- Note from the check: Verified in resolveInfo.ts:59-62 and bindings.ts:20-23, 129-130: while Schedule 2 line 17l is guarded via form4970TaxGap (FOREIGN_TRUST), Form 4970 itself has form4970Gap = undefined when 1 qualifying domestic trust and 1 foreign trust coexist, printing item G = 1 instead of 2 and unguarded lines 13–28 without guarding same-year foreign-trust consecutive ordering.
+
+### Class 2: two texts disagree and the engine follows one
+
+**4970-F4** (high confidence). Line 18 instructions (as originally reported/amended) disagree with form face (on line 14 income) and IRC § 667(b)(4).
+
+- Text, `irs-4970-form-2025::sec::face-part-ii::b01`: "18 Income tax before credits on line 14 income"
+- Text, `irs-4970-form-2025::sec::line-18::b01`: "Enter your income tax (excluding any AMT) as originally reported, corrected, or amended, before reduction for any credits for your particular earlier year shown in each of the three columns."
+- Text, `usc-26-2025::sec::s667::b-4`: "the income of such beneficiary for each of his prior taxable years shall include amounts previously deemed distributed to such beneficiary in such year under section 666 as a result of prior accumulation distributions"
+- Text, `cfr-26-2025::sec::s1.668(b)-2a::c`: "The purpose of this rule is to assure that the tax resulting from the later (as so deemed under this paragraph) distribution is computed with the inclusion of the earlier distribution in the taxable base"
+- Engine: Follows the literal line 18 instructions (lines.ts:135, earlierYearReturn.ts:34-37), entering taxpayer-stated taxBeforeCredits as originally reported, corrected, or amended without recomputing tax on line 14 income when a prior accumulation distribution was added to line 13/14.
+- Effect: When a $20,000 prior-year accumulation distribution is included in a computation year's line 13/14 taxable income in the 22% bracket (3 throwback years), line 18 as originally reported/amended excludes the $4,400 tax on that prior distribution, overstating line 19 and line 28 partial tax by $4,400 compared to computing line 18 on line 14 income under the form face, IRC § 667(b)(1)(D)/(b)(4), and 26 CFR § 1.668(b)-2A(c).
+- Who meets this: rare
+- Code: `engine/src/federal/4970/lines.ts:135`
+- Note from the check: Verified in lines.ts:135 and earlierYearReturn.ts:34-37: engine follows literal Line 18 instructions ('as originally reported, corrected, or amended') rather than Form 4970 face line 18 ('on line 14 income'), IRC § 667(b)(1)(D)/(b)(4), and 26 CFR § 1.668(b)-2A(c).
+
+**4970-F5** (high confidence). Form face labels conflict with Schedule J line 37 and line 8 instructions on pre-age-21 and tax-exempt-only throwback years.
+
+- Text, `irs-4970-form-2025::sec::face-part-i::b01`: "4 Taxes imposed on the trust on amounts from line 3 (from Schedule J (Form 1041), line 37, column (b))"
+- Text, `irs-4970-form-2025::sec::face-part-i::b01`: "6 Tax-exempt interest included on line 5 (from Schedule J (Form 1041), line 37, column (c))"
+- Text, `irs-4970-form-2025::sec::face-part-i::b01`: "8 Number of trust's earlier tax years in which amounts on line 7 are considered distributed"
+- Text, `irs-4970-form-2025::sec::line-8::b01`: "You can determine the number of years in which the UNI is deemed to have been distributed by counting the "throwback years" for which there are entries on lines 32 through 36 of Part IV of Schedule J (Form 1041)."
+- Text, `usc-26-2025::sec::s667::b-1-A`: "(A) by determining the number of preceding taxable years of the trust on the last day of which an amount is deemed under section 666(a) to have been distributed,"
+- Engine: lines.ts:69-75 excludes pre-age-21 throwback years from lines 4, 6, 8, and 11 (following the face definitions and IRC § 665(b) over literal Schedule J line 37 cols (b)/(c) and lines 32–36), but includes post-age-21 100%-tax-exempt throwback years on line 8 (following IRC § 667(b)(1)(A) and line 8 instructions over the face phrase 'amounts on line 7').
+- Effect: (1) With one pre-age-21 year ($10,000 UNI, $3,000 trust taxes) and one post-age-21 year ($10,000 UNI, $0 trust taxes) at a 24% marginal rate, the engine gives line 28 = $2,400 versus $120 ($2,280 lower) if full Schedule J line 37(b) ($3,000) and line 8 = 2 are used. (2) With one post-age-21 taxable year ($20,000 UNI) and one post-age-21 100%-tax-exempt year ($20,000 tax-exempt interest, $0 tax) at the 12%/22% bracket boundary, counting the tax-exempt year (line 8 = 2, line 12 = $10,000) yields $2,400 partial tax versus $3,400 ($1,000 higher) under a literal reading of line 8 face ('amounts on line 7').
+- Who meets this: rare
+- Code: `engine/src/federal/4970/lines.ts:69`
+- Note from the check: Verified in lines.ts:50-75: engine excludes pre-age-21 throwback years from lines 4, 6, 8, and 11 (following face labels and § 665(b) over Schedule J line 37 / line 8 instructions) while counting post-age-21 tax-exempt-only years on line 8 (following § 667(b)(1)(A) and line 8 instructions over face 'amounts on line 7').
+
+**4970-F6** (high confidence). Engine follows IRC § 667(a) and Form 4970 instructions (ordinary character) over unrepealed pre-1976 26 CFR § 1.668(a)-1A(a).
+
+- Text, `usc-26-2025::sec::s667::a`: "to the extent that such total would have been included in the income of such beneficiary under section 662(a)(2) (and, with respect to any tax-exempt interest to which section 103 applies, under section 662(b)) if such total had been paid to such beneficiary"
+- Text, `irs-4970-form-2025::sec::who-must-file::b02`: "Generally, except for tax-exempt interest, the distribution loses its character upon distribution to the beneficiary. See section 667(d) for special rules for foreign trusts."
+- Text, `cfr-26-2025::sec::s1.668(a)-1a::a`: "The character of the amounts treated as received by a beneficiary in prior taxable years, including taxes deemed distributed, in the hands of the beneficiary is determined by the rules set forth in section 662(b) and the regulations thereunder."
+- Engine: Follows IRC § 667(a) and Form 4970 instructions (earlierYearTax.ts:44-56), taxing the entire line 15 accumulation distribution as ordinary income stacked below the computation year's own preferential income.
+- Effect: For $10,000 of accumulated qualified dividends from a domestic trust distributed to a U.S. individual in the 24% ordinary / 15% preferential bracket (1 throwback year, $0 trust tax), the engine and IRC § 667(a) produce $2,400 partial tax versus $1,500 under unrepealed 26 CFR § 1.668(a)-1A(a) ($900 difference).
+- Who meets this: rare
+- Code: `engine/src/federal/4970/earlierYearTax.ts:44`
+- Note from the check: Verified in earlierYearTax.ts:44-56: engine follows IRC § 667(a) and Form 4970 instructions (ordinary character except tax-exempt interest) over unrepealed pre-1976 26 CFR § 1.668(a)-1A(a).
+
+**4970-F7** (high confidence). Engine follows IRC § 665(b) and Form 4970 line 2 (before-age-21 exclusion) over unrepealed pre-1976 26 CFR § 1.665(b)-1A(b)(2).
+
+- Text, `usc-26-2025::sec::s665::b`: "shall not include amounts properly paid, credited, or required to be distributed to a beneficiary from a trust (other than a foreign trust) as income accumulated before the birth of such beneficiary or before such beneficiary attains the age of 21."
+- Text, `irs-4970-form-2025::sec::line-2::b01`: "Enter any amount from line 1 that represents UNI of a domestic trust accumulated before you were born or reached age 21."
+- Text, `cfr-26-2025::sec::s1.665(b)-1a::b-2`: "A distribution of income accumulated during the minority of the beneficiary is generally an accumulation distribution. For example, if a trust accumulates income until the beneficiary's 21st birthday, and then distributes the income to the beneficiary, such a distribution is an accumulation"
+- Engine: Follows IRC § 665(b) and Form 4970 line 2 (copies.ts:29-36, lines.ts:65-67), excluding domestic-trust UNI accumulated in throwback years wholly before the beneficiary reached age 21.
+- Effect: For $10,000 of domestic-trust UNI accumulated before age 21 ($0 trust tax, beneficiary in the 22% bracket), the engine and IRC § 665(b) exclude $10,000 on line 2 ($0 partial tax), whereas unrepealed 26 CFR § 1.665(b)-1A(b)(2) excludes $0 ($2,200 partial tax).
+- Who meets this: rare
+- Code: `engine/src/federal/4970/lines.ts:65`
+- Note from the check: Verified in copies.ts:29-36 and lines.ts:65-67: engine follows IRC § 665(b) and Form 4970 line 2 (excluding pre-age-21 domestic-trust UNI) over unrepealed pre-1976 26 CFR § 1.665(b)-1A(b)(2).
+
+**4970-F8** (high confidence). Engine follows IRC § 667(c)(1) and Form 4970 line 4 (disallowing third-trust taxes) over unrepealed pre-1976 26 CFR § 1.668(b)-1A(d).
+
+- Text, `usc-26-2025::sec::s667::c`: "some part of prior distributions by each of 2 or more other trusts is deemed under section 666(a) to have been distributed to such beneficiary, then subsections (b) and (c) of section 666 shall not apply with respect to such part of the accumulation distribution from such third trust."
+- Text, `irs-4970-form-2025::sec::line-4::b01`: "If you received accumulation distributions from two or more other trusts that were considered to have been made in any of the earlier tax years in which the current accumulation distribution is considered to have been made, don't include on line 4 the taxes attributable"
+- Text, `cfr-26-2025::sec::s1.668(b)-1a::d`: "any part of prior accumulation distributions of undistributed net income by each of two or more other trusts is deemed under section 666(a) to have been distributed to such beneficiary, then the short-cut method under paragraph (c) of this section may not be used"
+- Engine: Follows IRC § 667(c)(1) and Form 4970 line 4 (lines.ts:70-71), omitting trust taxes on lines 4 and 27 for overlapping third-trust years while continuing to use Form 4970's averaging method.
+- Effect: For a third trust with $10,000 UNI and $2,000 trust taxes in an overlapping throwback year at a 24% marginal rate, the engine and IRC § 667(c)(1) omit the $2,000 gross-up and credit (line 28 = $2,400), whereas unrepealed 26 CFR § 1.668(b)-1A(d) retains the $2,000 gross-up and credit ($880 at 24%, $1,520 lower) and requires the exact method.
+- Who meets this: rare
+- Code: `engine/src/federal/4970/lines.ts:70`
+- Note from the check: Verified in lines.ts:70-71: engine follows IRC § 667(c)(1) and Form 4970 line 4 (disallowing third-trust taxes while keeping averaging) over unrepealed pre-1976 26 CFR § 1.668(b)-1A(d).
+
+**4970-F9** (high confidence). Engine follows IRC § 667(b)(1)(B)–(C) and Form 4970 lines 13–14 (5-year high/low drop) over unrepealed pre-1976 26 CFR § 1.668(b)-1A(c)(1)(iii).
+
+- Text, `usc-26-2025::sec::s667::b-1-B`: "(B) by taking from the 5 taxable years immediately preceding the year of the accumulation distribution the 1 taxable year for which the beneficiary's taxable income was the highest and the 1 taxable year for which his taxable income was the lowest,"
+- Text, `irs-4970-form-2025::sec::face-part-ii::b01`: "14 Enter the amounts from line 13, eliminating the highest and lowest taxable income years"
+- Text, `cfr-26-2025::sec::s1.668(b)-1a::c-1-iii`: "(iii) Third, compute the tax of the beneficiary for each of the 3 taxable years immediately preceding the year in which the accumulation distribution is paid, credited, or required to be distributed to him,"
+- Engine: Follows IRC § 667(b)(1)(B)–(C) and Form 4970 lines 13–14 (lines.ts:14, 96-102), starting with the 5 preceding years (2024–2020) and dropping the highest and lowest years.
+- Effect: For a single filer with 2020–2024 taxable incomes of $10,000, $20,000, $30,000, $40,000, and $100,000 (line 12 = $20,000, 3 throwback years, $0 trust tax), dropping high/low keeps 2021–2023 and yields $9,549 partial tax, whereas unrepealed 26 CFR § 1.668(b)-1A(c)(1)(iii) uses 2022–2024 and yields $11,940 ($2,391 higher).
+- Who meets this: common
+- Code: `engine/src/federal/4970/lines.ts:96`
+- Note from the check: Verified in lines.ts:14, 96-102: engine follows IRC § 667(b)(1)(B)–(C) and Form 4970 lines 13–14 (5-year lookback dropping highest/lowest) over unrepealed pre-1976 26 CFR § 1.668(b)-1A(c)(1)(iii).
+
+**4970-F10** (high confidence). Engine follows IRC § 667(b)(1)(C) and Form 4970 line 16 (adding to taxable income) over unrepealed pre-1976 26 CFR § 1.668(b)-3A(b)(1).
+
+- Text, `usc-26-2025::sec::s667::b-1-C`: "(C) by adding to the beneficiary's taxable income for each of the 3 taxable years remaining after the application of subparagraph (B)"
+- Text, `irs-4970-form-2025::sec::face-part-ii::b01`: "16 Recomputed taxable income (add lines 14 and 15)"
+- Text, `cfr-26-2025::sec::s1.668(b)-3a::b-1`: "any item which depends upon the amount of gross income, adjusted gross income, or taxable income shall be recomputed to take into consideration the amount of undistributed net income allocated to such year."
+- Engine: Follows IRC § 667(b)(1)(C) and Form 4970 line 16 (lines.ts:133), adding line 15 directly to line 14 taxable income without recomputing AGI-dependent deductions.
+- Effect: For a beneficiary with $50,000 AGI, $40,000 taxable income, and itemized medical expenses exceeding the 7.5% AGI floor in all 3 computation years (22% bracket, line 15 = $10,000, 3 throwback years, $0 trust tax), adding directly to taxable income yields $6,600 partial tax versus $7,095 ($495 higher) under unrepealed 26 CFR § 1.668(b)-3A(b)(1) due to a $750/year reduction in deductible medical expenses.
+- Who meets this: rare
+- Code: `engine/src/federal/4970/lines.ts:133`
+- Note from the check: Verified in lines.ts:133: engine follows IRC § 667(b)(1)(C) and Form 4970 line 16 (adding line 15 directly to line 14 taxable income) over unrepealed pre-1976 26 CFR § 1.668(b)-3A(b)(1).
+
+**4970-F11** (high confidence). Engine follows IRC §§ 667(b)(1), 666(e), and Form 4970 line 28 (zero floor, no refund) over unrepealed pre-1976 26 CFR § 1.667(b)-1A.
+
+- Text, `usc-26-2025::sec::s666::e`: "(e) Denial of refund to trusts and beneficiaries.—No refund or credit shall be allowed to a trust or a beneficiary of such trust for any preceding taxable year by reason of a distribution deemed to have been made by such trust in such year under this section."
+- Text, `irs-4970-form-2025::sec::face-part-ii::b01`: "28 Partial tax attributable to the accumulation distribution (subtract line 27 from line 26) (If zero or less, enter -0-)"
+- Text, `cfr-26-2025::sec::s1.667(b)-1a::b`: "Any excess over the total tax liability of the beneficiary for such year is treated as an overpayment of tax by the beneficiary."
+- Engine: Follows IRC §§ 667(b)(1), 666(e), and Form 4970 line 28 (lines.ts:174), flooring line 28 at $0 with no refund or credit when line 27 exceeds line 26.
+- Effect: When line 26 is $12,000 and line 27 deemed-distributed trust taxes are $15,000, the engine, statute, and form produce $0 partial tax and $0 refund, whereas unrepealed 26 CFR § 1.667(b)-1A(a)(1) and (b) allow a $3,000 refundable credit.
+- Who meets this: common
+- Code: `engine/src/federal/4970/lines.ts:174`
+- Note from the check: Verified in lines.ts:174: engine follows IRC §§ 667(b)(1), 666(e), and Form 4970 line 28 (zero floor, no refund) over unrepealed pre-1976 26 CFR § 1.667(b)-1A.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**4970-F12** (high confidence). 2020–2024 tax rate schedules and capital gain ceilings not checkable from corpus library.
+
+- Text, `irs-4970-form-2025::sec::line-17::b01`: "Figure the income tax (excluding any alternative minimum tax (AMT)) on the income on line 16 using the tax rates in effect for your particular earlier tax year shown in each of the three columns. Use the Tax Rate Schedules, etc., as applicable. You can get the Tax Rate Schedules and prior-year forms by downloading them at IRS.gov."
+- Engine: Hardcodes 2020–2024 ordinary income tax bracket thresholds (10%–37%) and 0%/15% capital gain ceilings for all filing statuses in engine/src/data/earlierYearRates.ts:30 from Rev. Proc. 2019-44, 2020-45, 2021-45, 2022-38, and 2023-34; none of those revenue procedures or 2020–2024 Form 1040 instructions are in the corpus library (amount not checkable).
+- Effect: no dollars
+- Who meets this: common
+- Code: `engine/src/data/earlierYearRates.ts:30`
+- Note from the check: Verified in engine/src/data/earlierYearRates.ts:8-12, 30: 2020–2024 rate brackets and capital gain ceilings come from Rev. Procs. 2019-44 through 2023-34, which are outside the corpus library.
+
+**4970-F13** (high confidence). Statute, regulations, and instructions are silent on breaking ties for highest or lowest taxable income on line 14.
+
+- Text, `irs-4970-form-2025::sec::face-part-ii::b01`: "14 Enter the amounts from line 13, eliminating the highest and lowest taxable income years"
+- Text, `usc-26-2025::sec::s667::b-1-B`: "(B) by taking from the 5 taxable years immediately preceding the year of the accumulation distribution the 1 taxable year for which the beneficiary's taxable income was the highest and the 1 taxable year for which his taxable income was the lowest,"
+- Engine: computationYearIndexes (lines.ts:96-102) breaks ties for highest or lowest line 13 amount by dropping the most recent tied year (earliest index in [2024, 2023, 2022, 2021, 2020]).
+- Effect: For a single filer whose 2024 and 2020 returns tie as lowest at $0 (with 2021 highest dropped, line 12 = $50,000, line 11 = 3, $0 trust tax), dropping 2024 and keeping 2020 yields $6,790 tax in that column versus $6,053 if 2020 were dropped and 2024 kept ($737 difference in partial tax).
+- Who meets this: common
+- Code: `engine/src/federal/4970/lines.ts:96`
+- Note from the check: Verified in lines.ts:96-102: official texts are silent on breaking highest/lowest ties on line 14; engine drops the most recent tied year, changing partial tax when tied years have different brackets/statuses.
+
+**4970-F14** (high confidence). Line 17 instructions are unclear whether taxable income under $100,000 uses the IRS Tax Table (section 3(a)) or Tax Rate Schedules.
+
+- Text, `irs-4970-form-2025::sec::line-17::b01`: "Figure the income tax (excluding any alternative minimum tax (AMT)) on the income on line 16 using the tax rates in effect for your particular earlier tax year shown in each of the three columns. Use the Tax Rate Schedules, etc., as applicable."
+- Text, `usc-26-2025::sec::s3::a`: "(1) In general.—In lieu of the tax imposed by section 1, there is hereby imposed for each taxable year on the taxable income of every individual— (A) who does not itemize his deductions for the taxable year, and (B) whose taxable income for such taxable year does not exceed the ceiling amount, a tax determined under tables, applicable to such taxable year, which shall be prescribed by the Secretary"
+- Engine: rateScheduleTax (earlierYearTax.ts:27-37) uses the Tax Rate Schedules at all income levels including recomputed taxable income under $100,000, never the $50-increment Tax Table (even though line 18 as originally filed below $100,000 came from the Tax Table).
+- Effect: For a single filer with $50,000 recomputed line 16 taxable income in 2024 (22% bracket), the Tax Rate Schedule gives $6,053 whereas the 2024 Tax Table ($50,000–$50,050 midpoint $50,025) gives $6,059 (a $6 difference per computation year).
+- Who meets this: common
+- Code: `engine/src/federal/4970/earlierYearTax.ts:27`
+- Note from the check: Verified in earlierYearTax.ts:27-37 and QUESTIONS.md item 7: Line 17 ('Use the Tax Rate Schedules, etc., as applicable') is unclear on whether IRC § 3(a) Tax Tables apply below $100,000; engine always uses Tax Rate Schedules.
+
+**4970-F15** (high confidence). Line 20 instruction requiring separate section 904 limitation for domestic trusts lacks statutory or regulatory authority.
+
+- Text, `irs-4970-form-2025::sec::line-20::b01`: "If the accumulation distribution is from a domestic trust that paid foreign income taxes, the limitation on the foreign tax credit under section 904 is applied separately to the accumulation distribution."
+- Text, `usc-26-2025::sec::s667::d-1-C`: "the limitations under subpart A of part III of subchapter N shall be applied separately with respect to amounts added under subsection (b)(1)(C) to the taxable income of the beneficiary for such computation year."
+- Engine: Accepts a taxpayer-stated creditIncrease on line 20 (lines.ts:136, earlierYearReturn.ts:39-43) without computing section 904 limitations or separately limiting foreign tax credits for domestic trusts (IRC § 667(d)(1)(C) applies only to foreign trusts).
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/4970/lines.ts:136`
+- Note from the check: Line 20 instructions assert a separate § 904 limitation for domestic trusts that paid foreign taxes, with no statutory or regulatory basis (IRC § 667(d)(1)(C) applies only to foreign trusts).
+
+**4970-F16** (medium confidence). Line 20 instruction disallowing credit increases allowable as carrybacks or carryforwards has no statutory or regulatory text.
+
+- Text, `irs-4970-form-2025::sec::line-20::b01`: "However, don't treat as an increase the part of the credit that was allowable as a carryback or carryforward credit in the current or any preceding year other than the computation year."
+- Engine: Accepts a taxpayer-stated creditIncrease on line 20 (lines.ts:136, earlierYearReturn.ts:39-43) without checking whether any part of the credit increase was allowable as a carryback or carryforward in another year.
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/4970/lines.ts:136`
+- Note from the check: Line 20 instructions disallow credit increases allowable as carrybacks/carryforwards in other years with no statutory or regulatory text under IRC § 667 or 26 CFR.
+
+**4970-F17** (high confidence). 26 CFR § 1.666(c)-1A(a) contains an erroneous cross-reference to § 1.665(a)-1A(b) instead of § 1.665(d)-1A(b).
+
+- Text, `cfr-26-2025::sec::s1.666(c)-1a::a`: "The additional amount is equal to the "taxes imposed on the trust attributable to the undistributed net income" (as defined in § 1.665(a)-1A(b)) for such preceding taxable year, multiplied by a fraction"
+- Text, `cfr-26-2025::sec::s1.666(b)-1a::a`: "an additional amount equal to the "taxes imposed on the trust attributable to the undistributed net income" (as defined in § 1.665(d)-1A(b)) for such preceding taxable year is also deemed distributed under section 661(a)(2)."
+- Engine: Reads deemed-distributed trust taxes directly from the trustee's Schedule J (Form 1041) Part IV column (b) (lines.ts:71) and does not compute pro rata trust taxes under 26 CFR § 1.666(c)-1A(a).
+- Effect: no dollars
+- Who meets this: only with an input the engine lacks
+- Code: `engine/src/federal/4970/lines.ts:71`
+- Note from the check: Verified verbatim regulatory cross-reference error: 26 CFR § 1.666(c)-1A(a) cites § 1.665(a)-1A(b) instead of § 1.665(d)-1A(b) for 'taxes imposed on the trust attributable to the undistributed net income'.
+
+## Form 4972
+
+### Class 1: the texts agree and the engine does something else or less
+
+**4972-F1** (high confidence). Corrective distributions (Form 1099-R box 7 codes 8, P, and E) are not disqualified from Form 4972.
+
+- Text, `irs-4972-form-2025::sec::distributions-that-don-t-qualify-for::b02`: "• A corrective distribution of excess deferrals, excess contributions, excess aggregate contributions, or excess annual additions."
+- Text, `irs-1099r-inst-2025::sec::a-b-d-k-l-m-or-y::b01`: "8—Excess contributions plus earnings/excess deferrals (and/or earnings) taxable in 2025. Use Code 8 for a corrective IRA distribution under section 408(d)(4), unless Code P applies. Also, use this code for corrective distributions of excess deferrals, excess contributions, and excess aggregate contributions, unless Code P applies."
+- Text, `irs-1099r-inst-2025::sec::a-b-d-k-l-m-or-y::b02`: "E—Distributions under Employee Plans Compliance Resolution System (EPCRS)."
+- Engine: copies.ts:58-59 (fromIra) and line 125 only disqualify a Form 1099-R when box7IraSepSimple is true or box7 contains Roth IRA codes J, Q, or T. It never checks box7 for corrective distribution codes 8, P (already detected by isCorrectiveDistribution in engine/src/facts/kinds/retirementDistribution.ts:124 and disqualified in California Schedule G-1), or E (EPCRS excess annual additions). Moreover, Form 1040 (engine/src/federal/1040/resolveInfo.ts:182) routes code 8/P distributions to Form 1040 line 1h, causing double taxation when also taxed on Form 4972.
+- Effect: A $10,000 corrective distribution (Form 1099-R box 7 code 8) referenced in a lump-sum distribution fact electing the 10-year tax option is taxed on Form 1040 line 1h AND adds $550 of Form 4972 tax to Form 1040 line 16 ($550 double-tax overstatement). For a $10,000 code E excess annual additions distribution, the engine taxes it on Form 4972 at $550 instead of $2,200 at a 22% regular marginal rate ($1,650 understatement).
+- Who meets this: rare (pre-1936 participant with a corrective distribution Form 1099-R referenced in a lump-sum distribution fact)
+- Code: `engine/src/federal/4972/copies.ts:58`
+- Note from the check: Confirmed at copies.ts:58-59,125 and 1040/resolveInfo.ts:182-186: copies.ts checks only fromIra, omitting box 7 corrective distribution codes 8, P (already detected by isCorrectiveDistribution in retirementDistribution.ts:124 and checked by CA Schedule G-1), and E (EPCRS); codes 8/P are also routed to Form 1040 line 1h, causing double taxation.
+
+**4972-F2** (high confidence). QDRO alternate payee is not checked for the 5-year plan participation requirement.
+
+- Text, `irs-4972-form-2025::sec::distributions-that-don-t-qualify-for::b01`: "• A distribution made during the first 5 tax years that the participant was in the plan, unless it was made because the participant died."
+- Text, `irs-pub-575-2025::sec::w-4p-withholding-certificate-for-pension-or-annuity::b07`: "A spouse or former spouse who receives part of the benefits from a retirement plan under a QDRO reports the payments received as if they were a plan participant."
+- Engine: In partIAllows (copies.ts:46-55), participantFiveYears is checked only when receivedAs === 'participant'. For receivedAs === 'alternate_payee', line 54 returns !answers.priorElectionOwnPlan without checking participantFiveYears (or waiting when undefined). Although bindings.ts:46-53 marks Part I lines 3–5b unsupported for an alternate payee, Part II, Part III, worksheets, and Form 1040 line 16 tax are still computed and filed unguarded.
+- Effect: A QDRO alternate payee receiving a $50,000 lump-sum distribution from a living pre-1936 participant with under 5 tax years in the plan (participantFiveYears: false) is wrongly allowed the 10-year tax option: Form 4972 computes $5,870 tax instead of regular income tax (e.g., $11,000 at a 22% marginal rate), understating tax by $5,130.
+- Who meets this: rare (QDRO alternate payee of a living pre-1936 participant with fewer than 5 tax years of plan participation)
+- Code: `engine/src/federal/4972/copies.ts:54`
+- Note from the check: Confirmed at copies.ts:46-55 and bindings.ts:46-53: partIAllows skips participantFiveYears for receivedAs === 'alternate_payee', and bindings.ts guards only Part I lines 3-5b while Part II, Part III, line 30, Form 1040 lines 5a/5b, and Form 1040 line 16 compute and file unguarded.
+
+**4972-F3** (high confidence). Remaining federal estate tax deduction is silently lost when Part II is elected without Part III.
+
+- Text, `irs-4972-form-2025::sec::line-6::b02`: "Enter the remainder of the federal estate tax on line 18."
+- Text, `usc-26-2025::sec::s691::c-1`: "A person who includes an amount in gross income under subsection (a) shall be allowed, for the same taxable year, as a deduction an amount which bears the same ratio to the estate tax attributable to the net value for estate tax purposes of all the items described in subsection (a)(1)"
+- Text, `irs-1040sa-inst-2025::sec::other-itemized-deductions-2::b01`: "• Federal estate tax on income in respect of a decedent."
+- Engine: When a beneficiary elects Part II without Part III (capitalGainElection: true, tenYearOption: false) and records federalEstateTax > 0, lines.ts:178-205 subtracts the capital-gain share (federalEstateTax * lineC) from line 6, form.ts:38 skips Part III (leaving line 18 blank), line5.ts:69-81 guards deathBenefitExclusion > 0 (GAP_PART_II_EXCLUSION) but does not guard federalEstateTax > 0, and Schedule A line 16 (engine/src/federal/schedule-a/bindings.ts:39-59) does not include the remaining IRC § 691(c)(1) estate tax deduction.
+- Effect: An itemizing beneficiary with a $100,000 distribution ($20,000 box 3 capital gain, $80,000 ordinary income on Form 1040 line 5b) and $10,000 federal estate tax who elects Part II without Part III deducts $2,000 on Form 4972 line 6 while silently losing the remaining $8,000 estate tax deduction, overstating federal tax by $1,920 at a 24% marginal rate.
+- Who meets this: rare (itemizing beneficiary of a pre-1936 decedent whose estate paid federal estate tax and who elects Part II without Part III)
+- Code: `engine/src/federal/4972/line5.ts:69`
+- Note from the check: Confirmed at lines.ts:178-205, form.ts:38, line5.ts:69-81, and schedule-a/bindings.ts:39-59: Part II without Part III deducts the capital-gain share of federalEstateTax on line 6 while silently losing the remaining IRC § 691(c)(1) deduction, with no guard in line5.ts (which guards deathBenefitExclusion only) and no Schedule A line 16 entry.
+
+**4972-F4** (high confidence). Stale comments in QUESTIONS.md state California Schedule G-1, Form 1116, and Schedule 3 line 1 have no engine rules.
+
+- Text, `ca-540-sched-g1-inst-2025::sec::a-purpose::b01`: "If you received a qualified lump-sum distribution in 2025, and were born before January 2, 1936, you can use Schedule G-1, Tax on Lump-Sum Distributions, to figure your tax by special methods that may result in less tax."
+- Text, `irs-1116-inst-2025::sec::line-20::b01`: "Individuals. Enter the total of Form 1040, 1040-SR, or 1040-NR, line 16, and Schedule 2 (Form 1040), Part I, line 1z, less any tax included on line 16 from Form 4972."
+- Engine: engine/src/federal/4972/QUESTIONS.md item 12 (lines 74-78) states 'The engine has no rules for it' regarding California Schedule G-1, and item 13 (lines 80-83) states 'Form 1116 has no rules, and Schedule 3 line 1 is unsupported.' Both gaps no longer exist: California Schedule G-1 is implemented in engine/src/state/ca/schedule-g-1/, Form 1116 is implemented in engine/src/federal/1116/ (with returnAmounts.ts:174 subtracting form4972Tax), and Schedule 3 line 1 is implemented in engine/src/federal/schedule-3/bindings.ts:37.
+- Effect: no dollars
+- Who meets this: common (documentation comment only; does not affect computed returns)
+- Code: `engine/src/federal/4972/QUESTIONS.md:76`
+- Note from the check: Confirmed at QUESTIONS.md:74-83: items 12 and 13 state that CA Schedule G-1 and Form 1116 have no engine rules and Schedule 3 line 1 is unsupported, whereas all three are implemented (state/ca/schedule-g-1/, federal/1116/returnAmounts.ts:174, federal/schedule-3/bindings.ts:44).
+
+### Class 2: two texts disagree and the engine follows one
+
+**4972-F5** (high confidence). Form 4972 line 9 instructions and 26 CFR § 1.101-2(f)(1) disagree on death benefit exclusion for self-employed individuals.
+
+- Text, `irs-4972-form-2025::sec::line-9::b01`: "This exclusion applies to the beneficiaries or estates of common-law employees, self- employed individuals, and shareholder- employees who owned more than 2% of the stock of an S corporation."
+- Text, `cfr-26-2025::sec::s1.101-2::f-1`: "a payment pursuant to the provisions of any such plan by reason of the death of an individual who participated in such a plan as a self-employed individual immediately before his retirement or death to the beneficiary or estate of such individual does not qualify for the exclusion"
+- Engine: Follows Form 4972 line 9 instructions: lines.ts:167-171 and copies.ts:111-113 allow up to $5,000 of deathBenefitExclusion for any beneficiary without excluding self-employed plan participants (the regulation predates pre-repeal statutory amendments extending former § 101(b) to self-employed lump-sum distributions).
+- Effect: For a beneficiary of a self-employed participant who died before August 21, 1996 receiving a $10,000 lump-sum distribution under the 10-year tax option (no capital gain or annuity), Form 4972 instructions and the engine allow a $5,000 exclusion (line 30 tax = $280), whereas 26 CFR § 1.101-2(f)(1) allows $0 exclusion (line 30 tax = $550), a $270 difference.
+- Who meets this: rare (beneficiary of a self-employed plan participant who died before August 21, 1996)
+- Code: `engine/src/federal/4972/lines.ts:167`
+- Note from the check: Confirmed at lines.ts:167-171 and copies.ts:111-113: Form 4972 line 9 instructions allow the pre-1996 $5,000 death benefit exclusion for self-employed individuals whereas unamended 26 CFR § 1.101-2(f)(1) denies it; engine follows the instructions.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**4972-F6** (high confidence). Form 4972 face line 25 omits the multiple-recipient Step 5 exception when line 11 is zero.
+
+- Text, `irs-4972-form-2025::sec::face-part-iii::b02`: "If line 11 is zero, skip lines 26 through 28, enter this amount on line 29, and go to line 30"
+- Text, `irs-4972-form-2025::sec::specific-instructions::b04`: "Complete the following worksheet to figure the entry for Form 4972, line 29. A. Subtract line 28 from line 25 . B. Enter your percentage of the distribution from box 9a . . C. Multiply line A by line B. Enter here and on Form 4972, line 29."
+- Engine: Follows the Step 5 Multiple Recipients Worksheet (partIII.ts:144-156): when line 11 is zero (treating line 28 as 0) and box 9a is strictly between 0% and 100%, the engine still multiplies line 25 by the box 9a percentage on Step 5 before entering line 29.
+- Effect: For a 50% recipient of a $100,000 lump-sum distribution with no annuity (box 2a = $50,000, box 9a = 50%), line 25 is $14,470. The engine follows Step 5 and enters $7,235 on line 29; a literal reading of form face line 25 would enter $14,470 on line 29 ($7,235 higher tax).
+- Who meets this: rare (multiple non-trust recipients of a pre-1936 participant's lump-sum distribution with no annuity)
+- Code: `engine/src/federal/4972/partIII.ts:144`
+- Note from the check: Confirmed at partIII.ts:144-156: Form 4972 face line 25 directs carrying line 25 directly to line 29 when line 11 is zero without mentioning the Multiple Recipients Step 5 Worksheet; engine follows Step 5.
+
+**4972-F7** (high confidence). Instructions are unclear on allocating federal estate tax for multiple recipients on lines 6 and 18.
+
+- Text, `irs-4972-form-2025::sec::line-6::b01`: "Multiply the total federal estate tax paid on the lump-sum distribution (get this amount from the administrator of the deceased's estate) by the decimal on line C of the Death Benefit Worksheet."
+- Text, `irs-4972-form-2025::sec::line-6::b02`: "Then, use that result to reduce the amount in Form 1099-R, box 3, if you don't take the death benefit exclusion, or reduce line F of the Death Benefit Worksheet if you do. Enter the remaining capital gain on line 6."
+- Text, `irs-4972-form-2025::sec::line-6::b02`: "Enter the remainder of the federal estate tax on line 18."
+- Engine: Because Part II uses only the recipient's own box 3 share while Part III grosses up lines 8 and 11 to 100%, the instructions do not specify whether lines 6 and 18 use the recipient's proportional share or 100% of the federal estate tax. The engine marks all Part II, Part III, worksheet lines, and Form 4972 tax unsupported (GAP_SHARED_ESTATE_TAX, copies.ts:114-115) whenever recipientShare < 1 and federalEstateTax > 0.
+- Effect: For a 50% beneficiary of a $100,000 distribution (recipient box 3 = $10,000, line C = 0.2000) with $10,000 total federal estate tax, using 100% of estate tax reduces line 6 by $2,000 (line 7 = $1,600) vs $1,000 using the 50% share (line 7 = $1,800), a $200 Part II difference plus differing line 18 deductions; the engine guards this case as unsupported.
+- Who meets this: rare (multiple non-trust beneficiaries of a pre-1936 decedent whose estate paid federal estate tax)
+- Code: `engine/src/federal/4972/copies.ts:114`
+- Note from the check: Confirmed at copies.ts:114-115: instructions are unclear on allocating federal estate tax for multiple recipients between recipient-share Part II line 6 and grossed-up Part III line 18; engine guards the case via GAP_SHARED_ESTATE_TAX.
+
+**4972-F8** (high confidence). Instructions are silent on reporting NUA Worksheet line F and remaining death benefit exclusion when Part II is used without Part III.
+
+- Text, `irs-4972-form-2025::sec::how-to-report-the-distribution::b02`: "2. If you don't use Part III of Form 4972, but use Part II, report only the ordinary income portion of the distribution on Form 1040, 1040-SR, or 1040-NR, lines 5a and 5b; or on Form 1041, line 8."
+- Text, `irs-4972-form-2025::sec::line-8::b01`: "Add the amount from line F of the NUA Worksheet if you included NUA capital gain in the 20% capital gain election."
+- Text, `irs-4972-form-2025::sec::line-6::b01`: "The remaining allowable death benefit exclusion should be entered on line 9 if you choose the 10-year tax option."
+- Engine: When Part II is used without Part III, the instructions never state where to report NUA Worksheet line F (ordinary income portion of NUA) or the remaining death benefit exclusion (Death Benefit Worksheet line D minus line E), and give only one figure (box 2a minus box 3) for both lines 5a and 5b. The engine adds NUA Worksheet line F to Form 1040 line 5b (leaving line 5a at box 1 minus box 3, line5.ts:46-47) and marks Form 1040 lines 5a/5b unsupported when a death benefit exclusion is claimed with Part II alone (line5.ts:70-79).
+- Effect: With Part II alone and $10,000 on NUA Worksheet line F, adding line F to Form 1040 line 5b increases taxable income by $10,000 ($2,200 tax at a 22% marginal rate) compared to omitting it; with a death benefit exclusion and Part II alone, the engine marks lines 5a/5b unsupported.
+- Who meets this: rare (pre-1936 recipient electing Part II alone while also electing NUA inclusion or claiming a pre-1996 death benefit exclusion)
+- Code: `engine/src/federal/4972/line5.ts:47`
+- Note from the check: Confirmed at line5.ts:40-49,70-80: instructions are silent on reporting NUA Worksheet line F and remaining death benefit exclusion when Part II is used without Part III; engine adds NUA line F to Form 1040 line 5b and guards death benefit exclusion via GAP_PART_II_EXCLUSION.
+
+**4972-F9** (high confidence). Uncodified TRA 1986 § 1122(h) transition rules are absent from the 2025 IRC/CFR library, and 2025 Pub. 575 mis-cites IRC § 402(d).
+
+- Text, `irs-pub-575-2025::sec::lump-sum-distributions::b01`: "These individuals do not qualify for the 10-year averaging or capital-gain treatment under Internal Revenue Code section 402(d)."
+- Text, `usc-26-2025::sec::s402::d`: "(d) Taxability of beneficiary of certain foreign situs trusts.—For purposes of subsections (a), (b), and (c), a stock bonus, pension, or profit-sharing trust which would qualify for exemption from tax under section 501(a) except for the fact that it is a trust created or organized outside the United States shall be treated as if it were a trust exempt from tax under section 501(a)."
+- Engine: The engine implements the pre-January 2, 1936 cutoff, 5-year participation rule, once-after-1986 limit, 20% capital gain election, $70,000/$20,000/$10,000 minimum distribution allowance, and frozen 1986 15-bracket Tax Rate Schedule directly from the 2025 Form 4972 face and instructions (lines.ts:12-52, copies.ts:43-55, partIII.ts:116-129). The underlying statutory authority—uncodified TRA 1986 § 1122(h) and repealed pre-1996 IRC §§ 402(d)/(e) and 691(c)(5)—is not in the 2025 USC or 26 CFR library, and 2025 Pub. 575 erroneously cites current IRC § 402(d) (foreign situs trusts).
+- Effect: no dollars
+- Who meets this: common (applies to every Form 4972 return; statutory cross-check relies on Form 4972 face and instructions)
+- Code: `engine/src/federal/4972/lines.ts:36`
+- Note from the check: Extends 1040-F47 (TRA 1986 § 1122(h) library limit) with the distinct 2025 Pub. 575 error mis-citing current IRC § 402(d) (foreign situs trusts) and Form 4972's own uncodified/repealed 1986 Tax Rate Schedule, $70k/$20k/$10k minimum distribution allowance, and former IRC § 691(c)(5) rules (lines.ts:12-52, partIII.ts:116-129).
+
+**4972-F10** (medium confidence). Form 4972 Part I lines 3–5b are silent on QDRO alternate payees and how line 5a's once-after-1986 rule applies.
+
+- Text, `irs-4972-form-2025::sec::what-is-a-qualified-lump-sum::b01`: "If you are the spouse or former spouse of a plan participant who was born before January 2, 1936, and you received a qualified lump-sum distribution as an alternate payee under a qualified domestic relations order, you can use Form 4972 to figure the tax"
+- Text, `irs-4972-form-2025::sec::face-part-i::b01`: "5 a Did you use Form 4972 after 1986 for a previous distribution from your own plan? If "Yes," don't use this form for a 2025 distribution from your own plan"
+- Text, `irs-4972-form-2025::sec::how-often-you-can-use-form-4972::b01`: "After 1986, you can use Form 4972 only once for each plan participant."
+- Engine: Form 4972 allows a QDRO alternate payee to use the form, but Part I lines 3–5b ask only about a beneficiary or a plan participant ('your own plan') and do not explain how an alternate payee completes lines 3–5b or whether the once-after-1986 limit tracks the alternate payee's own plan or the participant's plan. The engine guards Part I lines 3–5b as unsupported (bindings.ts:46-53) and checks !answers.priorElectionOwnPlan in copies.ts:54, which blocks an alternate payee who previously used Form 4972 for their own plan even though the instructions state the limit is once per plan participant.
+- Effect: If a QDRO alternate payee previously used Form 4972 after 1986 for their own plan (priorElectionOwnPlan: true) and receives a $50,000 QDRO distribution from their former spouse's plan (no prior election for the former spouse), copies.ts:54 bars Form 4972 ($11,000 regular tax at 22% vs $5,870 10-year tax, a $5,130 difference).
+- Who meets this: rare (QDRO alternate payee of a pre-1936 participant who also had a prior post-1986 Form 4972 election)
+- Code: `engine/src/federal/4972/copies.ts:54`
+- Note from the check: Confirmed at copies.ts:54 and bindings.ts:46-53: Form 4972 Part I lines 3-5b are silent on QDRO alternate payees and how line 5a's once-after-1986 rule applies (alternate payee's own plan vs. participant's plan); engine guards lines 3-5b only and checks !answers.priorElectionOwnPlan in copies.ts:54.
 
 ## Form 5329
 
@@ -5319,6 +7449,432 @@ The instructions of these forms hold worked examples with their results. The mat
 - Code: `engine/src/federal/passThrough/basis.ts:281`
 - Note from the check: Verified: Line 23 instructions ('in proportion to its reduced basis') are ambiguous against Treas. Reg. section 1.1367-2(c)(2) (proportion to prior un-restored basis reduction, per section 1.1367-2(e) Example 2).
 
+## Form 7206
+
+### Class 1: the texts agree and the engine does something else or less
+
+**7206-F1** (high confidence). Multiple health plans under the same business double-count the business's earned income limit.
+
+- Text, `irs-7206-face-2025::sec::face-page-1::b01`: "Note: Use a separate Form 7206 for each trade or business under which an insurance plan is established."
+- Text, `irs-7206-inst-2025::sec::general-instructions::b06`: "If you have more than one health plan during the year and each plan is established under a different business, you must use a separate Form 7206 to figure each plan's net earnings limit."
+- Text, `usc-26-2025::sec::s162::l-2-A`: "exceeds the taxpayer's earned income (within the meaning of section 401(c)) derived by the taxpayer from the trade or business with respect to which the plan providing the medical care coverage is established."
+- Engine: Creates one separate Form 7206 copy per se_health_plan fact (spec.ts:15-18) without checking whether multiple plans share the same establishedUnder.factKey (businessKey), and sums each copy's independent line 14 (results.ts:96-109, 131-140). Each copy compares its own line 3 against the business's full line 13 earned income limit without aggregating premiums for that business or reducing later copies' line 13 by earlier copies' deductions.
+- Effect: A sole proprietor with one Schedule C business having a $10,000 line 13 earned income limit who records two plans established under that same business (e.g., an $8,000 medical plan and a $4,000 dental/vision or mid-year replacement plan, totaling $12,000) gets line 14 = $8,000 on Copy 1 and line 14 = $4,000 on Copy 2, carrying $12,000 to Schedule 1 line 17 instead of the $10,000 cap—overstating the deduction by $2,000 (and reducing QBI by $12,000 instead of $10,000).
+- Who meets this: common
+- Code: `engine/src/federal/7206/results.ts:96`
+- Note from the check: Confirmed in spec.ts:15-18, resolveInfo.ts:125, and results.ts:96-109, 131-140: separate Form 7206 copies per se_health_plan fact are never grouped or capped per businessKey, so multiple plans under the same business double-count line 13 and overstate Schedule 1 line 17 and the QBI reduction.
+
+**7206-F2** (high confidence). Disallowed premiums above Form 7206 line 13 are omitted from Schedule A line 1 without a guard.
+
+- Text, `irs-7206-inst-2025::sec::general-instructions::b09`: "However, any medical insurance payments not deductible on Schedule 1 (Form 1040), line 17, can be included as medical expenses on Schedule A (Form 1040) if you itemize deductions."
+- Text, `usc-26-2025::sec::s162::l-3`: "Any amount paid by a taxpayer for insurance to which paragraph (1) applies shall not be taken into account in computing the amount allowable to the taxpayer as a deduction under section 213(a)."
+- Text, `usc-26-2025::sec::s213::a`: "for medical care of the taxpayer, his spouse, or a dependent (as defined in section 152, determined without regard to subsections (b)(1), (b)(2), and (d)(1)(B) thereof), to the extent that such expenses exceed 7.5 percent of adjusted gross income."
+- Engine: Schedule A line 1 reads only the stated medical.expenses_total fact directly (schedule-a/bindings.ts:109), neither carrying over qualifying premiums disallowed by Form 7206's line 13 earned income limit (line 3 minus line 14) nor marking Schedule A line 1 unsupported when an itemizing return has line 14 < line 3. Because line 14 depends on computed Schedule C/F profit, Schedule SE line 13, line 6 ratio, and Form 2555 line 45, the disallowed excess cannot be known from raw inputs alone.
+- Effect: An itemizing single taxpayer with $60,000 AGI (7.5% floor = $4,500), $5,000 of other medical expenses, $10,000 of self-employed health premiums for themselves, and a $6,000 Schedule C line 13 cap deducts $6,000 on Form 7206 line 14; the remaining $4,000 is omitted from Schedule A line 1, leaving Schedule A line 4 at $500 instead of $4,500 and understating itemized deductions by $4,000.
+- Who meets this: common
+- Code: `engine/src/federal/schedule-a/bindings.ts:109`
+- Note from the check: Confirmed in schedule-a/resolveInfo.ts:273 and schedule-a/bindings.ts:109 (also acknowledged in 7206/QUESTIONS.md item 7): Schedule A line 1 reads only raw medical.expenses_total without carrying over qualifying excess premiums (line 3 minus line 14) or guarding Schedule A line 1 when an itemizing return has line 14 < line 3. Distinct from schedule-a-F9 (Class 4).
+
+### Class 2: two texts disagree and the engine follows one
+
+**7206-F4** (high confidence). Outdated Treas. Reg. § 1.401-10(c)(3)(ii) 30% earned-income cap conflicts with IRC § 401(c)(2)(A)(i) and Form 7206 line 4.
+
+- Text, `irs-7206-face-2025::sec::face-page-1::b02`: "4 Enter your net profit* and any other earned income** from the trade or business under which the insurance plan is established."
+- Text, `usc-26-2025::sec::s401::c-2-A-i`: "(i) only with respect to a trade or business in which personal services of the taxpayer are a material income-producing factor,"
+- Text, `cfr-26-2025::sec::s1.401-10::c-3-ii`: "his earned income is only that portion of the net profits from the trade or business which constitutes a reasonable allowance as compensation for personal services actually rendered. However, such individual's earned income cannot exceed 30 percent of the net profits of such trade or business."
+- Engine: Follows IRC § 401(c)(2)(A)(i) and Form 7206 line 4, entering 100% of Schedule C line 31 net profit (plans.ts:76) or Schedule F line 34 net farm profit minus exempt CRP (plans.ts:88) without applying the repealed 30% cap in Treas. Reg. § 1.401-10(c)(3)(ii).
+- Effect: For a business where both capital and personal services are material income-producing factors with $100,000 net profit and $35,000 in health premiums, Form 7206 line 4 and IRC § 401(c)(2)(A)(i) (engine) use $100,000 on line 4 (allowing the full $35,000 deduction), whereas outdated Treas. Reg. § 1.401-10(c)(3)(ii) caps earned income at 30% ($30,000 before SE tax), reducing the deduction by at least $5,000.
+- Who meets this: common
+- Code: `engine/src/federal/7206/plans.ts:76`
+- Note from the check: Confirmed: plans.ts:76, 88 follows IRC § 401(c)(2)(A)(i) and Form 7206 line 4 (100% of net profit), conflicting with unamended 26 CFR § 1.401-10(c)(3)(ii)'s repealed 30% earned-income cap when capital is a material factor.
+
+**7206-F5** (high confidence). Outdated Treas. Reg. § 1.401-10(c)(2)(iii) disregards own-behalf retirement plan contributions, conflicting with IRC § 401(c)(2)(A)(v) and Form 7206 lines 9–10.
+
+- Text, `irs-7206-face-2025::sec::face-page-1::b03`: "9 Enter the amount, if any, from Schedule 1 (Form 1040), line 16, self-employed SEP, SIMPLE, and qualified plans, attributable to the same trade or business in which the insurance plan is established"
+- Text, `usc-26-2025::sec::s401::c-2-A-v`: "(v) with regard to the deductions allowed by section 404 to the taxpayer, and"
+- Text, `cfr-26-2025::sec::s1.401-10::c-2-iii`: "In computing net earnings from self-employment for the purpose of determining earned income, a self-employed individual may disregard only deductions for contributions made on his own behalf under a qualified plan."
+- Engine: Follows IRC § 401(c)(2)(A)(v) and Form 7206 lines 9–10, subtracting Schedule 1 line 16 attributable to the business on line 9 from line 8 to compute line 10 (plans.ts:118-125, results.ts:39-42, lines.ts:119).
+- Effect: With $50,000 on line 8, a $10,000 Schedule 1 line 16 self-employed SEP/qualified plan deduction attributable to the business, and $45,000 of health insurance premiums, IRC § 401(c)(2)(A)(v) and Form 7206 (engine) reduce line 10 to $40,000 and cap line 14 at $40,000, whereas outdated Treas. Reg. § 1.401-10(c)(2)(iii) disregards own-behalf qualified plan contributions and leaves earned income at $50,000 (allowing a $45,000 deduction, $5,000 higher).
+- Who meets this: common
+- Code: `engine/src/federal/7206/lines.ts:119`
+- Note from the check: Confirmed: plans.ts:118-125, results.ts:39-42, and lines.ts:119 follow IRC § 401(c)(2)(A)(v) and Form 7206 lines 9–10 (subtracting Schedule 1 line 16), conflicting with unamended 26 CFR § 1.401-10(c)(2)(iii), which disregards own-behalf qualified plan contributions.
+
+**7206-F6** (high confidence). Form 7206 instructions overstate Schedule A eligibility for non-deductible medical insurance compared to IRC §§ 213(a), 213(d)(1)(D), and 402(l)(7).
+
+- Text, `irs-7206-inst-2025::sec::general-instructions::b09`: "However, any medical insurance payments not deductible on Schedule 1 (Form 1040), line 17, can be included as medical expenses on Schedule A (Form 1040) if you itemize deductions."
+- Text, `usc-26-2025::sec::s213::a`: "for medical care of the taxpayer, his spouse, or a dependent (as defined in section 152, determined without regard to subsections (b)(1), (b)(2), and (d)(1)(B) thereof), to the extent that such expenses exceed 7.5 percent of adjusted gross income."
+- Text, `usc-26-2025::sec::s402::l-7`: "(7) Coordination with medical expense deduction.—The amounts excluded from gross income under paragraph (1) shall not be taken into account under section 213."
+- Text, `usc-26-2025::sec::s213::d-1`: "In the case of a qualified long-term care insurance contract (as defined in section 7702B(b)), only eligible long-term care premiums (as defined in paragraph (10)) shall be taken into account under subparagraph (D)."
+- Engine: Schedule A line 1 reads only the stated medical.expenses_total fact (schedule-a/bindings.ts:109), neither automatically carrying over any disallowed Form 7206 premiums nor filtering out premiums ineligible under § 213.
+- Effect: For an itemizing taxpayer already above the 7.5% AGI medical floor who paid $4,000 in health premiums for a self-supporting 25-year-old non-dependent child (disallowed on Form 7206 by the earned-income limit) or $1,000 in qualified LTC premiums above the § 213(d)(10) age cap, the broad Form 7206 instruction wording implies those amounts can be included on Schedule A ($4,000 or $1,000 deduction), whereas IRC §§ 213(a) and 213(d)(1)(D) allow $0.
+- Who meets this: common
+- Code: `engine/src/federal/schedule-a/bindings.ts:109`
+- Note from the check: Confirmed: Form 7206 instructions broadly state that any medical insurance payments not deductible on Schedule 1 line 17 can be included on Schedule A, conflicting with IRC §§ 213(a) (non-dependent under-27 child, aligned with Pub. 502), 213(d)(1)(D) (LTC excess above age cap), and 402(l)(7) (excluded PSO distributions). Schedule A currently does not auto-carry disallowed Form 7206 premiums at all (see 7206-F2).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**7206-F7** (high confidence). IRC § 162(l)(5)(A) contains a wrong cross-reference to § 401(c)(1) and does not state whether the § 3121(a)(1) OASDI cap applies to S corporation wages.
+
+- Text, `usc-26-2025::sec::s162::l-5`: "(A) for purposes of this subsection, such individual's wages (as defined in section 3121) from the S corporation shall be treated as such individual's earned income (within the meaning of section 401(c)(1)),"
+- Text, `irs-7206-face-2025::sec::face-page-1::b03`: "11 Enter your Medicare wages (box 5 of Form W-2) from an S corporation in which you are a more- than-2% shareholder and in which the insurance plan is established"
+- Text, `usc-26-2025::sec::s3121::a-1`: "(1) in the case of the taxes imposed by sections 3101(a) and 3111(a) that part of the remuneration which, after remuneration (other than remuneration referred to in the succeeding paragraphs of this subsection) equal to the contribution and benefit base"
+- Engine: Follows Form 7206 line 11, using uncapped Form W-2 box 5 Medicare wages rounded to whole dollars and returning unsupported if box 5 is missing (plans.ts:92-99).
+- Effect: No dollars for the erroneous cross-reference (§ 401(c)(1) defines 'self-employed individual' while § 401(c)(2) defines 'earned income'). For the OASDI cap ambiguity, no dollars unless premiums exceed the 2025 OASDI wage base ($176,100), or unless S corporation wages exceed $176,100 and Form 2555 reduces the cap below premiums (e.g., $200,000 box 5 vs. $176,100 box 3 minus $130,000 Form 2555 exclusion with $50,000 premiums: $70,000 cap vs. $46,100 cap, a $3,900 difference; engine currently guards S corp + Form 2555 employment income as unsupported).
+- Who meets this: rare
+- Code: `engine/src/federal/7206/plans.ts:98`
+- Note from the check: Confirmed: IRC § 162(l)(5)(A) erroneously cites § 401(c)(1) instead of § 401(c)(2) for 'earned income' and refers to § 3121 wages without expressly stating whether the § 3121(a)(1) OASDI cap applies; plans.ts:98 follows Form 7206 line 11 (uncapped W-2 box 5 Medicare wages).
+
+**7206-F8** (high confidence). Statute and regulations are unclear on reducing S corporation Medicare wages by Form 2555 line 45 on lines 12–13.
+
+- Text, `irs-7206-face-2025::sec::face-page-1::b03`: "12 Enter any amount from Form 2555, line 45, attributable to the amount entered on line 4 or 11 above"
+- Text, `usc-26-2025::sec::s162::l-5`: "(A) for purposes of this subsection, such individual's wages (as defined in section 3121) from the S corporation shall be treated as such individual's earned income (within the meaning of section 401(c)(1)), and"
+- Text, `usc-26-2025::sec::s911::d-6`: "shall be allowed to the extent such deduction, exclusion, or credit is properly allocable to or chargeable against amounts excluded from gross income under subsection (a)."
+- Text, `cfr-26-2025::sec::s1.911-6::a-p3`: "For purposes of section 911 (d)(6) and this section only, deductions, exclusions, or credits which are not definitely related to any class of gross income shall not be allocable or chargeable to excluded amounts and are, therefore, deductible to the extent allowed by chapter 1 of the Code."
+- Engine: Follows Form 7206's line 13 = line 11 minus line 12 structure (lines.ts:149), entering 0 on line 12 when the S corporation shareholder's Form 2555 has no wages, noncash income, or allowances defined, and guarding the copy as unsupported whenever any of those employment-income fields is defined on Form 2555 (plans.ts:152-155).
+- Effect: For a >2% S corporation shareholder with $150,000 W-2 box 5 wages, $120,000 excluded on Form 2555 line 45, and $20,000 of health premiums: Form 7206 lines 12–13 leave a $30,000 cap (full $20,000 deduction), an unreduced § 3121 wages reading leaves a $150,000 cap (full $20,000 deduction), while pro-rata § 911(d)(6) disallowance disallows 80% ($16,000), leaving a $4,000 deduction ($16,000 lower); with $40,000 of premiums, Form 7206 caps at $30,000 while unreduced § 3121 wages allows $40,000 ($10,000 difference).
+- Who meets this: rare
+- Code: `engine/src/federal/7206/plans.ts:152`
+- Note from the check: Confirmed: IRC § 162(l)(5)(A) uses § 3121 wages (which do not exclude § 911(a) income) with no regulations under § 162(l)(5)(B), creating genuine statutory ambiguity against Form 7206 lines 12–13 and § 911(d)(6) / 26 CFR § 1.911-6(a). Engine follows Form 7206 and guards S corp plans with Form 2555 employment income as unsupported (plans.ts:152-155).
+
+**7206-F9** (high confidence). Statute and regulations are silent on Form 7206's multi-business SE tax apportionment (lines 5–7 excluding net losses).
+
+- Text, `irs-7206-face-2025::sec::face-page-1::b03`: "5 Enter the total of all net profits* from Schedule C (Form 1040), line 31; Schedule F (Form 1040), line 34; or Schedule K-1 (Form 1065), box 14, code A, plus any other income allocable to the profitable businesses."
+- Text, `irs-7206-face-2025::sec::face-page-1::b03`: "Don't include any net losses shown on these schedules"
+- Text, `usc-26-2025::sec::s164::f`: "(2) Deduction treated as attributable to trade or business.—For purposes of this chapter, the deduction allowed by paragraph (1) shall be treated as attributable to a trade or business carried on by the taxpayer which does not consist of the performance of services by the taxpayer as an employee."
+- Text, `cfr-26-2025::sec::s1.1402(a)-2::c`: "Thus, a loss sustained in one trade or business carried on by an individual will operate to offset the income derived by him from another trade or business."
+- Engine: Follows Form 7206 lines 5–7: sums only positive Schedule C and Schedule F net profits (flooring each business or farm at 0 to exclude losses, resolveInfo.ts:61-75), divides line 4 by line 5 on line 6 (lines.ts:57-60), and multiplies Schedule 1 line 15 by line 6 on line 7 (lines.ts:117).
+- Effect: With Schedule C Business A earning $40,000 (plan established here, $38,000 premiums), Schedule C Business B earning $60,000, and Schedule C Business C losing $20,000 (net SE income $80,000, Schedule 1 line 15 = $5,652): Form 7206 (engine) excludes the loss on line 5 ($100,000), allocates 40% ($2,261) on line 7, and yields line 8/14 = $37,739, whereas netting losses into the denominator ($80,000) would allocate 50% ($2,826) on line 7 and reduce the deduction by $565 to $37,174.
+- Who meets this: common
+- Code: `engine/src/federal/7206/resolveInfo.ts:61`
+- Note from the check: Confirmed: resolveInfo.ts:61-75 and lines.ts:57-60, 117 follow Form 7206 lines 5–7 excluding net losses from the line 5 denominator; neither 26 USC nor 26 CFR codifies multi-business § 164(f) SE tax apportionment.
+
+**7206-F10** (high confidence). Rules defining when a plan is 'established under your business' are absent from 26 USC and 26 CFR.
+
+- Text, `usc-26-2025::sec::s162::l-2-A`: "from the trade or business with respect to which the plan providing the medical care coverage is established."
+- Text, `irs-7206-inst-2025::sec::general-instructions::b02`: "• For self-employed individuals filing a Schedule C (Form 1040) or Schedule F (Form 1040), a policy can be either in the name of the business or in the name of the individual."
+- Text, `irs-7206-inst-2025::sec::general-instructions::b03`: "However, if the policy is in your name and you pay the premiums yourself, the S corporation must reimburse you and report the premium amounts in box 1 of Form W-2 as wages to be included in your gross income. Otherwise, the insurance plan won't be considered to be established under your business."
+- Engine: Follows the Form 7206 instructions by accepting Schedule C, Schedule F, and >2% S corporation plans via se_health_plan facts (relying on fact collection for policy-name, reimbursement, and W-2 box 1 rules, selfEmployedHealthPlan.ts:9-14) and guarding partnership plans as unsupported (plans.ts:104).
+- Effect: No dollars when taxpayers follow the Form 7206 instructions; the underlying IRS administrative rules (Notice 2008-1 / CCA guidance) governing individual-name policies, partnership reimbursement/K-1 guaranteed-payment reporting, and S corporation reimbursement/W-2 box 1 reporting are not codified in 26 USC or 26 CFR in the library.
+- Who meets this: common
+- Code: `engine/src/federal/7206/plans.ts:101`
+- Note from the check: Confirmed library limit: IRS administrative rules defining 'established under your business' (e.g., Notice 2008-1, Rev. Rul. 91-26) are not codified in 26 USC or 26 CFR; engine follows the Form 7206 instructions for Schedule C/F and S corp plans and guards partnerships (plans.ts:104).
+
+**7206-F11** (high confidence). Form 7206 face is silent on zero floors for negative Form 2555 line 45 (line 12) and negative earned income limit (line 14).
+
+- Text, `irs-7206-face-2025::sec::face-page-1::b03`: "12 Enter any amount from Form 2555, line 45, attributable to the amount entered on line 4 or 11 above"
+- Text, `irs-7206-face-2025::sec::face-page-1::b04`: "14 Self-employed health insurance deduction. Enter the smaller of line 3 or line 13 here"
+- Text, `usc-26-2025::sec::s162::l-2-A`: "exceeds the taxpayer's earned income (within the meaning of section 401(c)) derived by the taxpayer from the trade or business with respect to which the plan providing the medical care coverage is established."
+- Engine: Floors negative Form 2555 line 45 at 0 on line 12 (results.ts:62: atLeast(0, line45)) so a negative exclusion cannot raise line 13 above line 10, and floors line 14 at 0 (lines.ts:97: atLeast(0, Math.min(line3, line13))) so a negative line 13 yields a $0 deduction rather than a negative adjustment on Schedule 1 line 17.
+- Effect: With Form 2555 line 45 = -$2,000, line 10 = $10,000, and line 3 = $12,000, flooring line 12 at $0 caps line 14 at $10,000 instead of inflating it by $2,000 to $12,000. With line 13 = -$2,119 and line 3 = $5,000, flooring line 14 at $0 enters $0 on Schedule 1 line 17 instead of -$2,119 (which would increase AGI by $2,119).
+- Who meets this: rare
+- Code: `engine/src/federal/7206/results.ts:62`
+- Note from the check: Confirmed: Form 7206 face states no zero floor on line 12 (negative Form 2555 line 45, possible per Pub. 54 Ex. 4) or line 14 (negative line 13); engine floors both at 0 (results.ts:62, lines.ts:97, noted in 7206/QUESTIONS.md items 6 and 9).
+
+### Class 4: a possible loophole
+
+**7206-F12** (medium confidence). Stated healthPremiums is not cross-checked against S corporation W-2 box 1 or W-2 box 12 codes DD and FF on the return.
+
+- Text, `irs-7206-inst-2025::sec::general-instructions::b03`: "However, if the policy is in your name and you pay the premiums yourself, the S corporation must reimburse you and report the premium amounts in box 1 of Form W-2 as wages to be included in your gross income. Otherwise, the insurance plan won't be considered to be established under your business."
+- Text, `irs-7206-face-2025::sec::face-page-1::b01`: "• Amounts for any month you were eligible to participate in a health plan subsidized by your employer or your spouse's employer or the employer of either your dependent or your child who was under the age of 27 at the end of 2025."
+- Text, `irs-1040-inst-2025::sec::line-17::b03`: "A qualified small employer health reimbursement arrange- ment (QSEHRA) is considered to be a subsidized health plan main- tained by an employer."
+- Engine: Line 1 accepts stated healthPremiums directly (plans.ts:182) without checking two W-2 fields already present in W2FactValue (wages.ts:37, 47): (1) sCorporationPart (plans.ts:92-99) reads only W-2 box 5 and never checks whether W-2 box 1 is at least the claimed premiums (if box 1 < premiums, the premiums could not all have been included in box 1); and (2) nothing checks whether any taxpayer or spouse W-2 on the return reports box 12 code FF (QSEHRA) or code DD (employer-sponsored health coverage).
+- Effect: A more-than-2% S corporation shareholder with W-2 box 1 = $0, box 5 = $50,000, and stated healthPremiums = $12,000 (omitted from box 1) still receives an improper $12,000 deduction instead of $0; similarly, a self-employed taxpayer whose spouse's W-2 shows box 12 code FF (QSEHRA) or code DD for the full year receives an unchecked $12,000 deduction if stated in healthPremiums.
+- Who meets this: common
+- Code: `engine/src/federal/7206/plans.ts:92`
+- Note from the check: Confirmed: plans.ts:92-99 reads only W-2 box 5 and never checks w2.box1 >= healthPremiums (mathematically impossible for S corp box 1 inclusion when box1 < healthPremiums), nor checks W-2 box 12 codes FF (QSEHRA) or DD already present in W2FactValue (wages.ts:37, 47). Note that code DD can appear on an S corp's own W-2 or reflect partial-year employer coverage, while code FF signals employer-subsidized QSEHRA eligibility.
+
+## Form 7217
+
+### Class 1: the texts agree and the engine does something else or less
+
+**7217-F1** (high confidence). Multi-date chain passes unadjusted basis after section 751(b).
+
+- Text, `usc-26-2025::sec::s732::e`: "This section shall not apply to the extent that a distribution is treated as a sale or exchange of property under section 751(b) (relating to unrealized receivables and inventory items)."
+- Text, `cfr-26-2025::sec::s1.751-1::b-1-i`: "Certain distributions to which section 751(b) applies are treated in part as sales or exchanges of property between the partnership and the distributee partner, and not as distributions to which sections 731 through 736 apply."
+- Text, `irs-7217-inst-2025::sec::line-4::b01`: "Enter the adjusted basis of your interest in the partnership (outside basis) immediately before the distribution."
+- Engine: In form7217Chain (lines.ts:135-146), even when an earlier distribution date has section751bSale=true (setting section751bGap on that copy), the loop updates the carried outside basis via basisAfterDistribution(form.partI, distribution.completeLiquidation) (line9 - line10) and passes it to the next distribution date. In bindings.ts:56-65, computed() checks section751bGap only on the current copy, so later distribution dates from the same partnership with section751bSale=false print unguarded lines 4, 6-10, and Part II column (e) using the unadjusted basis.
+- Effect: A partner with $50,000 outside basis receives a non-liquidating March 1 section 751(b) distribution of inventory ($20,000 partnership basis, $30,000 FMV) in exchange for relinquishing other property ($10,000 partnership basis, $30,000 FMV), followed by a non-liquidating September 1 distribution of property ($40,000 partnership basis). Under section 751(b), outside basis drops by the $10,000 relinquished basis to $40,000, giving $40,000 on September 1 line 4, line 10, and Part II column (e); the engine passes $30,000 ($50,000 - $20,000) unguarded to September 1, understating allocated property basis by $10,000.
+- Who meets this: rare
+- Code: `engine/src/federal/7217/lines.ts:144`
+- Note from the check: Verified in lines.ts:135-146, resolveInfo.ts:20-27, and bindings.ts:56-65: form7217Chain advances carried basis via basisAfterDistribution even after a section751bSale=true copy, and computed() checks section751bGap only on the current copy, so later distribution dates print unguarded lines 4, 6-10, and Part II col. (e) (even if K-1 box 11 code L is present).
+
+**7217-F2** (high confidence). Line 4 uses full-year basis and defers cash.
+
+- Text, `irs-7217-face-2025::sec::face-part-i::b01`: "4 Adjusted basis of the partner's interest in the partnership immediately before the distribution"
+- Text, `irs-7217-inst-2025::sec::line-4::b01`: "Enter the adjusted basis of your interest in the partnership (outside basis) immediately before the distribution."
+- Text, `usc-26-2025::sec::s731::a`: "except to the extent that any money distributed exceeds the adjusted basis of such partner's interest in the partnership immediately before the distribution"
+- Text, `cfr-26-2025::sec::s1.731-1::a-1-ii`: "For the purposes of sections 731 and 705, advances or drawings of money or property against a partner's distributive share of income shall be treated as current distributions made on the last day of the partnership taxable year with respect to such partner."
+- Engine: partnerDistributions (partnerBasis.ts:329-335) sets line 4 of the first distribution date to partI(...).line7, which includes the full year's capital contributions, full-year net liability increase, and full-year positive K-1 income items rather than basis immediately before a non-draw mid-year distribution, and treats all Schedule K-1 box 19 code A cash distributions not on a Form 7217 (and any prior liability decreases) as year-end draws occurring after every Form 7217.
+- Effect: A partner with $10,000 beginning basis receives a $6,000 non-draw cash distribution in February (K-1 box 19 code A, no Form 7217), receives a non-liquidating April property distribution ($8,000 partnership basis, $0 cash), and earns $4,000 of partnership income in the second half of the year. Pre-distribution outside basis in April is $4,000 ($10,000 - $6,000), capping line 10 and Part II column (e) at $4,000; the engine computes line 4 as $14,000 ($10,000 + $4,000) and allocates $8,000 on line 10 and column (e), overstating distributed property basis by $4,000 (or understating line 7 gain by $1,000 if $5,000 cash accompanied the April distribution).
+- Who meets this: common
+- Code: `engine/src/federal/passThrough/partnerBasis.ts:332`
+- Note from the check: Verified in partnerBasis.ts:230-263 and 329-335: partnerDistributions feeds full-year Partner's Basis Worksheet line 7 (including full-year contributions, liability increases, and income) to Form 7217 line 4 and defers non-Form-7217 K-1 box 19 code A cash distributions and liability decreases until after every Form 7217 without a guard.
+
+**7217-F3** (high confidence). Mid-year section 752(b) line 7 gain bypasses guard.
+
+- Text, `irs-7217-inst-2025::sec::instructions-for-form-7217-12-2024-catalog-number-94871v::b02`: "This amount includes deemed distributions of money under section 752(b)."
+- Text, `irs-1065k1-inst-2025::sec::box-19-distributions::b01`: "Code A, however, doesn't include deemed distributions of money under section 752(b); see Code D, later."
+- Text, `irs-1065k1-inst-2025::sec::computation-of-section-737-gain::b03`: "Code D is used to report any deemed distributions of money to you resulting from a net decrease in your share of partnership liabilities and a net decrease in your individual liabilities by reason of the partnership's assumption of your individual liabilities under section 752(b) for the current tax year."
+- Text, `irs-1065k1-inst-2025::sec::box-19-distributions::b02`: "Generally, this gain is treated as gain from the sale of a capital asset and should be reported on Form 8949 and the Schedule D for your return."
+- Text, `cfr-26-2025::sec::s1.752-1::f`: "If, as a result of a single transaction, a partner incurs both an increase in the partner's share of the partnership liabilities (or the partner's individual liabilities) and a decrease in the partner's share of the partnership liabilities (or the partner's individual liabilities), only the net decrease is treated as a distribution from the partnership and only the net increase is treated as a contribution of money to the partnership."
+- Engine: Form 7217 computes line 7 = line 5c - line 6 (lines.ts:49) without feeding Form 8949 or Schedule D, relying on partnerBasisGaps (partnerBasis.ts:410) to mark the K-1 unsupported when Partner's Basis Worksheet line 11b > 0. Because line 10 of the worksheet reads K-1 box 19 code A (excluding section 752(b) deemed distributions) and year-end net liability decrease line 9a rather than checking whether any Form 7217 has line 7 > 0, a mid-year section 752(b) deemed distribution on line 5a offset by a separate later-year liability increase leaves worksheet line 11b at $0 and fires no guard.
+- Effect: A partner with $2,000 outside basis and $10,000 starting liabilities receives a March property distribution ($4,000 partnership basis) with a $5,000 section 752(b) deemed distribution on line 5a, and in October the partnership incurs $5,000 of new debt so ending liabilities return to $10,000 (K-1 box 19 code C = $4,000, no code A or code D). Form 7217 reports line 7 = $3,000 gain and checks line 8 Yes, but worksheet line 11b is $0, so no unsupported gap fires and the $3,000 capital gain is silently omitted from Form 8949, Schedule D, and Form 1040.
+- Who meets this: rare
+- Code: `engine/src/federal/passThrough/partnerBasis.ts:410`
+- Note from the check: Verified in lines.ts:49 and partnerBasis.ts:244-262, 403-414: partnerBasisGaps checks only Partner's Basis Worksheet line11b > 0 (from K-1 box 19 code A and year-end net liability decrease line 9a) rather than whether any Form 7217 has line 7 > 0, so a mid-year section 752(b) deemed distribution gain on Form 7217 line 7 offset by a later liability increase (or with Item K1 omitted) fires no guard and is silently omitted from Form 8949, Schedule D, and Form 1040.
+
+### Class 2: two texts disagree and the engine follows one
+
+**7217-F4** (high confidence). Line 5b full FMV vs section 731(c)(3)(B) reduction.
+
+- Text, `irs-7217-face-2025::sec::face-part-i::b01`: "b Fair market value of marketable securities (as defined in section 731(c)) received in the distribution"
+- Text, `irs-7217-inst-2025::sec::line-5b::b01`: "Enter the fair market value of the marketable securities (as defined in section 731(c)) you received in the distribution. The partnership will report this information to you on your Schedule K-1 (Form 1065), box 19, code A."
+- Text, `irs-1065k1-inst-2025::sec::box-19-distributions::b01`: "For marketable securities that are treated as money, the partnership will use code A in box 19 to report its marketable securities at their FMVs on the date of distribution reduced (but not below zero) by the reduction amount in section 731(c)(3)(B)."
+- Text, `usc-26-2025::sec::s731::c-3-B`: "In the case of a distribution of marketable securities to a partner, the amount taken into account under paragraph (1) shall be reduced (but not below zero) by the excess (if any) of— (i) such partner's distributive share of the net gain"
+- Text, `cfr-26-2025::sec::s1.731-2::j-ex5`: "The amount of the distribution that is treated as money is reduced under section 731(c)(3)(B) and paragraph (b)(2) of this section by $15 (one-half of $30 net gain in Security X). As a result, A recognizes $5 of gain under section 731(a)"
+- Engine: securitiesValueOf (lines.ts:99-107) follows IRC section 731(c)(3)(A)-(B), Reg. section 1.731-2(b)(2), and Schedule K-1 box 19 code A instructions rather than the literal Form 7217 face/instructions: it excludes securities not treated as money (classified as kind='other') and subtracts each security's section731cReduction (floored at zero per security) from its fair market value before summing for line 5b, while keeping full FMV in Part II column (d).
+- Effect: In Reg. section 1.731-2(j), Example 5 (equal partner with $100 outside basis receives a marketable security with $120 FMV, $90 partnership basis, and $15 section 731(c)(3)(B) reduction alongside other property), the engine puts $105 on line 5b and $5 gain on line 7; following the literal Form 7217 face/instructions (unreduced FMV) would put $120 on line 5b and $20 gain on line 7 ($15 higher gain).
+- Who meets this: rare
+- Code: `engine/src/federal/7217/lines.ts:99`
+- Note from the check: Verified in lines.ts:99-107 (and DECISIONS.md 7217-1): literal Form 7217 face and line 5b instructions enter unreduced FMV of section 731(c) marketable securities, whereas IRC section 731(c)(3)(A)-(B), Reg. section 1.731-2(b)(2) & (j) Ex. 5, and K-1 box 19 code A instructions exclude excepted securities and apply the section 731(c)(3)(B) reduction; engine follows the statute/regulation/K-1 and prints Form 7217 line 5b and line 7 unguarded.
+
+**7217-F5** (high confidence). Line 10 hot-assets-only liquidation vs section 731(a)(2).
+
+- Text, `irs-7217-face-2025::sec::face-part-i::b02`: "For a liquidating distribution, enter the amount from line 9. Line 10 should equal the total of Part II, line B, column (e)"
+- Text, `irs-7217-inst-2025::sec::line-10::b01`: "For a liquidating distribution, enter the amount from line 9. This is the aggregate amount of basis to be allocated to the distributed property (other than money). The amount entered on line 10 should equal the total amount of Part II, line B, column (e)."
+- Text, `usc-26-2025::sec::s732::c-1`: "(A)(i) first to any unrealized receivables (as defined in section 751(c)) and inventory items (as defined in section 751(d)) in an amount equal to the adjusted basis of each such property to the partnership"
+- Text, `usc-26-2025::sec::s731::a`: "upon a distribution in liquidation of a partner's interest in a partnership where no property other than that described in subparagraph (A) or (B) is distributed to such partner, loss shall be recognized to the extent of the excess of the adjusted basis of such partner's interest in the partnership"
+- Text, `cfr-26-2025::sec::s1.732-1::c-4-ex4`: "The cash distribution reduces C's basis to $8,000, which can be allocated only to the extent of $6,000 to the inventory items. The remaining $2,000 basis, not allocable to the distributed property, constitutes a capital loss to partner C under section 731(a)(2)."
+- Engine: On line 10 (lines.ts:53), the engine unguardedly follows the Form 7217 face and instructions by setting line10 = line9 for every liquidating distribution, even when only unrealized receivables and/or inventory are distributed and line 9 exceeds line 3. On Part II column (e) and line B column (e) (allocation.ts:146), the engine refuses to step up Group 1 hot assets and guards those fields as unsupported because it does not report the resulting section 731(a)(2) capital loss. (Separately, the engine correctly follows IRC section 732(b) and line 9 by subtracting cash rather than the drafting error in calculating-the-amounts-in-column::b02 that omits 'reduced by any money distributed'.)
+- Effect: In Reg. section 1.732-1(c)(4), Example 4 ($9,000 outside basis, $1,000 cash, and inventory with $6,000 partnership basis in complete liquidation), the engine prints $8,000 on line 10 unguarded (while guarding Part II column (e) as unsupported), whereas IRC sections 732(c)(1)(A)(i) and 731(a)(2) cap allocable basis in the inventory at $6,000 and recognize a $2,000 capital loss.
+- Who meets this: rare
+- Code: `engine/src/federal/7217/lines.ts:53`
+- Note from the check: Verified in lines.ts:53, bindings.ts:126, and allocation.ts:146: in a hot-assets-only liquidation where line 9 > line 3, line 10 unguardedly follows Form 7217 face and instructions (line 10 = line 9) while Part II col. (e) is guarded as unsupported, conflicting with IRC sections 732(c)(1)(A)(i), 731(a)(2), and Reg. section 1.732-1(c)(3)-(4) Ex. 4.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**7217-F6** (medium confidence). Line 8 U.S. tax test is silent.
+
+- Text, `irs-7217-face-2025::sec::face-part-i::b01`: "8 Is U.S. tax required to be paid on the gain entered on line 7? Yes No"
+- Text, `irs-7217-inst-2025::sec::line-8::b01`: "Check the box to indicate whether you were required to pay any U.S. tax on the gain entered on line 7, if any, as a result of a distribution of money in excess of your outside basis."
+- Engine: In bindings.ts:121-124, whenever line 7 is greater than zero, the engine unconditionally checks line 8 Yes and never checks No (leaving both boxes blank when line 7 is zero), treating every Form 1040 individual filer as subject to U.S. tax on the gain without checking whether offsetting capital losses, deductions, or the 0% long-term capital gain rate eliminate tax on the gain.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/7217/bindings.ts:121`
+- Note from the check: Verified in bindings.ts:121-124: Form 7217 line 8 instructions are silent on whether 'required to pay any U.S. tax on the gain' tests U.S. taxable status or actual incremental tax owed after offsetting capital losses, deductions, or the 0% LTCG rate; engine unconditionally checks Yes whenever line 7 > 0.
+
+**7217-F7** (high confidence). Line 9 section 737 ordering and Reg. 1.737-3(b).
+
+- Text, `irs-7217-face-2025::sec::face-part-i::b02`: "9 Partner's basis in partnership interest reduced by cash received in the distribution. Subtract line 5a from line 4. If zero or less, enter -0-."
+- Text, `irs-7217-face-2025::sec::face-part-i::b02`: "See instructions if you recognized gain under section 737 as a result of the distribution"
+- Text, `irs-7217-inst-2025::sec::line-9::b01`: "Include any gain you recognized under section 737 as a result of the distribution. The partnership will report information concerning distributions of section 737 property to you on your Schedule K-1 (Form 1065), box 19, code B."
+- Text, `usc-26-2025::sec::s737::c`: "The adjusted basis of a partner's interest in a partnership shall be increased by the amount of any gain recognized by such partner under subsection (a). For purposes of determining the basis of the distributed property (other than money), such increase shall be treated as occurring"
+- Text, `cfr-26-2025::sec::s1.737-3::b`: "The distributee partner's adjusted tax basis in distributed property that the partner previously contributed to the partnership is determined as if it were distributed in a separate and independent distribution prior to the distribution that is subject to section 737 and § 1.737-1."
+- Engine: When Schedule K-1 includes box 19 code B, partnerBasis.ts:167 guards lines 4 and 6-10 as unsupported. However, lines.ts:51 computes line9 = atLeast(0, line4 - line5a) + roundDollars(input.section737Gain) (flooring line4 - line5a at zero before adding section737Gain, without separating previously contributed property under Reg. section 1.737-3(b)) and runs unguarded if section737Gain is provided on a distribution fact without box 19 code B.
+- Effect: If a partner with $2,000 outside basis receives $5,000 cash and $10,000-basis property and recognizes $4,000 section 737 gain (entered without K-1 box 19 code B), flooring before adding section 737 gain (as lines.ts:51 does) gives line 9 = $4,000, whereas adding section 737 gain to line 4 before subtracting cash gives line 9 = $1,000 ($3,000 difference in allocated property basis). If previously contributed property is distributed in the same transaction, Reg. section 1.737-3(b)(2) also excludes it from the $4,000 basis increase.
+- Who meets this: rare
+- Code: `engine/src/federal/7217/lines.ts:51`
+- Note from the check: Verified in lines.ts:51 and partnerBasis.ts:167: Form 7217 line 9 instructions are unclear on zero-floor ordering relative to section 737 gain when cash exceeds outside basis and cannot separate previously contributed property under Reg. section 1.737-3(b)(2); K-1 box 19 code B is guarded, but lines.ts:51 runs unguarded if section737Gain is provided on a distribution fact without code B.
+
+**7217-F8** (high confidence). Part II line A dangling 'See instructions' reference.
+
+- Text, `irs-7217-face-2025::sec::face-part-ii::b01`: "A If applicable, enter any totals from any attached Parts II. See instructions"
+- Text, `irs-7217-inst-2025::sec::part-ii-allocation-of-basis-of::b01`: "Complete as many copies of Part II as necessary."
+- Engine: In bindings.ts:164-175, the engine leaves Part II line A columns (b), (d), and (e) blank when the distribution has 30 or fewer properties, and marks all three columns unsupported when there are more than 30 properties (while Part II line B still sums all distributed properties).
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/7217/bindings.ts:164`
+- Note from the check: Verified in bindings.ts:164-175: Form 7217 Part II line A face carries a dangling 'See instructions' cross-reference with no corresponding line A instruction in the Form 7217 instructions (engine leaves line A blank for <= 30 properties and guards > 30 as unsupported).
+
+## Form 8082
+
+### Class 1: the texts agree and the engine does something else or less
+
+**8082-F1** (high confidence). Direct K-1 credits ignore Form 8082 inconsistency.
+
+- Text, `irs-8082-inst-2025::sec::general-instructions::b02`: "Use Form 8082 to notify the IRS of any inconsistency between your tax treatment of an item and the way the pass-through entity treated and reported the same item on its return."
+- Text, `irs-8082-inst-2025::sec::part-ii-inconsistent-or-administrative::b01`: "you'll include Form 8082 with your return (for example, Form 1065, Form 1120-S), prepare your return using the treatment or amounts you determine are correct, and do the following."
+- Text, `cfr-26-2025::sec::s301.6222-1::c-1`: "Paragraphs (a) and (b) of this section (regarding the consistent treatment of partnership-related items and the effect of inconsistent treatment) do not apply to partnership-related items identified as inconsistent (or that may be inconsistent) in a statement that the partner provides to the IRS"
+- Engine: passThrough/routing.ts:268-302 guards a received K-1 reported inconsistently on Form 8082 by marking it unsupported and clearing allowed items in routeEntities, but k1EntitiesWithRoute (passThrough/receipts.ts:181-185) reads entitiesOnReturn(inputs) before routeEntities without checking entity.reportedDifferently. Form 3800 (3800/sources.ts:293) and pass-through credit forms (such as Forms 5884, 6478, 6765, 8586, and 8911) read K-1 credits directly via k1EntitiesWithRoute, passThroughEntitiesOnReturn, or readK1Facts, so an inconsistent K-1 credit silently flows onto Form 3800 and Form 1040 Schedule 3 at its printed K-1 amount with no override and no unsupported guard.
+- Effect: A partner receives a Schedule K-1 (Form 1065) showing a $10,000 work opportunity credit (box 15 code J) and files Form 8082 reporting $6,000 in column (d) (column (e) = ($4,000)). Because Form 3800 reads K-1 credits via k1EntitiesWithRoute without checking reportedDifferently, Form 3800 and Form 1040 Schedule 3 still claim the printed $10,000 credit unguarded instead of $6,000 (or unsupported), understating tax by $4,000.
+- Who meets this: rare
+- Code: `engine/src/federal/passThrough/receipts.ts:181`
+- Note from the check: Verified in passThrough/receipts.ts:181-185, passThrough/routing.ts:268-302, 3800/sources.ts:197-220,293-296, and 8082/QUESTIONS.md:37: k1EntitiesWithRoute reads entitiesOnReturn(inputs) before routeEntities without checking entity.reportedDifferently, so Form 3800 and ~20 credit forms claim printed K-1 credits unguarded even when Form 8082 reports a received K-1 inconsistently.
+
+**8082-F2** (high confidence). REMIC BBA election-out not blocked.
+
+- Text, `irs-8082-inst-2025::sec::who-may-not-file::b03`: "• If you're a residual interest holder in a REMIC with a tax year beginning after 2017 that has an election out of BBA in effect pursuant to section 6221(b)."
+- Text, `usc-26-2025::sec::s860f::e`: "For purposes of subtitle F, a REMIC shall be treated as a partnership (and holders of residual interests in such REMIC shall be treated as partners)."
+- Text, `usc-26-2025::sec::s6221::b-1`: "(1) In general.—This subchapter shall not apply with respect to any partnership for any taxable year if— (A) the partnership elects the application of this subsection for such taxable year"
+- Engine: resolveInfo.ts:52 evaluates const elected = entityType === "bba_partnership" && value.electedOutOfBba === true, omitting entityType === "remic". When a notice specifies entityType: "remic" and electedOutOfBba: true, gap remains undefined; for a non-monetary notice (otherExplanations) or a treatment-only Part II item (treatmentWrong: true), Form 8082 files cleanly with no unsupported gap, and even for monetary items Part I, Part II columns (a)-(c), and Part III print rather than returning ELECTED_OUT.
+- Effect: no dollars (Form 8082 is filed for a REMIC that elected out of BBA under section 6221(b), contrary to who-may-not-file::b03)
+- Who meets this: rare
+- Code: `engine/src/federal/8082/resolveInfo.ts:52`
+- Note from the check: Verified in resolveInfo.ts:52 and facts/kinds/inconsistentTreatment.ts:27-34,70-91: elected checks only entityType === "bba_partnership" && value.electedOutOfBba === true, omitting entityType === "remic" despite IRC §§ 860F(e), 6221(b) and irs-8082-inst-2025::sec::who-may-not-file::b03.
+
+**8082-F3** (high confidence). Part III mislabels unreceived foreign trust/K-3 statements.
+
+- Text, `irs-8082-inst-2025::sec::part-iii-explanations::b01`: "enter as the explanation, "Schedule K-1 (Schedule K-3, Schedule Q, and/or foreign trust statement) not received.""
+- Text, `irs-8082-inst-2025::sec::part-iii-explanations-2::b01`: "If the pass-through entity didn't give you a Schedule K-1, Schedule K-3 (and the pass-through entity was required to provide one to you according to the instructions for Schedule K-2), Schedule Q, and/or foreign trust statement by the time you're required to file your tax return"
+- Engine: lines.ts:186-188 checks if (value.k1Status === "not_received") return entityType === "remic" ? "Schedule Q not received." : "Schedule K-1 not received.";. Even though the comment at lines.ts:174-177 quotes Schedule K-3 and foreign trust statement, the code has no distinction for foreign trust statements (entityType: "trust") or Schedule K-3 and unconditionally prints "Schedule K-1 not received." in Part III.
+- Effect: no dollars (prints an inaccurate prescribed Part III statement claiming Schedule K-1 was not received when the missing document is a foreign trust statement or Schedule K-3)
+- Who meets this: rare
+- Code: `engine/src/federal/8082/lines.ts:186`
+- Note from the check: Verified in lines.ts:186-188 and facts/kinds/inconsistentTreatment.ts:41: statusExplanation emits only "Schedule Q not received." (REMIC) or "Schedule K-1 not received." (all others) whenever k1Status === "not_received", printing an inaccurate IRS-prescribed Part III notice statement for unreceived foreign trust statements (entityType: "trust") or Schedule K-3.
+
+**8082-F4** (medium confidence). Missing BBA partnership NAP exclusion check.
+
+- Text, `irs-8082-inst-2025::sec::who-may-not-file::b02`: "• If you're a partner and the BBA partnership in which you're an investor has received a notice of administrative proceeding, a Form 8082 with respect to inconsistent treatment of partnership items from that BBA partnership can't be filed."
+- Text, `cfr-26-2025::sec::s301.6222-1::c-5`: "After a notice of administrative proceeding with respect to a partnership taxable year has been mailed by the IRS under section 6231, a partner may not notify the IRS the partner is treating a partnership-related item on the partner's return inconsistently"
+- Engine: InconsistentTreatmentFactValue (facts/kinds/inconsistentTreatment.ts:70-91) and resolve8082Info (federal/8082/resolveInfo.ts:45-64) take no input and perform no check for whether the BBA partnership has been mailed or received a notice of administrative proceeding (NAP). A partner in a BBA partnership subject to a NAP can file Form 8082 unguarded.
+- Effect: no dollars on Form 8082 itself (files a prohibited notice that is invalid under Reg. § 301.6222-1(c)(5) and does not block immediate math-error assessment under IRC § 6222(b))
+- Who meets this: rare
+- Code: `engine/src/federal/8082/resolveInfo.ts:52`
+- Note from the check: Verified in resolveInfo.ts:45-64, facts/kinds/inconsistentTreatment.ts:70-91, and 8082/QUESTIONS.md:25: no input or guard checks whether the BBA partnership has been mailed/received a notice of administrative proceeding (NAP) under IRC § 6231 and 26 CFR § 301.6222-1(c)(5) (who-may-not-file::b02), allowing a prohibited notice to file unguarded.
+
+**8082-F5** (medium confidence). Missing single-holder REMIC exclusion check.
+
+- Text, `irs-8082-inst-2025::sec::who-may-not-file::b03`: "• If you're a residual interest holder and your REMIC had no more than one residual interest holder at any one time during the tax year."
+- Text, `cfr-26-2025::sec::s1.860f-4::a`: "A REMIC is not subject, however, to the rules of subchapter C of chapter 63 of the Internal Revenue Code, relating to the treatment of partnership items, for a taxable year if there is at no time during the taxable year more than one holder of a residual interest in the REMIC."
+- Engine: InconsistentTreatmentFactValue accepts entityType: "remic", and resolveInfo.ts:45-64 does not ask or check whether the REMIC had more than one residual interest holder during the tax year. For non-monetary (otherExplanations) or treatment-only items, Form 8082 files cleanly with no unsupported gap (monetary items are indirectly guarded by NO_K1_ON_RETURN in lines.ts:138).
+- Effect: no dollars (Form 8082 is filed for a single-holder REMIC excluded from subchapter C under Reg. § 1.860F-4(a))
+- Who meets this: rare
+- Code: `engine/src/federal/8082/resolveInfo.ts:52`
+- Note from the check: Verified in resolveInfo.ts:45-64, facts/kinds/inconsistentTreatment.ts:27-34,70-91, and 8082/QUESTIONS.md:25: entityType: "remic" is accepted with no input or guard for whether the REMIC had more than one residual interest holder during the tax year under 26 CFR § 1.860F-4(a) (who-may-not-file::b03), allowing non-monetary and treatment-only notices to file unguarded.
+
+**8082-F6** (medium confidence). Missing audited Form 8986 exclusion check.
+
+- Text, `irs-8082-inst-2025::sec::general-instructions::b01`: "Note: A partner is bound to finally determined adjustments on Form 8986 resulting from a BBA partnership audit and may not use Form 8082 to report the items differently."
+- Text, `cfr-26-2025::sec::s301.6226-1::e`: "Accordingly, a partner may not treat any partnership-related items (as defined in § 301.6241-1(a)(6)(ii)) reflected on a statement described in § 301.6226-2 on the partner's return inconsistently with how those items are treated on the statement that is filed with the IRS."
+- Engine: The engine accepts form_8986.* facts including submitter values "audited_partnership" and "pass_through_of_audited" (facts/kinds/partnershipAdjustment.ts:22-23), but resolve8082Info (federal/8082/resolveInfo.ts:45-64) never inspects form_8986.* facts and InconsistentTreatmentFactValue has no guard for audit Form 8986 adjustments. While monetary items without a k1Key hit NO_K1_ON_RETURN (lines.ts:138), treatment-only and non-monetary notices file unguarded.
+- Effect: no dollars on Form 8082 itself (files a prohibited notice for binding section 6226 audit adjustments)
+- Who meets this: rare
+- Code: `engine/src/federal/8082/resolveInfo.ts:45`
+- Note from the check: Verified in resolveInfo.ts:45-64 and facts/kinds/partnershipAdjustment.ts:22-23,80-115: the engine ingests audited BBA partnership form_8986.* facts (submitter: "audited_partnership" | "pass_through_of_audited"), but resolve8082Info never inspects form_8986.* or guards against filing Form 8082 for binding section 6226 audit adjustments barred by 26 CFR § 301.6226-1(e) and general-instructions::b01.
+
+### Class 2: two texts disagree and the engine follows one
+
+**8082-F8** (high confidence). BBA AAR instructions omit 26 CFR section 301.6225-1(e)(3)(ii) and (f)(3) exceptions for partnership chapter 1 liability and prior IU decreases.
+
+- Text, `irs-8082-inst-2025::sec::figuring-the-iu::b01`: "After grouping, subgrouping, and netting the adjustments, the result of netting with respect to any grouping or subgrouping that includes a particular partnership adjustment is a net negative adjustment or the IU calculation results in an amount that is zero or less than zero."
+- Text, `irs-8082-inst-2025::sec::step-5-determine-the-highest-tax-rate-in-effect::b01`: "A net negative adjustment, including net negative adjustments resulting from a"
+- Text, `irs-8082-inst-2025::sec::step-5-determine-the-highest-tax-rate-in-effect::b02`: "credit reallocation adjustment, will be treated as an adjustment that doesn't result in an IU."
+- Text, `irs-8082-inst-2025::sec::steps-in-figuring-the-iu::b03`: "A change made to a previously reported IU (for example, an IU reported on a prior AAR by the partnership) is placed in the credit grouping and isn't permitted to be pushed out to the partners, as it is a liability of the partnership."
+- Text, `cfr-26-2025::sec::s301.6225-1::e-3-ii-p2`: "A net negative adjustment to a tax, penalty, addition to tax, or additional amount for which the partnership is liable under chapter 1 or an adjustment to any imputed underpayment calculated by the partnership for the taxable year is not an adjustment described in paragraph (f) of this section (adjustments that do not result in an imputed underpayment)."
+- Text, `cfr-26-2025::sec::s301.6225-1::f-1`: "(ii) The calculation under paragraph (b)(1) of this section results in an amount that is zero or less than zero, unless paragraph (f)(3) of this section applies."
+- Text, `cfr-26-2025::sec::s301.6225-1::f-3-ii-B`: "In this case, the imputed underpayment is zero, but the adjustments included in the recalculation and the remaining net negative adjustment(s) excluded from the recalculation under paragraph (f)(3)(ii)(A) of this section are not adjustments that do not result in an imputed underpayment subject to treatment as described in paragraph (f)(2) of this section."
+- Engine: The engine prepares Form 8082 only as an individual taxpayer's notice of inconsistent treatment and does not prepare BBA partnership AARs or compute imputed underpayments; line 1(b) and items A through E are always blank (undefined), so the engine implements neither rule.
+- Effect: Under 26 CFR section 301.6225-1(h)(13) Example 13, a BBA partnership with +$100 ordinary income (at 40% = $40), a -$20 credit adjustment (taken into account), and a -$25 decrease to partnership chapter 1 tax liability has an initial IU of $40 - $20 - $25 = -$5 <= $0. Under the Form 8082 instructions' literal definition and Step 6 rule, all three adjustments would be treated as adjustments not resulting in an IU and pushed out to reviewed-year partners; under 26 CFR section 301.6225-1(e)(3)(ii) and (f)(3)(ii)(B), recalculating without the -$25 chapter 1 liability yields $20 > $0 (offset to $0 using $20 of the -$25), so none of the $100 income, -$20 credit, or -$25 partnership liability is pushed out (a $20 tax-offset difference plus $5 of partnership-level liability barred from push-out).
+- Who meets this: Only with an input the engine lacks (BBA partnership AAR on Form 1065; out of scope of the Form 1040 individual engine).
+- Code: `engine/src/federal/8082/bindings.ts:91`
+- Note from the check: Verified verbatim in irs-8082-inst-2025 (figuring-the-iu::b01, step-5-determine-the-highest-tax-rate-in-effect::b01-b02, steps-in-figuring-the-iu::b03) vs. 26 CFR § 301.6225-1(e)(3)(ii), (f)(1)(ii), (f)(3)(i)-(ii), and (h)(13) Example 13 (applicable to AARs via 26 CFR § 301.6227-2(a)(1)): instructions omit the recalculation and non-push-out exceptions for partnership chapter 1 tax/penalty liability and prior IU decreases. BBA partnership AARs (bindings.ts:91) are out of scope for this Form 1040 individual engine.
+
+**8082-F10** (medium confidence). BBA AAR instructions forbid netting reallocation and recharacterization adjustments without the same-partner exception in 26 CFR section 301.6225-1(d)(3)(ii)(A) and (iv).
+
+- Text, `irs-8082-inst-2025::sec::steps-in-figuring-the-iu::b01`: "Caution: Don't net reallocation adjustments."
+- Text, `irs-8082-inst-2025::sec::steps-in-figuring-the-iu::b02`: "As each part of a reallocation adjustment is placed in a separate subgrouping within the reallocation grouping, those adjustments can't be netted in accordance with the netting rules."
+- Text, `irs-8082-inst-2025::sec::steps-in-figuring-the-iu::b04`: "The adjustments that result from a recharacterization are placed into separate subgroupings."
+- Text, `cfr-26-2025::sec::s301.6225-1::d-3-ii-A`: "Notwithstanding the requirement that reallocation adjustments be placed into separate subgroupings, if a particular partner or group of partners has two or more reallocation adjustments allocable to such partner or group, such adjustments may be subgrouped in accordance with paragraph (d)(3)(i) of this section and netted in accordance with paragraph (e) of this section."
+- Text, `cfr-26-2025::sec::s301.6225-1::d-3-iv`: "If a particular partner or group of partners has two or more recharacterization adjustments allocable to such partner or group, such adjustments may be subgrouped in accordance with paragraph (d)(3)(i) of this section and netted in accordance with paragraph (e) of this section."
+- Engine: The engine prepares Form 8082 only as an individual taxpayer's notice of inconsistent treatment and does not prepare BBA partnership AARs or compute imputed underpayments; line 1(b) and items A through E are always blank (undefined), so the engine implements neither rule.
+- Effect: If a single partner has two offsetting ordinary-income reallocation adjustments (+$10,000 and -$6,000) in a BBA AAR, the instructions' blanket prohibition bars netting them and includes $10,000 in TNPA ($3,700 IU at 37%), whereas 26 CFR section 301.6225-1(d)(3)(ii)(A) permits subgrouping and netting them to $4,000 in TNPA ($1,480 IU at 37%), a $2,220 IU difference.
+- Who meets this: Only with an input the engine lacks (BBA partnership AAR on Form 1065; out of scope of the Form 1040 individual engine).
+- Code: `engine/src/federal/8082/bindings.ts:91`
+- Note from the check: Verified verbatim in irs-8082-inst-2025 (steps-in-figuring-the-iu::b01-b02,b04) vs. 26 CFR § 301.6225-1(d)(3)(ii)(A), (d)(3)(iv), and (h)(12) Example 12 (applicable to AARs via 26 CFR § 301.6227-2(a)(1)): instructions state a blanket prohibition on netting reallocation adjustments and separate subgroupings for recharacterizations, omitting the regulatory same-partner/same-group subgrouping and netting exceptions under (d)(3)(i) and (e). BBA partnership AARs (bindings.ts:91) are out of scope for this Form 1040 individual engine.
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**8082-F9** (high confidence). 26 CFR section 301.6225-1 reserves subgrouping and IU netting rules for non-CFTE creditable expenditures while Form 8082 instructions apply CFTE rules to all creditable expenditures.
+
+- Text, `irs-8082-inst-2025::sec::steps-in-figuring-the-iu::b03`: "Each adjustment to a creditable expenditure is subgrouped based upon the separate category of income to which the creditable expenditure relates and to account for any different allocation of the creditable expenditure between partners."
+- Text, `irs-8082-inst-2025::sec::step-5-determine-the-highest-tax-rate-in-effect::b01`: "A net decrease to creditable expenditures is treated as a net positive adjustment and increases the product of the TNPA multiplied by the highest tax rate in effect. A net increase to creditable expenditures is treated as a net negative adjustment (including net negative adjustments resulting from a creditable expenditures reallocation adjustment) that's excluded from the calculation of the TNPA and is an adjustment that doesn't result in an IU."
+- Text, `cfr-26-2025::sec::s301.6225-1::d-3-iii`: "For rules related to creditable expenditures other than CFTEs, see paragraph (d)(3)(iii)(C) of this section. (B) Subgroupings for adjustments to CFTEs. Each adjustment to a CFTE is subgrouped based on the separate category of income to which the CFTE relates in accordance with section 904(d) and the regulations in part 1 of this chapter, and to account for any different allocation of the CFTE between partners."
+- Text, `cfr-26-2025::sec::s301.6225-1::e-3-iii`: "A net decrease to a CFTE in any CFTE subgrouping (as described in paragraph (d)(3)(iii) of this section) is treated as a net positive adjustment described in paragraph (e)(3)(ii) of this section and is excluded from the calculation of the total netted partnership adjustment under paragraph (b)(2) of this section. A net increase to a CFTE in any CFTE subgrouping is treated as a net negative adjustment described in paragraph (e)(3)(i) of this section. For rules related to creditable expenditures other than CFTEs, see paragraph (e)(3)(iii)(B) of this section. (B) [Reserved]"
+- Engine: The engine prepares Form 8082 only as an individual taxpayer's notice of inconsistent treatment and does not prepare BBA partnership AARs or compute imputed underpayments; line 1(b) and items A through E are always blank (undefined).
+- Effect: For a BBA partnership AAR with a $10,000 decrease in a non-CFTE creditable expenditure (such as section 41 qualified research expenses, whose credit rate is at most 20% rather than 100%), applying the Form 8082 instructions' generalized CFTE rule adds $10,000 dollar-for-dollar to the IU, whereas 26 CFR section 301.6225-1(d)(3)(iii)(C) (absent) and (e)(3)(iii)(B) ([Reserved]) leave the subgrouping and IU rate for non-CFTE creditable expenditures unresolved (up to an $8,000 difference against a 20% credit rate or $6,300 against the 37% highest ordinary rate).
+- Who meets this: Only with an input the engine lacks (BBA partnership AAR on Form 1065; out of scope of the Form 1040 individual engine).
+- Code: `engine/src/federal/8082/bindings.ts:91`
+- Note from the check: Verified verbatim in irs-8082-inst-2025 (steps-in-figuring-the-iu::b03-b04, step-5-determine-the-highest-tax-rate-in-effect::b01) vs. 26 CFR § 301.6225-1(c)(4)(ii)(A), (d)(3)(iii)(A)-(B) (absent (C)), and (e)(3)(iii)(A)-(B) ([Reserved]): regulations govern only CFTEs and omit/reserve subgrouping and IU netting rules for non-CFTE creditable expenditures (such as IRC § 41 QREs), while Form 8082 instructions apply CFTE rules to all creditable expenditures. BBA partnership AARs (bindings.ts:91) are out of scope for this Form 1040 individual engine.
+
+## Form 8275
+
+### Class 1: the texts agree and the engine does something else or less
+
+**8275-F2** (high confidence). Foreign entity header unconditionally requires Reference ID number even when an EIN is supplied, blocking Part IV.
+
+- Text, `irs-8275-face-2025::sec::face-header::b01`: "If Form 8275 relates to an information return for a foreign entity (for example, Form 5471), enter: Name of foreign entity Employer identification number, if any Reference ID number (see instructions)"
+- Text, `irs-8275-inst-2025::sec::specific-instructions::b01`: "enter on Form 8275 the same reference ID number for the foreign entity that is entered on the information return."
+- Text, `irs-5471-inst-2025::sec::item-h-person-s-on-whose-behalf-this::b03`: "A reference ID number (defined below) is required in item 1b(2) only in cases where no EIN was entered in item 1b(1) for the foreign corporation. However, filers are permitted to enter both an EIN in item 1b(1) and a reference ID number in item 1b(2)."
+- Text, `irs-8865-inst-2025::sec::item-g2-b::b01`: "A reference ID number (defined below) is required in item G2(b) only in cases where no EIN was entered in item G2(a) for the foreign partnership. However, filers are permitted to enter both an EIN in item G2(a) and a reference ID number in item G2(b)."
+- Engine: missingForeignEntityAnswers unconditionally adds foreignEntity.referenceId to statement.missing whenever foreignEntity is present and referenceId is omitted, even if a valid 9-digit EIN is provided and no reference ID number was entered on Form 5471 or Form 8865. Because statement.missing.length > 0, resolve8275Info reports the statement in missingInputs and partIVRow returns undefined for all 27 rows of Part IV.
+- Effect: no dollars (Form 8275 computes no tax, but a valid foreign-entity disclosure with an EIN and no reference ID number is flagged incomplete and all 27 rows of Part IV are left blank, dropping any overflow explanations or items 7+)
+- Who meets this: rare (filers disclosing a position for a foreign entity that has an EIN and no reference ID number on Form 5471 or Form 8865)
+- Code: `engine/src/facts/kinds/disclosureStatement.ts:195`
+- Note from the check: Verified in disclosureStatement.ts:195-205 and bindings.ts:127: missingForeignEntityAnswers unconditionally requires foreignEntity.referenceId even when a valid 9-digit EIN is provided (Form 5471 item 1b(2) and Form 8865 item G2(b) require a reference ID only when no EIN is entered), falsely reporting missingInputs and blocking all 27 rows of Part IV.
+
+### Class 2: two texts disagree and the engine follows one
+
+**8275-F1** (high confidence). Pass-through owner disclosure files one Form 8275 with Form 1040 instead of in duplicate to entity's IRS Service Center.
+
+- Text, `irs-8275-inst-2025::sec::who-should-file::b01`: "For items attributable to a pass-through entity, disclosure should be made on the tax return of the entity. If the entity doesn't make the disclosure, the partner (or shareholder, etc.) can make adequate disclosure of these items."
+- Text, `irs-8275-inst-2025::sec::how-to-file::b01`: "File Form 8275 with your original tax return. Keep a copy for your records."
+- Text, `cfr-26-2025::sec::s1.6662-4::f-5`: "if the taxpayer files a properly completed Form 8275 or 8275-R, as appropriate, in duplicate, one copy attached to the taxpayer's return (or qualified amended return) and the other copy filed with the Internal Revenue Service Center with which the return of the entity is required to be filed."
+- Engine: Generates one copy of Form 8275 per disclosure statement fact (attached to the taxpayer's Form 1040) even when Part III pass-through entity information is populated, following the Form 8275 instructions rather than 26 CFR § 1.6662-4(f)(5)'s duplicate-filing requirement.
+- Effect: For a partner with a $20,000 tax underpayment attributable to a pass-through item who attaches a single Form 8275 to Form 1040, disclosure is adequate under the instructions ($0 substantial understatement penalty) but fails 26 CFR § 1.6662-4(f)(5)'s duplicate-filing requirement, leaving the 20% penalty ($4,000) applicable.
+- Who meets this: rare overall, but applies to every pass-through owner completing Form 8275 Part III
+- Code: `engine/src/federal/8275/spec.ts:15`
+- Note from the check: Verified in spec.ts:15 and 26 CFR § 1.6662-4(f)(5): engine generates one copy per statement attached to Form 1040 per Form 8275 instructions, whereas 26 CFR § 1.6662-4(f)(5) requires pass-through owners to file in duplicate with a second copy to the entity's IRS Service Center (distinct from 8621-F13).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**8275-F4** (high confidence). Instructions cite section 6662(h)(2) for gross valuation misstatement underpayment dollar limitations instead of sections 6662(e)(2), (f)(2), and (g)(2).
+
+- Text, `irs-8275-inst-2025::sec::accuracy-related-penalty::b01`: "The penalty is 40% of any portion of a tax underpayment attributable to one or more gross valuation misstatements in (3), (4), (5), or (10) above if the applicable dollar limitation under section 6662(h)(2) is met."
+- Text, `usc-26-2025::sec::s6662::h`: "(D) any disallowance of a deduction described in subsection (b)(10)."
+- Text, `usc-26-2025::sec::s6662::e-2`: "(2) Limitation.—No penalty shall be imposed by reason of subsection (b)(3) unless the portion of the underpayment for the taxable year attributable to substantial valuation misstatements under chapter 1 exceeds $5,000 ($10,000 in the case of a corporation"
+- Text, `usc-26-2025::sec::s6662::f`: "(2) Limitation.—No penalty shall be imposed by reason of subsection (b)(4) unless the portion of the underpayment for the taxable year attributable to substantial overstatements of pension liabilities exceeds $1,000."
+- Text, `usc-26-2025::sec::s6662::g`: "(2) Limitation.—No penalty shall be imposed by reason of subsection (b)(5) unless the portion of the underpayment attributable to substantial estate or gift tax valuation understatements for the taxable period"
+- Engine: Form 8275 computes no accuracy-related penalties and takes no inputs for valuation misstatements; the engine does not implement IRC section 6662(h).
+- Effect: no dollars (the engine computes no IRC section 6662 penalties)
+- Who meets this: only with an input the engine lacks (the engine computes no accuracy-related penalties)
+- Code: `engine/src/federal/8275/resolveInfo.ts:16`
+- Note from the check: Verified in irs-8275-inst-2025::sec::accuracy-related-penalty::b01 vs. 26 U.S.C. § 6662(e)(2), (f)(2), (g)(2), and (h)(2): the instructions wrongly cite section 6662(h)(2) for gross valuation misstatement underpayment dollar limitations and apply that caveat to category (10) (§ 170(h)(7)), which has no underpayment dollar limitation.
+
+## Form 8275-R
+
+### Class 1: the texts agree and the engine does something else or less
+
+**8275-r-F2** (medium confidence). Part I column (b) does not identify pass-through items as such when Part III is populated.
+
+- Text, `irs-8275r-inst-2025::sec::part-i::b01`: "Column (b). Identify the item by name. If any item you disclose is from a pass-through entity, you must identify the item as such."
+- Engine: Prints item.itemName verbatim in Part I column (b) (or overflows it intact to Part IV). Even when value.passThroughEntity is present and Part III is populated, the engine adds no pass-through designation to column (b), does not check that itemName identifies the item as from a pass-through entity, and documents itemName in regulationDisclosure.ts:22 only as "Identify the item by name".
+- Effect: No dollars on Form 1040 (Form 8275-R computes no tax), but if a taxpayer enters only the item name without manually including pass-through wording, column (b) omits required pass-through identification, risking inadequate disclosure under 26 CFR § 1.6662-4(f)(1) (e.g., failing to protect against a $5,000 20% accuracy-related penalty on a $25,000 underpayment).
+- Who meets this: rare
+- Code: `engine/src/federal/8275-r/lines.ts:183`
+- Note from the check: Confirmed in lines.ts:183 (lines 1-6), lines.ts:229 (Part IV items 7+), bindings.ts:73, and regulationDisclosure.ts:22. Even when value.passThroughEntity is populated and Part III is filled, column (b) prints item.itemName verbatim with no pass-through designation or check, and itemName's schema doc omits the pass-through identification requirement.
+
+**8275-r-F3** (high confidence). Cross-form amountFieldId drops upstream unsupported/unfiled state and silently omits column (f) in Part IV.
+
+- Text, `irs-8275r-inst-2025::sec::part-i::b02`: "Columns (d) through (f). Enter the location of the item(s) by identifying the form number or schedule in column (d), the line number in column (e), and the amount of the item(s) in column (f)."
+- Text, `irs-8275r-inst-2025::sec::specific-instructions::b01`: "Be sure to provide all of the information requested in Parts I, II, and III (if applicable). Your disclosure will be considered adequate if you file Form 8275-R and provide the required information in detail."
+- Engine: When an item uses amountFieldId (such as "schedule-c.0.line.16b") to read a cross-form line, form[fieldId] returns undefined whenever the upstream field is unsupported, blocked, or on an unfiled form, and itemAmount() (amount.ts:44) returns undefined rather than unsupported. On lines 1–6 this downgrades an upstream unsupported field to blocked (blank) with no missingInputs flag; on items past line 6, partIVRow() treats undefined as non-gap and laterItem() (lines.ts:226-233) omits "(f)" completely while returning ok on every Part IV row.
+- Effect: No dollars on Form 1040 (Form 8275-R computes no tax), but an item past line 6 referencing an unsupported, blocked, or unfiled upstream line (e.g., a $15,000 Schedule C line 16b interest expense when Schedule C line 16b is unsupported) evaluates ok in Part IV with its column (f) amount silently omitted, risking inadequate disclosure under 26 CFR § 1.6662-4(f)(1).
+- Who meets this: rare
+- Code: `engine/src/federal/8275-r/bindings.ts:106`
+- Note from the check: Confirmed in amount.ts:43-44, bindings.ts:79-82 and 106-108, lines.ts:226-234, defineForm.ts:143-146, and regulationDisclosure.ts:192. While statically unsupported bindings fail namesComputedLine(), any registered binding returning dynamic unsupported/blocked or residing on an unfiled form evaluates to undefined via form[fieldId], downgrading upstream unsupported to blocked on lines 1-6 and returning ok in Part IV with column (f) silently omitted for items 7+.
+
+### Class 2: two texts disagree and the engine follows one
+
+**8275-r-F1** (high confidence). Pass-through disclosures produce one copy instead of duplicate filing with entity's IRS Service Center.
+
+- Text, `irs-8275r-inst-2025::sec::how-to-file::b01`: "File all Forms 8275-R with your original tax return. Keep a copy for your records."
+- Text, `cfr-26-2025::sec::s1.6662-4::f-5`: "files a properly completed Form 8275 or 8275-R, as appropriate, in duplicate, one copy attached to the taxpayer's return (or qualified amended return) and the other copy filed with the Internal Revenue Service Center with which the return of the entity is required to be filed."
+- Engine: Produces exactly one Form 8275-R copy per regulation disclosure fact (to attach to the taxpayer's return) even when passThroughEntity is populated and Part III is completed, following the Form 8275-R instructions rather than 26 CFR § 1.6662-4(f)(5)'s duplicate-filing requirement.
+- Effect: If a partner discloses a pass-through item generating a $30,000 tax underpayment only by attaching the single Form 8275-R produced by the engine to Form 1040 without filing a duplicate copy with the partnership's IRS Service Center, the disclosure follows the instructions (avoiding the $6,000 20% accuracy-related penalty) but fails 26 CFR § 1.6662-4(f)(5) (leaving the $6,000 penalty applicable).
+- Who meets this: rare
+- Code: `engine/src/federal/8275-r/spec.ts:16`
+- Note from the check: Confirmed in spec.ts:15-18, irs-8275r-inst-2025::sec::how-to-file::b01, and 26 CFR § 1.6662-4(f)(5) (incorporated via § 1.6662-3(c)(2)). Engine produces one Form 8275-R per disclosure fact (following instructions) rather than duplicate filing with the pass-through entity's IRS Service Center.
+
 ## Form 8283
 
 ### Class 1: the texts agree and the engine does something else or less
@@ -5480,6 +8036,289 @@ The instructions of these forms hold worked examples with their results. The mat
 - Effect: No dollars directly on Schedule A (gift.dateAcquired is still used internally to cap short-term securities at cost basis when provided); however, Form 8283 leaves column (e) blank for short-term publicly traded securities over $500 instead of reporting the approximate acquisition date required by 26 CFR § 1.170A-16(c)(3)(iv)(E).
 - Who meets this: common
 - Code: `engine/src/federal/8283/lines.ts:290`
+
+## Form 8332
+
+### Class 1: the texts agree and the engine does something else or less
+
+**8332-F1** (high confidence). Multiple support agreement not excluded on Form 8332 (stale comment).
+
+- Text, `irs-8332-form-2025::sec::special-rule-for-children-of::b03`: "If the support of the child is determined under a multiple support agreement, this special rule does not apply, and this form should not be used."
+- Text, `usc-26-2025::sec::s152::e-5`: "(5) Exception for multiple-support agreement.—This subsection shall not apply in any case where over one-half of the support of the child is treated as having been received from a taxpayer under the provision of subsection (d)(3)."
+- Text, `cfr-26-2025::sec::s1.152-4::b-2`: "(ii) Multiple support agreement. The requirements of this paragraph (b)(2) are not met if over one-half of the support of the child is treated as having been received from a taxpayer under section 152(d)(3)."
+- Engine: dependent.multipleSupportAgreement already exists in engine/src/facts/kinds/dependents.ts:88 (and Form 2120 guards the inverse conflict at engine/src/federal/2120/resolveInfo.ts:54), but releaseForm at engine/src/federal/8332/resolveInfo.ts:62 never checks dependent.multipleSupportAgreement and still generates a Form 8332 release copy when both form8332Release and multipleSupportAgreement are true. dependentCredit at engine/src/facts/kinds/dependents.ts:338 also ignores multipleSupportAgreement when form8332Release is true. In addition, engine/src/federal/8332/QUESTIONS.md:23 has a stale comment stating 'no fact kind for a multiple support agreement exists.'
+- Effect: For a child under age 17 with multipleSupportAgreement: true, form8332Release: true, and monthsLivedWithYou <= 6, Form 8332 improperly generates a release copy (no dollars on Form 8332 itself), and Schedule 8812 via dependentCredit allows the $2,200 Child Tax Credit instead of limiting a multiple-support qualifying relative to the $500 Credit for Other Dependents ($1,700 excess credit).
+- Who meets this: rare
+- Code: `engine/src/federal/8332/resolveInfo.ts:62`
+- Note from the check: Verified in 8332/resolveInfo.ts:62, dependents.ts:88,338, 2120/resolveInfo.ts:54, and stale comment in 8332/QUESTIONS.md:23; distinct from 2120-F1 (which covers failed Form 2120 leaving dependent claimed on 1040/8812).
+
+**8332-F2** (high confidence). Part II-only release fills Part I '25' and bypasses 2025 guard.
+
+- Text, `irs-8332-form-2025::sec::part-i-release-of-claim-to-exemption-for-current-year::b02`: "Use Part I to release a claim to the exemption for the current year."
+- Text, `irs-8332-form-2025::sec::part-i-release-of-claim-to-exemption-for-current-year::b02`: "Use Part II if you choose to release a claim to exemption for any future year(s)."
+- Text, `irs-8332-form-2025::sec::part-ii::b01`: "Complete Part II to release a claim to exemption for your child for 1 or more future years. Write the specific future year(s) or "all future years" in the space provided in Part II."
+- Text, `cfr-26-2025::sec::s1.152-4::e-1-i`: "A written declaration must specify the year or years for which it is effective. A written declaration that specifies all future years is treated as specifying the first taxable year after the taxable year of execution and all subsequent taxable years."
+- Text, `cfr-26-2025::sec::s1.152-4::e-4`: "A written declaration or revocation that fails to satisfy the requirements of this paragraph (e) has no effect."
+- Engine: partIYearOf (lines.ts:63-64) defaults an omitted currentYear to 2025, and releaseCopy (lines.ts:169-173) always populates Part I on every valid release copy with no path to leave Part I blank while completing only Part II. As a result, a Part II-only release for futureYears: [2025, 2027] prints '25' in Part I alongside Part II, and a Part II-only release for futureYears: [2026] with currentYear omitted passes releaseCovers (lines.ts:73-77) as true instead of returning unsupported (noReleaseForYear) and fabricates a Part I '25' release. Additionally, isForm8332Years (engine/src/facts/kinds/form8332.ts:97) accepts an empty array [], causing releaseCopy (lines.ts:174-177) to fill Part II's child name and custodial parent SSN while leaving future_tax_years blank.
+- Effect: No dollars directly on Form 8332; for a noncustodial parent with a Part II-only release covering only 2026 (currentYear omitted, futureYears: [2026]), the engine fails to flag the missing 2025 release as unsupported and prints a fabricated Part I '25' release (while an invalid claim on Schedule 8812 would overstate credits by $2,200 CTC or $500 ODC).
+- Who meets this: common
+- Code: `engine/src/federal/8332/lines.ts:63`
+- Note from the check: Verified in 8332/lines.ts:63-64,73-77,169-178 and form8332.ts:96-98: omitted currentYear defaults Part I to 2025, bypassing noReleaseForYear on Part II-only releases (e.g., futureYears: [2026]) and fabricating Part I '25'; empty futureYears: [] also populates Part II name/SSN with blank years.
+
+**8332-F3** (high confidence). Part II 'all future years' uses Part I year, not execution year.
+
+- Text, `cfr-26-2025::sec::s1.152-4::e-1-i`: "A written declaration must specify the year or years for which it is effective. A written declaration that specifies all future years is treated as specifying the first taxable year after the taxable year of execution and all subsequent taxable years."
+- Text, `irs-8332-form-2025::sec::part-ii::b01`: "Complete Part II to release a claim to exemption for your child for 1 or more future years. Write the specific future year(s) or "all future years" in the space provided in Part II."
+- Engine: releaseCovers (lines.ts:73-77) evaluates futureYears: 'all_future_years' via yearsInclude(release.futureYears, taxYear, partIYear), treating 'all future years' as every year strictly greater than Part I's tax year rather than the taxable year the declaration was executed (Form8332ReleaseFactValue records no execution year).
+- Effect: No dollars directly on Form 8332; if a custodial parent executes Form 8332 in February 2025 (during 2024 filing season) with Part I = 2024 and Part II = 'all future years', 26 CFR § 1.152-4(e)(1)(i) treats Part II as starting in 2026 (not 2025), yet releaseCovers accepts it as covering 2025 instead of returning unsupported (leaving an invalid $2,200 CTC or $500 ODC claim unguarded).
+- Who meets this: common
+- Code: `engine/src/federal/8332/lines.ts:76`
+- Note from the check: Verified in 8332/lines.ts:58-60,73-77 and form8332.ts:32-44: 'all future years' uses partIYear instead of execution year (not recorded on Form8332ReleaseFactValue), violating 26 CFR § 1.152-4(e)(1)(i) for forms executed in early 2025 with Part I = 2024.
+
+**8332-F4** (high confidence). Whole-month residency omits Form 8332 for noncustodial parents over 6 months.
+
+- Text, `irs-8332-form-2025::sec::custodial-parent-and::b01`: "The custodial parent is generally the parent with whom the child lived for the greater number of nights during the year. The noncustodial parent is the other parent."
+- Text, `cfr-26-2025::sec::s1.152-4::d-1`: "The custodial parent is the parent with whom the child resides for the greater number of nights during the calendar year, and the noncustodial parent is the parent who is not the custodial parent."
+- Text, `cfr-26-2025::sec::s1.152-4::d-5`: "due to a parent's nighttime work schedule, a child resides for a greater number of days but not nights with the parent who works at night, that parent is treated as the custodial parent. On a school day, the child is treated as residing at the primary residence registered with the school."
+- Text, `cfr-26-2025::sec::s1.152-4::e-2`: "(2) Attachment to return. A noncustodial parent must attach a copy of the written declaration to the parent's return for each taxable year in which the child is claimed as a dependent."
+- Engine: releaseForm (engine/src/federal/8332/resolveInfo.ts:61-64) computes lived = livedWithTaxpayerOverHalfYear(dependent, TAX_YEAR) (engine/src/facts/kinds/dependents.ts:280-291), which tests whole-month monthsLivedWithYou > monthsInScope / 2 (ignoring days/nights and the other parent's nights), and silently suppresses Form 8332 whenever lived === true even if form8332Release: true and a form8332.release.<slug> fact are provided.
+- Effect: No dollars change in the engine's computed return (Form 8332 has no dollar fields), but for a noncustodial parent whose child slept at their home > 6 months due to the custodial parent's nighttime work schedule (26 CFR § 1.152-4(g) Example 14: 261 nights / 9 months) or mid-year emancipation (Example 7: 7 months), the engine silently omits the mandatory Form 8332 attachment required by IRC § 152(e)(2)(B), putting the $2,200 CTC or $500 ODC at risk of disallowance.
+- Who meets this: rare
+- Code: `engine/src/federal/8332/resolveInfo.ts:62`
+- Note from the check: Verified in 8332/resolveInfo.ts:61-64 and dependents.ts:280-291: releaseForm silently suppresses Form 8332 whenever whole-month livedWithTaxpayerOverHalfYear is true, even when form8332Release and form8332.release.<slug> are explicitly supplied (e.g., nighttime-work exception under 26 CFR § 1.152-4(d)(5) or mid-year emancipation).
+
+**8332-F5** (high confidence). Part III revocation attached even when child is not claimed.
+
+- Text, `irs-8332-form-2025::sec::part-i-release-of-claim-to-exemption-for-current-year::b03`: "You must attach a copy of the revocation to your tax return each year the exemption is claimed as a result of the revocation."
+- Text, `irs-8332-form-2025::sec::part-iii::b01`: "Also, you must attach a copy of the revocation to your tax return for each year you are claiming the exemption as a result of the revocation."
+- Text, `cfr-26-2025::sec::s1.152-4::e-3-iii`: "The parent revoking the written declaration must attach a copy of the revocation to the parent's return for each taxable year for which the parent claims a child as a dependent as a result of the revocation."
+- Engine: revocationForm (engine/src/federal/8332/resolveInfo.ts:91) checks only !isClaimedDependent(dependent) || dependent.form8332Release === true and does not exclude isOtherParentsQualifyingChild(dependent, TAX_YEAR) (unlike getClaimedDependentFacts at engine/src/facts/kinds/dependents.ts:145). When a child lived with the taxpayer half the year or less with form8332Release: false (so the child is excluded from Form 1040 and Schedule 8812 as another parent's qualifying child), an effective form8332.revocation fact still causes Form 8332 Part III to be attached.
+- Effect: no dollars
+- Who meets this: rare
+- Code: `engine/src/federal/8332/resolveInfo.ts:91`
+- Note from the check: Verified in 8332/resolveInfo.ts:91,123 and dependents.ts:139-147,184-194: revocationForm uses getDependentFacts + isClaimedDependent without excluding isOtherParentsQualifyingChild, unlike getClaimedDependentFacts, attaching Part III when the child is not claimed on Form 1040.
+
+## Form 8379
+
+### Class 1: the texts agree and the engine does something else or less
+
+**8379-F1** (high confidence). Line 7 omits non-W-2 earned income and counts loss-making Schedule C/F businesses.
+
+- Text, `irs-8379-face-2025::sec::face-part-i::b02`: "7 Did you have earned income, such as wages, salaries, or self-employment income? Yes. Go to line 8. No. Skip line 8 and go to line 9."
+- Text, `usc-26-2025::sec::s32::a`: "there shall be allowed as a credit against the tax imposed by this subtitle for the taxable year an amount equal to the credit percentage of so much of the taxpayer's earned income for the taxable year as does not exceed the earned income amount."
+- Text, `usc-26-2025::sec::s24::d-1-B`: "(i) 15 percent of so much of the taxpayer's earned income (within the meaning of section 32) which is taken into account in computing taxable income for the taxable year as exceeds $3,000,"
+- Engine: partOne.ts:67 evaluates earnedIncome as `injured.wages > 0 || injured.hasBusiness`, where resolveInfo.ts:35-60 sums only Form W-2 box 1 wages and checks whether the injured spouse owns any Schedule C business or Schedule F farm regardless of net profit or loss. It ignores other spouse-owned earned income facts the engine accepts (Form 8919 uncollected wages on Form 1040 line 1g, Form 4137 unreported tips on line 1c, and Form 1099-R disability pensions before minimum retirement age on line 1h), and answers Yes even for a business or farm with $0 net profit or a net loss.
+- Effect: An injured spouse in a non-community-property state with no withholding/payments, no W-2, and no Schedule C/F who earned $15,000 in Form 8919 wages (Form 1040 line 1g) on a joint return claiming a $1,700 ACTC gets Line 7 = No, skips line 8, gets Line 9 = No, and Form 8379 is removed from the return, losing protection for the $1,700 refund. Conversely, an injured spouse with no wages or payments whose sole Schedule C business has a -$5,000 net loss gets Line 7 = Yes and files Form 8379 when the other spouse's wages generate EIC or ACTC.
+- Who meets this: uncommon: requires no payments on line 6, a non-community-property state, EIC/ACTC on the joint return, and either non-W-2 earned income or a zero/loss Schedule C/F business.
+- Code: `engine/src/federal/8379/partOne.ts:67`
+
+**8379-F2** (high confidence). Line 13a column (b) omits injured spouse Form 2106 excess reimbursements included in column (a).
+
+- Text, `irs-8379-inst-2025::sec::line-13a::b01`: "In column (a), include any income shown on your joint return from Form(s) W-2. This income will generally be reported on Form 1040 or 1040-SR, line 1a. In columns (b) and (c), enter the separate income that each spouse earned."
+- Text, `irs-8379-inst-2025::sec::part-iii::b01`: "To properly determine the amount of tax owed and overpayment due to each spouse, an allocation must be made as if each spouse filed a separate tax return instead of a joint return."
+- Engine: partThree.ts:42 sets column (a) to Form 1040 line 1a (which in 1040/income.ts:32-38 adds both spouses' Form 2106 excess reimbursements), while partThree.ts:180 sets column (b) to roundDollars(spouses.injured.wages) from Form W-2 box 1 only, ignoring the owner recorded on Form 2106 facts (2106/resolveInfo.ts:157). Because column (c) equals column (a) minus column (b), any Form 2106 excess reimbursement earned by the injured spouse falls into the other spouse's column (c). Also, if a Form 2106 gap makes Form 1040 line 1a unsupported, Form 1040 lines 24 and 33 still evaluate to numbers and partThree.ts:42 silently reads line 1a as $0.
+- Effect: If the injured spouse has $40,000 in W-2 box 1 wages plus $2,000 in Form 2106 excess reimbursements and the other spouse has $50,000 in W-2 wages, line 13a enters $92,000 in column (a), $40,000 in column (b), and $52,000 in column (c) instead of $42,000 and $50,000, misallocating $2,000 of wages to the other spouse (~$240 tax shift at a 12% marginal rate).
+- Who meets this: rare: requires MFJ filing Form 8379 where the injured spouse has Form 2106 excess reimbursements.
+- Code: `engine/src/federal/8379/partThree.ts:180`
+
+**8379-F3** (high confidence). Line 17 column (a) and line 9 read unsupported Schedule 3 line 15 or Form 1040 lines 29/31 as $0 and can subtract line 10 from $0.
+
+- Text, `irs-8379-inst-2025::sec::line-17::b01`: "In column (a), include any refundable tax credits (except the earned income credit) shown on your joint return. These credits will be reported on Form 1040 or 1040-SR, lines 28 and 29, and in Part II of Schedule 3 (Form 1040)."
+- Text, `irs-8379-face-2025::sec::face-part-i::b03`: "9 Did (or will) you claim a refundable tax credit? See instructions. Yes. Go to Part II and complete the rest of this form. No. Stop here. Do not file this form. You are not an injured spouse."
+- Engine: partThree.ts:80-87 (refundableCredits) computes `sum(amounts(form, ['form-1040.line.28', 'form-1040.line.29', 'form-1040.line.30']), partII - onOtherLines)` where amount() converts any unsupported or missing cross-form read to 0, gated only on Form 1040 lines 24 and 33 being numbers (partThree.ts:90-95). Because 1040/payments.ts:134-150 computes Form 1040 line 33 even when Form 1040 line 29 (Form 8863 gap), Form 1040 line 31 (Form 8962 net PTC without Schedule 3), or schedule-3.0.line.15 (Form 4136 gap on line 12 or excess SS gap on line 11) is unsupported, line 17 silently treats the unsupported credit as $0. When schedule-3.0.line.15 is unsupported (0) alongside a Schedule 3 line 10 extension payment, `partII - onOtherLines` becomes negative and subtracts the extension payment from Form 1040 lines 28–30. partOne.ts:49-53 reuses jointAmount(form, '17') for line 9, so line 9 can also falsely answer No and drop Form 8379.
+- Effect: With $2,000 ACTC (Form 1040 line 28), a $1,000 extension payment (Schedule 3 line 10), and an unsupported Form 4136 fuel tax credit (Schedule 3 line 12 -> line 15 unsupported), line 17 column (a) silently computes $2,000 + ($0 - $1,000) = $1,000 ($1,000 below the known ACTC alone) instead of returning unsupported. With a $1,200 net PTC on Form 8962 line 26 and Schedule 3 not filed (Form 1040 line 31 unsupported), line 17 column (a) silently drops $1,200 to $0 and line 9 answers No instead of unsupported.
+- Who meets this: rare: requires Form 8379 alongside an unsupported refundable credit on Form 8863, Form 4136, Schedule 3 line 11, or Form 8962 without Schedule 3.
+- Code: `engine/src/federal/8379/partThree.ts:80`
+
+**8379-F4** (high confidence). Fact schema comment for shares.otherWithholding omits excess social security tax added automatically on line 19.
+
+- Text, `irs-8379-inst-2025::sec::line-19::b01`: "Also, include on this line any excess social security or tier 1 railroad retirement (RRTA) tax withheld and any Additional Medicare Tax withholding from Form 8959, line 24, attributed to each spouse."
+- Engine: engine/src/facts/kinds/injuredSpouse.ts:57-62 documents shares.otherWithholding as: 'The engine adds the injured spouse's W-2 box 2, 1099-R box 4 and Additional Medicare Tax withholding', omitting excess social security tax. In fact, partThree.ts:150 automatically adds the injured spouse's excess social security tax (roundDollars(ownExcess.amount)) to line 19 column (b). Following the stale comment leads callers to include excess social security tax in shares.otherWithholding, double-counting it.
+- Effect: If the injured spouse has $800 of excess social security tax withheld and a caller includes $800 in shares.otherWithholding per the comment, line 19 column (b) adds $800 twice ($1,600 instead of $800), overstating the injured spouse's withholding by $800 (or triggering unsupported if column (b) exceeds column (a)).
+- Who meets this: rare: requires an injured spouse with two or more employers and total wages over $176,100 in 2025.
+- Code: `engine/src/facts/kinds/injuredSpouse.ts:57`
+
+**8379-F13** (high confidence). Stated line 3 answer is never checked against whether the joint return actually has an overpayment.
+
+- Text, `irs-8379-face-2025::sec::face-part-i::b01`: "3 Did (or will) the IRS use the joint overpayment to pay any of the following legally enforceable past-due debt(s) owed only by your spouse? See instructions. • Federal tax • State income tax • State unemployment compensation • Child support • Spousal support • Federal nontax debt (such as a student"
+- Text, `irs-8379-inst-2025::sec::general-instructions::b01`: "Form 8379 is filed by one spouse (the injured spouse) on a jointly filed tax return when the joint overpayment was (or is expected to be) applied (offset) to a past-due obligation of the other spouse."
+- Engine: resolveInfo.ts:79 and partOne.ts:62 rely solely on the stated boolean fact.offsetForOtherSpouseDebt and never check whether Form 1040 line 34 (overpaid) is greater than 0. A joint return with a balance due on Form 1040 line 37 (no overpayment to offset) still answers Yes on line 3 and files Form 8379.
+- Effect: no dollars (no joint overpayment exists to refund; attaches an unnecessary Form 8379 to a balance-due return).
+- Who meets this: uncommon: requires setting offsetForOtherSpouseDebt = true on a return that computes tax due instead of an overpayment.
+- Code: `engine/src/federal/8379/partOne.ts:62`
+- Note from the check: Reclassified from Class 4 to Class 1: attaching Form 8379 to a balance-due return creates no tax-avoidance loophole ($0 benefit); it is an engine filing-gate omission because Line 3 and filesOnlyWithAmountOn never verify Form 1040 line 34 (overpaid) > 0.
+
+### Class 2: two texts disagree and the engine follows one
+
+**8379-F5** (high confidence). Line 15 basic standard deduction for 2025: instructions list $30,000 vs IRC § 63(c)(7) / Form 1040 $31,500.
+
+- Text, `irs-8379-inst-2025::sec::basic-standard-deduction::b01`: "2024 $29,200 2025 $30,000"
+- Text, `usc-26-2025::sec::s63::c-2`: "(2) Basic standard deduction.—For purposes of paragraph (1), the basic standard deduction is— (A) 200 percent of the dollar amount in effect under subparagraph (C) for the taxable year in the case of— (i) a joint return,"
+- Text, `usc-26-2025::sec::s63::c-7`: "Paragraph (2) shall be applied— (i) by substituting "$23,625" for "$4,400" in subparagraph (B), and (ii) by substituting "$15,750" for "$3,000" in subparagraph (C)."
+- Engine: Follows IRC § 63(c)(2)(A)(i), § 63(c)(7)(A)(ii), and 2025 Form 1040 instructions: lines.ts:55-65 derives the basic standard deduction from Form 1040 line 12e minus $1,600 per checked age/blindness box ($31,500 for 2025 MFJ) and allocates half ($15,750) to each spouse, keeping column (a) equal to columns (b) + (c).
+- Effect: On a 2025 MFJ return claiming the basic standard deduction (neither spouse 65+ or blind), the engine allocates $15,750 to each spouse ($31,500 total), whereas following the Rev. Nov. 2024 Form 8379 instructions ($30,000) would allocate $15,000 to each spouse — $750 less per spouse ($1,500 total) and inconsistent with column (a).
+- Who meets this: common: every 2025 MFJ injured spouse return using the standard deduction.
+- Code: `engine/src/federal/8379/lines.ts:55`
+
+**8379-F7** (high confidence). Part III general instructions ('equally divided') disagree with specific line 13b–17 instructions ('as you determine').
+
+- Text, `irs-8379-inst-2025::sec::part-iii::b01`: "Other items that may not clearly belong to either spouse (for example, a penalty on early withdrawal of savings from a joint bank account) would be equally divided."
+- Text, `irs-8379-inst-2025::sec::line-13b::b01`: "In columns (b) and (c), allocate joint income, such as interest earned on a joint bank account, as you determine."
+- Text, `irs-8379-inst-2025::sec::line-14::b01`: "If there are any adjustments that don't belong exclusively to one spouse, allocate them as you determine."
+- Text, `irs-8379-inst-2025::sec::basic-standard-deduction::b02`: "In columns (b) and (c), include each spouse's separate deductions, such as state and local income taxes. Allocate other deductions as you determine."
+- Engine: Follows the specific line instructions ('as you determine'): partThree.ts:167-174 and 117 accept any taxpayer-stated share in fact.shares for lines 13b, 14, 15 (itemized), 16, and 17 without enforcing a 50/50 split on joint items.
+- Effect: For $1,000 of interest or a $1,000 early-withdrawal penalty on a joint bank account, Part III's general instruction requires $500 in column (b) and $500 in column (c), whereas the specific line 13b/14 instructions and the engine permit allocating $0 to one spouse and $1,000 to the other — a $500 difference per spouse.
+- Who meets this: common: MFJ injured spouse returns with joint bank accounts, joint adjustments, or joint itemized deductions.
+- Code: `engine/src/federal/8379/partThree.ts:167`
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**8379-F8** (high confidence). Line 9 instructions erroneously list 'Refundable prior year minimum tax' as a 2025 refundable credit.
+
+- Text, `irs-8379-inst-2025::sec::line-9::b01`: "Refundable credits include the following. • American opportunity credit. • Credit for federal tax paid on fuels. • Refundable prior year minimum tax. • Premium tax credit."
+- Text, `usc-26-2025::sec::s53::c`: "The credit allowable under subsection (a) for any taxable year shall not exceed the excess (if any) of— (1) the regular tax liability of the taxpayer for such taxable year reduced by the sum of the credits allowable under subparts A, B, D, E, and F of this part, over (2) the tentative minimum tax"
+- Engine: partOne.ts:49-53 and partThree.ts:80-87 check only actual 2025 refundable credits (Form 1040 lines 29–30 and Schedule 3 Part II less lines 10–11), so the nonrefundable individual Form 8801 credit on Schedule 3 line 6b does not trigger line 9 = Yes.
+- Effect: no dollars (individual prior-year minimum tax credit is nonrefundable under IRC § 53(c) for 2025 and belongs on line 16, not line 9/17).
+- Who meets this: rare: individuals claiming Form 8801 prior-year minimum tax credit on a Form 8379 return.
+- Code: `engine/src/federal/8379/partOne.ts:49`
+
+**8379-F9** (high confidence). Rev. Nov. 2024 instructions omit 2025 Form 1040 line 30 (refundable adoption credit) and are silent on Form 1040 line 13b (Schedule 1-A deductions).
+
+- Text, `irs-8379-inst-2025::sec::line-15::b01`: "In column (a), enter the standard deduction or itemized deductions shown on your joint return. These amounts will be reported on Form 1040 or 1040-SR, line 12. If you used the standard deduction. In columns (b) and (c), include one-half of your basic standard deduction."
+- Text, `irs-8379-inst-2025::sec::line-17::b01`: "In column (a), include any refundable tax credits (except the earned income credit) shown on your joint return. These credits will be reported on Form 1040 or 1040-SR, lines 28 and 29, and in Part II of Schedule 3 (Form 1040)."
+- Text, `irs-8379-inst-2025::sec::future-developments::b01`: "If both spouses have qualified business income (QBI), the IRS will generally use information reported with the jointly filed Form 1040 or 1040-SR to allocate the QBI deduction as a percentage of each spouse's QBI."
+- Engine: Because Rev. Nov. 2024 Form 8379 instructions predate the 2025 Form 1040 layout, they omit Form 1040 line 30 (refundable adoption credit) from the line 9 and line 17 enumerations and are completely silent on Form 1040 line 13b (Schedule 1-A additional deductions). The engine includes Form 1040 line 30 on Form 8379 line 17 column (a) and line 9 (partThree.ts:84, partOne.ts:50), and excludes Form 1040 line 13b from line 15 and all of Part III (partThree.ts:48, reading Form 1040 line 12e only, analogous to QBI on line 13a).
+- Effect: On a 2025 return with a $5,000 refundable adoption credit on Form 1040 line 30, the engine includes $5,000 on line 17 column (a) (vs $0 if reading only enumerated lines 28–29). On a 2025 return with $6,000 of Schedule 1-A deductions on Form 1040 line 13b, the engine allocates $0 on Form 8379, leaving allocation to the IRS.
+- Who meets this: common for Schedule 1-A deductions (2025 senior/overtime/car-loan deductions); rare for refundable adoption credit.
+- Code: `engine/src/federal/8379/partThree.ts:48`
+
+**8379-F10** (high confidence). Line 3 spousal support eligibility is inconsistent across texts and depends on SSA § 464(c) / 31 CFR part 285 outside the library.
+
+- Text, `irs-8379-face-2025::sec::face-part-i::b01`: "3 Did (or will) the IRS use the joint overpayment to pay any of the following legally enforceable past-due debt(s) owed only by your spouse? See instructions. • Federal tax • State income tax • State unemployment compensation • Child support • Spousal support • Federal nontax debt (such as a student"
+- Text, `irs-8379-inst-2025::sec::are-you-an-injured-spouse::b01`: "all or part of your portion of the overpayment was, or is expected to be, applied (offset) to your spouse's legally enforceable past-due federal tax, state income tax, state unemployment compensation debts, child support, or a federal nontax debt, such as a student loan."
+- Text, `cfr-26-2025::sec::s301.6402-5::b`: "determined under a court order, or an order pursuant to an administrative process established under State law, for support and maintenance of a child or of a child and the parent with whom the child is living."
+- Engine: Form face line 3 lists 'Spousal support' whereas the instructions omit it, 26 CFR § 301.6402-5(b) covers spousal support only alongside child support for the parent living with the child, and IRC § 6402(c) relies on SSA § 464(c) while current offset regulations reside in 31 CFR part 285 (neither held in the library). partOne.ts:62 and resolveInfo.ts:79 accept a single stated boolean offsetForOtherSpouseDebt without distinguishing debt categories.
+- Effect: no dollars on Form 1040 (affects whether Form 8379 is filed if the only debt is standalone spousal support).
+- Who meets this: rare: MFJ filers whose spouse owes standalone spousal support.
+- Code: `engine/src/federal/8379/partOne.ts:62`
+
+**8379-F11** (high confidence). Line 5 community property residence text is unclear when spouses have different domiciles and state domicile law is outside the library.
+
+- Text, `irs-8379-face-2025::sec::face-part-i::b02`: "5 Were you a resident of a community property state at any time during the tax year entered on line 1? See instructions. Yes. Enter the name(s) of the community property state(s) Skip lines 6 through 9. Go to Part II and complete the rest of this form. No. Go to line 6."
+- Text, `irs-8379-inst-2025::sec::line-5::b01`: "Enter the community property state(s) where, at any time during the year, you and your spouse resided and intended to establish a permanent home."
+- Text, `irs-pub-555-2025::sec::useful-items::b01`: "The law of the state, or the law of the foreign country, where you are domiciled will determine if you have com- munity property, community income, or both. If you and your spouse (or your RDP) have different domiciles, check the laws of each"
+- Engine: Form face asks 'Were you a resident', instructions say where 'you and your spouse resided and intended to establish a permanent home', and Pub. 555 points to each state's domicile law (outside the library). partOne.ts:64 and bindings.ts:90-96 accept the taxpayer-stated communityPropertyStates list validated against the nine states, following the instructions' joint-residence phrasing in facts/kinds/injuredSpouse.ts:85-89.
+- Effect: no dollars on Form 1040 (determines whether line 5 checks Yes and skips lines 6–9, and whether the IRS applies community property offset rules).
+- Who meets this: uncommon: MFJ spouses who had different state domiciles during the year, one in a community property state.
+- Code: `engine/src/federal/8379/partOne.ts:64`
+
+### Class 4: a possible loophole
+
+**8379-F12** (high confidence). Unchecked stated Part III shares and 'as you determine' rules allow shifting tax onto the debtor spouse.
+
+- Text, `irs-8379-inst-2025::sec::line-18::b01`: "In columns (b) and (c), allocate self-employment tax to the spouse who earned the self-employment income."
+- Text, `irs-8379-inst-2025::sec::line-18::b01`: "Allocate the excess advance premium tax credit repayment in any way you determine."
+- Text, `cfr-26-2025::sec::s1.6017-1::b-1`: "In the case of a husband and wife filing a joint return under section 6013, the tax on self-employment income is computed on the separate self-employment income of each spouse, and not on the aggregate of the two amounts."
+- Text, `irs-8379-inst-2025::sec::line-13b::b01`: "In columns (b) and (c), allocate joint income, such as interest earned on a joint bank account, as you determine."
+- Engine: partThree.ts:167-177 accepts taxpayer-stated fact.shares for lines 13b, 14, 15 (itemized), 16, 17, 18, and 20 without checking them against spouse-owned facts already on the return (Schedule SE tax and Schedule C/F business income, Form 1099-R distributions, Form 8919 wages, Form 4137 tips), verifying only 0 <= b <= a (and no bounds at all on line 13b). In addition, the instructions' own 'as you determine' / 'in any way you determine' rules for joint income, joint adjustments, other itemized deductions, other credits, and excess advance PTC repayment permit shifting 100% of joint income and PTC repayment to the debtor spouse and 100% of joint deductions and credits to the injured spouse.
+- Effect: If the injured spouse earned all Schedule C income generating $4,000 of self-employment tax (Schedule 2 line 4) and the couple owes $1,500 of excess advance PTC repayment (Schedule 2 line 1a), stating shares.otherTaxes = 0 shifts $5,500 of tax onto the debtor spouse, inflating the injured spouse's protected refund share by up to $5,500.
+- Who meets this: common: applies to every Form 8379 return with Part III amounts outside W-2 wages/withholding and standard deduction.
+- Code: `engine/src/federal/8379/partThree.ts:167`
+
+## Form 8396
+
+### Class 1: the texts agree and the engine does something else or less
+
+**8396-F1** (high confidence). Worksheet line 2 zeros unsupported Schedule 3 lines 2–3.
+
+- Text, `irs-8396-form-2025::sec::line-8-credit-limit-worksheet::b01`: "2. Form 1040 or 1040-SR filers: Enter the total of all amounts (if any) from Form 1040 or 1040-SR, line 19;* Schedule 3 (Form 1040), lines 1 through 4, 6d, 6f, 6l, and 6m; and Form 5695, line 32.**"
+- Text, `usc-26-2025::sec::s25::e-1`: "(C) Applicable tax limit.—For purposes of this paragraph, the term "applicable tax limit" means the limitation imposed by section 26(a) for the taxable year reduced by the sum of the credits allowable under this subpart (other than this section and sections 23 and 25D)."
+- Engine: creditLimitOf in engine/src/federal/8396/creditGap.ts:53-97 checks upstream gap helpers for Schedule 3 lines 1, 6f, 6l, and 6m (and blocks Form 8880), but does not check nonrefundableCreditGap for Schedule 3 line 3 (Form 8863, which returns unsupported on schedule-3.0.line.3 when Form 2555 is filed, an AOTC IRS ban applies, or MFS is filed) or Form 2441 gaps for Schedule 3 line 2 (which leave form-2441.0.line.11_dependent_care_credit and schedule-3.0.line.2 blocked when Form 2441 line 4, 5, or 9b is unsupported). Because defineForm.ts:145-146 returns undefined for non-ok fields and sum() in money.ts:13-19 treats undefined as 0, creditGap.ts:87-88 silently counts an unsupported Schedule 3 line 2 or line 3 credit as $0 instead of returning unsupported.
+- Effect: A Form 8396 filer with Line 3 = $2,000, Form 1040 Line 18 = $3,000, and a $1,500 Form 8863 Lifetime Learning Credit whose Form 8863 returns unsupported because Form 2555 is also filed (or a $1,500 Form 2441 credit blocked by prior-year expenses on line 9b): Credit Limit Worksheet line 2 silently uses $0 instead of reporting unsupported (or subtracting $1,500), computing Form 8396 Line 8 = $3,000 and Line 9 = $2,000 instead of $1,500—overstating the current-year credit by $500 and omitting a $500 carryforward in Part II.
+- Who meets this: rare: affects supported MCC holders who also trigger an unsupported Form 8863 or Form 2441 gap in the same tax year.
+- Code: `engine/src/federal/8396/creditGap.ts:84`
+- Note from the check: Verified in creditGap.ts:53-97: creditLimitOf checks gap helpers for Schedule 3 lines 1, 6f, 6l, and 6m, but omits nonrefundableCreditGap (Schedule 3 line 3 / Form 8863) and Form 2441 gaps (Schedule 3 line 2), so sum() silently treats unsupported/blocked amounts on those lines as $0.
+
+**8396-F2** (high confidence). Stale Form 8880 guard blocks Saver's Credit filers.
+
+- Text, `irs-8396-form-2025::sec::line-8-credit-limit-worksheet::b01`: "2. Form 1040 or 1040-SR filers: Enter the total of all amounts (if any) from Form 1040 or 1040-SR, line 19;* Schedule 3 (Form 1040), lines 1 through 4, 6d, 6f, 6l, and 6m; and Form 5695, line 32.**"
+- Text, `usc-26-2025::sec::s25::e-1`: "(C) Applicable tax limit.—For purposes of this paragraph, the term "applicable tax limit" means the limitation imposed by section 26(a) for the taxable year reduced by the sum of the credits allowable under this subpart (other than this section and sections 23 and 25D)."
+- Engine: creditGap.ts:30-35 and 57-62 still list form-8880 in UNCOMPUTED_CREDITS and return unsupported("Line 2 of the Credit Limit Worksheet takes Schedule 3 line 4 (Form 8880), which the engine does not compute yet.") whenever Form 8880 files, even though Form 8880 and Schedule 3 line 4 are now fully computed (engine/src/federal/8880/bindings.ts, 8880/credit.ts, schedule-3/bindings.ts:85), creditGap.ts:89 already sums form["schedule-3.0.line.4"], and 8880/credit.ts exports creditGap (already used by Form 8936 at 8936/credit.ts:13). In addition, engine/src/federal/8396/QUESTIONS.md:37-38 still states that Schedule 3 lines 1, 4, 6f, 6l, and 6m are unsupported whenever Forms 1116, 8880, 8936, or 8978 file, even though all five lines are now computed.
+- Effect: A lower-to-moderate income MCC holder with Form 8396 Line 3 = $1,500, Form 1040 Line 18 = $2,500, and a computed $400 Saver's Credit on Form 8880 (Schedule 3 line 4) gets unsupported on Form 8396 Lines 8–17 and Schedule 3 line 6g instead of Line 8 = $2,100 and Line 9 = $1,500, withholding $1,500 of allowable credit.
+- Who meets this: common among MCC holders who make IRA or 401(k) contributions, since both Form 8396 and Form 8880 target lower-to-moderate income taxpayers.
+- Code: `engine/src/federal/8396/creditGap.ts:33`
+- Note from the check: Verified in creditGap.ts:33-35 and 57-62: UNCOMPUTED_CREDITS still unconditionally blocks Form 8396 lines 8-17 and Schedule 3 line 6g as unsupported whenever Form 8880 files, even though Form 8880 / Schedule 3 line 4 is computed, summed at creditGap.ts:89, and exports creditGap (already used by Form 8936); QUESTIONS.md:37-38 is also stale.
+
+### Class 2: two texts disagree and the engine follows one
+
+**8396-F3** (high confidence). Reg. § 1.25-2T omits AMT from tax limit.
+
+- Text, `irs-8396-form-2025::sec::line-8-credit-limit-worksheet::b01`: "1. Enter the amount from Form 1040, 1040-SR, or 1040-NR, line 18"
+- Text, `usc-26-2025::sec::s26::a`: "The aggregate amount of credits allowed by this subpart for the taxable year shall not exceed the sum of— (1) the taxpayer's regular tax liability for the taxable year reduced by the foreign tax credit allowable under section 27, and (2) the tax imposed by section 55(a) for the taxable year."
+- Text, `cfr-26-2025::sec::s1.25-2t::d-2-iii`: "The limitation imposed by section 26 (a) for any taxable year is equal to the taxpayer's tax liability (as defined in section 26 (b)) for that year."
+- Engine: creditGap.ts:82 and lines.ts:98-104 follow current IRC § 26(a) and Form 8396 Credit Limit Worksheet line 1 by starting from Form 1040 line 18 (which includes IRC § 55(a) AMT via Schedule 2 line 3) and subtracting Schedule 3 line 1 (IRC § 27 foreign tax credit) on worksheet line 2, rather than the unamended 1985 temporary regulation 26 CFR § 1.25-2T(d)(2)(iii).
+- Effect: With $1,000 regular tax, $500 AMT, $0 other credits, and $1,500 Form 8396 Line 3, IRC § 26(a), Form 8396 instructions, and the engine give a $1,500 limit and $1,500 current-year credit, whereas 26 CFR § 1.25-2T(d)(2)(iii) gives a $1,000 limit ($500 less current-year credit and $500 pushed to carryforward).
+- Who meets this: rare: MCC holders subject to AMT.
+- Code: `engine/src/federal/8396/creditGap.ts:82`
+- Note from the check: Verified: unamended 1985 Temp. Reg. 26 CFR § 1.25-2T(d)(2)(iii) omits IRC § 55(a) AMT (and § 27 FTC) from the § 26(a) tax limit, disagreeing with current IRC § 26(a) and 2025 Form 8396 Credit Limit Worksheet line 1, which the engine follows (creditGap.ts:82, lines.ts:98-104).
+
+**8396-F4** (high confidence). Reg. § 1.25-2T prior-credit list conflicts with statute.
+
+- Text, `irs-8396-form-2025::sec::line-8-credit-limit-worksheet::b01`: "2. Form 1040 or 1040-SR filers: Enter the total of all amounts (if any) from Form 1040 or 1040-SR, line 19;* Schedule 3 (Form 1040), lines 1 through 4, 6d, 6f, 6l, and 6m; and Form 5695, line 32.**"
+- Text, `usc-26-2025::sec::s25::e-1`: "(C) Applicable tax limit.—For purposes of this paragraph, the term "applicable tax limit" means the limitation imposed by section 26(a) for the taxable year reduced by the sum of the credits allowable under this subpart (other than this section and sections 23 and 25D)."
+- Text, `cfr-26-2025::sec::s1.25-2t::d-2-iii`: "section 22, relating to the credit for the elderly and the permanently disabled, section 23, relating to the residential energy credit, and section 24, relating to contributions to candidates for public office."
+- Text, `cfr-26-2025::sec::s1.25-2t::d-2-iv-ex2`: "for 1988 B is entitled to a credit of $400 under section 23. B's applicable tax limit for 1988 is $1,600 ($2,000 less $400)."
+- Engine: creditGap.ts:84-95 follows current IRC § 25(e)(1)(C), § 26(a), and Form 8396 Credit Limit Worksheet line 2 by excluding Schedule 3 line 6c (§ 23 adoption credit) and line 5a (§ 25D residential clean energy credit) and subtracting Schedule 3 lines 1–4, 6d, 6f, 6l, and 6m, Form 5695 line 32, and Form 1040 line 19 (or Worksheet B line 14), rather than the unamended 1985 temporary regulation 26 CFR § 1.25-2T(d)(2)(iii).
+- Effect: With $2,000 regular tax, $2,000 Form 8396 Line 3, and a $500 nonrefundable § 23 adoption credit (Schedule 3 line 6c, no other credits), IRC § 25(e)(1)(C), Form 8396 instructions, and the engine give a $2,000 tax limit ($2,000 credit), whereas 26 CFR § 1.25-2T(d)(2)(iii) subtracts § 23 and gives a $1,500 limit ($500 less current-year credit).
+- Who meets this: rare: MCC holders claiming § 23 adoption credit or post-1985 subpart A credits.
+- Code: `engine/src/federal/8396/creditGap.ts:84`
+- Note from the check: Verified: unamended 1985 Temp. Reg. 26 CFR § 1.25-2T(d)(2)(iii) and (d)(2)(iv) Example 2 reduce the applicable tax limit by § 23 and omit post-1985 subpart A credits, disagreeing with current IRC § 25(e)(1)(C) and 2025 Form 8396 Credit Limit Worksheet line 2, which the engine follows (creditGap.ts:84-95).
+
+### Class 3: a text is unclear, in error, or not in the library
+
+**8396-F5** (high confidence). Form face lists terminated § 30B, outdated credits.
+
+- Text, `irs-8396-form-2025::sec::face-header::b01`: "Before you begin Part I, figure the amounts of any of the following credits you are claiming: credit for the elderly or the disabled, alternative motor vehicle credit, and qualified plug-in electric drive motor vehicle credit."
+- Text, `usc-26-2025::sec::s30b::k`: "(k) Termination.—This section shall not apply to any property purchased after— (1) in the case of a new qualified fuel cell motor vehicle (as described in subsection (b)), December 31, 2021,"
+- Text, `usc-26-2025::sec::s25::e-1`: "the term "applicable tax limit" means the limitation imposed by section 26(a) for the taxable year reduced by the sum of the credits allowable under this subpart (other than this section and sections 23 and 25D)."
+- Engine: The engine ignores the outdated face-header instruction and follows Credit Limit Worksheet line 2 in creditGap.ts:84-95 (Form 1040 line 19 or Worksheet B line 14, Schedule 3 lines 1–4, 6d, 6f, 6l, 6m, and Form 5695 line 32), which matches IRC § 25(e)(1)(C) and § 26(a). Note also that QUESTIONS.md:44 slightly misstates that both motor vehicle credits no longer exist, whereas § 30D was renamed to the Clean Vehicle Credit (Schedule 3 line 6f, which the engine includes).
+- Effect: no dollars (Credit Limit Worksheet line 2 governs the calculation and aligns with current statute).
+- Who meets this: common: printed on every 2025 Form 8396.
+- Code: `engine/src/federal/8396/creditGap.ts:84`
+- Note from the check: Verified: 2025 Form 8396 face header lists terminated IRC § 30B (ended after Dec. 31, 2021 under § 30B(k)), uses the pre-IRA title for § 30D, and omits other Credit Limit Worksheet line 2 credits; engine follows Credit Limit Worksheet line 2 (and QUESTIONS.md:44 slightly misstates that both motor vehicle credits no longer exist).
+
+**8396-F6** (high confidence). Temporary regs cite repealed IRC cross-references.
+
+- Text, `cfr-26-2025::sec::s1.25-3t::d-1`: "become (or, in the case of a qualified home improvement loan, to continue to be) the principal residence (as defined in section 1034 and the regulations thereunder) of the holder of the certificate"
+- Text, `cfr-26-2025::sec::s1.25-3t::d-1`: "(ii) Located within the jurisdiction of the governmental unit issuing the certificate. See section 103a(d) and the regulations thereunder for further definitions and requirements."
+- Text, `cfr-26-2025::sec::s1.25-1t::b-12`: "(12) Related person. The term "related person" has the meaning given that term under section 103(b)(6)(C)(i) and § 1.103-10(e)(1)."
+- Text, `usc-26-2025::sec::s25::e-7`: "(7) Principal residence.—The term "principal residence" has the same meaning as when used in section 121."
+- Text, `usc-26-2025::sec::s25::e-6`: "(6) Interest paid or accrued to related persons.—No credit shall be allowed under subsection (a) for any interest paid or accrued to a person who is a related person to the taxpayer (within the meaning of section 144(a)(3)(A))."
+- Engine: The engine does not independently validate principal-residence status, issuer jurisdiction, or related-person lender status in resolveInfo.ts:18; it treats a recorded mortgage.credit_certificate fact as a pre-vetted qualified MCC.
+- Effect: no dollars in engine computation (eligibility is vetted at intake outside the engine).
+- Who meets this: only with an input the engine lacks (residency, jurisdiction, and lender-relationship facts are not modeled).
+- Code: `engine/src/federal/8396/resolveInfo.ts:18`
+- Note from the check: Verified: 26 CFR §§ 1.25-3T(d)(1) and 1.25-1T(b)(12) cite repealed IRC §§ 1034, 103a(d), and 103(b)(6)(C)(i) rather than current IRC §§ 121, 143(c), and 144(a)(3)(A).
+
+**8396-F7** (high confidence). Refinancing split-rate instructions silent on $2,000 cap.
+
+- Text, `irs-8396-form-2025::sec::refinanced-mortgage::b02`: "If the certificate credit rates are different in the year you refinanced, attach a statement showing separate calculations for lines 1, 2, and 3 for the applicable parts of the year when the original MCC and the reissued MCC were in effect. Combine the amounts from both calculations for line 3."
+- Text, `usc-26-2025::sec::s25::a`: "If the certificate credit rate exceeds 20 percent, the amount of the credit allowed to the taxpayer under paragraph (1) for any taxable year shall not exceed $2,000."
+- Engine: When certificate.reissued?.ratesDifferThisYear === true, bindings.ts:118-129 and lines.ts:69 return unsupported(REFINANCE_STATEMENT) on Lines 1–3 and all downstream lines, so the engine does not pick either reading.
+- Effect: no dollars in the engine (case is guarded as unsupported); under the instructions, capping each part-year calculation separately at $2,000 could yield up to $4,000 vs $2,000 under IRC § 25(a)(2)(A).
+- Who meets this: rare: MCC holders who refinance and receive a reissued MCC with a different credit rate exceeding 20% in the same tax year.
+- Code: `engine/src/federal/8396/bindings.ts:118`
+- Note from the check: Verified: Form 8396 refinancing split-rate instructions direct separate part-year calculations for lines 1-3 and combining both line 3 amounts without stating how IRC § 25(a)(2)(A)'s $2,000 annual cap applies across the combined period; engine guards ratesDifferThisYear === true as unsupported (bindings.ts:118-129, lines.ts:69).
+
+**8396-F8** (medium confidence). Pub. 530 Table 2 refinanced denominator unclear.
+
+- Text, `irs-pub-530-2025::sec::table-2-effect-of-refinancing-on-your-credit::b01`: "larger than the certified indebtedness amount on the new MCC interest paid during the year on your new mortgage multiplied by the following fraction. Certified indebtedness amount on your new MCC Original amount of your mortgage"
+- Text, `usc-26-2025::sec::s25::a`: "(B) the interest paid or accrued by the taxpayer during the taxable year on the remaining principal of the certified indebtedness amount."
+- Engine: certifiedInterest in engine/src/federal/8396/lines.ts:30-35 divides certifiedIndebtedness by certificate.originalLoanAmount whenever originalLoanAmount > certifiedIndebtedness (using whatever original loan amount is recorded on the certificate fact, documented in mortgageCreditCertificate.ts:34 as 'The original amount of the mortgage loan the MCC covers').
+- Effect: If a $150,000 original mortgage is refinanced into a $200,000 new loan with a $100,000 reissued MCC and $12,000 interest paid (20% credit rate), using the new loan ($200,000) gives Line 1 = $6,000 and Line 3 = $1,200, whereas using the old loan ($150,000) gives Line 1 = $8,000 and Line 3 = $1,600 ($400 difference).
+- Who meets this: rare: MCC holders who cash-out refinance into a new loan larger than the reissued MCC's certified indebtedness.
+- Code: `engine/src/federal/8396/lines.ts:30`
+- Note from the check: Verified: Pub. 530 Table 2 uses 'Original amount of your mortgage' as the denominator for a refinanced mortgage larger than the new MCC's certified indebtedness (contrasting with 'new mortgage' / 'new MCC' in surrounding text and Form 8396's use of 'original mortgage' for the old loan), and IRC § 25(a)(1)(B) / 26 CFR § 1.25-2T(a) do not specify the fixed-fraction allocation.
 
 ## Form 8582
 
@@ -10957,6 +13796,19 @@ The instructions of these forms hold worked examples with their results. The mat
 
 ## Candidates the check rejected
 
+- **172-F3**, Form 172: Instructions restrict NOL casualty losses to federally declared disasters while 2025 IRC section 165(h)(5)(A) also allows State-declared disasters. Rejected: Effective-date statutory library limit (not a Class 2 conflict for 2025: P.L. 119-21 § 70109's 'State declared disaster' amendment to IRC § 165(h)(5)(A) takes effect for tax years beginning after December 31, 2025) and exact duplicate of already-recorded finding schedule-a-F8 (item 5, quoting usc-26-2025::sec::s165::h-5-A and Form 4684); codeRef points to engine/src/federal/4684/lines.ts:166 and adds no distinct defect on Form 172.
+- **172-F12**, Form 172: Part II line 23 fact contract adds back all prior-year NOLs instead of restricting to NOL carrybacks. Rejected: Exact duplicate of 172-F20 across merged chunks (keeping 172-F20, which also quotes Form 172 Part II line 23 face and cites the galina scenario proof at engine/tests/scenarios/synthetic/galina/facts.ts:162,179).
+- **172-F17**, Form 172: Part II lines 9 and 10 follow form face and omit IRC § 172(b)(2)(C) 20% reduction to modified taxable income for post-2020 carryback years. Rejected: Exact duplicate of 172-F6 across merged chunks (both cover Part II lines 9–10 omitting the IRC § 172(b)(2)(C) 20% modified-taxable-income reduction for 2023–2024 carryback years at engine/src/federal/172/partII.ts:157,192).
+- **172-F22**, Form 172: Form 172 instructions include Schedule D business capital losses in excess business loss, disagreeing with IRC § 461(l)(3)(B)(i) and Form 461 instructions. Rejected: Exact duplicate of already-recorded finding 461-F6 (which already quotes irs-172-inst-2025::sec::excess-business-loss::b01 against IRC § 461(l)(3)(B)(i) and Form 461 instructions at engine/src/federal/461/lines.ts:73-81).
+- **172-F24**, Form 172: Engine does not compute the keep-for-records NOL Carryover with an Excess Business Loss Worksheet. Rejected: Keep-for-records 2026 carryforward worksheet with no 2025 form field and no 2025 dollar impact (engine computes 2025 Form 461 EBL and 2025 Form 172 Part I/II; no 2025 line reads or reports the 2026 NOL carryforward).
+- **172-F25**, Form 172: Part I line 6 fails to exclude itemized impairment-related work expenses reported on Schedule A line 16. Rejected: Exact duplicate of 172-F2 across merged chunks (172-F2 already covers both impairment-related work expenses and net qualified disaster losses on Schedule A line 16 remaining in Part I line 6 at engine/src/federal/172/reads.ts:188).
+- **172-F26**, Form 172: Part I line 6 fails to exclude itemized net qualified disaster losses reported on Schedule A line 16. Rejected: Exact duplicate of 172-F2 across merged chunks (172-F2 already covers both net qualified disaster losses and impairment-related work expenses on Schedule A line 16 remaining in Part I line 6 at engine/src/federal/172/reads.ts:188).
+- **172-F27**, Form 172: Part II line 3 follows statute (allowed capital loss deduction) over instructions (net long-term capital loss). Rejected: Exact duplicate of 172-F16 across merged chunks (both cover the Part II line 3 conflict between instructions' 'net long-term capital loss' and the form face/statute's net capital loss deduction at engine/src/federal/172/partII.ts:180).
+- **172-F29**, Form 172: Part II line 9 follows instructions and omits IRC § 172(b)(2)(C) 20% reduction for post-2020 carryback years. Rejected: Exact duplicate of 172-F6 across merged chunks (both cover Part II lines 9–10 omitting IRC § 172(b)(2)(C)'s 20% modified-taxable-income reduction for 2023–2024 carryback years at engine/src/federal/172/partII.ts:192).
+- **172-F30**, Form 172: Part II line 10 omits 80% limit on 2023/2024 farming loss carrybacks; line 10 caution also omits pre-2018 NOL subtraction. Rejected: Exact duplicate across merged chunks combining 172-F6 (Part II line 10 omitting the 80% cap on 2023–2024 farming loss carrybacks) and 172-F7 (instructions omitting pre-2018 NOL subtraction before applying the 80% cap).
+- **172-F31**, Form 172: Part II line 26 alternate-AGI guard misses carryback years with line 23 > 0 and line 6 blank or zero. Rejected: Exact duplicate of 172-F21 across merged chunks (172-F21 already covers the missed ALTERNATE_AGI_GAP guard at engine/src/federal/172/partII.ts:81 when line 23 > 0 and line 6 is zero or unasked).
+- **172-F32**, Form 172: Part II line 26 returns $0 whenever line 25 is $0, ignoring carryback-year charitable gifts disallowed by $0 AGI. Rejected: Exact duplicate of 172-F21 across merged chunks (172-F21 already covers the short-circuit at engine/src/federal/172/partII.ts:79 returning $0 whenever line 25 is $0, ignoring gifts disallowed by $0 AGI).
+- **172-F33**, Form 172: Part II line 26 follows Form 172 and instructions by adding line 5 QBI deduction to AGI, conflicting with IRC §§ 62(a) and 170(b)(1)(H). Rejected: Exact duplicate of 172-F18 across merged chunks (both trace Form 172 Part II line 12 adding below-the-line § 199A QBI deduction into Modified AGI on lines 13, 22, and 24 at engine/src/federal/172/partII.ts:100,185, conflicting with IRC §§ 62(a) and 170(b)(1)(H)).
 - **540-F5**, FTB 540: Line 16 instructions inaccurately refer to differences in 'deductions' instead of Schedule CA Part I AGI additions. Rejected: The line 16 instruction's lead-in reference to 'differences between your federal and California deductions' (paired with line 14's reference to income) is immediately followed by the unambiguous directive 'Enter on line 16 the amount from Schedule CA (540), Part I, line 27, column C.' Both the form face and instructions produce the exact same result in every case, with no dollar impact.
 - **540-F8**, FTB 540: Dependent standard deduction worksheet line 1 is ambiguous between raw earned income and federal worksheet line 2 (earned income + $450). Rejected: Line 1 of the California Standard Deduction Worksheet for Dependents explicitly directs entering 'line 2' of the federal Form 1040/1040-SR Standard Deduction Worksheet for Dependents (which is earned income plus $450, matching IRC § 63(c)(5)(B) as incorporated by R&TC § 17073.5(c)(2)). Calling that federal line 'your earned income' is imprecise prose rather than a wrong cross-reference or genuine legal ambiguity, and the engine does not yet implement the worksheet (captured by 540-F7).
 - **540-F9**, FTB 540: Line 31 checks the Tax Table or Tax Rate Schedule box even when FTB 3800 replaces regular tax. Rejected: Checkbox/printing only with no dollar impact (tax.ts:22-25); moreover, line 31 instructions state 'use one or more of the following methods and check the matching box(es) on line 31, as applicable', and FTB 3800 uses the Tax Table/Rate Schedules for its internal lines.
@@ -10995,6 +13847,7 @@ The instructions of these forms hold worked examples with their results. The mat
 - **540nr-F54**, FTB 540NR: FTB 3835 Historic Rehabilitation Credit omitted from Form 540NR guards. Rejected: Subset/duplicate of 540nr-F13 (FTB 3835 is among the 10 omitted CA special credit forms already covered by 540nr-F13).
 - **540nr-F55**, FTB 540NR: FTB 3514 (YCTC) gap lost at line 92, zeroing lines 101–125 payments. Rejected: Exact duplicate of 540nr-F5 (same FTB 3514 gap collapse at line 92 zeroing all payments on lines 101-125).
 - **540nr-F56**, FTB 540NR: FTB 3805Z/3807/3808/3809 credit carryovers omitted from Form 540NR guards. Rejected: Subset/duplicate of 540nr-F13 (FTB 3805Z, 3807, 3808, and 3809 are among the 10 omitted CA special credit forms already covered by 540nr-F13).
+- **970-F6**, Form 970: Instructions silent on MFJ spouse header lines. Rejected: Header printing/layout only with no dollar impact or legal validity issue. On a joint Form 1040, the owning spouse is both a joint filer and the applicant, so entering the spouse's name and SSN on line 1 with line 2 blank follows the instruction that 'In general, the filer of the Form 970 is the applicant.'
 - **1040-F3**, Form 1040: CTC/ACTC eligibility omits 2025 taxpayer and spouse valid SSN check. Rejected: Exact duplicate of already-recorded finding schedule-8812-F1 (CTC/ACTC taxpayer and spouse valid SSN check); Form 1040 Dependents row (7) and ODC taxpayer/spouse TIN coverage are kept under 1040-F7.
 - **1040-F6**, Form 1040: Line 4b returns blank unguarded (and $0 in line 9) when both spouses file Form 8606. Rejected: Exact duplicate of already-recorded finding 8606-F3 (engine/src/federal/1040/income.ts:143-144: two Form 8606 filers leave Form 1040 line 4b blank with no guard, which line 9 sums as $0).
 - **1040-F8**, Form 1040: Line 12d and standard deduction ignore a 2025 death before age 65 and omit MFS spouse-with-no-income boxes. Rejected: Duplicate combining the two distinct bugs recorded separately with full statutory/regulatory citations in 1040-F39 (MFS spouse age/blindness boxes) and 1040-F40 (2025 death before age 65).
@@ -11011,10 +13864,31 @@ The instructions of these forms hold worked examples with their results. The mat
 - **1040-F62**, Form 1040: Line 28 and Schedule 8812 do not enforce the 2025 taxpayer/spouse valid-SSN requirement for ACTC. Rejected: Exact duplicate of already-recorded finding schedule-8812-F1 (which explicitly covers both CTC and ACTC taxpayer SSN) and 1040-F7.
 - **1040-F63**, Form 1040: Line 30 returns a stale unsupported error claiming Form 8839 is not built whenever Form 8839 does not file. Rejected: Exact duplicate of 1040-F5.
 - **1040-F69**, Form 1040: 26 CFR § 1.6015-5(b)(1) imposes a 2-year equitable relief deadline that conflicts with IRC § 6015(f)(2). Rejected: Out of scope and unreachable path today (codeRef is empty): Form 8857 innocent spouse relief is not filed with Form 1040 and is not modeled anywhere in the engine, so the engine implements neither deadline.
+- **1065-schedule-d-F1**, Form 1065-SCHEDULE-D: Self-created patents, inventions, and designs: IRC § 1221(a)(3) and instructions exclude them from capital assets while outdated 26 CFR § 1.1221-1(c)(1) does not. Rejected: Exact duplicate of already-kept schedule-d-F10 (Class 2): identical conflict between IRC § 1221(a)(3) (and 2025 Schedule D instructions) and outdated 26 CFR § 1.1221-1(c)(1) on self-created patents, inventions, and designs; neither form models asset-level capital-asset classification.
+- **1065-schedule-d-F11**, Form 1065-SCHEDULE-D: Repealed sections 1400F and 1400B missing from law library. Rejected: Exact duplicate of already-kept schedule-d-F25 (Class 3): identical library limit for repealed-with-savings-clause former IRC §§ 1400B (DC Zone assets) and 1400F (qualified community assets) absent from the 2025 U.S. Code library; neither form models either exclusion.
+- **1310-F7**, Form 1310: Face vs. instructions on Line C with representative. Rejected: The two texts do not genuinely disagree on the legal or dollar outcome: Part II of the form face immediately states 'If you answered "Yes" to 2a or 2b, the personal representative must file for the refund,' matching the Line C instructions and Pub. 559 p. 13 that a non-representative claimant cannot claim the refund when a personal representative has been appointed. Placing the eligibility check in Part II line 2a on the face versus up front in the Line C instructions yields the same substantive result in every case, and the engine's unguarded filing of Line C when 2a/2b is Yes is already captured in 1310-F5.
+- **1310-F8**, Form 1310: Silent instructions on mid-year decedent tax-year header. Rejected: Header printing-only choice with no dollar or substantive legal effect: 26 CFR § 1.443-1(a)(2) expressly permits making a decedent's return 'as though the decedent had lived throughout his last taxable year,' the decedent's date of death is separately reported on the header line immediately below, and entering 'Calendar year 2025' (reserving 'other tax year' for fiscal-year filers) already works as written with no statutory conflict or ambiguity affecting refund eligibility.
+- **2106-F4**, Form 2106: Section 179 calculation omits $2,500,000 dollar cap and $4,000,000 investment phaseout for non-SUV heavy vehicles. Rejected: Duplicate/subset of 2106-F13 across merged chunks (slice 0 vs. slice 1): both target section179Deduction (depreciation.ts:172-183) omitting the IRC § 179(b)(1) $2,500,000 dollar cap, § 179(b)(2) $4,000,000 phaseout, and Form 4562 guard; 2106-F13 strictly subsumes 2106-F4 and also covers the missing Form 4562 line 12 / lines 28-29 cross-form handoff.
+- **2106-F11**, Form 2106: Heavy SUV §179 cap applied pre-business-use. Rejected: Exact duplicate of 2106-F3 across merged chunks (slice 1 vs. slice 0): same bug at depreciation.ts:179 applying the $31,300 heavy SUV section 179 cap before multiplying by businessUse.
+- **2106-F20**, Form 2106: IRC §168(b)(5) dead reference. Rejected: Exact duplicate of prior finding 4562-F43 (Class 3): same IRC § 168(b)(5) dead statutory cross-reference citing paragraph (2)(D) instead of (2)(C) for the 150% DB election, adding no distinct issue on Form 2106.
+- **2120-F3**, Form 2120: Qualifying-child age test omits younger-than-taxpayer check. Rejected: Exact duplicate of already-recorded finding 1040-F9 (same shared helper passesQualifyingChildAgeTest at engine/src/facts/kinds/dependents.ts:157 omitting IRC § 152(c)(3)(A)'s 'younger than you (or your spouse if filing jointly)' check; fixing passesQualifyingChildAgeTest addresses Form 2120's qualifyingChildTest caller at relativeTests.ts:103 as well, where the downstream effect is falsely marking Form 2120 unsupported with no dollar impact on Form 2120).
 - **2210-F6**, Form 2210: Outdated regulation 26 CFR § 1.6654-1(a)(1)(i)(A) specifies 80% of current-year tax vs 90% in IRC § 6654(d)(1)(B)(i) and Form 2210. Rejected: Exact duplicate of already-recorded 1040-F66 (outdated 26 CFR § 1.6654-1(a)(1)(i)(A) 80% current-year threshold vs 90% in IRC § 6654(d)(1)(B)(i) and Form 2210; engine follows 90% in 2210/partI.ts).
 - **2210-F8**, Form 2210: Outdated regulations 26 CFR §§ 1.6654-1(a)(4) and 1.6654-2(b)(1) omit NIIT and Additional Medicare Tax vs IRC § 6654(f)(3), (m) and Form 2210. Rejected: Duplicate of already-recorded 1040-F67 (same outdated pre-1986 26 CFR § 1.6654 tax-base regulation excluding AMT and omitting Chapter 2A NIIT and Additional Medicare Tax vs IRC § 6654(f)/(m) at the same code location 2210/returnAmounts.ts:16).
 - **2210-F9**, Form 2210: Outdated regulation 26 CFR § 1.6654-2(a)(1)(i) omits 110% higher-income prior-year safe harbor vs IRC § 6654(d)(1)(C) and Form 2210. Rejected: Exact duplicate of already-recorded 1040-F68 (outdated 26 CFR § 1.6654-2(a)(1)(i) omitting the 110% high-income prior-year safe harbor required by IRC § 6654(d)(1)(C) on 2210/partI.ts).
 - **2210-F24**, Form 2210: Schedule AI line 16 and IRC § 6654(f) include AMT and Chapter 2A NIIT while outdated 26 CFR § 1.6654-2(b)(1) excludes them. Rejected: Duplicate of already-recorded 1040-F67 (and within-form duplicate of 2210-F8 across merged chunks): same outdated pre-1986 26 CFR § 1.6654 definition of tax excluding AMT and omitting Chapter 2A NIIT vs current IRC § 6654(f); engine follows current statute in both Part I and Schedule AI.
+- **2210-f-F2**, Form 2210-F: Line 4 omits Form 8962 net PTC when Schedule 3 does not file and coerces unsupported or waiting refundable credits to $0. Rejected: Exact duplicate of already-recorded 2210-F1 at the exact same shared helper (engine/src/federal/2210/returnAmounts.ts:100, partIReturnAmounts/partIGap, called directly by 2210-f/outcome.ts:33,63). 2210-F1 already covers silent $0 coercion of Form 1040 lines 27a-30 and Schedule 3 lines 9 and 12, explicitly including Form 8962 net PTC when Schedule 3 does not file and Form 4136 gaps.
+- **2210-f-F3**, Form 2210-F: Lines 2 and 8 silently coerce unsupported or waiting upstream Schedule 2, Schedule 3, and Form 8689 amounts to $0. Rejected: Exact duplicate of already-recorded 2210-F1 at the exact same shared helper (engine/src/federal/2210/returnAmounts.ts:76-77,98,106,115-128, partIReturnAmounts/partIGap, called directly by 2210-f/outcome.ts:33,63). 2210-F1 already covers silent $0 coercion of unsupported or waiting Schedule 2 lines, Schedule 3 line 11, and Form 8689 lines 41 and 46.
+- **2210-f-F7**, Form 2210-F: Obsolete Treas. Reg. § 1.6654-1(a)(1) denies reasonable-cause waivers allowed by IRC § 6654(e)(3)(B) and Form 2210-F instructions. Rejected: Exact duplicate of already-recorded 2210-F7: same Class 2 conflict between obsolete 26 CFR § 1.6654-1(a)(1) barring reasonable-cause waivers and current IRC § 6654(e)(3)(B) / IRS instructions, where the engine follows the statute and instructions on both Form 2210 and Form 2210-F.
+- **2210-f-F8**, Form 2210-F: Library lacks Notice 2026-3 authorizing the 75% section 1062(a) farmland-sale penalty exclusion on line 4. Rejected: Exact duplicate of already-recorded 2210-F12: same Class 3 library limit noting that IRC §§ 1062 and 6654 in the library are silent on § 6654 penalty relief for a § 1062(a) farmland-sale election and Notice 2026-3 is not in the library.
+- **3115-F4**, Form 3115: Header line 4 (applicant name and ID) is always blank even for a separate Schedule C business or single-member LLC with its own name and EIN. Rejected: Header printing-only with no dollar impact, and follows the instructions as written for individuals: specific-instructions::b01-b02 and identification-number::b01 state that in general the filer is the applicant and restrict line 4 to forms filed on behalf of another entity (consolidated group members, common-sponsor entities, CFCs/10/50 corporations), not an individual's own sole proprietorship or disregarded SMLLC.
+- **3115-F5**, Form 3115: Header PBA code uses the changing activity's code instead of the filer's largest-receipts business activity. Rejected: Header printing-only with no dollar impact or substantive legal/eligibility effect: principal_business_activity_code is an informational header code that feeds no computation or eligibility rule (and principal-business-activity-code::b01 begins 'If the filer is a business').
+- **3115-F7**, Form 3115: Long-term contract method changes do not require Schedule D, Part III (cost allocation) as a missing input. Rejected: Subset/within-form duplicate of 3115-F28 (same codeRef answers.ts:84; 3115-F28 covers the missing Schedule D, Part III requirement for both section 460 long-term contract changes and section 263A inventory changes, plus the unguarded section 263A-first ordering rule).
+- **3115-F12**, Form 3115: Line 7b checks end-of-exam with Other. Rejected: Exact within-form duplicate of 3115-F9 (same codeRef requests.ts:71 and claim 3115-C16: EXAM_CATEGORIES omits 'other', causing endOfExamBox to check 'Audit protection at end of exam' alongside 'Other').
+- **3115-F14**, Form 3115: Missing lines 27-28 place defaults. Rejected: Exact within-form duplicate of 3115-F6 (same bug at placement.ts:52-61 and lines.ts:137-151,182 where placement.ts omits missingAnswers(value), silently defaulting omitted line 27 to $0 and omitted line 28 to a 4- or 2-year spread).
+- **3115-F19**, Form 3115: 448(c) threshold missing and unchecked. Rejected: Within-form duplicate of 3115-F3 (Class 3 library limit: 2025 inflation-adjusted section 448(c) threshold absent from library and Rev. Dec. 2022 Form 3115 instructions) and 3115-F26 (Class 1 failure to validate line 19a gross receipts against section 448(c)).
+- **3115-F22**, Form 3115: 7b 120-day ignores line 6b. Rejected: Within-form duplicate of 3115-F10 (same bug at lines.ts:119-122 and requests.ts:68-69,158-159 failing to check change.issueUnderConsideration for line 7b windows and the 4-year spread; 3115-F10 covers both three_month_window and 120_day_window).
+- **3115-F25**, Form 3115: Overall DCNs skip Schedule A. Rejected: Subset/within-form duplicate of 3115-F30 (same codeRef answers.ts:84-107 / requests.ts:232-236 failing to inspect change.dcns for overall-method DCNs, leaving Schedule A blank and checking line 13 No; 3115-F30 covers this alongside automatic depreciation DCNs skipping Schedule E and DCN 236 skipping Schedule D Part I).
+- **3115-F34**, Form 3115: DCNs 17, 18, and 265 require 5-year capitalization of domestic R&E and software development, conflicting with 2025 IRC section 174A. Rejected: Within-form duplicate of 3115-F2 (same Rev. Dec. 2022 Form 3115 instructions vs. active 2025 IRC §§ 174 and 174A conflict on 5-year capitalization vs. immediate deduction of domestic R&E expenditures, here in DCNs 17, 18, and 265 including domestic software development under § 174A(d)(3), noted under 3115-F2).
 - **3461-F8**, FTB 3461: Line 14b instructions cap prior-year carryover deduction at business income alone, disagreeing with CA R&TC § 17560.5(b)(4) and Form FTB 3461 line 16 arithmetic. Rejected: Exact duplicate of already-kept schedule-ca-F31 (Class 2): same codeRef (engine/src/state/ca/3461/lines.ts:171, carryoverUsed), same conflict between ca-3461-inst-2025::sec::line-14b::b01 and CA R&TC § 17560.5(b)(4) / FTB 3461 line 16 arithmetic, and same Schedule CA line 8z column B dollar effect.
 - **3461-F11**, FTB 3461: Instructions are silent on trade-or-business classification of partnership guaranteed payments and trust/estate K-1 box 6 income. Rejected: Exact duplicate of already-kept 461-F8 (Class 3): same shared helper (engine/src/federal/461/classify.ts:79-87), same underlying IRC § 461(l)(4) and instruction silence (incorporated verbatim by CA R&TC § 17560.5(b)(1)) on partnership guaranteed payments and trust/estate K-1 box 6, adding no distinct California statutory divergence or code path.
 - **3514-F4**, FTB 3514: A head of household with a qualifying child skips the separated-spouse questions. Rejected: Same result under both readings: a married person can be head of household only when section 7703(b) treats them as unmarried, which already needs a separate home for the last 6 months.
@@ -11053,11 +13927,17 @@ The instructions of these forms hold worked examples with their results. The mat
 - **3805p-F32**, FTB 3805P: Uncodified Pub. L. 99-514 March 1, 1986 transition rule for exception code 14 is absent from the statute library. Rejected: Duplicate of already-recorded finding 5329-F13 (same missing uncodified Pub. L. 99-514 March 1, 1986 federal transition rule and shared federal/5329/partI.ts:147; CA R&TC § 17085(a) is present in the library).
 - **3840-F3**, FTB 3840: Receipt deadline ignores due date. Rejected: Exact duplicate of 8824-F1: FTB 3840 delegates Side 1 Part I/II qualification directly to federal/8824/exchange.ts deadlineGap() under the same IRC § 1031(a)(3)(B)(ii) receipt-deadline rule, adding no distinct bug or statutory violation on FTB 3840.
 - **3840-F6**, FTB 3840: L16 §1245 cap conflict. Rejected: Exact duplicate of 8824-F12: FTB 3840 Side 1 line 16 simply copies federal Form 8824 line 21 from federal/8824/lines.ts section1245Recapture(), reproducing the identical Form 8824 line 21 vs. IRC § 1245(a)(1) conflict already recorded in 8824-F12.
+- **3903-F11**, Form 3903: Statute and regulations are silent on whether a U.S. military base in a foreign country is a U.S. territory for foreign-move storage. Rejected: No ambiguity, conflict, missing extra-statutory authority, or dollar effect ('effect: no dollars'): IRC § 217(h)(2)-(3) and 26 CFR § 1.217-2(h)(4) define a foreign move as a new workplace outside the United States and its possessions, and a U.S. military base located in a foreign country is plainly not a U.S. territory or possession; the instruction merely clarifies that plain meaning and both readings produce the same result.
 - **4562-F13**, Form 4562: Part III lines 19a-19j do not check asset validation gaps and report listed property and non-2025 assets. Rejected: Within-form duplicate/subset of 4562-F31 (same codeRef engine/src/federal/4562/rows.ts:33). 4562-F31 covers both assetGap (listed property, non-2025 assets, invalid method/convention) and conventionGap (mid-quarter 40% test and personalPropertyInOtherActivities) not propagated to lines 19a-19j.
 - **4562-F19**, Form 4562: Form 3468 section 50(c) investment credit basis adjustments do not reduce Form 4562 depreciable basis. Rejected: Within-form duplicate/subset of 4562-F29 (same omitted basis reduction in activitiesOnReturn.ts and 4562/assets.ts:94). 4562-F29 covers both Form 3468 (§ 50(c) and § 48D(d)(5)) and Form 8911 (§ 30C) across both line 14 and lines 19a-19j.
 - **4562-F30**, Form 4562: Form 7205 (§ 179D) and Form 8908 (§ 45L) basis reductions apply before business-use percentage. Rejected: Exact within-form duplicate of 4562-F20 (same codeRef engine/src/facts/kinds/activitiesOnReturn.ts:374, Form 7205 and Form 8908 basis reductions applied to gross cost before businessUsePercent).
 - **4562-F34**, Form 4562: Form 4562 is not triggered for prior-year listed property or Schedule C vehicles claimed alongside prior-year depreciation. Rejected: Exact duplicate of prior kept findings schedule-c-F14 (same codeRef engine/src/federal/4562/lines.ts:66, mustFile4562 not triggered for pre-2025 listed property or vehicle depreciation) and schedule-c-F6 (partIVVehicle leaving Schedule C Part IV blank alongside prior-year MACRS depreciation).
 - **4562-F35**, Form 4562: Schedule C Part IV reports vehicle info when Form 4562 is required for 2025 amortization (with stale comment). Rejected: Exact duplicate of prior kept finding schedule-c-F6 (same codeRef engine/src/federal/schedule-c/bindings.ts:217, partIVVehicle populating Schedule C Part IV when Form 4562 is required for 2025 amortization, plus the same stale comment at lines 213-215).
+- **4684-F2**, Form 4684: Net personal casualty gain on line 15 does not trigger Schedule D and is silently omitted from Form 1040 line 7a. Rejected: Cross-slice duplicate of 4684-F9 (and overlaps prior finding schedule-d-F3). 4684-F9 covers the same missing Schedule D trigger / Form 1040 line 7a omission and Schedule D lines 7/15/16 sum() coercing unsupported lines 4 and 11 to $0, plus the distinct missing short-term/long-term holding-period split on Form 4684 (4684-R87).
+- **4684-F4**, Form 4684: 2025 Form 4684 restricts personal casualty losses to federally declared disasters, while codified 26 U.S.C. § 165(h)(5)(A)–(B) also includes State declared disasters with no separate effective date printed. Rejected: Effective-date statutory library limit (not a Class 2 conflict for 2025: P.L. 119-21 § 70109's 'State declared disaster' amendment to IRC § 165(h)(5) takes effect for taxable years beginning after December 31, 2025) and exact duplicate of already-recorded Class 3 finding schedule-a-F8 (item 5, quoting usc-26-2025::sec::s165::h-5-A and noting Form 4684 limits personal casualty losses to federally declared disasters).
+- **4684-F8**, Form 4684: Lines 3 and 4 omit § 121 main-home gain exclusion. Rejected: Cross-slice duplicate of 4684-F3 at the same codeRef (engine/src/federal/4684/lines.ts:53), which already covers the unmodeled and unguarded § 121 main-home gain exclusion alongside § 1033(h)(1) and § 1033(a)(2).
+- **4684-F11**, Form 4684: Line 14 excludes State-declared disasters printed in corpus § 165(h)(5). Rejected: Effective-date statutory library limit (P.L. 119-21 § 70109's 'State declared disaster' amendment to IRC § 165(h)(5) takes effect after December 31, 2025, not a 2025 Class 2 conflict) and exact duplicate of 4684-F4 and already-recorded finding schedule-a-F8 (item 5).
+- **4684-F13**, Form 4684: Uncodified qualified disaster loss statutes missing from corpus. Rejected: Exact cross-slice duplicate of 4684-F5 at engine/src/federal/4684/lines.ts:15 (and overlaps prior finding 1040-F48).
 - **5329-F15**, Form 5329: Excess 2025 traditional IRA contributions never trigger Form 5329 Part III. Rejected: Duplicate of 5329-F1 (across merged chunks) and prior audited finding schedule-2-F3 (excess 2025 traditional IRA contributions failing to trigger Form 5329 Part III or Schedule 2 line 8); the Form 5329-specific stale PART_III unsupported message (bindings.ts:38) and downstream Form 8689 line 32 coercion (8689/allocation.ts:136,152-153) are absorbed into 5329-F1's note.
 - **5329-F17**, Form 5329: Excess 2025 Archer MSA contributions never trigger Form 5329 Part VI. Rejected: Duplicate of 5329-F1 (across merged chunks) and prior audited finding schedule-2-F3 (excess 2025 Archer MSA contributions failing to trigger Form 5329 Part VI or Schedule 2 line 8); the stale PART_VI unsupported message (bindings.ts:44) and Form 8689 line 32 handoff (8689/allocation.ts:139,152-153) are already covered in 5329-F1.
 - **5329-F18**, Form 5329: Excess 2025 HSA contributions never trigger Form 5329 Part VII. Rejected: Duplicate of 5329-F1 (across merged chunks) and prior audited findings 8889-F7 and schedule-2-F3 (excess 2025 HSA contributions failing to trigger Form 5329 Part VII or Schedule 2 line 8); the Form 8689 line 32 handoff (8689/allocation.ts:140,152-153) is absorbed into 5329-F1's note.
@@ -11090,6 +13970,9 @@ The instructions of these forms hold worked examples with their results. The mat
 - **7203-F8**, Form 7203: Item C instructions say 'may file' multiple Forms 7203 on partial stock sale while Line 13 instructions mandate two forms. Rejected: Printing/filing-presentation wording only with no dollar impact ('may file more than one Form 7203' in Item C vs. 'attach two separate forms' in Line 13); not a substantive conflict under Treas. Reg. section 1.1367-1(d)(1).
 - **7203-F12**, Form 7203: Part II general instructions loosely classify >$25,000 open account debt as a 'formal note,' risking misreading repayment gain character. Rejected: Not a genuine ambiguity or conflict when the Form 7203 instructions are read as a whole: Line 17 explicitly scopes the >$25,000 open-account-debt rule to gain calculation under Treas. Reg. section 1.1367-2(a)(2)(ii), and Line 34 explicitly confirms that section 1.1367-2(a)(2)(ii) open account debt produces ordinary gain, matching the regulation.
 - **7203-F16**, Form 7203: Line 28 omits oil and gas depletion without guarding K-1 box 17 code R. Rejected: Exact cross-chunk duplicate of 7203-F2: both stem from basisEffectKnown (basis.ts:206) returning true for K-1 box 17 code R (oil and gas depletion, role 'information'), which 7203-F2 already captures across Part I, Part II (including line 28), and Part III.
+- **7206-F3**, Form 7206: Form 1040 Schedule 1 Line 17 Worksheet and Form 7206 disagree on subtracting Schedule 1 lines 15 and 16 for an S corporation plan alongside self-employment income. Rejected: Exact duplicate of already-kept finding schedule-1-F7 (Class 2), which already records the same conflict between the Form 1040 Schedule 1 line 17 worksheet and Form 7206 on subtracting Schedule 1 lines 15 and 16 from S corporation Medicare wages (citing the exact same four text blocks and 7206/resolveInfo.ts:84-114 / 7206/results.ts:74-80).
+- **8082-F7**, Form 8082: Instructions silent on MFJ spouse K-1 header SSN. Rejected: Header printing-only choice with no dollar impact or substantive legal validity effect: bindings.ts:64-70 prints both spouses' names (namesOnReturn) on 0.header.taxpayer_name and the K-1-owning spouse's SSN on 0.header.identifying_number on a joint Form 1040 (which carries both SSNs). Neither header SSN choice changes tax amounts or notice validity.
+- **8275-F3**, Form 8275: Part I column (b) does not identify or verify pass-through items as such when Part III is populated. Rejected: Rule already works as written for caller-authored free-text disclosure fields, with no dollar impact: DisclosureItem.item (disclosureStatement.ts:22) is explicitly the stated column (b) text (including pass-through identification), just as description (col c), explanation (Part II), and nameAndAddress (Part III line 1) are caller-authored strings. The instructions prescribe no fixed tag to synthesize (unlike 'e-file' on line 4), and auto-inserting boilerplate risks duplicating caller wording and pushing short entries past the 18-character limit into Part IV.
 - **8283-F4**, Form 8283: Section A inclusion of items of $500 or less disagrees between Form 8283 face and instructions/regulation. Rejected: Same dollar result in every reachable case and printing-only (lists <=$500 items on Section A following Form 8283 face's more inclusive disclosure); direct consequence of the aggregate-$500 source conflict already recorded in 8283-F1.
 - **8283-F5**, Form 8283: Multiple dissimilar items or donees on one Form 8283 Section A disagrees between Form 8283 face and Treas. Reg. § 1.170A-16(f)(2)(i). Rejected: Printing and copy-layout only with no dollar impact: grouping up to four Section A rows (A–D) per Form 8283 copy follows Form 8283 face's per-row donee column and changes no reported amounts.
 - **8283-F13**, Form 8283: Qualified vehicle over $500 is deducted even when Form 1098-C acknowledgment is not attached. Rejected: Exact duplicate of 8283-F12 (merged from chunk 1); its >$5,000 Section B vehicle detail is noted on 8283-F12.
@@ -11102,6 +13985,7 @@ The instructions of these forms hold worked examples with their results. The mat
 - **8283-F24**, Form 8283: Lump-sum charitable.noncash over $500 is deducted on Schedule A line 12 without triggering Form 8283. Rejected: Exact duplicate of 8283-F2 (merged from chunk 2).
 - **8283-F25**, Form 8283: Section A does not flag blank columns (a), (c), (d), (i), blank VIN strings, or nonresponsive text. Rejected: Blank-VIN-string bug duplicates 8283-F6; the remaining items (not checking required schema text fields donee, description, contributionDate, and valuationMethod for empty strings or 'available upon request') are free-text input validation rather than a tax-rule binding defect.
 - **8283-F26**, Form 8283: Noncash charitable carryovers on Schedule A line 13 never trigger Form 8283 or prior-year attachments. Rejected: Exact duplicate of 8283-F3 (merged from chunk 2); its prior-year Form 8283 copy and appraisal attachment details are noted on 8283-F3.
+- **8379-F6**, Form 8379: Line 17 instruction ('Part II of Schedule 3') conflicts with lines 19 and 20 assigning Schedule 3 lines 11 and 10. Rejected: No genuine conflict between official texts: Form 8379 line 17 instructions direct including 'any refundable tax credits (except the earned income credit)' reported 'in Part II of Schedule 3 (Form 1040)' — not all of Schedule 3 line 15 — which harmonizes cleanly with lines 19 and 20 assigning Schedule 3 line 11 (excess social security tax) and line 10 (extension payment). Subtracting lines 10 and 11 from Schedule 3 line 15 implements the unambiguous combined rule without double-counting.
 - **8582-cr-F9**, Form 8582-CR: Schedule K-1 low-income housing credits hardcode before1990: false, misrouting pre-1990 pass-through interests to Part IV. Rejected: Exact duplicate of 8582-cr-F2 (merged across chunks): same codeRef (engine/src/federal/3800/sources.ts:192) and same bug (k1Activity hardcoding before1990: false for Schedule K-1 low-income housing credits).
 - **8582-cr-F19**, Form 8582-CR: Codified 26 U.S.C. § 469(i)(3)(C) omits the uncodified post-1989 effective date cutoff for low-income housing credits. Rejected: Exact duplicate of 8582-cr-F4 (merged across chunks): same codeRef (engine/src/federal/8582-cr/worksheets.ts:64) and same Class 3 library-limit finding (codified 26 U.S.C. § 469(i)(3)(C) omits the uncodified OBRA 1989 pre-1990/post-1989 effective-date cutoff).
 - **8621-F8**, Form 8621: Election B is not barred when QEF earnings include a section 951 inclusion on lines 6b or 7b. Rejected: Guarded gap with zero dollar impact: lines 9a–9c unconditionally return unsupported(ELECTION_B_TAX) whenever Election B is checked (partBindings.ts:28-30, 45-47), so no deferred tax reduction is computed or applied on Form 1040 (which matches the barred-election tax outcome under IRC § 1294(a)(2)). The Form 1040 line 24 failure to propagate Election B unsupported for valid elections is already captured in 8621-F7.
