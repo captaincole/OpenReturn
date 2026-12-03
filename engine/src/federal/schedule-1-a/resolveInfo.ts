@@ -1,11 +1,14 @@
-import { bornBeforeJan2_1961 } from "../../birthDate.js";
+import { bornBeforeJan2_1961, reached65ByDeath } from "../../birthDate.js";
 import {
+  DATE_OF_DEATH_KEYS,
   getBusinessQualifiedTipsFacts,
   getCarLoanFacts,
   getEmployeeQualifiedOvertimeFacts,
   getEmployeeQualifiedTipsFacts,
   getNonemployeeQualifiedOvertimeFacts,
+  readDateOfDeath,
   SPOUSE_KEYS,
+  type Decedent,
 } from "../../facts/index.js";
 import type { MustFileResolution } from "../../filingInfo.js";
 import { sum } from "../../money.js";
@@ -22,6 +25,20 @@ import { qualifiedOvertime } from "./lines.js";
 const MUST_FILE_KEY = "decisions.scope.must_file_schedule_1_a";
 
 const keysOf = (facts: Array<{ key: string }>): string[] => facts.map((fact) => fact.key);
+
+const DOB_KEYS: Record<Decedent, string> = { taxpayer: "identity.dob", spouse: SPOUSE_KEYS.dob };
+
+/*
+ * Part V: born before January 2, 1961, unless the person "died in 2025 before
+ * reaching age 65" (irs-1040-inst-2025::sec::part-v::b01, ::b02;
+ * cfr-26-2025::sec::s1.151-1::c-2).
+ */
+function seniorAtYearEnd(inputs: ResolverInputs, person: Decedent): boolean {
+  const dob = text(inputs, DOB_KEYS[person]);
+  if (bornBeforeJan2_1961(dob) !== true) return false;
+  const death = readDateOfDeath(inputs.factByKey.get(DATE_OF_DEATH_KEYS[person]));
+  return death === undefined || reached65ByDeath(dob, death) === true;
+}
 
 /* Part II: "Fill out Part II only if ... You ... received qualified tips in 2025" (irs-1040-inst-2025::sec::part-ii::b02). */
 function statedTipKeys(inputs: ResolverInputs): string[] {
@@ -68,8 +85,8 @@ export function resolveSchedule1AInfo(inputs: ResolverInputs): Schedule1AFilingI
   const status = filingStatusOf(inputs);
   const separate = status === "married_filing_separately";
   const joint = status === "married_filing_jointly";
-  const taxpayerSenior = bornBeforeJan2_1961(text(inputs, "identity.dob")) === true;
-  const spouseSenior = joint && bornBeforeJan2_1961(text(inputs, SPOUSE_KEYS.dob)) === true;
+  const taxpayerSenior = seniorAtYearEnd(inputs, "taxpayer");
+  const spouseSenior = joint && seniorAtYearEnd(inputs, "spouse");
   const tips = separate ? [] : statedTipKeys(inputs);
   const overtime = separate ? [] : statedOvertimeKeys(inputs);
   const carLoans = statedCarLoanKeys(inputs, joint);

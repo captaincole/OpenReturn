@@ -2,6 +2,7 @@
 
 import { defineForm } from "../../defineForm.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
+import { age65Box } from "../1040/deductions.js";
 import { exclusionTotal, files2555, housingDeductionTotal } from "../2555/results.js";
 import { form4563Line15Total, form4563Waits } from "../4563/results.js";
 import type { Schedule1AFilingInfo } from "./filingInfo.js";
@@ -27,17 +28,20 @@ interface SeniorClaims {
 
 /*
  * Lines 36a/36b: born before January 2, 1961 with a valid SSN; a married filer
- * must file jointly (part-v::b01). No fact says an SSN is "valid for
- * employment", so a present SSN counts as valid. Undefined while an answer is missing.
+ * must file jointly (part-v::b01). "If a taxpayer was born before January 2,
+ * 1961, but died in 2025 before reaching age 65, then the taxpayer doesn't
+ * qualify" (part-v::b01, ::b02): Form 1040 line 12d's age box (age65Box). No
+ * fact says an SSN is "valid for employment", so a present SSN counts as
+ * valid. Undefined while an answer is missing.
  */
 function seniorClaims(info: Schedule1AFilingInfo): SeniorClaims | undefined {
   const status = info.filingStatus;
-  if (!status || info.taxpayerBornBeforeJan2_1961 === undefined) return undefined;
+  if (!status) return undefined;
   if (status === "married_filing_separately") return { you: false, spouse: false };
   const joint = status === "married_filing_jointly";
-  if (joint && info.spouseBornBeforeJan2_1961 === undefined) return undefined;
-  const you = info.taxpayerBornBeforeJan2_1961;
-  const spouse = joint && info.spouseBornBeforeJan2_1961 === true;
+  const you = age65Box(info, "taxpayer");
+  const spouse = joint ? age65Box(info, "spouse") : false;
+  if (you === undefined || spouse === undefined) return undefined;
   if ((you && !info.taxpayerSSN) || (spouse && !info.spouseSSN)) return undefined;
   return { you, spouse };
 }

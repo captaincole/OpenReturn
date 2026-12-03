@@ -1,4 +1,5 @@
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Form1310FilingInfo } from "../1310/filingInfo.js";
 import type { BusinessTipRow, EmployeeTipRow } from "./lines.js";
 
 /* One business's worksheet row, with the Schedule C business fact it belongs to (its QBI reads it, results.ts). */
@@ -30,6 +31,8 @@ export interface Schedule1AAnswers {
   carLoans?: CarLoanInput[];
 }
 
-export interface Schedule1AFilingInfo extends BaseFilingInfo {
+/* Part V reads the dates of death that Form 1310's resolver reads (age65Box). */
+export interface Schedule1AFilingInfo
+  extends BaseFilingInfo, Pick<Form1310FilingInfo, "datesOfDeath"> {
   schedule1A?: Schedule1AAnswers;
 }
