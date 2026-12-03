@@ -188,7 +188,13 @@ export function modifiedAgi(form: MagiFields, info: MagiInfo): number | undefine
  * floor (federal/8582-cr/returnInputs.ts). Undefined while a part is unknown.
  */
 export function modifiedAgiBeforeFloor(form: MagiFields, info: MagiInfo): number | undefined {
-  // The excluded part of employer adoption benefits needs Form 8839, not modeled.
+  /*
+   * Line 6 adds back the excluded part of employer adoption benefits
+   * (line-6::b01), Form 8839 line 30. Form 8839 line 25 adds Schedule 1 line
+   * 10, which takes the passive losses that this line limits (its MAGI
+   * worksheet): the two forms read each other, and no text says which comes
+   * first, so line 6 is not figured.
+   */
   if ((info.adoptionBenefits ?? 0) > 0) return undefined;
   // As on Schedule 1 line 10: a business whose line 3 waits.
   if (info.hasBusiness === true && form["schedule-1.0.line.3"] === undefined) return undefined;
