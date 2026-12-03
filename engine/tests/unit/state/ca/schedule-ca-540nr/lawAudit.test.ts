@@ -13,6 +13,7 @@ import {
 } from "../../../../../src/facts/index.js";
 import { columnDOf } from "../../../../../src/state/ca/schedule-ca-540nr/columns.js";
 import * as partIV from "../../../../../src/state/ca/schedule-ca-540nr/partIV.js";
+import { raganScenario as ragan } from "../../../../scenarios/synthetic/ragan/index.js";
 import { malenarin, nr, run, stated, withDecisions, withFacts } from "./helpers.js";
 
 const W2 = malenarin.facts.find((fact) => fact.category === "wages")!;
@@ -133,5 +134,23 @@ describe("schedule-ca-540nr-F14: line 30 on a separate return", () => {
   it("the spouse does not itemize: the $5,706 standard deduction", () => {
     const { value } = run([...malenarin.facts, stated(SPOUSE_ITEMIZES, false)], separate);
     expect(value(LINE_30)).toBe(5706);
+  });
+});
+
+describe("schedule-ca-540nr-F18: FTB 3523's credit reduces the research expenses on Form 540NR too", () => {
+  it("ragan as a nonresident: line 3 column C takes the $15,225 California credit, as Schedule CA (540) does", () => {
+    const resident = run(ragan.facts, ragan.decisions);
+    expect(resident.value("schedule-ca.0.line.b3_additions")).toBe(15225);
+    const nonresident = withDecisions(ragan.decisions, {
+      "decisions.scope.must_file_ca_540": false,
+      "decisions.scope.must_file_540nr": true,
+      "decisions.scope.ca_residency": "non_resident",
+    });
+    const { value } = run(ragan.facts, nonresident);
+    expect(value("form-3523.0.line.17a_regular_credit")).toBe(15225);
+    expect(value(nr("1.line.b3_additions"))).toBe(15225);
+    expect(value(nr("1.line.b3_subtractions"))).toBe(
+      resident.value("schedule-ca.0.line.b3_subtractions"),
+    );
   });
 });

@@ -243,13 +243,16 @@ export function resolveActivityAdjustments(inputs: ResolverInputs) {
   );
   const k1 = k1ScheduleEAdjustment(inputs);
   const research3523 = inputs.decisionByKey.get("decisions.scope.must_file_3523");
+  // FTB 3523 files with Form 540 or Form 540NR (3523/resolveInfo.ts), and either return reduces the research expenses by it.
+  const filesCalifornia =
+    files540 || inputs.decisionByKey.get("decisions.scope.must_file_540nr") === true;
   return {
     caSection179d: section179d.business || section179d.rental ? section179d : undefined,
     caEmployeeAmounts: amounts,
     caBusinessCreditAddBack: addBack > 0 ? addBack : undefined,
     caFederalResearchReduction: researchReduction > 0 ? researchReduction : undefined,
     // FTB 3523 decided not to file: no California credit, so it reduces no research expense.
-    caResearchCreditReduction: !files540
+    caResearchCreditReduction: !filesCalifornia
       ? undefined
       : research3523 === false
         ? 0
