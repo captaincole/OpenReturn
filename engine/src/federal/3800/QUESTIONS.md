@@ -56,7 +56,7 @@ Each item is a default with no conflicting text. Every one is done in the code; 
 ### 4. A K-1 credit is passive when the owner did not materially participate — done
 
 - Source: "If you have credits that are passive activity credits to you, you must complete Form 8582-CR" (`irs-1065k1-inst-2025::sec::box-15-credits::b01`).
-- Default: a credit from a rental (box 15 codes C to G) is passive. Any other credit is passive when the K-1 holding says the owner did not materially participate; with no answer, Form 3800 waits on the holding fact. A real estate professional's rental credit is not modeled.
+- Default: a credit from a rental (box 15 codes C to G) is passive. Any other credit is passive when the K-1 holding says the owner did not materially participate; with no answer, Form 3800 waits on the holding fact. A rental real estate credit (codes C to F) is nonpassive when the holding says the owner was a real estate professional who materially participated (`irs-8582cr-inst-2025::sec::activities-that-aren-t-passive::b01`, item 2); Form 3800 waits on that answer too (8582-cr-F1).
 - Changes dollars: yes, for a passive credit: Form 8582-CR limits it.
 
 ### 5. The credits of Forms 8911 and 8936 are not passive — done

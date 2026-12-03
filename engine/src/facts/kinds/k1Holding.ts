@@ -126,9 +126,19 @@ export interface K1HoldingFactValue {
   /*
    * The owner, or on a joint return the spouse, was a real estate professional
    * and materially participated in the entity's rental real estate (::b02):
-   * the rental is then nonpassive. Asked for a partnership K-1 with a rental item.
+   * the rental is then nonpassive. Asked for a partnership K-1 with a rental
+   * item, and for a K-1 with a rental real estate credit (box 15 codes C to F,
+   * federal/3800/sources.ts).
    */
   realEstateProfessional?: boolean;
+  /*
+   * The owner acquired the interest in the entity before 1990: a passive
+   * low-income housing credit then goes on Form 8582-CR Worksheet 2, Part III,
+   * "regardless of the date the property was placed in service"; else
+   * Worksheet 3 (irs-8582cr-inst-2025::sec::reporting-credits-from-the-activities::b02).
+   * Asked for a K-1 with a passive low-income housing credit.
+   */
+  interestAcquiredBefore1990?: boolean;
   /*
    * A partnership's passive activity whose net income is recharacterized as
    * nonpassive (irs-8582-inst-2025::sec::recharacterization-of-passive-income::b01;
@@ -331,6 +341,7 @@ const BOOLEAN_FIELDS = [
   "materiallyParticipated",
   "activelyParticipated",
   "realEstateProfessional",
+  "interestAcquiredBefore1990",
   "allInvestmentAtRisk",
   "disposedOfEntirely",
 ] as const;

@@ -53,10 +53,10 @@ Each item is a doubt with no conflicting text. "Done" names the default the engi
 - Done: with line 7 at zero, Parts II to IV are blank. A part with no amount on its line is blank. Lines 18, 28 and 32 print 0 when the line they copy is blank; line 13 and line 25 are blank when Form 8582 line 9 has no amount ("the amount, if any").
 - Changes dollars: no.
 
-### 5. A K-1 low-income housing credit goes on Worksheet 3
+### 5. A K-1 low-income housing credit goes on Worksheet 3 — superseded
 
 - Source: Worksheet 2 takes a low-income housing credit "from a partnership, S corporation, or other pass-through entity if your interest in the pass-through entity was acquired before 1990" (`reporting-credits-from-the-activities::b02`). The K-1 does not say when the interest was acquired.
-- Done: Worksheet 3. A current credit from a building placed in service before 1990 ended with its 10-year credit period, and an interest acquired more than 35 years ago is rare. A stated credit says it (`before1990`).
+- Done: the K-1 holding asks `interestAcquiredBefore1990` for a passive low-income housing credit (8582-cr-F2, 2026-12-03): true is Worksheet 2, false Worksheet 3. A current credit from a building placed in service before 1990 ended with its 10-year credit period, so only the interest decides. A stated credit says it (`before1990`).
 - Changes dollars: yes, for such an interest: Part III has a $200,000 to $250,000 phaseout and Part IV has none.
 
 ### 6. Part VI, the basis election
