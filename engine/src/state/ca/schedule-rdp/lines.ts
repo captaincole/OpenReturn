@@ -18,6 +18,7 @@ import type {
   RdpPartnerExclusions,
   RdpPartnerReturnValue,
 } from "../../../facts/index.js";
+import { PRINCIPAL_RESIDENCE_LIMIT_SEPARATE } from "../../../federal/982/lines.js";
 import { studentLoanInterestDeduction } from "../../../federal/schedule-1/studentLoanInterest.js";
 import { allowableLoss, form1040Line7a } from "../../../federal/schedule-d/lines.js";
 import type { LineAmount } from "../../../lineAmount.js";
@@ -110,6 +111,8 @@ export interface WorksheetInput {
   ownNetCapital: number | undefined;
   /* This filing's 1098-E interest, cents kept. */
   ownStudentLoanInterest: number | undefined;
+  /* This filing's Form 982 line 1e part of line 2 (qualified principal residence debt), cents kept. */
+  ownPrincipalResidenceExcluded?: number;
   /* This filing's Forms 8815, 8839 and 4563 exclusions (0 without the form); undefined while one waits. */
   ownExclusions: RdpPartnerExclusions | undefined;
   partner: RdpPartnerReturnValue | undefined;
@@ -199,11 +202,27 @@ export function withTotals(value: ColumnOf): ColumnOf {
  * the form's arithmetic wins over a sentence that breaks it.
  */
 export function statedAdjustment(input: WorksheetInput, row: RdpRow): number | undefined {
+  if (row.line === "b8c" && input.mode === "separate") return principalResidenceExcess(input);
   const figured = row.columnC === "socialSecurity" || row.columnC === "studentLoan";
   if (row.columnC === "stated" || (figured && input.mode === "separate")) {
     return input.stated[statedLine(row.line)];
   }
   return undefined;
+}
+
+/*
+ * Line 8c on a separate return: "if you excluded more than $375,000 on your
+ * federal tax return, your federal AGI for California purposes is increased by
+ * the amount which exceeds $375,000"
+ * (ftb-pub-737-2025::sec::mortgage-forgiveness-debt-relief-act::b01). The
+ * exclusion is this filing's Form 982 line 1e part of line 2, so the engine
+ * figures it (law audit schedule-rdp-F15). Jointly the couple's $750,000 limit
+ * needs the partner's exclusion, which no line of the partner's return shows,
+ * so the couple states it (required.ts).
+ */
+function principalResidenceExcess(input: WorksheetInput): number | undefined {
+  const excess = roundDollars(sum(input.ownPrincipalResidenceExcluded)) - PRINCIPAL_RESIDENCE_LIMIT_SEPARATE;
+  return excess > 0 ? excess : undefined;
 }
 
 /* Column D waits: this filing's return, the partner's return or a required answer is not in yet. */

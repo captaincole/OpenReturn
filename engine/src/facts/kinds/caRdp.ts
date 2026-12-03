@@ -255,7 +255,9 @@ export function readRdpCommunityIncomeSplit(facts: ReadonlyArray<FactRow>): bool
  * "7a" is the part of line 7a's adjustment that is not the capital loss limit
  * (a home sale exclusion, a transfer between the partners); the engine applies
  * the limit to the total. "6b" and "c21" are read only on a separate
- * California return: on a joint one the engine figures both lines.
+ * California return: on a joint one the engine figures both lines. "b8c" is
+ * read only on a joint one: on a separate one the engine figures the excess
+ * of this filing's qualified principal residence exclusion over $375,000.
  */
 export const RDP_ADJUSTMENT_LINES = [
   "1e",

@@ -15,6 +15,7 @@ import {
   type RdpPartnerReturnValue,
   type TimberStandFactValue,
 } from "../../../facts/index.js";
+import { resolve982Info } from "../../../federal/982/resolveInfo.js";
 import { reforestationOf } from "../../../federal/t-timber/reforestation.js";
 import { SECTION_194B_LIMIT_MARRIED_SEPARATE } from "../../../federal/t-timber/lines.js";
 import { resolveScheduleEInfo } from "../../../federal/schedule-e/resolveInfo.js";
@@ -103,6 +104,9 @@ const line3Changes = (inputs: ResolverInputs, mode: RdpMode, lines: PartnerLines
  *   allowance of a recalculated Form 8582 (::line-5::b01);
  * - line 1e, when this filing has dependent care benefits: the joint
  *   exclusion is $5,000 (::line-1e::b01);
+ * - line 8c on a joint return, when this filing excludes qualified principal
+ *   residence debt: the couple's limit is $750,000 (::mortgage-forgiveness-debt-relief-act::b01;
+ *   law audit schedule-rdp-F15; lines.ts figures a separate return's);
  * - lines 3 and 24d, with a section 179 deduction or a reforestation
  *   deduction whose limit changes (above; law audit schedule-rdp-F9, F11, F22);
  * - on a separate return, lines 6b and 21 too, which the engine figures only
@@ -125,6 +129,7 @@ export function requiredAdjustments(
     ["1h", wages],
     ["b3", line3Changes(inputs, mode, lines)],
     ["b5", rental],
+    ["b8c", mode === "joint" && sum(resolve982Info(inputs).principalResidenceExclusion) > 0],
     ["c20", ownIraContributions(inputs) || mode === "joint"],
     ["c24d", line24dChanges(inputs, mode, lines)],
     ["6b", mode === "separate" && inputs.facts.some((fact) => isSocialSecurityFactKey(fact.key))],

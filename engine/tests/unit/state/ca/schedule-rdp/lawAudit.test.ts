@@ -11,6 +11,7 @@ import {
   makeCommunityPropertyItemFactKey,
   isDividendFactKey,
   makeBusinessFactKey,
+  makeCanceledDebtFactKey,
   makeTimberStandFactKey,
   makeLiquidationDistributionFactKey,
   makeSocialSecurityFactKey,
@@ -213,5 +214,33 @@ describe("schedule-rdp-F11 and F22: the $5,000 reforestation limit on a separate
   it("asks nothing for $5,000 or less on a property", () => {
     const run = evaluate([...separateSplit, stand("investment", 5000)]);
     expect(run.pending).not.toContain(rdpAdjustmentKey("c24d"));
+  });
+});
+
+describe("schedule-rdp-F15: the qualified principal residence exclusion limits", () => {
+  // $500,000 excluded on Annoura's single return (its limit is $750,000).
+  const home = fact(makeCanceledDebtFactKey("home"), {
+    amount: 500000,
+    kind: "principal_residence",
+    title11Case: false,
+    insolventBefore: false,
+    principalResidence: { loanBalance: 700000, qualifiedPart: 700000, keepsHome: false },
+  });
+  // ftb-pub-737-2025::sec::mortgage-forgiveness-debt-relief-act::b01: "increased by the amount which exceeds $375,000".
+  it("a separate return adds back the $125,000 over $375,000", () => {
+    const run = evaluate([...separateSplit, home]);
+    expect(run.value("form-982", "0.line.2_total_discharged_excluded")).toBe(500000);
+    expect(run.value("schedule-rdp", "0.part1_section_b.8c_cancellation_of_debt_col_c")).toBe(
+      125000,
+    );
+    expect(run.value("schedule-rdp", "0.part1_section_b.8c_cancellation_of_debt_col_d")).toBe(
+      125000,
+    );
+    expect(run.value("schedule-rdp", LINE_27_D)).toBe(89347 - 4800 + 1500 + 1253 + 125000);
+  });
+  it("a joint return asks for line 8c: the couple's limit needs the partner's exclusion", () => {
+    const run = evaluate([...base.facts, home]);
+    expect(run.pending).toContain(rdpAdjustmentKey("b8c"));
+    expect(run.value("schedule-rdp", LINE_27_D)).toBeUndefined();
   });
 });

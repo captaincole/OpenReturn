@@ -8,6 +8,7 @@ import type { FormAccessor } from "../../../defineForm.js";
 import type { RdpPartnerExclusions } from "../../../facts/index.js";
 import { files2555 } from "../../../federal/2555/results.js";
 import type { Form4563FilingInfo } from "../../../federal/4563/filingInfo.js";
+import type { Form982FilingInfo } from "../../../federal/982/filingInfo.js";
 import { files4563, form4563Line15Total } from "../../../federal/4563/results.js";
 import { BOX_2_CHECKED } from "../../../federal/schedule-1/studentLoanInterest.js";
 import { numberOrBlank, sum } from "../../../money.js";
@@ -109,6 +110,7 @@ export function worksheetInput(
     ownNetCapital: ownNetCapital(form, info, own["7a"]),
     ownStudentLoanInterest: info.studentLoanInterestPaid,
     ownExclusions: ownExclusions(form, info),
+    ownPrincipalResidenceExcluded: (info as Form982FilingInfo).principalResidenceExclusion,
     partner: scope.partner,
     stated: scope.stated,
     required: scope.required,

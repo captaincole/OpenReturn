@@ -113,7 +113,7 @@ export const SECTION_B_INCOME: readonly RdpRow[] = [
 export const SECTION_B_OTHER: readonly RdpRow[] = [
   subtraction("b8a", `${B1}8a_federal_nol`, `${S1}8a`),
   row("b8b", `${B1}8b_gambling`, `${S1}8b`),
-  // ::mortgage-forgiveness-debt-relief-act::b01: the joint exclusion limits.
+  // ::mortgage-forgiveness-debt-relief-act::b01: the exclusion limits; figured on a separate return (lines.ts).
   row("b8c", `${B1}8c_cancellation_of_debt`, `${S1}8c`, "stated"),
   subtraction("b8d", `${B1}8d_foreign_earned_income_exclusion`, `${S1}8d`),
   row("b8e", `${B1}8e_form_8853_income`, `${S1}8e`),
