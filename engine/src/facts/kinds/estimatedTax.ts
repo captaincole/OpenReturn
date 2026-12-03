@@ -23,6 +23,14 @@ export const ESTIMATED_TAX_KEYS = {
    */
   priorYearOverpaymentApplied: "estimated_tax.prior_year_overpayment_applied",
   /*
+   * "YYYY-MM-DD": the day of the payment after April 15, 2025 that made the
+   * 2024 overpayment (for example a 2024 balance paid on August 1, 2025, then
+   * refunded by an amended return and applied to 2025). Form 2210 counts the
+   * overpayment on that day (irs-2210-inst-2025::sec::table-1-estimated-tax-payments::b02).
+   * Recorded only then; absent, the overpayment counts on April 15, 2025.
+   */
+  priorYearOverpaymentPaidOn: "estimated_tax.prior_year_overpayment_paid_on",
+  /*
    * Schedule 3 line 10: the total paid with Form 4868, by an electronic
    * payment made to get the automatic extension, or with Form 2350, a number
    * in dollars. The fee of a card or electronic payment is not part of it

@@ -249,3 +249,37 @@ describe("Form 2210 line 3: a section 1062(a) election (2210-F3)", () => {
     expect(result.value("form-2210", "0.line.4_current_year_tax")).toBe(7391);
   });
 });
+
+/*
+ * Law audit 2210-F4: "If an overpayment is generated on your 2024 return from a
+ * payment made after April 15, 2025, treat the payment as made on the date of
+ * payment" (irs-2210-inst-2025::sec::table-1-estimated-tax-payments::b02).
+ * bashere applies a $300 overpayment; paid on August 1, 2025, it leaves
+ * column (a) and goes in column (c).
+ */
+describe("Form 2210: a 2024 overpayment from a payment after April 15, 2025 (2210-F4)", () => {
+  const line11 = (result: ReturnType<typeof evaluate>, column: string) =>
+    result.value("form-2210", `1.line.11_estimated_tax_paid_withheld_col_${column}`);
+
+  it("counts on the day of the payment, not April 15", () => {
+    const before = evaluate(bashere);
+    const facts = [
+      ...bashere.facts,
+      row(bashere, ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn, "2025-08-01"),
+    ];
+    const result = evaluate(bashere, facts);
+    expect(line11(result, "a")).toBe((line11(before, "a") as number) - 300);
+    expect(line11(result, "c")).toBe((line11(before, "c") as number) + 300);
+    expect(result.line1040("line.38") as number).toBeGreaterThan(
+      before.line1040("line.38") as number,
+    );
+  });
+
+  it("a payment on or before April 15 still counts on April 15", () => {
+    const facts = [
+      ...bashere.facts,
+      row(bashere, ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn, "2025-03-01"),
+    ];
+    expect(evaluate(bashere, facts).line1040("line.38")).toBe(50);
+  });
+});

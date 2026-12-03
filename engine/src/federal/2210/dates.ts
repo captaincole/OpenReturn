@@ -89,3 +89,15 @@ export const PENALTY_END_2025 = knownDay("2026-04-15");
 
 /* The 2024 overpayment applied to 2025: "treat the payment as made on April 15, 2025" (line-11::b01). */
 export const OVERPAYMENT_APPLIED_DAY = DUE_DATES_2025[0];
+
+/*
+ * "If an overpayment is generated on your 2024 return from a payment made
+ * after April 15, 2025, treat the payment as made on the date of payment"
+ * (irs-2210-inst-2025::sec::table-1-estimated-tax-payments::b02). A stated day
+ * on or before April 15 counts on April 15.
+ */
+export function overpaymentDay(paidOn: DayNumber | undefined): DayNumber {
+  return paidOn === undefined || paidOn <= OVERPAYMENT_APPLIED_DAY
+    ? OVERPAYMENT_APPLIED_DAY
+    : countedDay(paidOn);
+}

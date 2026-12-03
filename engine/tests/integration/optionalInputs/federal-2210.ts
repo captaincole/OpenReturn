@@ -7,6 +7,11 @@ export const OPTIONAL: Array<[RegExp, string]> = [
       "taxpayer has the dates, else withholding counts in four equal parts",
   ],
   [
+    /^estimated_tax\.prior_year_overpayment_paid_on$/,
+    "recorded only when the 2024 overpayment came from a payment made after April 15, 2025; " +
+      "absent, the overpayment counts on April 15, 2025 (Table 1, table-1-estimated-tax-payments::b02)",
+  ],
+  [
     /^estimated_tax_penalty\.waiver_request$/,
     "recorded only when the taxpayer asks for a waiver of the penalty (Form 2210 box A or B)",
   ],

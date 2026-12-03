@@ -21,7 +21,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { farmerTest, MUST_FILE_2210F_KEY, type FarmerTest } from "../2210-f/farmerTest.js";
-import { countedDay, dayNumber, OVERPAYMENT_APPLIED_DAY } from "./dates.js";
+import { countedDay, dayNumber, overpaymentDay, type DayNumber } from "./dates.js";
 import type { Form2210Answers, Form2210FilingInfo } from "./filingInfo.js";
 import type { DatedPayment } from "./penaltyWorksheet.js";
 
@@ -115,6 +115,14 @@ function answers(
 
 const MUST_FILE_2210_KEY = "decisions.scope.must_file_2210";
 
+/* The stated day of the payment that made the 2024 overpayment (dates.ts, overpaymentDay). */
+function overpaymentPaidOn(inputs: ResolverInputs): DayNumber | undefined | "bad date" {
+  const stated = inputs.factByKey.get(ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn);
+  if (stated === undefined) return undefined;
+  const day = typeof stated === "string" ? dayNumber(stated) : undefined;
+  return day === undefined ? "bad date" : day;
+}
+
 function noLiabilityException(inputs: ResolverInputs): boolean | undefined {
   const value = inputs.factByKey.get(PRIOR_YEAR_KEYS.noLiabilityFullYearResident);
   return typeof value === "boolean" ? value : undefined;
@@ -206,12 +214,14 @@ export function resolve2210Info(inputs: ResolverInputs): Form2210FilingInfo {
         fallbacks: mustFileFallbacks(inputs),
       }));
   const dated = datedPayments(paymentFacts);
-  const payments = dated && [
-    ...(overpayment === undefined
-      ? []
-      : [{ day: OVERPAYMENT_APPLIED_DAY, amount: roundDollars(overpayment) }]),
-    ...dated,
-  ];
+  const overpaidOn = overpaymentPaidOn(inputs);
+  const payments = dated &&
+    overpaidOn !== "bad date" && [
+      ...(overpayment === undefined
+        ? []
+        : [{ day: overpaymentDay(overpaidOn), amount: roundDollars(overpayment) }]),
+      ...dated,
+    ];
   const form = mustFile.value === true && payments ? answers(inputs, payments, farmer) : undefined;
   return {
     mustFile: { "form-2210": mustFile },
