@@ -116,6 +116,26 @@ function line25bOf(line25a: number, line21: number, qualifiedDisaster: number): 
   return roundDollars((line25a * Math.min(qualifiedDisaster, line21)) / line21);
 }
 
+/* Line 19: the box 1 total of the rows less what the answers leave off it, at least 0. */
+export function line19Of(rows: RetirementDistributionFactValue[], roth: RothIraAnswers): number {
+  const gross = sum(...rows.map((row) => row.box1));
+  return roundDollars(atLeast(0, gross - (roth.notOnLine19 ?? 0)));
+}
+
+/* Line 19 of 0: Part III is not completed and line 25c, the taxable amount, is 0. */
+function noPartIII(): PartIIIFigures {
+  return {
+    line19: 0,
+    line20: 0,
+    line21: 0,
+    line22: undefined,
+    line23: undefined,
+    line24: undefined,
+    line25a: undefined,
+    line25c: 0,
+  };
+}
+
 /*
  * Lines 19–25c. Line 19 is the box 1 total of the person's code J and T
  * 1099-Rs less what the answers leave off it (irs-8606-inst-2025::sec::line-19::b01–b02:
@@ -132,8 +152,9 @@ export function partIIIFigures(
   qualifiedDisaster?: number,
   line16 = 0,
 ): PartIIIFigures {
-  const gross = sum(...rows.map((row) => row.box1));
-  const line19 = roundDollars(atLeast(0, gross - (roth.notOnLine19 ?? 0)));
+  const line19 = line19Of(rows, roth);
+  // "If zero, don't complete Part III; your Roth IRA distribution(s) isn't taxable" (line-19::b02).
+  if (line19 === 0) return noPartIII();
   const homebuyer = line20With(roth);
   if (homebuyer === undefined) return waitingForLine20(line19);
   const line20 = homebuyer;

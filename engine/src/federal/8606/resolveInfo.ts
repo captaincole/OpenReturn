@@ -10,6 +10,7 @@ import {
   ROTH_IRA_CODES,
   type IraOwner,
   type RetirementDistributionFactValue,
+  type RothIraAnswers,
   type TraditionalIraFactValue,
 } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
@@ -27,7 +28,7 @@ import { iraAnswers } from "../schedule-1/answers.js";
 import { contributionLimit, iraWorksheetGap } from "../schedule-1/iraDeduction.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
 import type { Form8606FilingInfo, IraHolder } from "./filingInfo.js";
-import { line16Of, partIIIFigures, partIIIRows } from "./partIII.js";
+import { line16Of, line19Of, partIIIFigures, partIIIRows } from "./partIII.js";
 
 const OWNERS: IraOwner[] = ["taxpayer", "spouse"];
 const MUST_FILE_KEY = "decisions.scope.must_file_8606";
@@ -136,6 +137,20 @@ function worksheetLine1(
   };
 }
 
+/*
+ * A Roth IRA distribution files the form "other than a rollover,
+ * recharacterization, or return of certain contributions"
+ * (irs-8606-inst-2025::sec::who-must-file::b02): the answers leave all of it
+ * off line 19. Without the answers it still files, and they are asked.
+ */
+function rothDistributionToReport(
+  rows: RetirementDistributionFactValue[],
+  roth: RothIraAnswers | undefined,
+): boolean {
+  if (rows.length === 0) return false;
+  return roth === undefined || line19Of(rows, roth) > 0;
+}
+
 function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
   const own = ownRows(inputs, owner);
   // Roth IRA rows belong to Part III (partIII.ts); code Y rows are on no line.
@@ -144,6 +159,7 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
   );
   const ira = readTraditionalIraFact(inputs.factByKey, owner);
   const rothRows = partIIIRows(own, inputs.factByKey);
+  const roth = readRothIraFact(inputs.factByKey, owner);
   const gross = rows.length === 0 ? 0 : sum(...rows.map((row) => row.box1));
   const basis = (ira?.nondeductibleContributions ?? 0) + (ira?.basisPriorYears ?? 0);
   // "A one-time distribution to fund an HSA" (line-7::b01): Form 8889 line 10's amount.
@@ -163,9 +179,9 @@ function iraHolder(inputs: ResolverInputs, owner: IraOwner): IraHolder {
     offLine7Taxable: offLine7Taxable(own),
     partI: ira !== undefined && (partIApplies(ira, basis, line7) || worksheet.line1FromWorksheet),
     ...worksheet,
-    rothDistribution: rothRows.length > 0,
+    rothDistribution: rothDistributionToReport(rothRows, roth),
     rothRows,
-    roth: readRothIraFact(inputs.factByKey, owner),
+    roth,
     qualifiedDisasterTraditional: disaster.traditional,
     qualifiedDisasterRoth: disaster.roth,
   };

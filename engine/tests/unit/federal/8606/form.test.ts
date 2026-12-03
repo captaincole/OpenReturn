@@ -291,3 +291,22 @@ describe("8606-F5: line 20 needs a Roth IRA contribution for 1998 through 2020 (
     expect(ilvaneFigures(run).line25c).toBeUndefined();
   });
 });
+
+describe("8606-F4: a Roth IRA distribution that is all rolled over", () => {
+  const rothAnswersKey = makeRothIraFactKey("spouse");
+  /* Ilvane rolled her $4,000 code T distribution over within 60 days and states no basis. */
+  const rolledOver = factsWith({
+    [rothAnswersKey]: { notOnLine19: 4000 },
+  });
+
+  it("is not taxable, and nothing is asked: line 4b keeps 12,909 + 17,540 + 50", () => {
+    const run = evaluate(rolledOver);
+    expect(run.missing).toEqual([]);
+    expect(run.value("form-1040", "line.4b")).toBe(30499);
+  });
+
+  it("does not make the person a filer for Part III (who-must-file::b02)", () => {
+    const run = evaluate(rolledOver);
+    expect(run.filers[1]?.rothDistribution).toBe(false);
+  });
+});
