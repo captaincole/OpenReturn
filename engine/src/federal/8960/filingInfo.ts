@@ -39,6 +39,8 @@ export interface Form8960FilingInfo
   nonqualifiedAnnuities?: number[] | "undetermined";
   /** Line 5c: the Lines 5a–5d Worksheet line 3(d) the taxpayer states. */
   partnershipDispositionAdjustment?: number;
+  /** Line 5b: the gain on employer securities attributable to NUA (worksheet line 2(e)), as stated. */
+  nuaGain?: number;
   /** Line 7: the other modifications the taxpayer states. */
   otherModifications?: number;
   /** Line 13: the MAGI change a trust indicated for a negative box 14 code H amount. */

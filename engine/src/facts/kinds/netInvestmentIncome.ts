@@ -22,6 +22,19 @@ export const NET_INVESTMENT_INCOME_KEYS = {
    */
   partnershipDispositionAdjustment: "investment_income.niit_partnership_disposition_adjustment",
   /*
+   * Line 5b, category "investment_income": the net gain this year from selling
+   * employer securities that is attributable to their net unrealized
+   * appreciation (NUA, section 402(e)(4)) when a qualified plan distributed
+   * them, a positive number. It is "a
+   * distribution within the meaning of section 1411(c)(5) and isn't included
+   * in NII"; appreciation after the distribution is NII
+   * (irs-8960-inst-2025::sec::line-5b-net-gain-or-loss-from-disposition-of::b03;
+   * the Lines 5a–5d Worksheet line 2(e), ::b06). Form 8960 asks for it while
+   * a Form 1099-R shows NUA in box 6 (0 when none of the shares was sold);
+   * for shares distributed in an earlier year, recorded when stated.
+   */
+  nuaGain: "investment_income.niit_nua_gain",
+  /*
    * Line 7, category "investment_income": the other modifications the
    * taxpayer states, signed: a section 1411 NOL (negative), self-charged
    * interest (negative), section 404(k) dividends on line 2 (negative), a
