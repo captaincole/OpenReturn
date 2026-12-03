@@ -7,9 +7,12 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  ADDITIONAL_TAX_KEYS,
   BLINDNESS_KEYS,
   CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_OTHER_TAX_KEYS,
   CA_RENTERS_CREDIT_KEY,
+  CA_SEPARATE_RETURN_SPOUSE_KEYS,
   RETURN_HEADER_KEYS,
   SPOUSE_KEYS,
   makeW2FactKey,
@@ -18,6 +21,7 @@ import {
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { carterScenario } from "../../../../scenarios/carter/index.js";
 import { jarnaScenario } from "../../../../scenarios/synthetic/jarna/index.js";
 import { tcbCa007Scenario } from "../../../../scenarios/tcb-ca-007/index.js";
 import type { Scenario } from "../../../../types.js";
@@ -214,6 +218,130 @@ describe("540-F7: the California Standard Deduction Worksheet for Dependents", (
 
   it("$18,000 of wages: the chart's $5,706 caps the worksheet's $18,450", () => {
     expect(claimableSingle(18_000).line("line.18_deductions")).toBe(5_706);
+  });
+});
+
+describe("540-F4: a blind spouse on a separate return (ca-rtc-2025::sec::s17054::f)", () => {
+  const BLIND = CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseNoGrossIncome;
+  const withBlindSpouse = (extra: TaxFactRow[]) =>
+    evaluate(
+      tcbCa007Scenario,
+      factsOf(tcbCa007Scenario, {}, [
+        added(tcbCa007Scenario, BLINDNESS_KEYS.spouse, true, "identity"),
+        ...extra,
+      ]),
+    );
+
+  it("with no gross income and no one to claim the spouse: 1 and $153", () => {
+    const run = withBlindSpouse([added(tcbCa007Scenario, BLIND, true, "filing_status")]);
+    expect(run.line("line.8_blind_exemption_count")).toBe(1);
+    expect(run.line("line.8_blind_exemption_amount")).toBe(153);
+  });
+
+  it("asks for the spouse's gross income, and counts nothing while it is missing", () => {
+    const run = withBlindSpouse([]);
+    expect(run.pending).toContain(BLIND);
+    expect(run.line("line.8_blind_exemption_count")).toBeUndefined();
+  });
+
+  it("a spouse with gross income, or one another can claim, is not counted", () => {
+    const income = withBlindSpouse([added(tcbCa007Scenario, BLIND, false, "filing_status")]);
+    expect(income.line("line.8_blind_exemption_count")).toBeUndefined();
+    const claimed = withBlindSpouse([
+      added(tcbCa007Scenario, BLIND, true, "filing_status"),
+      added(tcbCa007Scenario, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse, true),
+    ]);
+    expect(claimed.line("line.8_blind_exemption_count")).toBeUndefined();
+  });
+
+  it("is not asked unless the spouse is blind", () => {
+    expect(evaluate(tcbCa007Scenario).pending).not.toContain(BLIND);
+  });
+});
+
+describe("540-F6: a separate return whose spouse itemizes (line-18-...::b01)", () => {
+  const ITEMIZES = CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes;
+
+  it("carter, with no itemized deductions: line 18 is $0, not $5,706", () => {
+    const standard = evaluate(carterScenario);
+    expect(standard.line("line.18_deductions")).toBe(5_706);
+    const run = evaluate(carterScenario, factsOf(carterScenario, { [ITEMIZES]: true }));
+    expect(run.line("line.18_deductions")).toBe(0);
+    expect(run.line("line.19_taxable_income")).toBe(run.line("line.17_ca_agi"));
+  });
+
+  it("tcb-ca-007 itemizes $26,850 either way", () => {
+    expect(evaluate(tcbCa007Scenario).line("line.18_deductions")).toBe(26_850);
+  });
+
+  it("is asked on a separate return, and only there", () => {
+    const run = evaluate(carterScenario, factsOf(carterScenario, {}, [], [ITEMIZES]));
+    expect(run.pending).toContain(ITEMIZES);
+    expect(evaluate(jarnaScenario).pending).not.toContain(ITEMIZES);
+  });
+});
+
+describe("540-F15: the 5% NQDC tax on line 63 (line-63-other-taxes-and-credit-recapture::b01)", () => {
+  const INTEREST = CA_OTHER_TAX_KEYS.section409AInterest;
+  const w2 = jarnaScenario.facts.find((fact) => fact.key === DESIGN_W2)!.value as W2FactValue;
+  const withCodeZ = (extra: TaxFactRow[] = []) =>
+    evaluate(
+      jarnaScenario,
+      factsOf(
+        jarnaScenario,
+        { [DESIGN_W2]: { ...w2, box12: [...(w2.box12 ?? []), { code: "Z", amount: 20_000 }] } },
+        extra,
+      ),
+    );
+  const base = evaluate(jarnaScenario);
+
+  it("$20,000 in W-2 box 12 code Z with $40 of interest: $1,040 on line 63", () => {
+    const run = withCodeZ([added(jarnaScenario, INTEREST, 40)]);
+    expect(base.line("line.63_other_taxes_credit_recapture")).toBeUndefined();
+    expect(run.line("line.63_other_taxes_credit_recapture")).toBe(1_040);
+    expect(run.line("line.64_total_tax")).toBe((base.line("line.64_total_tax") as number) + 1_040);
+  });
+
+  it("asks for the interest, and lines 63 and 64 wait for it", () => {
+    const run = withCodeZ();
+    expect(run.pending).toContain(INTEREST);
+    expect(run.line("line.63_other_taxes_credit_recapture")).toBeUndefined();
+    expect(run.line("line.64_total_tax")).toBeUndefined();
+    expect(base.pending).not.toContain(INTEREST);
+  });
+});
+
+describe("540-F16: IRC Section 453A interest on line 63 (ca-rtc-2025::sec::s17560::e)", () => {
+  it("$5,000,000 unrecognized of a $6,000,000 sale: $615,000 × 1/6 × 7% = $7,175", () => {
+    const obligation = {
+      description: "Commercial building",
+      unrecognizedGain: 5_000_000,
+      gainKind: "long_term_capital_gain",
+      yearOfSaleFaceAmount: 6_000_000,
+    };
+    const run = evaluate(
+      jarnaScenario,
+      factsOf(jarnaScenario, {}, [
+        added(jarnaScenario, ADDITIONAL_TAX_KEYS.deferredTaxObligations, [obligation]),
+      ]),
+    );
+    expect(run.line("line.63_other_taxes_credit_recapture")).toBe(7_175);
+  });
+
+  it("$5,000,000 or less outstanding: no interest", () => {
+    const obligation = {
+      description: "Land",
+      unrecognizedGain: 1_000_000,
+      gainKind: "long_term_capital_gain",
+      yearOfSaleFaceAmount: 5_000_000,
+    };
+    const run = evaluate(
+      jarnaScenario,
+      factsOf(jarnaScenario, {}, [
+        added(jarnaScenario, ADDITIONAL_TAX_KEYS.deferredTaxObligations, [obligation]),
+      ]),
+    );
+    expect(run.line("line.63_other_taxes_credit_recapture")).toBeUndefined();
   });
 });
 

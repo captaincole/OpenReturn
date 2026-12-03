@@ -42,6 +42,7 @@ import type {
   Form540HeaderAnswers,
 } from "./filingInfo.js";
 import { claimableOnReturn, rentersRecordComplete } from "./lines.js";
+import { form540OtherTaxInputs } from "./otherTaxAnswers.js";
 import {
   asksCounty,
   completesResidenceSection,
@@ -224,6 +225,7 @@ export function resolve540ReturnInfo(inputs: ResolverInputs): Form540FilingInfo 
   const sharedMissing = shared.missingInputs?.["form-540"] ?? [];
   const skipped = notAsked(inputs, found);
   const kept = sharedMissing.filter((key) => !skipped.has(key));
+  const { otherTaxes, asked } = form540OtherTaxInputs(inputs);
   return {
     ...shared,
     missingInputs: {
@@ -233,9 +235,11 @@ export function resolve540ReturnInfo(inputs: ResolverInputs): Form540FilingInfo 
         ...missingInputs({
           ...askedAnswers(inputs, found),
           ...separateReturnAnswers(inputs, found),
+          ...asked,
         }),
       ],
     },
     form540Answers: found,
+    form540OtherTaxes: otherTaxes,
   };
 }

@@ -24,6 +24,7 @@ import type { Form3853FilingInfo } from "../3853/filingInfo.js";
 import type { Form5870AFilingInfo } from "../5870a/filingInfo.js";
 import type { ScheduleRdpFilingInfo } from "../schedule-rdp/filingInfo.js";
 import type { ScheduleSFilingInfo } from "../schedule-s/filingInfo.js";
+import type { Form540OtherTaxInputs } from "./otherTaxAnswers.js";
 
 /**
  * Line 10's Dependents table reads Schedule 8812's `dependents` slot, and
@@ -73,6 +74,8 @@ export interface Form540FilingInfo
   refundFullOverpaymentCA?: boolean;
   /** The stated answers the rest of the form reads (answers.ts); undefined when Form 540 does not file. */
   form540Answers?: Form540Answers;
+  /** Line 63's NQDC tax and section 453A interest inputs (otherTaxAnswers.ts); undefined when Form 540 does not file. */
+  form540OtherTaxes?: Form540OtherTaxInputs;
 }
 
 /* The yes/no choices on Sides 5 and 6 (facts/kinds/caReturnElections.ts). */
